@@ -12,7 +12,7 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 ## Phases
 
-- [ ] **Phase 1: Foundation & Publishing Plumbing** — Make the repo safe to reorganise and publishable as-is
+- [x] **Phase 1: Foundation & Publishing Plumbing** — Make the repo safe to reorganise and publishable as-is
 - [ ] **Phase 2: Theme Reorganisation** — Every mockup and its references in one `<subject>_ui/` folder
 - [ ] **Phase 3: Documentation & Prompt Formula** — Every folder and the root explain their design
 - [ ] **Phase 4: Catalogue, Live Preview & Discovery** — The published gallery with filtering
@@ -50,10 +50,10 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 **Plans:** 4 plans
 
-- [ ] 01-01-PLAN.md — Branch reconciliation, `LICENSE` intake, `.nojekyll` + planning-exclusion decision
-- [ ] 01-02-PLAN.md — Manifest schema and seed for existing folders
-- [ ] 01-03-PLAN.md — Validator with all assertion classes
-- [ ] 01-04-PLAN.md — Reorganisation script skeleton (dry-run, idempotent, hash-verified)
+- [x] 01-01-PLAN.md — Branch reconciliation, `LICENSE` intake, `.nojekyll` + planning-exclusion decision
+- [x] 01-02-PLAN.md — Manifest schema and seed for existing folders
+- [x] 01-03-PLAN.md — Validator with all assertion classes
+- [x] 01-04-PLAN.md — Reorganisation script skeleton (dry-run, idempotent, hash-verified)
 
 ---
 
