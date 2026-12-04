@@ -16,6 +16,7 @@ git.env.example -diff -merge -text
 *.mp4  -diff -merge -text
 
 # Normalise line endings for text/docs across OSes.
+LICENSE    text eol=lf
 *.md       text eol=lf
 *.json     text eol=lf
 *.mjs      text eol=lf
