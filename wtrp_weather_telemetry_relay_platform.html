@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WTRP — Weather Telemetry Relay Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --chassis-bg: #E4E4E2;
+      --chassis-surface: #DCDCD9;
+      --chassis-recess: #D6D6D3;
+      --key-bg: #D5D5D2;
+      --key-hover: #CBCBC8;
+      --glass-dark: #111214;
+      --glass-panel: #151619;
+      --accent-orange: #F24E1E;
+      --accent-orange-bright: #FF5500;
+      --led-green: #38C149;
+      --ink-dark: #1A1B1D;
+      --ink-muted: #585A5E;
+      --ink-subtle: #7B7D82;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #C7C7C4;
+      font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-dark);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Molded Aluminum/ABS Chassis Housing */
+    .appliance-chassis {
+      width: 100%;
+      max-width: 1200px;
+      background-color: var(--chassis-bg);
+      border-radius: 24px;
+      border: 1px solid #F4F4F2;
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.24),
+        0 6px 16px rgba(0, 0, 0, 0.12),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Inner Molded Bezel Groove */
+    .chassis-inner-frame {
+      margin: 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.11);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 1px 0 rgba(255, 255, 255, 0.65);
+      background-color: var(--chassis-bg);
+    }
+
+    /* Engraved Panel Seam Divider */
+    .panel-seam {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.11);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    /* Tactile Hardware Key */
+    .hw-key {
+      background-color: var(--key-bg);
+      color: #262729;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.75);
+      border-radius: 6px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hw-key:hover {
+      background-color: #DFDFDC;
+    }
+
+    .hw-key:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 1px 1px rgba(0, 0, 0, 0.18),
+        inset 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .hw-key.active-orange {
+      background-color: var(--accent-orange);
+      color: #FFFFFF;
+      border-color: #B8340E;
+      border-top-color: #FF825C;
+      box-shadow:
+        0 3px 6px rgba(242, 78, 30, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .hw-key.active-dark {
+      background-color: #1D1E21;
+      color: #FFFFFF;
+      border-color: #0D0E10;
+      border-top-color: #3B3D42;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Instrument Glass Panel (Obsidian OLED with subtle glass specular edge) */
+    .instrument-glass {
+      background-color: var(--glass-dark);
+      border-radius: 14px;
+      border: 1px solid #090A0B;
+      box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.78),
+        inset 0 1px 1px rgba(255, 255, 255, 0.16),
+        inset 0 0 28px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle diagonal glass reflection sheen (strictly subtle glass effect) */
+    .instrument-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.045) 0%,
+        rgba(255, 255, 255, 0.015) 36%,
+        rgba(255, 255, 255, 0) 36.5%
+      );
+      pointer-events: none;
+    }
+
+    /* Recessed Light Grey Sub-Module Card */
+    .recessed-module {
+      background-color: #DFDFDC;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.11);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* Sensor Card Interactive State */
+    .sensor-card {
+      background-color: #DFDFDC;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 1px 2px rgba(0, 0, 0, 0.06);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .sensor-card:hover {
+      background-color: #E7E7E4;
+      border-color: rgba(0, 0, 0, 0.22);
+    }
+
+    .sensor-card.selected {
+      background-color: #E9E9E6;
+      border-color: var(--accent-orange);
+      box-shadow:
+        0 0 0 1px var(--accent-orange),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Circular Flush Fastener / Screw Cap */
+    .screw-cap {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: #DCDCD9;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+    }
+
+    /* Braun Perforated Grille Hole */
+    .grille-hole {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: #27282A;
+      box-shadow:
+        inset 0 1.5px 2px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* 3D Rotary Encoder Knobs (OP-1 / Braun style) */
+    .rotary-knob-wrapper {
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background-color: #C7C7C4;
+      padding: 4px;
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.28),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rotary-knob-white {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #EAEAE7;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      box-shadow:
+        0 5px 8px rgba(0, 0, 0, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .rotary-knob-white-cap {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background-color: #E5E5E2;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    .rotary-knob-white-cap::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 7px;
+      background-color: #77797E;
+      border-radius: 1px;
+    }
+
+    .rotary-knob-orange {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: var(--accent-orange);
+      border: 1px solid #A82E0B;
+      box-shadow:
+        0 5px 9px rgba(180, 48, 10, 0.35),
+        inset 0 2px 3px rgba(255, 175, 145, 0.65),
+        inset 0 -3px 5px rgba(130, 30, 5, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .rotary-knob-orange-cap {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid rgba(110, 25, 4, 0.3);
+      background-color: #EA491A;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+      position: relative;
+    }
+
+    .rotary-knob-orange-cap::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 9px;
+      background-color: #FFC7B5;
+      border-radius: 1px;
+    }
+
+    /* LED Status Dots */
+    .led-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--led-green);
+      box-shadow: 0 0 6px rgba(56, 193, 73, 0.75);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .led-orange {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--accent-orange-bright);
+      box-shadow: 0 0 5px rgba(255, 85, 0, 0.7);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .led-muted {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #6B7280;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .led-crimson {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background-color: #E11D48;
+      box-shadow: 0 0 5px rgba(225, 29, 72, 0.65);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Custom Scrollbar for Telemetry Terminal */
+    .telemetry-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .telemetry-scroll::-webkit-scrollbar-track {
+      background: #0D0E10;
+    }
+    .telemetry-scroll::-webkit-scrollbar-thumb {
+      background: #2C2E33;
+      border-radius: 3px;
+    }
+
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-led {
+      animation: pulse-live 2.2s infinite ease-in-out;
+    }
+
+    /* Toast / Modal styling */
+    .modal-backdrop {
+      background-color: rgba(15, 16, 18, 0.65);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APPLIANCE CHASSIS -->
+  <main class="appliance-chassis" role="main">
+    <div class="chassis-inner-frame">
+
+      <!-- 1. TOP NAVIGATION & SYSTEM HEADER BAR -->
+      <header class="panel-seam px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand Identity -->
+        <div class="flex flex-col">
+          <div class="flex items-baseline gap-2">
+            <span class="text-[22px] font-bold tracking-[0.06em] leading-none text-[#1A1B1D]">WTRP</span>
+          </div>
+          <span class="text-[9.5px] font-medium tracking-[0.14em] text-[#4E5054] uppercase mt-1 leading-tight">
+            WEATHER TELEMETRY<br class="hidden sm:inline" /> RELAY PLATFORM
+          </span>
+        </div>
+
+        <!-- Tactile Navigation Keys -->
+        <nav aria-label="Primary Appliance Views" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button type="button" data-nav="DASHBOARD" class="nav-btn hw-key active-orange px-3.5 py-2 text-[11px]">DASHBOARD</button>
+          <button type="button" data-nav="DATA" class="nav-btn hw-key px-3.5 py-2 text-[11px]">DATA</button>
+          <button type="button" data-nav="FILES" class="nav-btn hw-key px-3.5 py-2 text-[11px]">FILES</button>
+          <button type="button" data-nav="FTP" class="nav-btn hw-key px-3.5 py-2 text-[11px]">FTP</button>
+          <button type="button" data-nav="API" class="nav-btn hw-key px-3.5 py-2 text-[11px]">API</button>
+          <button type="button" data-nav="SYSTEM" class="nav-btn hw-key px-3.5 py-2 text-[11px]">SYSTEM</button>
+        </nav>
+
+        <!-- Live Indicator & UTC Telemetry Clock -->
+        <div class="flex flex-col items-end ml-auto lg:ml-0">
+          <div class="bg-[#1A1B1E] text-white px-2.5 py-1 rounded-[5px] flex items-center gap-2 border border-black shadow-inner">
+            <span class="led-green animate-led"></span>
+            <span class="font-mono-tech text-[10px] font-semibold tracking-[0.1em]">LIVE</span>
+          </div>
+          <div id="utc-clock" class="font-mono-tech text-[10.5px] font-medium tracking-[0.04em] text-[#2A2B2E] mt-1.5">
+            UTC 2026-12-03 07:41:23
+          </div>
+        </div>
+      </header>
+
+      <!-- Context Banner when switching top nav tabs (subtle hardware OSD strip) -->
+      <div id="nav-context-strip" class="hidden panel-seam bg-[#D8D8D5] px-5 py-2 flex items-center justify-between text-[11px]">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+          <span id="nav-context-title" class="font-bold tracking-[0.08em] uppercase text-[#1A1B1D]">VIEW: DATA EXPLORER</span>
+          <span id="nav-context-desc" class="text-[#55575B] font-mono-tech text-[10.5px]">— Showing active station telemetry matrix & relay bus</span>
+        </div>
+        <button type="button" id="reset-dashboard-btn" class="hw-key px-2.5 py-0.5 text-[10px]">RETURN TO MAIN</button>
+      </div>
+
+      <!-- 2. STATION HEADER MODULE + BRAUN SPEAKER/VENT GRILLE -->
+      <section class="px-5 pt-4 pb-3 relative">
+        <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+
+          <!-- Left Station Metadata Block with Corner Fastener Caps -->
+          <div class="w-full md:w-[62%] relative py-1">
+            <!-- Top Row Fasteners -->
+            <div class="flex justify-between items-center mb-1">
+              <span class="screw-cap" aria-hidden="true"></span>
+              <span class="screw-cap" aria-hidden="true"></span>
+            </div>
+
+            <div class="px-4 sm:px-7 py-1">
+              <h1 class="text-[32px] sm:text-[36px] font-medium tracking-[-0.02em] leading-none text-[#18191B]">
+                Station 01
+              </h1>
+              <div class="text-[11px] font-semibold tracking-[0.14em] text-[#F24E1E] uppercase mt-1.5">
+                WEATHER STATION
+              </div>
+
+              <!-- Structured Telemetry Coordinates Grid -->
+              <dl class="mt-3.5 grid grid-cols-[88px_1fr] gap-y-1.5 text-[11px] items-center">
+                <dt class="text-[#56585C] font-medium tracking-[0.08em] uppercase">ID</dt>
+                <dd class="font-mono-tech font-semibold text-[#1A1B1D]">WS-001</dd>
+
+                <dt class="text-[#56585C] font-medium tracking-[0.08em] uppercase">LOCATION</dt>
+                <dd class="font-mono-tech font-medium text-[#1A1B1D]">3.139° N, 101.686° E</dd>
+
+                <dt class="text-[#56585C] font-medium tracking-[0.08em] uppercase">STATUS</dt>
+                <dd class="flex items-center gap-2 font-mono-tech font-semibold text-[#1A1B1D]">
+                  <span class="led-green"></span>
+                  <span>ONLINE</span>
+                </dd>
+              </dl>
+            </div>
+
+            <!-- Bottom Row Fasteners -->
+            <div class="flex justify-between items-center mt-1">
+              <span class="screw-cap" aria-hidden="true"></span>
+              <span class="screw-cap" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- Right Braun-Style Perforated Circular Speaker/Ventilation Grille (16x10) -->
+          <div class="w-full md:w-[36%] flex justify-start md:justify-end items-center pt-1 pr-1">
+            <div id="braun-grille" class="grid grid-cols-16 gap-[6px] sm:gap-[7px]" style="grid-template-columns: repeat(16, minmax(0, 1fr));" aria-label="Ventilation Grille">
+              <!-- Populated by JS with 160 precision holes -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. PRIMARY BLACK INSTRUMENT GLASS PANEL (REAL-TIME CONDITIONS) -->
+      <section class="px-5 pb-4">
+        <div class="instrument-glass p-4 sm:p-5 text-white">
+
+          <!-- Top Header Row inside OLED -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 bg-[#FF5500] inline-block rounded-[1px]"></span>
+              <span class="text-[11px] font-medium tracking-[0.12em] uppercase text-[#E5E7EB]">
+                REAL-TIME CONDITIONS
+              </span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 font-mono-tech text-[10px] text-[#7A7D85]">
+              <span>CH-01</span>
+              <span>•</span>
+              <span id="oled-sample-rate">1000MS POLL</span>
+            </div>
+          </div>
+
+          <!-- Main OLED Center Stage: OP-1 Visualizers + 7-Segment Display + Donut Gauge -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center py-2">
+
+            <!-- Left OP-1 Micro Visualizers & Stepped Signal Bars (4 cols) -->
+            <div class="lg:col-span-4 flex items-center justify-between sm:justify-start gap-5 pl-1">
+              <!-- OP-1 Matrix & Keycap Micro-Widgets -->
+              <div class="flex flex-col gap-2.5">
+                <div class="flex items-center gap-2.5">
+                  <!-- Dot Matrix Equalizer -->
+                  <div class="grid grid-cols-5 gap-[3px] p-1 bg-[#191B1F] rounded border border-white/10" aria-hidden="true">
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#9CA3AF] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+
+                    <span class="w-1 h-1 bg-[#9CA3AF] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#9CA3AF] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FFFFFF] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#9CA3AF] rounded-full"></span>
+
+                    <span class="w-1 h-1 bg-[#9CA3AF] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#FF5500] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+                    <span class="w-1 h-1 bg-[#4B5563] rounded-full"></span>
+                  </div>
+
+                  <!-- Miniature [C] Keycap -->
+                  <div class="w-6 h-6 rounded-[4px] bg-[#E5E5E2] text-[#111214] font-mono-tech text-[11px] font-bold flex items-center justify-center shadow border-b-2 border-[#9CA3AF]">
+                    C
+                  </div>
+
+                  <!-- Miniature Pulse Waveform SVG -->
+                  <svg width="26" height="16" viewBox="0 0 26 16" fill="none" aria-hidden="true">
+                    <path d="M1 13H6L10 3L15 13H25" stroke="#9CA3AF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Cyan & Dark Slate Grid Tile -->
+                <div class="flex items-center gap-1.5">
+                  <div class="w-4 h-4 rounded-[2px] bg-[#1F242D] border border-white/15 grid grid-cols-2 gap-[1px] p-[2px]">
+                    <span class="bg-[#38BDF8]"></span>
+                    <span class="bg-[#334155]"></span>
+                    <span class="bg-[#334155]"></span>
+                    <span class="bg-[#38BDF8]"></span>
+                  </div>
+                  <div class="w-5 h-4 rounded-[2px] bg-[#2997D8]"></div>
+                  <span class="font-mono-tech text-[9px] text-[#6B7280] tracking-wider ml-1">SYN-OK</span>
+                </div>
+              </div>
+
+              <!-- 5-Bar Stepped Orange Signal Meter -->
+              <div class="flex items-end gap-[4px] h-9 pb-1" aria-label="Telemetry Signal Strength">
+                <span class="w-[4px] h-[8px] bg-[#FF5500] rounded-[1px]"></span>
+                <span class="w-[4px] h-[13px] bg-[#FF5500] rounded-[1px]"></span>
+                <span class="w-[4px] h-[19px] bg-[#FF5500] rounded-[1px]"></span>
+                <span class="w-[4px] h-[25px] bg-[#FF5500] rounded-[1px]"></span>
+                <span class="w-[4px] h-[31px] bg-[#FF5500] rounded-[1px]"></span>
+              </div>
+            </div>
+
+            <!-- Center Large 7-Segment Numerical Readout (5 cols) -->
+            <div class="lg:col-span-5 flex items-center justify-center gap-3">
+              <!-- Custom SVG 7-Segment Display Container -->
+              <div id="seven-segment-display" class="flex items-center justify-center" aria-live="polite">
+                <!-- Rendered dynamically by crisp 7-segment SVG generator -->
+              </div>
+
+              <!-- Unit & Active Parameter Pill -->
+              <div class="flex flex-col items-start justify-between h-[72px] py-0.5">
+                <span id="oled-unit-label" class="text-[20px] font-medium text-[#E5E7EB] leading-none">°C</span>
+                <span id="oled-param-badge" class="px-2.5 py-1 rounded-[4px] border border-[#FF5500] text-[#FF5500] font-mono-tech text-[10.5px] font-semibold tracking-[0.08em] uppercase bg-[#FF5500]/10">
+                  TEMP
+                </span>
+              </div>
+            </div>
+
+            <!-- Right OP-1 Segmented 4-Quadrant Donut & Mini Vertical Bar Meter (3 cols) -->
+            <div class="lg:col-span-3 flex items-center justify-center lg:justify-end gap-5 pr-2">
+              <!-- Segmented Donut Ring -->
+              <svg width="56" height="56" viewBox="0 0 56 56" aria-label="Sensor Distribution Ring">
+                <!-- Top-Left Orange -->
+                <path d="M 26 6 A 22 22 0 0 0 6 26 L 14 26 A 14 14 0 0 1 26 14 Z" fill="#FF5500"/>
+                <!-- Top-Right Crimson/Magenta -->
+                <path d="M 30 6 A 22 22 0 0 1 50 26 L 42 26 A 14 14 0 0 0 30 14 Z" fill="#E11D48"/>
+                <!-- Bottom-Right Cyan -->
+                <path d="M 50 30 A 22 22 0 0 1 30 50 L 30 42 A 14 14 0 0 0 42 30 Z" fill="#38BDF8"/>
+                <!-- Bottom-Left Amber -->
+                <path d="M 26 50 A 22 22 0 0 1 6 30 L 14 30 A 14 14 0 0 0 26 42 Z" fill="#F59E0B"/>
+              </svg>
+
+              <!-- Vertical Micro-Level Stack -->
+              <div class="grid grid-cols-2 gap-1.5" aria-hidden="true">
+                <div class="flex flex-col gap-[3px]">
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#374151]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#374151]"></span>
+                </div>
+                <div class="flex flex-col gap-[3px]">
+                  <span class="w-2 h-[3px] bg-[#374151]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#374151]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                  <span class="w-2 h-[3px] bg-[#FF5500]"></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Row Inside OLED: 7 Sub-Readout Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mt-3 pt-1">
+            <button type="button" data-param="TEMP" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-orange"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">TEMP</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">31.6 <span class="text-[10px] text-[#9CA3AF]">°C</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="HUM" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-orange"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">HUM</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">82 <span class="text-[10px] text-[#9CA3AF]">%</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="PRESS" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-orange"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">PRESS</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">1009 <span class="text-[10px] text-[#9CA3AF]">hPa</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="WIND" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-muted"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">WIND</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">4.2 <span class="text-[10px] text-[#9CA3AF]">m/s</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="RAIN" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-muted"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">RAIN</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">0.0 <span class="text-[10px] text-[#9CA3AF]">mm</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="SOLAR" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-orange"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">SOLAR</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">738 <span class="text-[10px] text-[#9CA3AF]">W/m²</span></div>
+              </div>
+            </button>
+
+            <button type="button" data-param="UV" class="oled-subcard text-left px-3 py-2 rounded-[7px] bg-[#16181C] border border-white/15 hover:border-[#FF5500]/70 transition flex items-center gap-2.5">
+              <span class="led-crimson"></span>
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-wider text-[#8E929B]">UV</div>
+                <div class="text-[12.5px] font-mono-tech font-semibold text-white">7.3</div>
+              </div>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. TACTILE HARDWARE CONTROL STRIP (KNOBS & PUSH-BUTTONS) -->
+      <section class="panel-seam px-5 py-3.5 flex flex-wrap items-center justify-between gap-5">
+
+        <!-- Left White Encoder Knob + Time Range Buttons -->
+        <div class="flex items-center gap-4 sm:gap-5">
+          <div id="knob-time" class="rotary-knob-wrapper" title="Click to cycle Time Range" role="button" tabindex="0" aria-label="Time Range Rotary Encoder">
+            <div id="knob-time-inner" class="rotary-knob-white">
+              <div class="rotary-knob-white-cap"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#4B4D52]">TIME RANGE</span>
+            <div class="flex items-center gap-1.5" role="group" aria-label="Time Range Selector">
+              <button type="button" data-range="1H" class="range-btn hw-key px-3 py-1.5 text-[10.5px]">1H</button>
+              <button type="button" data-range="24H" class="range-btn hw-key active-orange px-3 py-1.5 text-[10.5px]">24H</button>
+              <button type="button" data-range="7D" class="range-btn hw-key px-3 py-1.5 text-[10.5px]">7D</button>
+              <button type="button" data-range="30D" class="range-btn hw-key px-3 py-1.5 text-[10.5px]">30D</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Parameter Buttons + Far-Right Orange Encoder Knob -->
+        <div class="flex items-center gap-4 sm:gap-6 flex-wrap sm:flex-nowrap ml-auto">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#4B4D52]">PARAMETER</span>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Telemetry Parameter Selector">
+              <button type="button" data-param="TEMP" class="param-btn hw-key active-orange px-3 py-1.5 text-[10.5px]">TEMP</button>
+              <button type="button" data-param="HUM" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">HUM</button>
+              <button type="button" data-param="PRESS" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">PRESS</button>
+              <button type="button" data-param="WIND" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">WIND</button>
+              <button type="button" data-param="RAIN" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">RAIN</button>
+              <button type="button" data-param="SOLAR" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">SOLAR</button>
+              <button type="button" data-param="UV" class="param-btn hw-key px-3 py-1.5 text-[10.5px]">UV</button>
+            </div>
+          </div>
+
+          <div id="knob-param" class="rotary-knob-wrapper" title="Click to cycle Parameter" role="button" tabindex="0" aria-label="Parameter Rotary Encoder">
+            <div id="knob-param-inner" class="rotary-knob-orange">
+              <div class="rotary-knob-orange-cap"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 5. MIDDLE SPLIT SECTION: DARK GLASS TELEMETRY CHART + RIGHT STATUS MODULES -->
+      <section class="px-5 pt-4 pb-3 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left (8 cols / ~67%): Main Dark Glass Telemetry Chart -->
+        <div class="lg:col-span-8 instrument-glass p-4 sm:p-5 text-white flex flex-col justify-between">
+          <!-- Chart Top Readout Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-[#FF5500] inline-block rounded-[1px]"></span>
+                <span id="chart-title" class="text-[11px] font-medium tracking-[0.12em] uppercase text-[#D1D5DB]">TEMPERATURE</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="chart-main-val" class="text-[34px] font-medium tracking-tight leading-none text-white">31.6</span>
+                <span id="chart-main-unit" class="text-[14px] text-[#9CA3AF]">°C</span>
+              </div>
+            </div>
+
+            <!-- Latest / Min / Max Telemetry Summary -->
+            <div class="flex items-center gap-6 sm:gap-8 pt-1">
+              <div>
+                <div class="text-[9.5px] font-mono-tech tracking-[0.08em] text-[#7D828C] uppercase">LATEST</div>
+                <div id="chart-stat-latest" class="font-mono-tech text-[13px] font-semibold text-white mt-0.5">31.6 °C</div>
+              </div>
+              <div>
+                <div id="chart-stat-min-label" class="text-[9.5px] font-mono-tech tracking-[0.08em] text-[#7D828C] uppercase">MIN (24H)</div>
+                <div id="chart-stat-min" class="font-mono-tech text-[13px] font-semibold text-white mt-0.5">24.8 °C</div>
+              </div>
+              <div>
+                <div id="chart-stat-max-label" class="text-[9.5px] font-mono-tech tracking-[0.08em] text-[#7D828C] uppercase">MAX (24H)</div>
+                <div id="chart-stat-max" class="font-mono-tech text-[13px] font-semibold text-white mt-0.5">32.1 °C</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Telemetry Graph -->
+          <div class="relative w-full h-[185px] select-none" id="chart-container">
+            <svg id="telemetry-chart-svg" class="w-full h-full overflow-visible" viewBox="0 0 680 185" preserveAspectRatio="none">
+              <!-- Gridlines, Y-axis labels, area fill, polyline & interactive crosshair generated by JS -->
+            </svg>
+            <!-- Floating Callout Badge (positioned dynamically) -->
+            <div id="chart-callout" class="pointer-events-none absolute top-4 right-8 bg-[#181A1E]/95 border border-white/25 rounded-[4px] px-2.5 py-1 font-mono-tech text-[10.5px] leading-tight text-white shadow-lg">
+              <div id="callout-val" class="font-semibold">31.6 °C</div>
+              <div id="callout-time" class="text-[#9CA3AF] text-[9.5px]">07:41</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (4 cols / ~33%): Two Stacked Light-Grey Recessed Cards -->
+        <div class="lg:col-span-4 flex flex-col gap-3.5 justify-between">
+
+          <!-- Station Status Module -->
+          <div class="recessed-module p-4 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+                <h2 class="text-[11px] font-bold tracking-[0.1em] uppercase text-[#1A1B1D]">STATION STATUS</h2>
+              </div>
+              <span class="text-[#6E7075] text-[13px] font-mono-tech">&rsaquo;</span>
+            </div>
+
+            <div class="space-y-2 text-[11px]">
+              <div class="grid grid-cols-[18px_92px_1fr] items-center">
+                <span class="led-green"></span>
+                <span class="font-semibold text-[#1F2023]">FTP Sync</span>
+                <span id="status-ftp-sync" class="font-mono-tech text-[10.5px] text-[#3E4044]">OK (Last: 07:41:00)</span>
+              </div>
+              <div class="grid grid-cols-[18px_92px_1fr] items-center">
+                <span class="led-green"></span>
+                <span class="font-semibold text-[#1F2023]">Parser</span>
+                <span class="font-mono-tech text-[10.5px] text-[#3E4044]">OK (0 errors)</span>
+              </div>
+              <div class="grid grid-cols-[18px_92px_1fr] items-center">
+                <span class="led-green"></span>
+                <span class="font-semibold text-[#1F2023]">Database</span>
+                <span class="font-mono-tech text-[10.5px] text-[#3E4044]">OK</span>
+              </div>
+              <div class="grid grid-cols-[18px_92px_1fr] items-center">
+                <span class="led-green"></span>
+                <span class="font-semibold text-[#1F2023]">FTP Mirror</span>
+                <span class="font-mono-tech text-[10.5px] text-[#3E4044]">OK</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sync Activity Module -->
+          <div class="recessed-module p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+                <h2 class="text-[11px] font-bold tracking-[0.1em] uppercase text-[#1A1B1D]">SYNC ACTIVITY</h2>
+              </div>
+              <span class="text-[#6E7075] text-[13px] font-mono-tech">&rsaquo;</span>
+            </div>
+
+            <div class="text-right font-mono-tech text-[10px] text-[#55575B] mb-2">
+              12 files (last 1h)
+            </div>
+
+            <!-- 21-Bar Activity Histogram (Grey & Bright Orange) -->
+            <div id="sync-histogram" class="h-11 flex items-end justify-between gap-[3px] pt-1" aria-label="Sync Activity Bar Chart">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 6. 7-COLUMN SENSOR SUMMARY CARD ROW -->
+      <section class="px-5 py-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" id="sensor-cards-grid">
+
+          <!-- 1. TEMPERATURE -->
+          <div data-param="TEMP" class="sensor-card selected p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                <circle cx="11.5" cy="17.5" r="1.5" fill="#F24E1E" stroke="none"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">TEMPERATURE</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">31.6</span>
+                <span class="text-[11px] font-medium text-[#56585C] ml-0.5">°C</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. HUMIDITY -->
+          <div data-param="HUM" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">HUMIDITY</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">82</span>
+                <span class="text-[11px] font-medium text-[#56585C] ml-0.5">%</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. PRESSURE -->
+          <div data-param="PRESS" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 12l4-4"/>
+                <path d="M8 16h8" stroke-opacity="0.35"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">PRESSURE</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[21px] font-semibold tracking-tight text-[#18191B]">1009</span>
+                <span class="text-[10.5px] font-medium text-[#56585C] ml-0.5">hPa</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. WIND -->
+          <div data-param="WIND" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">WIND</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">4.2</span>
+                <span class="text-[10.5px] font-medium text-[#56585C] ml-0.5">m/s</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. RAINFALL -->
+          <div data-param="RAIN" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/>
+                <path d="M8 19v2m4-3v2m4-1v2"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">RAINFALL</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">0.0</span>
+                <span class="text-[10.5px] font-medium text-[#56585C] ml-0.5">mm</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. SOLAR -->
+          <div data-param="SOLAR" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">SOLAR</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">738</span>
+                <span class="text-[10px] font-medium text-[#56585C] ml-0.5">W/m²</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. UV INDEX -->
+          <div data-param="UV" class="sensor-card p-3.5 flex flex-col justify-between min-h-[116px]">
+            <div>
+              <svg class="w-5 h-5 text-[#222326] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4"/>
+              </svg>
+              <div class="text-[9.5px] font-semibold tracking-[0.08em] uppercase text-[#56585C]">UV INDEX</div>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div class="leading-none">
+                <span class="text-[22px] font-semibold tracking-tight text-[#18191B]">7.3</span>
+              </div>
+              <div class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+                <span class="w-[2.5px] h-[4px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[7px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[10px] bg-[#F24E1E]"></span>
+                <span class="w-[2.5px] h-[13px] bg-[#F24E1E]"></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 7. BOTTOM SPLIT SECTION: TELEMETRY STREAM (LIVE) + LATEST FILES -->
+      <section class="px-5 pt-2.5 pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left (7 cols / ~58%): Telemetry Stream Live Console -->
+        <div class="lg:col-span-7 recessed-module p-3.5 flex flex-col">
+          <!-- Console Top Header -->
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+              <h2 class="text-[11px] font-bold tracking-[0.1em] uppercase text-[#1A1B1D]">
+                TELEMETRY STREAM <span id="stream-status-tag" class="text-[#56585C] font-semibold">(LIVE)</span>
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggle-stream-btn" class="px-2 py-1 rounded hover:bg-black/10 text-[#1A1B1D] transition" title="Pause / Resume Live Stream" aria-label="Pause or Resume Telemetry Stream">
+                <svg id="icon-pause" class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                  <rect x="3" y="2" width="3.5" height="12" rx="0.5"/>
+                  <rect x="9.5" y="2" width="3.5" height="12" rx="0.5"/>
+                </svg>
+                <svg id="icon-play" class="w-3.5 h-3.5 hidden" viewBox="0 0 16 16" fill="currentColor">
+                  <polygon points="3,2 14,8 3,14"/>
+                </svg>
+              </button>
+              <button type="button" id="expand-stream-btn" class="px-2 py-1 rounded hover:bg-black/10 text-[#1A1B1D] transition" title="Inspect Full Telemetry Buffer" aria-label="Inspect Full Telemetry Buffer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>
+                  <path d="M7 9l4.5-4.5M8 4.5h3.5V8"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recessed Obsidian Glass Log Screen -->
+          <div id="telemetry-log-box" class="instrument-glass p-3.5 h-[176px] overflow-y-auto telemetry-scroll font-mono-tech text-[10.5px] leading-[1.68] text-[#E5E7EB]">
+            <!-- Populated and live-updated by JS -->
+          </div>
+        </div>
+
+        <!-- Right (5 cols / ~42%): Latest Files Module -->
+        <div class="lg:col-span-5 recessed-module p-3.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+              <h2 class="text-[11px] font-bold tracking-[0.1em] uppercase text-[#1A1B1D]">LATEST FILES</h2>
+            </div>
+            <span class="text-[#6E7075] text-[13px] font-mono-tech">&rsaquo;</span>
+          </div>
+
+          <div id="latest-files-list" class="divide-y divide-black/10">
+            <!-- Interactive File Rows rendered by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 8. CHASSIS FOOTER WITH BRAUN DIAGONAL LOUVERS -->
+      <footer class="border-t border-black/10 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 bg-[#DFDFDC]">
+        <div class="flex items-center gap-4">
+          <!-- 5 Diagonal Braun Louver Slashes -->
+          <div class="flex items-center gap-[5px]" aria-hidden="true">
+            <span class="w-[2.5px] h-3.5 bg-[#2A2B2E] rotate-[24deg] inline-block rounded-[1px]"></span>
+            <span class="w-[2.5px] h-3.5 bg-[#2A2B2E] rotate-[24deg] inline-block rounded-[1px]"></span>
+            <span class="w-[2.5px] h-3.5 bg-[#2A2B2E] rotate-[24deg] inline-block rounded-[1px]"></span>
+            <span class="w-[2.5px] h-3.5 bg-[#2A2B2E] rotate-[24deg] inline-block rounded-[1px]"></span>
+            <span class="w-[2.5px] h-3.5 bg-[#2A2B2E] rotate-[24deg] inline-block rounded-[1px]"></span>
+          </div>
+          <span class="font-mono-tech text-[10px] font-medium tracking-[0.06em] text-[#3C3E42]">WTRP v1.0.0</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-[9.5px] font-medium tracking-[0.22em] text-[#3C3E42] uppercase">
+            WEATHER &nbsp; TELEMETRY &nbsp; RELAY &nbsp; PLATFORM
+          </span>
+          <span class="w-3 h-3 rounded-[2px] bg-[#F24E1E] inline-flex items-center justify-center text-[7px] font-bold text-white shadow-sm">
+            R
+          </span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- TELEMETRY FILE INSPECTOR MODAL -->
+  <div id="file-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-file-title">
+    <div class="bg-[#E4E4E2] border border-white rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-black/10">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-[#F24E1E] inline-block rounded-[1px]"></span>
+          <h3 id="modal-file-title" class="font-mono-tech text-[12px] font-bold text-[#1A1B1D]">20261203_0741.txt</h3>
+        </div>
+        <button type="button" id="close-modal-btn" class="hw-key px-2.5 py-1 text-[10px]">CLOSE [ESC]</button>
+      </div>
+      <div class="mt-3 instrument-glass p-4 text-white font-mono-tech text-[11px] leading-relaxed">
+        <pre id="modal-file-content" class="whitespace-pre-wrap text-[#E5E7EB]"></pre>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-[10.5px] text-[#56585C] font-mono-tech">
+        <span id="modal-file-meta">SIZE: 2.1 KB • CRC32: OK</span>
+        <button type="button" id="copy-file-btn" class="hw-key px-3 py-1 text-[10px]">COPY PAYLOAD</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // -------------------------------------------------------------
+      // 1. TELEMETRY DATA MODEL (Matching Reference Industrial Unit)
+      // -------------------------------------------------------------
+      const PARAMETERS = {
+        TEMP: {
+          key: 'TEMP',
+          label: 'TEMPERATURE',
+          value: '31.6',
+          unit: '°C',
+          min24: '24.8 °C',
+          max24: '32.1 °C',
+          yTicks: ['34.0', '32.0', '30.0', '28.0', '26.0', '24.0'],
+          yMin: 24.0,
+          yMax: 34.0,
+          series24H: [
+            25.8, 25.4, 25.1, 24.9, 25.3, 25.0, 26.2, 26.8,
+            26.6, 27.4, 27.3, 28.4, 28.6, 28.1, 29.2, 29.7,
+            29.6, 30.3, 30.8, 31.4, 31.9, 31.4, 31.8, 31.3, 31.6
+          ]
+        },
+        HUM: {
+          key: 'HUM',
+          label: 'HUMIDITY',
+          value: '82',
+          unit: '%',
+          min24: '64 %',
+          max24: '91 %',
+          yTicks: ['100', '90', '80', '70', '60', '50'],
+          yMin: 50,
+          yMax: 100,
+          series24H: [
+            89, 90, 91, 89, 88, 86, 85, 83,
+            81, 79, 76, 73, 70, 68, 66, 65,
+            67, 70, 73, 76, 78, 80, 81, 82, 82
+          ]
+        },
+        PRESS: {
+          key: 'PRESS',
+          label: 'PRESSURE',
+          value: '1009',
+          unit: 'hPa',
+          min24: '1007 hPa',
+          max24: '1012 hPa',
+          yTicks: ['1014', '1012', '1010', '1008', '1006', '1004'],
+          yMin: 1004,
+          yMax: 1014,
+          series24H: [
+            1010.2, 1010.5, 1010.8, 1011.2, 1011.6, 1011.9, 1011.5, 1011.0,
+            1010.4, 1009.8, 1009.1, 1008.5, 1007.9, 1007.4, 1007.2, 1007.6,
+            1008.0, 1008.4, 1008.7, 1008.9, 1009.1, 1009.0, 1008.9, 1009.0, 1009.0
+          ]
+        },
+        WIND: {
+          key: 'WIND',
+          label: 'WIND',
+          value: '4.2',
+          unit: 'm/s',
+          min24: '0.8 m/s',
+          max24: '6.4 m/s',
+          yTicks: ['8.0', '6.4', '4.8', '3.2', '1.6', '0.0'],
+          yMin: 0.0,
+          yMax: 8.0,
+          series24H: [
+            1.2, 1.4, 1.1, 0.9, 1.3, 1.8, 2.2, 2.7,
+            3.1, 3.8, 4.4, 5.1, 5.8, 6.2, 5.9, 5.3,
+            4.9, 4.6, 4.1, 3.9, 4.4, 4.0, 4.3, 4.1, 4.2
+          ]
+        },
+        RAIN: {
+          key: 'RAIN',
+          label: 'RAINFALL',
+          value: '0.0',
+          unit: 'mm',
+          min24: '0.0 mm',
+          max24: '2.4 mm',
+          yTicks: ['5.0', '4.0', '3.0', '2.0', '1.0', '0.0'],
+          yMin: 0.0,
+          yMax: 5.0,
+          series24H: [
+            0.0, 0.0, 0.0, 0.2, 0.8, 1.4, 0.4, 0.0,
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+          ]
+        },
+        SOLAR: {
+          key: 'SOLAR',
+          label: 'SOLAR',
+          value: '738',
+          unit: 'W/m²',
+          min24: '0 W/m²',
+          max24: '892 W/m²',
+          yTicks: ['1000', '800', '600', '400', '200', '0'],
+          yMin: 0,
+          yMax: 1000,
+          series24H: [
+            0, 0, 0, 0, 12, 85, 220, 390,
+            540, 680, 795, 865, 890, 845, 790, 760,
+            745, 738, 725, 742, 730, 735, 740, 736, 738
+          ]
+        },
+        UV: {
+          key: 'UV',
+          label: 'UV INDEX',
+          value: '7.3',
+          unit: '',
+          min24: '0.0',
+          max24: '9.4',
+          yTicks: ['10.0', '8.0', '6.0', '4.0', '2.0', '0.0'],
+          yMin: 0.0,
+          yMax: 10.0,
+          series24H: [
+            0.0, 0.0, 0.0, 0.0, 0.2, 1.1, 2.4, 4.1,
+            5.8, 7.2, 8.4, 9.1, 9.3, 8.8, 8.1, 7.7,
+            7.5, 7.4, 7.2, 7.3, 7.1, 7.2, 7.4, 7.3, 7.3
+          ]
+        }
+      };
+
+      const PARAM_ORDER = ['TEMP', 'HUM', 'PRESS', 'WIND', 'RAIN', 'SOLAR', 'UV'];
+      const RANGE_ORDER = ['1H', '24H', '7D', '30D'];
+
+      const RANGE_MULTIPLIERS = {
+        '1H':  { offset: 0.15, xLabels: ['06:45', '06:55', '07:05', '07:15', '07:25', '07:35', '07:41'] },
+        '24H': { offset: 0.00, xLabels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '21:00'] },
+        '7D':  { offset: -0.4, xLabels: ['NOV 27', 'NOV 28', 'NOV 29', 'NOV 30', 'DEC 01', 'DEC 02', 'DEC 03'] },
+        '30D': { offset: -0.7, xLabels: ['NOV 04', 'NOV 09', 'NOV 14', 'NOV 19', 'NOV 24', 'NOV 29', 'DEC 03'] }
+      };
+
+      let state = {
+        activeParam: 'TEMP',
+        activeRange: '24H',
+        streamPaused: false,
+        recordId: 5329314,
+        clockSeconds: 7 * 3600 + 41 * 60 + 23 // Starts at 07:41:23 UTC as shown in hardware readout
+      };
+
+      // -------------------------------------------------------------
+      // 2. CRISP CUSTOM 7-SEGMENT SVG RENDERER
+      // -------------------------------------------------------------
+      const SEGMENT_MAP = {
+        '0': [1, 1, 1, 1, 1, 1, 0],
+        '1': [0, 1, 1, 0, 0, 0, 0],
+        '2': [1, 1, 0, 1, 1, 0, 1],
+        '3': [1, 1, 1, 1, 0, 0, 1],
+        '4': [0, 1, 1, 0, 0, 1, 1],
+        '5': [1, 0, 1, 1, 0, 1, 1],
+        '6': [1, 0, 1, 1, 1, 1, 1],
+        '7': [1, 1, 1, 0, 0, 0, 0],
+        '8': [1, 1, 1, 1, 1, 1, 1],
+        '9': [1, 1, 1, 1, 0, 1, 1],
+        '-': [0, 0, 0, 0, 0, 0, 1],
+        ' ': [0, 0, 0, 0, 0, 0, 0]
+      };
+
+      function renderSevenSegment(valueStr) {
+        const container = document.getElementById('seven-segment-display');
+        // Pad to show ghosted leading 8 digit just like the OLED display
+        const chars = valueStr.split('');
+        const hasDecimal = chars.includes('.');
+        const cleanDigits = chars.filter(c => c !== '.');
+        while (cleanDigits.length < 3) {
+          cleanDigits.unshift(' ');
+        }
+
+        const decimalIndex = hasDecimal ? valueStr.replace('.', '').length - (valueStr.length - 1 - valueStr.indexOf('.')) - 1 : -1;
+        // Adjust decimal index after padding
+        const padOffset = cleanDigits.length - chars.filter(c => c !== '.').length;
+        const activeDotPos = hasDecimal ? decimalIndex + padOffset : -1;
+
+        let svgParts = [];
+        const digitW = 46;
+        const digitH = 78;
+        const gap = 10;
+        const totalW = cleanDigits.length * (digitW + gap);
+
+        cleanDigits.forEach((ch, idx) => {
+          const x = idx * (digitW + gap);
+          const segs = SEGMENT_MAP[ch] || SEGMENT_MAP[' '];
+          const offColor = '#222429';
+          const onColor = '#FFFFFF';
+
+          // Beveled 7-segment polygons (A, B, C, D, E, F, G)
+          const polygons = [
+            // A (top)
+            `${x + 7},3 ${x + 39},3 ${x + 34},9 ${x + 12},9`,
+            // B (top-right)
+            `${x + 41},5 ${x + 41},37 ${x + 35},33 ${x + 35},11`,
+            // C (bottom-right)
+            `${x + 41},41 ${x + 41},73 ${x + 35},67 ${x + 35},45`,
+            // D (bottom)
+            `${x + 7},75 ${x + 39},75 ${x + 34},69 ${x + 12},69`,
+            // E (bottom-left)
+            `${x + 5},41 ${x + 5},73 ${x + 11},67 ${x + 11},45`,
+            // F (top-left)
+            `${x + 5},5 ${x + 5},37 ${x + 11},33 ${x + 11},11`,
+            // G (middle)
+            `${x + 8},39 ${x + 12},35 ${x + 34},35 ${x + 38},39 ${x + 34},43 ${x + 12},43`
+          ];
+
+          polygons.forEach((pts, sIdx) => {
+            const lit = segs[sIdx] === 1;
+            svgParts.push(
+              `<polygon points="${pts}" fill="${lit ? onColor : offColor}" ${lit ? 'filter="url(#seg-glow)"' : ''} />`
+            );
+          });
+
+          // Decimal point after digit if applicable
+          if (idx === activeDotPos) {
+            svgParts.push(
+              `<circle cx="${x + digitW + 4}" cy="71" r="3.6" fill="#FFFFFF" filter="url(#seg-glow)" />`
+            );
+          }
+        });
+
+        container.innerHTML = `
+          <svg width="${totalW}" height="${digitH}" viewBox="0 0 ${totalW} ${digitH}" class="max-w-full h-auto">
+            <defs>
+              <filter id="seg-glow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="0" stdDeviation="1.4" flood-color="#FFFFFF" flood-opacity="0.45"/>
+              </filter>
+            </defs>
+            ${svgParts.join('')}
+          </svg>
+        `;
+      }
+
+      // -------------------------------------------------------------
+      // 3. BRAUN PERFORATED GRILLE & SYNC HISTOGRAM INITIALIZATION
+      // -------------------------------------------------------------
+      function buildBraunGrille() {
+        const grille = document.getElementById('braun-grille');
+        let html = '';
+        for (let i = 0; i < 160; i++) {
+          html += '<span class="grille-hole"></span>';
+        }
+        grille.innerHTML = html;
+      }
+
+      function buildSyncHistogram() {
+        const hist = document.getElementById('sync-histogram');
+        const bars = [
+          { h: 28, orange: false },
+          { h: 18, orange: false },
+          { h: 32, orange: false },
+          { h: 36, orange: false },
+          { h: 48, orange: false },
+          { h: 72, orange: true },
+          { h: 64, orange: true },
+          { h: 98, orange: true },
+          { h: 68, orange: true },
+          { h: 42, orange: false },
+          { h: 45, orange: false },
+          { h: 34, orange: false },
+          { h: 30, orange: false },
+          { h: 52, orange: false },
+          { h: 62, orange: false },
+          { h: 76, orange: true },
+          { h: 58, orange: false },
+          { h: 46, orange: false },
+          { h: 38, orange: false },
+          { h: 32, orange: false },
+          { h: 24, orange: false }
+        ];
+        hist.innerHTML = bars.map(b => `
+          <span class="flex-1 rounded-[1.5px] transition-all duration-300" style="height:${b.h}%; background-color:${b.orange ? '#F24E1E' : '#96989D'};"></span>
+        `).join('');
+      }
+
+      // -------------------------------------------------------------
+      // 4. INTERACTIVE TELEMETRY CHART RENDERER
+      // -------------------------------------------------------------
+      function renderTelemetryChart() {
+        const param = PARAMETERS[state.activeParam];
+        const rangeCfg = RANGE_MULTIPLIERS[state.activeRange];
+        const svg = document.getElementById('telemetry-chart-svg');
+
+        const width = 680;
+        const height = 185;
+        const padLeft = 38;
+        const padRight = 24;
+        const padTop = 10;
+        const padBottom = 24;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        // Horizontal Gridlines & Y-Axis Labels
+        const yTicks = param.yTicks;
+        let gridSvg = '';
+        yTicks.forEach((tickLabel, idx) => {
+          const y = padTop + (idx / (yTicks.length - 1)) * plotH;
+          gridSvg += `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+            <text x="${padLeft - 8}" y="${y + 3}" text-anchor="end" fill="#8C919B" font-family="JetBrains Mono, monospace" font-size="9.5">${tickLabel}</text>
+          `;
+        });
+
+        // X-Axis Labels
+        const xLabels = rangeCfg.xLabels;
+        xLabels.forEach((lbl, idx) => {
+          const x = padLeft + (idx / (xLabels.length - 1)) * plotW;
+          gridSvg += `
+            <text x="${x}" y="${height - 5}" text-anchor="middle" fill="#8C919B" font-family="JetBrains Mono, monospace" font-size="9.5">${lbl}</text>
+          `;
+        });
+
+        // Compute plotted coordinates
+        const rawSeries = param.series24H;
+        const points = rawSeries.map((val, idx) => {
+          const adjustedVal = idx === rawSeries.length - 1
+            ? parseFloat(param.value)
+            : Math.min(param.yMax, Math.max(param.yMin, val + rangeCfg.offset));
+          const ratioY = (adjustedVal - param.yMin) / (param.yMax - param.yMin || 1);
+          const x = padLeft + (idx / (rawSeries.length - 1)) * plotW;
+          const y = padTop + plotH - ratioY * plotH;
+          return { x, y, val: adjustedVal };
+        });
+
+        const polylinePoints = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const lastPt = points[points.length - 1];
+        const firstPt = points[0];
+        const areaPoints = `${firstPt.x.toFixed(1)},${padTop + plotH} ${polylinePoints} ${lastPt.x.toFixed(1)},${padTop + plotH}`;
+
+        // Update callout badge
+        const unitSuffix = param.unit ? ` ${param.unit}` : '';
+        document.getElementById('callout-val').textContent = `${param.value}${unitSuffix}`;
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="orangeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF5500" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#FF5500" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          <!-- Vertical Terminal Reference Line -->
+          <line x1="${lastPt.x}" y1="${padTop}" x2="${lastPt.x}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+          <!-- Translucent Fill Under Curve -->
+          <polygon points="${areaPoints}" fill="url(#orangeAreaGrad)" />
+          <!-- Crisp Safety Orange Telemetry Polyline -->
+          <polyline fill="none" stroke="#FF5500" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />
+          <!-- Hover Crosshair (hidden until mousemove) -->
+          <line id="hover-vline" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.35)" stroke-dasharray="3 3" stroke-width="1" visibility="hidden" />
+          <circle id="hover-dot" cx="0" cy="0" r="4" fill="#FF5500" stroke="#FFFFFF" stroke-width="1.5" visibility="hidden" />
+          <!-- Terminal Node Dot -->
+          <circle cx="${lastPt.x}" cy="${lastPt.y}" r="4" fill="#FFFFFF" stroke="#FF5500" stroke-width="1.5" />
+        `;
+
+        // Interactive hover scrub across chart points
+        svg.onmousemove = (e) => {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((e.clientX - rect.left) / rect.width) * width;
+          let nearest = points[0];
+          let minDist = Infinity;
+          points.forEach((pt, idx) => {
+            const d = Math.abs(pt.x - relX);
+            if (d < minDist) {
+              minDist = d;
+              nearest = { ...pt, idx };
+            }
+          });
+          const vline = document.getElementById('hover-vline');
+          const hdot = document.getElementById('hover-dot');
+          if (vline && hdot) {
+            vline.setAttribute('x1', nearest.x);
+            vline.setAttribute('x2', nearest.x);
+            vline.setAttribute('visibility', 'visible');
+            hdot.setAttribute('cx', nearest.x);
+            hdot.setAttribute('cy', nearest.y);
+            hdot.setAttribute('visibility', 'visible');
+          }
+          const formatted = Number.isInteger(parseFloat(param.value))
+            ? Math.round(nearest.val).toString()
+            : nearest.val.toFixed(1);
+          document.getElementById('callout-val').textContent = `${formatted}${unitSuffix}`;
+          const hour = String(Math.min(23, Math.floor((nearest.idx / 24) * 24))).padStart(2, '0');
+          document.getElementById('callout-time').textContent = `${hour}:00`;
+        };
+
+        svg.onmouseleave = () => {
+          const vline = document.getElementById('hover-vline');
+          const hdot = document.getElementById('hover-dot');
+          if (vline) vline.setAttribute('visibility', 'hidden');
+          if (hdot) hdot.setAttribute('visibility', 'hidden');
+          document.getElementById('callout-val').textContent = `${param.value}${unitSuffix}`;
+          document.getElementById('callout-time').textContent = '07:41';
+        };
+      }
+
+      // -------------------------------------------------------------
+      // 5. SYNCHRONIZE ALL HARDWARE DISPLAYS ON PARAMETER / RANGE CHANGE
+      // -------------------------------------------------------------
+      function updateDashboardState() {
+        const param = PARAMETERS[state.activeParam];
+        const unitSuffix = param.unit ? ` ${param.unit}` : '';
+
+        // 1. Update Main OLED 7-Segment Readout & Badges
+        renderSevenSegment(param.value);
+        document.getElementById('oled-unit-label').textContent = param.unit || 'IDX';
+        document.getElementById('oled-param-badge').textContent = param.key;
+
+        // 2. Update Chart Header Stats
+        document.getElementById('chart-title').textContent = param.label;
+        document.getElementById('chart-main-val').textContent = param.value;
+        document.getElementById('chart-main-unit').textContent = param.unit;
+        document.getElementById('chart-stat-latest').textContent = `${param.value}${unitSuffix}`;
+        document.getElementById('chart-stat-min-label').textContent = `MIN (${state.activeRange})`;
+        document.getElementById('chart-stat-max-label').textContent = `MAX (${state.activeRange})`;
+        document.getElementById('chart-stat-min').textContent = param.min24;
+        document.getElementById('chart-stat-max').textContent = param.max24;
+
+        // 3. Update Parameter Push-Buttons & Sensor Cards
+        document.querySelectorAll('.param-btn').forEach(btn => {
+          btn.classList.toggle('active-orange', btn.dataset.param === state.activeParam);
+        });
+        document.querySelectorAll('.sensor-card').forEach(card => {
+          card.classList.toggle('selected', card.dataset.param === state.activeParam);
+        });
+        document.querySelectorAll('.oled-subcard').forEach(sub => {
+          if (sub.dataset.param === state.activeParam) {
+            sub.classList.add('border-[#FF5500]', 'bg-[#1E2026]');
+            sub.classList.remove('border-white/15', 'bg-[#16181C]');
+          } else {
+            sub.classList.remove('border-[#FF5500]', 'bg-[#1E2026]');
+            sub.classList.add('border-white/15', 'bg-[#16181C]');
+          }
+        });
+
+        // 4. Update Time Range Push-Buttons
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.classList.toggle('active-orange', btn.dataset.range === state.activeRange);
+        });
+
+        // 5. Rotate Physical Encoder Knobs Visually
+        const pIdx = PARAM_ORDER.indexOf(state.activeParam);
+        const rIdx = RANGE_ORDER.indexOf(state.activeRange);
+        document.getElementById('knob-param-inner').style.transform = `rotate(${pIdx * 42 - 90}deg)`;
+        document.getElementById('knob-time-inner').style.transform = `rotate(${rIdx * 55 - 60}deg)`;
+
+        // 6. Redraw Chart
+        renderTelemetryChart();
+      }
+
+      // -------------------------------------------------------------
+      // 6. TELEMETRY STREAM LOGS & LATEST FILES INTERACTIVITY
+      // -------------------------------------------------------------
+      const INITIAL_LOGS = [
+        { time: '07:41:00', tag: '(FTP)',   msg: 'Downloaded: 20261203_0741.txt  (2.1 KB)', accent: true },
+        { time: '07:41:01', tag: '(PARSE)', msg: 'Parsed 6 parameters  (WS-001)', accent: true },
+        { time: '07:41:01', tag: '(DB)',    msg: 'Inserted 1 record  (id: 5329314)', accent: false },
+        { time: '07:41:00', tag: '(DATA)',  msg: 'TEMP=31.6  HUM=82  PRESS=1009  WIND=4.2  RAIN=0.0', accent: false },
+        { time: '07:40:00', tag: '(FTP)',   msg: 'Downloaded: 20261203_0740.txt  (2.1 KB)', accent: true },
+        { time: '07:40:01', tag: '(PARSE)', msg: 'Parsed 6 parameters  (WS-001)', accent: true },
+        { time: '07:40:01', tag: '(DB)',    msg: 'Inserted 1 record  (id: 5329313)', accent: false },
+        { time: '07:40:00', tag: '(DATA)',  msg: 'TEMP=31.5  HUM=82  PRESS=1009  WIND=4.1  RAIN=0.0', accent: false }
+      ];
+
+      const FILES_DATA = [
+        { name: '20261203_0741.txt', size: '2.1 KB', time: '07:41:00', temp: '31.6', hum: '82', press: '1009', wind: '4.2', solar: '738', uv: '7.3' },
+        { name: '20261203_0740.txt', size: '2.1 KB', time: '07:40:00', temp: '31.5', hum: '82', press: '1009', wind: '4.1', solar: '736', uv: '7.3' },
+        { name: '20261203_0739.txt', size: '2.1 KB', time: '07:39:00', temp: '31.5', hum: '81', press: '1009', wind: '4.3', solar: '740', uv: '7.4' },
+        { name: '20261203_0738.txt', size: '2.1 KB', time: '07:38:00', temp: '31.4', hum: '81', press: '1009', wind: '4.0', solar: '735', uv: '7.2' },
+        { name: '20261203_0737.txt', size: '2.1 KB', time: '07:37:00', temp: '31.4', hum: '80', press: '1010', wind: '4.4', solar: '730', uv: '7.1' }
+      ];
+
+      function renderInitialLogs() {
+        const box = document.getElementById('telemetry-log-box');
+        box.innerHTML = INITIAL_LOGS.map(row => formatLogRow(row)).join('');
+      }
+
+      function formatLogRow(row) {
+        return `
+          <div class="flex items-center gap-2.5 whitespace-nowrap">
+            <span class="w-[2.5px] h-3 ${row.accent ? 'bg-[#FF5500]' : 'bg-[#6B7280]'} inline-block flex-shrink-0"></span>
+            <span class="text-[#9CA3AF]">${row.time}</span>
+            <span class="text-[#D1D5DB] w-[54px] inline-block">${row.tag}</span>
+            <span class="text-[#F3F4F6]">${row.msg}</span>
+          </div>
+        `;
+      }
+
+      function renderLatestFiles() {
+        const list = document.getElementById('latest-files-list');
+        list.innerHTML = FILES_DATA.map((f, idx) => `
+          <button type="button" data-file-idx="${idx}" class="file-row w-full py-2 px-1.5 flex items-center justify-between text-left hover:bg-black/5 rounded transition group">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-[#4B4D52] group-hover:text-[#F24E1E] transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+              <span class="font-mono-tech text-[11px] font-medium text-[#1A1B1D] group-hover:text-[#F24E1E] transition">${f.name}</span>
+            </div>
+            <div class="flex items-center gap-4 font-mono-tech text-[10.5px] text-[#4E5054]">
+              <span>${f.size}</span>
+              <span>${f.time}</span>
+            </div>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('.file-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const file = FILES_DATA[parseInt(btn.dataset.fileIdx, 10)];
+            openFileModal(file);
+          });
+        });
+      }
+
+      function openFileModal(file) {
+        const modal = document.getElementById('file-modal');
+        document.getElementById('modal-file-title').textContent = file.name;
+        document.getElementById('modal-file-meta').textContent = `SIZE: ${file.size} • STATION: WS-001 • CRC32: 0x8F4A21C9`;
+        document.getElementById('modal-file-content').textContent =
+`# WTRP RAW TELEMETRY PACKET v1.0.0
+STATION_ID : WS-001
+TIMESTAMP  : 2026-12-03T${file.time}Z
+COORDS     : 3.1390N, 101.6860E
+----------------------------------------
+TEMP_C     : ${file.temp}
+HUM_PCT    : ${file.hum}
+PRESS_HPA  : ${file.press}
+WIND_MS    : ${file.wind}
+RAIN_MM    : 0.0
+SOLAR_WM2  : ${file.solar}
+UV_INDEX   : ${file.uv}
+CHECKSUM   : OK`;
+        modal.classList.remove('hidden');
+      }
+
+      // -------------------------------------------------------------
+      // 7. REAL-TIME CLOCK & LIVE TELEMETRY PACKET STREAMING
+      // -------------------------------------------------------------
+      function formatSecondsToHMS(totalSec) {
+        const h = String(Math.floor(totalSec / 3600) % 24).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function startLiveEngine() {
+        setInterval(() => {
+          state.clockSeconds += 1;
+          const hms = formatSecondsToHMS(state.clockSeconds);
+          document.getElementById('utc-clock').textContent = `UTC 2026-12-03 ${hms}`;
+
+          // Every 6 seconds, push a realistic new telemetry packet if stream is active
+          if (!state.streamPaused && state.clockSeconds % 6 === 0) {
+            state.recordId += 1;
+            const logBox = document.getElementById('telemetry-log-box');
+            const newRows = [
+              { time: hms, tag: '(DATA)',  msg: `TEMP=31.6  HUM=82  PRESS=1009  WIND=4.2  RAIN=0.0`, accent: false },
+              { time: hms, tag: '(DB)',    msg: `Inserted 1 record  (id: ${state.recordId})`, accent: false },
+              { time: hms, tag: '(PARSE)', msg: `Parsed 6 parameters  (WS-001)`, accent: true }
+            ];
+            newRows.forEach(r => {
+              logBox.insertAdjacentHTML('afterbegin', formatLogRow(r));
+            });
+            // Keep buffer clean
+            while (logBox.children.length > 24) {
+              logBox.removeChild(logBox.lastElementChild);
+            }
+            document.getElementById('status-ftp-sync').textContent = `OK (Last: ${hms})`;
+          }
+        }, 1000);
+      }
+
+      // -------------------------------------------------------------
+      // 8. EVENT LISTENERS (KNOBS, KEYS, NAV, MODAL)
+      // -------------------------------------------------------------
+      function attachEventListeners() {
+        // Parameter Buttons & Sensor Cards & OLED Sub-Cards
+        document.querySelectorAll('[data-param]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.activeParam = el.dataset.param;
+            updateDashboardState();
+          });
+        });
+
+        // Time Range Buttons
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeRange = btn.dataset.range;
+            updateDashboardState();
+          });
+        });
+
+        // White Rotary Knob (Cycle Time Range)
+        const knobTime = document.getElementById('knob-time');
+        knobTime.addEventListener('click', () => {
+          const nextIdx = (RANGE_ORDER.indexOf(state.activeRange) + 1) % RANGE_ORDER.length;
+          state.activeRange = RANGE_ORDER[nextIdx];
+          updateDashboardState();
+        });
+
+        // Orange Rotary Knob (Cycle Parameter)
+        const knobParam = document.getElementById('knob-param');
+        knobParam.addEventListener('click', () => {
+          const nextIdx = (PARAM_ORDER.indexOf(state.activeParam) + 1) % PARAM_ORDER.length;
+          state.activeParam = PARAM_ORDER[nextIdx];
+          updateDashboardState();
+        });
+
+        // Top Navigation Hardware Keys
+        const navDescriptions = {
+          DATA:   '— Real-time sensor matrix & calibrated channel offsets active',
+          FILES:  '— Archival ASCII telemetry packets (2.1 KB / min) ready for export',
+          FTP:    '— Automated relay uplink to ftp://relay.wtrp.local:21 (TLS 1.3)',
+          API:    '— REST / WebSocket JSON stream active on port 8080',
+          SYSTEM: '— Firmware WTRP v1.0.0 • Uptime 48d 14h • Core Temp 38.2°C'
+        };
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-orange'));
+            btn.classList.add('active-orange');
+
+            const target = btn.dataset.nav;
+            const strip = document.getElementById('nav-context-strip');
+            if (target === 'DASHBOARD') {
+              strip.classList.add('hidden');
+            } else {
+              strip.classList.remove('hidden');
+              document.getElementById('nav-context-title').textContent = `VIEW: ${target}`;
+              document.getElementById('nav-context-desc').textContent = navDescriptions[target] || '';
+            }
+          });
+        });
+
+        document.getElementById('reset-dashboard-btn').addEventListener('click', () => {
+          document.querySelector('[data-nav="DASHBOARD"]').click();
+        });
+
+        // Pause / Resume Stream Button
+        document.getElementById('toggle-stream-btn').addEventListener('click', () => {
+          state.streamPaused = !state.streamPaused;
+          document.getElementById('icon-pause').classList.toggle('hidden', state.streamPaused);
+          document.getElementById('icon-play').classList.toggle('hidden', !state.streamPaused);
+          const tag = document.getElementById('stream-status-tag');
+          tag.textContent = state.streamPaused ? '(PAUSED)' : '(LIVE)';
+          tag.className = state.streamPaused ? 'text-[#F24E1E] font-semibold' : 'text-[#56585C] font-semibold';
+        });
+
+        // Expand Stream Button (opens latest telemetry packet in modal)
+        document.getElementById('expand-stream-btn').addEventListener('click', () => {
+          openFileModal(FILES_DATA[0]);
+        });
+
+        // Modal Close & Copy
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+          document.getElementById('file-modal').classList.add('hidden');
+        });
+        document.getElementById('file-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'file-modal') {
+            document.getElementById('file-modal').classList.add('hidden');
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.getElementById('file-modal').classList.add('hidden');
+          }
+        });
+
+        document.getElementById('copy-file-btn').addEventListener('click', () => {
+          const text = document.getElementById('modal-file-content').textContent;
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          try {
+            document.execCommand('copy');
+            const btn = document.getElementById('copy-file-btn');
+            btn.textContent = 'COPIED';
+            setTimeout(() => { btn.textContent = 'COPY PAYLOAD'; }, 1400);
+          } catch (err) {
+            // Fallback handled silently
+          }
+          document.body.removeChild(textarea);
+        });
+      }
+
+      // Initialize Hardware Interface
+      buildBraunGrille();
+      buildSyncHistogram();
+      renderInitialLogs();
+      renderLatestFiles();
+      attachEventListeners();
+      updateDashboardState();
+      startLiveEngine();
+    })();
+  </script>
+</body>
+</html>
