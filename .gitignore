@@ -1,0 +1,23 @@
+# ── Secrets: config with a PAT and its aliases ───────────────────
+# Keep in sync with .gitattributes (which marks them -diff).
+git.env
+*.env
+!git.env.example
+.env.*
+!.env.example
+
+# ── OS / editor noise ────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# ── GSD local state (per-checkout, not shareable) ────────────────
+.planning/tmp/
+.planning/logs/
+.planning/debug/current-*
+.planning/*.lock
+.planning/config.local.json

@@ -1,0 +1,26 @@
+# Never show secret-bearing files in diffs, patches, `git show`, or merge
+# conflict hunks — a leaked `.env` or PAT is unrecoverable once committed.
+git.env     -diff -merge -text
+git.env.*   -diff -merge -text
+*.env       -diff -merge -text
+.env.*      -diff -merge -text
+git.env.example -diff -merge -text
+
+# Treat the single-file HTML mockups and reference media as binary so git
+# does not mis-detect them, and so PDFs/screenshots never bloat diffs.
+*.pdf  -diff -merge -text
+*.png  -diff -merge -text
+*.jpg  -diff -merge -text
+*.jpeg -diff -merge -text
+*.webp -diff -merge -text
+*.mp4  -diff -merge -text
+
+# Normalise line endings for text/docs across OSes.
+*.md       text eol=lf
+*.json     text eol=lf
+*.mjs      text eol=lf
+*.js       text eol=lf
+*.ps1      text eol=crlf
+*.sh       text eol=lf
+*.html     text eol=lf
+*.css      text eol=lf
