@@ -6,7 +6,7 @@
 
 ## Overview
 
-Turn a loose pile of single-file HTML mockups into a curated, documented, live-previewable catalogue on GitHub Pages. Four phases, ordered by hard dependency: you cannot move files safely before they are committed, cannot generate a catalogue before the manifest exists, and cannot write honest documentation before the themes are in their final homes.
+Turn a loose pile of single-file HTML mockups into a curated, documented, live-previewable catalogue on GitHub Pages. Four phases, ordered by hard dependency: the branch histories must be reconciled before files can move with history intact, the manifest must exist before a catalogue can be generated, and the themes must be in their final homes before documentation can be honest.
 
 **Core value:** Anyone — human or AI — can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
 
@@ -21,7 +21,7 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 ## Phase 1: Foundation & Publishing Plumbing
 
-**Goal:** The repo is fully version-controlled, publishable byte-for-byte from the root, and has a manifest + validator that every later phase must pass — so reorganisation and catalogue generation are safe and drift-proof.
+**Goal:** The two unrelated histories are joined so the repo is fully version-controlled on one branch, publishable byte-for-byte from the root, and has a manifest + validator that every later phase must pass — so reorganisation and catalogue generation are safe and drift-proof.
 
 **Requirements:** FNDN-01, FNDN-02, FNDN-03, FNDN-04, FNDN-05, FNDN-06
 
@@ -29,16 +29,20 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 **Details:**
 
-- **Baseline commit first.** 17 root mockups and every existing folder are still untracked. Commit them verbatim (no edits) before touching anything, using repo-local `git apply`-free history the moves can follow. The already-committed `scripts/gsd.mjs` and `git.env` regime stays as-is.
+- **Reconcile the two unrelated histories (revised — replaces the original "baseline commit").** Finding: `origin/main` (7 commits, default branch) already tracks the mockups, theme folders and a `LICENSE` (MIT, © Adri 'C-Fu' Mansor); `origin/master` (8 commits, our GSD setup) tracks only `.planning/`, `AGENTS.md`, `scripts/` and the dotfiles. They share **no common ancestor**.
+  - Merge `origin/main` into `master` with `--allow-unrelated-histories`, resolving every conflict **in favour of the local working tree** — the on-disk files are authoritative ("truth is always from here, not git").
+  - After the merge, verify byte-for-byte (git blob hash) that all 17 root mockups, all 8 theme folders and every reference asset are unchanged from their pre-merge state, and that `LICENSE` is present.
+  - Publish from `master`; the author flips GitHub's default branch to `master` in Settings → Branches.
+  - `references/` (~105 MB) is untracked everywhere. Only the 8 JPGs plus any **compressed** clips enter git; the four ~91 MB originals stay out via `%*.mp4` until the author supplies compressed versions.
 - **`.nojekyll` at the repo root.** Without it Jekyll would convert each folder's `README.md` into an `index.html` that collides with the mockup. Verified constraint: every theme folder has both files.
-- **Exclude internal planning** from the published site. `.planning/` is currently public on Pages (`.nojekyll` does not hide dotfolders). Decide the mechanism (e.g. GitHub Pages source subdirectory, a build-free allowlist, or “accept and document”) and implement it.
-- **`mockups.json` manifest** — the single source of truth: one entry per theme folder with `folder`, title, subtitle, `density` (`consumer`|`enterprise`), `tags[]`, `palette[]` (hex), `prompt`, `prompt_reconstructed` (bool), `pages[]` (with `variant` + `default` for multi-page folders), `references[]`, order, status. POSIX paths only. Seeded from the 7 existing folders + `teenage_engineering_ui`; the remaining entries are added in Phase 2.
+- **Exclude internal planning** from the published site. `.planning/` becomes public on Pages once `master` deploys (`.nojekyll` does not hide dotfolders). Decide the mechanism (e.g. GitHub Pages source subdirectory, a build-free allowlist, or “accept and document”) and implement it.
+- **`mockups.json` manifest** — the single source of truth: one entry per theme folder with `folder`, title, subtitle, `density` (`consumer`|`enterprise`), `tags[]`, `palette[]` (hex), `prompt`, `prompt_reconstructed` (bool), `pages[]` (with `variant` + `default` for multi-page folders), `references[]`, order, status. POSIX paths only. Seeded from the 8 existing folders; the remaining entries are added in Phase 2.
 - **`scripts/catalog.mjs` validator** (`validate` / `--check`): asserts folder naming, `index.html` presence, no stray root `.html`, manifest↔disk parity, README links resolve, and that every mockup is self-contained (no relative asset `src`/`href`, no `X-Frame-Options`/`frame-ancestors`, no `window.top`/`parent` access). Non-zero exit on failure.
 - **`scripts/reorganize.mjs` skeleton**: reads moves from a declared move table, dry-run by default, `git mv` for tracked files via `execFile`, idempotent (re-running is a no-op), verifies byte-identity by hash.
 
 **Success Criteria** (what must be TRUE):
 
-1. `git status` is clean and every mockup, reference asset and existing folder is in history exactly as it was found.
+1. `master` contains one joined history: every mockup, theme folder and `LICENSE` from `origin/main`, plus every planning artefact — with all local file bytes unchanged (git blob hashes identical before and after).
 2. Visiting the live Pages URL serves the repo tree unmodified — no folder's mockup has been replaced by a rendered README.
 3. `node scripts/catalog.mjs validate` exits 0 against the current (pre-move) tree and prints a manifest↔disk summary.
 4. Deleting a manifest entry or renaming a mockup makes the validator exit non-zero with a message naming the offending folder.
@@ -46,7 +50,7 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 **Plans:** 4 plans
 
-- [ ] 01-01-PLAN.md — Baseline commit + `.nojekyll` + planning-exclusion decision
+- [ ] 01-01-PLAN.md — Branch reconciliation, `LICENSE` intake, `.nojekyll` + planning-exclusion decision
 - [ ] 01-02-PLAN.md — Manifest schema and seed for existing folders
 - [ ] 01-03-PLAN.md — Validator with all assertion classes
 - [ ] 01-04-PLAN.md — Reorganisation script skeleton (dry-run, idempotent, hash-verified)
