@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curriculum Vitae — Gothic Old English Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-light: #f3e8d2;
+      --parchment-mid: #e6d4b3;
+      --parchment-dark: #cbb389;
+      --ink-primary: #1d1610;
+      --ink-secondary: #3d3124;
+      --crimson-wax: #7a1419;
+      --crimson-bright: #9e1b22;
+      --gold-brass: #b88a2e;
+      --gold-highlight: #dbb053;
+      --castle-stone: #120e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--castle-stone);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(184, 138, 46, 0.14) 0%, transparent 60%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      color: var(--ink-primary);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      line-height: 1.65;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* Main Parchment Sheet */
+    .manuscript {
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: var(--parchment-light);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255, 250, 240, 0.6), transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(168, 136, 86, 0.35), transparent 60%),
+        linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+      border: 3px solid var(--ink-primary);
+      box-shadow:
+        0 0 0 6px var(--parchment-mid),
+        0 0 0 8px var(--gold-brass),
+        0 25px 60px rgba(0, 0, 0, 0.85),
+        inset 0 0 60px rgba(92, 68, 36, 0.25);
+      padding: 2.5rem 3rem;
+      position: relative;
+    }
+
+    /* Double Inner Rule Border */
+    .manuscript::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(29, 22, 16, 0.35);
+      pointer-events: none;
+    }
+
+    /* Top Navigation Bar (Newspaper / Archival Index Style) */
+    .archival-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-top: 2px solid var(--ink-primary);
+      border-bottom: 2px solid var(--ink-primary);
+      padding: 0.6rem 0;
+      margin-bottom: 2rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .archival-nav a {
+      color: var(--ink-primary);
+      text-decoration: none;
+      padding: 0.2rem 0.5rem;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .archival-nav a:hover {
+      color: var(--parchment-light);
+      background-color: var(--crimson-wax);
+    }
+
+    .nav-divider {
+      color: var(--gold-brass);
+      font-weight: bold;
+    }
+
+    /* Hero / Masthead Section */
+    .masthead {
+      text-align: center;
+      padding-bottom: 2rem;
+      border-bottom: 3px double var(--ink-primary);
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .edition-tag {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--crimson-wax);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .masthead h1 {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: clamp(2.8rem, 6vw, 4.6rem);
+      font-weight: 400;
+      color: var(--ink-primary);
+      line-height: 1.08;
+      text-shadow: 1px 1px 0px rgba(184, 138, 46, 0.45);
+      margin-bottom: 0.5rem;
+    }
+
+    .masthead .subtitle {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .motto-banner {
+      display: inline-block;
+      padding: 0.35rem 1.4rem;
+      border-top: 1px solid var(--gold-brass);
+      border-bottom: 1px solid var(--gold-brass);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.4rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border: 2px solid var(--ink-primary);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--crimson-wax);
+      color: var(--parchment-light);
+      box-shadow: 3px 3px 0 var(--ink-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--crimson-bright);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink-primary);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink-primary);
+      box-shadow: 3px 3px 0 var(--gold-brass);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--ink-primary);
+      color: var(--parchment-light);
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 2.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2.1rem;
+      font-weight: 400;
+      color: var(--crimson-wax);
+      white-space: nowrap;
+    }
+
+    .section-rule {
+      flex-grow: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--ink-primary), var(--gold-brass), transparent);
+    }
+
+    .section-numeral {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      border: 1px solid var(--ink-primary);
+      padding: 0.15rem 0.5rem;
+      background: rgba(184, 138, 46, 0.15);
+    }
+
+    /* About / Summary with Drop Cap & Wax Seal */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .drop-cap-text {
+      font-size: 1.18rem;
+      text-align: justify;
+      color: var(--ink-primary);
+    }
+
+    .drop-cap-text::first-letter {
+      font-family: 'UnifrakturMaguntia', cursive;
+      float: left;
+      font-size: 4.2rem;
+      line-height: 0.82;
+      padding-right: 0.65rem;
+      padding-top: 0.1rem;
+      color: var(--crimson-wax);
+      text-shadow: 1px 1px 0 var(--gold-brass);
+    }
+
+    /* Wax Seal Crest */
+    .wax-seal-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wax-seal {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #a82026, var(--crimson-wax) 65%, #4a090c 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.4),
+        inset 0 0 0 6px rgba(122, 20, 25, 0.85),
+        inset 0 0 0 8px rgba(243, 232, 210, 0.28),
+        inset 0 4px 10px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(243, 232, 210, 0.88);
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2.3rem;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+      transform: rotate(-6deg);
+      border: 2px dashed rgba(64, 8, 11, 0.6);
+    }
+
+    .seal-caption {
+      margin-top: 0.6rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Experience Timeline */
+    .chronicle-list {
+      border-left: 2px solid var(--crimson-wax);
+      margin-left: 0.75rem;
+      padding-left: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .chronicle-item {
+      position: relative;
+      background: rgba(255, 252, 245, 0.45);
+      border: 1px solid rgba(29, 22, 16, 0.25);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .chronicle-item::before {
+      content: "❖";
+      position: absolute;
+      left: -2.42rem;
+      top: 1.15rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      background: var(--parchment-light);
+      color: var(--crimson-wax);
+      font-size: 1.1rem;
+      line-height: 1.25rem;
+      text-align: center;
+    }
+
+    .chronicle-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px dashed rgba(29, 22, 16, 0.3);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .role-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .role-date {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--crimson-wax);
+      background: rgba(184, 138, 46, 0.18);
+      padding: 0.15rem 0.6rem;
+      border: 1px solid var(--gold-brass);
+    }
+
+    .role-org {
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .chronicle-item ul {
+      padding-left: 1.25rem;
+      font-size: 1.05rem;
+    }
+
+    .chronicle-item li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* Portfolio / Selected Works Grid */
+    .folio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .folio-card {
+      background: linear-gradient(145deg, rgba(255, 252, 245, 0.65), rgba(230, 212, 179, 0.55));
+      border: 2px solid var(--ink-primary);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .folio-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 5px 5px 0 var(--crimson-wax);
+    }
+
+    .folio-ticket-badge {
+      display: inline-block;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--parchment-light);
+      background: var(--ink-primary);
+      padding: 0.15rem 0.55rem;
+      margin-bottom: 0.75rem;
+      align-self: flex-start;
+    }
+
+    .folio-card h3 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.08rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink-primary);
+    }
+
+    .folio-card p {
+      font-size: 1.02rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .folio-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .folio-tags span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.1rem 0.5rem;
+      border: 1px solid var(--gold-brass);
+      background: rgba(184, 138, 46, 0.15);
+    }
+
+    .folio-link {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--crimson-wax);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-top: 1px solid rgba(29, 22, 16, 0.2);
+      padding-top: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .folio-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Two-Column Skills & Education */
+    .two-col-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .apothecary-box {
+      border: 1px solid var(--ink-primary);
+      background: rgba(255, 250, 240, 0.4);
+      padding: 1.35rem;
+    }
+
+    .skill-group {
+      margin-bottom: 1rem;
+    }
+
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-group-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--crimson-wax);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.45rem;
+    }
+
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .skill-pill {
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border: 1px solid var(--ink-primary);
+      background: var(--parchment-light);
+    }
+
+    .edu-entry {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px dashed rgba(29, 22, 16, 0.3);
+    }
+
+    .edu-entry:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .edu-degree {
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .edu-school {
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Contact / Owl Post Footer */
+    .correspondence-box {
+      border: 2px solid var(--ink-primary);
+      background: linear-gradient(180deg, rgba(184, 138, 46, 0.14), rgba(122, 20, 25, 0.08));
+      padding: 1.75rem;
+      text-align: center;
+    }
+
+    .correspondence-box p {
+      font-size: 1.12rem;
+      max-width: 600px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .contact-links a {
+      color: var(--crimson-wax);
+      text-decoration: none;
+      border-bottom: 1px solid var(--crimson-wax);
+      padding-bottom: 0.15rem;
+    }
+
+    .contact-links a:hover {
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    .colophon {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(29, 22, 16, 0.3);
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .manuscript {
+        padding: 1.75rem 1.35rem;
+      }
+      .about-grid,
+      .two-col-section {
+        grid-template-columns: 1fr;
+      }
+      .archival-nav {
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .manuscript {
+        box-shadow: none;
+        border: 2px solid #000;
+        max-width: 100%;
+      }
+      .hero-actions, .archival-nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="manuscript">
+    <!-- Navigation Index -->
+    <nav class="archival-nav" aria-label="Resume Sections">
+      <a href="#chronicle">I. Summary</a>
+      <span class="nav-divider">✦</span>
+      <a href="#appointments">II. Experience</a>
+      <span class="nav-divider">✦</span>
+      <a href="#folios">III. Portfolio</a>
+      <span class="nav-divider">✦</span>
+      <a href="#disciplines">IV. Skills &amp; Academy</a>
+      <span class="nav-divider">✦</span>
+      <a href="#dispatch">V. Correspondence</a>
+    </nav>
+
+    <!-- Hero Masthead -->
+    <header class="masthead">
+      <div class="edition-tag">Curriculum Vitae &bull; Folio Edition No. 9&frac34;</div>
+      <h1>Alistair Blackwood</h1>
+      <div class="subtitle">Senior Systems Architect &amp; Digital Craftsman</div>
+      <div class="motto-banner">&ldquo;Precision in craft, curiosity in exploration, resilience under pressure.&rdquo;</div>
+      <div class="hero-actions">
+        <a href="#dispatch" class="btn-seal btn-primary">Send a Dispatch</a>
+        <button onclick="window.print()" class="btn-seal btn-secondary">Print Parchment</button>
+      </div>
+    </header>
+
+    <!-- Section I: Summary & Wax Seal -->
+    <section id="chronicle" class="section-block">
+      <div class="section-header">
+        <span class="section-numeral">I</span>
+        <h2>Personal Chronicle</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="about-grid">
+        <p class="drop-cap-text">
+          Seasoned architect of resilient web platforms, developer tooling, and high-craft user interfaces with over eight years of experience guiding complex technical systems from initial blueprint to production scale. Combining classical engineering rigor with an eye for timeless design, I specialize in transforming intricate operational challenges into swift, reliable, and enduring digital products.
+        </p>
+        <div class="wax-seal-container">
+          <div class="wax-seal" aria-hidden="true">AB</div>
+          <span class="seal-caption">Verified Seal &bull; Est. 2018</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section II: Experience -->
+    <section id="appointments" class="section-block">
+      <div class="section-header">
+        <span class="section-numeral">II</span>
+        <h2>Notable Appointments</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="chronicle-list">
+        <article class="chronicle-item">
+          <div class="chronicle-top">
+            <span class="role-title">Lead Product &amp; Systems Architect</span>
+            <span class="role-date">2023 — Present</span>
+          </div>
+          <div class="role-org">Alder &amp; Ravenscroft Technologies &bull; London, UK</div>
+          <ul>
+            <li>Architected a distributed telemetry and workflow platform serving 180,000+ daily active operators with 99.98% uptime.</li>
+            <li>Reduced frontend bundle weight by 54% by replacing legacy dependencies with a bespoke, zero-bloat component system.</li>
+            <li>Mentored a guild of 9 engineers across architecture reviews, automated testing pipelines, and incident response protocols.</li>
+          </ul>
+        </article>
+
+        <article class="chronicle-item">
+          <div class="chronicle-top">
+            <span class="role-title">Senior Full-Stack Engineer</span>
+            <span class="role-date">2020 — 2023</span>
+          </div>
+          <div class="role-org">Vanguard Cartography &amp; Data Co. &bull; Edinburgh, UK</div>
+          <ul>
+            <li>Designed interactive geospatial indexing engines and real-time reporting dashboards for logistics and infrastructure clients.</li>
+            <li>Spearheaded migration from monolithic services to containerized microservices, cutting deployment lead times from days to minutes.</li>
+          </ul>
+        </article>
+
+        <article class="chronicle-item">
+          <div class="chronicle-top">
+            <span class="role-title">Software Craftsman</span>
+            <span class="role-date">2018 — 2020</span>
+          </div>
+          <div class="role-org">Northgate Digital Press &bull; Oxford, UK</div>
+          <ul>
+            <li>Built editorial publishing suites, archival search tools, and accessible typography-driven web publications.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section III: Portfolio / Selected Works -->
+    <section id="folios" class="section-block">
+      <div class="section-header">
+        <span class="section-numeral">III</span>
+        <h2>Selected Folios &amp; Artifacts</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="folio-grid">
+        <article class="folio-card">
+          <div>
+            <span class="folio-ticket-badge">Platform &bull; 01</span>
+            <h3>Astrolabe Telemetry</h3>
+            <p>Real-time observability console and anomaly alerting engine designed for edge hardware fleets and remote sensors.</p>
+            <div class="folio-tags">
+              <span>Rust</span>
+              <span>TypeScript</span>
+              <span>WebSockets</span>
+            </div>
+          </div>
+          <a href="#" class="folio-link"><span>Inspect Folio</span><span>&rarr;</span></a>
+        </article>
+
+        <article class="folio-card">
+          <div>
+            <span class="folio-ticket-badge">Archive &bull; 02</span>
+            <h3>Codex Scriptorium</h3>
+            <p>Static-first Markdown publishing framework that compiles annotated research threads into searchable archival editions.</p>
+            <div class="folio-tags">
+              <span>Go</span>
+              <span>SQLite</span>
+              <span>HTML/CSS</span>
+            </div>
+          </div>
+          <a href="#" class="folio-link"><span>Inspect Folio</span><span>&rarr;</span></a>
+        </article>
+
+        <article class="folio-card">
+          <div>
+            <span class="folio-ticket-badge">Design System &bull; 03</span>
+            <h3>Brass &amp; Parchment UI</h3>
+            <p>Editorial component library blending tactile print typography with high-contrast accessible web standards.</p>
+            <div class="folio-tags">
+              <span>CSS Grid</span>
+              <span>A11y</span>
+              <span>Design Tokens</span>
+            </div>
+          </div>
+          <a href="#" class="folio-link"><span>Inspect Folio</span><span>&rarr;</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section IV: Skills & Education -->
+    <section id="disciplines" class="section-block">
+      <div class="section-header">
+        <span class="section-numeral">IV</span>
+        <h2>Mastered Disciplines &amp; Academy</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="two-col-section">
+        <div class="apothecary-box">
+          <div class="skill-group">
+            <div class="skill-group-title">Languages &amp; Core Craft</div>
+            <div class="skill-pills">
+              <span class="skill-pill">TypeScript</span>
+              <span class="skill-pill">Rust</span>
+              <span class="skill-pill">Go</span>
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">SQL</span>
+              <span class="skill-pill">Semantic HTML/CSS</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Infrastructure &amp; Tooling</div>
+            <div class="skill-pills">
+              <span class="skill-pill">Linux / Systemd</span>
+              <span class="skill-pill">Docker</span>
+              <span class="skill-pill">PostgreSQL</span>
+              <span class="skill-pill">SQLite</span>
+              <span class="skill-pill">Edge Workers</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="apothecary-box">
+          <div class="edu-entry">
+            <div class="edu-degree">M.Sc. in Computer Science &amp; Distributed Systems</div>
+            <div class="edu-school">University of Edinburgh &bull; Distinction (2018)</div>
+          </div>
+          <div class="edu-entry">
+            <div class="edu-degree">B.Sc. (Hons) in Software Engineering</div>
+            <div class="edu-school">University of St Andrews &bull; First Class (2017)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section V: Contact -->
+    <footer id="dispatch" class="correspondence-box">
+      <div class="section-header" style="justify-content: center; margin-bottom: 0.75rem;">
+        <h2>Dispatch &amp; Correspondence</h2>
+      </div>
+      <p>Available for select architectural advisory, principal engineering roles, and bespoke digital builds. Send word via electronic post or inspect public repositories below.</p>
+      <div class="contact-links">
+        <a href="mailto:alistair@blackwood.example">alistair@blackwood.example</a>
+        <a href="#">GitHub Archive</a>
+        <a href="#">LinkedIn Registry</a>
+        <a href="#">Download PDF Dossier</a>
+      </div>
+      <div class="colophon">
+        Typeset in UnifrakturMaguntia, Cinzel Decorative &amp; Cormorant Garamond &bull; Bound on Aged Parchment
+      </div>
+    </footer>
+  </main>
+
+</body>
+</html>
