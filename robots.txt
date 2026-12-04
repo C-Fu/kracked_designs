@@ -1,0 +1,9 @@
+# kracked_designs — GitHub Pages
+#
+# .planning/ is publicly readable under a .nojekyll root deploy: GitHub Pages
+# only hides dotfolders when Jekyll processes the site, and .nojekyll disables
+# that. No secret-bearing file may be tracked (enforced by .gitignore and
+# .gitattributes). Ask well-behaved crawlers to stay out of the planning docs.
+
+User-agent: *
+Disallow: /.planning/

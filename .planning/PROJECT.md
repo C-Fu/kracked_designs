@@ -57,6 +57,7 @@ Anyone (human or AI) landing on the repo can go from "which mockup looks like wh
 - **Offline/mobile**: the Pages index must degrade gracefully — if iframe preview fails (offline font/CDN, slow load), users still get a clear "open mockup" link
 - **History**: moves must use `git mv` so per-mockup history follows the file
 - **Non-destructive**: no mockup's HTML may be edited for aesthetics; only relocation, plus minimal fix-ups if a relative asset path breaks after moving
+- **Planning visibility**: `.planning/` is publicly readable on GitHub Pages. Excluding dotfolders requires Jekyll, which `.nojekyll` disables, so hiding it is impossible under a root branch deploy. Accepted by design; `robots.txt` disallows it, and no secret-bearing file may be tracked (enforced by `.gitignore` + `.gitattributes`).
 
 ## Key Decisions
 
