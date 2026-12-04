@@ -19,7 +19,7 @@ Requirements for the first published milestone. Each maps to exactly one roadmap
 ### Theme Organisation
 
 - [ ] **THEME-01**: Every mockup lives in its own lowercase `<subject>_ui/` folder as `index.html`, with additional variants as clearly-named sibling pages in the same folder
-- [ ] **THEME-02**: The 18 loose root mockups are all sorted into theme folders, leaving no `.html` files in the repo root except the catalogue index
+- [ ] **THEME-02**: The remaining 17 loose root mockups are all sorted into theme folders, leaving no `.html` files in the repo root except the catalogue index — including the author's hand-started `teenage_engineering_ui` folder, which is finished to the same convention as the scripted ones
 - [ ] **THEME-03**: The byte-identical duplicate of `cyberpunk_ui/index.html` is removed rather than re-filed
 - [ ] **THEME-04**: Each theme's reference images and videos sit in that theme folder, alongside the mockup(s) they informed
 - [ ] **THEME-05**: Reference clips are committed only after compression to a web-appropriate size, with the four originals (~91 MB) kept out of git
