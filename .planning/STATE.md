@@ -50,7 +50,7 @@ Progress: ░░░░░░░░░░ 0%
 
 ### Blockers/Concerns
 
-- Phase 2 cannot start until the baseline commit in Phase 1 lands; moves on untracked files would lose history.
+- *(Cleared 2026-12-05 — baseline commit landed as Phase 1 / plan 01-01; Phase 2 unblocked.)*
 - Pages settings (deploy from `master` / root, and the `.planning/` exclusion mechanism) need one visit to the GitHub repo settings — not automatable from here.
 
 ## Session Continuity
