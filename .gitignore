@@ -21,3 +21,9 @@ desktop.ini
 .planning/debug/current-*
 .planning/*.lock
 .planning/config.local.json
+
+# ── Reference media policy ───────────────────────────────────────
+# The four Wipeout source clips total ~91 MB. Only the compressed cuts
+# (*_compressed.mp4) are committed; the originals stay out of git forever.
+references/wip3out/*.mp4
+!references/wip3out/*_compressed.mp4
