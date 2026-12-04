@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First Order UI Component Kit // Design System Showcase</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========================================================
+       THEME VARIABLES: DARK RED VS LIGHT WHITE MODES
+       ======================================================== */
+    :root {
+      /* DEFAULT: DARK RED BORDER MODE (Supremacy Red Alert Bridge) */
+      --theme-border-color: #ff122b;
+      --theme-border-glow: rgba(255, 18, 43, 0.65);
+      --theme-border-soft-glow: rgba(255, 18, 43, 0.25);
+      --theme-chassis-bg: #140306;
+      --theme-screen-bg: #07070a;
+      --theme-bezel-shadow: 0 0 35px rgba(255, 18, 43, 0.45);
+      --theme-accent-highlight: #ff2b45;
+      --theme-secondary-accent: #ff8595;
+      --theme-wireframe: #ff223b;
+      --theme-screen-wireframe: #ffffff;
+      --theme-panel-bg: #180509;
+      --theme-slot-border: #ff122b;
+      --theme-indicator-glow: 0 0 10px #ff122b;
+    }
+
+    /* LIGHT WHITE BORDER MODE (First Order Stark Contrast Aesthetic) */
+    body.light-border-mode {
+      --theme-border-color: #f0f4f8;
+      --theme-border-glow: rgba(240, 244, 248, 0.55);
+      --theme-border-soft-glow: rgba(255, 255, 255, 0.2);
+      --theme-chassis-bg: #0c0e12;
+      --theme-screen-bg: #030406;
+      --theme-bezel-shadow: 0 0 30px rgba(255, 255, 255, 0.25);
+      --theme-accent-highlight: #ffffff;
+      --theme-secondary-accent: #c0cad6;
+      --theme-wireframe: #ffffff;
+      --theme-screen-wireframe: #ffffff;
+      --theme-panel-bg: #12151b;
+      --theme-slot-border: #e2e8f0;
+      --theme-indicator-glow: 0 0 10px #ffffff;
+    }
+
+    body {
+      background-color: #030305;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255, 18, 43, 0.08) 0%, transparent 60%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      font-family: 'Rajdhani', sans-serif;
+      color: #e5e9f0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    body.light-border-mode {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(240, 244, 248, 0.07) 0%, transparent 60%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* ========================================================
+       CORE COMPONENT STYLES FROM FIRST ORDER BRIDGE CONSOLE
+       ======================================================== */
+
+    /* Heavy Chamfered Console Framing */
+    .heavy-tlj-housing {
+      background: var(--theme-chassis-bg);
+      border: 4px solid var(--theme-border-color);
+      box-shadow: 
+        var(--theme-bezel-shadow),
+        inset 0 0 35px var(--theme-border-soft-glow),
+        0 15px 35px rgba(0, 0, 0, 0.95);
+      transition: all 0.35s ease;
+      position: relative;
+    }
+
+    /* Stepped outer bezel trim lines */
+    .outer-bezel-step {
+      border: 2px solid var(--theme-border-color);
+      box-shadow: 0 0 12px var(--theme-border-soft-glow);
+      transition: all 0.35s ease;
+    }
+
+    /* Thick cutout display frame */
+    .thick-cutout-border {
+      border: 3.5px solid var(--theme-border-color);
+      box-shadow: 0 0 14px var(--theme-border-soft-glow);
+      transition: all 0.35s ease;
+    }
+
+    /* Phosphor & Vector Display Glows */
+    .vector-screen-glow {
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+    }
+
+    /* CRT Phosphor Scanline Overlay */
+    .crt-monitor {
+      position: relative;
+      background-color: var(--theme-screen-bg);
+      overflow: hidden;
+    }
+    .crt-monitor.scanlines-enabled::after {
+      content: " ";
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.48) 50%),
+                  linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.03));
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0.88;
+    }
+
+    /* TLJ Pill Indicators and Tactical Lightbars */
+    .lightbar-pill {
+      box-shadow: 0 0 8px currentColor, inset 0 1px 2px rgba(255,255,255,0.7);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .lightbar-pill:hover {
+      transform: scale(1.18);
+    }
+    .lightbar-pill.dimmed {
+      opacity: 0.22;
+      box-shadow: none;
+    }
+
+    /* Interactive Tactical Switch Button */
+    .tlj-btn {
+      background: #0d0f15;
+      border: 1.5px solid var(--theme-border-color);
+      color: #f1f5f9;
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: 700;
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .tlj-btn:hover {
+      background: var(--theme-border-color);
+      color: #000000 !important;
+      box-shadow: 0 0 14px var(--theme-border-glow);
+    }
+    .tlj-btn:active {
+      transform: scale(0.97);
+    }
+    .tlj-btn.active {
+      background: var(--theme-border-color);
+      color: #000000 !important;
+      font-weight: 900;
+      box-shadow: 0 0 16px var(--theme-border-glow);
+    }
+
+    /* Component Showcase Card Styling */
+    .spec-card {
+      background: rgba(11, 13, 19, 0.92);
+      border: 1px solid #232838;
+      transition: border-color 0.25s ease, transform 0.2s ease;
+    }
+    .spec-card:hover {
+      border-color: var(--theme-border-color);
+    }
+
+    /* Radar sweep rotation & oscillations */
+    @keyframes radar-cone-sweep {
+      0% { transform: rotate(-35deg); }
+      50% { transform: rotate(38deg); }
+      100% { transform: rotate(-35deg); }
+    }
+    .oscillating-radar-cone {
+      transform-origin: 90px 85px;
+      animation: radar-cone-sweep 4.2s ease-in-out infinite;
+    }
+
+    /* Oscilloscope Pulse Wave */
+    @keyframes osc-flow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -200; }
+    }
+    .oscilloscope-path {
+      stroke-dasharray: 8, 4;
+      animation: osc-flow 6s linear infinite;
+    }
+
+    /* Concentric Reticle Spinners */
+    @keyframes spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .reticle-spin-cw {
+      transform-origin: center;
+      animation: spin-cw 18s linear infinite;
+    }
+    .reticle-spin-ccw {
+      transform-origin: center;
+      animation: spin-ccw 12s linear infinite;
+    }
+    .paused-anim {
+      animation-play-state: paused !important;
+    }
+
+    /* Red Alert Strobe on housing when alarm active */
+    @keyframes alarm-border-pulse {
+      0%, 100% { box-shadow: 0 0 25px rgba(255, 18, 43, 0.35); }
+      50% { box-shadow: 0 0 55px rgba(255, 18, 43, 0.85); }
+    }
+    .alarm-active-glow {
+      animation: alarm-border-pulse 1.1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================================
+       1. GLOBAL DESIGN SYSTEM HEADER & THEME SWITCHER
+       ======================================================== -->
+  <header class="sticky top-0 z-40 bg-[#07080c]/95 backdrop-blur-md border-b-2 border-[var(--theme-border-color)] transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-col gap-3">
+      
+      <!-- Top Row: Brand Identity, Global Theme Switcher & Audio/Alarm Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <!-- First Order Crest SVG -->
+          <svg class="w-8 h-8 text-[var(--theme-border-color)] transition-colors duration-300 shrink-0" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M50 5 L58 35 L88 35 L64 53 L73 82 L50 65 L27 82 L36 53 L12 35 L42 35 Z M50 20 L45 38 L25 38 L41 50 L35 70 L50 58 L65 70 L59 50 L75 38 L55 38 Z"/>
+            <circle cx="50" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="3"/>
+          </svg>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display font-black text-sm md:text-base tracking-widest text-white">
+                FIRST ORDER UI COMPONENT LIBRARY
+              </span>
+              <span id="themeBadge" class="text-[10px] font-mono-tech px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-extrabold tracking-wider transition-colors duration-300">
+                [MODE: DARK_RED_ALERT]
+              </span>
+            </div>
+            <p class="text-[11px] font-mono-tech text-[#8d97ab]">
+              MODULAR BRIDGE TACTICAL DESIGN SYSTEM // <span class="text-white font-semibold">SPEC 94-TLJ</span> — INTERACTIVE COMPONENT KIT
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Controls: Theme Toggle, Audio & Battle Alarm -->
+        <div class="flex items-center flex-wrap gap-2 text-xs font-mono-tech">
+          <!-- THEME TOGGLE: DARK RED VS LIGHT WHITE -->
+          <div class="bg-[#0b0d13] p-1 border border-[#2b3346] flex space-x-1">
+            <button id="btnRedMode" onclick="setThemeMode('red')" class="tlj-btn active px-3 py-1 flex items-center gap-1.5 text-xs">
+              <span class="w-2 h-2 rounded-full bg-[#ff122b]"></span>
+              <span>DARK RED BORDER</span>
+            </button>
+            <button id="btnWhiteMode" onclick="setThemeMode('white')" class="tlj-btn px-3 py-1 flex items-center gap-1.5 text-xs">
+              <span class="w-2 h-2 rounded-full bg-white"></span>
+              <span>LIGHT WHITE BORDER</span>
+            </button>
+          </div>
+
+          <!-- AUDIO TOGGLE -->
+          <button onclick="toggleAudio()" class="tlj-btn px-3 py-1 flex items-center gap-1.5">
+            <span id="audioLed" class="w-2 h-2 rounded-full bg-[#3fe0d0] shadow-[0_0_8px_#3fe0d0]"></span>
+            <span id="audioLabel">AUDIO: ON</span>
+          </button>
+
+          <!-- ALARM PROTOCOL -->
+          <button onclick="toggleKlaxon()" id="klaxonBtn" class="tlj-btn px-3 py-1 text-[var(--theme-border-color)] font-bold">
+            <span>BATTLE ALARM</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Component Category Filter Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-[#1c2130] text-[11px] font-mono-tech">
+        <button onclick="filterCategory('all')" id="cat-all" class="tlj-btn active px-3 py-1 whitespace-nowrap">
+          ALL COMPONENTS [18]
+        </button>
+        <button onclick="filterCategory('buttons')" id="cat-buttons" class="tlj-btn px-3 py-1 whitespace-nowrap">
+          BUTTONS & SWITCHES
+        </button>
+        <button onclick="filterCategory('boxes')" id="cat-boxes" class="tlj-btn px-3 py-1 whitespace-nowrap">
+          BOXES & CONTAINERS
+        </button>
+        <button onclick="filterCategory('indicators')" id="cat-indicators" class="tlj-btn px-3 py-1 whitespace-nowrap">
+          INDICATORS & BARS
+        </button>
+        <button onclick="filterCategory('widgets')" id="cat-widgets" class="tlj-btn px-3 py-1 whitespace-nowrap">
+          RADAR & RETICLE WIDGETS
+        </button>
+        <button onclick="filterCategory('telemetry')" id="cat-telemetry" class="tlj-btn px-3 py-1 whitespace-nowrap">
+          TELEMETRY & TEXT
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN MODULAR COMPONENT SHOWCASE CONTAINER
+       ======================================================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 md:px-6 py-8 space-y-12 flex-1">
+
+    <!-- ========================================================
+         SECTION 1: BUTTONS & TACTILE SWITCHES (.tlj-btn)
+         ======================================================== -->
+    <section data-category="buttons" class="component-section space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-[var(--theme-border-color)] pb-2 gap-2">
+        <div class="flex items-center space-x-2.5">
+          <span class="px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-mono-tech font-extrabold text-xs">01</span>
+          <h2 class="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
+            BUTTONS & TACTILE SWITCHES
+          </h2>
+        </div>
+        <span class="font-mono-tech text-xs text-[#8d97ab]">CLASS: <code class="text-[var(--theme-border-color)]">.tlj-btn</code> // HIGH-CONTRAST INVERSION</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- 1.1 Standard Tactical Action Button -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">TACTICAL ACTION BUTTON</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.tlj-btn</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-wrap items-center justify-center gap-3 px-3">
+            <button onclick="calibrateSensors()" class="tlj-btn px-4 py-2 text-xs">
+              <span>CALIBRATE SENSORS</span>
+            </button>
+            <button onclick="fireLaserCapacitor()" class="tlj-btn px-4 py-2 text-xs text-[var(--theme-border-color)] font-extrabold">
+              <span>PRIME TURBODRIVERS</span>
+            </button>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            1.5px solid theme border, dark slate substrate (`#0d0f15`), Share Tech Mono 700 weight. Hover triggers full fill inversion & Web Audio relay click.
+          </p>
+        </div>
+
+        <!-- 1.2 Active / Selected State Button -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">ACTIVE / SELECTED STATE</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.tlj-btn.active</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center gap-3 px-3">
+            <button id="demoActiveBtn1" onclick="toggleDemoActive('demoActiveBtn1')" class="tlj-btn active px-4 py-2 text-xs">
+              <span>ENGAGED // LOCKED</span>
+            </button>
+            <button id="demoActiveBtn2" onclick="toggleDemoActive('demoActiveBtn2')" class="tlj-btn px-4 py-2 text-xs">
+              <span>STANDBY</span>
+            </button>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Solid `--theme-border-color` fill with `#000000` high-contrast typography and `0 0 16px` outer phosphor glow. Click buttons to toggle active states.
+          </p>
+        </div>
+
+        <!-- 1.3 Icon / Glyph Suffix Button -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">GLYPH SUFFIX ACTION</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">FLEX + GLYPH</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-col items-center justify-center gap-2.5 px-3">
+            <button onclick="cycleTargetLock()" class="tlj-btn px-4 py-2 text-xs flex items-center gap-2">
+              <span>CYCLE TARGET</span>
+              <span class="text-[11px] text-[var(--theme-border-color)] font-mono-tech">[↻]</span>
+            </button>
+            <span class="font-mono-tech text-[10px] text-white/70">ACTIVE: <strong id="btnSectionTargetLabel" class="text-white">REBEL CRUISER [RADDUS]</strong></span>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Appends bracketed action glyph (`[↻]`) in accent hue. Triggers radar acquisition chirp and cycles live target registry across components.
+          </p>
+        </div>
+
+        <!-- 1.4 Stateful Toggle Buttons -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4 md:col-span-2">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">STATEFUL TOGGLE CONTROLS</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">MULTI-STATE</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-wrap items-center justify-center gap-3 px-4">
+            <!-- Sweep Frequency Multi-Step Toggle -->
+            <button onclick="changeRadarVelocity()" class="tlj-btn px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <span>SWEEP FREQ: <span id="sweepSpeedLabel" class="text-white font-bold">1.0X</span></span>
+            </button>
+
+            <!-- Audio LED Toggle -->
+            <button onclick="toggleAudio()" class="tlj-btn px-3.5 py-2 text-xs flex items-center gap-2">
+              <span id="cardAudioLed" class="w-2 h-2 rounded-full bg-[#3fe0d0] shadow-[0_0_8px_#3fe0d0]"></span>
+              <span id="cardAudioLabel">AUDIO: ON</span>
+            </button>
+
+            <!-- Battle Alarm Klaxon Toggle -->
+            <button onclick="toggleKlaxon()" id="cardKlaxonBtn" class="tlj-btn px-3.5 py-2 text-xs text-[var(--theme-border-color)] font-extrabold">
+              <span>BATTLE ALARM KLAXON</span>
+            </button>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Stateful triggers synchronized with global Web Audio API synthesizer (`1.0X / 1.8X / 0.5X` sweep rate, hardware LED mute indicator, and repeating sawtooth klaxon).
+          </p>
+        </div>
+
+        <!-- 1.5 Segmented Mode Switcher Group -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">SEGMENTED MODE GROUP</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">SWITCHER</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center px-3">
+            <div class="bg-[#0b0d13] p-1 border border-[#2b3346] flex flex-wrap gap-1">
+              <button id="cardBtnRedMode" onclick="setThemeMode('red')" class="tlj-btn active px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
+                <span class="w-2 h-2 rounded-full bg-[#ff122b]"></span>
+                <span>DARK RED</span>
+              </button>
+              <button id="cardBtnWhiteMode" onclick="setThemeMode('white')" class="tlj-btn px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
+                <span class="w-2 h-2 rounded-full bg-white"></span>
+                <span>LIGHT WHITE</span>
+              </button>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Recessed outer container (`#0b0d13`, `1px solid #2b3346`) housing mutually exclusive `.tlj-btn` pills with color swatch dots.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION 2: BOXES, HOUSINGS & FRAME CONTAINERS
+         ======================================================== -->
+    <section data-category="boxes" class="component-section space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-[var(--theme-border-color)] pb-2 gap-2">
+        <div class="flex items-center space-x-2.5">
+          <span class="px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-mono-tech font-extrabold text-xs">02</span>
+          <h2 class="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
+            BOXES, HOUSINGS & FRAME CONTAINERS
+          </h2>
+        </div>
+        <span class="font-mono-tech text-xs text-[#8d97ab]">ARCHITECTURAL BEZELS & CRT APERTURES</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- 2.1 Primary Heavy Console Housing -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">HEAVY CONSOLE HOUSING</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.heavy-tlj-housing</span>
+          </div>
+          <div class="p-4 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center">
+            <div id="demoHeavyHousing" class="heavy-tlj-housing w-full h-32 p-3 flex flex-col justify-between">
+              <div class="flex justify-between items-center text-[10px] font-mono-tech text-[var(--theme-border-color)]">
+                <span>CHASSIS_BAY_01</span>
+                <span>4PX BORDER</span>
+              </div>
+              <div class="text-center font-display text-xs text-white/90 tracking-widest">
+                SUPREMACY PIT ENCLOSURE
+              </div>
+              <div class="flex justify-between items-center text-[9px] font-mono-tech text-[#8d97ab]">
+                <span>INSET GLOW: 35PX</span>
+                <span>ACTIVE</span>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Primary architectural frame (`border: 4px solid var(--theme-border-color)`) with deep crimson/obsidian substrate (`#140306`) and dual outer/inset phosphor glow.
+          </p>
+        </div>
+
+        <!-- 2.2 Outer Stepped Bezel Container -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">STEPPED BEZEL CONTAINER</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.outer-bezel-step</span>
+          </div>
+          <div class="p-4 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center">
+            <div class="outer-bezel-step bg-[#0a0c10] w-full h-32 p-3 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-[10px] font-mono-tech">
+                <span class="text-white">HOOD_RECESS_04</span>
+                <span class="text-[var(--theme-border-color)]">2PX TRIM</span>
+              </div>
+              <div class="border border-dashed border-[#2b3346] p-2 text-center font-mono-tech text-[10px] text-[#8d97ab]">
+                SUB-PANEL MOUNTING ZONE
+              </div>
+              <div class="text-right font-mono-tech text-[9px] text-white/60">
+                SOFT GLOW: 12PX
+              </div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Secondary structural sub-container (`border: 2px solid var(--theme-border-color)`) used for top console hoods and lower switchboard decks.
+          </p>
+        </div>
+
+        <!-- 2.3 Thick Cutout Display Frame -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">THICK CUTOUT FRAME</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.thick-cutout-border</span>
+          </div>
+          <div class="p-4 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center">
+            <div class="thick-cutout-border bg-[#050608] w-full h-32 p-3 relative flex items-center justify-center">
+              <!-- Corner Reticle Brackets -->
+              <div class="absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 border-white"></div>
+              <div class="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-white"></div>
+              <div class="absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 border-white"></div>
+              <div class="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-white"></div>
+              <div class="text-center font-mono-tech text-xs text-white tracking-widest">
+                [ DISPLAY APERTURE ]
+                <div class="text-[9px] text-[#8d97ab] mt-1">3.5PX BEZEL + L-BRACKETS</div>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Monitor viewport surround (`border: 3.5px solid var(--theme-border-color)`) accented with 4 inner white 2px corner reticle brackets.
+          </p>
+        </div>
+
+        <!-- 2.4 Recessed Hardware Slot Box -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">RECESSED HARDWARE SLOT</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">INSET SLOT</span>
+          </div>
+          <div class="py-8 px-4 bg-[#07080b] border border-[#1a1f2c] flex flex-wrap items-center justify-center gap-3">
+            <!-- Left Chamfered Inset Slot -->
+            <div class="h-6 w-14 border-2 border-[var(--theme-border-color)] bg-[#100205] flex items-center justify-center">
+              <span class="w-9 h-1 bg-[var(--theme-border-color)] block"></span>
+            </div>
+            <!-- Pulsing SEC_01 Slot -->
+            <div class="h-6 w-24 border border-[var(--theme-border-color)] bg-black px-2 flex items-center justify-between text-[10px] font-mono-tech text-[var(--theme-border-color)]">
+              <span>SEC_01</span>
+              <span class="animate-pulse">●</span>
+            </div>
+            <!-- Square Core Node Slot -->
+            <div class="h-6 w-6 border border-[var(--theme-border-color)] bg-black flex items-center justify-center">
+              <div class="w-2.5 h-2.5 bg-[var(--theme-border-color)]"></div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Physical recessed hardware indicators (`SEC_01` pulsing beacon, horizontal slot bar, and square core die) embedded into upper console trim.
+          </p>
+        </div>
+
+        <!-- 2.5 CRT Phosphor Monitor Container -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4 md:col-span-2">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="font-display text-xs font-bold text-white tracking-wider">CRT PHOSPHOR MONITOR OVERLAY</span>
+              <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.crt-monitor</span>
+            </div>
+            <button onclick="toggleDemoCRT()" id="crtDemoToggleBtn" class="tlj-btn active px-2.5 py-0.5 text-[10px]">
+              <span>SCANLINES: ON</span>
+            </button>
+          </div>
+          <div id="demoCrtBox" class="crt-monitor scanlines-enabled thick-cutout-border h-32 p-4 flex flex-col justify-between">
+            <div class="flex justify-between text-[10px] font-mono-tech text-white/80 z-30">
+              <span>PHOSPHOR APERTURE SIMULATION</span>
+              <span id="crtStatusText" class="text-[#3fe0d0]">ACTIVE [3PX PITCH]</span>
+            </div>
+            <div class="my-auto text-center z-30">
+              <span class="font-display text-sm md:text-base font-black tracking-widest text-white vector-screen-glow">
+                FIRST ORDER VECTOR DISPLAY
+              </span>
+            </div>
+            <div class="flex justify-between text-[9px] font-mono-tech text-white/60 z-30">
+              <span>LINEAR-GRADIENT SCANLINE BANDING</span>
+              <span>RGB SUBPIXEL MASK</span>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            `::after` pseudo-element creates horizontal 3px CRT scanline banding and 6px RGB aperture grille over pitch-black `#07070a` substrate. Toggle above to compare.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION 3: STATUS INDICATORS, LEDS & LIGHTBAR BANKS
+         ======================================================== -->
+    <section data-category="indicators" class="component-section space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-[var(--theme-border-color)] pb-2 gap-2">
+        <div class="flex items-center space-x-2.5">
+          <span class="px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-mono-tech font-extrabold text-xs">03</span>
+          <h2 class="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
+            STATUS INDICATORS, LEDS & LIGHTBAR BANKS
+          </h2>
+        </div>
+        <span class="font-mono-tech text-xs text-[#8d97ab]">CLICK ANY PILL OR LED TO TOGGLE STATE</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- 3.1 Multi-Color Pill Lightbars -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4 lg:col-span-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">MULTI-COLOR PILL ARRAY</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">.lightbar-pill</span>
+          </div>
+          <div class="py-8 bg-[#07080b] border border-[#1a1f2c] flex flex-col items-center justify-center gap-4 px-4">
+            <!-- Header Pill Strip -->
+            <div class="flex items-center space-x-2.5 p-2.5 bg-[#0a0c10] border border-[#252b3b]">
+              <span onclick="togglePill(this, 'CRIMSON')" class="w-8 h-2.5 bg-[#ff122b] lightbar-pill text-[#ff122b]" title="Crimson Alert Pill"></span>
+              <span onclick="togglePill(this, 'CRIMSON')" class="w-8 h-2.5 bg-[#ff122b] lightbar-pill text-[#ff122b]" title="Crimson Alert Pill"></span>
+              <span onclick="togglePill(this, 'WHITE')" class="w-3.5 h-2.5 bg-white lightbar-pill text-white" title="White Nominal Pill"></span>
+              <span onclick="togglePill(this, 'AMBER')" class="w-8 h-2.5 bg-[#ff9f1c] lightbar-pill text-[#ff9f1c]" title="Amber Caution Pill"></span>
+              <span onclick="togglePill(this, 'CYAN')" class="w-5 h-2.5 bg-[#3fe0d0] lightbar-pill text-[#3fe0d0]" title="Cyan Telemetry Pill"></span>
+            </div>
+            <!-- Color Legend -->
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-mono-tech text-[#8d97ab]">
+              <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-[#ff122b] inline-block"></i> #FF122B CRIMSON</span>
+              <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white inline-block"></i> #FFFFFF NOMINAL</span>
+              <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-[#ff9f1c] inline-block"></i> #FF9F1C AMBER</span>
+              <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-[#3fe0d0] inline-block"></i> #3FE0D0 CYAN</span>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Illuminated acrylic bar bulbs (`box-shadow: 0 0 8px currentColor` + inner specular highlight). Click individual pills to energize or dim circuits.
+          </p>
+        </div>
+
+        <!-- 3.2 Segmented Horizontal Lightbar Banks (BANK_01 - BANK_04) -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">HORIZONTAL LIGHTBAR BANKS</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">BANK_01..04</span>
+          </div>
+          <div class="py-4 bg-[#07080b] border border-[#1a1f2c] flex flex-col justify-center gap-2.5 px-4">
+            <!-- Bank 1 -->
+            <div class="bg-black/90 border border-[var(--theme-border-color)] p-2 flex items-center justify-between">
+              <div class="flex items-center space-x-1.5">
+                <span onclick="togglePill(this, 'BANK_01')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_01')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_01')" class="w-4 h-2 bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'BANK_01')" class="w-9 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+              </div>
+              <span class="font-mono-tech text-[10px] text-[#8e98ab]">BANK_01</span>
+            </div>
+            <!-- Bank 2 -->
+            <div class="bg-black/90 border border-[var(--theme-border-color)] p-2 flex items-center justify-between">
+              <div class="flex items-center space-x-1.5">
+                <span onclick="togglePill(this, 'BANK_02')" class="w-9 h-2 bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'BANK_02')" class="w-4 h-2 bg-[#3fe0d0] lightbar-pill text-[#3fe0d0]"></span>
+                <span onclick="togglePill(this, 'BANK_02')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_02')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+              </div>
+              <span class="font-mono-tech text-[10px] text-[#8e98ab]">BANK_02</span>
+            </div>
+            <!-- Bank 3 -->
+            <div class="bg-black/90 border border-[var(--theme-border-color)] p-2 flex items-center justify-between">
+              <div class="flex items-center space-x-1.5">
+                <span onclick="togglePill(this, 'BANK_03')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_03')" class="w-4 h-2 bg-[#ff9f1c] lightbar-pill text-[#ff9f1c]"></span>
+                <span onclick="togglePill(this, 'BANK_03')" class="w-9 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_03')" class="w-4 h-2 bg-white lightbar-pill text-white"></span>
+              </div>
+              <span class="font-mono-tech text-[10px] text-[#8e98ab]">BANK_03</span>
+            </div>
+            <!-- Bank 4 -->
+            <div class="bg-black/90 border border-[var(--theme-border-color)] p-2 flex items-center justify-between">
+              <div class="flex items-center space-x-1.5">
+                <span onclick="togglePill(this, 'BANK_04')" class="w-9 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'BANK_04')" class="w-4 h-2 bg-[#3fe0d0] lightbar-pill text-[#3fe0d0]"></span>
+                <span onclick="togglePill(this, 'BANK_04')" class="w-4 h-2 bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'BANK_04')" class="w-4 h-2 bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+              </div>
+              <span class="font-mono-tech text-[10px] text-[#8e98ab]">BANK_04</span>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Lower switchboard indicator modules (`BANK_01`–`BANK_04`) featuring asymmetric short/wide lightbar groupings inside theme-bordered housings.
+          </p>
+        </div>
+
+        <!-- 3.3 Vertical Dividing Pillar LED Stack -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4 lg:col-span-3">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">CENTER PILLAR LEDS</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">8-NODE STACK</span>
+          </div>
+          <div class="py-4 bg-[#07080b] border border-[#1a1f2c] flex items-center justify-center gap-6">
+            <!-- Authentic Vertical Pillar -->
+            <div class="w-10 flex flex-col items-center justify-between py-3 bg-[#0a0c10] border-2 border-[var(--theme-border-color)] space-y-3">
+              <!-- Top Slotted Hardware Screw -->
+              <div class="w-3 h-3 rounded-full bg-[#1b202c] border border-[var(--theme-border-color)] flex items-center justify-center">
+                <div class="w-2 h-[1px] bg-black"></div>
+              </div>
+              <!-- 8 Interactive LED Dots -->
+              <div class="flex flex-col items-center space-y-2.5">
+                <span onclick="togglePill(this, 'LED_01')" class="w-2.5 h-2.5 rounded-full bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'LED_02')" class="w-2.5 h-2.5 rounded-full bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'LED_03')" class="w-2.5 h-2.5 rounded-full bg-[#3fe0d0] lightbar-pill text-[#3fe0d0]"></span>
+                <span onclick="togglePill(this, 'LED_04')" class="w-2.5 h-2.5 rounded-full bg-[#ff122b] lightbar-pill text-[#ff122b] animate-pulse"></span>
+                <span onclick="togglePill(this, 'LED_05')" class="w-2.5 h-2.5 rounded-full bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+                <span onclick="togglePill(this, 'LED_06')" class="w-2.5 h-2.5 rounded-full bg-[#ff9f1c] lightbar-pill text-[#ff9f1c]"></span>
+                <span onclick="togglePill(this, 'LED_07')" class="w-2.5 h-2.5 rounded-full bg-white lightbar-pill text-white"></span>
+                <span onclick="togglePill(this, 'LED_08')" class="w-2.5 h-2.5 rounded-full bg-[#ff122b] lightbar-pill text-[#ff122b]"></span>
+              </div>
+              <!-- Bottom Slotted Hardware Screw -->
+              <div class="w-3 h-3 rounded-full bg-[#1b202c] border border-[var(--theme-border-color)] flex items-center justify-center">
+                <div class="w-2 h-[1px] bg-black"></div>
+              </div>
+            </div>
+
+            <div class="font-mono-tech text-[10px] text-[#8d97ab] space-y-1.5">
+              <div class="text-white font-bold">DIVIDER COLUMN</div>
+              <div>• 2x Slotted Screws</div>
+              <div>• 8x Circular LEDs</div>
+              <div>• Node 04 Pulse Alert</div>
+              <div class="text-[var(--theme-border-color)] pt-1">Click LEDs to toggle</div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Vertical structural bridge divider with machined slotted fasteners and 8-node diagnostic LED array.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION 4: VECTOR DISPLAY WIDGETS (RADAR & RETICLE)
+         ======================================================== -->
+    <section data-category="widgets" class="component-section space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-[var(--theme-border-color)] pb-2 gap-2">
+        <div class="flex items-center space-x-2.5">
+          <span class="px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-mono-tech font-extrabold text-xs">04</span>
+          <h2 class="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
+            VECTOR DISPLAY WIDGETS (INTERACTIVE SVG MODULES)
+          </h2>
+        </div>
+        <span class="font-mono-tech text-xs text-[#8d97ab]">PURE SVG PHOSPHOR VECTOR ENGINE</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 4.1 Octagonal Radar Emitter & Oscillating Cone Widget -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between border-b border-[#1f2433] pb-2 gap-2">
+            <div>
+              <span class="font-display text-xs font-bold text-white tracking-wider block">OCTAGONAL RADAR EMITTER WIDGET</span>
+              <span class="font-mono-tech text-[10px] text-[#8d97ab]">CLICK CANVAS FOR MANUAL COORDINATE PING</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeRadarVelocity()" class="tlj-btn px-2 py-1 text-[10px]">
+                <span>SPEED: <strong id="widgetSpeedLabel">1.0X</strong></span>
+              </button>
+              <button onclick="toggleRadarPause()" id="radarPauseBtn" class="tlj-btn px-2 py-1 text-[10px]">
+                <span>PAUSE</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Radar CRT Viewport -->
+          <div class="thick-cutout-border crt-monitor scanlines-enabled p-3 flex flex-col justify-between min-h-[340px]">
+            <!-- Top Screen Header -->
+            <div class="flex items-center justify-between text-[10px] font-mono-tech border-b border-[#282d3c] pb-1.5 z-30">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-white vector-screen-glow animate-ping"></span>
+                <span class="text-white font-bold tracking-wider">RADAR EMITTER ARRAY // INTERCEPT</span>
+              </div>
+              <span class="border border-white/60 px-2 py-0.5 text-white font-bold rounded-sm tracking-widest bg-black/60">
+                [ r00 - r0 ]
+              </span>
+            </div>
+
+            <!-- Interactive SVG Radar -->
+            <div class="relative flex-1 flex items-center justify-center my-2 cursor-crosshair" onclick="triggerPing(event)">
+              <svg class="w-full h-full max-h-[260px] vector-screen-glow select-none pointer-events-none" viewBox="0 0 460 300" fill="none" stroke="white">
+                <!-- Polar Coordinate Grid & Range Ticks -->
+                <circle cx="90" cy="85" r="75" stroke="white" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.45"/>
+                <circle cx="90" cy="85" r="140" stroke="white" stroke-width="0.8" opacity="0.35"/>
+                <circle cx="90" cy="85" r="210" stroke="white" stroke-width="0.75" stroke-dasharray="6,4" opacity="0.3"/>
+                <circle cx="90" cy="85" r="280" stroke="white" stroke-width="0.5" opacity="0.2"/>
+
+                <!-- Orthogonal Axes -->
+                <line x1="90" y1="5" x2="90" y2="295" stroke="white" stroke-width="0.8" opacity="0.4"/>
+                <line x1="5" y1="85" x2="455" y2="85" stroke="white" stroke-width="0.8" opacity="0.4"/>
+                <line x1="10" y1="5" x2="350" y2="290" stroke="white" stroke-width="0.6" stroke-dasharray="4,4" opacity="0.35"/>
+
+                <!-- Outer Arc Tick Ring -->
+                <path d="M 230 85 A 140 140 0 0 1 180 185" stroke="white" stroke-width="2" stroke-dasharray="2,3"/>
+
+                <!-- Octagonal Emitter Hub -->
+                <g transform="translate(90, 85)">
+                  <polygon points="0,-48 34,-34 48,0 34,34 0,48 -34,34 -48,0 -34,-34" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.06)"/>
+                  <polygon points="0,-36 25,-25 36,0 25,25 0,36 -25,25 -36,0 -25,-25" stroke="white" stroke-width="1.2" stroke-dasharray="4,2"/>
+                  <polygon points="0,-22 15,-15 22,0 15,15 0,22 -15,15 -22,0 -15,-15" stroke="white" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="8" stroke="white" stroke-width="2" fill="black"/>
+                  <circle cx="0" cy="0" r="3" fill="white"/>
+                </g>
+
+                <!-- Oscillating Radar Vector Cone -->
+                <g id="radarConeEl" class="oscillating-radar-cone">
+                  <line x1="90" y1="85" x2="380" y2="200" stroke="white" stroke-width="2.5"/>
+                  <line x1="90" y1="85" x2="350" y2="235" stroke="white" stroke-width="1.5"/>
+                  <polygon points="90,85 380,200 350,235" fill="rgba(255, 255, 255, 0.22)"/>
+                  <line x1="180" y1="120" x2="168" y2="135" stroke="white" stroke-width="1"/>
+                  <line x1="230" y1="140" x2="215" y2="160" stroke-width="1"/>
+                  <line x1="280" y1="160" x2="260" y2="185" stroke-width="1.2"/>
+                  <line x1="330" y1="180" x2="305" y2="210" stroke-width="1.5"/>
+                </g>
+
+                <!-- Target Trajectory Intercept Marker -->
+                <g transform="translate(320, 190)">
+                  <circle cx="0" cy="0" r="10" stroke="white" stroke-width="1.5" stroke-dasharray="3,2"/>
+                  <line x1="-14" y1="0" x2="14" y2="0" stroke="white" stroke-width="1.5"/>
+                  <line x1="0" y1="-14" x2="0" y2="14" stroke="white" stroke-width="1.5"/>
+                  <line x1="0" y1="0" x2="40" y2="-20" stroke="white" stroke-width="2"/>
+                  <polygon points="40,-20 32,-16 35,-25" fill="white"/>
+                </g>
+
+                <!-- Tactical Text Badges -->
+                <g transform="translate(250, 135)" fill="white" font-family="'Share Tech Mono', monospace" font-size="10">
+                  <text x="0" y="0" letter-spacing="2">/// TLJ-INTERCEPT</text>
+                  <text id="radarVectorSvgText" x="0" y="14" font-size="8" opacity="0.8">VECTOR: 184.2 // RANGE: 4.88 KM</text>
+                </g>
+
+                <!-- Interactive Ping Marker -->
+                <g id="clickPingGroup" opacity="0"></g>
+              </svg>
+
+              <!-- Screen Corner Brackets -->
+              <div class="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-white pointer-events-none"></div>
+              <div class="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-white pointer-events-none"></div>
+              <div class="absolute bottom-1 left-1 w-3 h-3 border-b-2 border-l-2 border-white pointer-events-none"></div>
+              <div class="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-white pointer-events-none"></div>
+            </div>
+
+            <!-- Bottom Readout -->
+            <div class="flex items-center justify-between text-[10px] font-mono-tech border-t border-[#282d3c] pt-1.5 z-30">
+              <span class="text-white/80">LAST PING: <span id="lastPingCoords" class="font-bold text-white">NONE [CLICK RADAR]</span></span>
+              <span class="text-white/60">HYPERSPACE TRACKING</span>
+            </div>
+          </div>
+
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Multi-tiered octagonal emitter hub with hatched scan wedge oscillating `-35deg` to `+38deg`. Supports interactive pointer coordinate pinging with X/Y telemetry.
+          </p>
+        </div>
+
+        <!-- 4.2 Concentric Gyro Target Reticle Widget -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between border-b border-[#1f2433] pb-2 gap-2">
+            <div>
+              <span class="font-display text-xs font-bold text-white tracking-wider block">CONCENTRIC GYRO RETICLE WIDGET</span>
+              <span class="font-mono-tech text-[10px] text-[#8d97ab]">COUNTER-ROTATING SUNBURST RINGS & WAVEFORM</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleReticleLock()" id="reticleLockBtn" class="tlj-btn px-2 py-1 text-[10px]">
+                <span>GYRO LOCK</span>
+              </button>
+              <button onclick="cycleReticleCodes()" class="tlj-btn px-2 py-1 text-[10px]">
+                <span>CYCLE GLYPHS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Reticle CRT Viewport -->
+          <div class="thick-cutout-border crt-monitor scanlines-enabled p-3 flex flex-col justify-between min-h-[340px]">
+            <!-- Top Screen Header -->
+            <div class="flex items-center justify-between text-[10px] font-mono-tech border-b border-[#282d3c] pb-1.5 z-30">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-white vector-screen-glow"></span>
+                <span class="text-white font-bold tracking-wider">SENSOR DISPERSION // TARGET RETICLE</span>
+              </div>
+              <span class="text-[10px] text-white/70 font-mono-tech">[F.O. BRIDGE SPEC]</span>
+            </div>
+
+            <!-- Interactive SVG Reticles -->
+            <div class="relative flex-1 flex items-center justify-center my-2 select-none">
+              <svg class="w-full h-full max-h-[260px] vector-screen-glow" viewBox="0 0 460 300" fill="none" stroke="white">
+                <!-- Horizontal Split Guide Rails -->
+                <line x1="10" y1="75" x2="450" y2="75" stroke="white" stroke-width="0.8" opacity="0.4"/>
+                <line x1="10" y1="150" x2="450" y2="150" stroke="white" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.5"/>
+                <line x1="10" y1="225" x2="450" y2="225" stroke="white" stroke-width="0.8" opacity="0.4"/>
+
+                <!-- Tick marks on horizontal tracks -->
+                <g stroke="white" stroke-width="1" opacity="0.6">
+                  <line x1="180" y1="70" x2="180" y2="80"/>
+                  <line x1="220" y1="70" x2="220" y2="80"/>
+                  <line x1="260" y1="70" x2="260" y2="80"/>
+                  <line x1="300" y1="70" x2="300" y2="80"/>
+                  <line x1="180" y1="220" x2="180" y2="230"/>
+                  <line x1="220" y1="220" x2="220" y2="230"/>
+                  <line x1="260" y1="220" x2="260" y2="230"/>
+                  <line x1="300" y1="220" x2="300" y2="230"/>
+                </g>
+
+                <!-- UPPER RETICLE DECK -->
+                <g transform="translate(100, 75)">
+                  <circle cx="0" cy="0" r="44" stroke="white" stroke-width="1.5" stroke-dasharray="2,3" class="gyro-spinner reticle-spin-cw"/>
+                  <circle cx="0" cy="0" r="34" stroke="white" stroke-width="2"/>
+                  <circle cx="0" cy="0" r="24" stroke="white" stroke-width="1.2" stroke-dasharray="6,2" class="gyro-spinner reticle-spin-ccw"/>
+                  <circle cx="0" cy="0" r="14" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.1)"/>
+                  <text id="reticleCodeTop" x="0" y="4" text-anchor="middle" font-family="'Orbitron', sans-serif" font-size="11" font-weight="900" fill="white" stroke="none">
+                    OK
+                  </text>
+                </g>
+
+                <!-- Upper Satellite Rings -->
+                <g transform="translate(180, 75)">
+                  <circle cx="0" cy="0" r="16" stroke="white" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="10" stroke="white" stroke-width="1" stroke-dasharray="2,2"/>
+                  <circle cx="0" cy="0" r="4" fill="white"/>
+                </g>
+                <g transform="translate(230, 75)">
+                  <circle cx="0" cy="0" r="16" stroke="white" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="10" stroke="white" stroke-width="1" stroke-dasharray="2,2"/>
+                  <circle cx="0" cy="0" r="4" fill="white"/>
+                </g>
+
+                <!-- LOWER RETICLE DECK -->
+                <g transform="translate(100, 225)">
+                  <circle cx="0" cy="0" r="44" stroke="white" stroke-width="1.5" stroke-dasharray="2,3" class="gyro-spinner reticle-spin-ccw"/>
+                  <circle cx="0" cy="0" r="34" stroke="white" stroke-width="2"/>
+                  <circle cx="0" cy="0" r="24" stroke="white" stroke-width="1.2" stroke-dasharray="6,2" class="gyro-spinner reticle-spin-cw"/>
+                  <circle cx="0" cy="0" r="14" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.1)"/>
+                  <text id="reticleCodeBottom" x="0" y="4" text-anchor="middle" font-family="'Orbitron', sans-serif" font-size="11" font-weight="900" fill="white" stroke="none">
+                    77
+                  </text>
+                </g>
+
+                <!-- Lower Satellite Rings -->
+                <g transform="translate(180, 225)">
+                  <circle cx="0" cy="0" r="16" stroke="white" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="10" stroke="white" stroke-width="1" stroke-dasharray="2,2"/>
+                  <circle cx="0" cy="0" r="4" fill="white"/>
+                </g>
+                <g transform="translate(230, 225)">
+                  <circle cx="0" cy="0" r="16" stroke="white" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="10" stroke="white" stroke-width="1" stroke-dasharray="2,2"/>
+                  <circle cx="0" cy="0" r="4" fill="white"/>
+                </g>
+
+                <!-- Right Half Complex Polygon Emitter Basket -->
+                <g transform="translate(390, 150)">
+                  <polygon points="0,-70 30,-50 45,0 30,50 0,70 -30,50 -45,0 -30,-50" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.05)"/>
+                  <polygon points="0,-50 20,-35 30,0 20,35 0,50 -20,35 -30,0 -20,-35" stroke="white" stroke-width="1.2" stroke-dasharray="3,2"/>
+                  <polygon points="0,-20 15,-10 15,10 0,20 -15,10 -15,-10" stroke="white" stroke-width="2" fill="black"/>
+                  <line x1="-45" y1="0" x2="-15" y2="0" stroke="white" stroke-width="1.2"/>
+                  <line x1="45" y1="0" x2="15" y2="0" stroke="white" stroke-width="1.2"/>
+                  <line x1="0" y1="-70" x2="0" y2="-20" stroke="white" stroke-width="1.2"/>
+                  <line x1="0" y1="70" x2="0" y2="20" stroke="white" stroke-width="1.2"/>
+                </g>
+
+                <!-- Oscilloscope Waveform on Center Lane -->
+                <path class="oscilloscope-path" d="M 280 150 Q 300 130 320 150 T 360 150" fill="none" stroke="white" stroke-width="1.8"/>
+              </svg>
+
+              <!-- Screen Corner Brackets -->
+              <div class="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-white pointer-events-none"></div>
+              <div class="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-white pointer-events-none"></div>
+              <div class="absolute bottom-1 left-1 w-3 h-3 border-b-2 border-l-2 border-white pointer-events-none"></div>
+              <div class="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-white pointer-events-none"></div>
+            </div>
+
+            <!-- Bottom Readout -->
+            <div class="flex items-center justify-between text-[10px] font-mono-tech border-t border-[#282d3c] pt-1.5 z-30">
+              <span class="text-white/80">GYRO STATUS: <span id="gyroLockStatus" class="text-white font-bold">TRACKING FREE</span></span>
+              <span class="text-white/60">CONVERGENCE: PINPOINT</span>
+            </div>
+          </div>
+
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Dual counter-rotating concentric sunburst rings (`18s` CW / `12s` CCW) with Orbitron core codes, paired satellite rings, hexagonal emitter basket, and live oscilloscope path.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION 5: TELEMETRY READOUTS, BADGES & DATA TICKERS
+         ======================================================== -->
+    <section data-category="telemetry" class="component-section space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-[var(--theme-border-color)] pb-2 gap-2">
+        <div class="flex items-center space-x-2.5">
+          <span class="px-2 py-0.5 bg-[var(--theme-border-color)] text-black font-mono-tech font-extrabold text-xs">05</span>
+          <h2 class="font-display font-extrabold text-base md:text-lg tracking-wider text-white">
+            TELEMETRY READOUTS, BADGES & DATA TICKERS
+          </h2>
+        </div>
+        <span class="font-mono-tech text-xs text-[#8d97ab]">TYPOGRAPHIC & STREAMING FEED PRIMITIVES</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- 5.1 Mode & Clearance Badges -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">MODE & CLEARANCE BADGES</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">BADGE TOKENS</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-wrap items-center justify-center gap-3 px-4">
+            <span class="text-[10px] font-mono-tech px-2.5 py-1 bg-[var(--theme-border-color)] text-black font-extrabold tracking-wider">
+              [MODE: ACTIVE_SPEC]
+            </span>
+            <span class="border border-white/60 px-2.5 py-0.5 text-xs font-mono-tech text-white font-bold rounded-sm tracking-widest bg-black/60">
+              [ r00 - r0 ]
+            </span>
+            <span class="text-[11px] font-mono-tech text-[var(--theme-border-color)] font-bold tracking-widest border border-[var(--theme-border-color)]/40 px-2 py-0.5">
+              [F.O. BRIDGE SPEC]
+            </span>
+            <span class="text-[10px] font-mono-tech px-2 py-0.5 bg-[#161a24] text-[#3fe0d0] border border-[#3fe0d0]/50">
+              CLEARANCE: LEVEL 9
+            </span>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Bracketed micro-copy tags in `Share Tech Mono` with uppercase letter-spacing (`tracking-widest`), solid inverted fills, or hairline perimeter borders.
+          </p>
+        </div>
+
+        <!-- 5.2 Live Target Telemetry Readout Strip -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">TARGET TELEMETRY READOUT STRIP</span>
+            <button onclick="cycleTargetLock()" class="tlj-btn px-2 py-0.5 text-[10px]">
+              <span>CYCLE [↻]</span>
+            </button>
+          </div>
+          <div class="py-5 bg-[#07080b] border border-[#1a1f2c] flex flex-col justify-center px-4">
+            <div class="bg-[#090a0e] border border-[#282d3c] p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono-tech border-b border-[#282d3c] pb-1.5">
+                <span class="text-white/80">TARGET LOCK: <span id="telemetryStripTarget" class="font-bold text-white">REBEL CRUISER [RADDUS]</span></span>
+                <span class="text-white/60">ACTIVE</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-mono-tech text-[#8d97ab]">
+                <span>RANGE: <strong id="telemetryStripRange" class="text-white">4.88 KM</strong></span>
+                <span>VECTOR: <strong id="telemetryStripVector" class="text-[var(--theme-border-color)]">184.2</strong></span>
+                <span>HYPERSPACE TRACKING</span>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Footer telemetry strip pairing dynamic locked target nomenclature with live range/vector metrics and status flags.
+          </p>
+        </div>
+
+        <!-- 5.3 Live Barcode Telemetry Ticker -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">LIVE BARCODE TELEMETRY TICKER</span>
+            <button onclick="toggleBarcodeStream()" id="barcodeToggleBtn" class="tlj-btn px-2 py-0.5 text-[10px]">
+              <span>FREEZE STREAM</span>
+            </button>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-col items-center justify-center px-4 gap-2">
+            <div class="w-full bg-black border border-[var(--theme-border-color)]/60 px-3 py-2 flex items-center justify-between overflow-hidden">
+              <span class="text-[10px] font-mono-tech text-[#8e98ab] shrink-0 mr-3">TELEMETRY:</span>
+              <span id="barcodeStream" class="text-[var(--theme-border-color)] font-mono-tech text-xs tracking-tight font-bold select-none truncate">
+                ||||| | || ||||| | || ||||| | || ||| || ||||
+              </span>
+            </div>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Procedural ASCII optical pipe stream (`400ms` tick interval) rendered in `--theme-border-color` to simulate high-speed encrypted data bursts.
+          </p>
+        </div>
+
+        <!-- 5.4 Non-Blocking Tactical Toast Notification -->
+        <div class="spec-card p-4 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between border-b border-[#1f2433] pb-2">
+            <span class="font-display text-xs font-bold text-white tracking-wider">TACTICAL TOAST NOTIFICATION</span>
+            <span class="font-mono-tech text-[10px] text-[var(--theme-border-color)] border border-[var(--theme-border-color)] px-1.5 py-0.5">#toast</span>
+          </div>
+          <div class="py-6 bg-[#07080b] border border-[#1a1f2c] flex flex-wrap items-center justify-center gap-3 px-4">
+            <button onclick="showToast('COMMAND OVERRIDE ACCEPTED // SECTOR 01')" class="tlj-btn px-3.5 py-2 text-xs">
+              <span>TRIGGER SYSTEM TOAST</span>
+            </button>
+            <button onclick="showToast('WARNING: HYPERSPACE TRACKING ANOMALY')" class="tlj-btn px-3.5 py-2 text-xs text-[var(--theme-border-color)]">
+              <span>TRIGGER ALERT TOAST</span>
+            </button>
+          </div>
+          <p class="font-mono-tech text-[11px] text-[#8d97ab] leading-relaxed">
+            Fixed bottom-right non-blocking HUD toast (`border-l-4 border-[var(--theme-border-color)]`) with auto-dismissal timer (`2600ms`) and smooth translate transition.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       BOTTOM STATUS FOOTER
+       ======================================================== -->
+  <footer class="w-full border-t border-[#1e2330] bg-[#07080c] px-4 md:px-6 py-3 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between text-xs font-mono-tech text-[#7d859b] gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="w-2 h-2 rounded-full bg-[var(--theme-border-color)] inline-block"></span>
+        <span class="text-white">FIRST ORDER DESIGN SYSTEM // MODULAR COMPONENT KIT</span>
+        <span class="hidden sm:inline">| SPEC 94-TLJ</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span>SECURITY CLEARANCE: LEVEL 9</span>
+        <span class="text-white font-bold tracking-wider">SUPREMACY_UI_KIT</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- POPUP NOTIFICATION TOAST -->
+  <div id="toast" class="fixed bottom-12 right-6 bg-[#0a0c10] text-white border-l-4 border-[var(--theme-border-color)] border-y border-r border-[#2a3142] px-4 py-2.5 text-xs font-mono-tech shadow-[0_0_20px_rgba(0,0,0,0.9)] transform translate-y-12 opacity-0 transition-all duration-200 pointer-events-none z-50 flex items-center space-x-2">
+    <span class="w-2 h-2 bg-[var(--theme-border-color)]"></span>
+    <span id="toastText">SYSTEM INITIALIZED</span>
+  </div>
+
+  <!-- ========================================================
+       JAVASCRIPT: Synthesized Audio, Theme Switcher & Component Logic
+       ======================================================== -->
+  <script>
+    /* ========================================================
+       1. SYNTHESIZED FIRST ORDER BRIDGE SFX (Web Audio API)
+       ======================================================== */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'beep') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1200, now);
+          osc.frequency.setValueAtTime(1600, now + 0.04);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'click') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.035);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === 'radar') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.12);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'alarm') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(900, now);
+          osc.frequency.linearRampToValueAtTime(500, now + 0.35);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      } catch (err) {
+        console.error("Audio error: ", err);
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      const led = document.getElementById('audioLed');
+      const label = document.getElementById('audioLabel');
+      const cardLed = document.getElementById('cardAudioLed');
+      const cardLabel = document.getElementById('cardAudioLabel');
+
+      if (soundEnabled) {
+        led.className = "w-2 h-2 rounded-full bg-[#3fe0d0] shadow-[0_0_8px_#3fe0d0]";
+        label.innerText = "AUDIO: ON";
+        if (cardLed) cardLed.className = "w-2 h-2 rounded-full bg-[#3fe0d0] shadow-[0_0_8px_#3fe0d0]";
+        if (cardLabel) cardLabel.innerText = "AUDIO: ON";
+        playSound('beep');
+        showToast("AUDIO SYNTHESIZER: ONLINE");
+      } else {
+        led.className = "w-2 h-2 rounded-full bg-[#444]";
+        label.innerText = "AUDIO: OFF";
+        if (cardLed) cardLed.className = "w-2 h-2 rounded-full bg-[#444]";
+        if (cardLabel) cardLabel.innerText = "AUDIO: OFF";
+        showToast("AUDIO SYNTHESIZER: MUTED");
+      }
+    }
+
+    /* ========================================================
+       2. THEME SWITCHER: DARK RED BORDER VS LIGHT WHITE BORDER
+       ======================================================== */
+    let currentTheme = 'red';
+
+    function setThemeMode(mode) {
+      playSound('click');
+      currentTheme = mode;
+      const body = document.body;
+      const badge = document.getElementById('themeBadge');
+      const btnRed = document.getElementById('btnRedMode');
+      const btnWhite = document.getElementById('btnWhiteMode');
+      const cardBtnRed = document.getElementById('cardBtnRedMode');
+      const cardBtnWhite = document.getElementById('cardBtnWhiteMode');
+
+      if (mode === 'white') {
+        body.classList.add('light-border-mode');
+        badge.innerText = '[MODE: LIGHT_WHITE_CONTRAST]';
+        btnWhite.classList.add('active');
+        btnRed.classList.remove('active');
+        if (cardBtnWhite) cardBtnWhite.classList.add('active');
+        if (cardBtnRed) cardBtnRed.classList.remove('active');
+        showToast("THEME COMMITTED: LIGHT WHITE BORDER MODE");
+      } else {
+        body.classList.remove('light-border-mode');
+        badge.innerText = '[MODE: DARK_RED_ALERT]';
+        btnRed.classList.add('active');
+        btnWhite.classList.remove('active');
+        if (cardBtnRed) cardBtnRed.classList.add('active');
+        if (cardBtnWhite) cardBtnWhite.classList.remove('active');
+        showToast("THEME COMMITTED: DARK RED BORDER MODE");
+      }
+    }
+
+    /* ========================================================
+       3. CATEGORY FILTER TABS
+       ======================================================== */
+    function filterCategory(category) {
+      playSound('click');
+      const categories = ['all', 'buttons', 'boxes', 'indicators', 'widgets', 'telemetry'];
+      categories.forEach(cat => {
+        const tab = document.getElementById(`cat-${cat}`);
+        if (tab) {
+          if (cat === category) {
+            tab.classList.add('active');
+          } else {
+            tab.classList.remove('active');
+          }
+        }
+      });
+
+      document.querySelectorAll('.component-section').forEach(section => {
+        if (category === 'all' || section.dataset.category === category) {
+          section.classList.remove('hidden');
+        } else {
+          section.classList.add('hidden');
+        }
+      });
+    }
+
+    /* ========================================================
+       4. BATTLE ALARM KLAXON
+       ======================================================== */
+    let klaxonActive = false;
+    let klaxonInterval = null;
+
+    function toggleKlaxon() {
+      klaxonActive = !klaxonActive;
+      const btn = document.getElementById('klaxonBtn');
+      const cardBtn = document.getElementById('cardKlaxonBtn');
+      const demoHousing = document.getElementById('demoHeavyHousing');
+
+      if (klaxonActive) {
+        btn.classList.add('active');
+        if (cardBtn) cardBtn.classList.add('active');
+        if (demoHousing) demoHousing.classList.add('alarm-active-glow');
+        playSound('alarm');
+        klaxonInterval = setInterval(() => {
+          playSound('alarm');
+        }, 1100);
+        showToast("BATTLE ALARM: CREW MANNED TO STATIONS");
+      } else {
+        btn.classList.remove('active');
+        if (cardBtn) cardBtn.classList.remove('active');
+        if (demoHousing) demoHousing.classList.remove('alarm-active-glow');
+        if (klaxonInterval) clearInterval(klaxonInterval);
+        showToast("BATTLE ALARM: STAND DOWN");
+      }
+    }
+
+    /* ========================================================
+       5. INTERACTIVE COMPONENT DEMOS (Buttons, Boxes, Pills)
+       ======================================================== */
+    function toggleDemoActive(btnId) {
+      playSound('click');
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.toggle('active');
+        showToast(`STATE TOGGLED: ${btn.innerText.trim()}`);
+      }
+    }
+
+    function toggleDemoCRT() {
+      playSound('click');
+      const box = document.getElementById('demoCrtBox');
+      const btn = document.getElementById('crtDemoToggleBtn');
+      const statusText = document.getElementById('crtStatusText');
+
+      box.classList.toggle('scanlines-enabled');
+      const isEnabled = box.classList.contains('scanlines-enabled');
+
+      if (isEnabled) {
+        btn.classList.add('active');
+        btn.querySelector('span').innerText = 'SCANLINES: ON';
+        statusText.innerText = 'ACTIVE [3PX PITCH]';
+        statusText.className = 'text-[#3fe0d0]';
+        showToast("CRT PHOSPHOR SCANLINES: ENABLED");
+      } else {
+        btn.classList.remove('active');
+        btn.querySelector('span').innerText = 'SCANLINES: OFF';
+        statusText.innerText = 'BYPASSED [RAW VECTOR]';
+        statusText.className = 'text-[#8d97ab]';
+        showToast("CRT PHOSPHOR SCANLINES: BYPASSED");
+      }
+    }
+
+    function togglePill(el, label) {
+      playSound('beep');
+      el.classList.toggle('dimmed');
+      const state = el.classList.contains('dimmed') ? 'OFFLINE' : 'ENERGIZED';
+      showToast(`INDICATOR [${label}]: ${state}`);
+    }
+
+    /* ========================================================
+       6. RADAR & RETICLE WIDGET INTERACTIVITY
+       ======================================================== */
+    const targetEntities = [
+      { name: "REBEL CRUISER [RADDUS]", range: "4.88 KM", vector: "184.2" },
+      { name: "NEBULON-C ESCORT [ANODYNE]", range: "8.12 KM", vector: "210.5" },
+      { name: "FREE VIRGILLIA CORVETTE [NINKA]", range: "3.42 KM", vector: "095.1" },
+      { name: "T-70 X-WING [POE DAMERON]", range: "0.85 KM", vector: "340.8" }
+    ];
+    let targetIndex = 0;
+
+    function cycleTargetLock() {
+      playSound('radar');
+      targetIndex = (targetIndex + 1) % targetEntities.length;
+      const target = targetEntities[targetIndex];
+
+      const btnTarget = document.getElementById('btnSectionTargetLabel');
+      const stripTarget = document.getElementById('telemetryStripTarget');
+      const stripRange = document.getElementById('telemetryStripRange');
+      const stripVector = document.getElementById('telemetryStripVector');
+      const radarSvgText = document.getElementById('radarVectorSvgText');
+
+      if (btnTarget) btnTarget.innerText = target.name;
+      if (stripTarget) stripTarget.innerText = target.name;
+      if (stripRange) stripRange.innerText = target.range;
+      if (stripVector) stripVector.innerText = target.vector;
+      if (radarSvgText) radarSvgText.textContent = `VECTOR: ${target.vector} // RANGE: ${target.range}`;
+
+      showToast(`TARGET LOCKED: ${target.name}`);
+    }
+
+    const speeds = [
+      { label: "1.0X", duration: "4.2s" },
+      { label: "1.8X", duration: "2.4s" },
+      { label: "0.5X", duration: "8.0s" }
+    ];
+    let speedIndex = 0;
+
+    function changeRadarVelocity() {
+      playSound('click');
+      speedIndex = (speedIndex + 1) % speeds.length;
+      const s = speeds[speedIndex];
+
+      const lbl1 = document.getElementById('sweepSpeedLabel');
+      const lbl2 = document.getElementById('widgetSpeedLabel');
+      if (lbl1) lbl1.innerText = s.label;
+      if (lbl2) lbl2.innerText = s.label;
+
+      const cone = document.getElementById('radarConeEl');
+      if (cone) {
+        cone.style.animationDuration = s.duration;
+      }
+      showToast(`RADAR FREQUENCY: ${s.label}`);
+    }
+
+    function toggleRadarPause() {
+      playSound('click');
+      const cone = document.getElementById('radarConeEl');
+      const btn = document.getElementById('radarPauseBtn');
+      if (!cone) return;
+
+      cone.classList.toggle('paused-anim');
+      const paused = cone.classList.contains('paused-anim');
+      btn.classList.toggle('active', paused);
+      btn.querySelector('span').innerText = paused ? 'RESUME' : 'PAUSE';
+      showToast(paused ? 'RADAR SWEEP: PAUSED' : 'RADAR SWEEP: RESUMED');
+    }
+
+    function triggerPing(e) {
+      playSound('radar');
+      const svg = e.currentTarget.querySelector('svg');
+      const rect = svg.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 460;
+      const y = ((e.clientY - rect.top) / rect.height) * 300;
+
+      const pingGroup = document.getElementById('clickPingGroup');
+      pingGroup.setAttribute('transform', `translate(${x}, ${y})`);
+      pingGroup.innerHTML = `
+        <circle cx="0" cy="0" r="18" stroke="white" stroke-width="2" class="animate-ping"/>
+        <circle cx="0" cy="0" r="5" fill="white"/>
+        <line x1="-15" y1="0" x2="15" y2="0" stroke="white" stroke-width="1.5"/>
+        <line x1="0" y1="-15" x2="0" y2="15" stroke="white" stroke-width="1.5"/>
+        <text x="10" y="-10" fill="white" font-family="'Share Tech Mono'" font-size="9">MANUAL PING</text>
+      `;
+      pingGroup.setAttribute('opacity', '1');
+
+      const coordsEl = document.getElementById('lastPingCoords');
+      if (coordsEl) {
+        coordsEl.innerText = `X:${Math.round(x)} // Y:${Math.round(y)}`;
+      }
+
+      setTimeout(() => {
+        pingGroup.setAttribute('opacity', '0');
+      }, 1500);
+
+      showToast(`COORDINATE ACQUIRED // X:${Math.round(x)} Y:${Math.round(y)}`);
+    }
+
+    function toggleReticleLock() {
+      playSound('click');
+      const spinners = document.querySelectorAll('.gyro-spinner');
+      const btn = document.getElementById('reticleLockBtn');
+      const status = document.getElementById('gyroLockStatus');
+
+      let isLocked = false;
+      spinners.forEach(sp => {
+        sp.classList.toggle('paused-anim');
+        isLocked = sp.classList.contains('paused-anim');
+      });
+
+      btn.classList.toggle('active', isLocked);
+      status.innerText = isLocked ? 'GYRO LOCKED' : 'TRACKING FREE';
+      showToast(isLocked ? 'GYRO RETICLES: LOCKED' : 'GYRO RETICLES: TRACKING');
+    }
+
+    const glyphPairs = [
+      { top: 'OK', bottom: '77' },
+      { top: 'FO', bottom: '94' },
+      { top: 'X1', bottom: '08' },
+      { top: 'TR', bottom: '42' }
+    ];
+    let glyphIdx = 0;
+
+    function cycleReticleCodes() {
+      playSound('beep');
+      glyphIdx = (glyphIdx + 1) % glyphPairs.length;
+      const pair = glyphPairs[glyphIdx];
+      document.getElementById('reticleCodeTop').textContent = pair.top;
+      document.getElementById('reticleCodeBottom').textContent = pair.bottom;
+      showToast(`RETICLE DESIGNATION: [${pair.top} / ${pair.bottom}]`);
+    }
+
+    function calibrateSensors() {
+      playSound('beep');
+      showToast("HYPERSPACE TRACKING SENSORS: 100% CALIBRATED");
+    }
+
+    function fireLaserCapacitor() {
+      playSound('radar');
+      showToast("TURBODRIVERS CONVERGENCE PRIMED FOR FIRING");
+    }
+
+    /* ========================================================
+       7. DYNAMIC BARCODE TICKER & TOAST SYSTEM
+       ======================================================== */
+    let barcodeRunning = true;
+
+    function toggleBarcodeStream() {
+      playSound('click');
+      barcodeRunning = !barcodeRunning;
+      const btn = document.getElementById('barcodeToggleBtn');
+      btn.classList.toggle('active', !barcodeRunning);
+      btn.querySelector('span').innerText = barcodeRunning ? 'FREEZE STREAM' : 'RESUME STREAM';
+      showToast(barcodeRunning ? 'TELEMETRY STREAM: ACTIVE' : 'TELEMETRY STREAM: FROZEN');
+    }
+
+    setInterval(() => {
+      if (!barcodeRunning) return;
+      const stream = document.getElementById('barcodeStream');
+      if (stream) {
+        const glyphs = ['|||||', '|||', '||', '|', ':', '::', ' '];
+        let str = '';
+        for (let i = 0; i < 34; i++) {
+          str += glyphs[Math.floor(Math.random() * glyphs.length)] + ' ';
+        }
+        stream.innerText = str;
+      }
+    }, 400);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.innerText = msg;
+      toast.classList.remove('opacity-0', 'translate-y-12');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-12');
+      }, 2600);
+    }
+
+    // Initialize button hover sound effects
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          if (soundEnabled) playSound('click');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

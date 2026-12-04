@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOME-SPEC // Personal Household Inventory UI System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: '#111318',
+            armor: {
+              DEFAULT: '#3B82C4',
+              dark: '#2E74B5',
+              tint: '#EDF5FC',
+            },
+            crimson: {
+              DEFAULT: '#D63638',
+              dark: '#B8282A',
+              tint: '#FDF0F0',
+            },
+            amber: {
+              DEFAULT: '#F2A922',
+              dark: '#D48E11',
+              tint: '#FEF8EC',
+            },
+            frame: {
+              dark: '#4A5058',
+              mid: '#8E959E',
+              light: '#F4F6F8',
+              border: '#D6DBE0',
+            },
+          },
+          boxShadow: {
+            mecha: '4px 4px 0px #111318',
+            'mecha-sm': '2px 2px 0px #111318',
+            'mecha-blue': '4px 4px 0px #3B82C4',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-white text-ink font-sans antialiased selection:bg-armor selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- PAGE HEADER: BLUEPRINT SHEET METADATA & AI REFERENCE LEGEND           -->
+  <!-- ===================================================================== -->
+  <header class="max-w-7xl mx-auto px-6 sm:px-10 pt-10 pb-8 border-b-2 border-ink">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 border border-ink bg-frame-light font-mono text-[11px] font-semibold tracking-wider uppercase mb-4 rounded-sm">
+          <span class="w-2 h-2 bg-armor inline-block"></span>
+          <span>SPEC-SHEET // PERSONAL HOME INVENTORY UI SYSTEM v2.4</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink uppercase">
+          HOME-SPEC <span class="text-armor font-mono font-bold text-2xl sm:text-3xl">// UNIT_01</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-frame-dark max-w-2xl leading-relaxed">
+          High-clarity personal household inventory interface modeled after mechanical line-art schematics. Each module below is structurally isolated with explicit <code class="font-mono text-xs bg-frame-light px-1.5 py-0.5 border border-frame-border rounded-sm">data-component</code> boundaries for unambiguous AI &amp; frontend reference.
+        </p>
+      </div>
+
+      <!-- Technical Corner Registration Block -->
+      <div class="border-[1.5px] border-ink bg-white p-3.5 rounded-sm font-mono text-xs shrink-0 shadow-mecha-sm">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-1.5">
+          <span class="text-frame-mid">DOMAIN:</span>
+          <span class="font-semibold text-ink">RESIDENTIAL / HOME</span>
+          <span class="text-frame-mid">LINE_WEIGHT:</span>
+          <span class="font-semibold text-ink">1.5PX SOLID #111318</span>
+          <span class="text-frame-mid">GRID_SCALE:</span>
+          <span class="font-semibold text-armor">MAX-W-7XL / AIRY</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CANVAS WITH ABUNDANT NEGATIVE SPACE -->
+  <main class="max-w-7xl mx-auto px-6 sm:px-10 py-14 space-y-20">
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-01 // TOP_NAV_BAR                                      -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-01 // TOP_NAV_BAR"
+      aria-label="Top Navigation Bar Component"
+      class="relative pt-7"
+    >
+      <!-- Component Spec Tag -->
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm">
+          <span>CMP-01</span>
+          <span class="text-amber">//</span>
+          <span>TOP_NAV_BAR</span>
+        </span>
+        <span class="font-mono text-[11px] text-frame-mid hidden sm:inline">PRIMARY HOUSEHOLD HEADER &amp; QUICK-ADD TRIGGER</span>
+      </div>
+
+      <!-- Isolated Component Frame -->
+      <div class="border-[1.5px] border-ink bg-white rounded-md p-4 sm:p-5 shadow-mecha">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <!-- Brand Mark & Residence Selector -->
+          <div class="flex items-center gap-3.5">
+            <!-- Custom SVG Mecha-Inspired House Emblem -->
+            <div class="w-11 h-11 border-[1.5px] border-ink bg-armor flex items-center justify-center rounded-sm shrink-0 relative">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+                <path d="M9 9h6" stroke="#F2A922" stroke-width="2.2" />
+              </svg>
+              <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-crimson border border-ink"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold tracking-tight text-lg text-ink">HOME-SPEC</span>
+                <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 bg-amber-tint border border-ink text-ink rounded-sm">
+                  42 MAPLE ST
+                </span>
+              </div>
+              <p class="font-mono text-xs text-frame-dark">PERSONAL HOUSEHOLD ARCHIVE &bull; 2 ACTIVE MEMBERS</p>
+            </div>
+          </div>
+
+          <!-- Global Search & Primary Action -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1 sm:w-72">
+              <svg class="w-4 h-4 text-frame-dark absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                id="globalSearchInput"
+                type="text"
+                placeholder="Search model, room, or item..."
+                class="w-full pl-10 pr-8 py-2.5 text-sm bg-frame-light border-[1.5px] border-ink rounded-sm font-sans placeholder:text-frame-mid focus:outline-none focus:bg-white focus:ring-2 focus:ring-armor transition"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                title="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-frame-dark hover:text-crimson px-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <button
+              id="openAddModalBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-armor hover:bg-armor-dark active:translate-x-[1px] active:translate-y-[1px] text-white font-semibold text-sm border-[1.5px] border-ink rounded-sm shadow-mecha-sm transition cursor-pointer"
+            >
+              <span class="font-mono font-bold text-base leading-none">+</span>
+              <span>Log Home Item</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-02 // HOUSEHOLD_KPI_STRIP                              -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-02 // HOUSEHOLD_KPI_STRIP"
+      aria-label="Household Telemetry KPI Strip"
+      class="relative"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm">
+          <span>CMP-02</span>
+          <span class="text-amber">//</span>
+          <span>HOUSEHOLD_KPI_STRIP</span>
+        </span>
+        <span class="font-mono text-[11px] text-frame-mid hidden sm:inline">LIVE AGGREGATE READOUTS (AUTO-UPDATED)</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- KPI 1: Tracked Items -->
+        <div class="border-[1.5px] border-ink bg-white p-5 rounded-md relative">
+          <div class="flex items-center justify-between font-mono text-[11px] text-frame-dark mb-2">
+            <span>UNIT_COUNT // TOTAL</span>
+            <span class="w-2 h-2 bg-armor inline-block"></span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiTotalItems" class="font-mono text-3xl font-bold text-ink">6</span>
+            <span class="font-mono text-xs text-frame-dark">ITEMS</span>
+          </div>
+          <p class="mt-2 text-xs text-frame-dark">Across 5 mapped home zones</p>
+        </div>
+
+        <!-- KPI 2: Total Unit Quantity -->
+        <div class="border-[1.5px] border-ink bg-white p-5 rounded-md relative">
+          <div class="flex items-center justify-between font-mono text-[11px] text-frame-dark mb-2">
+            <span>STOCK_UNITS // SUM</span>
+            <span class="w-2 h-2 bg-ink inline-block"></span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiTotalUnits" class="font-mono text-3xl font-bold text-armor">9</span>
+            <span class="font-mono text-xs text-frame-dark">PIECES</span>
+          </div>
+          <p class="mt-2 text-xs text-frame-dark">Includes spares &amp; consumables</p>
+        </div>
+
+        <!-- KPI 3: Estimated Replacement Value -->
+        <div class="border-[1.5px] border-ink bg-white p-5 rounded-md relative">
+          <div class="flex items-center justify-between font-mono text-[11px] text-frame-dark mb-2">
+            <span>INSURED_EST // VALUE</span>
+            <span class="w-2 h-2 bg-amber inline-block"></span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiTotalValue" class="font-mono text-3xl font-bold text-ink">$2,245</span>
+            <span class="font-mono text-xs text-frame-dark">USD</span>
+          </div>
+          <p class="mt-2 text-xs text-frame-dark">Receipts &amp; serials archived</p>
+        </div>
+
+        <!-- KPI 4: Maintenance / Low Stock Alerts -->
+        <div class="border-[1.5px] border-ink bg-crimson-tint p-5 rounded-md relative">
+          <div class="flex items-center justify-between font-mono text-[11px] text-crimson-dark font-semibold mb-2">
+            <span>ATTENTION // DUE_SOON</span>
+            <span class="w-2 h-2 bg-crimson inline-block"></span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiAlertCount" class="font-mono text-3xl font-bold text-crimson">2</span>
+            <span class="font-mono text-xs text-crimson-dark font-semibold">TASKS</span>
+          </div>
+          <p class="mt-2 text-xs text-ink">Filter descale &amp; battery check</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-03 // ROOM_ZONE_FILTER                                 -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-03 // ROOM_ZONE_FILTER"
+      aria-label="Room and Zone Filter Bar"
+      class="relative"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm">
+          <span>CMP-03</span>
+          <span class="text-amber">//</span>
+          <span>ROOM_ZONE_FILTER</span>
+        </span>
+        <span class="font-mono text-[11px] text-frame-mid hidden sm:inline">SPATIAL FLOORPLAN ZONE SELECTOR</span>
+      </div>
+
+      <div class="border-[1.5px] border-ink bg-frame-light p-4 rounded-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Room Filter Pills -->
+        <div id="roomFilterContainer" class="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Filter items by room">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Status Quick Filter Toggle -->
+        <div class="flex items-center gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-frame-border">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="attentionOnlyToggle" type="checkbox" class="sr-only peer" />
+            <span class="w-10 h-5 bg-white border-[1.5px] border-ink rounded-sm relative transition peer-checked:bg-crimson">
+              <span class="w-3 h-3 bg-ink peer-checked:bg-white absolute top-0.5 left-0.5 transition-transform"></span>
+            </span>
+            <span class="font-mono text-xs font-semibold text-ink">NEEDS ATTENTION ONLY</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-04 // ITEM_SPEC_CARD_GRID                              -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-04 // ITEM_SPEC_CARD_GRID"
+      aria-label="Household Inventory Item Grid"
+      class="relative"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm w-fit">
+          <span>CMP-04</span>
+          <span class="text-amber">//</span>
+          <span>ITEM_SPEC_CARD_GRID</span>
+        </span>
+        <span id="gridResultSummary" class="font-mono text-xs text-frame-dark">
+          SHOWING 6 OF 6 HOUSEHOLD ITEMS &bull; CLICK ANY CARD TO INSPECT SUB-PARTS
+        </span>
+      </div>
+
+      <!-- Empty State (Hidden by default) -->
+      <div id="emptyStateBox" class="hidden border-[1.5px] border-dashed border-ink bg-frame-light rounded-md p-12 text-center">
+        <p class="font-mono text-sm font-bold text-ink uppercase">NO MATCHING HOUSEHOLD ITEMS IN THIS SECTOR</p>
+        <p class="text-sm text-frame-dark mt-1">Reset your room filter or clear the search query to restore all items.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-4 px-4 py-2 bg-white border-[1.5px] border-ink font-mono text-xs font-bold uppercase hover:bg-armor hover:text-white transition rounded-sm shadow-mecha-sm"
+        >
+          Reset All Filters
+        </button>
+      </div>
+
+      <!-- Item Spec Cards Container -->
+      <div id="itemCardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Cards rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-05 // EXPLODED_ITEM_INSPECTOR_DRAWER (INLINE + MODAL)  -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-05 // EXPLODED_ITEM_INSPECTOR"
+      aria-label="Exploded Item Schematic Inspector"
+      class="relative"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm">
+          <span>CMP-05</span>
+          <span class="text-amber">//</span>
+          <span>EXPLODED_ITEM_INSPECTOR</span>
+        </span>
+        <span class="font-mono text-[11px] text-frame-mid hidden sm:inline">INTERACTIVE SUB-ASSEMBLY &amp; WARRANTY BREAKDOWN</span>
+      </div>
+
+      <!-- Live Inspector Panel (Updates whenever any card in CMP-04 is clicked) -->
+      <div id="inspectorPanel" class="border-[1.5px] border-ink bg-white rounded-md p-6 sm:p-8 shadow-mecha">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- COMPONENT: CMP-07 // UI_PRIMITIVES_SPEC_SHEET                         -->
+    <!-- ===================================================================== -->
+    <section
+      data-component="CMP-07 // UI_PRIMITIVES_SPEC_SHEET"
+      aria-label="Atomic UI Primitives and Color Tokens Reference"
+      class="relative pt-4"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-wider uppercase bg-ink text-white px-3 py-1 rounded-sm">
+          <span>CMP-07</span>
+          <span class="text-amber">//</span>
+          <span>UI_PRIMITIVES_SPEC_SHEET</span>
+        </span>
+        <span class="font-mono text-[11px] text-frame-mid hidden sm:inline">ISOLATED ATOMS, TOKENS &amp; STATES FOR AI PARSING</span>
+      </div>
+
+      <div class="border-[1.5px] border-ink bg-white rounded-md p-6 sm:p-8 space-y-8">
+        <!-- Row 1: Color Palette Swatches -->
+        <div>
+          <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-frame-dark mb-4 pb-2 border-b border-frame-border">
+            01 // MECHA BLUEPRINT COLOR TOKENS
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-white border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">CANVAS WHITE</div>
+                <div class="text-frame-dark">#FFFFFF</div>
+              </div>
+            </div>
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-ink border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">PANEL INK</div>
+                <div class="text-frame-dark">#111318</div>
+              </div>
+            </div>
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-armor border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">ARMOR BLUE</div>
+                <div class="text-frame-dark">#3B82C4</div>
+              </div>
+            </div>
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-crimson border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">ALERT CRIMSON</div>
+                <div class="text-frame-dark">#D63638</div>
+              </div>
+            </div>
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-amber border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">CAUTION AMBER</div>
+                <div class="text-frame-dark">#F2A922</div>
+              </div>
+            </div>
+            <div class="border-[1.5px] border-ink rounded-sm overflow-hidden">
+              <div class="h-14 bg-frame-light border-b border-ink"></div>
+              <div class="p-2.5 font-mono text-[11px]">
+                <div class="font-bold text-ink">CHASSIS GREY</div>
+                <div class="text-frame-dark">#F4F6F8</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Buttons & Interactive Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-frame-dark mb-4 pb-2 border-b border-frame-border">
+              02 // BUTTON VARIANTS &amp; STEPPERS
+            </h3>
+            <div class="flex flex-wrap items-center gap-3.5">
+              <button type="button" class="px-4 py-2 bg-armor text-white font-semibold text-xs border-[1.5px] border-ink rounded-sm shadow-mecha-sm">
+                Primary Action
+              </button>
+              <button type="button" class="px-4 py-2 bg-white text-ink font-semibold text-xs border-[1.5px] border-ink rounded-sm shadow-mecha-sm">
+                Secondary Outline
+              </button>
+              <button type="button" class="px-4 py-2 bg-crimson text-white font-semibold text-xs border-[1.5px] border-ink rounded-sm shadow-mecha-sm">
+                Critical Alert
+              </button>
+              <div class="inline-flex items-center border-[1.5px] border-ink rounded-sm overflow-hidden font-mono text-xs">
+                <span class="px-2.5 py-1.5 bg-frame-light border-r border-ink font-bold">−</span>
+                <span class="px-3 py-1.5 bg-white font-bold">02</span>
+                <span class="px-2.5 py-1.5 bg-frame-light border-l border-ink font-bold">+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Status Badges & Zone Tags -->
+          <div>
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-frame-dark mb-4 pb-2 border-b border-frame-border">
+              03 // STATUS BADGES &amp; ROOM IDENTIFIERS
+            </h3>
+            <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px] font-bold">
+              <span class="px-2.5 py-1 bg-armor-tint text-armor-dark border border-ink rounded-sm">
+                ● WARRANTY ACTIVE
+              </span>
+              <span class="px-2.5 py-1 bg-amber-tint text-ink border border-ink rounded-sm">
+                ▲ MAINTENANCE DUE
+              </span>
+              <span class="px-2.5 py-1 bg-crimson-tint text-crimson-dark border border-ink rounded-sm">
+                ■ LOW CONSUMABLE
+              </span>
+              <span class="px-2.5 py-1 bg-frame-light text-ink border border-ink rounded-sm">
+                ZONE // KITCHEN
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: CMP-06 // QUICK_LOG_MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="addItemModal"
+    data-component="CMP-06 // QUICK_LOG_MODAL"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+  >
+    <div class="bg-white border-2 border-ink rounded-md max-w-lg w-full p-6 sm:p-7 shadow-mecha relative">
+      <!-- Modal Top Spec Strip -->
+      <div class="flex items-center justify-between pb-3 mb-5 border-b-[1.5px] border-ink">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[11px] font-bold bg-armor text-white px-2 py-0.5 border border-ink rounded-sm">
+            CMP-06
+          </span>
+          <h2 id="modalTitle" class="font-extrabold text-base uppercase tracking-tight text-ink">
+            Log New Household Item
+          </h2>
+        </div>
+        <button
+          id="closeAddModalBtn"
+          type="button"
+          class="w-7 h-7 border-[1.5px] border-ink bg-frame-light hover:bg-crimson hover:text-white font-mono text-xs font-bold rounded-sm transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="addItemForm" class="space-y-4">
+        <div>
+          <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Item Name *</label>
+          <input
+            id="newItemName"
+            type="text"
+            required
+            placeholder="e.g., De'Longhi Dedica Espresso Maker"
+            class="w-full px-3 py-2 text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-armor"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Home Room / Zone *</label>
+            <select
+              id="newItemRoom"
+              class="w-full px-3 py-2 text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-armor"
+            >
+              <option value="KITCHEN & PANTRY">KITCHEN &amp; PANTRY</option>
+              <option value="LIVING ROOM">LIVING ROOM</option>
+              <option value="GARAGE & TOOLS">GARAGE &amp; TOOLS</option>
+              <option value="HOME OFFICE">HOME OFFICE</option>
+              <option value="UTILITY CLOSET">UTILITY CLOSET</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Shelf / Spot *</label>
+            <input
+              id="newItemSpot"
+              type="text"
+              required
+              placeholder="e.g., Pantry Shelf 2"
+              class="w-full px-3 py-2 text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-armor"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Qty</label>
+            <input
+              id="newItemQty"
+              type="number"
+              min="1"
+              max="99"
+              value="1"
+              class="w-full px-3 py-2 font-mono text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Est. Value ($)</label>
+            <input
+              id="newItemValue"
+              type="number"
+              min="0"
+              value="150"
+              class="w-full px-3 py-2 font-mono text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Condition</label>
+            <select
+              id="newItemStatus"
+              class="w-full px-2.5 py-2 text-xs font-mono bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none"
+            >
+              <option value="OK">READY / OK</option>
+              <option value="DUE">MAINTENANCE</option>
+              <option value="LOW">LOW STOCK</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs font-bold uppercase text-ink mb-1">Model / Serial Code</label>
+          <input
+            id="newItemSerial"
+            type="text"
+            placeholder="e.g., SN-8841-HOME"
+            class="w-full px-3 py-2 font-mono text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-frame-border">
+          <button
+            type="button"
+            id="cancelAddModalBtn"
+            class="px-4 py-2 bg-white border-[1.5px] border-ink font-semibold text-xs rounded-sm hover:bg-frame-light cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 bg-armor hover:bg-armor-dark text-white font-semibold text-xs border-[1.5px] border-ink rounded-sm shadow-mecha-sm cursor-pointer"
+          >
+            Save to Home Inventory
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE STATE & BLUEPRINT COMPONENT ENGINE                        -->
+  <!-- ===================================================================== -->
+  <script>
+    // Realistic Personal Household Inventory Dataset
+    const homeInventory = [
+      {
+        id: 'HM-101',
+        name: 'Breville Barista Express',
+        room: 'KITCHEN & PANTRY',
+        spot: 'Countertop Left',
+        serial: 'BES870XL-9921',
+        qty: 1,
+        value: 699,
+        status: 'DUE',
+        statusLabel: 'DESCALE DUE SOON',
+        purchased: '2024-05-14',
+        warrantyPct: 68,
+        warrantyText: '8 months left on 2-yr warranty',
+        notes: 'Use filtered water only. Run cleaning tablet cycle when Clean Me light flashes.',
+        subParts: [
+          { part: '54mm Stainless Portafilter', code: 'PT-01', checked: true },
+          { part: 'Charcoal Water Filter Cartridge', code: 'FLT-02', checked: false },
+          { part: 'Razor Precision Dosing Tool', code: 'ACC-03', checked: true },
+          { part: 'Milk Frothing Pitcher (16oz)', code: 'ACC-04', checked: true },
+        ],
+      },
+      {
+        id: 'HM-102',
+        name: 'Makita 18V Brushless Drill',
+        room: 'GARAGE & TOOLS',
+        spot: 'Pegboard Rack B2',
+        serial: 'XFD131-4408',
+        qty: 2,
+        value: 249,
+        status: 'OK',
+        statusLabel: 'CHARGED & READY',
+        purchased: '2023-11-02',
+        warrantyPct: 45,
+        warrantyText: '14 months left on 3-yr tool warranty',
+        notes: 'Includes two 5.0Ah LXT batteries and rapid charger mounted next to workbench.',
+        subParts: [
+          { part: '18V LXT 5.0Ah Battery Pack A', code: 'BAT-A', checked: true },
+          { part: '18V LXT 5.0Ah Battery Pack B', code: 'BAT-B', checked: true },
+          { part: 'DC18RC Rapid Optimum Charger', code: 'CHG-01', checked: true },
+          { part: 'Titanium Drill Bit Index (21pc)', code: 'BIT-21', checked: true },
+        ],
+      },
+      {
+        id: 'HM-103',
+        name: 'Sony WH-1000XM5 Headphones',
+        room: 'HOME OFFICE',
+        spot: 'Desk Drawer 01',
+        serial: 'SNY-XM5-7730',
+        qty: 1,
+        value: 348,
+        status: 'OK',
+        statusLabel: 'WARRANTY ACTIVE',
+        purchased: '2025-02-19',
+        warrantyPct: 85,
+        warrantyText: '10 months left on manufacturer coverage',
+        notes: 'Stored in collapsible hard travel case with airplane adapter and USB-C cable.',
+        subParts: [
+          { part: 'Collapsible Hard Carrying Case', code: 'CS-01', checked: true },
+          { part: '3.5mm Braided Audio Cable', code: 'CBL-35', checked: true },
+          { part: 'USB-C Short Charging Lead', code: 'CBL-UC', checked: true },
+        ],
+      },
+      {
+        id: 'HM-104',
+        name: 'Dyson V15 Detect Vacuum',
+        room: 'UTILITY CLOSET',
+        spot: 'Wall Charging Dock',
+        serial: 'DYS-V15-3190',
+        qty: 1,
+        value: 649,
+        status: 'OK',
+        statusLabel: 'HEPA FILTER OK',
+        purchased: '2024-08-10',
+        warrantyPct: 75,
+        warrantyText: '18 months left on 2-yr Dyson warranty',
+        notes: 'Wash purple HEPA filter under cold water every 30 days and air dry for 24h.',
+        subParts: [
+          { part: 'Laser Slim Fluffy Cleaner Head', code: 'HD-01', checked: true },
+          { part: 'Hair Screw Anti-Tangle Tool', code: 'HD-02', checked: true },
+          { part: 'Wall Dock & Power Adapter', code: 'DCK-01', checked: true },
+        ],
+      },
+      {
+        id: 'HM-105',
+        name: 'Cast Iron Dutch Oven 5.5Qt',
+        room: 'KITCHEN & PANTRY',
+        spot: 'Lower Cabinet C1',
+        serial: 'CI-55QT-NVY',
+        qty: 1,
+        value: 180,
+        status: 'OK',
+        statusLabel: 'LIFETIME ITEM',
+        purchased: '2022-12-20',
+        warrantyPct: 100,
+        warrantyText: 'Lifetime enamel & cast-iron coverage',
+        notes: 'Hand wash only with soft sponge. Keep plastic lid bumpers clipped when stacked.',
+        subParts: [
+          { part: 'Heavy Cast Iron Lid w/ Steel Knob', code: 'LID-01', checked: true },
+          { part: '4x Rim Protector Clips', code: 'CLP-04', checked: true },
+        ],
+      },
+      {
+        id: 'HM-106',
+        name: 'Emergency First Aid & Torch Kit',
+        room: 'UTILITY CLOSET',
+        spot: 'Top Shelf Bin 02',
+        serial: 'AID-KIT-009',
+        qty: 3,
+        value: 120,
+        status: 'LOW',
+        statusLabel: 'RESTOCK AA CELLS',
+        purchased: '2024-01-15',
+        warrantyPct: 30,
+        warrantyText: 'Check sterile bandage expiry every 6 mos',
+        notes: 'Needs 4 fresh AA lithium batteries for LED lantern and extra antiseptic wipes.',
+        subParts: [
+          { part: 'Waterproof First Aid Hard Case', code: 'MED-01', checked: true },
+          { part: '300-Lumen LED Emergency Flashlight', code: 'LGT-01', checked: true },
+          { part: 'Spare AA Lithium Battery Pack', code: 'BAT-AA', checked: false },
+        ],
+      },
+    ];
+
+    const ROOM_ZONES = [
+      'ALL ZONES',
+      'KITCHEN & PANTRY',
+      'LIVING ROOM',
+      'GARAGE & TOOLS',
+      'HOME OFFICE',
+      'UTILITY CLOSET',
+    ];
+
+    // Application UI State
+    let selectedRoom = 'ALL ZONES';
+    let searchQuery = '';
+    let attentionOnly = false;
+    let inspectedItemId = 'HM-101';
+
+    // DOM References
+    const roomFilterContainer = document.getElementById('roomFilterContainer');
+    const itemCardGrid = document.getElementById('itemCardGrid');
+    const inspectorPanel = document.getElementById('inspectorPanel');
+    const emptyStateBox = document.getElementById('emptyStateBox');
+    const gridResultSummary = document.getElementById('gridResultSummary');
+    const globalSearchInput = document.getElementById('globalSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const attentionOnlyToggle = document.getElementById('attentionOnlyToggle');
+
+    // Helper: Status Badge Styling
+    function getStatusBadgeHTML(status, label) {
+      if (status === 'LOW') {
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-crimson-tint text-crimson-dark border border-ink font-mono text-[10px] font-bold rounded-sm">
+          <span class="w-1.5 h-1.5 bg-crimson inline-block"></span>${label}
+        </span>`;
+      }
+      if (status === 'DUE') {
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-amber-tint text-ink border border-ink font-mono text-[10px] font-bold rounded-sm">
+          <span class="w-1.5 h-1.5 bg-amber inline-block"></span>${label}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-armor-tint text-armor-dark border border-ink font-mono text-[10px] font-bold rounded-sm">
+        <span class="w-1.5 h-1.5 bg-armor inline-block"></span>${label}
+      </span>`;
+    }
+
+    // Update KPI Strip (CMP-02)
+    function updateKPIs() {
+      const totalItems = homeInventory.length;
+      const totalUnits = homeInventory.reduce((acc, item) => acc + item.qty, 0);
+      const totalValue = homeInventory.reduce((acc, item) => acc + item.value * item.qty, 0);
+      const alerts = homeInventory.filter((i) => i.status === 'LOW' || i.status === 'DUE').length;
+
+      document.getElementById('kpiTotalItems').textContent = totalItems;
+      document.getElementById('kpiTotalUnits').textContent = totalUnits;
+      document.getElementById('kpiTotalValue').textContent = `$${totalValue.toLocaleString()}`;
+      document.getElementById('kpiAlertCount').textContent = alerts;
+    }
+
+    // Render Room Zone Filter Tabs (CMP-03)
+    function renderRoomTabs() {
+      roomFilterContainer.innerHTML = ROOM_ZONES.map((zone) => {
+        const count =
+          zone === 'ALL ZONES'
+            ? homeInventory.length
+            : homeInventory.filter((i) => i.room === zone).length;
+        const isActive = selectedRoom === zone;
+
+        return `
+          <button
+            type="button"
+            data-room="${zone}"
+            class="room-tab-btn inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-bold border-[1.5px] border-ink rounded-sm transition cursor-pointer ${
+              isActive
+                ? 'bg-armor text-white shadow-mecha-sm'
+                : 'bg-white text-ink hover:bg-armor-tint'
+            }"
+          >
+            <span>${zone}</span>
+            <span class="px-1.5 py-0.2 text-[10px] rounded-sm border ${
+              isActive
+                ? 'bg-ink text-white border-ink'
+                : 'bg-frame-light text-frame-dark border-frame-border'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.room-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRoom = btn.getAttribute('data-room');
+          renderRoomTabs();
+          renderItemGrid();
+        });
+      });
+    }
+
+    // Render Item Spec Cards (CMP-04)
+    function renderItemGrid() {
+      const filtered = homeInventory.filter((item) => {
+        const matchesRoom = selectedRoom === 'ALL ZONES' || item.room === selectedRoom;
+        const matchesAttention = !attentionOnly || item.status === 'LOW' || item.status === 'DUE';
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.room.toLowerCase().includes(q) ||
+          item.spot.toLowerCase().includes(q) ||
+          item.serial.toLowerCase().includes(q);
+        return matchesRoom && matchesAttention && matchesQuery;
+      });
+
+      gridResultSummary.textContent = `SHOWING ${filtered.length} OF ${homeInventory.length} HOUSEHOLD ITEMS • CLICK ANY CARD TO INSPECT SUB-PARTS`;
+
+      if (filtered.length === 0) {
+        itemCardGrid.innerHTML = '';
+        emptyStateBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateBox.classList.add('hidden');
+
+      itemCardGrid.innerHTML = filtered
+        .map((item) => {
+          const isInspected = item.id === inspectedItemId;
+          return `
+            <article
+              data-item-id="${item.id}"
+              class="item-spec-card group border-[1.5px] border-ink rounded-md bg-white p-5 flex flex-col justify-between transition cursor-pointer relative ${
+                isInspected
+                  ? 'ring-2 ring-armor shadow-mecha-blue'
+                  : 'hover:shadow-mecha'
+              }"
+            >
+              <!-- Top Technical Header Strip -->
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-frame-border">
+                  <span class="font-mono text-[11px] font-bold text-frame-dark bg-frame-light px-2 py-0.5 border border-frame-border rounded-sm">
+                    ${item.id} // ${item.serial}
+                  </span>
+                  ${getStatusBadgeHTML(item.status, item.statusLabel)}
+                </div>
+
+                <!-- Item Name & Room Location -->
+                <h3 class="text-lg font-extrabold text-ink group-hover:text-armor transition leading-snug">
+                  ${item.name}
+                </h3>
+                <div class="mt-1.5 flex items-center gap-2 font-mono text-xs text-frame-dark">
+                  <span class="text-armor font-bold">▸</span>
+                  <span>${item.room}</span>
+                  <span class="text-frame-mid">/</span>
+                  <span class="text-ink font-medium">${item.spot}</span>
+                </div>
+
+                <!-- Spec Callout Strip -->
+                <div class="mt-4 grid grid-cols-2 gap-2 bg-frame-light border border-frame-border p-2.5 rounded-sm font-mono text-xs">
+                  <div>
+                    <span class="text-[10px] text-frame-mid block">UNIT VALUE</span>
+                    <span class="font-bold text-ink">$${item.value}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-frame-mid block">SUB-PARTS</span>
+                    <span class="font-bold text-ink">${item.subParts.filter((p) => p.checked).length}/${item.subParts.length} VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Interactive Quantity Stepper & Inspect Trigger -->
+              <div class="mt-5 pt-3.5 border-t border-frame-border flex items-center justify-between gap-2">
+                <!-- Interactive Quantity Stepper -->
+                <div class="inline-flex items-center border-[1.5px] border-ink rounded-sm overflow-hidden font-mono text-xs" onclick="event.stopPropagation()">
+                  <button
+                    type="button"
+                    data-action="dec"
+                    data-id="${item.id}"
+                    aria-label="Decrease quantity"
+                    class="qty-btn px-2.5 py-1 bg-frame-light hover:bg-crimson hover:text-white font-bold border-r border-ink transition cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span class="px-3 py-1 bg-white font-bold text-ink min-w-[2.25rem] text-center">
+                    ${String(item.qty).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    data-action="inc"
+                    data-id="${item.id}"
+                    aria-label="Increase quantity"
+                    class="qty-btn px-2.5 py-1 bg-frame-light hover:bg-armor hover:text-white font-bold border-l border-ink transition cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wide ${
+                  isInspected ? 'text-armor' : 'text-frame-dark group-hover:text-ink'
+                }">
+                  ${isInspected ? '● INSPECTING' : 'EXPLODE VIEW →'}
+                </span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      // Card click -> load into Exploded Inspector (CMP-05)
+      document.querySelectorAll('.item-spec-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          inspectedItemId = card.getAttribute('data-item-id');
+          renderItemGrid();
+          renderInspector();
+        });
+      });
+
+      // Quantity +/- buttons
+      document.querySelectorAll('.qty-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          const target = homeInventory.find((i) => i.id === id);
+          if (!target) return;
+          if (action === 'inc') target.qty += 1;
+          if (action === 'dec' && target.qty > 1) target.qty -= 1;
+          updateKPIs();
+          renderItemGrid();
+          if (inspectedItemId === id) renderInspector();
+        });
+      });
+    }
+
+    // Render Exploded Item Inspector (CMP-05)
+    function renderInspector() {
+      const item = homeInventory.find((i) => i.id === inspectedItemId) || homeInventory[0];
+      if (!item) return;
+
+      inspectorPanel.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: Technical Blueprint Schematic Overview -->
+          <div class="lg:col-span-5 border-[1.5px] border-ink bg-frame-light p-5 rounded-sm relative">
+            <div class="flex items-center justify-between font-mono text-[11px] text-frame-dark pb-3 mb-4 border-b border-ink">
+              <span>SCHEMATIC // ${item.id}</span>
+              <span>PURCHASED: ${item.purchased}</span>
+            </div>
+
+            <!-- Vector Exploded Box Diagram -->
+            <div class="bg-white border-[1.5px] border-ink p-5 rounded-sm flex flex-col items-center justify-center text-center">
+              <svg class="w-24 h-24 text-ink" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <!-- Outer Isometric Frame -->
+                <polygon points="50,12 86,30 86,70 50,88 14,70 14,30" fill="#EDF5FC" stroke="#111318" stroke-width="2"/>
+                <polyline points="14,30 50,48 86,30" stroke="#111318" stroke-width="2"/>
+                <line x1="50" y1="48" x2="50" y2="88" stroke="#111318" stroke-width="2"/>
+                <!-- Mecha Callout Accent Lines -->
+                <circle cx="50" cy="48" r="5" fill="#F2A922" stroke="#111318" stroke-width="1.8"/>
+                <line x1="72" y1="22" x2="92" y2="12" stroke="#D63638" stroke-width="1.8"/>
+                <circle cx="92" cy="12" r="2.5" fill="#D63638"/>
+              </svg>
+              <div class="mt-3 font-mono text-xs font-bold text-ink">${item.serial}</div>
+              <div class="font-mono text-[11px] text-frame-dark mt-0.5">${item.room} &bull; ${item.spot}</div>
+            </div>
+
+            <!-- Warranty / Lifespan Progress Gauge -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                <span class="font-bold text-ink">WARRANTY / CYCLE LIFE</span>
+                <span class="font-bold text-armor">${item.warrantyPct}%</span>
+              </div>
+              <div class="w-full h-3.5 bg-white border-[1.5px] border-ink rounded-sm overflow-hidden p-0.5">
+                <div class="h-full bg-armor" style="width: ${item.warrantyPct}%"></div>
+              </div>
+              <p class="mt-1.5 font-mono text-[11px] text-frame-dark">${item.warrantyText}</p>
+            </div>
+          </div>
+
+          <!-- Right Column: Sub-Parts Checklist & Care Notes -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-[1.5px] border-ink">
+              <div>
+                <div class="font-mono text-xs font-bold text-armor uppercase">ACTIVE UNIT INSPECTION</div>
+                <h3 class="text-2xl font-extrabold text-ink mt-0.5">${item.name}</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                ${getStatusBadgeHTML(item.status, item.statusLabel)}
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 border border-ink bg-frame-light rounded-sm">
+                  QTY: ${item.qty}
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Accessories & Sub-Parts Checklist -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                  INCLUDED ACCESSORIES &amp; CONSUMABLES (CLICK TO TOGGLE)
+                </h4>
+                <span class="font-mono text-[11px] text-frame-dark">
+                  ${item.subParts.filter((p) => p.checked).length} OF ${item.subParts.length} PRESENT
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${item.subParts
+                  .map(
+                    (sp, idx) => `
+                  <label class="flex items-center justify-between p-3 border-[1.5px] border-ink rounded-sm cursor-pointer transition ${
+                    sp.checked ? 'bg-white' : 'bg-crimson-tint'
+                  }">
+                    <span class="flex items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        data-part-idx="${idx}"
+                        ${sp.checked ? 'checked' : ''}
+                        class="subpart-checkbox w-4 h-4 accent-armor border-ink rounded-sm cursor-pointer"
+                      />
+                      <span class="text-xs font-semibold ${
+                        sp.checked ? 'text-ink' : 'text-crimson-dark'
+                      }">${sp.part}</span>
+                    </span>
+                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-frame-light border border-frame-border rounded-sm">
+                      ${sp.code}
+                    </span>
+                  </label>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Household Care & Maintenance Notes -->
+            <div>
+              <label for="inspectorNotesInput" class="block font-mono text-xs font-bold uppercase tracking-wider text-ink mb-2">
+                CARE &amp; STORAGE NOTES (LIVE EDITABLE)
+              </label>
+              <textarea
+                id="inspectorNotesInput"
+                rows="2"
+                class="w-full p-3 text-sm bg-frame-light border-[1.5px] border-ink rounded-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-armor"
+              >${item.notes}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind Sub-part Checkboxes
+      document.querySelectorAll('.subpart-checkbox').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const idx = Number(cb.getAttribute('data-part-idx'));
+          item.subParts[idx].checked = cb.checked;
+          renderItemGrid();
+          renderInspector();
+        });
+      });
+
+      // Bind Live Notes Editing
+      const notesEl = document.getElementById('inspectorNotesInput');
+      notesEl.addEventListener('input', () => {
+        item.notes = notesEl.value;
+      });
+    }
+
+    // Search & Filter Event Listeners
+    globalSearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderItemGrid();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      globalSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderItemGrid();
+    });
+
+    attentionOnlyToggle.addEventListener('change', (e) => {
+      attentionOnly = e.target.checked;
+      renderItemGrid();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      selectedRoom = 'ALL ZONES';
+      searchQuery = '';
+      attentionOnly = false;
+      globalSearchInput.value = '';
+      attentionOnlyToggle.checked = false;
+      clearSearchBtn.classList.add('hidden');
+      renderRoomTabs();
+      renderItemGrid();
+    });
+
+    // Modal Open / Close & Form Submission (CMP-06)
+    const addItemModal = document.getElementById('addItemModal');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const closeAddModalBtn = document.getElementById('closeAddModalBtn');
+    const cancelAddModalBtn = document.getElementById('cancelAddModalBtn');
+    const addItemForm = document.getElementById('addItemForm');
+
+    function toggleModal(show) {
+      addItemModal.classList.toggle('hidden', !show);
+    }
+
+    openAddModalBtn.addEventListener('click', () => toggleModal(true));
+    closeAddModalBtn.addEventListener('click', () => toggleModal(false));
+    cancelAddModalBtn.addEventListener('click', () => toggleModal(false));
+
+    addItemModal.addEventListener('click', (e) => {
+      if (e.target === addItemModal) toggleModal(false);
+    });
+
+    addItemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newItemName').value.trim();
+      const room = document.getElementById('newItemRoom').value;
+      const spot = document.getElementById('newItemSpot').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('newItemQty').value, 10) || 1);
+      const value = Math.max(0, parseInt(document.getElementById('newItemValue').value, 10) || 0);
+      const status = document.getElementById('newItemStatus').value;
+      const serial =
+        document.getElementById('newItemSerial').value.trim() ||
+        `SN-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const statusLabelMap = {
+        OK: 'VERIFIED & READY',
+        DUE: 'CHECK SCHEDULED',
+        LOW: 'LOW CONSUMABLE',
+      };
+
+      const newId = `HM-${101 + homeInventory.length}`;
+      const newItem = {
+        id: newId,
+        name,
+        room,
+        spot,
+        serial,
+        qty,
+        value,
+        status,
+        statusLabel: statusLabelMap[status],
+        purchased: new Date().toISOString().split('T')[0],
+        warrantyPct: 100,
+        warrantyText: 'Newly logged household item (12-mo tracking)',
+        notes: 'Logged via Quick-Log Modal. Add care instructions or spare part codes here.',
+        subParts: [
+          { part: 'Main Unit / Body', code: 'MAIN-01', checked: true },
+          { part: 'Original Box / Manual', code: 'DOC-01', checked: true },
+        ],
+      };
+
+      homeInventory.unshift(newItem);
+      inspectedItemId = newId;
+      selectedRoom = 'ALL ZONES';
+      addItemForm.reset();
+      toggleModal(false);
+
+      updateKPIs();
+      renderRoomTabs();
+      renderItemGrid();
+      renderInspector();
+    });
+
+    // Initial Render
+    updateKPIs();
+    renderRoomTabs();
+    renderItemGrid();
+    renderInspector();
+  </script>
+</body>
+</html>

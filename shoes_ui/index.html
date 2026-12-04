@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VECTRA // TREAD — CARBON & PHOSPHOR 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & DUAL-STATE THEME (STUDIO DAYLIGHT VS. PHOSPHOR UV NIGHT)
+       Extracted from Reference Images:
+       - Image 1 & 3: Translucent ribbed rubber (#D6E2BE -> UV #B8FF66)
+       - Image 2: Technical woven mesh & fused overlays (#B4BAB8 / #8D9391)
+       - Image 3: Woven carbon fiber shank (#0F1110 / #171A18 / #262A28)
+       ========================================================================== */
+    :root {
+      --bg-primary: #E7EBE9;
+      --bg-secondary: #D4DAD7;
+      --surface-mesh: #B4BAB8;
+      --surface-overlay: #9AA19E;
+      --surface-carbon: #121514;
+      --surface-carbon-alt: #1C201E;
+      --rubber-base: #D6E2BE;
+      --rubber-deep: #B9CA99;
+      --rubber-highlight: #EEF5DF;
+      --rubber-glow: rgba(197, 214, 168, 0.35);
+      --text-primary: #101312;
+      --text-secondary: #434947;
+      --text-inverse: #F2F5F3;
+      --border-tech: rgba(16, 19, 18, 0.22);
+      --accent-signal: #2D3822;
+      --canvas-bg: #DCE4CD;
+      --canvas-stroke: #8EA171;
+      --canvas-groove: #F3F8E8;
+    }
+
+    body.phosphor-mode {
+      --bg-primary: #090B0A;
+      --bg-secondary: #101412;
+      --surface-mesh: #181D1B;
+      --surface-overlay: #222926;
+      --surface-carbon: #060807;
+      --surface-carbon-alt: #121614;
+      --rubber-base: #B8FF66;
+      --rubber-deep: #629E24;
+      --rubber-highlight: #E2FFBD;
+      --rubber-glow: rgba(184, 255, 102, 0.45);
+      --text-primary: #EDF4EE;
+      --text-secondary: #929E98;
+      --text-inverse: #090B0A;
+      --border-tech: rgba(184, 255, 102, 0.28);
+      --accent-signal: #B8FF66;
+      --canvas-bg: #0B100A;
+      --canvas-stroke: #588F22;
+      --canvas-groove: #B8FF66;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Syne', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ==========================================================================
+       PROCEDURAL SNEAKER MATERIAL TEXTURES (CSS / SVG DATA PATTERNS)
+       ========================================================================== */
+
+    /* Reference Image 2: Tight Synthetic Woven Mesh */
+    .texture-mesh {
+      background-color: var(--surface-mesh);
+      background-image:
+        radial-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(0, 0, 0, 0.08) 25%, transparent 25%);
+      background-position: 0 0, 3px 3px, 0 0, 0 0;
+      background-size: 6px 6px, 6px 6px, 12px 12px, 12px 12px;
+      transition: background-color 0.45s ease;
+    }
+
+    /* Reference Image 2: Micro-ribbed Fused TPU Overlay */
+    .texture-fused-overlay {
+      background-color: var(--surface-overlay);
+      background-image: repeating-linear-gradient(
+        -28deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.14);
+      transition: background-color 0.45s ease;
+    }
+
+    /* Reference Image 3: Glossy Woven Carbon-Fiber Shank Plate */
+    .texture-carbon {
+      background-color: var(--surface-carbon);
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.07) 75%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.07) 75%),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.11), transparent 70%);
+      background-size: 10px 10px, 10px 10px, 100% 100%;
+      background-position: 0 0, 5px 5px, 0 0;
+      color: #F2F5F3;
+    }
+
+    /* Reference Image 1 & 3: Translucent Phosphor Rubber Outsole Surface */
+    .texture-rubber {
+      background: linear-gradient(145deg, var(--rubber-highlight) 0%, var(--rubber-base) 52%, var(--rubber-deep) 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.18),
+        0 0 28px var(--rubber-glow);
+      color: #10140D;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.phosphor-mode .texture-rubber {
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 10px rgba(34, 68, 0, 0.5),
+        0 0 34px rgba(184, 255, 102, 0.52);
+    }
+
+    /* Subtle Herringbone Groove Pattern for cards/dividers */
+    .pattern-herringbone-subtle {
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20 L20 0 L40 20 M0 40 L20 20 L40 40' fill='none' stroke='%23859472' stroke-opacity='0.18' stroke-width='2'/%3E%3C/svg%3E");
+    }
+
+    /* Phosphor Neon Text Glow in Night Mode */
+    body.phosphor-mode .phosphor-text-glow {
+      color: #B8FF66;
+      text-shadow: 0 0 18px rgba(184, 255, 102, 0.55);
+    }
+
+    /* Fused Diagonal Sneaker Panel Clip Paths */
+    .clip-fused-top {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+    }
+
+    .clip-shank-plate {
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(128, 140, 134, 0.35);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 10px;
+      border-radius: 2px;
+      background: var(--rubber-base);
+      border: 1px solid #0F1110;
+      margin-top: -5px;
+      box-shadow: 0 0 8px var(--rubber-glow);
+    }
+
+    /* Equalizer Groove Animation */
+    @keyframes treadPulse {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transition: transform 0.1s ease;
+    }
+
+    /* Scanline / Sole Ridge Overlay */
+    .sole-ridges {
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 6px,
+        rgba(0, 0, 0, 0.08) 6px,
+        rgba(0, 0, 0, 0.08) 8px
+      );
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#B8FF66] selection:text-[#090B0A]">
+
+  <!-- ========================================================================
+       TOP TELEMETRY & STICKY HEADER BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300"
+          style="border-color: var(--border-tech); background-color: color-mix(in srgb, var(--bg-primary) 84%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg texture-carbon flex items-center justify-center border border-white/15 shadow-sm group-hover:scale-105 transition-transform">
+          <!-- Custom Herringbone Chevron SVG Icon -->
+          <svg class="w-5 h-5 text-[#D6E2BE] group-hover:text-[#B8FF66] transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4 9L12 4L20 9" stroke-linecap="square"/>
+            <path d="M4 15L12 10L20 15" stroke-linecap="square"/>
+            <path d="M4 21L12 16L20 21" stroke-linecap="square"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold tracking-tight text-base sm:text-lg leading-none">
+            VECTRA <span class="opacity-50">//</span> TREAD
+          </div>
+          <div class="font-mono-tech text-[10px] tracking-widest uppercase opacity-70 mt-0.5">
+            SPEC.2026 // LP-04
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-7 font-mono-tech text-xs tracking-wider uppercase">
+        <a href="#audio-lab" class="hover:opacity-100 opacity-75 transition-opacity">01. SYNTH // LP</a>
+        <a href="#tour-specs" class="hover:opacity-100 opacity-75 transition-opacity">02. TOUR DATES</a>
+        <a href="#tread-merch" class="hover:opacity-100 opacity-75 transition-opacity">03. HARDWARE</a>
+        <a href="#vip-access" class="hover:opacity-100 opacity-75 transition-opacity">04. SOUNDCHECK</a>
+      </nav>
+
+      <!-- UV Phosphor Mode Toggle Switch -->
+      <div class="flex items-center gap-3">
+        <button id="phosphorToggle"
+                type="button"
+                aria-pressed="false"
+                class="relative flex items-center gap-2.5 px-3 py-1.5 rounded-full border text-xs font-mono-tech uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer"
+                style="border-color: var(--border-tech); background-color: var(--surface-carbon); color: #F2F5F3;">
+          <span id="phosphorIndicator" class="w-2.5 h-2.5 rounded-full bg-[#D6E2BE] transition-all duration-300"></span>
+          <span id="phosphorLabel" class="hidden sm:inline">STUDIO DAY</span>
+          <span id="phosphorLabelMobile" class="sm:hidden">UV</span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-white/10 text-[#D6E2BE]" id="phosphorBadge">OFF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       01. INTERACTIVE HERO CANVAS / HERRINGBONE SOUND-WAVE VISUALIZER
+       ======================================================================== -->
+  <section id="hero" class="relative min-h-[88vh] flex flex-col justify-between overflow-hidden border-b" style="border-color: var(--border-tech);">
+    <!-- Interactive HTML5 Herringbone Tread Canvas -->
+    <canvas id="herringboneCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- Layered Technical Mesh & Fused TPU Overlays (Echoing Reference Image 2) -->
+    <div class="pointer-events-none absolute top-0 left-0 w-44 sm:w-72 h-36 texture-mesh opacity-90 border-r border-b rounded-br-3xl shadow-xl hidden sm:block"
+         style="border-color: var(--border-tech); clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);">
+      <div class="p-4 font-mono-tech text-[10px] tracking-widest uppercase opacity-75">
+        <div>WEAVE // 420D-KNIT</div>
+        <div>TENSILE: 98.4 kN/m</div>
+      </div>
+    </div>
+
+    <!-- Carbon Fiber Corner Shank Plate (Echoing Reference Image 3) -->
+    <div class="pointer-events-none absolute bottom-0 right-0 w-56 sm:w-80 h-28 texture-carbon border-t border-l rounded-tl-3xl shadow-2xl hidden md:flex flex-col justify-end p-5"
+         style="border-color: rgba(255,255,255,0.14); clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);">
+      <div class="text-right font-mono-tech text-[10px] tracking-widest uppercase text-[#B4BAB8]">
+        <div>TORSION PLATE // CARBON-K</div>
+        <div class="text-[#D6E2BE] phosphor-text-glow mt-0.5">TRACTION INDEX: MAX</div>
+      </div>
+    </div>
+
+    <!-- Top Spec Telemetry Bar inside Hero -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 flex flex-wrap items-center justify-between gap-4">
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full texture-fused-overlay border text-xs font-mono-tech uppercase tracking-wider"
+           style="border-color: var(--border-tech);">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>NEW ALBUM OUT NOW // WORLD TOUR 2026</span>
+      </div>
+
+      <div class="font-mono-tech text-xs px-3 py-1.5 rounded-lg backdrop-blur-md border"
+           style="border-color: var(--border-tech); background-color: color-mix(in srgb, var(--bg-primary) 72%, transparent);">
+        CURSOR FORCE: <span id="cursorTelemetry" class="font-bold">000.0 Hz</span>
+      </div>
+    </div>
+
+    <!-- Centerpiece Title & Interactive CTA Block -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-12">
+      <div class="max-w-3xl rounded-3xl p-6 sm:p-10 backdrop-blur-md border shadow-2xl transition-all duration-500"
+           style="border-color: var(--border-tech); background-color: color-mix(in srgb, var(--bg-primary) 78%, transparent);">
+        <div class="flex flex-wrap items-center gap-2 mb-4 font-mono-tech text-xs tracking-widest uppercase">
+          <span class="px-2.5 py-1 rounded texture-carbon text-white">INDUSTRIAL BREAKBEAT</span>
+          <span class="px-2.5 py-1 rounded texture-rubber font-bold">KINETIC POST-PUNK</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.94] uppercase">
+          CARBON <span class="opacity-45">&amp;</span><br />
+          <span class="phosphor-text-glow">PHOSPHOR</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg max-w-xl leading-relaxed" style="color: var(--text-secondary);">
+          Sub-bass percussion engineered like high-tensile carbon shanks and translucent rubber outsoles. Move across the herringbone grid to warp the acoustic field, or trigger live synthesizer stems below.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <button id="heroPlayTrigger"
+                  type="button"
+                  class="px-6 py-3.5 rounded-xl texture-rubber font-display font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-3 hover:scale-[1.02] active:scale-[0.99] transition-transform cursor-pointer">
+            <svg id="heroPlayIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="heroPlayText">IGNITE SYNTH PREVIEW</span>
+          </button>
+
+          <a href="#tour-specs"
+             class="px-6 py-3.5 rounded-xl texture-carbon text-white font-mono-tech text-xs sm:text-sm uppercase tracking-wider border border-white/15 hover:border-[#B8FF66] transition-colors flex items-center gap-2">
+            <span>2026 TOUR DATES</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Tread Prompt -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 flex items-center justify-between text-xs font-mono-tech opacity-80">
+      <span>[MOVE POINTER / TOUCH GRID TO DEFLECT OUTSOLE GROOVES]</span>
+      <span class="hidden sm:inline">44.1kHz // 24-BIT // HERRINGBONE ENGINE</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       02. INTERACTIVE WEB AUDIO SYNTHESIZER / EP PREVIEW PLAYER
+       ======================================================================== -->
+  <section id="audio-lab" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b pattern-herringbone-subtle" style="border-color: var(--border-tech);">
+    <div class="max-w-7xl mx-auto">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <div class="font-mono-tech text-xs uppercase tracking-widest opacity-70 mb-2">
+            // 01. ACOUSTIC TRACTION LABORATORY
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
+            CARBON &amp; PHOSPHOR <span class="opacity-50">EP</span>
+          </h2>
+        </div>
+        <p class="font-mono-tech text-xs uppercase tracking-wider max-w-md opacity-80">
+          REAL-TIME WEB AUDIO SYNTHESIS ENGINE. NO PRE-RECORDED MP3S—EVERY BEAT IS GENERATED LIVE IN YOUR BROWSER.
+        </p>
+      </div>
+
+      <!-- Main Synth Deck Container (Layered Sneaker Material Panels) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Deck: Carbon Shank Visualizer & Transport Controls -->
+        <div class="lg:col-span-5 rounded-3xl texture-carbon p-6 sm:p-8 flex flex-col justify-between border border-white/15 shadow-2xl relative overflow-hidden">
+          <!-- Subtle diagonal sheen -->
+          <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full opacity-20 blur-3xl"
+               style="background: var(--rubber-base);"></div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-mono-tech text-[#B4BAB8] pb-4 border-b border-white/10">
+              <span>UNIT // VT-SYNTH-04</span>
+              <span id="audioStatusBadge" class="px-2 py-0.5 rounded bg-white/10 text-[#D6E2BE]">STANDBY</span>
+            </div>
+
+            <!-- Active Track Readout -->
+            <div class="mt-6">
+              <div class="font-mono-tech text-xs text-[#8D9391] uppercase tracking-widest">NOW SYNTHESIZING</div>
+              <h3 id="activeTrackTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1 tracking-tight">
+                01. HERRINGBONE
+              </h3>
+              <div id="activeTrackSpec" class="font-mono-tech text-xs text-[#D6E2BE] phosphor-text-glow mt-1">
+                132 BPM // SAWTOOTH SUB + METALLIC RIM
+              </div>
+            </div>
+
+            <!-- Live Animated Tread-Groove EQ Bars -->
+            <div class="mt-8 p-4 rounded-2xl bg-black/45 border border-white/10">
+              <div id="eqContainer" class="h-28 flex items-end justify-between gap-1.5 px-1">
+                <!-- 20 EQ bars generated via JS -->
+              </div>
+              <div class="mt-3 flex justify-between font-mono-tech text-[10px] text-[#8D9391]">
+                <span>30Hz SUB</span>
+                <span>400Hz PUNCH</span>
+                <span>2.4kHz GRIT</span>
+                <span>12kHz AIR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transport Controls & Scrubber -->
+          <div class="mt-8 space-y-5">
+            <!-- Scrubber Bar -->
+            <div>
+              <div class="flex justify-between font-mono-tech text-xs text-[#B4BAB8] mb-1.5">
+                <span id="timeElapsed">00:00</span>
+                <span id="timeTotal">01:36</span>
+              </div>
+              <input id="trackScrubber" type="range" min="0" max="100" value="0" class="w-full" aria-label="Track progress scrubber" />
+            </div>
+
+            <!-- Buttons & Filter Cutoff -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-2.5">
+                <button id="prevTrackBtn" type="button" aria-label="Previous track"
+                        class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+
+                <button id="playPauseBtn" type="button" aria-label="Play or pause track"
+                        class="px-5 h-11 rounded-xl texture-rubber font-display font-bold text-sm uppercase tracking-wider flex items-center gap-2 hover:scale-[1.03] active:scale-[0.98] transition-transform cursor-pointer">
+                  <svg id="mainPlayIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span id="mainPlayLabel">PLAY</span>
+                </button>
+
+                <button id="nextTrackBtn" type="button" aria-label="Next track"
+                        class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
+
+              <!-- Live Filter Resonance Slider -->
+              <div class="flex-1 min-w-[140px]">
+                <div class="flex justify-between font-mono-tech text-[10px] text-[#B4BAB8] uppercase mb-1">
+                  <span>SOLE FILTER</span>
+                  <span id="filterValueLabel">68%</span>
+                </div>
+                <input id="filterSlider" type="range" min="15" max="100" value="68" class="w-full" aria-label="Synthesizer filter frequency" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Deck: 4-Track EP Tracklist Styled as Fused TPU / Mesh Layers -->
+        <div class="lg:col-span-7 rounded-3xl texture-mesh p-5 sm:p-8 border shadow-xl flex flex-col justify-between"
+             style="border-color: var(--border-tech);">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-tech text-xs uppercase tracking-widest font-bold">
+              SIDE A // MASTER STEM SELECTOR
+            </span>
+            <span class="font-mono-tech text-xs px-2.5 py-1 rounded bg-black/15">
+              4 TRACKS // WEB-AUDIO
+            </span>
+          </div>
+
+          <div id="trackListContainer" class="space-y-3.5">
+            <!-- Track rows populated by JS -->
+          </div>
+
+          <!-- Technical Liner Note Footer -->
+          <div class="mt-6 pt-4 border-t flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] opacity-80"
+               style="border-color: var(--border-tech);">
+            <span>RECORDED AT KINETIC FOUNDRY // BERLIN &amp; TOKYO</span>
+            <span>CAT NO: VT-2026-CP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       03. TOUR DATES & INTERACTIVE SHOE-BOX SPEC LABEL RESERVATIONS
+       ======================================================================== -->
+  <section id="tour-specs" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b" style="border-color: var(--border-tech);">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <div class="font-mono-tech text-xs uppercase tracking-widest opacity-70 mb-2">
+            // 02. WORLD TOUR ROUTING MANIFEST
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
+            TRACTION <span class="phosphor-text-glow">2026</span> DATES
+          </h2>
+        </div>
+        <div class="font-mono-tech text-xs uppercase tracking-wider px-4 py-2 rounded-xl texture-fused-overlay border"
+             style="border-color: var(--border-tech);">
+          ALL SHOWS INCLUDE UV PHOSPHOR STAGE RIG
+        </div>
+      </div>
+
+      <!-- Tour Cards Grid styled like Sneaker Sizing / Spec Labels -->
+      <div id="tourGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       04. LIMITED-EDITION "TREAD-SPEC" MERCH & VINYL SHOWCASE
+       ======================================================================== -->
+  <section id="tread-merch" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b pattern-herringbone-subtle" style="border-color: var(--border-tech);">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <div class="font-mono-tech text-xs uppercase tracking-widest opacity-70 mb-2">
+            // 03. LIMITED HARDWARE &amp; PRESSINGS
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
+            TREAD-SPEC <span class="opacity-50">ARCHIVE</span>
+          </h2>
+        </div>
+        <p class="font-mono-tech text-xs uppercase tracking-wider opacity-80">
+          HOVER OR TAP ARTIFACTS TO INSPECT MATERIAL MICRO-WEAVE
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Item 1: Glow-in-the-Dark Phosphor Vinyl LP -->
+        <article class="group rounded-3xl overflow-hidden border shadow-xl flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1"
+                 style="border-color: var(--border-tech); background-color: var(--bg-secondary);">
+          <!-- Procedural Vinyl + Translucent Rubber Groove Visual -->
+          <div class="relative h-64 texture-carbon flex items-center justify-center overflow-hidden p-6">
+            <div class="w-44 h-44 rounded-full texture-rubber flex items-center justify-center relative shadow-2xl group-hover:rotate-45 group-hover:scale-110 transition-all duration-700">
+              <!-- Concentric Vinyl & Herringbone Ridges -->
+              <div class="w-36 h-36 rounded-full border border-black/20 flex items-center justify-center">
+                <div class="w-28 h-28 rounded-full border border-black/20 flex items-center justify-center">
+                  <div class="w-16 h-16 rounded-full texture-carbon flex items-center justify-center text-center p-1 border border-white/20">
+                    <span class="font-mono-tech text-[8px] leading-tight text-[#D6E2BE]">VECTRA<br/>180G UV</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="absolute top-4 left-4 font-mono-tech text-[10px] px-2.5 py-1 rounded bg-black/70 text-[#D6E2BE] border border-white/15">
+              BATCH #01 // 500 UNITS
+            </span>
+          </div>
+
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="font-mono-tech text-xs opacity-70 uppercase">180G TRANSLUCENT PHOSPHOR VINYL</div>
+              <h3 class="font-display font-extrabold text-xl uppercase mt-1">CARBON &amp; PHOSPHOR 2xLP</h3>
+              <p class="text-sm mt-2 opacity-80 leading-relaxed">
+                Pressed on glow-in-the-dark lime-mint compound modeled after high-grip outsole rubber. Includes etched herringbone D-side.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t flex items-center justify-between" style="border-color: var(--border-tech);">
+              <span class="font-mono-tech font-bold text-lg">$42.00</span>
+              <button type="button" onclick="triggerSpecToast('ADDED TO DISPATCH: CARBON & PHOSPHOR 2xLP')"
+                      class="px-4 py-2 rounded-xl texture-rubber font-mono-tech font-bold text-xs uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer">
+                RESERVE LP
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Item 2: Technical Mesh Tour Shell Jacket -->
+        <article class="group rounded-3xl overflow-hidden border shadow-xl flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1"
+                 style="border-color: var(--border-tech); background-color: var(--bg-secondary);">
+          <div class="relative h-64 texture-mesh flex items-center justify-center overflow-hidden p-6">
+            <!-- Geometric Fused Panel Jacket Schematic SVG -->
+            <svg class="w-44 h-44 drop-shadow-xl group-hover:scale-110 transition-transform duration-500" viewBox="0 0 160 160" fill="none">
+              <path d="M48 24 L80 34 L112 24 L142 52 L128 136 L104 136 L104 72 L56 72 L56 136 L32 136 L18 52 Z" fill="#171A18" stroke="#D6E2BE" stroke-width="2.5"/>
+              <path d="M56 72 L104 72 L104 136 L56 136 Z" fill="#262A28"/>
+              <path d="M80 34 L80 136" stroke="#B8FF66" stroke-width="2" stroke-dasharray="4 3"/>
+              <path d="M42 58 L66 66 M118 58 L94 66" stroke="#8D9391" stroke-width="3"/>
+              <rect x="64" y="84" width="32" height="10" rx="2" fill="#D6E2BE"/>
+            </svg>
+            <span class="absolute top-4 left-4 font-mono-tech text-[10px] px-2.5 py-1 rounded texture-carbon text-white border border-white/15">
+              420D WOVEN NYLON
+            </span>
+          </div>
+
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="font-mono-tech text-xs opacity-70 uppercase">FUSED SEAM // REFLECTIVE PIPING</div>
+              <h3 class="font-display font-extrabold text-xl uppercase mt-1">KINETIC WEAVE SHELL</h3>
+              <p class="text-sm mt-2 opacity-80 leading-relaxed">
+                Constructed from silver-grey ballistic knit mesh with heat-welded TPU storm flaps and glow-reactive spine branding.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t flex items-center justify-between" style="border-color: var(--border-tech);">
+              <span class="font-mono-tech font-bold text-lg">$145.00</span>
+              <button type="button" onclick="triggerSpecToast('ADDED TO DISPATCH: KINETIC WEAVE SHELL')"
+                      class="px-4 py-2 rounded-xl texture-carbon text-white font-mono-tech font-bold text-xs uppercase tracking-wider hover:border-[#B8FF66] border border-transparent transition-colors cursor-pointer">
+                RESERVE SHELL
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Item 3: Carbon-Fiber Lyric & Schematic Monolith -->
+        <article class="group rounded-3xl overflow-hidden border shadow-xl flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1"
+                 style="border-color: var(--border-tech); background-color: var(--bg-secondary);">
+          <div class="relative h-64 texture-fused-overlay flex items-center justify-center overflow-hidden p-6">
+            <!-- Carbon Fiber Book Monolith -->
+            <div class="w-36 h-48 rounded-r-xl rounded-l-sm texture-carbon border border-white/25 shadow-2xl p-4 flex flex-col justify-between group-hover:-rotate-3 group-hover:scale-110 transition-all duration-500">
+              <div class="flex justify-between items-center">
+                <span class="w-2 h-2 rounded-full bg-[#B8FF66]"></span>
+                <span class="font-mono-tech text-[8px] text-[#8D9391]">MONO-04</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-1 w-full bg-[#D6E2BE]/70"></div>
+                <div class="h-1 w-4/5 bg-[#D6E2BE]/40"></div>
+                <div class="h-1 w-3/5 bg-[#D6E2BE]/25"></div>
+              </div>
+              <div class="font-display font-bold text-xs text-white tracking-wider leading-tight">
+                TORSION<br/>SCHEMATICS
+              </div>
+            </div>
+            <span class="absolute top-4 left-4 font-mono-tech text-[10px] px-2.5 py-1 rounded texture-carbon text-white border border-white/15">
+              3K TWILL CARBON
+            </span>
+          </div>
+
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="font-mono-tech text-xs opacity-70 uppercase">128-PAGE INDUSTRIAL MONOGRAPH</div>
+              <h3 class="font-display font-extrabold text-xl uppercase mt-1">SHANK PLATE CODEX</h3>
+              <p class="text-sm mt-2 opacity-80 leading-relaxed">
+                Bound in genuine glossy 3K woven carbon fiber boards. Contains modular patch diagrams, lyrics, and UV-ink blueprints.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t flex items-center justify-between" style="border-color: var(--border-tech);">
+              <span class="font-mono-tech font-bold text-lg">$58.00</span>
+              <button type="button" onclick="triggerSpecToast('ADDED TO DISPATCH: SHANK PLATE CODEX')"
+                      class="px-4 py-2 rounded-xl texture-rubber font-mono-tech font-bold text-xs uppercase tracking-wider hover:scale-105 transition-transform cursor-pointer">
+                RESERVE CODEX
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       05. NEWSLETTER / VIP SOUNDCHECK ACCESS SPEC-TAG FORM
+       ======================================================================== -->
+  <section id="vip-access" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="rounded-3xl texture-carbon p-8 sm:p-12 border border-white/15 shadow-2xl relative overflow-hidden">
+        <!-- Decorative Corner Tread Pattern -->
+        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-32 opacity-15 pattern-herringbone-subtle"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#D6E2BE] font-mono-tech text-xs uppercase tracking-widest mb-4">
+            <span>// 04. ENCRYPTED DISPATCH</span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white uppercase tracking-tight">
+            VIP SOUNDCHECK &amp; <span class="text-[#D6E2BE] phosphor-text-glow">SECRET WAREHOUSE</span> CODES
+          </h2>
+
+          <p class="mt-3 text-[#B4BAB8] text-sm sm:text-base max-w-2xl">
+            Register your telemetry handle to receive coordinates for unannounced 02:00 AM after-hours sets, stem packs, and early phosphor vinyl restocks.
+          </p>
+
+          <form id="vipForm" class="mt-8 grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label for="vipEmail" class="sr-only">Email Address</label>
+              <input id="vipEmail" type="email" required placeholder="ENTER_EMAIL@DOMAIN.COM"
+                     class="w-full h-12 px-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-[#8D9391] font-mono-tech text-xs focus:outline-none focus:border-[#B8FF66]" />
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="vipCity" class="sr-only">Nearest Sector</label>
+              <select id="vipCity"
+                      class="w-full h-12 px-4 rounded-xl bg-[#1A1E1C] border border-white/20 text-white font-mono-tech text-xs focus:outline-none focus:border-[#B8FF66]">
+                <option value="TOKYO">SECTOR // TOKYO</option>
+                <option value="BERLIN">SECTOR // BERLIN</option>
+                <option value="LONDON">SECTOR // LONDON</option>
+                <option value="KUALA LUMPUR">SECTOR // KUALA LUMPUR</option>
+                <option value="SEOUL">SECTOR // SEOUL</option>
+                <option value="NEW YORK">SECTOR // NEW YORK</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-3">
+              <button type="submit"
+                      class="w-full h-12 rounded-xl texture-rubber font-display font-bold text-xs sm:text-sm uppercase tracking-wider hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer">
+                REQUEST PASS
+              </button>
+            </div>
+          </form>
+
+          <!-- Instant Spec-Badge Confirmation -->
+          <div id="vipBadgeOutput" class="hidden mt-6 p-4 rounded-2xl bg-black/60 border border-[#B8FF66]/50 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg texture-rubber flex items-center justify-center font-mono-tech font-bold text-xs">
+                OK
+              </div>
+              <div>
+                <div class="font-mono-tech text-xs text-[#B8FF66] font-bold uppercase" id="vipBadgeTitle">
+                  CLEARANCE GRANTED // CODE: VT-8842
+                </div>
+                <div class="font-mono-tech text-[11px] text-[#B4BAB8]" id="vipBadgeSub">
+                  DISPATCH QUEUED FOR SELECTED SECTOR
+                </div>
+              </div>
+            </div>
+            <span class="font-mono-tech text-[10px] px-2.5 py-1 rounded bg-white/10 text-white">
+              VERIFIED // 2026
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="py-10 px-4 sm:px-6 lg:px-8 border-t text-xs font-mono-tech" style="border-color: var(--border-tech);">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 opacity-75">
+      <div>VECTRA // TREAD — CARBON &amp; PHOSPHOR © 2026</div>
+      <div class="flex items-center gap-6">
+        <span>OUTSOLE SPEC: HERRINGBONE-01</span>
+        <span>CHASSIS: CARBON-K</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE TICKET RESERVATION & PASS GENERATOR MODAL
+       ======================================================================== -->
+  <div id="ticketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl texture-carbon border border-white/20 shadow-2xl overflow-hidden text-white animate-[fadeIn_0.2s_ease-out]">
+      <!-- Top Rubber Header Strip -->
+      <div class="texture-rubber px-6 py-4 flex items-center justify-between">
+        <div class="font-mono-tech font-bold text-xs uppercase tracking-widest">
+          VECTRA // TREAD — BOARDING SPEC PASS
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close ticket modal"
+                class="w-8 h-8 rounded-lg bg-black/15 hover:bg-black/25 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div>
+          <div class="font-mono-tech text-xs text-[#8D9391] uppercase" id="modalDateCode">DATE // 2026.05.14</div>
+          <h3 class="font-display font-extrabold text-2xl sm:text-3xl uppercase mt-1" id="modalCityTitle">TOKYO // LIQUIDROOM</h3>
+          <div class="font-mono-tech text-xs text-[#D6E2BE] mt-1" id="modalVenueSpec">SECTOR: EBISU // DOORS 21:00</div>
+        </div>
+
+        <!-- Tier Selector -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="tierGaBtn" onclick="selectTicketTier('GA')"
+                  class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-[#B8FF66] bg-white/10">
+            <div class="font-mono-tech text-[10px] text-[#B8FF66] uppercase">TIER 01</div>
+            <div class="font-display font-bold text-sm mt-0.5">FLOOR TRACTION</div>
+            <div class="font-mono-tech text-xs mt-1 opacity-80">$55.00 // GA</div>
+          </button>
+
+          <button type="button" id="tierVipBtn" onclick="selectTicketTier('VIP')"
+                  class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-white/15 bg-white/5 hover:border-white/40">
+            <div class="font-mono-tech text-[10px] text-[#8D9391] uppercase">TIER 02</div>
+            <div class="font-display font-bold text-sm mt-0.5">CARBON VIP + UV</div>
+            <div class="font-mono-tech text-xs mt-1 opacity-80">$110.00 // SOUNDCHECK</div>
+          </button>
+        </div>
+
+        <!-- Quantity & Generated Barcode Box -->
+        <div class="p-4 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-mono-tech text-[10px] text-[#8D9391] uppercase">PASS QUANTITY</div>
+            <div class="flex items-center gap-3 mt-1.5">
+              <button type="button" onclick="adjustQty(-1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 font-mono-tech font-bold cursor-pointer">-</button>
+              <span id="ticketQty" class="font-mono-tech font-bold text-base w-6 text-center">2</span>
+              <button type="button" onclick="adjustQty(1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 font-mono-tech font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="font-mono-tech text-[10px] text-[#8D9391] uppercase">TOTAL ALLOCATION</div>
+            <div id="ticketTotalPrice" class="font-display font-extrabold text-2xl text-[#D6E2BE] phosphor-text-glow mt-0.5">$110.00</div>
+          </div>
+        </div>
+
+        <!-- Decorative Industrial Barcode -->
+        <div class="pt-2">
+          <div class="h-10 w-full rounded bg-white/90 p-1.5 flex items-stretch justify-between gap-[2px]" aria-hidden="true">
+            <div class="w-1 bg-black"></div><div class="w-0.5 bg-black"></div><div class="w-2 bg-black"></div>
+            <div class="w-0.5 bg-black"></div><div class="w-1.5 bg-black"></div><div class="w-1 bg-black"></div>
+            <div class="w-2.5 bg-black"></div><div class="w-0.5 bg-black"></div><div class="w-1 bg-black"></div>
+            <div class="w-1.5 bg-black"></div><div class="w-0.5 bg-black"></div><div class="w-2 bg-black"></div>
+            <div class="w-1 bg-black"></div><div class="w-2.5 bg-black"></div><div class="w-0.5 bg-black"></div>
+            <div class="w-1.5 bg-black"></div><div class="w-1 bg-black"></div><div class="w-0.5 bg-black"></div>
+            <div class="w-2 bg-black"></div><div class="w-1 bg-black"></div>
+          </div>
+          <div class="flex justify-between font-mono-tech text-[9px] text-[#8D9391] mt-1">
+            <span id="modalSerial">SERIAL: VT-2026-89412-CP</span>
+            <span>NON-TRANSFERABLE // ENCRYPTED</span>
+          </div>
+        </div>
+
+        <button id="confirmTicketBtn" type="button"
+                class="w-full py-3.5 rounded-xl texture-rubber font-display font-bold text-sm uppercase tracking-wider hover:scale-[1.01] active:scale-[0.99] transition-transform cursor-pointer">
+          MINT &amp; RESERVE DIGITAL PASS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Floating Spec Notification Toast -->
+  <div id="specToast" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="px-4 py-3 rounded-2xl texture-carbon border border-[#B8FF66]/60 shadow-2xl flex items-center gap-3 text-white">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#B8FF66] animate-ping"></span>
+      <span id="specToastMessage" class="font-mono-tech text-xs uppercase tracking-wider">SPEC UPDATED</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: HERRINGBONE CANVAS ENGINE, WEB AUDIO SYNTH & INTERACTIVITY
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. UV PHOSPHOR / STUDIO DAYLIGHT MODE TOGGLE
+       ------------------------------------------------------------------------ */
+    const phosphorToggle = document.getElementById('phosphorToggle');
+    const phosphorIndicator = document.getElementById('phosphorIndicator');
+    const phosphorLabel = document.getElementById('phosphorLabel');
+    const phosphorBadge = document.getElementById('phosphorBadge');
+    let isPhosphorMode = false;
+
+    phosphorToggle.addEventListener('click', () => {
+      isPhosphorMode = !isPhosphorMode;
+      document.body.classList.toggle('phosphor-mode', isPhosphorMode);
+      phosphorToggle.setAttribute('aria-pressed', String(isPhosphorMode));
+
+      if (isPhosphorMode) {
+        phosphorIndicator.style.backgroundColor = '#B8FF66';
+        phosphorIndicator.style.boxShadow = '0 0 12px #B8FF66';
+        phosphorLabel.textContent = 'PHOSPHOR UV';
+        phosphorBadge.textContent = 'ON';
+        phosphorBadge.style.color = '#B8FF66';
+        triggerSpecToast('UV PHOSPHOR MODE ENGAGED // 532nm GLOW');
+      } else {
+        phosphorIndicator.style.backgroundColor = '#D6E2BE';
+        phosphorIndicator.style.boxShadow = 'none';
+        phosphorLabel.textContent = 'STUDIO DAY';
+        phosphorBadge.textContent = 'OFF';
+        phosphorBadge.style.color = '#D6E2BE';
+        triggerSpecToast('STUDIO DAYLIGHT PALETTE RESTORED');
+      }
+    });
+
+    /* ------------------------------------------------------------------------
+       2. INTERACTIVE HERO CANVAS: HERRINGBONE OUTSOLE SOUND-WAVE VISUALIZER
+       Mirrors the translucent ribbed chevron tread in Reference Images 1 & 3
+       ------------------------------------------------------------------------ */
+    const canvas = document.getElementById('herringboneCanvas');
+    const ctx = canvas.getContext('2d');
+    const cursorTelemetry = document.getElementById('cursorTelemetry');
+
+    let width = 0;
+    let height = 0;
+    let mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000, active: false };
+    let audioEnergy = 0; // Driven by live Web Audio synth pulse
+    let phase = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Mouse & Touch interaction on Hero Canvas
+    const heroSection = document.getElementById('hero');
+    heroSection.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.targetX = e.clientX - rect.left;
+      mouse.targetY = e.clientY - rect.top;
+      mouse.active = true;
+      const freq = Math.round(40 + (mouse.targetX / Math.max(width, 1)) * 420);
+      cursorTelemetry.textContent = `${String(freq).padStart(3, '0')}.0 Hz`;
+    });
+
+    heroSection.addEventListener('mouseleave', () => {
+      mouse.active = false;
+    });
+
+    heroSection.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const rect = canvas.getBoundingClientRect();
+        mouse.targetX = e.touches[0].clientX - rect.left;
+        mouse.targetY = e.touches[0].clientY - rect.top;
+        mouse.active = true;
+      }
+    }, { passive: true });
+
+    function drawHerringboneField() {
+      // Smooth cursor interpolation
+      if (mouse.active) {
+        mouse.x += (mouse.targetX - mouse.x) * 0.12;
+        mouse.y += (mouse.targetY - mouse.y) * 0.12;
+      } else {
+        // Gentle autonomous drift when idle
+        mouse.x = width * 0.5 + Math.cos(phase * 0.4) * (width * 0.22);
+        mouse.y = height * 0.5 + Math.sin(phase * 0.3) * (height * 0.18);
+      }
+
+      // Base translucent rubber tone
+      ctx.fillStyle = isPhosphorMode ? '#0A0F09' : '#D6E2BE';
+      ctx.fillRect(0, 0, width, height);
+
+      // Radial subsurface glow under cursor / audio beat
+      const glowRadius = 260 + audioEnergy * 180;
+      const grad = ctx.createRadialGradient(mouse.x, mouse.y, 10, mouse.x, mouse.y, glowRadius);
+      if (isPhosphorMode) {
+        grad.addColorStop(0, `rgba(184, 255, 102, ${0.26 + audioEnergy * 0.25})`);
+        grad.addColorStop(0.55, 'rgba(98, 158, 36, 0.08)');
+        grad.addColorStop(1, 'rgba(10, 15, 9, 0)');
+      } else {
+        grad.addColorStop(0, `rgba(244, 250, 232, ${0.75 + audioEnergy * 0.2})`);
+        grad.addColorStop(0.6, 'rgba(197, 214, 168, 0.25)');
+        grad.addColorStop(1, 'rgba(214, 226, 190, 0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Herringbone Chevron Rib Parameters (Echoing Image 1 & 3 angled zigzag tread)
+      const colWidth = 68;
+      const rowSpacing = 24;
+      const zigHeight = 22;
+      const cols = Math.ceil(width / colWidth) + 2;
+      const rows = Math.ceil(height / rowSpacing) + 4;
+
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'miter';
+
+      for (let r = -2; r < rows; r++) {
+        const baseY = r * rowSpacing;
+
+        // Draw shadow groove + raised translucent rib for 3D molded rubber depth
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          for (let c = -1; c < cols; c++) {
+            const x = c * colWidth;
+            const peakOffset = (c % 2 === 0) ? -zigHeight * 0.5 : zigHeight * 0.5;
+            const midX = x + colWidth * 0.5;
+            const midY = baseY + peakOffset;
+
+            // Distance warp from pointer & audio pulse
+            const dx = midX - mouse.x;
+            const dy = midY - mouse.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const influence = Math.max(0, 1 - dist / 280);
+            const wave = Math.sin(dist * 0.035 - phase * 4) * (14 * influence + audioEnergy * 12);
+            const warpY = wave - influence * 14;
+
+            const y1 = baseY - peakOffset + warpY * 0.6 + (pass === 0 ? 3 : 0);
+            const y2 = baseY + peakOffset + warpY + (pass === 0 ? 3 : 0);
+
+            if (c === -1) {
+              ctx.moveTo(x, y1);
+            } else {
+              ctx.lineTo(x, y1);
+            }
+            ctx.lineTo(midX, y2);
+          }
+
+          if (pass === 0) {
+            // Recessed groove shadow
+            ctx.strokeStyle = isPhosphorMode ? 'rgba(0, 0, 0, 0.7)' : 'rgba(134, 152, 108, 0.42)';
+            ctx.lineWidth = 7;
+          } else {
+            // Raised translucent rubber ridge
+            ctx.strokeStyle = isPhosphorMode
+              ? `rgba(184, 255, 102, ${0.32 + audioEnergy * 0.35})`
+              : 'rgba(244, 250, 234, 0.78)';
+            ctx.lineWidth = 3.2;
+          }
+          ctx.stroke();
+        }
+      }
+
+      phase += 0.025 + audioEnergy * 0.04;
+      audioEnergy *= 0.92; // Decay beat pulse smoothly
+      requestAnimationFrame(drawHerringboneField);
+    }
+
+    /* ------------------------------------------------------------------------
+       3. REAL-TIME WEB AUDIO API INDUSTRIAL / KINETIC SYNTHESIZER
+       ------------------------------------------------------------------------ */
+    const tracks = [
+      {
+        id: 0,
+        num: '01',
+        title: 'HERRINGBONE',
+        bpm: 132,
+        duration: '01:36',
+        spec: '132 BPM // SAWTOOTH SUB + METALLIC RIM',
+        rootFreq: 55, // A1
+        pattern: [1, 0, 0.6, 0, 1, 0, 0.8, 0.4, 1, 0, 0.5, 0, 1, 0.7, 0.9, 0.3],
+        waveType: 'sawtooth'
+      },
+      {
+        id: 1,
+        num: '02',
+        title: 'CARBON SHANK',
+        bpm: 138,
+        duration: '01:48',
+        spec: '138 BPM // FM TORSION BASS + SNARE GATE',
+        rootFreq: 49, // G1
+        pattern: [1, 0.4, 0, 0.9, 0, 1, 0.5, 0, 1, 0.4, 0.8, 0, 1, 0, 0.7, 0.9],
+        waveType: 'square'
+      },
+      {
+        id: 2,
+        num: '03',
+        title: 'PHOSPHOR GLOW',
+        bpm: 126,
+        duration: '02:04',
+        spec: '126 BPM // BIOLUMINESCENT ARP + SUB KICK',
+        rootFreq: 65.41, // C2
+        pattern: [1, 0, 0.8, 0.5, 0, 0.9, 0, 0.7, 1, 0, 0.6, 0.8, 0, 0.9, 0.5, 0],
+        waveType: 'triangle'
+      },
+      {
+        id: 3,
+        num: '04',
+        title: 'SYNTHETIC WEAVE',
+        bpm: 142,
+        duration: '01:52',
+        spec: '142 BPM // KINETIC BREAKBEAT + RESONANT FILTER',
+        rootFreq: 58.27, // Bb1
+        pattern: [1, 0.7, 0, 1, 0.5, 0, 0.9, 0.6, 1, 0, 0.8, 0.4, 1, 0.7, 0, 0.9],
+        waveType: 'sawtooth'
+      }
+    ];
+
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let audioCtx = null;
+    let stepTimer = null;
+    let currentStep = 0;
+    let elapsedSeconds = 0;
+    let progressTimer = null;
+    let filterCutoffPct = 68;
+
+    // Build 20 EQ bars in DOM
+    const eqContainer = document.getElementById('eqContainer');
+    const eqBars = [];
+    for (let i = 0; i < 20; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'eq-bar flex-1 rounded-t-sm transition-colors duration-300';
+      bar.style.height = '100%';
+      bar.style.transform = 'scaleY(0.18)';
+      bar.style.backgroundColor = 'var(--rubber-base)';
+      eqContainer.appendChild(bar);
+      eqBars.push(bar);
+    }
+
+    // Render Tracklist Cards
+    const trackListContainer = document.getElementById('trackListContainer');
+    function renderTracklist() {
+      trackListContainer.innerHTML = '';
+      tracks.forEach((track, idx) => {
+        const active = idx === currentTrackIdx;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 cursor-pointer ${
+          active ? 'texture-carbon text-white shadow-lg scale-[1.01]' : 'texture-fused-overlay hover:brightness-105'
+        }`;
+        row.style.borderColor = active ? 'var(--rubber-base)' : 'var(--border-tech)';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-mono-tech font-bold text-xs ${
+              active ? 'texture-rubber' : 'bg-black/15'
+            }">
+              ${active && isPlaying ? '❚❚' : track.num}
+            </div>
+            <div>
+              <div class="font-display font-bold text-base sm:text-lg uppercase tracking-tight">${track.title}</div>
+              <div class="font-mono-tech text-[11px] opacity-75">${track.spec}</div>
+            </div>
+          </div>
+          <div class="font-mono-tech text-xs font-bold opacity-80">
+            ${track.duration}
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          if (currentTrackIdx === idx && isPlaying) {
+            toggleAudioPlayback();
+          } else {
+            selectTrack(idx, true);
+          }
+        });
+
+        trackListContainer.appendChild(row);
+      });
+    }
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function triggerSynthStep(track, stepIndex) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const velocity = track.pattern[stepIndex % track.pattern.length];
+
+      // 1. Sub Kick on quarter notes (steps 0, 4, 8, 12)
+      if (stepIndex % 4 === 0) {
+        const kickOsc = audioCtx.createOscillator();
+        const kickGain = audioCtx.createGain();
+        kickOsc.type = 'sine';
+        kickOsc.frequency.setValueAtTime(135, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+
+        kickGain.gain.setValueAtTime(0.55, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        kickOsc.connect(kickGain);
+        kickGain.connect(audioCtx.destination);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.25);
+
+        // Visual & Canvas pulse
+        audioEnergy = 1.0;
+      }
+
+      // 2. Industrial Metallic Hi-Hat / Rim on off-beats
+      if (stepIndex % 2 === 1) {
+        const bufferSize = audioCtx.sampleRate * 0.045;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const hpFilter = audioCtx.createBiquadFilter();
+        hpFilter.type = 'highpass';
+        hpFilter.frequency.setValueAtTime(stepIndex % 4 === 2 ? 2200 : 5800, now);
+
+        const hatGain = audioCtx.createGain();
+        hatGain.gain.setValueAtTime(stepIndex % 4 === 3 ? 0.16 : 0.08, now);
+        hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        whiteNoise.connect(hpFilter);
+        hpFilter.connect(hatGain);
+        hatGain.connect(audioCtx.destination);
+        whiteNoise.start(now);
+      }
+
+      // 3. Textured Bass / Lead Synth Pulse
+      if (velocity > 0) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        const noteMultipliers = [1, 1, 1.5, 1, 1.189, 1, 1.334, 1.5];
+        const freq = track.rootFreq * noteMultipliers[stepIndex % noteMultipliers.length];
+
+        osc.type = track.waveType;
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        const baseCutoff = 180 + (filterCutoffPct / 100) * 2600;
+        filter.frequency.setValueAtTime(baseCutoff * velocity, now);
+        filter.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+        filter.Q.setValueAtTime(6.5, now);
+
+        gain.gain.setValueAtTime(0.22 * velocity, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.18);
+
+        audioEnergy = Math.max(audioEnergy, velocity * 0.65);
+      }
+
+      // Animate EQ bars dynamically
+      eqBars.forEach((bar, i) => {
+        const distFromCenter = Math.abs(i - 9.5) / 10;
+        const baseVal = (stepIndex % 4 === 0 ? 0.85 : 0.45) * (1 - distFromCenter * 0.55);
+        const jitter = Math.random() * 0.42 * (velocity || 0.35);
+        const scale = Math.min(1, Math.max(0.14, baseVal + jitter));
+        bar.style.transform = `scaleY(${scale.toFixed(2)})`;
+      });
+    }
+
+    function startSequencer() {
+      initAudioContext();
+      stopSequencer(false);
+
+      const track = tracks[currentTrackIdx];
+      const sixteenthMs = (60 / track.bpm / 4) * 1000;
+
+      isPlaying = true;
+      updateTransportUI();
+      renderTracklist();
+
+      triggerSynthStep(track, currentStep);
+      currentStep++;
+
+      stepTimer = setInterval(() => {
+        triggerSynthStep(track, currentStep);
+        currentStep++;
+      }, sixteenthMs);
+
+      progressTimer = setInterval(() => {
+        elapsedSeconds = (elapsedSeconds + 1) % 96;
+        const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('timeElapsed').textContent = `${mins}:${secs}`;
+        document.getElementById('trackScrubber').value = Math.round((elapsedSeconds / 96) * 100);
+      }, 1000);
+    }
+
+    function stopSequencer(resetUI = true) {
+      clearInterval(stepTimer);
+      clearInterval(progressTimer);
+      isPlaying = false;
+      if (resetUI) {
+        updateTransportUI();
+        renderTracklist();
+        eqBars.forEach(bar => {
+          bar.style.transform = 'scaleY(0.16)';
+        });
+      }
+    }
+
+    function toggleAudioPlayback() {
+      if (isPlaying) {
+        stopSequencer(true);
+      } else {
+        startSequencer();
+      }
+    }
+
+    function selectTrack(idx, autoPlay = false) {
+      currentTrackIdx = (idx + tracks.length) % tracks.length;
+      currentStep = 0;
+      elapsedSeconds = 0;
+      document.getElementById('timeElapsed').textContent = '00:00';
+      document.getElementById('trackScrubber').value = 0;
+
+      const track = tracks[currentTrackIdx];
+      document.getElementById('activeTrackTitle').textContent = `${track.num}. ${track.title}`;
+      document.getElementById('activeTrackSpec').textContent = track.spec;
+      document.getElementById('timeTotal').textContent = track.duration;
+
+      renderTracklist();
+      if (autoPlay || isPlaying) {
+        startSequencer();
+      }
+    }
+
+    function updateTransportUI() {
+      const statusBadge = document.getElementById('audioStatusBadge');
+      const mainPlayLabel = document.getElementById('mainPlayLabel');
+      const mainPlayIcon = document.getElementById('mainPlayIcon');
+      const heroPlayText = document.getElementById('heroPlayText');
+      const heroPlayIcon = document.getElementById('heroPlayIcon');
+
+      if (isPlaying) {
+        statusBadge.textContent = 'ACTIVE // LIVE';
+        statusBadge.style.color = '#B8FF66';
+        mainPlayLabel.textContent = 'PAUSE';
+        mainPlayIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        heroPlayText.textContent = 'PAUSE SYNTH PREVIEW';
+        heroPlayIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      } else {
+        statusBadge.textContent = 'STANDBY';
+        statusBadge.style.color = '#D6E2BE';
+        mainPlayLabel.textContent = 'PLAY';
+        mainPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        heroPlayText.textContent = 'IGNITE SYNTH PREVIEW';
+        heroPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    document.getElementById('playPauseBtn').addEventListener('click', toggleAudioPlayback);
+    document.getElementById('heroPlayTrigger').addEventListener('click', toggleAudioPlayback);
+    document.getElementById('prevTrackBtn').addEventListener('click', () => selectTrack(currentTrackIdx - 1, isPlaying));
+    document.getElementById('nextTrackBtn').addEventListener('click', () => selectTrack(currentTrackIdx + 1, isPlaying));
+
+    document.getElementById('filterSlider').addEventListener('input', (e) => {
+      filterCutoffPct = Number(e.target.value);
+      document.getElementById('filterValueLabel').textContent = `${filterCutoffPct}%`;
+    });
+
+    document.getElementById('trackScrubber').addEventListener('input', (e) => {
+      elapsedSeconds = Math.round((Number(e.target.value) / 100) * 96);
+      const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('timeElapsed').textContent = `${mins}:${secs}`;
+    });
+
+    /* ------------------------------------------------------------------------
+       4. TOUR DATES & SNEAKER SPEC-LABEL TICKET RESERVATION MODAL
+       ------------------------------------------------------------------------ */
+    const tourDates = [
+      { date: '2026.05.14', city: 'TOKYO', venue: 'LIQUIDROOM // EBISU', code: 'JP-TYO-01', status: 'LOW STOCK' },
+      { date: '2026.05.22', city: 'SEOUL', venue: 'MUSINSA GARAGE // HONGDAE', code: 'KR-SEL-02', status: 'AVAILABLE' },
+      { date: '2026.05.30', city: 'KUALA LUMPUR', venue: 'ZEPP KL // BUKIT BINTANG', code: 'MY-KUL-03', status: 'AVAILABLE' },
+      { date: '2026.06.11', city: 'BERLIN', venue: 'KRAFTWERK // MITTE', code: 'DE-BER-04', status: 'FAST SELLING' },
+      { date: '2026.06.19', city: 'LONDON', venue: 'PRINTWORKS DOCK // SE16', code: 'UK-LON-05', status: 'AVAILABLE' },
+      { date: '2026.06.28', city: 'NEW YORK', venue: 'KNOCKDOWN CENTER // QUEENS', code: 'US-NYC-06', status: 'LOW STOCK' }
+    ];
+
+    const tourGrid = document.getElementById('tourGrid');
+    tourDates.forEach((show) => {
+      const card = document.createElement('div');
+      card.className = 'rounded-3xl border overflow-hidden shadow-lg flex flex-col justify-between transition-all duration-300 hover:-translate-y-1';
+      card.style.borderColor = 'var(--border-tech)';
+      card.style.backgroundColor = 'var(--bg-secondary)';
+
+      card.innerHTML = `
+        <div>
+          <!-- Shoe-Box Top Spec Header -->
+          <div class="texture-carbon px-5 py-3 flex items-center justify-between text-[11px] font-mono-tech">
+            <span class="text-[#D6E2BE]">${show.code}</span>
+            <span class="px-2 py-0.5 rounded bg-white/10 text-white">${show.status}</span>
+          </div>
+
+          <div class="p-6">
+            <div class="font-mono-tech text-xs opacity-70">${show.date} // DOORS 21:00</div>
+            <h3 class="font-display font-extrabold text-2xl uppercase mt-1 tracking-tight">${show.city}</h3>
+            <div class="font-mono-tech text-xs mt-1 opacity-85">${show.venue}</div>
+
+            <!-- Spec Tag Divider -->
+            <div class="mt-5 pt-4 border-t border-dashed flex items-center justify-between font-mono-tech text-[10px] opacity-65"
+                 style="border-color: var(--border-tech);">
+              <span>RIG: 360° HERRINGBONE</span>
+              <span>UV: ENABLED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6">
+          <button type="button"
+                  class="w-full py-3 rounded-xl texture-rubber font-display font-bold text-xs uppercase tracking-wider hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer">
+            TICKETS // SPEC PASS
+          </button>
+        </div>
+      `;
+
+      card.querySelector('button').addEventListener('click', () => openTicketModal(show));
+      tourGrid.appendChild(card);
+    });
+
+    // Modal State & Controls
+    const ticketModal = document.getElementById('ticketModal');
+    let selectedTier = 'GA';
+    let ticketQuantity = 2;
+
+    function openTicketModal(show) {
+      document.getElementById('modalDateCode').textContent = `DATE // ${show.date}`;
+      document.getElementById('modalCityTitle').textContent = `${show.city} // LIVE`;
+      document.getElementById('modalVenueSpec').textContent = `${show.venue} // ${show.code}`;
+      document.getElementById('modalSerial').textContent = `SERIAL: VT-${show.code}-${Math.floor(1000 + Math.random() * 9000)}`;
+      selectedTier = 'GA';
+      ticketQuantity = 2;
+      updateModalPricing();
+      ticketModal.classList.remove('hidden');
+      ticketModal.classList.add('flex');
+    }
+
+    function closeTicketModal() {
+      ticketModal.classList.add('hidden');
+      ticketModal.classList.remove('flex');
+    }
+
+    window.selectTicketTier = function(tier) {
+      selectedTier = tier;
+      const gaBtn = document.getElementById('tierGaBtn');
+      const vipBtn = document.getElementById('tierVipBtn');
+      if (tier === 'GA') {
+        gaBtn.className = 'p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-[#B8FF66] bg-white/10';
+        vipBtn.className = 'p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-white/15 bg-white/5 hover:border-white/40';
+      } else {
+        vipBtn.className = 'p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-[#B8FF66] bg-white/10';
+        gaBtn.className = 'p-3.5 rounded-2xl border text-left transition-all cursor-pointer border-white/15 bg-white/5 hover:border-white/40';
+      }
+      updateModalPricing();
+    };
+
+    window.adjustQty = function(delta) {
+      ticketQuantity = Math.min(8, Math.max(1, ticketQuantity + delta));
+      updateModalPricing();
+    };
+
+    function updateModalPricing() {
+      const unitPrice = selectedTier === 'GA' ? 55 : 110;
+      document.getElementById('ticketQty').textContent = ticketQuantity;
+      document.getElementById('ticketTotalPrice').textContent = `$${(unitPrice * ticketQuantity).toFixed(2)}`;
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeTicketModal);
+    ticketModal.addEventListener('click', (e) => {
+      if (e.target === ticketModal) closeTicketModal();
+    });
+
+    document.getElementById('confirmTicketBtn').addEventListener('click', () => {
+      const city = document.getElementById('modalCityTitle').textContent;
+      closeTicketModal();
+      triggerSpecToast(`PASS RESERVED: ${ticketQuantity}x ${selectedTier} — ${city}`);
+    });
+
+    /* ------------------------------------------------------------------------
+       5. VIP SOUNDCHECK ACCESS FORM & TOAST FEEDBACK
+       ------------------------------------------------------------------------ */
+    document.getElementById('vipForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('vipEmail').value.trim();
+      const city = document.getElementById('vipCity').value;
+      const code = `VT-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      document.getElementById('vipBadgeTitle').textContent = `CLEARANCE GRANTED // CODE: ${code}`;
+      document.getElementById('vipBadgeSub').textContent = `${email.toUpperCase()} LINKED TO SECTOR ${city}`;
+      document.getElementById('vipBadgeOutput').classList.remove('hidden');
+
+      triggerSpecToast(`VIP TELEMETRY REGISTERED // ${code}`);
+      e.target.reset();
+    });
+
+    let toastTimeout = null;
+    window.triggerSpecToast = function(msg) {
+      const toast = document.getElementById('specToast');
+      const toastMsg = document.getElementById('specToastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    };
+
+    /* ------------------------------------------------------------------------
+       INITIALIZE ON WINDOW LOAD
+       ------------------------------------------------------------------------ */
+    window.onload = function() {
+      resizeCanvas();
+      renderTracklist();
+      drawHerringboneField();
+    };
+  </script>
+</body>
+</html>

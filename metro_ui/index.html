@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start — Julian Vance | Systems Architect & Digital Craftsman</title>
+  <!-- Load Tailwind CSS for layout utilities & responsive breakpoints -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts fallback for Segoe UI Light/Semilight -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       AUTHENTIC MICROSOFT METRO UI (WINDOWS 8 / WP8 MODERN UI) CORE DESIGN SYSTEM
+       - Zero drop shadows, zero border-radius (strictly sharp 90-degree edges)
+       - High-contrast solid flat blocks on deep obsidian canvas
+       - 3D perspective press tilt & crisp 2px semi-transparent hover border
+       ========================================================================== */
+    :root {
+      --bg-canvas: #111111;
+      --bg-surface: #1D1D1D;
+      --bg-charcoal: #2D2D30;
+      --accent-primary: #0078D7; /* Default Windows Cobalt Blue */
+      --accent-cobalt: #0078D7;
+      --accent-teal: #00ABA9;
+      --accent-lime: #60A917;
+      --accent-amber: #F0A30A;
+      --accent-crimson: #E51400;
+      --accent-violet: #AA00FF;
+      --accent-steel: #647687;
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --text-muted: rgba(255, 255, 255, 0.48);
+      --metro-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+      --tile-unit: 74px;
+      --tile-gap: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important; /* Strict Metro Rule: Zero rounded corners */
+      box-shadow: none !important;   /* Strict Metro Rule: Pure flat planes */
+      user-select: none;
+    }
+
+    input, textarea, .selectable-text {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', 'Open Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography Hierarchy */
+    .metro-h1 {
+      font-weight: 200;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+
+    .metro-hub-title {
+      font-weight: 300;
+      font-size: 1.75rem;
+      letter-spacing: -0.015em;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 14px;
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    /* Panoramic Horizontal Scroller on Desktop */
+    @media (min-width: 768px) {
+      body {
+        overflow-y: hidden;
+      }
+      #panorama-viewport {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        height: calc(100vh - 108px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 180px 36px 56px;
+        gap: 64px;
+        scroll-behavior: auto;
+        cursor: grab;
+      }
+      #panorama-viewport.is-dragging {
+        cursor: grabbing;
+      }
+    }
+
+    /* Mobile Vertical Responsive Stacking */
+    @media (max-width: 767px) {
+      body {
+        overflow-y: auto;
+      }
+      #panorama-viewport {
+        display: flex;
+        flex-direction: column;
+        padding: 12px 20px 84px 20px;
+        gap: 40px;
+      }
+    }
+
+    /* Custom Minimal Metro Scrollbar */
+    #panorama-viewport::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    #panorama-viewport::-webkit-scrollbar-track {
+      background: #181818;
+    }
+    #panorama-viewport::-webkit-scrollbar-thumb {
+      background: #3A3A3A;
+    }
+    #panorama-viewport::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-primary);
+    }
+
+    /* Metro Hub Grid Geometry (1x1 = 74px, 2x2 = 156px, 4x2 = 320px, 4x4 = 320x320) */
+    .hub-section {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.25s var(--metro-ease), transform 0.25s var(--metro-ease);
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, var(--tile-unit));
+      grid-auto-rows: var(--tile-unit);
+      gap: var(--tile-gap);
+    }
+
+    @media (min-width: 1024px) {
+      .hub-grid-wide {
+        grid-template-columns: repeat(6, var(--tile-unit));
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --tile-unit: calc((100vw - 64px) / 4);
+      }
+      .hub-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: var(--tile-unit);
+      }
+    }
+
+    /* Tile Spans */
+    .tile-sm { grid-column: span 1; grid-row: span 1; }
+    .tile-md { grid-column: span 2; grid-row: span 2; }
+    .tile-wd { grid-column: span 4; grid-row: span 2; }
+    .tile-lg { grid-column: span 4; grid-row: span 4; }
+
+    /* ==========================================================================
+       LIVE TILE CORE & SIGNATURE METRO MICRO-INTERACTIONS
+       ========================================================================== */
+    .metro-tile {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.14s var(--metro-ease), outline-color 0.12s ease, opacity 0.2s ease;
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Crisp 2px semi-transparent white border highlight on hover */
+    .metro-tile:hover {
+      outline: 2px solid rgba(255, 255, 255, 0.52);
+      z-index: 10;
+    }
+
+    .metro-tile.is-dimmed {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* Accent Color Dynamic Binding */
+    .bg-accent-dynamic {
+      background-color: var(--accent-primary);
+      transition: background-color 0.25s ease;
+    }
+
+    /* Live Tile Multi-Face Vertical Slide / Flip Mechanism */
+    .live-tile-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s var(--metro-ease);
+    }
+
+    .live-tile-face {
+      width: 100%;
+      height: 100%;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* Tile Label Footer */
+    .tile-label {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tile-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* ==========================================================================
+       FULL-SCREEN METRO APP VIEW / BLADE TRANSITION
+       ========================================================================== */
+    #metro-app-view {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: #111111;
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s var(--metro-ease), opacity 0.28s var(--metro-ease);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    #metro-app-view.is-open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Signature Windows 8 Circular Back Arrow (42px diameter, 2px white ring) */
+    .metro-back-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #FFFFFF;
+      border-radius: 9999px !important; /* Exception: Signature WP8/Win8 circular back button */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .metro-back-btn:hover {
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    .metro-back-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ==========================================================================
+       RIGHT-EDGE METRO CHARM BAR & FLYOUT DRAWER
+       ========================================================================== */
+    #charm-trigger-zone {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 18px;
+      height: 100vh;
+      z-index: 75;
+    }
+
+    #metro-charm-bar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 88px;
+      height: 100vh;
+      background-color: #111111;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 80;
+      transform: translateX(100%);
+      transition: transform 0.26s var(--metro-ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #metro-charm-bar.is-visible {
+      transform: translateX(0);
+    }
+
+    .charm-btn {
+      width: 100%;
+      padding: 14px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #FFFFFF;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .charm-btn:hover, .charm-btn.is-active {
+      background-color: var(--accent-primary);
+    }
+
+    .charm-btn span {
+      font-size: 0.7rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Metro Charm Settings / Search Flyout Pane */
+    #charm-flyout {
+      position: fixed;
+      top: 0;
+      right: 88px;
+      width: 340px;
+      max-width: calc(100vw - 88px);
+      height: 100vh;
+      background-color: #1B1B1E;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 79;
+      transform: translateX(120%);
+      transition: transform 0.28s var(--metro-ease);
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    #charm-flyout.is-open {
+      transform: translateX(0);
+    }
+
+    /* ==========================================================================
+       WINDOWS 8 TOP-RIGHT TOAST NOTIFICATION BANNER
+       ========================================================================== */
+    #metro-toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 100;
+      width: 340px;
+      max-width: calc(100vw - 48px);
+      background-color: var(--accent-primary);
+      border-left: 5px solid #FFFFFF;
+      padding: 14px 18px;
+      color: #FFFFFF;
+      transform: translateX(120%);
+      opacity: 0;
+      transition: transform 0.3s var(--metro-ease), opacity 0.25s ease, background-color 0.25s ease;
+      pointer-events: none;
+    }
+
+    #metro-toast.is-shown {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Metro Form Inputs */
+    .metro-input {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 2px solid #FFFFFF;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.925rem;
+      outline: none;
+    }
+    .metro-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .metro-btn-solid {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border: 2px solid transparent;
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .metro-btn-solid:hover {
+      border-color: rgba(255, 255, 255, 0.75);
+    }
+    .metro-btn-solid:active {
+      transform: scale(0.97);
+    }
+
+    .metro-btn-outline {
+      background-color: transparent;
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      padding: 9px 20px;
+      font-size: 0.9rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .metro-btn-outline:hover {
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    /* Entrance Stagger Animation */
+    @keyframes tileEntrance {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .tile-animate-in {
+      animation: tileEntrance 0.45s var(--metro-ease) backwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       TOP START SCREEN HEADER BAR
+       ========================================================================== -->
+  <header class="w-full px-5 md:px-14 pt-6 pb-3 flex items-center justify-between">
+    <div class="flex items-baseline gap-5">
+      <h1 class="metro-h1 text-4xl md:text-5xl text-white tracking-tight cursor-pointer" onclick="scrollToHub('hub-identity')" title="Return to Start">
+        Start
+      </h1>
+      <span id="active-filter-pill" class="hidden text-xs uppercase tracking-widest px-2.5 py-1 bg-accent-dynamic text-white font-semibold cursor-pointer" onclick="clearTileFilter()">
+        Filter: <span id="active-filter-text"></span> &times;
+      </span>
+    </div>
+
+    <!-- User Identity Badge & Quick Charm Trigger -->
+    <div class="flex items-center gap-4">
+      <div class="hidden sm:flex flex-col items-end text-right">
+        <span class="text-base font-normal text-white leading-tight" id="header-user-name">Julian Vance</span>
+        <span class="text-xs text-white/60 leading-tight" id="header-user-role">Systems Architect</span>
+      </div>
+
+      <!-- Geometric Monogram Tile Avatar -->
+      <button onclick="openAppView('profile')" class="w-10 h-10 bg-accent-dynamic text-white font-light text-lg flex items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 transition-all" title="Open Full Bio">
+        JV
+      </button>
+
+      <!-- Explicit Charms Trigger Button for Touch / Discoverability -->
+      <button id="toggle-charms-btn" onclick="toggleCharmBar()" class="px-3 h-10 bg-[#2D2D30] hover:bg-accent-dynamic text-white text-xs tracking-wider uppercase flex items-center gap-2 transition-colors" title="Open Windows Charms (Accent, Search, Jump)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="square" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="hidden md:inline">Charms</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       HORIZONTAL PANORAMIC START SCREEN VIEWPORT
+       ========================================================================== -->
+  <main id="panorama-viewport" aria-label="Windows 8 Start Screen Portfolio">
+
+    <!-- ========================================================================
+         HUB 1: IDENTITY & PROFILE HUB
+         ======================================================================== -->
+    <section id="hub-identity" class="hub-section" data-hub="Identity">
+      <h2 class="metro-hub-title">Identity &amp; Telemetry</h2>
+      <div class="hub-grid">
+
+        <!-- Hero Large (4x4) Live Tile: Cycles between Monogram/Tagline, Bio Summary, and Live Local Status -->
+        <div class="metro-tile tile-lg bg-accent-dynamic tile-animate-in" style="animation-delay: 0.03s;" data-live-interval="4800" data-keywords="julian vance bio profile architect craftsman identity" onclick="openAppView('profile')">
+          <div class="live-tile-track" data-faces="3">
+            <!-- Face 1: Bold Identity Hero -->
+            <div class="live-tile-face">
+              <div class="flex items-start justify-between">
+                <div class="w-16 h-16 border-2 border-white/80 flex items-center justify-center text-3xl font-extralight tracking-tighter">
+                  JV
+                </div>
+                <span class="text-xs uppercase tracking-widest px-2 py-1 bg-black/25 font-semibold">
+                  Available Q1/Q2
+                </span>
+              </div>
+              <div class="my-auto pt-4">
+                <div class="text-xs uppercase tracking-widest text-white/75 mb-1">Principal Portfolio</div>
+                <div class="text-3xl md:text-4xl font-extralight leading-tight text-white">
+                  Julian Vance
+                </div>
+                <div class="text-base md:text-lg font-light text-white/90 mt-1">
+                  Systems Architect &amp; Digital Craftsman
+                </div>
+              </div>
+              <div class="tile-label border-t border-white/20 pt-2.5">
+                <span>Tap for full dossier &amp; philosophy</span>
+                <span class="font-semibold">&rarr;</span>
+              </div>
+            </div>
+
+            <!-- Face 2: Engineering Manifesto -->
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-widest text-white/75">Core Philosophy</div>
+              <div class="my-auto">
+                <p class="text-2xl font-light leading-snug text-white">
+                  &ldquo;Strip away ornament until only speed, clarity, and structural honesty remain.&rdquo;
+                </p>
+                <p class="text-sm text-white/80 mt-3 font-normal">
+                  11+ years architecting deterministic distributed backends, zero-latency web runtimes, and industrial human-machine interfaces.
+                </p>
+              </div>
+              <div class="tile-label border-t border-white/20 pt-2.5">
+                <span>About Julian Vance</span>
+                <span class="tile-badge">01 / 03</span>
+              </div>
+            </div>
+
+            <!-- Face 3: Live Location & Telemetry -->
+            <div class="live-tile-face">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-white/75">Live Node Status</span>
+                <span class="inline-block w-2.5 h-2.5 bg-white"></span>
+              </div>
+              <div class="my-auto">
+                <div id="live-clock-display" class="text-4xl font-extralight tracking-tight text-white">
+                  23:41
+                </div>
+                <div id="live-date-display" class="text-sm text-white/85 mt-1">
+                  Friday, December 4
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/20 text-xs space-y-1 text-white/90">
+                  <div>BASE: <span class="font-semibold">Kuala Lumpur / UTC+8</span></div>
+                  <div>FOCUS: <span class="font-semibold">MicroVM Runtimes &amp; Edge UI</span></div>
+                </div>
+              </div>
+              <div class="tile-label">
+                <span>Telemetry &amp; Availability</span>
+                <span class="tile-badge">LIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Tile: Experience Metric -->
+        <div class="metro-tile tile-md bg-[#2D2D30] p-4 tile-animate-in" style="animation-delay: 0.07s;" data-keywords="experience years systems shipped metrics" onclick="openAppView('profile')">
+          <div class="text-xs uppercase tracking-wider text-white/60">Track Record</div>
+          <div class="my-auto">
+            <div class="text-4xl font-extralight text-white">11<span class="text-2xl">+</span></div>
+            <div class="text-xs text-white/80 mt-0.5">Years in Production</div>
+          </div>
+          <div class="tile-label">
+            <span>Career Timeline</span>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Tile: Current Build Status -->
+        <div class="metro-tile tile-md bg-[#00ABA9] tile-animate-in" style="animation-delay: 0.11s;" data-live-interval="5600" data-keywords="now building shipping status rust webassembly" onclick="openAppView('project-microvm')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Currently Building</div>
+              <div class="my-auto">
+                <div class="text-lg font-light leading-snug">AetherVM v2.4</div>
+                <div class="text-xs text-white/85 mt-1">Sub-12ms browser Firecracker sandbox</div>
+              </div>
+              <div class="tile-label">
+                <span>Active Sprint</span>
+                <span class="tile-badge">94%</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Latest Commit</div>
+              <div class="my-auto">
+                <div class="text-sm font-semibold font-mono">feat(virtio): zero-copy ring</div>
+                <div class="text-xs text-white/85 mt-1">Throughput +38% on ARM64</div>
+              </div>
+              <div class="tile-label">
+                <span>main &bull; 2h ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HUB 2: FEATURED PROJECTS HUB
+         ======================================================================== -->
+    <section id="hub-projects" class="hub-section" data-hub="Projects">
+      <h2 class="metro-hub-title">Featured Systems &amp; Projects</h2>
+      <div class="hub-grid">
+
+        <!-- Wide (4x2) Live Tile: Project 1 - MicroVM Web OS -->
+        <div class="metro-tile tile-wd bg-[#0078D7] tile-animate-in" style="animation-delay: 0.14s;" data-live-interval="5200" data-keywords="microvm web os rust wasm virtualization sandbox" onclick="openAppView('project-microvm')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-white/80">Systems &bull; Virtualization</span>
+                <!-- Crisp geometric SVG icon -->
+                <svg class="w-6 h-6 text-white/90" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-2xl font-light text-white">Aether MicroVM Web OS</div>
+                <div class="text-xs text-white/85 mt-0.5">Deterministic Linux micro-virtualization running inside WebAssembly &amp; WebGPU</div>
+              </div>
+              <div class="tile-label">
+                <span>Rust &bull; Wasm &bull; VirtIO</span>
+                <span class="tile-badge">CASE STUDY &rarr;</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-widest text-white/80">Live Benchmark Telemetry</div>
+              <div class="grid grid-cols-3 gap-2 my-auto">
+                <div>
+                  <div class="text-2xl font-extralight">11.4ms</div>
+                  <div class="text-[11px] text-white/75">Cold Boot</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-extralight">18 MB</div>
+                  <div class="text-[11px] text-white/75">RAM Footprint</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-extralight">4.2k</div>
+                  <div class="text-[11px] text-white/75">GitHub Stars</div>
+                </div>
+              </div>
+              <div class="tile-label">
+                <span>Click to inspect architecture</span>
+                <span class="tile-badge">v2.4.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Live Tile: Project 2 - Embedded Telemetry Interface -->
+        <div class="metro-tile tile-md bg-[#E51400] tile-animate-in" style="animation-delay: 0.18s;" data-live-interval="4400" data-keywords="embedded telemetry hardware interface canbus c++ aerospace" onclick="openAppView('project-telemetry')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <div class="mt-auto">
+                <div class="text-base font-normal leading-tight">Helios Telemetry HUD</div>
+                <div class="text-xs text-white/80 mt-1">60fps avionics &amp; CAN-bus diagnostics</div>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Bus Stream</div>
+              <div class="my-auto font-mono text-xs space-y-1">
+                <div>FRAME: 10,000 Hz</div>
+                <div>JITTER: &lt; 0.04 ms</div>
+                <div>HEAP: 0 B (Static)</div>
+              </div>
+              <div class="tile-label">
+                <span>C++20 &bull; OpenGL</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Live Tile: Project 3 - Static-First Publishing Engine -->
+        <div class="metro-tile tile-md bg-[#60A917] tile-animate-in" style="animation-delay: 0.22s;" data-live-interval="6100" data-keywords="static publishing engine compiler markdown go edge" onclick="openAppView('project-litho')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path d="M14 2H6v20h12V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              <div class="mt-auto">
+                <div class="text-base font-normal leading-tight">Litho Press Engine</div>
+                <div class="text-xs text-white/80 mt-1">Zero-JS incremental static compiler</div>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Build Speed</div>
+              <div class="my-auto">
+                <div class="text-3xl font-extralight">14,000</div>
+                <div class="text-xs text-white/85">pages compiled / sec</div>
+              </div>
+              <div class="tile-label">
+                <span>Go &bull; AST &bull; Edge</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wide (4x2) Live Tile: Project 4 - Spatial Cartography Visualizer -->
+        <div class="metro-tile tile-wd bg-[#AA00FF] tile-animate-in" style="animation-delay: 0.26s;" data-live-interval="5800" data-keywords="spatial cartography visualizer lidar 3d webgl gis maps" onclick="openAppView('project-cartography')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-white/80">Geospatial &bull; WebGPU</span>
+                <svg class="w-6 h-6 text-white/90" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                  <line x1="8" y1="2" x2="8" y2="18" />
+                  <line x1="16" y1="6" x2="16" y2="22" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-2xl font-light text-white">Strata Spatial Cartography</div>
+                <div class="text-xs text-white/85 mt-0.5">Real-time LiDAR point-cloud &amp; urban elevation shader engine</div>
+              </div>
+              <div class="tile-label">
+                <span>TypeScript &bull; WGSL &bull; PMTiles</span>
+                <span class="tile-badge">EXPLORE &rarr;</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-widest text-white/80">Rendering Pipeline</div>
+              <div class="my-auto">
+                <div class="text-2xl font-extralight">42 Million Points @ 120 FPS</div>
+                <div class="text-xs text-white/85 mt-1">Octree frustum culling with zero cloud tile-server dependency</div>
+              </div>
+              <div class="tile-label">
+                <span>Open Case Study</span>
+                <span class="tile-badge">GIS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HUB 3: EXPERTISE & STACK HUB
+         ======================================================================== -->
+    <section id="hub-expertise" class="hub-section" data-hub="Expertise">
+      <h2 class="metro-hub-title">Expertise &amp; Stack</h2>
+      <div class="hub-grid">
+
+        <!-- Medium (2x2) Live Flip Tile: Systems & Cloud -->
+        <div class="metro-tile tile-md bg-[#0078D7] tile-animate-in" style="animation-delay: 0.28s;" data-live-interval="4300" data-keywords="systems cloud rust go kubernetes distributed linux" onclick="openAppView('skill-systems')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="6" />
+                <rect x="2" y="15" width="20" height="6" />
+                <line x1="6" y1="6" x2="6.01" y2="6" />
+                <line x1="6" y1="18" x2="6.01" y2="18" />
+              </svg>
+              <div class="tile-label">
+                <span>Systems &amp; Cloud</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/75">Core Stack</div>
+              <div class="my-auto text-sm font-normal leading-snug">
+                Rust, Go, Linux Kernel, eBPF, Kubernetes, Firecracker
+              </div>
+              <div class="tile-label">
+                <span>99.99% SLA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Live Flip Tile: Embedded & Edge Hardware -->
+        <div class="metro-tile tile-md bg-[#F0A30A] tile-animate-in" style="animation-delay: 0.31s;" data-live-interval="4900" data-keywords="embedded edge hardware c++ rtos arm riscv firmware" onclick="openAppView('skill-embedded')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" />
+                <rect x="9" y="9" width="6" height="6" />
+                <line x1="9" y1="1" x2="9" y2="4" /><line x1="15" y1="1" x2="15" y2="4" />
+                <line x1="9" y1="20" x2="9" y2="23" /><line x1="15" y1="20" x2="15" y2="23" />
+                <line x1="20" y1="9" x2="23" y2="9" /><line x1="20" y1="14" x2="23" y2="14" />
+                <line x1="1" y1="9" x2="4" y2="9" /><line x1="1" y1="14" x2="4" y2="14" />
+              </svg>
+              <div class="tile-label">
+                <span>Embedded &amp; Edge</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Bare Metal</div>
+              <div class="my-auto text-sm font-normal leading-snug">
+                C++20, FreeRTOS, ARM Cortex-M, RISC-V, CAN-Bus, DMA
+              </div>
+              <div class="tile-label">
+                <span>Sub-ms Determinism</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Live Flip Tile: UI/UX & Industrial Minimalism -->
+        <div class="metro-tile tile-md bg-[#00ABA9] tile-animate-in" style="animation-delay: 0.34s;" data-live-interval="5300" data-keywords="ui ux industrial minimalism design systems typography webgpu" onclick="openAppView('skill-design')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="21" x2="9" y2="9" />
+              </svg>
+              <div class="tile-label">
+                <span>Industrial UI/UX</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/80">Design Craft</div>
+              <div class="my-auto text-sm font-normal leading-snug">
+                Swiss Grid Systems, Metro Typography, WebGL/Canvas, Design Tokens
+              </div>
+              <div class="tile-label">
+                <span>60fps Motion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Live Flip Tile: AI Tooling & Automation -->
+        <div class="metro-tile tile-md bg-[#2D2D30] tile-animate-in" style="animation-delay: 0.37s;" data-live-interval="4600" data-keywords="ai tooling automation llm inference local models rag" onclick="openAppView('skill-ai')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+              <div class="tile-label">
+                <span>AI &amp; Local Tooling</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-wider text-white/70">Inference &amp; Agents</div>
+              <div class="my-auto text-sm font-normal leading-snug">
+                ONNX Runtime, llama.cpp, Structured AST Agents, Vector Indexing
+              </div>
+              <div class="tile-label">
+                <span>Edge Inference</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4x Small (1x1) Quick Skill Badges -->
+        <div class="metro-tile tile-sm bg-[#2D2D30] items-center justify-center p-2 tile-animate-in" style="animation-delay: 0.39s;" data-keywords="rust language" onclick="filterTiles('rust')" title="Filter tiles by Rust">
+          <span class="text-lg font-light tracking-tight">Rs</span>
+          <span class="text-[10px] text-white/70 mt-0.5">Rust</span>
+        </div>
+
+        <div class="metro-tile tile-sm bg-[#2D2D30] items-center justify-center p-2 tile-animate-in" style="animation-delay: 0.41s;" data-keywords="typescript webgpu" onclick="filterTiles('typescript')" title="Filter tiles by TypeScript">
+          <span class="text-lg font-light tracking-tight">TS</span>
+          <span class="text-[10px] text-white/70 mt-0.5">TypeScript</span>
+        </div>
+
+        <div class="metro-tile tile-sm bg-[#2D2D30] items-center justify-center p-2 tile-animate-in" style="animation-delay: 0.43s;" data-keywords="c++ embedded" onclick="filterTiles('c++')" title="Filter tiles by C++">
+          <span class="text-lg font-light tracking-tight">C++</span>
+          <span class="text-[10px] text-white/70 mt-0.5">C++20</span>
+        </div>
+
+        <div class="metro-tile tile-sm bg-[#2D2D30] items-center justify-center p-2 tile-animate-in" style="animation-delay: 0.45s;" data-keywords="go static" onclick="filterTiles('go')" title="Filter tiles by Go">
+          <span class="text-lg font-light tracking-tight">Go</span>
+          <span class="text-[10px] text-white/70 mt-0.5">Golang</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HUB 4: WRITING & NOTES HUB
+         ======================================================================== -->
+    <section id="hub-writing" class="hub-section" data-hub="Writing">
+      <h2 class="metro-hub-title">Writing &amp; Field Notes</h2>
+      <div class="hub-grid">
+
+        <!-- Wide (4x2) Live Cycling Article Tile -->
+        <div class="metro-tile tile-wd bg-[#647687] tile-animate-in" style="animation-delay: 0.47s;" data-live-interval="5500" data-keywords="writing essay article metro ui flat design typography" onclick="openAppView('article-metro')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-white/80">Essay &bull; 6 Min Read</span>
+                <span class="text-xs text-white/75">NOV 2026</span>
+              </div>
+              <div>
+                <div class="text-xl font-light leading-snug text-white">
+                  In Defense of Chromeless Interfaces: Lessons from Windows Phone 7 &amp; Swiss Grids
+                </div>
+              </div>
+              <div class="tile-label">
+                <span>Read in Metro Reader</span>
+                <span class="tile-badge">&rarr;</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-widest text-white/80">Excerpt</div>
+              <div class="my-auto text-sm font-light italic text-white/95 leading-relaxed">
+                &ldquo;When you eliminate faux-leather textures and drop shadows, typography is forced to carry the architectural load—and software becomes honest again.&rdquo;
+              </div>
+              <div class="tile-label">
+                <span>Tap to open full essay</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wide (4x2) Live Cycling Technical Article Tile -->
+        <div class="metro-tile tile-wd bg-[#2D2D30] tile-animate-in" style="animation-delay: 0.50s;" data-live-interval="6200" data-keywords="writing technical zero allocation rust deterministic latency" onclick="openAppView('article-latency')">
+          <div class="live-tile-track" data-faces="2">
+            <div class="live-tile-face">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-white/65">Systems Note &bull; 9 Min Read</span>
+                <span class="text-xs text-white/60">OCT 2026</span>
+              </div>
+              <div>
+                <div class="text-xl font-light leading-snug text-white">
+                  Zero-Allocation Arena Patterns for Sub-Millisecond Browser Runtimes
+                </div>
+              </div>
+              <div class="tile-label">
+                <span>Read in Metro Reader</span>
+                <span class="tile-badge">&rarr;</span>
+              </div>
+            </div>
+            <div class="live-tile-face">
+              <div class="text-xs uppercase tracking-widest text-white/65">Key Takeaway</div>
+              <div class="my-auto text-sm font-normal text-white/90 leading-relaxed">
+                Pre-allocating linear SharedArrayBuffer arenas eliminates garbage collection pauses during 120Hz spatial frame rendering.
+              </div>
+              <div class="tile-label">
+                <span>Tap to open technical note</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Quick Note Tile -->
+        <div class="metro-tile tile-md bg-[#0078D7] p-4 tile-animate-in" style="animation-delay: 0.53s;" data-keywords="field notes archive rss articles" onclick="openAppView('article-archive')">
+          <div class="text-xs uppercase tracking-wider text-white/80">Index</div>
+          <div class="my-auto">
+            <div class="text-3xl font-extralight">28</div>
+            <div class="text-xs text-white/85 mt-0.5">Published Essays &amp; RFCs</div>
+          </div>
+          <div class="tile-label">
+            <span>Browse Archive</span>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Quote / Signal Tile -->
+        <div class="metro-tile tile-md bg-[#1D1D1D] border border-white/15 p-4 tile-animate-in" style="animation-delay: 0.55s;" data-keywords="speaking talks conferences" onclick="openAppView('article-archive')">
+          <div class="text-xs uppercase tracking-wider text-white/60">Talks</div>
+          <div class="my-auto">
+            <div class="text-sm font-light leading-snug text-white/95">
+              Systems Conf Asia &rsquo;26 Keynote
+            </div>
+            <div class="text-xs text-white/60 mt-1">Slide deck &amp; transcript</div>
+          </div>
+          <div class="tile-label">
+            <span>View Talks</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HUB 5: CONNECT & ACTIONS HUB
+         ======================================================================== -->
+    <section id="hub-connect" class="hub-section" data-hub="Connect">
+      <h2 class="metro-hub-title">Connect &amp; Actions</h2>
+      <div class="hub-grid">
+
+        <!-- Wide (4x2) Direct Message Action Tile -->
+        <div class="metro-tile tile-wd bg-accent-dynamic p-4 tile-animate-in" style="animation-delay: 0.57s;" data-keywords="contact message hire consult direct message" onclick="openAppView('contact-form')">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase tracking-widest text-white/85">Direct Dispatch</span>
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M22 2L11 13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </div>
+          <div class="my-auto">
+            <div class="text-2xl font-light text-white">Send Direct Message</div>
+            <div class="text-xs text-white/85 mt-0.5">Advisory, principal architecture roles, or technical inquiries</div>
+          </div>
+          <div class="tile-label">
+            <span>Open Metro Compose Pane</span>
+            <span class="tile-badge">&rarr;</span>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) One-Click Copy Email Tile -->
+        <div class="metro-tile tile-md bg-[#00ABA9] p-4 tile-animate-in" style="animation-delay: 0.60s;" data-keywords="email copy address contact julian@vance.systems" onclick="copyEmailAddress()">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <div class="mt-auto">
+            <div class="text-sm font-semibold text-white">Copy Email</div>
+            <div class="text-xs text-white/85 truncate mt-0.5">julian@vance.systems</div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) Resume / CV Preview Modal Tile -->
+        <div class="metro-tile tile-md bg-[#F0A30A] p-4 tile-animate-in" style="animation-delay: 0.63s;" data-keywords="resume cv curriculum vitae pdf experience" onclick="openAppView('resume-view')">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path d="M14 2H6v20h12V8z" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <div class="mt-auto">
+            <div class="text-sm font-semibold text-white">Curriculum Vitae</div>
+            <div class="text-xs text-white/85 mt-0.5">Interactive Dossier &amp; Print</div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) GitHub Tile -->
+        <div class="metro-tile tile-md bg-[#2D2D30] p-4 tile-animate-in" style="animation-delay: 0.66s;" data-keywords="github open source code repositories" onclick="triggerExternalLink('GitHub (@julianvance)', 'https://github.com')">
+          <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+          <div class="mt-auto">
+            <div class="text-sm font-semibold text-white">GitHub</div>
+            <div class="text-xs text-white/70 mt-0.5">@julianvance &bull; 64 repos</div>
+          </div>
+        </div>
+
+        <!-- Medium (2x2) LinkedIn Tile -->
+        <div class="metro-tile tile-md bg-[#0078D7] p-4 tile-animate-in" style="animation-delay: 0.69s;" data-keywords="linkedin network career profile" onclick="triggerExternalLink('LinkedIn (/in/julianvance)', 'https://linkedin.com')">
+          <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
+          <div class="mt-auto">
+            <div class="text-sm font-semibold text-white">LinkedIn</div>
+            <div class="text-xs text-white/85 mt-0.5">/in/julianvance</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       BOTTOM SEMANTIC ZOOM / QUICK HUB BAR (DESKTOP & MOBILE)
+       ========================================================================== -->
+  <footer class="fixed bottom-0 left-0 right-0 h-11 bg-[#111111]/95 border-t border-white/10 px-5 md:px-14 flex items-center justify-between z-40">
+    <nav class="flex items-center gap-4 md:gap-7 overflow-x-auto text-xs tracking-wider uppercase">
+      <button onclick="scrollToHub('hub-identity')" class="text-white/80 hover:text-white transition-colors whitespace-nowrap">Identity</button>
+      <button onclick="scrollToHub('hub-projects')" class="text-white/80 hover:text-white transition-colors whitespace-nowrap">Projects</button>
+      <button onclick="scrollToHub('hub-expertise')" class="text-white/80 hover:text-white transition-colors whitespace-nowrap">Expertise</button>
+      <button onclick="scrollToHub('hub-writing')" class="text-white/80 hover:text-white transition-colors whitespace-nowrap">Writing</button>
+      <button onclick="scrollToHub('hub-connect')" class="text-white/80 hover:text-white transition-colors whitespace-nowrap">Connect</button>
+    </nav>
+    <div class="hidden sm:flex items-center gap-3 text-[11px] text-white/50">
+      <span>Scroll wheel or drag to pan</span>
+      <span>&bull;</span>
+      <button onclick="openCharmSection('settings')" class="text-white/75 hover:text-white underline">Accent Theme</button>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       FULL-SCREEN METRO APP VIEW / SLIDE-IN BLADE
+       ========================================================================== -->
+  <div id="metro-app-view" role="dialog" aria-modal="true" aria-labelledby="app-view-title">
+    <!-- App View Top Bar with Signature Circular Back Arrow -->
+    <div class="w-full px-6 md:px-16 pt-8 pb-6 flex items-center gap-5 border-b border-white/10 bg-[#111111] sticky top-0 z-20">
+      <button class="metro-back-btn" onclick="closeAppView()" aria-label="Back to Start Screen" title="Back (Esc)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </button>
+      <div>
+        <div id="app-view-category" class="text-xs uppercase tracking-widest text-white/60">Application</div>
+        <h2 id="app-view-title" class="metro-h1 text-3xl md:text-4xl text-white">Title</h2>
+      </div>
+    </div>
+
+    <!-- Dynamic App View Content Body -->
+    <div id="app-view-body" class="w-full max-w-5xl px-6 md:px-16 py-8 md:py-12 selectable-text">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       RIGHT-EDGE HOT CORNER & SLIDE-IN METRO CHARM BAR
+       ========================================================================== -->
+  <div id="charm-trigger-zone" onmouseenter="showCharmBar()"></div>
+
+  <aside id="metro-charm-bar" onmouseleave="handleCharmMouseLeave(event)" aria-label="Windows Charm Bar">
+    <button class="charm-btn" data-charm="search" onclick="openCharmSection('search')">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <span>Search</span>
+    </button>
+
+    <button class="charm-btn" data-charm="hubs" onclick="openCharmSection('hubs')">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+      </svg>
+      <span>Hubs</span>
+    </button>
+
+    <button class="charm-btn" data-charm="start" onclick="resetToStart()">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z" />
+      </svg>
+      <span>Start</span>
+    </button>
+
+    <button class="charm-btn" data-charm="share" onclick="copyPortfolioUrl()">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+      <span>Share</span>
+    </button>
+
+    <button class="charm-btn" data-charm="settings" onclick="openCharmSection('settings')">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+      <span>Settings</span>
+    </button>
+  </aside>
+
+  <!-- Charm Flyout Drawer (Search, Hubs Jump, Theme Personalization) -->
+  <div id="charm-flyout" aria-hidden="true">
+    <div class="flex items-center justify-between mb-6">
+      <h3 id="charm-flyout-title" class="text-2xl font-light text-white">Settings</h3>
+      <button onclick="closeCharmAll()" class="text-white/70 hover:text-white text-xl px-2">&times;</button>
+    </div>
+
+    <!-- Search Section -->
+    <div id="charm-pane-search" class="hidden space-y-5">
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-white/70 mb-2">Filter Start Screen Tiles</label>
+        <input id="tile-search-input" type="text" placeholder="Type Rust, WebGPU, Embedded..." class="metro-input" oninput="filterTiles(this.value)" />
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-wider text-white/60 mb-2">Quick Tags</div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterTiles('rust')" class="px-3 py-1.5 bg-[#2D2D30] hover:bg-accent-dynamic text-xs">Rust</button>
+          <button onclick="filterTiles('webgpu')" class="px-3 py-1.5 bg-[#2D2D30] hover:bg-accent-dynamic text-xs">WebGPU</button>
+          <button onclick="filterTiles('embedded')" class="px-3 py-1.5 bg-[#2D2D30] hover:bg-accent-dynamic text-xs">Embedded</button>
+          <button onclick="filterTiles('writing')" class="px-3 py-1.5 bg-[#2D2D30] hover:bg-accent-dynamic text-xs">Essays</button>
+          <button onclick="clearTileFilter()" class="px-3 py-1.5 border border-white/30 hover:bg-white hover:text-black text-xs">Show All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hubs Jump Section -->
+    <div id="charm-pane-hubs" class="hidden space-y-2">
+      <p class="text-xs text-white/65 mb-4">Jump directly to any panoramic Start Screen hub:</p>
+      <button onclick="scrollToHub('hub-identity'); closeCharmAll();" class="w-full text-left p-3.5 bg-[#2D2D30] hover:bg-accent-dynamic flex justify-between items-center">
+        <span>01. Identity &amp; Telemetry</span>
+        <span>&rarr;</span>
+      </button>
+      <button onclick="scrollToHub('hub-projects'); closeCharmAll();" class="w-full text-left p-3.5 bg-[#2D2D30] hover:bg-accent-dynamic flex justify-between items-center">
+        <span>02. Featured Projects</span>
+        <span>&rarr;</span>
+      </button>
+      <button onclick="scrollToHub('hub-expertise'); closeCharmAll();" class="w-full text-left p-3.5 bg-[#2D2D30] hover:bg-accent-dynamic flex justify-between items-center">
+        <span>03. Expertise &amp; Stack</span>
+        <span>&rarr;</span>
+      </button>
+      <button onclick="scrollToHub('hub-writing'); closeCharmAll();" class="w-full text-left p-3.5 bg-[#2D2D30] hover:bg-accent-dynamic flex justify-between items-center">
+        <span>04. Writing &amp; Field Notes</span>
+        <span>&rarr;</span>
+      </button>
+      <button onclick="scrollToHub('hub-connect'); closeCharmAll();" class="w-full text-left p-3.5 bg-[#2D2D30] hover:bg-accent-dynamic flex justify-between items-center">
+        <span>05. Connect &amp; Actions</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+
+    <!-- Settings & Personalization Section -->
+    <div id="charm-pane-settings" class="hidden space-y-6">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-white/70 mb-3">Windows 8 Accent Color</div>
+        <div class="grid grid-cols-5 gap-2">
+          <button onclick="setAccentTheme('#0078D7', 'Windows Cobalt')" class="h-11 bg-[#0078D7] border-2 border-white/80 hover:scale-105 transition-transform" title="Cobalt Blue"></button>
+          <button onclick="setAccentTheme('#00ABA9', 'Metro Teal')" class="h-11 bg-[#00ABA9] border-2 border-transparent hover:border-white" title="Teal"></button>
+          <button onclick="setAccentTheme('#E51400', 'WP8 Crimson')" class="h-11 bg-[#E51400] border-2 border-transparent hover:border-white" title="Crimson"></button>
+          <button onclick="setAccentTheme('#F0A30A', 'Industrial Amber')" class="h-11 bg-[#F0A30A] border-2 border-transparent hover:border-white" title="Amber"></button>
+          <button onclick="setAccentTheme('#AA00FF', 'Zune Violet')" class="h-11 bg-[#AA00FF] border-2 border-transparent hover:border-white" title="Violet"></button>
+        </div>
+        <div id="current-accent-label" class="text-xs text-white/75 mt-2">Active: Windows Cobalt (#0078D7)</div>
+      </div>
+
+      <div class="pt-4 border-t border-white/15">
+        <div class="text-xs uppercase tracking-wider text-white/70 mb-2">Live Tile Animations</div>
+        <button id="toggle-live-tiles-btn" onclick="toggleLiveTiles()" class="w-full py-2.5 px-4 bg-[#2D2D30] hover:bg-accent-dynamic text-left text-sm flex justify-between items-center">
+          <span>Live Tile Cycling</span>
+          <span id="live-tiles-status" class="font-semibold">ON</span>
+        </button>
+      </div>
+
+      <div class="pt-4 border-t border-white/15">
+        <div class="text-xs uppercase tracking-wider text-white/70 mb-2">Quick Personalization</div>
+        <p class="text-xs text-white/60 mb-3">Preview this Metro portfolio with your own name &amp; title:</p>
+        <input id="custom-name-input" type="text" value="Julian Vance" class="metro-input mb-2 text-sm" placeholder="Your Name" oninput="updateIdentityLive()" />
+        <input id="custom-role-input" type="text" value="Systems Architect" class="metro-input text-sm" placeholder="Your Role" oninput="updateIdentityLive()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       WINDOWS 8 TOP-RIGHT TOAST NOTIFICATION BANNER
+       ========================================================================== -->
+  <div id="metro-toast" role="status" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div id="toast-title" class="text-sm font-semibold tracking-wide">Notification</div>
+        <div id="toast-body" class="text-xs text-white/90 mt-0.5">Action completed.</div>
+      </div>
+      <button onclick="hideToast()" class="text-white/80 hover:text-white text-base leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       INTERACTIVE METRO ENGINE (JS)
+       ========================================================================== -->
+  <script>
+    /* ========================================================================
+       1. STRUCTURED PORTFOLIO DATA REPOSITORY (Easy to Customize)
+       ======================================================================== */
+    const PORTFOLIO_CONTENT = {
+      profile: {
+        category: 'Identity & Dossier',
+        title: 'Julian Vance — Systems Architect',
+        accent: '#0078D7',
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-2 space-y-6">
+              <p class="text-2xl font-light leading-relaxed text-white">
+                I design and build high-throughput software systems, deterministic browser runtimes, and zero-clutter industrial user interfaces.
+              </p>
+              <p class="text-base text-white/80 leading-relaxed">
+                Over the past eleven years, my work has bridged low-level systems engineering (Rust, C++20, Linux/eBPF) with ultra-responsive visual interfaces (WebGPU, Canvas, Metro/Swiss grid design systems). I believe software should respect human attention: instantaneous cold starts, predictable memory footprints, and typographic clarity over decorative noise.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-5 bg-[#1D1D1D] border-l-4 border-[#0078D7]">
+                  <div class="text-xs uppercase tracking-widest text-white/60">Principal Focus</div>
+                  <div class="text-lg font-normal mt-1">Browser MicroVMs &amp; Edge Compute</div>
+                  <p class="text-xs text-white/75 mt-2">Bringing isolated POSIX sandboxes directly to client devices via WebAssembly.</p>
+                </div>
+                <div class="p-5 bg-[#1D1D1D] border-l-4 border-[#00ABA9]">
+                  <div class="text-xs uppercase tracking-widest text-white/60">Interface Ethos</div>
+                  <div class="text-lg font-normal mt-1">Authentically Digital UI</div>
+                  <p class="text-xs text-white/75 mt-2">Information-dense layouts driven by typography, pure color blocks, and 60fps physics.</p>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="p-5 bg-[#0078D7] text-white">
+                <div class="text-xs uppercase tracking-widest text-white/80">Current Availability</div>
+                <div class="text-2xl font-light mt-1">Open for Advisory &amp; Principal Roles</div>
+                <div class="text-xs text-white/85 mt-3">Remote worldwide or hybrid in Kuala Lumpur / Singapore.</div>
+                <button onclick="openAppView('contact-form')" class="mt-5 w-full py-2.5 bg-white text-[#111111] font-semibold text-sm hover:bg-white/90">
+                  Initiate Contact &rarr;
+                </button>
+              </div>
+              <div class="p-5 bg-[#2D2D30] space-y-2 text-xs">
+                <div class="uppercase tracking-widest text-white/60 mb-2">Direct Coordinates</div>
+                <div>EMAIL: <span class="text-white font-semibold">julian@vance.systems</span></div>
+                <div>GITHUB: <span class="text-white font-semibold">github.com/julianvance</span></div>
+                <div>PGP: <span class="font-mono text-white/85">0x8F4C 92B1 E04A 77D2</span></div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'project-microvm': {
+        category: 'Featured Project // Systems & Virtualization',
+        title: 'Aether MicroVM Web OS',
+        html: `
+          <div class="space-y-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-4 bg-[#0078D7]">
+                <div class="text-3xl font-extralight">11.4ms</div>
+                <div class="text-xs text-white/80 mt-1">Cold Boot Latency</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">18 MB</div>
+                <div class="text-xs text-white/80 mt-1">Base Memory Footprint</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">Zero</div>
+                <div class="text-xs text-white/80 mt-1">Server Roundtrips</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">4,280</div>
+                <div class="text-xs text-white/80 mt-1">GitHub Stars</div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <h3 class="text-xl font-light text-white">Architecture Overview</h3>
+              <p class="text-base text-white/80 leading-relaxed">
+                Aether is a lightweight POSIX-compatible micro-virtual machine compiled to WebAssembly with SIMD and SharedArrayBuffer threading. Designed for instant developer playgrounds and offline-first edge notebooks, it boots an Alpine Linux userland in under 12 milliseconds inside standard desktop and mobile browsers.
+              </p>
+              <ul class="space-y-2 text-sm text-white/85 list-disc pl-5">
+                <li>Custom copy-on-write block device backed by Origin Private File System (OPFS).</li>
+                <li>Zero-copy VirtIO ring buffers bridging Rust Wasm workers and WebGPU terminal rendering.</li>
+                <li>Deterministic snapshot serialization allowing entire OS states to be shared via URL hash.</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">Rust</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">WebAssembly SIMD</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">VirtIO</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">OPFS</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">WebGPU</span>
+            </div>
+
+            <div class="flex flex-wrap gap-4 pt-2">
+              <button onclick="showToast('Sandbox Launched', 'Aether MicroVM v2.4 demo session initialized in memory.')" class="metro-btn-solid">
+                Launch Interactive Sandbox
+              </button>
+              <button onclick="triggerExternalLink('Aether GitHub Repository', 'https://github.com')" class="metro-btn-outline">
+                Inspect Source Code &rarr;
+              </button>
+            </div>
+          </div>
+        `
+      },
+
+      'project-telemetry': {
+        category: 'Featured Project // Embedded & Industrial HMI',
+        title: 'Helios Telemetry HUD',
+        html: `
+          <div class="space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 bg-[#E51400]">
+                <div class="text-3xl font-extralight">10 kHz</div>
+                <div class="text-xs text-white/85 mt-1">CAN-FD Ingestion Rate</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">0 Bytes</div>
+                <div class="text-xs text-white/80 mt-1">Dynamic Heap Allocation</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">16.6 ms</div>
+                <div class="text-xs text-white/80 mt-1">Locked Frame Budget</div>
+              </div>
+            </div>
+            <p class="text-base text-white/80 leading-relaxed">
+              Helios is an embedded operator console built for high-vibration electric propulsion test benches. Inspired by high-contrast avionics typography and Microsoft Metro's strict absence of visual clutter, operators can diagnose thermal anomalies at a glance across 128 simultaneous sensor channels.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">C++20</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">OpenGL ES 3.2</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">SocketCAN</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">Embedded Linux</span>
+            </div>
+            <div class="pt-2">
+              <button onclick="triggerExternalLink('Helios Hardware Case Study', 'https://github.com')" class="metro-btn-solid">
+                View Engineering Whitepaper &rarr;
+              </button>
+            </div>
+          </div>
+        `
+      },
+
+      'project-litho': {
+        category: 'Featured Project // Compilers & Publishing',
+        title: 'Litho Static-First Publishing Engine',
+        html: `
+          <div class="space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 bg-[#60A917]">
+                <div class="text-3xl font-extralight">14,000/s</div>
+                <div class="text-xs text-white/85 mt-1">Markdown Pages Rendered</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">100 / 100</div>
+                <div class="text-xs text-white/80 mt-1">Lighthouse Speed Score</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">4.1 MB</div>
+                <div class="text-xs text-white/80 mt-1">Single Static Binary</div>
+              </div>
+            </div>
+            <p class="text-base text-white/80 leading-relaxed">
+              Litho eliminates bloated client-side hydration bundles for technical documentation and long-form publications. Written in dependency-free Go, it parses CommonMark ASTs, compiles mathematical LaTeX to static SVG at build time, and emits atomic HTML/CSS artifacts ready for global CDN edge caching.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">Go</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">AST Compiler</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">SVG Math</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">Cloudflare Edge</span>
+            </div>
+          </div>
+        `
+      },
+
+      'project-cartography': {
+        category: 'Featured Project // Geospatial & WebGPU',
+        title: 'Strata Spatial Cartography Visualizer',
+        html: `
+          <div class="space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 bg-[#AA00FF]">
+                <div class="text-3xl font-extralight">42M pts</div>
+                <div class="text-xs text-white/85 mt-1">LiDAR Point Cloud @ 120fps</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">PMTiles</div>
+                <div class="text-xs text-white/80 mt-1">HTTP Range Request Streaming</div>
+              </div>
+              <div class="p-4 bg-[#2D2D30]">
+                <div class="text-3xl font-extralight">WGSL</div>
+                <div class="text-xs text-white/80 mt-1">Compute Shader Hillshading</div>
+              </div>
+            </div>
+            <p class="text-base text-white/80 leading-relaxed">
+              Strata renders massive municipal LiDAR elevation datasets directly from static cloud object storage using HTTP byte-range requests and WebGPU compute shaders. Urban planners can slice terrain cross-sections and simulate solar shadow corridors interactively without dedicated GIS backend servers.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">TypeScript</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">WebGPU / WGSL</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">Octree Spatial Index</span>
+              <span class="px-3 py-1 bg-[#2D2D30] text-xs font-semibold">PMTiles</span>
+            </div>
+          </div>
+        `
+      },
+
+      'skill-systems': {
+        category: 'Expertise & Stack',
+        title: 'Systems & Distributed Cloud Architecture',
+        html: `
+          <div class="space-y-6">
+            <p class="text-xl font-light text-white">Designing resilient, low-tail-latency backend infrastructure and isolation boundaries.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#0078D7]">
+                <h4 class="font-semibold text-white">Languages &amp; Runtimes</h4>
+                <p class="text-sm text-white/75 mt-2">Rust (async Tokio, unsafe FFI, Wasm), Go, C, POSIX Shell, Linux eBPF observability probes.</p>
+              </div>
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#0078D7]">
+                <h4 class="font-semibold text-white">Infrastructure &amp; Storage</h4>
+                <p class="text-sm text-white/75 mt-2">Firecracker MicroVMs, Kubernetes, Raft consensus stores, FoundationDB, NATS JetStream.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'skill-embedded': {
+        category: 'Expertise & Stack',
+        title: 'Embedded & Edge Hardware Systems',
+        html: `
+          <div class="space-y-6">
+            <p class="text-xl font-light text-white">Deterministic firmware and real-time telemetry interfaces where every microsecond matters.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#F0A30A]">
+                <h4 class="font-semibold text-white">Microcontrollers &amp; RTOS</h4>
+                <p class="text-sm text-white/75 mt-2">ARM Cortex-M4/M7, RISC-V, FreeRTOS, Embassy-rs, DMA ring buffers, zero-heap state machines.</p>
+              </div>
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#F0A30A]">
+                <h4 class="font-semibold text-white">Industrial Protocols</h4>
+                <p class="text-sm text-white/75 mt-2">CAN-Bus / CAN-FD, Modbus, SPI/I2C sensor fusion, hardware-in-the-loop automated test rigs.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'skill-design': {
+        category: 'Expertise & Stack',
+        title: 'UI/UX & Industrial Minimalism',
+        html: `
+          <div class="space-y-6">
+            <p class="text-xl font-light text-white">Content-first digital interfaces inspired by International Typographic Style and Windows Modern UI.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#00ABA9]">
+                <h4 class="font-semibold text-white">Visual Architecture</h4>
+                <p class="text-sm text-white/75 mt-2">Strict grid proportions, typographic hierarchy, high-contrast color semantics, accessible keyboard &amp; touch ergonomics.</p>
+              </div>
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#00ABA9]">
+                <h4 class="font-semibold text-white">Graphics &amp; Motion</h4>
+                <p class="text-sm text-white/75 mt-2">Custom 2D/3D Canvas engines, WebGL/WebGPU shaders, physics-driven 60fps transitions without framework bloat.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'skill-ai': {
+        category: 'Expertise & Stack',
+        title: 'AI Tooling & Local Edge Inference',
+        html: `
+          <div class="space-y-6">
+            <p class="text-xl font-light text-white">Integrating quantized language and vision models directly into developer workflows and local applications.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#60A917]">
+                <h4 class="font-semibold text-white">Inference Runtimes</h4>
+                <p class="text-sm text-white/75 mt-2">ONNX Runtime, llama.cpp, WebGPU model execution, quantized GGUF pipelines for air-gapped environments.</p>
+              </div>
+              <div class="p-5 bg-[#1D1D1D] border-t-4 border-[#60A917]">
+                <h4 class="font-semibold text-white">Code &amp; AST Tooling</h4>
+                <p class="text-sm text-white/75 mt-2">Tree-sitter static analysis agents, deterministic JSON schema decoding, hybrid semantic + BM25 search indices.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'article-metro': {
+        category: 'Metro Reader // Essay (November 2026)',
+        title: 'In Defense of Chromeless Interfaces',
+        html: `
+          <article class="max-w-3xl space-y-6 text-white/85 leading-relaxed">
+            <div class="text-xs uppercase tracking-widest text-white/55">Published Nov 18, 2026 &bull; 6 Min Read</div>
+            <p class="text-xl font-light text-white">
+              In 2010, when industry orthodoxy dictated glossy glass buttons, stitched leather calendars, and heavy drop shadows, Microsoft's Windows Phone 7 and Windows 8 Modern UI proposed a radical alternative: what if the interface simply got out of the way?
+            </p>
+            <p>
+              Rooted in the mid-century Swiss International Typographic Style and transit signage systems, Metro design replaced simulated physical objects with living typography and bold planes of color. Information was not trapped inside beveled boxes—it bled past the edge of the screen, inviting horizontal exploration.
+            </p>
+            <p>
+              Modern web applications often suffer from "card bloat"—nested rounded rectangles with subtle shadows inside slightly darker rounded rectangles. Returning to pure flat geometry, crisp 2px focus outlines, and direct-manipulation Live Tiles restores immediate spatial clarity.
+            </p>
+          </article>
+        `
+      },
+
+      'article-latency': {
+        category: 'Metro Reader // Systems Note (October 2026)',
+        title: 'Zero-Allocation Arena Patterns for Sub-Millisecond Browser Runtimes',
+        html: `
+          <article class="max-w-3xl space-y-6 text-white/85 leading-relaxed">
+            <div class="text-xs uppercase tracking-widest text-white/55">Published Oct 04, 2026 &bull; 9 Min Read</div>
+            <p class="text-xl font-light text-white">
+              When rendering 40+ million geospatial points or streaming 10 kHz telemetry frames in a browser tab, a single 14-millisecond garbage collection pause breaks visual continuity.
+            </p>
+            <p>
+              By partitioning a single pre-allocated <code class="bg-[#2D2D30] px-1.5 py-0.5 text-white">SharedArrayBuffer</code> into typed ring-buffer arenas—and compiling the ingestion parser to Rust WebAssembly—we achieve completely deterministic frame times with zero heap churn during active panning and zooming.
+            </p>
+          </article>
+        `
+      },
+
+      'article-archive': {
+        category: 'Writing & Talks Index',
+        title: 'Field Notes & Conference Talks Archive',
+        html: `
+          <div class="space-y-4">
+            <div onclick="openAppView('article-metro')" class="p-5 bg-[#1D1D1D] hover:bg-[#0078D7] cursor-pointer transition-colors flex justify-between items-center">
+              <div>
+                <div class="text-xs text-white/60">NOV 2026 &bull; DESIGN SYSTEMS</div>
+                <div class="text-lg font-light text-white mt-0.5">In Defense of Chromeless Interfaces: Lessons from Windows Phone 7</div>
+              </div>
+              <span class="text-xl">&rarr;</span>
+            </div>
+            <div onclick="openAppView('article-latency')" class="p-5 bg-[#1D1D1D] hover:bg-[#0078D7] cursor-pointer transition-colors flex justify-between items-center">
+              <div>
+                <div class="text-xs text-white/60">OCT 2026 &bull; SYSTEMS ENGINEERING</div>
+                <div class="text-lg font-light text-white mt-0.5">Zero-Allocation Arena Patterns for Sub-Millisecond Browser Runtimes</div>
+              </div>
+              <span class="text-xl">&rarr;</span>
+            </div>
+            <div class="p-5 bg-[#1D1D1D] flex justify-between items-center">
+              <div>
+                <div class="text-xs text-white/60">AUG 2026 &bull; KEYNOTE TALK</div>
+                <div class="text-lg font-light text-white mt-0.5">Deterministic Sandboxes at the Edge — Systems Conf Asia</div>
+              </div>
+              <span class="text-xs uppercase tracking-wider px-2 py-1 bg-[#2D2D30]">Slides</span>
+            </div>
+          </div>
+        `
+      },
+
+      'resume-view': {
+        category: 'Curriculum Vitae // Dossier',
+        title: 'Julian Vance — Experience & Credentials',
+        html: `
+          <div class="space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/15">
+              <div>
+                <div class="text-2xl font-light text-white">Julian Vance</div>
+                <div class="text-sm text-white/70">Principal Systems Architect &bull; Kuala Lumpur / Remote</div>
+              </div>
+              <button onclick="window.print()" class="metro-btn-solid">
+                Print / Save PDF
+              </button>
+            </div>
+
+            <div class="space-y-5">
+              <div class="p-5 bg-[#1D1D1D] border-l-4 border-[#0078D7]">
+                <div class="flex justify-between text-xs text-white/60">
+                  <span>2023 — PRESENT</span>
+                  <span>PRINCIPAL ARCHITECT</span>
+                </div>
+                <div class="text-lg font-normal text-white mt-1">Vance Systems &amp; Edge Lab</div>
+                <p class="text-sm text-white/80 mt-2">Architected Aether MicroVM runtime and Strata WebGPU cartography engine for enterprise infrastructure teams.</p>
+              </div>
+
+              <div class="p-5 bg-[#1D1D1D] border-l-4 border-[#00ABA9]">
+                <div class="flex justify-between text-xs text-white/60">
+                  <span>2019 — 2023</span>
+                  <span>STAFF SYSTEMS ENGINEER</span>
+                </div>
+                <div class="text-lg font-normal text-white mt-1">Kestrel Cloud Infrastructure</div>
+                <p class="text-sm text-white/80 mt-2">Led low-latency control plane routing in Rust &amp; Go serving 1.8M req/sec across 24 global PoPs.</p>
+              </div>
+
+              <div class="p-5 bg-[#1D1D1D] border-l-4 border-[#F0A30A]">
+                <div class="flex justify-between text-xs text-white/60">
+                  <span>2015 — 2019</span>
+                  <span>EMBEDDED HMI ENGINEER</span>
+                </div>
+                <div class="text-lg font-normal text-white mt-1">Meridian Avionics &amp; Robotics</div>
+                <p class="text-sm text-white/80 mt-2">Built real-time C++20/OpenGL operator consoles and deterministic CAN-FD telemetry pipelines.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'contact-form': {
+        category: 'Connect // Direct Dispatch',
+        title: 'Send Direct Message',
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
+            <form onsubmit="submitMetroContactForm(event)" class="md:col-span-3 space-y-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-white/75 mb-1.5">Your Name</label>
+                <input id="msg-name" type="text" required placeholder="Ada Lovelace" class="metro-input" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-white/75 mb-1.5">Return Email</label>
+                <input id="msg-email" type="email" required placeholder="ada@analyticalengine.org" class="metro-input" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-white/75 mb-1.5">Subject / Engagement Type</label>
+                <input id="msg-subject" type="text" required placeholder="Architecture Advisory / Principal Role / Project Inquiry" class="metro-input" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-white/75 mb-1.5">Message</label>
+                <textarea id="msg-body" rows="4" required placeholder="Share project scope, timeline, or technical context..." class="metro-input"></textarea>
+              </div>
+              <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="metro-btn-solid">Dispatch Message</button>
+                <button type="button" onclick="closeAppView()" class="metro-btn-outline">Cancel</button>
+              </div>
+            </form>
+
+            <div class="md:col-span-2 space-y-4">
+              <div class="p-5 bg-[#00ABA9] text-white">
+                <div class="text-xs uppercase tracking-widest text-white/80">Prefer Direct Email?</div>
+                <div class="text-lg font-normal mt-1">julian@vance.systems</div>
+                <button onclick="copyEmailAddress()" class="mt-4 px-4 py-2 bg-white text-[#111111] text-xs font-semibold uppercase tracking-wider">
+                  Copy to Clipboard
+                </button>
+              </div>
+              <div class="p-5 bg-[#2D2D30] text-xs text-white/80 space-y-2">
+                <div class="uppercase tracking-widest text-white/60">Response SLA</div>
+                <p>All technical and advisory inquiries receive a direct personal reply within 24 business hours.</p>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    /* ========================================================================
+       2. AUTHENTIC METRO 3D PERSPECTIVE TILT ON TILE MOUSEDOWN / TOUCH
+       ======================================================================== */
+    function initMetroTilePhysics() {
+      const tiles = document.querySelectorAll('.metro-tile');
+
+      tiles.forEach((tile) => {
+        const applyTilt = (clientX, clientY) => {
+          const rect = tile.getBoundingClientRect();
+          const relX = (clientX - rect.left) / rect.width - 0.5;  // -0.5 to 0.5
+          const relY = (clientY - rect.top) / rect.height - 0.5; // -0.5 to 0.5
+          const rotateY = relX * 14;  // Max 7deg tilt horizontally
+          const rotateX = -relY * 14; // Max 7deg tilt vertically
+          tile.style.transform = `perspective(700px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(0.965)`;
+        };
+
+        const resetTilt = () => {
+          tile.style.transform = '';
+        };
+
+        tile.addEventListener('mousedown', (e) => applyTilt(e.clientX, e.clientY));
+        tile.addEventListener('mouseup', resetTilt);
+        tile.addEventListener('mouseleave', resetTilt);
+
+        tile.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) {
+            applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        tile.addEventListener('touchend', resetTilt);
+        tile.addEventListener('touchcancel', resetTilt);
+      });
+    }
+
+    /* ========================================================================
+       3. LIVE TILE AUTOMATIC VERTICAL SLIDE / CYCLE ENGINE
+       ======================================================================== */
+    let liveTilesEnabled = true;
+    const liveTileTimers = [];
+
+    function initLiveTiles() {
+      const liveTiles = document.querySelectorAll('[data-live-interval]');
+      liveTiles.forEach((tile, idx) => {
+        const track = tile.querySelector('.live-tile-track');
+        if (!track) return;
+        const totalFaces = parseInt(track.getAttribute('data-faces') || '2', 10);
+        const intervalMs = parseInt(tile.getAttribute('data-live-interval') || '5000', 10);
+        let currentFace = 0;
+
+        // Stagger initial start so tiles breathe organically rather than in unison
+        const startDelay = idx * 650;
+        setTimeout(() => {
+          const timer = setInterval(() => {
+            if (!liveTilesEnabled || tile.matches(':hover')) return;
+            currentFace = (currentFace + 1) % totalFaces;
+            track.style.transform = `translateY(-${currentFace * 100}%)`;
+          }, intervalMs);
+          liveTileTimers.push(timer);
+        }, startDelay);
+      });
+    }
+
+    function toggleLiveTiles() {
+      liveTilesEnabled = !liveTilesEnabled;
+      document.getElementById('live-tiles-status').textContent = liveTilesEnabled ? 'ON' : 'PAUSED';
+      if (!liveTilesEnabled) {
+        document.querySelectorAll('.live-tile-track').forEach((t) => {
+          t.style.transform = 'translateY(0%)';
+        });
+      }
+      showToast('Live Tiles Updated', liveTilesEnabled ? 'Live tile animations resumed.' : 'Live tiles paused on primary face.');
+    }
+
+    /* ========================================================================
+       4. HORIZONTAL PANORAMA WHEEL-TO-SCROLL & DRAG-TO-PAN
+       ======================================================================== */
+    function initPanoramaNavigation() {
+      const viewport = document.getElementById('panorama-viewport');
+      if (!viewport) return;
+
+      // Convert vertical mouse wheel to smooth horizontal scroll on desktop
+      viewport.addEventListener('wheel', (e) => {
+        if (window.innerWidth >= 768 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          viewport.scrollLeft += e.deltaY * 1.15;
+        }
+      }, { passive: false });
+
+      // Click-and-drag panning across empty canvas space
+      let isDown = false;
+      let startX = 0;
+      let scrollLeftStart = 0;
+      let hasDragged = false;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (window.innerWidth < 768) return;
+        isDown = true;
+        hasDragged = false;
+        viewport.classList.add('is-dragging');
+        startX = e.pageX - viewport.offsetLeft;
+        scrollLeftStart = viewport.scrollLeft;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDown = false;
+        viewport.classList.remove('is-dragging');
+      });
+
+      viewport.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - viewport.offsetLeft;
+        const walk = (x - startX) * 1.3;
+        if (Math.abs(walk) > 6) hasDragged = true;
+        viewport.scrollLeft = scrollLeftStart - walk;
+      });
+
+      // Prevent accidental tile click if user was dragging the panorama
+      viewport.addEventListener('click', (e) => {
+        if (hasDragged) {
+          e.stopPropagation();
+          hasDragged = false;
+        }
+      }, true);
+    }
+
+    function scrollToHub(hubId) {
+      const target = document.getElementById(hubId);
+      const viewport = document.getElementById('panorama-viewport');
+      if (!target || !viewport) return;
+
+      if (window.innerWidth >= 768) {
+        viewport.scrollTo({
+          left: target.offsetLeft - 56,
+          behavior: 'smooth'
+        });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /* ========================================================================
+       5. FULL-SCREEN METRO APP VIEW / BLADE CONTROLLER
+       ======================================================================== */
+    function openAppView(viewKey) {
+      const data = PORTFOLIO_CONTENT[viewKey];
+      if (!data) return;
+
+      closeCharmAll();
+      document.getElementById('app-view-category').textContent = data.category;
+      document.getElementById('app-view-title').textContent = data.title;
+      document.getElementById('app-view-body').innerHTML = data.html;
+
+      const appView = document.getElementById('metro-app-view');
+      appView.scrollTop = 0;
+      appView.classList.add('is-open');
+    }
+
+    function closeAppView() {
+      document.getElementById('metro-app-view').classList.remove('is-open');
+    }
+
+    /* ========================================================================
+       6. WINDOWS 8 CHARM BAR, SEARCH FILTER & THEME SWITCHER
+       ======================================================================== */
+    let activeCharmSection = null;
+
+    function showCharmBar() {
+      document.getElementById('metro-charm-bar').classList.add('is-visible');
+    }
+
+    function toggleCharmBar() {
+      const bar = document.getElementById('metro-charm-bar');
+      if (bar.classList.contains('is-visible')) {
+        closeCharmAll();
+      } else {
+        showCharmBar();
+      }
+    }
+
+    function handleCharmMouseLeave(e) {
+      // Keep open if moving into the flyout drawer or if a flyout pane is actively pinned open
+      if (activeCharmSection) return;
+      if (e.relatedTarget && document.getElementById('charm-flyout').contains(e.relatedTarget)) return;
+      document.getElementById('metro-charm-bar').classList.remove('is-visible');
+    }
+
+    function openCharmSection(section) {
+      showCharmBar();
+      const flyout = document.getElementById('charm-flyout');
+      const panes = ['search', 'hubs', 'settings'];
+
+      panes.forEach((p) => {
+        document.getElementById(`charm-pane-${p}`).classList.toggle('hidden', p !== section);
+      });
+
+      document.querySelectorAll('.charm-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-charm') === section);
+      });
+
+      const titles = {
+        search: 'Search Tiles',
+        hubs: 'Hub Navigator',
+        settings: 'Personalize'
+      };
+      document.getElementById('charm-flyout-title').textContent = titles[section] || 'Charms';
+      flyout.classList.add('is-open');
+      activeCharmSection = section;
+
+      if (section === 'search') {
+        setTimeout(() => document.getElementById('tile-search-input').focus(), 120);
+      }
+    }
+
+    function closeCharmAll() {
+      activeCharmSection = null;
+      document.getElementById('charm-flyout').classList.remove('is-open');
+      document.getElementById('metro-charm-bar').classList.remove('is-visible');
+      document.querySelectorAll('.charm-btn').forEach((btn) => btn.classList.remove('is-active'));
+    }
+
+    function resetToStart() {
+      closeAppView();
+      closeCharmAll();
+      clearTileFilter();
+      scrollToHub('hub-identity');
+    }
+
+    function setAccentTheme(hex, label) {
+      document.documentElement.style.setProperty('--accent-primary', hex);
+      document.getElementById('current-accent-label').textContent = `Active: ${label} (${hex})`;
+      showToast('Accent Color Applied', `Switched Start Screen theme to ${label}.`);
+    }
+
+    function updateIdentityLive() {
+      const nameVal = document.getElementById('custom-name-input').value.trim() || 'Julian Vance';
+      const roleVal = document.getElementById('custom-role-input').value.trim() || 'Systems Architect';
+      document.getElementById('header-user-name').textContent = nameVal;
+      document.getElementById('header-user-role').textContent = roleVal;
+    }
+
+    function filterTiles(rawQuery) {
+      const query = (rawQuery || '').trim().toLowerCase();
+      const searchInput = document.getElementById('tile-search-input');
+      if (searchInput && searchInput.value !== rawQuery) {
+        searchInput.value = rawQuery;
+      }
+
+      const pill = document.getElementById('active-filter-pill');
+      const pillText = document.getElementById('active-filter-text');
+      const tiles = document.querySelectorAll('.metro-tile');
+
+      if (!query) {
+        pill.classList.add('hidden');
+        tiles.forEach((t) => t.classList.remove('is-dimmed'));
+        return;
+      }
+
+      pill.classList.remove('hidden');
+      pillText.textContent = query;
+
+      tiles.forEach((tile) => {
+        const hay = ((tile.getAttribute('data-keywords') || '') + ' ' + tile.textContent).toLowerCase();
+        tile.classList.toggle('is-dimmed', !hay.includes(query));
+      });
+    }
+
+    function clearTileFilter() {
+      filterTiles('');
+    }
+
+    /* ========================================================================
+       7. CLIPBOARD ACTIONS, TOAST NOTIFICATIONS & LIVE CLOCK
+       ======================================================================== */
+    let toastTimer = null;
+
+    function showToast(title, message) {
+      const toast = document.getElementById('metro-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = message;
+      toast.classList.add('is-shown');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('metro-toast').classList.remove('is-shown');
+    }
+
+    function copyTextFallback(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Fallback handled silently
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copyEmailAddress() {
+      copyTextFallback('julian@vance.systems');
+      showToast('Copied to Clipboard', 'julian@vance.systems is ready to paste.');
+    }
+
+    function copyPortfolioUrl() {
+      copyTextFallback(window.location.href);
+      closeCharmAll();
+      showToast('Start Link Copied', 'Portfolio URL copied to clipboard.');
+    }
+
+    function triggerExternalLink(label, url) {
+      showToast(`Opening ${label}`, `External link target: ${url}`);
+    }
+
+    function submitMetroContactForm(e) {
+      e.preventDefault();
+      const sender = document.getElementById('msg-name').value.trim();
+      closeAppView();
+      showToast('Message Dispatched', `Thank you, ${sender}. Your message has been queued.`);
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const hrs = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const clockEl = document.getElementById('live-clock-display');
+      const dateEl = document.getElementById('live-date-display');
+      if (clockEl) clockEl.textContent = `${hrs}:${mins}`;
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+    }
+
+    // Keyboard Shortcuts (Esc closes App View or Charms)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('metro-app-view').classList.contains('is-open')) {
+          closeAppView();
+        } else if (activeCharmSection || document.getElementById('metro-charm-bar').classList.contains('is-visible')) {
+          closeCharmAll();
+        }
+      }
+    });
+
+    // Boot Application on Window Load
+    window.onload = function () {
+      initMetroTilePhysics();
+      initLiveTiles();
+      initPanoramaNavigation();
+      updateLiveClock();
+      setInterval(updateLiveClock, 15000);
+    };
+  </script>
+</body>
+</html>

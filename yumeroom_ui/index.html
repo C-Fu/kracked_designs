@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YumeRoom 2000 — Isolated UI Components Sleep Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #231718;
+      --canvas-bg: #F6F2EC;
+      --sakura-pink: #FF87AB;
+      --soft-pink: #FBD0DC;
+      --holo-cyan: #45E3FF;
+      --holo-mint: #5EEAD4;
+      --neon-lime: #6BFF6B;
+      --butter-yellow: #FBE266;
+      --cream-paper: #FDF6E9;
+      --notebook-cream: #FFFDF7;
+      --crt-silver-top: #DCD6D0;
+      --crt-silver-bot: #BDB5AE;
+      --sticker-glow-opacity: 0.9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Clean, isolated studio canvas with zero background illustrations or overlays */
+    body {
+      margin: 0;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--ink);
+      background-color: var(--canvas-bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.28s ease;
+    }
+
+    body.studio-dark {
+      --canvas-bg: #1B171D;
+    }
+
+    /* Hand-drawn Comic / Anime Ink Card Styling */
+    .manga-card {
+      background-color: var(--cream-paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 6px 0px var(--ink);
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .manga-card-pink {
+      background-color: var(--soft-pink);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 6px 0px var(--ink);
+      position: relative;
+    }
+
+    .manga-card-crt {
+      background: linear-gradient(180deg, var(--crt-silver-top) 0%, var(--crt-silver-bot) 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 7px 0px var(--ink);
+      position: relative;
+    }
+
+    /* Translucent Cyan Holographic Flip-Phone Card */
+    .holo-phone-card {
+      background: linear-gradient(145deg, rgba(69, 227, 255, 0.88) 0%, rgba(94, 234, 212, 0.85) 52%, rgba(56, 189, 248, 0.92) 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow:
+        5px 6px 0px var(--ink),
+        0 0 22px rgba(69, 227, 255, 0.35),
+        inset 0 0 18px rgba(255, 255, 255, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holo-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 2px,
+        transparent 2px,
+        transparent 5px
+      );
+    }
+
+    /* Glow-in-the-dark Neon Lime Stickers (strictly contained inside cards) */
+    .neon-sticker {
+      opacity: var(--sticker-glow-opacity);
+      filter: drop-shadow(0 0 5px rgba(107, 255, 107, 0.85));
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    /* Tactile Manga Buttons */
+    .ink-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 2.5px 3px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ink-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 4px 0px var(--ink);
+    }
+
+    .ink-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 1px 0px var(--ink);
+    }
+
+    /* Notebook Lined Paper Styling */
+    .lined-notebook {
+      background-color: var(--notebook-cream);
+      background-image: linear-gradient(to bottom, transparent 27px, #cbd5e1 28px);
+      background-size: 100% 28px;
+      line-height: 28px;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.12rem;
+    }
+
+    /* CRT Scanlines & Phosphor Glow */
+    .crt-monitor-glass {
+      background: radial-gradient(circle at 50% 45%, #1e2d38 0%, #101820 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85);
+    }
+
+    .crt-monitor-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.24) 0px,
+        rgba(0, 0, 0, 0.24) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Electric Pink Fan Blade Spin Animation */
+    @keyframes spinFan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .fan-spinning-low {
+      transform-origin: 50px 46px;
+      animation: spinFan 2.4s linear infinite;
+    }
+
+    .fan-spinning-high {
+      transform-origin: 50px 46px;
+      animation: spinFan 0.55s linear infinite;
+    }
+
+    .fan-stopped {
+      transform-origin: 50px 46px;
+      animation: none;
+    }
+
+    /* =====================================================================
+       AI COMPONENT BLUEPRINT / SPEC INSPECTOR OVERLAY MODE
+       Clearly highlights every `data-ui-component` boundary for AI reference
+       ===================================================================== */
+    body.ai-blueprint-active [data-ui-component] {
+      outline: 3px dashed #0284c7 !important;
+      outline-offset: 6px;
+    }
+
+    body.studio-dark.ai-blueprint-active [data-ui-component] {
+      outline: 3px dashed #45E3FF !important;
+      outline-offset: 6px;
+    }
+
+    .ai-spec-badge {
+      display: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #0f172a;
+      color: #45E3FF;
+      border: 2px solid #45E3FF;
+      padding: 2px 8px;
+      border-radius: 6px;
+      box-shadow: 2px 2px 0px #231718;
+      z-index: 40;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    body.ai-blueprint-active .ai-spec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Custom Range Slider in Y2K Ink Style */
+    input[type="range"].y2k-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      background: #FF87AB;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].y2k-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FBE266;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 1.5px 1.5px 0px var(--ink);
+    }
+
+    input[type="range"].y2k-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FBE266;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 1.5px 1.5px 0px var(--ink);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FBE266] selection:text-[#231718]">
+
+  <!-- ==================== CLEAN ISOLATED STUDIO CANVAS CONTAINER ==================== -->
+  <div class="max-w-[1380px] mx-auto px-3 sm:px-6 pt-5 pb-12">
+
+    <!-- =========================================================================
+         COMPONENT 1: bedroom-header-bar
+         Top Navigation, Rabbit Wall Clock Timepiece, Studio Canvas Switcher & AI Blueprint
+         ========================================================================= -->
+    <header
+      id="bedroom-header-bar"
+      data-ui-component="bedroom-header-bar"
+      data-component-id="UI-01"
+      data-purpose="Primary Navigation Bar, Rabbit Wall Clock Timepiece, Clean Paper vs. Midnight Studio Canvas Toggle & AI Component Blueprint Switch"
+      class="manga-card px-4 py-3 mb-6 flex flex-wrap items-center justify-between gap-3 bg-[#FDF6E9]"
+    >
+      <!-- AI Component Reference Tag -->
+      <span class="ai-spec-badge absolute -top-3.5 left-4">
+        <span>UI-01</span> &lt;bedroom-header-bar&gt;
+      </span>
+
+      <!-- Left: Brand Title + Illustrated Red Polka-Dot Rabbit Wall Clock -->
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-14 h-14 shrink-0" title="Rabbit Wall Clock Timepiece">
+          <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-[2px_2px_0px_#231718]">
+            <!-- Outer Red Polka-Dot Frame -->
+            <circle cx="40" cy="40" r="36" fill="#be123c" stroke="#231718" stroke-width="3.5"/>
+            <circle cx="20" cy="18" r="2.2" fill="#fda4af"/>
+            <circle cx="60" cy="18" r="2.2" fill="#fda4af"/>
+            <circle cx="14" cy="42" r="2.2" fill="#fda4af"/>
+            <circle cx="66" cy="42" r="2.2" fill="#fda4af"/>
+            <circle cx="22" cy="64" r="2.2" fill="#fda4af"/>
+            <circle cx="58" cy="64" r="2.2" fill="#fda4af"/>
+            <!-- Inner Pink Clock Face -->
+            <circle cx="40" cy="40" r="26" fill="#FF87AB" stroke="#231718" stroke-width="3"/>
+            <!-- White Bunny Face inside Clock -->
+            <ellipse cx="34" cy="25" rx="3.8" ry="8" fill="#ffffff" stroke="#231718" stroke-width="2.2"/>
+            <ellipse cx="46" cy="25" rx="3.8" ry="8" fill="#ffffff" stroke="#231718" stroke-width="2.2"/>
+            <circle cx="40" cy="42" r="12" fill="#ffffff" stroke="#231718" stroke-width="2.2"/>
+            <circle cx="36" cy="40" r="1.8" fill="#231718"/>
+            <circle cx="44" cy="40" r="1.8" fill="#231718"/>
+            <ellipse cx="40" cy="44" rx="2.2" ry="1.5" fill="#fb7185"/>
+            <!-- Neon Lime Clock Hands -->
+            <line x1="40" y1="40" x2="40" y2="23" stroke="#6BFF6B" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="40" y1="40" x2="53" y2="46" stroke="#231718" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="40" cy="40" r="3" fill="#FBE266" stroke="#231718" stroke-width="1.8"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#231718]">
+              YumeRoom <span class="bg-[#FF87AB] text-[#231718] px-2 py-0.5 rounded-lg border-2 border-[#231718] text-base sm:text-lg shadow-[2px_2px_0px_#231718]">2000</span>
+            </h1>
+            <span class="hidden md:inline-flex items-center gap-1 text-xs font-bold bg-[#FBE266] px-2.5 py-0.5 rounded-full border-2 border-[#231718]">
+              ★ LO-FI SLEEP TRACKER
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#5c4345] font-medium flex items-center gap-2 mt-0.5">
+            <span>Clock: <strong id="liveRoomClock" class="font-mono text-[#231718]">11:21 PM</strong></span>
+            <span>•</span>
+            <span id="studioThemeStatus" class="text-[#be123c] font-semibold">Clean Paper Canvas</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Center: Clean Studio Backdrop Switcher (Clean Paper vs. Midnight Studio) -->
+      <div class="flex items-center gap-2 bg-[#f3e5d0] p-1.5 rounded-xl border-2 border-[#231718]">
+        <button
+          type="button"
+          id="canvasPaperBtn"
+          onclick="setStudioSurface('paper')"
+          class="ink-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-[#FBE266] text-[#231718]"
+        >
+          📄 Clean Paper
+        </button>
+        <button
+          type="button"
+          id="canvasDarkBtn"
+          onclick="setStudioSurface('dark')"
+          class="ink-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#231718]"
+        >
+          🌑 Midnight Studio
+        </button>
+      </div>
+
+      <!-- Right: AI Component Inspector / Blueprint Overlay Toggle -->
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="toggleAiBlueprintBtn"
+          onclick="toggleAiBlueprint()"
+          aria-pressed="false"
+          class="ink-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0f172a] text-[#45E3FF] flex items-center gap-2"
+        >
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#6BFF6B] animate-pulse"></span>
+          <span>AI Component Blueprint: <strong id="aiBlueprintStateText">OFF</strong></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- AI Blueprint Reference Legend Drawer (visible when AI Blueprint mode is toggled ON) -->
+    <aside
+      id="aiBlueprintLegend"
+      class="hidden mb-6 bg-[#0f172a] text-slate-100 border-2 border-[#45E3FF] rounded-2xl p-4 shadow-[5px_6px_0px_#231718]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-[#45E3FF] text-[#0f172a] font-mono text-xs font-bold">AI ARCHITECTURE SPEC</span>
+          <h2 class="font-mono text-sm sm:text-base font-bold text-[#45E3FF]">7 Isolated Semantic UI Components (Zero Background Artwork)</h2>
+        </div>
+        <span class="font-mono text-xs text-[#6BFF6B]">Inspecting data-ui-component &amp; data-component-id</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#45E3FF] font-bold">UI-01: bedroom-header-bar</div>
+          <div class="text-slate-300 mt-0.5">Rabbit wall clock SVG, studio surface toggle &amp; AI spec inspector</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#5EEAD4] font-bold">UI-02: sleep-score-hologram</div>
+          <div class="text-slate-300 mt-0.5">Cyan holographic flip-phone card: Score, duration, chibi avatar &amp; night tabs</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#FF87AB] font-bold">UI-03: crt-sleep-cycles-monitor</div>
+          <div class="text-slate-300 mt-0.5">Silver TORO CRT TV with interactive REM/Deep/Light/Awake hypnogram</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#FBE266] font-bold">UI-04: boombox-soundscape-player</div>
+          <div class="text-slate-300 mt-0.5">Pink dual-speaker boombox with Web Audio ambient synth &amp; sleep timer</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#fb923c] font-bold">UI-05: kotatsu-journal-log</div>
+          <div class="text-slate-300 mt-0.5">Pink desk notebook, lined dream memo, evening snack tags &amp; checklist</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700">
+          <div class="text-[#6BFF6B] font-bold">UI-06: environment-controls-panel</div>
+          <div class="text-slate-300 mt-0.5">Pink desk lamp, spinning electric fan, venetian blinds &amp; sticker sliders</div>
+        </div>
+        <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 sm:col-span-2">
+          <div class="text-[#c084fc] font-bold">UI-07: weekly-calendar-streak</div>
+          <div class="text-slate-300 mt-0.5">7-day sleep consistency calendar, yellow '3-3' jersey badge &amp; bedtime alert</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================================================
+         MAIN ISOLATED 3-COLUMN COMPONENT GRID
+         ========================================================================= -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ==================== LEFT COLUMN (4 COLS): HOLOGRAM FLIP PHONE + ENV CONTROLS ==================== -->
+      <div class="lg:col-span-4 flex flex-col gap-6">
+
+        <!-- =====================================================================
+             COMPONENT 2: sleep-score-hologram
+             ===================================================================== -->
+        <section
+          id="sleep-score-hologram"
+          data-ui-component="sleep-score-hologram"
+          data-component-id="UI-02"
+          data-purpose="Translucent Cyan Holographic Flip-Phone KPI Card displaying Sleep Score, Duration, Efficiency, Chibi Portrait & Night Switcher"
+          class="holo-phone-card p-5 text-[#082f49]"
+        >
+          <div class="holo-scanlines"></div>
+
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute top-2.5 right-3">
+            <span>UI-02</span> &lt;sleep-score-hologram&gt;
+          </span>
+
+          <!-- Flip-Phone Header & Night Switcher -->
+          <div class="relative z-10 flex items-center justify-between border-b-2 border-[#231718]/30 pb-2.5 mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#082f49] text-[#5EEAD4] border-2 border-[#231718] font-mono text-xs font-bold">
+                📱
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#082f49]/80 block">
+                  HOLO-FLIP LINK // Y2K-OS
+                </span>
+                <h2 class="text-lg font-bold leading-tight text-[#231718]">Last Night's Sleep Sync</h2>
+              </div>
+            </div>
+
+            <!-- Night Selector Tabs -->
+            <div class="flex items-center gap-1 bg-white/75 p-1 rounded-xl border-2 border-[#231718]">
+              <button type="button" onclick="selectNight(0)" data-night-btn="0" class="night-tab px-2 py-0.5 rounded-lg text-xs font-bold bg-[#231718] text-[#5EEAD4]">Thu</button>
+              <button type="button" onclick="selectNight(1)" data-night-btn="1" class="night-tab px-2 py-0.5 rounded-lg text-xs font-bold text-[#231718]">Wed</button>
+              <button type="button" onclick="selectNight(2)" data-night-btn="2" class="night-tab px-2 py-0.5 rounded-lg text-xs font-bold text-[#231718]">Tue</button>
+            </div>
+          </div>
+
+          <!-- Hologram Score Dial + Chibi Character Cameo -->
+          <div class="relative z-10 flex items-center justify-between gap-3 my-2">
+            <div class="flex items-center gap-3.5">
+              <div class="relative w-24 h-24 rounded-full bg-white/85 border-2 border-[#231718] shadow-[3px_3px_0px_#231718] flex flex-col items-center justify-center">
+                <span id="holoScoreValue" class="text-3xl font-bold text-[#231718] leading-none">88</span>
+                <span class="text-[11px] font-mono font-bold text-[#0284c7] mt-0.5">/ 100 PTS</span>
+                <span id="holoScoreBadge" class="absolute -bottom-2.5 bg-[#6BFF6B] text-[#231718] text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-[#231718]">
+                  RESTED ★
+                </span>
+              </div>
+
+              <div>
+                <div class="text-xs font-mono font-bold text-[#082f49]/80">TOTAL SLEEP</div>
+                <div id="holoTotalDuration" class="text-2xl font-bold text-[#231718]">7h 42m</div>
+                <div id="holoSleepWindow" class="text-xs font-semibold text-[#082f49] bg-white/70 px-2 py-0.5 rounded-md border border-[#231718]/40 inline-block mt-1">
+                  11:48 PM → 07:30 AM
+                </div>
+              </div>
+            </div>
+
+            <!-- Chibi Character Portrait SVG ("ToToLoLo") -->
+            <div class="w-20 h-24 shrink-0 bg-white/80 rounded-2xl border-2 border-[#231718] p-1 flex flex-col items-center justify-center shadow-[2px_2px_0px_#231718]" title="Sleep Avatar: ToToLoLo">
+              <svg viewBox="0 0 80 88" class="w-full h-full">
+                <!-- Brown Bob Hair -->
+                <path d="M16 42 C16 18, 64 18, 64 42 L67 62 L13 62 Z" fill="#3b2322" stroke="#231718" stroke-width="2.5"/>
+                <!-- Face -->
+                <path d="M22 36 C22 54, 58 54, 58 36 C58 24, 22 24, 22 36 Z" fill="#fbd3b6" stroke="#231718" stroke-width="2.3"/>
+                <!-- Bangs -->
+                <path d="M20 34 L28 24 L33 35 L40 23 L46 35 L52 24 L60 34 C58 20, 22 20, 20 34 Z" fill="#3b2322" stroke="#231718" stroke-width="2"/>
+                <!-- Pink Hair Clip -->
+                <rect x="21" y="25" width="11" height="4.5" rx="2" transform="rotate(-22 21 25)" fill="#FF87AB" stroke="#231718" stroke-width="1.6"/>
+                <!-- Eyes -->
+                <ellipse cx="32" cy="40" rx="3" ry="3.5" fill="#231718"/>
+                <ellipse cx="48" cy="40" rx="3" ry="3.5" fill="#231718"/>
+                <circle cx="31" cy="38.8" r="1" fill="#ffffff"/>
+                <circle cx="47" cy="38.8" r="1" fill="#ffffff"/>
+                <!-- Blush -->
+                <ellipse cx="27" cy="44" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                <ellipse cx="53" cy="44" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                <!-- Mouth -->
+                <path d="M37 46 Q40 48.5 43 46" stroke="#231718" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <!-- White Tank Top with Pink Trim ("ToToLoLo") -->
+                <path d="M24 58 L56 58 L60 82 L20 82 Z" fill="#ffffff" stroke="#231718" stroke-width="2.3"/>
+                <path d="M24 58 L56 58" stroke="#FF87AB" stroke-width="3.5"/>
+                <text x="40" y="74" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#e85d88" font-family="Fredoka, sans-serif">ToToLoLo</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3 Holographic Sub-Metrics -->
+          <div class="relative z-10 grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t-2 border-[#231718]/25">
+            <div class="bg-white/80 rounded-xl p-2 border-2 border-[#231718] text-center">
+              <div class="text-[10px] font-mono font-bold text-[#082f49]">EFFICIENCY</div>
+              <div id="holoEfficiency" class="text-base font-bold text-[#231718]">94%</div>
+            </div>
+            <div class="bg-white/80 rounded-xl p-2 border-2 border-[#231718] text-center">
+              <div class="text-[10px] font-mono font-bold text-[#082f49]">REM / DEEP</div>
+              <div id="holoRemDeep" class="text-base font-bold text-[#231718]">3h 35m</div>
+            </div>
+            <div class="bg-white/80 rounded-xl p-2 border-2 border-[#231718] text-center">
+              <div class="text-[10px] font-mono font-bold text-[#082f49]">RESTING BPM</div>
+              <div id="holoBpm" class="text-base font-bold text-[#be123c]">58 bpm</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             COMPONENT 6: environment-controls-panel
+             ===================================================================== -->
+        <section
+          id="environment-controls-panel"
+          data-ui-component="environment-controls-panel"
+          data-component-id="UI-06"
+          data-purpose="Interactive Bedroom Environment Controls for Pink Desk Lamp, Electric Pink Fan, Venetian Blinds Shade & Glow-in-the-Dark Stickers"
+          class="manga-card p-5"
+        >
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute -top-3.5 left-4">
+            <span>UI-06</span> &lt;environment-controls-panel&gt;
+          </span>
+
+          <div class="flex items-center justify-between mb-3.5">
+            <div>
+              <span class="text-xs font-mono font-bold uppercase text-[#be123c]">SLEEP ENVIRONMENT</span>
+              <h2 class="text-lg font-bold text-[#231718]">Room Atmosphere Controls</h2>
+            </div>
+            <span class="text-xs font-bold bg-[#dcfce7] text-[#166534] px-2.5 py-1 rounded-full border-2 border-[#231718]">
+              Optimal: 21°C
+            </span>
+          </div>
+
+          <!-- Interactive Prop Toggles: Pink Desk Lamp + Electric Pink Fan -->
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <!-- Pink Desk Lamp Card -->
+            <button
+              type="button"
+              id="deskLampToggleBtn"
+              onclick="toggleDeskLamp()"
+              class="ink-btn bg-[#fce7f3] hover:bg-[#fbcfe8] rounded-2xl p-3 text-left flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between w-full">
+                <svg viewBox="0 0 64 64" class="w-11 h-11">
+                  <ellipse cx="22" cy="54" rx="14" ry="5" fill="#FF87AB" stroke="#231718" stroke-width="2.5"/>
+                  <path d="M18 52 L12 30 L34 18" fill="none" stroke="#f9a8d4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M18 52 L12 30 L34 18" fill="none" stroke="#231718" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M30 12 L48 16 L54 30 L28 26 Z" fill="#e85d88" stroke="#231718" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle id="lampSvgBulb" cx="42" cy="29" r="5" fill="#FBE266" stroke="#231718" stroke-width="2"/>
+                </svg>
+                <span id="lampStatusPill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FBE266] border-2 border-[#231718]">
+                  ON
+                </span>
+              </div>
+              <div class="mt-2">
+                <div class="font-bold text-sm text-[#231718]">Pink Desk Lamp</div>
+                <div id="lampSubText" class="text-xs text-[#5c4345]">Warm amber bulb active</div>
+              </div>
+            </button>
+
+            <!-- Electric Pink Desk Fan Card -->
+            <button
+              type="button"
+              id="electricFanToggleBtn"
+              onclick="cycleElectricFan()"
+              class="ink-btn bg-[#fff1f2] hover:bg-[#ffe4e6] rounded-2xl p-3 text-left flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between w-full">
+                <svg viewBox="0 0 100 100" class="w-11 h-11">
+                  <rect x="45" y="74" width="10" height="14" fill="#e85d88" stroke="#231718" stroke-width="3"/>
+                  <ellipse cx="50" cy="90" rx="22" ry="6" fill="#FF87AB" stroke="#231718" stroke-width="3"/>
+                  <circle cx="50" cy="46" r="32" fill="#fbcfe8" stroke="#231718" stroke-width="3.5"/>
+                  <g id="fanBladesGroup" class="fan-spinning-low">
+                    <ellipse cx="50" cy="30" rx="7" ry="13" fill="#e85d88" stroke="#231718" stroke-width="2.2"/>
+                    <ellipse cx="64" cy="54" rx="13" ry="7" transform="rotate(30 64 54)" fill="#e85d88" stroke="#231718" stroke-width="2.2"/>
+                    <ellipse cx="36" cy="54" rx="13" ry="7" transform="rotate(-30 36 54)" fill="#e85d88" stroke="#231718" stroke-width="2.2"/>
+                  </g>
+                  <circle cx="50" cy="46" r="7" fill="#ffffff" stroke="#231718" stroke-width="2.5"/>
+                </svg>
+                <span id="fanStatusPill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#5EEAD4] border-2 border-[#231718]">
+                  LOW
+                </span>
+              </div>
+              <div class="mt-2">
+                <div class="font-bold text-sm text-[#231718]">Electric Pink Fan</div>
+                <div class="text-xs text-[#5c4345]">Airflow &amp; white noise</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Sliders for Venetian Blinds & Glow-in-the-Dark Stickers -->
+          <div class="space-y-3.5 bg-[#f7ebd8] p-3.5 rounded-2xl border-2 border-[#231718]">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>🪟 Pink Venetian Blinds Closure</span>
+                <span id="blindsValueLabel" class="font-mono text-[#be123c]">80%</span>
+              </div>
+              <input
+                type="range"
+                id="blindsRangeSlider"
+                min="0"
+                max="100"
+                value="80"
+                oninput="updateBlindsShade(this.value)"
+                class="y2k-slider w-full"
+              />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="flex items-center gap-1.5">
+                  <span class="neon-sticker inline-block text-sm">★</span>
+                  <span>Glow-in-the-Dark Stickers</span>
+                </span>
+                <span id="stickersValueLabel" class="font-mono text-[#15803d]">90%</span>
+              </div>
+              <input
+                type="range"
+                id="stickersRangeSlider"
+                min="15"
+                max="100"
+                value="90"
+                oninput="updateStickersGlow(this.value)"
+                class="y2k-slider w-full"
+              />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== CENTER COLUMN (5 COLS): CRT TV HYPNOGRAM + BOOMBOX STEREO ==================== -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- =====================================================================
+             COMPONENT 3: crt-sleep-cycles-monitor
+             ===================================================================== -->
+        <section
+          id="crt-sleep-cycles-monitor"
+          data-ui-component="crt-sleep-cycles-monitor"
+          data-component-id="UI-03"
+          data-purpose="Retro Silver TORO CRT Television Monitor displaying Interactive Sleep Stage Hypnogram (REM, Light, Deep, Awake) with Hover Inspection & Stage Filters"
+          class="manga-card-crt p-5"
+        >
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute -top-3.5 left-4">
+            <span>UI-03</span> &lt;crt-sleep-cycles-monitor&gt;
+          </span>
+
+          <!-- CRT Top Bezel Header & Stage Filters -->
+          <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-[#231718]/30">
+            <div class="flex items-center gap-2">
+              <span class="bg-[#231718] text-[#FF87AB] font-mono text-xs font-bold px-2.5 py-0.5 rounded-md tracking-widest">
+                TORO TRINITRON // CH-03
+              </span>
+              <span class="text-xs font-bold text-[#231718] hidden sm:inline">Sleep Cycles</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="highlightSleepStage('ALL')" data-stage-btn="ALL" class="stage-filter-btn ink-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FBE266]">ALL</button>
+              <button type="button" onclick="highlightSleepStage('REM')" data-stage-btn="REM" class="stage-filter-btn ink-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white">REM</button>
+              <button type="button" onclick="highlightSleepStage('DEEP')" data-stage-btn="DEEP" class="stage-filter-btn ink-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white">DEEP</button>
+            </div>
+          </div>
+
+          <!-- CRT Glass Screen with Interactive Hypnogram -->
+          <div class="crt-monitor-glass p-4 text-slate-100">
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-2">
+              <span class="text-[#6BFF6B] font-bold">● REC HYPNOGRAM</span>
+              <span id="crtHoverReadout" class="text-[#5EEAD4] bg-slate-900/80 px-2 py-0.5 rounded border border-[#5EEAD4]/40">
+                Hover bars to inspect sleep cycle
+              </span>
+            </div>
+
+            <div class="relative z-10 mt-3">
+              <div class="grid grid-cols-[52px_1fr] gap-2 items-center">
+                <div class="flex flex-col justify-between h-44 text-[11px] font-mono font-bold text-slate-300 py-1">
+                  <span class="text-[#fb7185]">AWAKE</span>
+                  <span class="text-[#45E3FF]">REM</span>
+                  <span class="text-[#FBE266]">LIGHT</span>
+                  <span class="text-[#6BFF6B]">DEEP</span>
+                </div>
+
+                <div id="hypnogramChartContainer" class="h-44 bg-slate-950/75 rounded-xl border border-slate-700 p-2 flex items-end gap-1 relative overflow-hidden">
+                  <!-- Hypnogram bars injected via JS -->
+                </div>
+              </div>
+
+              <div class="grid grid-cols-[52px_1fr] gap-2 mt-1.5">
+                <div></div>
+                <div id="hypnogramTimeAxis" class="flex justify-between text-[10px] font-mono text-slate-400 px-1">
+                  <span>11:48 PM</span>
+                  <span>01:30 AM</span>
+                  <span>03:30 AM</span>
+                  <span>05:30 AM</span>
+                  <span>07:30 AM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CRT Bottom Bezel: Stage Breakdown Pills & Tactile Knobs -->
+          <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              <span class="px-2 py-1 rounded-lg bg-[#45E3FF]/35 border-2 border-[#231718] text-[#231718]">
+                REM: <strong id="statRemTime">1h 50m</strong>
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-[#6BFF6B]/45 border-2 border-[#231718] text-[#231718]">
+                Deep: <strong id="statDeepTime">1h 45m</strong>
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-[#FBE266]/55 border-2 border-[#231718] text-[#231718]">
+                Light: <strong id="statLightTime">3h 52m</strong>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="neon-sticker text-base" title="Glow-in-the-dark Clover Sticker">🍀</span>
+              <span class="w-4 h-4 rounded-full bg-[#231718] border border-white/40 inline-block"></span>
+              <span class="w-4 h-4 rounded-full bg-[#231718] border border-white/40 inline-block"></span>
+              <span class="w-5 h-5 rounded-full bg-[#FF87AB] border-2 border-[#231718] inline-block"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================================
+             COMPONENT 4: boombox-soundscape-player
+             ===================================================================== -->
+        <section
+          id="boombox-soundscape-player"
+          data-ui-component="boombox-soundscape-player"
+          data-component-id="UI-04"
+          data-purpose="Y2K Pink Dual-Speaker Stereo Boombox Audio Player with Web Audio Ambient Sleep Soundscapes, Volume Slider & Sleep Timer"
+          class="manga-card-pink p-5"
+        >
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute -top-3.5 left-4">
+            <span>UI-04</span> &lt;boombox-soundscape-player&gt;
+          </span>
+
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-[#e85d88] text-white px-2.5 py-0.5 rounded-lg border-2 border-[#231718] font-mono text-xs font-bold">
+                STEREO CD-99
+              </span>
+              <h2 class="text-lg font-bold text-[#231718]">Lo-Fi Sleep Boombox</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-[#5c4345]">Timer:</span>
+              <select
+                id="boomboxSleepTimer"
+                onchange="updateSleepTimerLabel(this.value)"
+                class="bg-white border-2 border-[#231718] rounded-lg px-2 py-0.5 text-xs font-bold text-[#231718] shadow-[2px_2px_0px_#231718]"
+              >
+                <option value="30">30 min</option>
+                <option value="45" selected>45 min</option>
+                <option value="60">60 min</option>
+                <option value="0">∞ Loop</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dual Speaker Grilles + Center Cassette Deck -->
+          <div class="grid grid-cols-[64px_1fr_64px] sm:grid-cols-[78px_1fr_78px] gap-3 items-center bg-[#FF87AB] p-3 rounded-2xl border-2 border-[#231718]">
+            <div class="aspect-square rounded-full bg-[#e2e8f0] border-2 border-[#231718] flex items-center justify-center shadow-inner">
+              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#334155] border-2 border-[#231718] flex items-center justify-center">
+                <div id="leftSpeakerCone" class="w-4 h-4 rounded-full bg-[#e85d88] border border-[#231718] transition-transform"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#FDF6E9] border-2 border-[#231718] rounded-xl p-2.5 text-center">
+              <div class="bg-[#1e293b] text-[#6BFF6B] font-mono text-xs px-2 py-1.5 rounded-lg border-2 border-[#231718] mb-2 truncate" id="boomboxLcdDisplay">
+                ■ TAPE READY // SELECT TRACK
+              </div>
+
+              <div class="flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  id="boomboxPlayBtn"
+                  onclick="toggleBoomboxAudio()"
+                  class="ink-btn bg-[#6BFF6B] text-[#231718] px-3.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"
+                >
+                  <span id="boomboxPlayIcon">▶</span>
+                  <span id="boomboxPlayText">PLAY</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="stopBoomboxAudio()"
+                  class="ink-btn bg-white text-[#231718] px-2.5 py-1 rounded-lg text-xs font-bold"
+                >
+                  ■ STOP
+                </button>
+              </div>
+            </div>
+
+            <div class="aspect-square rounded-full bg-[#e2e8f0] border-2 border-[#231718] flex items-center justify-center shadow-inner">
+              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#334155] border-2 border-[#231718] flex items-center justify-center">
+                <div id="rightSpeakerCone" class="w-4 h-4 rounded-full bg-[#e85d88] border border-[#231718] transition-transform"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Ambient Sleep Sound Tracks -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+            <button
+              type="button"
+              onclick="selectAmbientTrack('rain')"
+              data-track-btn="rain"
+              class="track-select-btn ink-btn bg-[#FBE266] px-2.5 py-2 rounded-xl text-xs font-bold text-center"
+            >
+              🌧️ Rain on Blinds
+            </button>
+            <button
+              type="button"
+              onclick="selectAmbientTrack('fan')"
+              data-track-btn="fan"
+              class="track-select-btn ink-btn bg-white px-2.5 py-2 rounded-xl text-xs font-bold text-center"
+            >
+              🌀 Pink Fan Hum
+            </button>
+            <button
+              type="button"
+              onclick="selectAmbientTrack('cicada')"
+              data-track-btn="cicada"
+              class="track-select-btn ink-btn bg-white px-2.5 py-2 rounded-xl text-xs font-bold text-center"
+            >
+              🌅 Dusk Chimes
+            </button>
+            <button
+              type="button"
+              onclick="selectAmbientTrack('tape')"
+              data-track-btn="tape"
+              class="track-select-btn ink-btn bg-white px-2.5 py-2 rounded-xl text-xs font-bold text-center"
+            >
+              📼 Lo-Fi Tape
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="flex items-center gap-3 mt-3 pt-2 border-t-2 border-[#231718]/20">
+            <span class="text-xs font-bold text-[#231718]">🔊 Vol</span>
+            <input
+              type="range"
+              id="boomboxVolumeSlider"
+              min="0"
+              max="100"
+              value="45"
+              oninput="updateBoomboxVolume(this.value)"
+              class="y2k-slider flex-1"
+            />
+            <span id="boomboxVolumeLabel" class="font-mono text-xs font-bold text-[#231718] w-9 text-right">45%</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== RIGHT COLUMN (3 COLS): WALL CALENDAR STREAK + KOTATSU JOURNAL ==================== -->
+      <div class="lg:col-span-3 flex flex-col gap-6">
+
+        <!-- =====================================================================
+             COMPONENT 7: weekly-calendar-streak
+             ===================================================================== -->
+        <section
+          id="weekly-calendar-streak"
+          data-ui-component="weekly-calendar-streak"
+          data-component-id="UI-07"
+          data-purpose="7-Day Sleep Consistency Desk Calendar, Yellow 3-3 Jersey Streak Badge & Bedtime Target Reminder"
+          class="manga-card p-4"
+        >
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute -top-3.5 left-4">
+            <span>UI-07</span> &lt;weekly-calendar-streak&gt;
+          </span>
+
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-[11px] font-mono font-bold text-[#be123c]">DESK CALENDAR</span>
+              <h2 class="text-base font-bold text-[#231718]">7-Day Sleep Streak</h2>
+            </div>
+            <!-- Yellow '3-3' Jersey Streak Badge -->
+            <span class="bg-[#FBE266] text-[#be123c] font-bold text-xs px-2.5 py-1 rounded-xl border-2 border-[#231718] shadow-[2px_2px_0px_#231718]">
+              👕 3-3 Streak: 6d
+            </span>
+          </div>
+
+          <!-- 7-Day Mini Calendar Grid -->
+          <div class="grid grid-cols-7 gap-1 text-center my-3">
+            <div class="bg-[#dcfce7] border-2 border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold">M</div>
+              <div class="text-xs font-bold text-[#16a34a]">★</div>
+            </div>
+            <div class="bg-[#dcfce7] border-2 border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold">T</div>
+              <div class="text-xs font-bold text-[#16a34a]">★</div>
+            </div>
+            <div class="bg-[#dcfce7] border-2 border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold">W</div>
+              <div class="text-xs font-bold text-[#16a34a]">★</div>
+            </div>
+            <div class="bg-[#FBE266] border-2 border-[#231718] rounded-lg py-1.5 shadow-[1.5px_1.5px_0px_#231718]">
+              <div class="text-[10px] font-bold">T</div>
+              <div class="text-xs font-bold text-[#231718]">88</div>
+            </div>
+            <div class="bg-[#dcfce7] border-2 border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold">F</div>
+              <div class="text-xs font-bold text-[#16a34a]">★</div>
+            </div>
+            <div class="bg-[#dcfce7] border-2 border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold">S</div>
+              <div class="text-xs font-bold text-[#16a34a]">★</div>
+            </div>
+            <div class="bg-white border-2 border-dashed border-[#231718] rounded-lg py-1.5">
+              <div class="text-[10px] font-bold text-slate-400">S</div>
+              <div class="text-xs font-bold text-slate-400">zz</div>
+            </div>
+          </div>
+
+          <!-- Bedtime Target Setter -->
+          <div class="bg-[#fce7f3] rounded-xl p-2.5 border-2 border-[#231718] flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono font-bold text-[#be123c]">TARGET BEDTIME</div>
+              <div class="text-xs font-bold text-[#231718]">Wind-down alert</div>
+            </div>
+            <input
+              type="time"
+              id="targetBedtimeInput"
+              value="23:30"
+              onchange="updateBedtimeAlert(this.value)"
+              class="bg-white border-2 border-[#231718] rounded-lg px-2 py-1 text-xs font-mono font-bold text-[#231718]"
+            />
+          </div>
+          <p id="bedtimeCountdownMsg" class="text-[11px] font-semibold text-[#5c4345] mt-2 text-center">
+            🐰 Kichy Plush says: Wind down by 11:30 PM!
+          </p>
+        </section>
+
+        <!-- =====================================================================
+             COMPONENT 5: kotatsu-journal-log
+             ===================================================================== -->
+        <section
+          id="kotatsu-journal-log"
+          data-ui-component="kotatsu-journal-log"
+          data-component-id="UI-05"
+          data-purpose="Pink Desk Notebook Dream Log, Evening Snack/Study Tags & Pre-Sleep Wind-Down Checklist"
+          class="manga-card-pink p-4"
+        >
+          <!-- AI Component Reference Tag -->
+          <span class="ai-spec-badge absolute -top-3.5 left-4">
+            <span>UI-05</span> &lt;kotatsu-journal-log&gt;
+          </span>
+
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[11px] font-mono font-bold text-[#9f1239]">PINK TABLE NOTEBOOK</span>
+              <h2 class="text-base font-bold text-[#231718]">Dream &amp; Evening Log</h2>
+            </div>
+            <span class="text-lg" title="Potato Chips & Hibiscus Iced Tea">🍟🧋</span>
+          </div>
+
+          <!-- Evening Intake Tags -->
+          <div class="mb-3">
+            <div class="text-[11px] font-bold text-[#231718] mb-1.5">Evening Factors (Tap to toggle):</div>
+            <div class="flex flex-wrap gap-1.5" id="eveningTagsContainer">
+              <button type="button" onclick="toggleEveningTag(this)" class="ink-btn bg-[#FBE266] text-[#231718] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                ✓ Studied Geometry
+              </button>
+              <button type="button" onclick="toggleEveningTag(this)" class="ink-btn bg-white text-[#231718] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                🥔 Potato Chips
+              </button>
+              <button type="button" onclick="toggleEveningTag(this)" class="ink-btn bg-[#FBE266] text-[#231718] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                ✓ Hibiscus Tea (Decaf)
+              </button>
+              <button type="button" onclick="toggleEveningTag(this)" class="ink-btn bg-white text-[#231718] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                📱 Late Flip-Phone
+              </button>
+            </div>
+          </div>
+
+          <!-- Pre-Sleep Wind-Down Checklist -->
+          <div class="bg-[#FDF6E9] rounded-xl p-2.5 border-2 border-[#231718] mb-3 space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 accent-[#e85d88] rounded border-2 border-[#231718]" />
+              <span>Close pink venetian blinds</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 accent-[#e85d88] rounded border-2 border-[#231718]" />
+              <span>Set Boombox sleep timer</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-[#e85d88] rounded border-2 border-[#231718]" />
+              <span>Put away geometry workbook</span>
+            </label>
+          </div>
+
+          <!-- Spiral Lined Dream Note Input -->
+          <div>
+            <label for="dreamNoteTextarea" class="block text-[11px] font-bold text-[#231718] mb-1">
+              ✍️ Dream Memo:
+            </label>
+            <textarea
+              id="dreamNoteTextarea"
+              rows="3"
+              class="lined-notebook w-full rounded-xl border-2 border-[#231718] p-2.5 text-[#231718] focus:outline-none focus:ring-2 focus:ring-[#45E3FF]"
+              placeholder="Write what you dreamed about..."
+            >Flying over sunset rooftops with glowing green star stickers guiding the way...</textarea>
+            <div class="flex items-center justify-between mt-2">
+              <span id="dreamSavedFeedback" class="text-[11px] font-bold text-[#15803d] opacity-0 transition-opacity">
+                ★ Saved to notebook!
+              </span>
+              <button
+                type="button"
+                onclick="saveDreamNote()"
+                class="ink-btn bg-[#e85d88] text-white text-xs font-bold px-3 py-1.5 rounded-xl"
+              >
+                Save Entry
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==================== INTERACTIVE JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. SLEEP DATA STORE FOR MULTIPLE NIGHTS (THURSDAY, WEDNESDAY, TUESDAY)
+    // -------------------------------------------------------------------------
+    const sleepNightsData = [
+      {
+        dayLabel: 'Thursday (Last Night)',
+        score: 88,
+        badge: 'RESTED ★',
+        totalDuration: '7h 42m',
+        window: '11:48 PM → 07:30 AM',
+        efficiency: '94%',
+        remDeep: '3h 35m',
+        bpm: '58 bpm',
+        remText: '1h 50m',
+        deepText: '1h 45m',
+        lightText: '3h 52m',
+        timeAxis: ['11:48 PM', '01:30 AM', '03:30 AM', '05:30 AM', '07:30 AM'],
+        segments: [
+          { stage: 'LIGHT', time: '11:48 PM - 12:15 AM', mins: 27 },
+          { stage: 'DEEP',  time: '12:15 AM - 01:05 AM', mins: 50 },
+          { stage: 'LIGHT', time: '01:05 AM - 01:35 AM', mins: 30 },
+          { stage: 'REM',   time: '01:35 AM - 02:05 AM', mins: 30 },
+          { stage: 'LIGHT', time: '02:05 AM - 02:40 AM', mins: 35 },
+          { stage: 'DEEP',  time: '02:40 AM - 03:35 AM', mins: 55 },
+          { stage: 'LIGHT', time: '03:35 AM - 04:15 AM', mins: 40 },
+          { stage: 'REM',   time: '04:15 AM - 04:55 AM', mins: 40 },
+          { stage: 'AWAKE', time: '04:55 AM - 05:05 AM', mins: 10 },
+          { stage: 'LIGHT', time: '05:05 AM - 06:00 AM', mins: 55 },
+          { stage: 'REM',   time: '06:00 AM - 06:40 AM', mins: 40 },
+          { stage: 'LIGHT', time: '06:40 AM - 07:30 AM', mins: 50 }
+        ]
+      },
+      {
+        dayLabel: 'Wednesday Night',
+        score: 79,
+        badge: 'COZY ☾',
+        totalDuration: '6h 55m',
+        window: '12:25 AM → 07:20 AM',
+        efficiency: '89%',
+        remDeep: '2h 55m',
+        bpm: '62 bpm',
+        remText: '1h 25m',
+        deepText: '1h 30m',
+        lightText: '3h 40m',
+        timeAxis: ['12:25 AM', '02:00 AM', '03:45 AM', '05:30 AM', '07:20 AM'],
+        segments: [
+          { stage: 'LIGHT', time: '12:25 AM - 12:55 AM', mins: 30 },
+          { stage: 'DEEP',  time: '12:55 AM - 01:45 AM', mins: 50 },
+          { stage: 'LIGHT', time: '01:45 AM - 02:20 AM', mins: 35 },
+          { stage: 'REM',   time: '02:20 AM - 02:50 AM', mins: 30 },
+          { stage: 'AWAKE', time: '02:50 AM - 03:05 AM', mins: 15 },
+          { stage: 'DEEP',  time: '03:05 AM - 03:45 AM', mins: 40 },
+          { stage: 'LIGHT', time: '03:45 AM - 04:45 AM', mins: 60 },
+          { stage: 'REM',   time: '04:45 AM - 05:40 AM', mins: 55 },
+          { stage: 'LIGHT', time: '05:40 AM - 07:20 AM', mins: 100 }
+        ]
+      },
+      {
+        dayLabel: 'Tuesday Night',
+        score: 93,
+        badge: 'DREAMY ✨',
+        totalDuration: '8h 15m',
+        window: '11:15 PM → 07:30 AM',
+        efficiency: '96%',
+        remDeep: '4h 05m',
+        bpm: '56 bpm',
+        remText: '2h 05m',
+        deepText: '2h 00m',
+        lightText: '4h 05m',
+        timeAxis: ['11:15 PM', '01:15 AM', '03:15 AM', '05:15 AM', '07:30 AM'],
+        segments: [
+          { stage: 'LIGHT', time: '11:15 PM - 11:40 PM', mins: 25 },
+          { stage: 'DEEP',  time: '11:40 PM - 12:45 AM', mins: 65 },
+          { stage: 'REM',   time: '12:45 AM - 01:25 AM', mins: 40 },
+          { stage: 'LIGHT', time: '01:25 AM - 02:15 AM', mins: 50 },
+          { stage: 'DEEP',  time: '02:15 AM - 03:10 AM', mins: 55 },
+          { stage: 'REM',   time: '03:10 AM - 03:55 AM', mins: 45 },
+          { stage: 'LIGHT', time: '03:55 AM - 05:10 AM', mins: 75 },
+          { stage: 'REM',   time: '05:10 AM - 05:50 AM', mins: 40 },
+          { stage: 'LIGHT', time: '05:50 AM - 07:30 AM', mins: 100 }
+        ]
+      }
+    ];
+
+    let currentNightIndex = 0;
+    let activeStageFilter = 'ALL';
+
+    const stageVisualConfig = {
+      AWAKE: { heightPct: 92, color: '#fb7185', label: 'Awake' },
+      REM:   { heightPct: 68, color: '#45E3FF', label: 'REM Sleep' },
+      LIGHT: { heightPct: 44, color: '#FBE266', label: 'Light Sleep' },
+      DEEP:  { heightPct: 24, color: '#6BFF6B', label: 'Deep Sleep' }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. RENDER HYPNOGRAM & UPDATE HOLOGRAM FLIP PHONE
+    // -------------------------------------------------------------------------
+    function selectNight(index) {
+      currentNightIndex = index;
+      const night = sleepNightsData[index];
+
+      document.querySelectorAll('.night-tab').forEach((btn, i) => {
+        if (i === index) {
+          btn.classList.add('bg-[#231718]', 'text-[#5EEAD4]');
+        } else {
+          btn.classList.remove('bg-[#231718]', 'text-[#5EEAD4]');
+        }
+      });
+
+      document.getElementById('holoScoreValue').textContent = night.score;
+      document.getElementById('holoScoreBadge').textContent = night.badge;
+      document.getElementById('holoTotalDuration').textContent = night.totalDuration;
+      document.getElementById('holoSleepWindow').textContent = night.window;
+      document.getElementById('holoEfficiency').textContent = night.efficiency;
+      document.getElementById('holoRemDeep').textContent = night.remDeep;
+      document.getElementById('holoBpm').textContent = night.bpm;
+
+      document.getElementById('statRemTime').textContent = night.remText;
+      document.getElementById('statDeepTime').textContent = night.deepText;
+      document.getElementById('statLightTime').textContent = night.lightText;
+
+      const axisEl = document.getElementById('hypnogramTimeAxis');
+      axisEl.innerHTML = night.timeAxis.map(t => `<span>${t}</span>`).join('');
+
+      renderHypnogramBars();
+    }
+
+    function renderHypnogramBars() {
+      const night = sleepNightsData[currentNightIndex];
+      const container = document.getElementById('hypnogramChartContainer');
+      const totalMins = night.segments.reduce((acc, s) => acc + s.mins, 0);
+
+      const guides = `
+        <div class="absolute inset-x-0 top-1/4 border-t border-dashed border-slate-700/70 pointer-events-none"></div>
+        <div class="absolute inset-x-0 top-2/4 border-t border-dashed border-slate-700/70 pointer-events-none"></div>
+        <div class="absolute inset-x-0 top-3/4 border-t border-dashed border-slate-700/70 pointer-events-none"></div>
+      `;
+
+      const barsHtml = night.segments.map((seg) => {
+        const cfg = stageVisualConfig[seg.stage];
+        const widthPct = ((seg.mins / totalMins) * 100).toFixed(2);
+        const dimmed = activeStageFilter !== 'ALL' && activeStageFilter !== seg.stage;
+
+        return `
+          <div
+            onmouseenter="updateCrtHover('${cfg.label}', '${seg.time}', ${seg.mins})"
+            onmouseleave="resetCrtHover()"
+            style="width: ${widthPct}%; height: ${cfg.heightPct}%; background-color: ${cfg.color}; opacity: ${dimmed ? 0.22 : 0.95};"
+            class="rounded-t-md border border-slate-950 transition-all duration-200 hover:brightness-125 cursor-pointer relative z-10"
+            title="${cfg.label}: ${seg.time} (${seg.mins}m)"
+          ></div>
+        `;
+      }).join('');
+
+      container.innerHTML = guides + barsHtml;
+    }
+
+    function highlightSleepStage(stage) {
+      activeStageFilter = stage;
+      document.querySelectorAll('.stage-filter-btn').forEach(btn => {
+        if (btn.dataset.stageBtn === stage) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-[#FBE266]');
+        } else {
+          btn.classList.remove('bg-[#FBE266]');
+          btn.classList.add('bg-white');
+        }
+      });
+      renderHypnogramBars();
+    }
+
+    function updateCrtHover(stageLabel, timeRange, mins) {
+      document.getElementById('crtHoverReadout').textContent = `${stageLabel} • ${timeRange} (${mins}m)`;
+    }
+
+    function resetCrtHover() {
+      document.getElementById('crtHoverReadout').textContent = 'Hover bars to inspect sleep cycle';
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. STUDIO CANVAS BACKDROP SWITCHER (CLEAN PAPER VS. MIDNIGHT STUDIO)
+    // -------------------------------------------------------------------------
+    function setStudioSurface(mode) {
+      const paperBtn = document.getElementById('canvasPaperBtn');
+      const darkBtn = document.getElementById('canvasDarkBtn');
+      const statusText = document.getElementById('studioThemeStatus');
+
+      if (mode === 'paper') {
+        document.body.classList.remove('studio-dark');
+        paperBtn.classList.add('bg-[#FBE266]');
+        paperBtn.classList.remove('bg-white');
+        darkBtn.classList.add('bg-white');
+        darkBtn.classList.remove('bg-[#45E3FF]');
+        statusText.textContent = 'Clean Paper Canvas';
+      } else {
+        document.body.classList.add('studio-dark');
+        darkBtn.classList.add('bg-[#45E3FF]');
+        darkBtn.classList.remove('bg-white');
+        paperBtn.classList.add('bg-white');
+        paperBtn.classList.remove('bg-[#FBE266]');
+        statusText.textContent = 'Midnight Studio Canvas';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. AI COMPONENT BLUEPRINT OVERLAY TOGGLE
+    // -------------------------------------------------------------------------
+    let aiBlueprintEnabled = false;
+
+    function toggleAiBlueprint() {
+      aiBlueprintEnabled = !aiBlueprintEnabled;
+      document.body.classList.toggle('ai-blueprint-active', aiBlueprintEnabled);
+
+      const btn = document.getElementById('toggleAiBlueprintBtn');
+      const stateText = document.getElementById('aiBlueprintStateText');
+      const legend = document.getElementById('aiBlueprintLegend');
+
+      btn.setAttribute('aria-pressed', String(aiBlueprintEnabled));
+      stateText.textContent = aiBlueprintEnabled ? 'ON' : 'OFF';
+
+      if (aiBlueprintEnabled) {
+        legend.classList.remove('hidden');
+        btn.classList.remove('bg-[#0f172a]', 'text-[#45E3FF]');
+        btn.classList.add('bg-[#45E3FF]', 'text-[#0f172a]');
+      } else {
+        legend.classList.add('hidden');
+        btn.classList.remove('bg-[#45E3FF]', 'text-[#0f172a]');
+        btn.classList.add('bg-[#0f172a]', 'text-[#45E3FF]');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ENVIRONMENT WIDGET CONTROLS (LAMP, FAN, BLINDS, STICKERS)
+    // -------------------------------------------------------------------------
+    let deskLampOn = true;
+    let fanSpeedIndex = 1;
+    const fanStates = [
+      { label: 'OFF', cssClass: 'fan-stopped', pillBg: '#e2e8f0' },
+      { label: 'LOW', cssClass: 'fan-spinning-low', pillBg: '#5EEAD4' },
+      { label: 'HIGH', cssClass: 'fan-spinning-high', pillBg: '#FBE266' }
+    ];
+
+    function toggleDeskLamp() {
+      deskLampOn = !deskLampOn;
+      const pill = document.getElementById('lampStatusPill');
+      const bulb = document.getElementById('lampSvgBulb');
+      const subText = document.getElementById('lampSubText');
+
+      if (deskLampOn) {
+        pill.textContent = 'ON';
+        pill.style.backgroundColor = '#FBE266';
+        bulb.setAttribute('fill', '#FBE266');
+        subText.textContent = 'Warm amber bulb active';
+      } else {
+        pill.textContent = 'OFF';
+        pill.style.backgroundColor = '#e2e8f0';
+        bulb.setAttribute('fill', '#cbd5e1');
+        subText.textContent = 'Lamp switched off';
+      }
+    }
+
+    function cycleElectricFan() {
+      fanSpeedIndex = (fanSpeedIndex + 1) % fanStates.length;
+      const state = fanStates[fanSpeedIndex];
+      const blades = document.getElementById('fanBladesGroup');
+      const pill = document.getElementById('fanStatusPill');
+
+      blades.setAttribute('class', state.cssClass);
+      pill.textContent = state.label;
+      pill.style.backgroundColor = state.pillBg;
+    }
+
+    function updateBlindsShade(val) {
+      document.getElementById('blindsValueLabel').textContent = `${val}%`;
+    }
+
+    function updateStickersGlow(val) {
+      document.getElementById('stickersValueLabel').textContent = `${val}%`;
+      const opacity = val / 100;
+      document.documentElement.style.setProperty('--sticker-glow-opacity', opacity.toFixed(2));
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. BOOMBOX AMBIENT SOUNDSCAPE SYNTHESIZER (WEB AUDIO API)
+    // -------------------------------------------------------------------------
+    let audioCtx = null;
+    let activeNoiseNode = null;
+    let masterGainNode = null;
+    let chimeInterval = null;
+    let isBoomboxPlaying = false;
+    let selectedTrack = 'rain';
+
+    const trackNames = {
+      rain: 'RAIN ON BLINDS',
+      fan: 'PINK FAN HUM',
+      cicada: 'DUSK WIND CHIMES',
+      tape: 'LO-FI TAPE HISS'
+    };
+
+    function selectAmbientTrack(trackKey) {
+      selectedTrack = trackKey;
+      document.querySelectorAll('.track-select-btn').forEach(btn => {
+        if (btn.dataset.trackBtn === trackKey) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-[#FBE266]');
+        } else {
+          btn.classList.remove('bg-[#FBE266]');
+          btn.classList.add('bg-white');
+        }
+      });
+
+      if (isBoomboxPlaying) {
+        startBoomboxAudio();
+      } else {
+        document.getElementById('boomboxLcdDisplay').textContent = `■ READY: ${trackNames[trackKey]}`;
+      }
+    }
+
+    function toggleBoomboxAudio() {
+      if (isBoomboxPlaying) {
+        stopBoomboxAudio();
+      } else {
+        startBoomboxAudio();
+      }
+    }
+
+    function startBoomboxAudio() {
+      stopBoomboxAudio(true);
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const volVal = Number(document.getElementById('boomboxVolumeSlider').value) / 100;
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.setValueAtTime(volVal * 0.25, audioCtx.currentTime);
+        masterGainNode.connect(audioCtx.destination);
+
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (selectedTrack === 'fan') {
+            output[i] = (lastOut + (0.03 * white)) / 1.03;
+            lastOut = output[i];
+            output[i] *= 2.8;
+          } else if (selectedTrack === 'rain') {
+            output[i] = (lastOut + (0.08 * white)) / 1.08;
+            lastOut = output[i];
+            output[i] *= 1.6;
+          } else {
+            output[i] = white * 0.35;
+          }
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(
+          selectedTrack === 'fan' ? 220 : selectedTrack === 'rain' ? 950 : 1400,
+          audioCtx.currentTime
+        );
+
+        whiteNoise.connect(filter);
+        filter.connect(masterGainNode);
+        whiteNoise.start(0);
+        activeNoiseNode = whiteNoise;
+
+        if (selectedTrack === 'cicada') {
+          const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+          const playChime = () => {
+            if (!audioCtx || !isBoomboxPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const chimeGain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], audioCtx.currentTime);
+            chimeGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            chimeGain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.05);
+            chimeGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+            osc.connect(chimeGain);
+            chimeGain.connect(masterGainNode);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.9);
+          };
+          playChime();
+          chimeInterval = setInterval(playChime, 2600);
+        }
+
+        isBoomboxPlaying = true;
+        document.getElementById('boomboxPlayIcon').textContent = '❚❚';
+        document.getElementById('boomboxPlayText').textContent = 'PAUSE';
+        document.getElementById('boomboxLcdDisplay').textContent = `▶ PLAYING: ${trackNames[selectedTrack]}`;
+        document.getElementById('leftSpeakerCone').classList.add('scale-125');
+        document.getElementById('rightSpeakerCone').classList.add('scale-125');
+      } catch (err) {
+        document.getElementById('boomboxLcdDisplay').textContent = `▶ SIMULATING: ${trackNames[selectedTrack]}`;
+      }
+    }
+
+    function stopBoomboxAudio(keepState = false) {
+      if (activeNoiseNode) {
+        try { activeNoiseNode.stop(); } catch (e) {}
+        activeNoiseNode = null;
+      }
+      if (chimeInterval) {
+        clearInterval(chimeInterval);
+        chimeInterval = null;
+      }
+      if (!keepState) {
+        isBoomboxPlaying = false;
+        document.getElementById('boomboxPlayIcon').textContent = '▶';
+        document.getElementById('boomboxPlayText').textContent = 'PLAY';
+        document.getElementById('boomboxLcdDisplay').textContent = `■ STOPPED // ${trackNames[selectedTrack]}`;
+        document.getElementById('leftSpeakerCone').classList.remove('scale-125');
+        document.getElementById('rightSpeakerCone').classList.remove('scale-125');
+      }
+    }
+
+    function updateBoomboxVolume(val) {
+      document.getElementById('boomboxVolumeLabel').textContent = `${val}%`;
+      if (masterGainNode && audioCtx) {
+        masterGainNode.gain.setValueAtTime((Number(val) / 100) * 0.25, audioCtx.currentTime);
+      }
+    }
+
+    function updateSleepTimerLabel(mins) {
+      if (isBoomboxPlaying) {
+        const suffix = mins === '0' ? '∞ LOOP' : `${mins}M TIMER`;
+        document.getElementById('boomboxLcdDisplay').textContent = `▶ ${trackNames[selectedTrack]} (${suffix})`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. KOTATSU JOURNAL & CALENDAR INTERACTIONS
+    // -------------------------------------------------------------------------
+    function toggleEveningTag(btn) {
+      const isSelected = btn.classList.contains('bg-[#FBE266]');
+      const label = btn.textContent.replace(/^✓\s*/, '');
+      if (isSelected) {
+        btn.classList.remove('bg-[#FBE266]');
+        btn.classList.add('bg-white');
+        btn.textContent = label;
+      } else {
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-[#FBE266]');
+        btn.textContent = `✓ ${label}`;
+      }
+    }
+
+    function saveDreamNote() {
+      const feedback = document.getElementById('dreamSavedFeedback');
+      feedback.style.opacity = '1';
+      setTimeout(() => {
+        feedback.style.opacity = '0';
+      }, 2400);
+    }
+
+    function updateBedtimeAlert(timeVal) {
+      if (!timeVal) return;
+      const [hh, mm] = timeVal.split(':').map(Number);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      const mmStr = String(mm).padStart(2, '0');
+      document.getElementById('bedtimeCountdownMsg').textContent =
+        `🐰 Kichy Plush says: Wind down by ${h12}:${mmStr} ${ampm}!`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZE ON PAGE LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      selectNight(0);
+      updateBlindsShade(80);
+      updateStickersGlow(90);
+    });
+  </script>
+</body>
+</html>
