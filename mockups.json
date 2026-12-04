@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "mockups": [
+    {
+      "id": "cyberpunk_ui",
+      "folder": "cyberpunk_ui",
+      "title": "Cyberpunk HUD Inventory Interface",
+      "subtitle": "Neon-on-void inventory HUD with a light variant; the canonical dark build is the folder default.",
+      "density": "enterprise",
+      "tags": ["cyberpunk", "hud", "inventory", "neon", "dark", "light", "game-ui"],
+      "palette": ["#FFEE00", "#B026FF", "#8B85A1", "#332D47"],
+      "prompt": "Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        { "path": "index.html", "label": "Inventory HUD (dark)", "variant": "dark", "default": true }
+      ],
+      "references": [],
+      "order": 1,
+      "status": "live",
+      "note": "Folder also contains three .mp4 reference clips. A light-mode variant exists as a loose root mockup (cyberpunk_hud_inventory_interface_light.html) and is moved into this theme in Phase 2."
+    },
+    {
+      "id": "first_order_ui",
+      "folder": "first_order_ui",
+      "title": "First Order UI Component Kit",
+      "subtitle": "Star Wars Galactic Empire and First Order bridge console design system, with a separate bridge console mockup.",
+      "density": "enterprise",
+      "tags": ["star-wars", "first-order", "design-system", "component-kit", "bridge", "console"],
+      "palette": ["#FF122B", "#8D97AB", "#3FE0D0", "#1F2433"],
+      "prompt": "Now do a Star Wars Empire UI UX html interface mockup for web elements. Take great care in the strong colors, box design, font style, etc",
+      "prompt_reconstructed": false,
+      "pages": [
+        { "path": "index.html", "label": "Component Kit", "variant": "default", "default": true },
+        { "path": "first_order_bridge_tactical_console_dark-red_and_light-white.html", "label": "Bridge Console", "variant": "bridge-console", "default": false }
+      ],
+      "references": [],
+      "order": 2,
+      "status": "live"
+    },
+    {
+      "id": "gundam_ui",
+      "folder": "gundam_ui",
+      "title": "HOME-SPEC // Personal Household Inventory UI System",
+      "subtitle": "Consumer home inventory app styled as mechanical line-art schematics and exploded technical blueprints.",
+      "density": "consumer",
+      "tags": ["gundam", "mecha", "inventory", "consumer", "blueprint", "negative-space"],
+      "palette": ["#111318", "#D63638", "#F2A922", "#3B82C4"],
+      "prompt": "Generate a one page html mockup for a inventory web app for homes, not enterprise. lots of negative space, preserve color, style, and everything else necessary to show UI components. have some interactivity, and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": false,
+      "pages": [
+        { "path": "index.html", "label": "Household Inventory", "variant": "default", "default": true }
+      ],
+      "references": ["gundam_ui/df87aaab-7c59-4c4a-9a64-7243ef08d145.jpg"],
+      "order": 3,
+      "status": "live"
+    },
+    {
+      "id": "harry_potter_moodboard_ui",
+      "folder": "harry_potter_moodboard_ui",
+      "title": "Gothic Old English Resume & Portfolio Template",
+      "subtitle": "Antique parchment, crimson wax seals and blackletter typography translated into a print-ready CV.",
+      "density": "consumer",
+      "tags": ["harry-potter", "gothic", "blackletter", "moodboard", "resume", "parchment"],
+      "palette": ["#DBB053", "#B88A2E", "#9E1B22", "#4A090C"],
+      "prompt": "This is my moodboard. I want to create a gothic, old english website about my resume. Create a one page html template, that conveys the feeling like one would get from this moodboard. the html template should show typical web elements for a resume/portfolio page.",
+      "prompt_reconstructed": false,
+      "pages": [
+        { "path": "index.html", "label": "Resume & Portfolio", "variant": "default", "default": true }
+      ],
+      "references": ["harry_potter_moodboard_ui/d1556b6f-dbad-4822-a17c-3f59b8050bdf.jpg"],
+      "order": 4,
+      "status": "live"
+    },
+    {
+      "id": "metro_ui",
+      "folder": "metro_ui",
+      "title": "Metro UI Personal Branding Portfolio",
+      "subtitle": "Personal branding page in Microsoft's authentic Windows 8 / Windows Phone Metro design language.",
+      "density": "consumer",
+      "tags": ["metro", "windows-8", "tiles", "portfolio", "flat", "personal-branding"],
+      "palette": ["#2D2D30", "#0078D7", "#1D1D1D", "#FFFFFF"],
+      "prompt": "Create a interactive html mockup for a personal branding website using Microsoft's Metro UI styling.",
+      "prompt_reconstructed": false,
+      "pages": [
+        { "path": "index.html", "label": "Start Screen Portfolio", "variant": "default", "default": true }
+      ],
+      "references": [],
+      "order": 5,
+      "status": "live",
+      "note": "reference image pending intake from references/257599_Microsoft_50_47_METRO.webp in Phase 2"
+    },
+    {
+      "id": "shoes_ui",
+      "folder": "shoes_ui",
+      "title": "VECTRA // TREAD — CARBON & PHOSPHOR 2026",
+      "subtitle": "Industrial breakbeat landing page built from the surface textures and palette of technical footwear.",
+      "density": "consumer",
+      "tags": ["footwear", "music", "landing-page", "industrial", "texture", "carbon"],
+      "palette": ["#B8FF66", "#D6E2BE", "#8D9391", "#B4BAB8"],
+      "prompt": "These are reference images of part of a shoe. Use this reference to create an interactive html mockup for a promotional landing page of a music band.",
+      "prompt_reconstructed": false,
+      "pages": [
+        { "path": "index.html", "label": "Tread Landing", "variant": "default", "default": true }
+      ],
+      "references": [
+        "shoes_ui/8bcc06af-f0fc-420b-80da-5ae791fad382.png",
+        "shoes_ui/ae48bce4-fe62-4d64-b0bc-8792d61d01ee.jpg",
+        "shoes_ui/fe6ff22d-bcf7-4c8b-98b3-6042d724761f.jpg",
+        "shoes_ui/JORDANTRIANGLEPFa.png",
+        "shoes_ui/JORDANTRIANGLEPFb.png",
+        "shoes_ui/JORDANTRIANGLEPFc.png"
+      ],
+      "order": 6,
+      "status": "live",
+      "note": "dashboard.png is a Prism Folio prayer-times screenshot parked for a future theme; it moves to references/parking/ in Phase 2."
+    },
+    {
+      "id": "teenage_engineering_ui",
+      "folder": "teenage_engineering_ui",
+      "title": "WTRP — Weather Telemetry Relay Platform",
+      "subtitle": "Orange-on-grey telemetry relay console; the author's reference for the teenage-engineering family.",
+      "density": "enterprise",
+      "tags": ["telemetry", "engineering", "weather", "relay", "orange", "console"],
+      "palette": ["#FF5500", "#F24E1E", "#56585C", "#9CA3AF"],
+      "prompt": "Generate a one page html mockup for a weather telemetry relay platform: a dense operations console in industrial orange and cool grey, with clear separation between monitoring panels, live feed rows and control clusters for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        { "path": "index.html", "label": "Relay Platform", "variant": "default", "default": true }
+      ],
+      "references": [
+        "teenage_engineering_ui/8dc2579888b1251cf4954b35dc13d7f599607cc2ead9de626131d34e5154448b.avif"
+      ],
+      "order": 7,
+      "status": "live",
+      "note": "Migrated by the author from wtrp_weather_telemetry_relay_platform.html; the .avif reference is still unidentified and is renamed in Phase 2."
+    },
+    {
+      "id": "yumeroom_ui",
+      "folder": "yumeroom_ui",
+      "title": "YumeRoom 2000 — Isolated UI Components Sleep Tracker",
+      "subtitle": "Lo-fi Y2K bedroom sleep tracker broken into isolated components; the full mockup ships as a sibling page.",
+      "density": "consumer",
+      "tags": ["y2k", "lo-fi", "sleep-tracker", "components", "bedroom", "pink"],
+      "palette": ["#231718", "#FBE266", "#45E3FF", "#E85D88"],
+      "prompt": "Generate a one page html mockup for a lo-fi Y2K bedroom sleep tracker, playful and soft with lots of negative space, preserving the warm pink-and-cream palette, with clear separation between each UI component for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        { "path": "index.html", "label": "Isolated Components", "variant": "components", "default": true }
+      ],
+      "references": ["yumeroom_ui/e2d3dbcf-bd44-4098-9e4a-7fcac5301aca.jpg"],
+      "order": 8,
+      "status": "live",
+      "note": "The full mockup (yumeroom_2000_lo_fi_y2k_bedroom_sleep_tracker.html) becomes full-mockup.html in Phase 2."
+    }
+  ]
+}
