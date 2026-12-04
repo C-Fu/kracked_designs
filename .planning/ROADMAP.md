@@ -35,7 +35,7 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
   - Publish from `master`; the author flips GitHub's default branch to `master` in Settings → Branches.
   - `references/` (~105 MB) is untracked everywhere. Only the 8 JPGs plus any **compressed** clips enter git; the four ~91 MB originals stay out via `%*.mp4` until the author supplies compressed versions.
 - **`.nojekyll` at the repo root.** Without it Jekyll would convert each folder's `README.md` into an `index.html` that collides with the mockup. Verified constraint: every theme folder has both files.
-- **Exclude internal planning** from the published site. `.planning/` becomes public on Pages once `master` deploys (`.nojekyll` does not hide dotfolders). Decide the mechanism (e.g. GitHub Pages source subdirectory, a build-free allowlist, or “accept and document”) and implement it.
+- **Handle internal planning visibility — decision forced by the hosting model.** Verified: GitHub Pages excludes dotfolders **only via Jekyll**; with `.nojekyll` present the tree is served verbatim, so `.planning/` **will be public** at `/.planning/`. Excluding it would require either a build step, a `gh-pages`-style published branch, or relocating it — all of which conflict with PROJECT.md's hosting constraints and GSD's hardcoded `.planning/` paths. Therefore the requirement is met by: guaranteeing `.planning/` contains **no secrets** (`.gitignore` + `.gitattributes` guard `git.env`), adding a `robots.txt` that disallows `/.planning/`, and documenting the exposure as accepted-by-design in the root README.
 - **`mockups.json` manifest** — the single source of truth: one entry per theme folder with `folder`, title, subtitle, `density` (`consumer`|`enterprise`), `tags[]`, `palette[]` (hex), `prompt`, `prompt_reconstructed` (bool), `pages[]` (with `variant` + `default` for multi-page folders), `references[]`, order, status. POSIX paths only. Seeded from the 8 existing folders; the remaining entries are added in Phase 2.
 - **`scripts/catalog.mjs` validator** (`validate` / `--check`): asserts folder naming, `index.html` presence, no stray root `.html`, manifest↔disk parity, README links resolve, and that every mockup is self-contained (no relative asset `src`/`href`, no `X-Frame-Options`/`frame-ancestors`, no `window.top`/`parent` access). Non-zero exit on failure.
 - **`scripts/reorganize.mjs` skeleton**: reads moves from a declared move table, dry-run by default, `git mv` for tracked files via `execFile`, idempotent (re-running is a no-op), verifies byte-identity by hash.
@@ -46,7 +46,7 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 2. Visiting the live Pages URL serves the repo tree unmodified — no folder's mockup has been replaced by a rendered README.
 3. `node scripts/catalog.mjs validate` exits 0 against the current (pre-move) tree and prints a manifest↔disk summary.
 4. Deleting a manifest entry or renaming a mockup makes the validator exit non-zero with a message naming the offending folder.
-5. `.planning/` (or its contents) is not reachable from the published site, and that decision is recorded in the root README.
+5. No secret is committed to any published path, `robots.txt` disallows `/.planning/`, and the acceptance of `.planning/` being publicly readable is documented in the root README (corrected from the original "not reachable", which is unachievable under a `.nojekyll` root deploy).
 
 **Plans:** 4 plans
 

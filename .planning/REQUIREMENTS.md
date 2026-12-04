@@ -9,12 +9,12 @@ Requirements for the first published milestone. Each maps to exactly one roadmap
 
 ### Repository Foundation
 
-- [ ] **FNDN-01**: Every existing mockup, theme folder and reference asset is committed verbatim in a baseline commit before any file moves, so every later change is diffable and revertable
+- [ ] **FNDN-01**: Every existing mockup, theme folder and reference asset is brought under version control on the published branch with its history intact (a branch reconciliation replacing the originally-planned baseline commit), and every file is byte-identical before and after
 - [ ] **FNDN-02**: The published Pages tree is served byte-for-byte from the repo root (no Jekyll processing, no markdown-to-index collisions)
 - [ ] **FNDN-03**: A single machine-readable manifest lists every theme folder, its pages, title, density, tags, palette, prompt and reference assets
 - [ ] **FNDN-04**: A zero-dependency Node script verifies the on-disk layout against the manifest (folder conventions, missing files, stray root mockups, broken README links, non-self-contained mockups) and exits non-zero on failure
 - [ ] **FNDN-05**: The file moves are scripted and idempotent — re-running them on an already-reorganised tree is a no-op, and every moved mockup is byte-identical (verified) to its original
-- [ ] **FNDN-06**: Internal planning artefacts are excluded from the published site
+- [ ] **FNDN-06**: Internal planning artefacts cannot leak secrets into the published site: no secret-bearing file is tracked, `robots.txt` disallows `/.planning/`, and the fact that `.planning/` is publicly readable under a `.nojekyll` root deploy is documented rather than denied
 
 ### Theme Organisation
 
