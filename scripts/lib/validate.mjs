@@ -1,0 +1,314 @@
+/**
+ * Structural checks for kracked_designs.
+ *
+ * Pure module: returns structured findings, never calls process.exit, never
+ * writes, never logs. The CLI (scripts/catalog.mjs) owns exit codes and output.
+ *
+ * Severity policy for Phase 1: the tree is mid-reorganisation, so state that
+ * Phase 2 is responsible for fixing is reported as a warning. Phase 2 promotes
+ * those codes to errors.
+ */
+
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join, dirname, extname } from 'node:path';
+
+import { loadManifest, normalisePath } from './manifest.mjs';
+
+const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
+
+// Codes that Phase 2 will promote to errors.
+export const PENDING_CODES = new Set([
+  'CHK-02-pending-reference',
+  'CHK-03-pending-move',
+  'CHK-05-backticked-path',
+]);
+
+const CODE_EXT = new Set(['.md', '.html', '.json', '.mjs', '.js', '.css', '.txt', '.yml', '.ps1', '.sh']);
+
+function finding(level, code, message, path) {
+  return path ? { level, code, message, path } : { level, code, message };
+}
+
+async function pathExists(p) {
+  try {
+    await stat(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function isDirectory(p) {
+  try {
+    return (await stat(p)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+async function listFilesRecursive(dir, skipDirs = new Set()) {
+  const out = [];
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const e of entries) {
+    if (skipDirs.has(e.name)) continue;
+    const full = join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await listFilesRecursive(full, skipDirs)));
+    else out.push(full);
+  }
+  return out;
+}
+
+/** CHK-01: theme folders match the naming convention. */
+async function checkFolderNames(rootDir, findings) {
+  const entries = await readdir(rootDir, { withFileTypes: true });
+  let folders = 0;
+  for (const e of entries) {
+    if (!e.isDirectory() || !e.name.endsWith('_ui')) continue;
+    folders++;
+    if (!FOLDER_RE.test(e.name)) {
+      findings.push(
+        finding('error', 'CHK-01-folder-name', `folder "${e.name}" does not match ${FOLDER_RE}`, e.name),
+      );
+    }
+  }
+  return folders;
+}
+
+/** CHK-02: manifest entries, pages and references exist on disk. */
+async function checkManifestEntries(rootDir, manifest, findings) {
+  let pages = 0;
+  for (const entry of manifest.mockups) {
+    const folderPath = join(rootDir, entry.folder);
+    if (!(await isDirectory(folderPath))) {
+      findings.push(
+        finding('error', 'CHK-02-missing-folder', `entry "${entry.id}": folder "${entry.folder}" does not exist`, entry.folder),
+      );
+      continue;
+    }
+    for (const page of entry.pages) {
+      pages++;
+      const pagePath = entry.folder === '.'
+        ? page.path
+        : `${entry.folder}/${page.path}`;
+      if (!(await pathExists(join(rootDir, pagePath)))) {
+        findings.push(
+          finding('error', 'CHK-02-missing-page', `entry "${entry.id}": page "${page.path}" missing at ${pagePath}`, pagePath),
+        );
+      }
+    }
+    for (const ref of entry.references) {
+      if (!(await pathExists(join(rootDir, ref)))) {
+        findings.push(
+          finding(
+            'warn',
+            'CHK-02-pending-reference',
+            `entry "${entry.id}": reference not yet in folder at ${ref} (Phase 2 intake)`,
+            ref,
+          ),
+        );
+      }
+    }
+  }
+  return pages;
+}
+
+/** CHK-03: every _ui folder is in the manifest; loose root html is pending. */
+async function checkCoverage(rootDir, manifest, findings) {
+  const known = new Set(manifest.mockups.map((m) => m.folder));
+  const entries = await readdir(rootDir, { withFileTypes: true });
+  for (const e of entries) {
+    if (e.isDirectory() && e.name.endsWith('_ui') && !known.has(e.name)) {
+      findings.push(
+        finding('error', 'CHK-03-unlisted-folder', `folder "${e.name}" exists on disk but has no manifest entry`, e.name),
+      );
+    }
+  }
+
+  const loose = [];
+  for (const e of entries) {
+    if (e.isFile() && extname(e.name) === '.html') loose.push(e.name);
+  }
+  for (const name of loose.sort()) {
+    findings.push(
+      finding('warn', 'CHK-03-pending-move', `loose root mockup "${name}" is scheduled for repositioning in Phase 2`, name),
+    );
+  }
+  return loose.length;
+}
+
+const EXTERNAL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|mailto:|javascript:|data:)/i;
+
+/** CHK-04: mockups are self-contained and iframe-safe. */
+async function checkSelfContained(rootDir, manifest, findings) {
+  const stats = { checked: 0, relativeAssets: 0, framing: 0, parentAccess: 0 };
+  for (const entry of manifest.mockups) {
+    for (const page of entry.pages) {
+      const rel = `${entry.folder}/${page.path}`;
+      const full = join(rootDir, rel);
+      if (!(await pathExists(full))) continue;
+      const html = await readFile(full, 'utf8');
+      stats.checked++;
+
+      const attrRe = /\b(?:src|href)\s*=\s*["']([^"']*)["']/gi;
+      let m;
+      while ((m = attrRe.exec(html)) !== null) {
+        const value = m[1].trim();
+        if (!value || EXTERNAL_RE.test(value)) continue;
+        findings.push(
+          finding('error', 'CHK-04-relative-asset', `${rel}: relative asset reference "${value}" is not self-contained`, rel),
+        );
+        stats.relativeAssets++;
+        break; // one finding per page is enough to fail
+      }
+
+      if (/<meta[^>]+http-equiv\s*=\s*["']?X-Frame-Options/i.test(html) || /frame-ancestors/i.test(html)) {
+        findings.push(finding('error', 'CHK-04-framing', `${rel}: sets X-Frame-Options / frame-ancestors and cannot be iframed`, rel));
+        stats.framing++;
+      }
+
+      if (/window\s*\.\s*(top|parent|frameElement)\b/.test(html)) {
+        findings.push(finding('warn', 'CHK-04-parent-access', `${rel}: accesses window.top/parent, which may break under an iframe`, rel));
+        stats.parentAccess++;
+      }
+    }
+  }
+  return stats;
+}
+
+/** Strip anchors/queries and reject externals for link resolution. */
+function resolveLinkTarget(value) {
+  const v = value.trim();
+  if (!v) return null;
+  if (EXTERNAL_RE.test(v)) return null;
+  const cleaned = v.split('#')[0].split('?')[0];
+  return cleaned || null;
+}
+
+/** CHK-05: links named in READMEs resolve. */
+async function checkReadmeLinks(rootDir, findings) {
+  const entries = await readdir(rootDir, { withFileTypes: true });
+  const readmes = [];
+  for (const e of entries) {
+    if (e.isDirectory() && e.name.endsWith('_ui')) {
+      const p = join(rootDir, e.name, 'README.md');
+      if (await pathExists(p)) readmes.push({ dir: join(rootDir, e.name), file: `${e.name}/README.md`, path: p });
+    }
+  }
+  const rootReadme = join(rootDir, 'README.md');
+  if (await pathExists(rootReadme)) readmes.push({ dir: rootDir, file: 'README.md', path: rootReadme });
+
+  let checked = 0;
+  for (const { dir, file, path } of readmes) {
+    const text = await readFile(path, 'utf8');
+    const targets = new Set();
+
+    for (const m of text.matchAll(/\]\(([^)\s]+)/g)) {
+      const t = resolveLinkTarget(m[1]);
+      if (t) targets.add(t);
+    }
+    for (const m of text.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+      const t = resolveLinkTarget(m[1]);
+      if (t) targets.add(t);
+    }
+    // Backticked filenames — the shoes_ui README uses this form.
+    for (const m of text.matchAll(/`([^`\s]+\.(?:html|png|jpe?g|webp|mp4|avif|md|pdf))`/gi)) {
+      targets.add(m[1].trim());
+    }
+
+    for (const t of targets) {
+      checked++;
+      if (!(await pathExists(join(dir, normalisePath(t))))) {
+        const isBackticked = !t.includes('/') && /\.(html|png|jpe?g|webp|mp4|avif|md|pdf)$/i.test(t);
+        findings.push(
+          finding(
+            'warn',
+            isBackticked ? 'CHK-05-backticked-path' : 'CHK-05-dead-link',
+            `${file}: "${t}" does not resolve on disk`,
+            file,
+          ),
+        );
+      }
+    }
+  }
+  return checked;
+}
+
+/** CHK-06: site text files decode as strict UTF-8. */
+async function checkEncoding(rootDir, findings) {
+  const files = await listFilesRecursive(rootDir, new Set(['.git', 'node_modules', '.planning']));
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let checked = 0;
+  for (const full of files) {
+    if (!CODE_EXT.has(extname(full).toLowerCase())) continue;
+    checked++;
+    const rel = full.slice(rootDir.length + 1).replace(/\\/g, '/');
+    const bytes = await readFile(full);
+    try {
+      const text = decoder.decode(bytes);
+      if (rel.endsWith('.json') && text.charCodeAt(0) === 0xfeff) {
+        findings.push(finding('warn', 'CHK-06-bom', `${rel}: UTF-8 BOM present`, rel));
+      }
+    } catch {
+      findings.push(finding('error', 'CHK-06-encoding', `${rel}: not valid UTF-8`, rel));
+    }
+  }
+  return checked;
+}
+
+/** CHK-07: the manifest itself is structurally valid. */
+function checkManifestShape(manifest, findings) {
+  // loadManifest already validated; this exists so a caller that passes a raw
+  // object still gets a finding instead of a throw.
+  try {
+    // eslint-disable-next-line no-unused-expressions
+    manifest.mockups.length;
+  } catch {
+    findings.push(finding('error', 'CHK-07-shape', 'manifest is missing a mockups array'));
+  }
+}
+
+/**
+ * Run every check. Returns { findings, summary }.
+ * @param {string} rootDir repo root
+ */
+export async function collectFindings(rootDir) {
+  const findings = [];
+  const summary = {
+    folders: 0,
+    manifestEntries: 0,
+    pages: 0,
+    looseRootHtml: 0,
+    readmeLinksChecked: 0,
+    filesEncodingChecked: 0,
+    selfContained: { checked: 0, relativeAssets: 0, framing: 0, parentAccess: 0 },
+    errors: 0,
+    warnings: 0,
+  };
+
+  let manifest;
+  try {
+    manifest = await loadManifest(rootDir);
+  } catch (err) {
+    findings.push(finding('error', 'CHK-07-shape', err.message, 'mockups.json'));
+    summary.errors = 1;
+    return { findings, summary };
+  }
+
+  checkManifestShape(manifest, findings);
+  summary.manifestEntries = manifest.mockups.length;
+  summary.folders = await checkFolderNames(rootDir, findings);
+  summary.pages = await checkManifestEntries(rootDir, manifest, findings);
+  summary.looseRootHtml = await checkCoverage(rootDir, manifest, findings);
+  summary.selfContained = await checkSelfContained(rootDir, manifest, findings);
+  summary.readmeLinksChecked = await checkReadmeLinks(rootDir, findings);
+  summary.filesEncodingChecked = await checkEncoding(rootDir, findings);
+
+  summary.errors = findings.filter((f) => f.level === 'error').length;
+  summary.warnings = findings.filter((f) => f.level === 'warn').length;
+  return { findings, summary };
+}

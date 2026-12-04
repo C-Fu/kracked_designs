@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * kracked_designs catalogue tooling.
+ *
+ *   node scripts/catalog.mjs validate   # structural checks for the whole repo
+ *   node scripts/catalog.mjs generate   # (Phase 4) regenerates the root index.html
+ *
+ * Exit codes
+ *   0 — no errors (warnings allowed)
+ *   1 — at least one error, or a warning under --strict
+ *   2 — bad usage
+ */
+
+import { parseArgs } from 'node:util';
+import { collectFindings, PENDING_CODES } from './lib/validate.mjs';
+
+const USAGE = `kracked_designs catalogue tooling
+
+Usage:
+  node scripts/catalog.mjs validate [--json] [--strict]
+  node scripts/catalog.mjs help
+
+Commands:
+  validate   Check folder conventions, manifest/disk parity, self-containment,
+             README links and UTF-8 encoding.
+  generate   Regenerate the root catalogue page. (Planned for Phase 4.)
+
+Options:
+  --json     Machine-readable output only
+  --strict   Treat warnings as errors
+
+Exit: 0 ok, 1 errors (or warnings with --strict), 2 bad usage`;
+
+function printHuman(result, { strict }) {
+  const { findings, summary } = result;
+  const errors = findings.filter((f) => f.level === 'error');
+  const warnings = findings.filter((f) => f.level === 'warn');
+  const failed = errors.length > 0 || (strict && warnings.length > 0);
+
+  console.log('');
+  console.log(`  folders            ${summary.folders}`);
+  console.log(`  manifest entries   ${summary.manifestEntries}`);
+  console.log(`  pages              ${summary.pages}`);
+  console.log(`  loose root html    ${summary.looseRootHtml}`);
+  console.log(`  self-contained     ${summary.selfContained.checked} checked, ${summary.selfContained.relativeAssets} relative-asset issues`);
+  console.log(`  readme links       ${summary.readmeLinksChecked} checked`);
+  console.log(`  utf-8 files        ${summary.filesEncodingChecked} checked`);
+  console.log('');
+
+  if (errors.length) {
+    console.log(`  ERRORS (${errors.length})`);
+    for (const f of errors) console.log(`    ✗ ${f.code}  ${f.message}`);
+    console.log('');
+  }
+
+  if (warnings.length) {
+    const byCode = new Map();
+    for (const f of warnings) {
+      byCode.set(f.code, (byCode.get(f.code) ?? 0) + 1);
+    }
+    console.log(`  WARNINGS (${warnings.length}) — pending Phase 2 work`);
+    for (const [code, count] of byCode) {
+      const pending = PENDING_CODES.has(code) ? '' : ' (!)';
+      console.log(`    · ${code}  ×${count}${pending}`);
+    }
+    const sample = warnings.slice(0, 3);
+    for (const f of sample) console.log(`        e.g. ${f.message}`);
+    if (warnings.length > sample.length) {
+      console.log(`        … ${warnings.length - sample.length} more (use --json for the full list)`);
+    }
+    console.log('');
+  }
+
+  if (failed) {
+    console.log(`  ✗ validate failed — ${errors.length} errors, ${warnings.length} warnings${strict ? ' (strict)' : ''}`);
+  } else {
+    console.log(
+      `  ✓ validate passed — ${summary.manifestEntries} entries, ${summary.pages} pages, ${summary.folders} folders (${errors.length} errors, ${warnings.length} warnings)`,
+    );
+  }
+}
+
+async function main() {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      allowPositionals: true,
+      strict: true,
+      options: {
+        json: { type: 'boolean', default: false },
+        strict: { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+      },
+    });
+  } catch (err) {
+    console.error(`error: ${err.message}\n`);
+    console.error(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+
+  const { values, positionals } = parsed;
+  const command = positionals[0] ?? 'validate';
+
+  if (values.help || command === 'help') {
+    console.log(USAGE);
+    return;
+  }
+
+  if (command === 'generate') {
+    console.error('error: "generate" is not implemented yet (planned for Phase 4).');
+    process.exitCode = 2;
+    return;
+  }
+
+  if (command !== 'validate') {
+    console.error(`error: unknown command "${command}"\n`);
+    console.error(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+
+  const result = await collectFindings(process.cwd());
+  const errors = result.findings.filter((f) => f.level === 'error').length;
+  const warnings = result.findings.filter((f) => f.level === 'warn').length;
+  const failed = errors > 0 || (values.strict && warnings > 0);
+
+  if (values.json) {
+    console.log(JSON.stringify({ ok: !failed, summary: result.summary, findings: result.findings }, null, 2));
+  } else {
+    printHuman(result, { strict: values.strict });
+  }
+
+  process.exitCode = failed ? 1 : 0;
+}
+
+main().catch((err) => {
+  console.error(`error: ${err.stack || err.message}`);
+  process.exitCode = 1;
+});
