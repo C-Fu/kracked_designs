@@ -204,12 +204,12 @@ Turn a loose pile of single-file HTML mockups into a curated, documented, live-p
 
 | Phase | Status | Plans | Progress |
 |-------|--------|-------|----------|
-| 1 | ○ Pending | 0/4 | 0% |
-| 2 | ○ Pending | 0/4 | 0% |
-| 3 | ○ Pending | 0/3 | 0% |
-| 4 | ○ Pending | 0/4 | 0% |
+| 1 | ● Complete | 4/4 | 100% |
+| 2 | ● Complete | 3/3 | 100% |
+| 3 | ● Complete | 3/3 | 100% |
+| 4 | ● Complete | 4/4 | 100% |
 
 ---
 
 *Roadmap created: 2026-12-05*
-*Last updated: 2026-12-05 after initialization*
+*Last updated: 2026-12-05 — all four phases executed and verified (see `v1.0-MILESTONE-AUDIT.md`)*
