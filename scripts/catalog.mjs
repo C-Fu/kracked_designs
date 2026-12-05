@@ -12,21 +12,28 @@
  */
 
 import { parseArgs } from 'node:util';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { collectFindings, PENDING_CODES } from './lib/validate.mjs';
+import { loadManifest } from './lib/manifest.mjs';
+import { renderCatalogue } from './lib/render.mjs';
 
 const USAGE = `kracked_designs catalogue tooling
 
 Usage:
   node scripts/catalog.mjs validate [--json] [--strict]
+  node scripts/catalog.mjs generate [--check]
   node scripts/catalog.mjs help
 
 Commands:
   validate   Check folder conventions, manifest/disk parity, self-containment,
-             README links and UTF-8 encoding.
-  generate   Regenerate the root catalogue page. (Planned for Phase 4.)
+             README links, house-format READMEs and UTF-8 encoding.
+  generate   Write the root catalogue page from mockups.json. With --check,
+             write nothing and exit 1 if the committed page has drifted.
 
 Options:
   --json     Machine-readable output only
+  --check    (generate) fail instead of writing when index.html is stale
   --strict   Treat warnings as errors
 
 Exit: 0 ok, 1 errors (or warnings with --strict), 2 bad usage`;
@@ -89,6 +96,7 @@ async function main() {
       strict: true,
       options: {
         json: { type: 'boolean', default: false },
+        check: { type: 'boolean', default: false },
         strict: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
@@ -109,8 +117,30 @@ async function main() {
   }
 
   if (command === 'generate') {
-    console.error('error: "generate" is not implemented yet (planned for Phase 4).');
-    process.exitCode = 2;
+    const root = process.cwd();
+    const manifest = await loadManifest(root);
+    const html = renderCatalogue(manifest);
+    const dest = join(root, 'index.html');
+
+    if (values.check) {
+      let existing = null;
+      try {
+        existing = await readFile(dest, 'utf8');
+      } catch {
+        existing = null;
+      }
+      if (existing === html) {
+        console.log('  ✓ index.html is up to date');
+        return;
+      }
+      console.error('  ✗ index.html is stale — run: node scripts/catalog.mjs generate');
+      process.exitCode = 1;
+      return;
+    }
+
+    await writeFile(dest, html, 'utf8');
+    const entries = manifest.mockups.filter((e) => e.status !== 'seed' && e.pages.length > 0).length;
+    console.log(`  ✓ wrote index.html — ${entries} cards from ${manifest.mockups.length} manifest entries`);
     return;
   }
 
