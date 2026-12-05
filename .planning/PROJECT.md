@@ -63,14 +63,36 @@ Anyone (human or AI) landing on the repo can go from "which mockup looks like wh
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| One theme = one folder (`<subject>_ui`), lowercased | Matches the established `gundam_ui` / `metro_ui` / `shoes_ui` convention; makes the catalogue predictable | — Pending |
-| Keep `cyberpunk_ui` (light+dark HUD) together; existing folders untouched | Avoids churning already-committed mockups; one-theme-one-folder applies to the 16 loose root files | — Pending |
-| Move root mockups via `git mv <file>.html <folder>/index.html` | Preserves history; every folder becomes Pages-ready with no redirects | — Pending |
-| Reverse-write prompts for root mockups, flagged as reconstructed | Root mockups have no recorded prompt; a consistent per-folder format is part of the catalogue's value | — Pending |
-| Reference assets matched only in clear cases; leftovers logged in `references/INDEX.md` | Guessing reference provenance pollutes folders; an explicit TODO list keeps ambiguity visible | — Pending |
-| Manifest + zero-dependency Node script drives moves and Pages index | Re-runnable as new mockups arrive; keeps repo conventions enforced instead of ad hoc | — Pending |
-| Pages root = index with live iframe preview + open-in-new-tab fallback | Showcases interactivity (the whole point of the mockups) while staying one static page | — Pending |
-| Folder README follows the house format from `gundam_ui`/`first_order_ui` | Proven format already in the repo; consistency is the catalogue's core promise | — Pending |
+| One theme = one folder (`<subject>_ui`), lowercased | Matches the established `gundam_ui` / `metro_ui` / `shoes_ui` convention; makes the catalogue predictable | — Shipped in v1.0 |
+| Keep `cyberpunk_ui` (light+dark HUD) together; existing folders untouched | Avoids churning already-committed mockups; one-theme-one-folder applies to the 16 loose root files | — Shipped in v1.0 |
+| Move root mockups via `git mv <file>.html <folder>/index.html` | Preserves history; every folder becomes Pages-ready with no redirects | — Shipped in v1.0 |
+| Reverse-write prompts for root mockups, flagged as reconstructed | Root mockups have no recorded prompt; a consistent per-folder format is part of the catalogue's value | — Shipped in v1.0 |
+| Reference assets matched only in clear cases; leftovers logged in `references/INDEX.md` | Guessing reference provenance pollutes folders; an explicit TODO list keeps ambiguity visible | — Shipped in v1.0 |
+| Manifest + zero-dependency Node script drives moves and Pages index | Re-runnable as new mockups arrive; keeps repo conventions enforced instead of ad hoc | — Shipped in v1.0 |
+| Pages root = index with live iframe preview + open-in-new-tab fallback | Showcases interactivity (the whole point of the mockups) while staying one static page | — Shipped in v1.0 |
+| Folder README follows the house format from `gundam_ui`/`first_order_ui` | Proven format already in the repo; consistency is the catalogue's core promise | — Shipped in v1.0 |
+
+## Current State
+
+**Shipped:** v1.0 — Curated Catalogue (2026-12-05)
+**Phases:** 4 · **Plans:** 14 · **Requirements:** 30/30
+**Audit:** PASS — [`.planning/v1.0-MILESTONE-AUDIT.md`](v1.0-MILESTONE-AUDIT.md)
+
+The repo now holds 22 `<subject>_ui/` folders (21 built mockups + 1 seed), each
+documented in the house format, with a generated root `index.html` that previews
+any mockup live, deep-links it, filters by density and tag, and searches inside
+prompts. `node scripts/catalog.mjs validate --strict` exits 0 and
+`generate --check` fails if the page drifts from `mockups.json`.
+
+**What remains for the author:** push `master` (done), set the GitHub default
+branch to `master`, and set Pages to serve from `master` / `(root)`.
+
+## Next Milestone Goals
+
+Carried from the v2 requirements: per-theme variant pages, a public
+`catalogue.json`, a component index, before/after reference comparisons, and a
+self-hosted asset copy so previews work fully offline.
+
 
 ## Evolution
 
@@ -90,4 +112,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after initialization*
+*Last updated: 2026-12-05 — v1.0 shipped*
