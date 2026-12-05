@@ -117,7 +117,7 @@ export function renderCatalogue(manifest) {
     .join('');
 
   const seedNote = seeds.length
-    ? `<p class="seed-note">${seeds.length} seed theme${seeds.length === 1 ? '' : 's'} exist as reference material only (${seeds
+    ? `<p class="seed-note">${seeds.length} seed theme${seeds.length === 1 ? ' exists' : 's exist'} as reference material only (${seeds
         .map((s) => `<code>${esc(s.folder)}/</code>`)
         .join(', ')}), catalogued in <a href="references/INDEX.md">references/INDEX.md</a>.</p>`
     : '';

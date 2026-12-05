@@ -368,8 +368,37 @@ async function checkReadmes(rootDir, manifest, findings) {
         ),
       );
     }
+    const quoted = extractQuotedPrompt(text);
+    if (quoted !== null && !promptMatches(entry.prompt, quoted)) {
+      findings.push(
+        finding(
+          'error',
+          'DOCS-01-prompt-mismatch',
+          `${rel}: the prompt under "Original Prompt" is not the prompt in mockups.json, so the card and the README advertise different text`,
+          rel,
+        ),
+      );
+    }
   }
   return checked;
+}
+
+/** The blockquoted prompt under `## Original Prompt`, without the warning line. */
+function extractQuotedPrompt(text) {
+  // Only a bare `> "prompt"` line counts; that is how a theme README quotes it.
+  const m = text.match(/^>\s*"(.+?)"\s*$/m);
+  return m ? m[1] : null;
+}
+
+/** Compare prompts ignoring quote marks, blockquote prefixes and whitespace. */
+function promptMatches(manifestPrompt, quoted) {
+  const norm = (s) =>
+    String(s)
+      .replace(/^>\s?/gm, '')
+      .replace(/^\s*["']|["']\s*$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return norm(manifestPrompt) === norm(quoted);
 }
 
 /** CHK-07: the manifest itself is structurally valid. */

@@ -6,7 +6,7 @@ The same diegetic loot HUD rebuilt as an industrial-grey console with a single h
 
 ## Original Prompt
 
-> Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.
+> Create an interactive HTML mockup for a light-mode cyberpunk HUD inventory interface, styled as an industrial-grey console with a single hot-magenta accent on a pale bone substrate. Keep the same deployable slots, telemetry readouts and summon-the-marker interaction as the dark build, with every panel visually distinct so components can be isolated for AI reference.
 
 > ⚠️ **Reconstructed prompt** — written from the mockup's code and palette. Replace it with the original if you have it.
 

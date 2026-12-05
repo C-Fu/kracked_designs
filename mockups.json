@@ -255,7 +255,7 @@
         "#56585C",
         "#9CA3AF"
       ],
-      "prompt": "Generate a one page html mockup for a weather telemetry relay platform: a dense operations console in industrial orange and cool grey, with clear separation between monitoring panels, live feed rows and control clusters for AI reference.",
+      "prompt": "Create an interactive HTML mockup for a weather telemetry relay platform (WTRP) styled as a physical desktop instrument. Build it around a Teenage Engineering style product aesthetic: warm off-white plastic, tactile orange keys, a metal dot-matrix grille, milled seams and small status LEDs, with dense monospaced sensor data laid out on a glass display.",
       "prompt_reconstructed": true,
       "pages": [
         {
@@ -292,7 +292,7 @@
         "#45E3FF",
         "#E85D88"
       ],
-      "prompt": "Generate a one page html mockup for a lo-fi Y2K bedroom sleep tracker, playful and soft with lots of negative space, preserving the warm pink-and-cream palette, with clear separation between each UI component for AI reference.",
+      "prompt": "Create an interactive HTML mockup of a Y2K bedroom themed sleep tracker. Make every widget a physically shaped everyday object from a late-90s teen bedroom - flip phone, CRT television, boombox, wall calendar, notebook - sitting on a pastel illustrated room background, and expose each one as an isolated UI component with a data-ui-component attribute and an AI blueprint mode that outlines them.",
       "prompt_reconstructed": true,
       "pages": [
         {
@@ -335,7 +335,7 @@
         "#404854",
         "#DED1B4"
       ],
-      "prompt": "Generate a one page html mockup for an analog audio mastering tape deck simulator, dense with transport controls, VU meters and channel strips, preserving the warm studio hardware palette, with clear separation between UI components for AI reference.",
+      "prompt": "Create an interactive HTML mockup for a STUDER A800 mastering console that doubles as a home-studio cost calculator. Style it like vintage professional rack equipment: dark brushed metal panels, chrome and champagne accents, VU-style metres, engraved monospaced labels and fine 1px separators, with the SaaS-versus-self-hosted cost model reading as console telemetry rather than as a spreadsheet.",
       "prompt_reconstructed": true,
       "pages": [
         {
@@ -370,7 +370,7 @@
         "#E0F2FE",
         "#F59E0B"
       ],
-      "prompt": "Generate a one page html mockup for an architectural blueprint CAD spec sheet, cyan technical line-work on navy with a drafting grid, dimension callouts and spec tables, with clear separation between UI components for AI reference.",
+      "prompt": "Create an interactive HTML mockup for a sovereign-cluster amortization and pinout schematic, drawn as a formal CAD / blueprint spec sheet. Use a cyan-blue drafting grid, hairline borders, coordinate rulers, dimension caliper lines, monospaced annotation and an ISO title block with a certification stamp, with a switch to an architectural diazo vellum (whiteprint) variant.",
       "prompt_reconstructed": true,
       "pages": [
         {
@@ -404,7 +404,7 @@
         "#F8F9FA",
         "#050505"
       ],
-      "prompt": "Generate a one page html mockup for a forensic financial audit ledger, brutalist and utilitarian in black, white and hazard yellow, packed with line items, totals and audit stamps, with clear separation between UI components for AI reference.",
+      "prompt": "Create an interactive HTML mockup for a forensic financial audit ledger that compares perpetual foreign SaaS rental with one-time depreciable on-premise hardware capital. Style it as a strict neo-brutalist printed dossier: pure black borders, zero rounded corners, oversized tabular figures, inverted black-and-white blocks and a printable audit memo, with Malaysian digital tax (SST) and PDPA 2010 framing.",
       "prompt_reconstructed": true,
       "pages": [
         {
@@ -791,7 +791,7 @@
         "#CBCED4",
         "#B9BCC4"
       ],
-      "prompt": "Generate a light-mode cyberpunk HUD inventory interface, minimalist with a hot magenta accent on a pale bone substrate, packing the same slot and telemetry detail as the dark build while keeping every panel visually distinct for AI reference.",
+      "prompt": "Create an interactive HTML mockup for a light-mode cyberpunk HUD inventory interface, styled as an industrial-grey console with a single hot-magenta accent on a pale bone substrate. Keep the same deployable slots, telemetry readouts and summon-the-marker interaction as the dark build, with every panel visually distinct so components can be isolated for AI reference.",
       "prompt_reconstructed": true,
       "pages": [
         {

@@ -27,7 +27,7 @@ function manifest(folders, overrides = {}) {
       density: 'consumer',
       tags: [],
       palette: ['#FFFFFF'],
-      prompt: 'p',
+      prompt: `Prompt for ${folder}`,
       prompt_reconstructed: false,
       pages: [{ path: 'index.html', label: 'Main', variant: 'default', default: true }],
       references: [],
@@ -38,7 +38,7 @@ function manifest(folders, overrides = {}) {
   };
 }
 
-function houseReadme({ reconstructed = false } = {}) {
+function houseReadme({ reconstructed = false, prompt = 'Prompt for demo_ui' } = {}) {
   return [
     '# Demo',
     '',
@@ -46,7 +46,7 @@ function houseReadme({ reconstructed = false } = {}) {
     '',
     '## Original Prompt',
     '',
-    '> "p"',
+    '> "' + prompt + '"',
     '',
     ...(reconstructed
       ? ['> ⚠️ **Reconstructed prompt** — written from the mockup.', '']
@@ -98,7 +98,7 @@ async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, ov
     const readmePath = join(root, f, 'README.md');
     if (!isSeed && !existsSync(readmePath)) {
       const entry = entries.mockups.find((e) => e.folder === f);
-      await writeFile(readmePath, houseReadme({ reconstructed: !!entry?.prompt_reconstructed }));
+      await writeFile(readmePath, houseReadme({ reconstructed: !!entry?.prompt_reconstructed, prompt: entry?.prompt }));
     }
   }
   await writeFile(join(root, 'mockups.json'), JSON.stringify(entries, null, 2));
@@ -309,6 +309,24 @@ test('a verbatim prompt carrying the marker is a mislabeled prompt', async () =>
   });
   const { findings } = await collectFindings(root);
   assert.ok(findings.some((f) => f.code === 'DOCS-01-prompt-mislabeled'));
+});
+
+test('a README quoting a different prompt than the manifest is an error', async () => {
+  const root = await makeTree({
+    files: { 'demo_ui/README.md': houseReadme({ prompt: 'Generate a different thing entirely.' }) },
+  });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find((f) => f.code === 'DOCS-01-prompt-mismatch');
+  assert.ok(hit, 'expected DOCS-01-prompt-mismatch');
+  assert.equal(hit.level, 'error');
+});
+
+test('the matching prompt, whatever the whitespace, is not a mismatch', async () => {
+  const root = await makeTree({
+    files: { 'demo_ui/README.md': houseReadme({ prompt: String.raw`Prompt   for demo_ui` }) },
+  });
+  const { findings } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code === 'DOCS-01-prompt-mismatch').length, 0);
 });
 
 test('a seed theme needs no README', async () => {
