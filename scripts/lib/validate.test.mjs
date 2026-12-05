@@ -38,6 +38,44 @@ function manifest(folders, overrides = {}) {
   };
 }
 
+function houseReadme({ reconstructed = false } = {}) {
+  return [
+    '# Demo',
+    '',
+    'A demo theme.',
+    '',
+    '## Original Prompt',
+    '',
+    '> "p"',
+    '',
+    ...(reconstructed
+      ? ['> ⚠️ **Reconstructed prompt** — written from the mockup.', '']
+      : []),
+    '## Design Language & System',
+    '',
+    'Colours and type.',
+    '',
+    '## Visual & Material Translation',
+    '',
+    '| Reference Element | Visual / Material Attribute | UI System Translation |',
+    '| :--- | :--- | :--- |',
+    '| Grid | Ruled paper | Column rhythm |',
+    '',
+    '## Key Features & Isolated UI Components',
+    '',
+    '1. `CMP-01 // Header`',
+    '',
+    '## Reference Material',
+    '',
+    'None.',
+    '',
+    '## Files',
+    '',
+    '- `index.html`',
+    '',
+  ].join('\n');
+}
+
 async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, overrides = {} } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'kracked-val-'));
   temps.push(root);
@@ -47,6 +85,7 @@ async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, ov
     await mkdir(dirname(full), { recursive: true });
     await writeFile(full, content);
   }
+  const entries = manifest(manifestFolders ?? folders, overrides);
   for (const f of folders) {
     await mkdir(join(root, f), { recursive: true });
     const indexPath = join(root, f, 'index.html');
@@ -54,11 +93,15 @@ async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, ov
     if (!existsSync(indexPath) && !isSeed) {
       await writeFile(indexPath, '<!doctype html><title>x</title><p>ok</p>\n');
     }
+    // A conforming house README, so tests that are not about the docs check
+    // stay focused on what they assert.
+    const readmePath = join(root, f, 'README.md');
+    if (!isSeed && !existsSync(readmePath)) {
+      const entry = entries.mockups.find((e) => e.folder === f);
+      await writeFile(readmePath, houseReadme({ reconstructed: !!entry?.prompt_reconstructed }));
+    }
   }
-  await writeFile(
-    join(root, 'mockups.json'),
-    JSON.stringify(manifest(manifestFolders ?? folders, overrides), null, 2),
-  );
+  await writeFile(join(root, 'mockups.json'), JSON.stringify(entries, null, 2));
   return root;
 }
 
@@ -68,7 +111,7 @@ after(async () => {
 
 test('healthy tree produces zero errors', async () => {
   const root = await makeTree({
-    files: { 'demo_ui/README.md': '# Demo\n\nSee `index.html`.\n' },
+    files: { 'demo_ui/README.md': houseReadme().replace('## Files', 'See `index.html`.\n\n## Files') },
   });
   const { findings, summary } = await collectFindings(root);
   const errors = findings.filter((f) => f.level === 'error');
@@ -185,6 +228,66 @@ test('a seed carrying an existing reference is clean', async () => {
   );
 });
 
+test('a conforming README produces no docs finding', async () => {
+  const root = await makeTree({});
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(summary.readmesChecked, 1);
+  assert.equal(findings.filter((f) => f.code.startsWith('DOCS-01')).length, 0);
+});
+
+test('a README missing a house section is an error', async () => {
+  const root = await makeTree({
+    files: { 'demo_ui/README.md': houseReadme().replace('## Visual & Material Translation', '## Something Else') },
+  });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find(
+    (f) => f.code === 'DOCS-01-missing-section' && /Visual & Material/.test(f.message),
+  );
+  assert.ok(hit, `expected a missing Visual & Material finding: ${JSON.stringify(findings)}`);
+  assert.equal(hit.level, 'error');
+});
+
+test('a built theme with no README is an error', async () => {
+  const root = await makeTree({ files: { 'demo_ui/README.md': '' } });
+  const { findings } = await collectFindings(root);
+  // An empty README exists but has no sections — that is not the missing-readme code.
+  assert.equal(findings.filter((f) => f.code === 'DOCS-01-missing-readme').length, 0);
+  assert.ok(findings.some((f) => f.code === 'DOCS-01-missing-section'));
+});
+
+test('a reconstructed prompt without the marker is a mislabeled prompt', async () => {
+  const root = await makeTree({
+    folders: ['demo_ui'],
+    files: { 'demo_ui/README.md': houseReadme({ reconstructed: false }) },
+    overrides: { demo_ui: { prompt_reconstructed: true } },
+  });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find((f) => f.code === 'DOCS-01-prompt-mislabeled');
+  assert.ok(hit, 'expected DOCS-01-prompt-mislabeled');
+  assert.equal(hit.level, 'error');
+});
+
+test('a verbatim prompt carrying the marker is a mislabeled prompt', async () => {
+  const root = await makeTree({
+    files: { 'demo_ui/README.md': houseReadme({ reconstructed: true }) },
+  });
+  const { findings } = await collectFindings(root);
+  assert.ok(findings.some((f) => f.code === 'DOCS-01-prompt-mislabeled'));
+});
+
+test('a seed theme needs no README', async () => {
+  const root = await makeTree({
+    folders: ['seed_ui'],
+    files: { 'seed_ui/references/poster.jpg': 'x' },
+    overrides: {
+      seed_ui: { status: 'seed', pages: [], references: ['seed_ui/references/poster.jpg'] },
+    },
+  });
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(summary.readmesChecked, 0);
+  assert.equal(findings.filter((f) => f.code.startsWith('DOCS-01')).length, 0);
+});
+
 test('invalid UTF-8 text file is an encoding error', async () => {
   const root = await makeTree({
     files: { 'demo_ui/README.md': Buffer.from([0x23, 0x20, 0xff, 0xfe, 0x0a]) },
@@ -196,7 +299,7 @@ test('invalid UTF-8 text file is an encoding error', async () => {
 });
 
 test('CLI exits 0 on a healthy tree and 1 on a broken one', async () => {
-  const good = await makeTree({ files: { 'demo_ui/README.md': '# Demo\n\n`index.html`\n' } });
+  const good = await makeTree({ files: { 'demo_ui/README.md': houseReadme() } });
   const goodRun = await execFileAsync(process.execPath, [catalogPath, 'validate', '--json'], { cwd: good });
   const goodJson = JSON.parse(goodRun.stdout);
   assert.equal(goodJson.ok, true);

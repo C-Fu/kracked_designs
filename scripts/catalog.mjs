@@ -44,6 +44,7 @@ function printHuman(result, { strict }) {
   console.log(`  loose root html    ${summary.looseRootHtml}`);
   console.log(`  self-contained     ${summary.selfContained.checked} checked, ${summary.selfContained.relativeAssets} relative-asset issues`);
   console.log(`  readme links       ${summary.readmeLinksChecked} checked`);
+  console.log(`  house readmes      ${summary.readmesChecked} checked`);
   console.log(`  utf-8 files        ${summary.filesEncodingChecked} checked`);
   console.log('');
 
@@ -58,7 +59,7 @@ function printHuman(result, { strict }) {
     for (const f of warnings) {
       byCode.set(f.code, (byCode.get(f.code) ?? 0) + 1);
     }
-    console.log(`  WARNINGS (${warnings.length}) — pending Phase 2 work`);
+    console.log(`  WARNINGS (${warnings.length})`);
     for (const [code, count] of byCode) {
       const pending = PENDING_CODES.has(code) ? '' : ' (!)';
       console.log(`    · ${code}  ×${count}${pending}`);

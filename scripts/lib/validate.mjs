@@ -266,6 +266,66 @@ async function checkEncoding(rootDir, findings) {
   return checked;
 }
 
+/** Markers a README must carry (or must not) to tell the truth about its prompt. */
+export const RECONSTRUCTED_MARKER = '⚠️ **Reconstructed prompt**';
+
+const HOUSE_SECTIONS = [
+  ['Original Prompt', /^##+\s+.*Original Prompt\b/im],
+  ['Design Language', /^##+\s+.*Design Language\b/im],
+  ['Visual & Material Translation', /^##+\s+.*Visual\s*(?:&|and)\s*Material\b/im],
+  ['Key Features & Isolated UI Components', /^##+\s+.*(?:Key Features|Isolated UI Components)\b/im],
+  ['Reference Material', /^##+\s+.*Reference Material\b/im],
+  ['Files', /^##+\s+.*\bFiles\b/im],
+];
+
+/** CHK-08: every built theme documents itself in the house format. */
+async function checkReadmes(rootDir, manifest, findings) {
+  let checked = 0;
+  for (const entry of manifest.mockups) {
+    if (entry.status === 'seed') continue;
+    const rel = `${entry.folder}/README.md`;
+    const full = join(rootDir, rel);
+    if (!(await pathExists(full))) {
+      findings.push(
+        finding('error', 'DOCS-01-missing-readme', `theme "${entry.folder}" has no README.md`, rel),
+      );
+      continue;
+    }
+    checked++;
+    const text = await readFile(full, 'utf8');
+
+    for (const [label, re] of HOUSE_SECTIONS) {
+      if (!re.test(text)) {
+        findings.push(
+          finding('error', 'DOCS-01-missing-section', `${rel}: missing "${label}" section`, rel),
+        );
+      }
+    }
+
+    const marked = text.includes(RECONSTRUCTED_MARKER);
+    if (entry.prompt_reconstructed && !marked) {
+      findings.push(
+        finding(
+          'error',
+          'DOCS-01-prompt-mislabeled',
+          `${rel}: prompt is reconstructed but the README does not say so; add the "${RECONSTRUCTED_MARKER}" line`,
+          rel,
+        ),
+      );
+    } else if (!entry.prompt_reconstructed && marked) {
+      findings.push(
+        finding(
+          'error',
+          'DOCS-01-prompt-mislabeled',
+          `${rel}: README marks the prompt reconstructed, but mockups.json records it as verbatim`,
+          rel,
+        ),
+      );
+    }
+  }
+  return checked;
+}
+
 /** CHK-07: the manifest itself is structurally valid. */
 function checkManifestShape(manifest, findings) {
   // loadManifest already validated; this exists so a caller that passes a raw
@@ -290,6 +350,7 @@ export async function collectFindings(rootDir) {
     pages: 0,
     looseRootHtml: 0,
     readmeLinksChecked: 0,
+    readmesChecked: 0,
     filesEncodingChecked: 0,
     selfContained: { checked: 0, relativeAssets: 0, framing: 0, parentAccess: 0 },
     errors: 0,
@@ -312,6 +373,7 @@ export async function collectFindings(rootDir) {
   summary.looseRootHtml = await checkCoverage(rootDir, manifest, findings);
   summary.selfContained = await checkSelfContained(rootDir, manifest, findings);
   summary.readmeLinksChecked = await checkReadmeLinks(rootDir, findings);
+  summary.readmesChecked = await checkReadmes(rootDir, manifest, findings);
   summary.filesEncodingChecked = await checkEncoding(rootDir, findings);
 
   summary.errors = findings.filter((f) => f.level === 'error').length;
