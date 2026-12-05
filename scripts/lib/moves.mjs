@@ -26,6 +26,12 @@ const execFileAsync = promisify(execFile);
 /** SHA-256 of cyberpunk_hud_inventory_interface_dark.html, proven equal to cyberpunk_ui/index.html. */
 const CYBERPUNK_DUP_SHA256 = 'a9f2c9f2619cba602a4d620d2e1f152202b3a1b4b021e67e0fc4c52ce3c47e0b';
 
+/** SHA-256 of wtrp_weather_telemetry_relay_platform.html, proven equal to teenage_engineering_ui/index.html. */
+const WTRP_DUP_SHA256 = 'ee20bb580e7a82ab49adbd29e09720de22fa9d7ddcbbaf72f678bd17102a2282';
+
+/** SHA-256 of the root TSDS .md, proven equal to the first_order_ui/ copy. */
+const TSDS_DUP_SHA256 = 'dacaead69557de58a79df32f23ae449e3b469e0ce133ea7cf57d8fa5d855233b';
+
 const ROOT_MOCKUPS = [
   ['analog_audio_mastering_tape_deck_simulator.html', 'tape_deck_ui/index.html', 'analog tape-deck mastering simulator'],
   ['architectural_blueprint_cad_spec_sheet.html', 'blueprint_cad_ui/index.html', 'architectural CAD spec sheet'],
@@ -89,11 +95,18 @@ const REFERENCE_MOVES = [
     reason: 'MetroDrupal screenshot informing the Metro layout',
   },
   {
-    id: 'ref-harry-potter',
+    id: 'ref-harry-potter-collage',
+    kind: 'move',
+    from: 'references/600f21a74e8535bf26f22dff3fa74469.jpg',
+    to: 'harry_potter_moodboard_ui/references/harry-potter-collage.jpg',
+    reason: 'second Harry Potter collage, near-identical to the folder\'s existing moodboard image (pixel-verified 2026-12-05)',
+  },
+  {
+    id: 'ref-yumeroom-bedroom',
     kind: 'move',
     from: 'references/D9785234-8C79-4E28-A439-5F8DF99F4DF3.jpg',
-    to: 'harry_potter_moodboard_ui/references/moodboard.jpg',
-    reason: 'the source moodboard for the gothic resume',
+    to: 'yumeroom_ui/references/y2k-bedroom.jpg',
+    reason: 'Y2K bedroom illustration (pixel-verified near-identical to yumeroom_ui/e2d3dbcf); was mis-listed as a Harry Potter moodboard',
   },
   {
     id: 'ref-shoes-jordan-webp',
@@ -130,29 +143,26 @@ const REFERENCE_MOVES = [
     to: `financial_audit_ui/references/neo-brutalist-dossier-${t}.png`,
     reason: 'orange/black utilitarian dossier screenshots for the audit-ledger theme',
   })),
-  // Ambiguous: Phase 2 decides by inspecting the image.
+  // The teal/coral abstract poster seeds a theme that has not been built yet.
+  // Its folder is a `seed` manifest entry, so it may have no pages.
   {
-    id: 'ref-tentative-cad',
-    kind: 'move',
-    from: 'references/600f21a74e8535bf26f22dff3fa74469.jpg',
-    to: 'blueprint_cad_ui/references/isometric-city-render.jpg',
-    reason: 'isometric tinkercad city render',
-    tentative: true,
-    note: 'move only if the CAD spec sheet palette/logic matches; otherwise park',
-  },
-  {
-    id: 'ref-tentative-teenage',
+    id: 'ref-abstract-brutalist-seed',
     kind: 'move',
     from: 'references/798215114_17985704988113307_1471905320725974970_n.jpg',
-    to: 'teenage_engineering_ui/references/teal-mint-geometry.jpg',
-    reason: 'flat teal/mint geometric art',
-    tentative: true,
-    note: 'move only if it matches the WTRP palette; otherwise park',
+    to: 'abstract_brutalist_ui/references/abstract-teal-poster.jpg',
+    reason: 'seed reference for a planned abstract-brutalist theme (author decision 2026-12-05)',
   },
 ];
 
 export const MOVE_TABLE = Object.freeze([
   ...MOCKUP_MOVES,
+  {
+    id: 'rename-first-order-bridge',
+    kind: 'move',
+    from: 'first_order_bridge_tactical_console_dark-red_and_light-white.html',
+    to: 'first_order_ui/bridge-console.html',
+    reason: 'second page of the First Order theme, given the short sibling name the folder convention asks for',
+  },
   {
     id: 'duplicate-cyberpunk-dark',
     kind: 'delete',
@@ -162,12 +172,27 @@ export const MOVE_TABLE = Object.freeze([
     expectSha256: CYBERPUNK_DUP_SHA256,
   },
   {
-    id: 'wtrp-already-moved',
-    kind: 'move',
+    id: 'duplicate-wtrp',
+    kind: 'delete',
     from: 'wtrp_weather_telemetry_relay_platform.html',
-    to: 'teenage_engineering_ui/index.html',
-    reason: 'already moved by author; source absent, destination byte-identical to origin/main blob',
-    verified: 'skip-done expected',
+    to: null,
+    reason: 'byte-identical to teenage_engineering_ui/index.html (SHA-256 verified); returns with the origin/main merge, so it is deleted, not re-moved',
+    expectSha256: WTRP_DUP_SHA256,
+  },
+  {
+    id: 'duplicate-tsds-root',
+    kind: 'delete',
+    from: 'galactic_empire_first_order_bridge_tactical_consoles_design_system.md',
+    to: null,
+    reason: 'byte-identical to first_order_ui/galactic_empire_first_order_bridge_tactical_consoles_design_system.md (SHA-256 verified)',
+    expectSha256: TSDS_DUP_SHA256,
+  },
+  {
+    id: 'rename-teenage-avif',
+    kind: 'move',
+    from: 'teenage_engineering_ui/8dc2579888b1251cf4954b35dc13d7f599607cc2ead9de626131d34e5154448b.avif',
+    to: 'teenage_engineering_ui/references/teenage-engineering-ep-133-ko-ii.avif',
+    reason: 'hash-named reference identified as a Teenage Engineering EP-133 K.O. II product cutout (768x768, 68% transparent)',
   },
   ...REFERENCE_MOVES,
   {
