@@ -196,8 +196,8 @@ of how the catalogue was built.
 
 ## A note on provenance
 
-Six prompts are quoted verbatim, as the author wrote them. The rest were
-reconstructed from each mockup's code and palette, and every one of those
+Five prompts are quoted verbatim, as the author wrote them. The other sixteen
+were reconstructed from each mockup's code and palette, and every one of those
 READMEs carries an explicit warning saying so. If a prompt is not marked
 reconstructed, it is the real thing.
 
