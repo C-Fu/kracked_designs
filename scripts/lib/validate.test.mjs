@@ -16,7 +16,7 @@ const catalogPath = join(here, '..', 'catalog.mjs');
 
 const temps = [];
 
-function manifest(folders) {
+function manifest(folders, overrides = {}) {
   return {
     schemaVersion: 1,
     mockups: folders.map((folder, i) => ({
@@ -33,11 +33,12 @@ function manifest(folders) {
       references: [],
       order: i + 1,
       status: 'live',
+      ...(overrides[folder] ?? {}),
     })),
   };
 }
 
-async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders } = {}) {
+async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, overrides = {} } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'kracked-val-'));
   temps.push(root);
   // `files` is written first so a test can replace a scaffolded index.html.
@@ -49,13 +50,14 @@ async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders } =
   for (const f of folders) {
     await mkdir(join(root, f), { recursive: true });
     const indexPath = join(root, f, 'index.html');
-    if (!existsSync(indexPath)) {
+    const isSeed = overrides[f]?.status === 'seed';
+    if (!existsSync(indexPath) && !isSeed) {
       await writeFile(indexPath, '<!doctype html><title>x</title><p>ok</p>\n');
     }
   }
   await writeFile(
     join(root, 'mockups.json'),
-    JSON.stringify(manifest(manifestFolders ?? folders), null, 2),
+    JSON.stringify(manifest(manifestFolders ?? folders, overrides), null, 2),
   );
   return root;
 }
@@ -137,9 +139,50 @@ test('dead markdown link and backticked filename are both reported', async () =>
   });
   const { findings } = await collectFindings(root);
   const codes = findings.map((f) => f.code);
-  assert.ok(codes.includes('CHK-05-dead-link'), 'expected dead markdown link');
-  assert.ok(codes.includes('CHK-05-backticked-path'), 'expected backticked path');
+  const dead = findings.find((f) => f.code === 'CHK-05-dead-link');
+  const backticked = findings.find((f) => f.code === 'CHK-05-backticked-path');
+  assert.ok(dead, 'expected dead markdown link');
+  assert.ok(backticked, 'expected backticked path');
+  assert.equal(dead.level, 'error');
+  assert.equal(backticked.level, 'error');
   assert.ok(!findings.some((f) => /example\.com/.test(f.message)), 'external link must not be reported');
+});
+
+test('a loose root mockup is an error', async () => {
+  const root = await makeTree({ files: { 'loose.html': '<!doctype html><title>x</title>\n' } });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find((f) => f.code === 'CHK-03-pending-move');
+  assert.ok(hit, 'expected CHK-03-pending-move');
+  assert.equal(hit.level, 'error');
+  assert.match(hit.message, /loose\.html/);
+});
+
+test('a seed with no references is an error', async () => {
+  const root = await makeTree({
+    folders: ['seed_ui'],
+    overrides: { seed_ui: { status: 'seed', pages: [], references: [] } },
+  });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find((f) => f.code === 'CHK-03-seed-empty');
+  assert.ok(hit, 'expected CHK-03-seed-empty');
+  assert.equal(hit.level, 'error');
+  assert.match(hit.message, /seed_ui/);
+});
+
+test('a seed carrying an existing reference is clean', async () => {
+  const root = await makeTree({
+    folders: ['seed_ui'],
+    files: { 'seed_ui/references/poster.jpg': 'not-really-a-jpeg' },
+    overrides: {
+      seed_ui: { status: 'seed', pages: [], references: ['seed_ui/references/poster.jpg'] },
+    },
+  });
+  const { findings } = await collectFindings(root);
+  assert.equal(
+    findings.filter((f) => f.code === 'CHK-03-seed-empty').length,
+    0,
+    `unexpected seed findings: ${JSON.stringify(findings)}`,
+  );
 });
 
 test('invalid UTF-8 text file is an encoding error', async () => {

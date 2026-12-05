@@ -90,7 +90,7 @@ This repository contains interactive HTML/CSS/JS mockups and a modular UI compon
 
    * Standalone interactive **Octagonal Radar Emitter** (click anywhere for manual coordinate pings, pause/resume, or adjust sweep speed) and **Concentric Gyro Target Reticle** (lock/unlock counter-rotating `18s` CW / `12s` CCW sunburst rings and cycle core glyph codes), plus bracketed telemetry badges, live target readouts, and an optical barcode stream.
 
-### 1.4 Unified Design System Specification (`DESIGN.md`)
+### 1.4 Unified Design System Specification (`galactic_empire_first_order_bridge_tactical_consoles_design_system.md`)
 
 #### Prompt
 

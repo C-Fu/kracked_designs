@@ -14,7 +14,11 @@ import { join } from 'node:path';
 export const SCHEMA_VERSION = 1;
 
 export const DENSITIES = ['consumer', 'enterprise'];
-export const STATUSES = ['live', 'draft'];
+/**
+ * `live` and `draft` are built themes; `seed` is a theme that holds reference
+ * material but has no mockup yet, so its `pages` array is legitimately empty.
+ */
+export const STATUSES = ['live', 'draft', 'seed'];
 
 const ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -118,7 +122,10 @@ export function validateManifestShape(manifest) {
       fail(`${label}: "status" must be one of ${STATUSES.join('|')} (got ${JSON.stringify(entry.status)})`);
     }
 
-    if (!Array.isArray(entry.pages) || entry.pages.length === 0) {
+    if (!Array.isArray(entry.pages)) {
+      fail(`${label}: "pages" must be an array`);
+    }
+    if (entry.pages.length === 0 && entry.status !== 'seed') {
       fail(`${label}: "pages" must be a non-empty array`);
     }
     let defaults = 0;
@@ -131,7 +138,7 @@ export function validateManifestShape(manifest) {
       if (typeof page.default !== 'boolean') fail(`${plabel}: "default" must be a boolean`);
       if (page.default) defaults++;
     });
-    if (defaults !== 1) {
+    if (defaults !== 1 && !(entry.status === 'seed' && entry.pages.length === 0)) {
       fail(`${label}: pages has ${defaults} defaults, expected exactly 1`);
     }
 

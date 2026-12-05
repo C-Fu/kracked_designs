@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WipEout Enterprise UI — AI & Developer Component Reference</title>
+
+  <!-- Tailwind CSS for structural layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Condensed Geometric Display & Technical Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- =========================================================================
+       MODULAR DESIGN SYSTEM CSS (THE DESIGNERS REPUBLIC / WIPEOUT 2048 SPEC)
+       ========================================================================= -->
+  <style>
+    /* -------------------------------------------------------------------------
+       1. DESIGN TOKENS & PALETTE
+       ------------------------------------------------------------------------- */
+    :root {
+      --wo-canvas: #f2f3f5;
+      --wo-surface: #ffffff;
+      --wo-surface-muted: #e6e8ec;
+      --wo-ink-primary: #0a0c10;
+      --wo-ink-secondary: #4a515d;
+      --wo-ink-inverse: #ffffff;
+      --wo-accent-red: #e60012;
+      --wo-accent-red-bright: #ff001e;
+      --wo-accent-blue: #0a1b4d;
+      --wo-accent-green: #007a33;
+      --wo-border-heavy: #0a0c10;
+      --wo-border-subtle: #d1d5db;
+
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-ui: 'Inter', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--wo-canvas);
+      color: var(--wo-ink-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Typography Utility Classes */
+    .wo-font-display { font-family: var(--font-display); }
+    .wo-font-mono { font-family: var(--font-mono); }
+
+    /* Subtle Geometric Track Wireframe Watermark in Canvas Background */
+    .wo-canvas-bg {
+      background-color: var(--wo-canvas);
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(10, 12, 16, 0.03) 0%, transparent 45%),
+        linear-gradient(to right, rgba(10, 12, 16, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 12, 16, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* -------------------------------------------------------------------------
+       2. SIGNATURE WIPEOUT GEOMETRIC PRIMITIVES
+       ------------------------------------------------------------------------- */
+
+    /* Micro Section Header: "■ SCREEN TITLE" */
+    .wo-micro-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wo-ink-secondary);
+      line-height: 1;
+    }
+    .wo-micro-label::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background-color: var(--wo-ink-primary);
+      flex-shrink: 0;
+    }
+
+    /* D-Shaped Pill Prefix next to Screen Titles (Reference: image_d59d94.jpg) */
+    .wo-screen-glyph {
+      display: inline-block;
+      width: 14px;
+      height: 26px;
+      background-color: var(--wo-ink-primary);
+      border-radius: 0 14px 14px 0;
+      flex-shrink: 0;
+    }
+
+    /* Chamfered Cut-Corner Box (Top-Right 45-degree notch)
+       Used for L1 Tabs, L2 View Bars, Sidebar Items, and Table Column Headers */
+    .wo-chamfer-box {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 10px) 0,
+        100% 10px,
+        100% 100%,
+        0 100%
+      );
+      transition: background-color 0.16s var(--ease-snap),
+                  color 0.16s var(--ease-snap),
+                  transform 0.16s var(--ease-snap);
+    }
+
+    /* Interactive States for Chamfered Navigation & Buttons */
+    .wo-chamfer-interactive {
+      background-color: var(--wo-ink-primary);
+      color: var(--wo-ink-inverse);
+      cursor: pointer;
+    }
+    .wo-chamfer-interactive:hover:not(.is-active) {
+      background-color: var(--wo-accent-red);
+      transform: translateY(-1px);
+    }
+    .wo-chamfer-interactive.is-active {
+      background-color: var(--wo-accent-red);
+      color: var(--wo-ink-inverse);
+    }
+
+    /* Technical Corner Crosshairs (┌ ┐ └ ┘) */
+    .wo-crosshair-box {
+      position: relative;
+      background-color: var(--wo-surface);
+      border: 1px solid var(--wo-border-subtle);
+    }
+    .wo-crosshair-box .ch-tl,
+    .wo-crosshair-box .ch-tr,
+    .wo-crosshair-box .ch-bl,
+    .wo-crosshair-box .ch-br {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .wo-crosshair-box .ch-tl { top: -1px; left: -1px; border-top: 2px solid var(--wo-ink-primary); border-left: 2px solid var(--wo-ink-primary); }
+    .wo-crosshair-box .ch-tr { top: -1px; right: -1px; border-top: 2px solid var(--wo-ink-primary); border-right: 2px solid var(--wo-ink-primary); }
+    .wo-crosshair-box .ch-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--wo-ink-primary); border-left: 2px solid var(--wo-ink-primary); }
+    .wo-crosshair-box .ch-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--wo-ink-primary); border-right: 2px solid var(--wo-ink-primary); }
+
+    /* Pill-Shaped Leaderboard / Data Table Row (Reference: image_d59d72.png) */
+    .wo-pill-row {
+      background-color: var(--wo-surface-muted);
+      color: var(--wo-ink-primary);
+      border-radius: 6px;
+      transition: background-color 0.16s var(--ease-snap),
+                  color 0.16s var(--ease-snap),
+                  transform 0.16s var(--ease-snap);
+    }
+    .wo-pill-row:hover:not(.is-selected) {
+      background-color: #d6dae2;
+      transform: translateX(4px);
+    }
+    .wo-pill-row.is-selected {
+      background-color: var(--wo-accent-red);
+      color: var(--wo-ink-inverse);
+      transform: translateX(6px);
+    }
+
+    /* Segmented WipEout Stat Bar (Reference: image_d54a21.jpg) */
+    .wo-stat-track {
+      height: 16px;
+      background-color: #d4d7dd;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+      border: 1px solid var(--wo-ink-primary);
+      overflow: hidden;
+      position: relative;
+    }
+    .wo-stat-fill {
+      height: 100%;
+      background-color: var(--wo-ink-primary);
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+      transition: width 0.35s var(--ease-snap), background-color 0.2s ease;
+    }
+    .wo-stat-fill.is-boosted {
+      background-color: var(--wo-accent-red);
+    }
+
+    /* Dot-Matrix Progression Grid (Reference: image_d54a7c.jpg) */
+    .wo-dot-matrix-track {
+      background-image: radial-gradient(#cbd0d8 1.4px, transparent 1.4px);
+      background-size: 5px 5px;
+    }
+    .wo-dot-matrix-fill {
+      background-image: radial-gradient(var(--wo-accent-red) 1.6px, transparent 1.6px);
+      background-size: 5px 5px;
+      transition: width 0.4s var(--ease-snap);
+    }
+
+    /* -------------------------------------------------------------------------
+       3. AI REFERENCE OVERLAY / BLUEPRINT INSPECTION MODE
+       ------------------------------------------------------------------------- */
+    .ai-zone-wrapper {
+      position: relative;
+      transition: outline 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ai-zone-badge {
+      display: none;
+      position: absolute;
+      top: -11px;
+      right: 12px;
+      z-index: 40;
+      background-color: #0a1b4d;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 2px 6px rgba(10, 27, 77, 0.25);
+      pointer-events: none;
+    }
+
+    body.blueprint-mode .ai-zone-wrapper {
+      outline: 2px dashed #0a1b4d;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    body.blueprint-mode .ai-zone-badge {
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body class="wo-canvas-bg min-h-screen flex flex-col justify-between">
+
+  <!-- =========================================================================
+       ZONE A: TOP SYSTEM UTILITY BAR [COMP-01: TOP-BAR]
+       Contains: Brand Identity Badge, Global Command Search, Telemetry Status,
+                 AI Blueprint Mode Toggle, and Operator Profile Pill.
+       ========================================================================= -->
+  <header id="zone-top-bar" data-component="COMP-01: TOP-BAR" class="ai-zone-wrapper bg-white border-b-2 border-[#0a0c10] sticky top-0 z-30">
+    <span class="ai-zone-badge">[COMP-01: TOP-BAR]</span>
+
+    <div class="max-w-[1640px] mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- A1. Brand Logo & System Identification -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-[#0a0c10] text-white flex items-center justify-center font-black wo-font-display text-lg tracking-tighter">
+          AG
+        </div>
+        <div class="leading-tight">
+          <div class="wo-font-mono text-[10px] tracking-widest text-[#e60012] font-bold uppercase">
+            A&middot;G&middot;R&middot;C // ENTERPRISE OS
+          </div>
+          <div class="wo-font-display font-black text-xl tracking-tight uppercase text-[#0a0c10]">
+            FEISAR CLOUD TELEMETRY
+          </div>
+        </div>
+      </div>
+
+      <!-- A2. Global Command / Filter Input -->
+      <div class="flex-1 max-w-md hidden md:flex items-center">
+        <div class="relative w-full">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 wo-font-mono text-xs text-[#0a0c10] font-bold">▶</span>
+          <input
+            id="global-search-input"
+            type="text"
+            oninput="handleSearchFilter(this.value)"
+            placeholder="SEARCH NODE ID, TEAM, OR CLUSTER..."
+            class="w-full bg-[#f2f3f5] border border-[#0a0c10] pl-7 pr-3 py-1.5 text-xs wo-font-mono uppercase tracking-wider text-[#0a0c10] placeholder-gray-500 focus:outline-none focus:border-[#e60012] focus:bg-white transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- A3. System Status, Blueprint Toggle & Operator Pill -->
+      <div class="flex items-center gap-3">
+        <!-- Live Telemetry Status Pill -->
+        <div class="hidden sm:flex items-center gap-2 bg-[#f2f3f5] border border-gray-300 px-3 py-1.5 rounded">
+          <span class="w-2 h-2 rounded-full bg-[#007a33]"></span>
+          <span class="wo-font-mono text-[11px] font-bold text-[#0a0c10]">SYNC: 12.4ms</span>
+        </div>
+
+        <!-- AI Reference Blueprint Overlay Toggle -->
+        <button
+          id="blueprint-toggle-btn"
+          onclick="toggleBlueprintMode()"
+          class="wo-chamfer-box px-3.5 py-1.5 bg-[#0a1b4d] hover:bg-[#e60012] text-white wo-font-display font-bold text-xs tracking-wider uppercase flex items-center gap-1.5 cursor-pointer"
+          title="Highlight semantic UI component zones for AI/Developer inspection"
+        >
+          <span>⊞</span>
+          <span id="blueprint-btn-text">AI BLUEPRINT: OFF</span>
+        </button>
+
+        <!-- Operator Profile Pill -->
+        <div class="flex items-center gap-2 bg-[#0a0c10] text-white px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-[#e60012]"></span>
+          <span class="wo-font-display font-bold text-xs tracking-wider uppercase">EDDCOATES // OP-04</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ZONE B: SCREEN TITLE & TWO-LEVEL MENU SYSTEM
+       Contains:
+         - Screen Header ("■ SCREEN TITLE" + D-shaped pill + Bold Condensed Title)
+         - [COMP-02: L1-MENU] Chamfered Cut-Corner Primary Navigation Bar
+         - [COMP-03: L2-SUBMENU] Red VIEW Selector Pill + Secondary Filter Tabs
+       ========================================================================= -->
+  <section id="zone-navigation-header" class="bg-white border-b-2 border-[#0a0c10]">
+    <div class="max-w-[1640px] mx-auto px-4 md:px-8 pt-4 pb-3 space-y-3">
+
+      <!-- B1. WipEout Screen Title Block -->
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="wo-micro-label mb-1">SCREEN TITLE</div>
+          <div class="flex items-center gap-2.5">
+            <span class="wo-screen-glyph" aria-hidden="true"></span>
+            <h1 id="active-screen-title" class="wo-font-display font-black text-3xl md:text-4xl uppercase tracking-tight leading-none text-[#0a0c10]">
+              FLEET OVERVIEW
+            </h1>
+          </div>
+        </div>
+
+        <div class="wo-font-mono text-xs text-gray-500">
+          SECTOR: <strong class="text-[#0a0c10]">2048 CAMPAIGN // VENOM CLASS</strong>
+        </div>
+      </div>
+
+      <!-- B2. LEVEL 1 PRIMARY NAVIGATION BAR [COMP-02: L1-MENU] -->
+      <nav id="comp-l1-menu" data-component="COMP-02: L1-MENU" aria-label="Primary Navigation" class="ai-zone-wrapper pt-1">
+        <span class="ai-zone-badge">[COMP-02: L1-MENU]</span>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <button
+            onclick="selectPrimaryTab(this, 'FLEET OVERVIEW')"
+            class="l1-tab-btn wo-chamfer-box wo-chamfer-interactive is-active px-4 py-2 text-left wo-font-display font-extrabold text-base md:text-lg tracking-wider uppercase flex items-center gap-2"
+          >
+            <span class="text-xs">▶</span>
+            <span>FLEET OVERVIEW</span>
+          </button>
+
+          <button
+            onclick="selectPrimaryTab(this, 'PIPELINE MATRIX')"
+            class="l1-tab-btn wo-chamfer-box wo-chamfer-interactive px-4 py-2 text-left wo-font-display font-extrabold text-base md:text-lg tracking-wider uppercase flex items-center gap-2"
+          >
+            <span class="text-xs">▶</span>
+            <span>PIPELINE MATRIX</span>
+          </button>
+
+          <button
+            onclick="selectPrimaryTab(this, 'ZONE RECORDS')"
+            class="l1-tab-btn wo-chamfer-box wo-chamfer-interactive px-4 py-2 text-left wo-font-display font-extrabold text-base md:text-lg tracking-wider uppercase flex items-center gap-2"
+          >
+            <span class="text-xs">▶</span>
+            <span>ZONE RECORDS</span>
+          </button>
+
+          <button
+            onclick="selectPrimaryTab(this, 'TELEMETRY LOGS')"
+            class="l1-tab-btn wo-chamfer-box wo-chamfer-interactive px-4 py-2 text-left wo-font-display font-extrabold text-base md:text-lg tracking-wider uppercase flex items-center gap-2"
+          >
+            <span class="text-xs">▶</span>
+            <span>TELEMETRY LOGS</span>
+          </button>
+
+          <button
+            onclick="selectPrimaryTab(this, 'SYSTEM CONFIG')"
+            class="l1-tab-btn wo-chamfer-box wo-chamfer-interactive px-4 py-2 text-left wo-font-display font-extrabold text-base md:text-lg tracking-wider uppercase flex items-center gap-2"
+          >
+            <span class="text-xs">▶</span>
+            <span>SYSTEM CONFIG</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- B3. LEVEL 2 CONTEXTUAL SUB-MENU BAR [COMP-03: L2-SUBMENU] -->
+      <div id="comp-l2-submenu" data-component="COMP-03: L2-SUBMENU" class="ai-zone-wrapper pt-2 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
+        <span class="ai-zone-badge">[COMP-03: L2-SUBMENU]</span>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Signature WipEout Red View Selector Pair (Reference: image_d59d72.png) -->
+          <div class="flex items-center gap-1">
+            <button
+              onclick="cycleClusterView(-1)"
+              class="wo-chamfer-box bg-[#e60012] hover:bg-[#0a0c10] text-white px-3 py-1 wo-font-display font-extrabold text-sm tracking-wider uppercase flex items-center gap-2 cursor-pointer"
+              title="Cycle Cluster View"
+            >
+              <span>VIEW</span>
+              <span class="text-[11px] opacity-85">◀ ▶</span>
+            </button>
+
+            <div class="wo-chamfer-box bg-[#e60012] text-white px-4 py-1 wo-font-display font-extrabold text-sm tracking-wider uppercase">
+              <span id="current-view-label">PRIMARY CLUSTER</span>
+            </div>
+          </div>
+
+          <!-- Secondary Team Filter Cut-Corner Tabs -->
+          <div class="flex flex-wrap items-center gap-1.5 ml-0 sm:ml-3">
+            <button onclick="filterByTeam('ALL', this)" class="l2-filter-btn wo-chamfer-box wo-chamfer-interactive is-active px-3 py-1 wo-font-display font-bold text-xs tracking-wider uppercase">
+              ▶ ALL TEAMS
+            </button>
+            <button onclick="filterByTeam('FEISAR', this)" class="l2-filter-btn wo-chamfer-box wo-chamfer-interactive px-3 py-1 wo-font-display font-bold text-xs tracking-wider uppercase">
+              ▶ FEISAR
+            </button>
+            <button onclick="filterByTeam('AG SYSTEMS', this)" class="l2-filter-btn wo-chamfer-box wo-chamfer-interactive px-3 py-1 wo-font-display font-bold text-xs tracking-wider uppercase">
+              ▶ AG SYSTEMS
+            </button>
+            <button onclick="filterByTeam('QIREX', this)" class="l2-filter-btn wo-chamfer-box wo-chamfer-interactive px-3 py-1 wo-font-display font-bold text-xs tracking-wider uppercase">
+              ▶ QIREX
+            </button>
+          </div>
+        </div>
+
+        <!-- Record Counter Badge -->
+        <div class="wo-font-display font-extrabold text-sm tracking-wider text-[#0a0c10]">
+          <span id="record-count-display">1,477,729</span> <span class="text-gray-500">RECORDS</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MAIN ENTERPRISE WORKSPACE (12-COLUMN RESPONSIVE GRID WITH CLEAR GUTTERS)
+       - Zone C: Left Sidebar Panel (Cols 1-2)
+       - Zone D: Main Leaderboard Data Grid (Cols 3-8)
+       - Zone E: Right Telemetry & Inspector Panel (Cols 9-12)
+       ========================================================================= -->
+  <main class="max-w-[1640px] w-full mx-auto px-4 md:px-8 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- =======================================================================
+         ZONE C: LEFT SIDEBAR PANEL [COMP-04: SIDEBAR]
+         ======================================================================= -->
+    <aside id="comp-sidebar" data-component="COMP-04: SIDEBAR" class="ai-zone-wrapper lg:col-span-2 flex flex-col gap-5">
+      <span class="ai-zone-badge">[COMP-04: SIDEBAR]</span>
+
+      <!-- C1. Module Navigation Panel -->
+      <div class="bg-white border border-gray-300 p-4">
+        <div class="wo-micro-label mb-3">MODULES</div>
+        <nav aria-label="Sidebar Modules" class="flex flex-col gap-1.5">
+          <button onclick="selectSidebarModule(this, 'ACTIVE GRID')" class="sidebar-btn wo-chamfer-box wo-chamfer-interactive is-active w-full px-3 py-2 text-left wo-font-display font-extrabold text-sm tracking-wider uppercase flex items-center justify-between">
+            <span>▶ ACTIVE GRID</span>
+            <span class="wo-font-mono text-[11px] opacity-80">01</span>
+          </button>
+          <button onclick="selectSidebarModule(this, 'NODE TOPOLOGY')" class="sidebar-btn wo-chamfer-box wo-chamfer-interactive w-full px-3 py-2 text-left wo-font-display font-extrabold text-sm tracking-wider uppercase flex items-center justify-between">
+            <span>▶ NODE TOPOLOGY</span>
+            <span class="wo-font-mono text-[11px] opacity-80">02</span>
+          </button>
+          <button onclick="selectSidebarModule(this, 'LATENCY AUDIT')" class="sidebar-btn wo-chamfer-box wo-chamfer-interactive w-full px-3 py-2 text-left wo-font-display font-extrabold text-sm tracking-wider uppercase flex items-center justify-between">
+            <span>▶ LATENCY AUDIT</span>
+            <span class="wo-font-mono text-[11px] opacity-80">03</span>
+          </button>
+          <button onclick="selectSidebarModule(this, 'SHIELD MATRIX')" class="sidebar-btn wo-chamfer-box wo-chamfer-interactive w-full px-3 py-2 text-left wo-font-display font-extrabold text-sm tracking-wider uppercase flex items-center justify-between">
+            <span>▶ SHIELD MATRIX</span>
+            <span class="wo-font-mono text-[11px] opacity-80">04</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- C2. Speed Class / Priority Tier Selector -->
+      <div class="bg-white border border-gray-300 p-4">
+        <div class="wo-micro-label mb-2">SPEED CLASS</div>
+        <div class="wo-font-display font-black text-2xl uppercase tracking-tight text-[#0a0c10] mb-3">
+          VENOM // TIER-1
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <button onclick="selectSpeedClass(this, 'VENOM // TIER-1')" class="tier-btn wo-chamfer-box wo-chamfer-interactive is-active px-3 py-1.5 text-left wo-font-display font-bold text-xs tracking-wider uppercase">
+            ▶ VENOM (STANDARD)
+          </button>
+          <button onclick="selectSpeedClass(this, 'RAPIER // TIER-2')" class="tier-btn wo-chamfer-box wo-chamfer-interactive px-3 py-1.5 text-left wo-font-display font-bold text-xs tracking-wider uppercase">
+            ▶ RAPIER (HIGH-LOAD)
+          </button>
+          <button onclick="selectSpeedClass(this, 'PHANTOM // TIER-3')" class="tier-btn wo-chamfer-box wo-chamfer-interactive px-3 py-1.5 text-left wo-font-display font-bold text-xs tracking-wider uppercase">
+            ▶ PHANTOM (OVERDRIVE)
+          </button>
+        </div>
+      </div>
+
+      <!-- C3. Compact System Health Block (WipEout Deep Navy Campaign Panel Accent) -->
+      <div class="bg-[#0a1b4d] text-white p-4 border-t-4 border-[#e60012]">
+        <div class="wo-font-mono text-[10px] tracking-widest text-blue-200 uppercase mb-1">
+          ■ SYSTEM HEALTH
+        </div>
+        <div class="wo-font-display font-black text-xl tracking-wide uppercase">
+          99.98% UPTIME
+        </div>
+        <div class="mt-2 pt-2 border-t border-blue-900 wo-font-mono text-[11px] text-blue-100 space-y-1">
+          <div class="flex justify-between">
+            <span>WEAPONS:</span>
+            <span class="text-[#ff6b35] font-bold">OFFLINE</span>
+          </div>
+          <div class="flex justify-between">
+            <span>ACTIVE NODES:</span>
+            <span class="font-bold">08 / 08</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- =======================================================================
+         ZONE D: MAIN WORKSPACE / LEADERBOARD DATA GRID [COMP-05: DATA-GRID]
+         ======================================================================= -->
+    <section id="comp-data-grid" data-component="COMP-05: DATA-GRID" class="ai-zone-wrapper lg:col-span-6 flex flex-col gap-5">
+      <span class="ai-zone-badge">[COMP-05: DATA-GRID]</span>
+
+      <!-- D1. Objective Summary Banner (Reference: image_d59d94.jpg) -->
+      <div class="bg-white border border-gray-300 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="wo-micro-label mb-1">OBJECTIVE</div>
+          <div class="wo-font-display font-black text-2xl uppercase tracking-tight text-[#0a0c10]">
+            MAINTAIN SUB-2.40.50 CLUSTER LATENCY
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="wo-font-mono text-[10px] uppercase text-gray-500">CURRENT RANK</div>
+          <div class="wo-font-display font-black text-3xl leading-none text-[#0a0c10]">4TH</div>
+        </div>
+      </div>
+
+      <!-- D2. Main WipEout Leaderboard Table Container -->
+      <div class="bg-white border border-gray-300 p-4 md:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="wo-micro-label">FINAL POSITION &amp; NODE TELEMETRY</div>
+          <span class="wo-font-mono text-[11px] text-gray-500">CLICK ROW TO INSPECT</span>
+        </div>
+
+        <!-- Chamfered Black Column Headers (Reference: image_d59d72.png) -->
+        <div class="grid grid-cols-12 gap-2 mb-2.5 wo-font-display font-extrabold text-sm tracking-wider uppercase text-white">
+          <div class="col-span-2 sm:col-span-1 wo-chamfer-box bg-[#0a0c10] px-2.5 py-1.5 flex items-center gap-1">
+            <span class="text-[10px]">▶</span>
+            <span>POS</span>
+          </div>
+          <div class="col-span-3 sm:col-span-2 wo-chamfer-box bg-[#0a0c10] px-2.5 py-1.5 flex items-center gap-1">
+            <span class="text-[10px]">▶</span>
+            <span>LATENCY</span>
+          </div>
+          <div class="col-span-4 sm:col-span-4 wo-chamfer-box bg-[#0a0c10] px-2.5 py-1.5 flex items-center gap-1">
+            <span class="text-[10px]">▶</span>
+            <span>NODE / TEAM ID</span>
+          </div>
+          <div class="hidden sm:flex col-span-3 wo-chamfer-box bg-[#0a0c10] px-2.5 py-1.5 items-center gap-1">
+            <span class="text-[10px]">▶</span>
+            <span>CLUSTER</span>
+          </div>
+          <div class="col-span-3 sm:col-span-2 wo-chamfer-box bg-[#0a0c10] px-2.5 py-1.5 flex items-center justify-end gap-1">
+            <span class="text-[10px]">▶</span>
+            <span>PADS</span>
+          </div>
+        </div>
+
+        <!-- Pill-Shaped Data Rows Container -->
+        <div id="leaderboard-rows" class="flex flex-col gap-1.5 wo-font-display font-bold text-base">
+          <!-- Populated cleanly via JavaScript -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         ZONE E: RIGHT TELEMETRY & INSPECTOR PANEL [COMP-06: INSPECTOR-PANEL]
+         ======================================================================= -->
+    <aside id="comp-inspector" data-component="COMP-06: INSPECTOR-PANEL" class="ai-zone-wrapper lg:col-span-4 flex flex-col gap-5">
+      <span class="ai-zone-badge">[COMP-06: INSPECTOR-PANEL]</span>
+
+      <!-- E1. Craft / Node Blueprint & Emblem Inspector (with Corner Crosshairs) -->
+      <div class="wo-crosshair-box p-4">
+        <span class="ch-tl"></span><span class="ch-tr"></span><span class="ch-bl"></span><span class="ch-br"></span>
+
+        <div class="flex items-center justify-between border-b border-gray-200 pb-2.5 mb-3">
+          <div>
+            <div class="wo-micro-label mb-1">SELECTED CRAFT // NODE</div>
+            <h2 id="inspector-node-name" class="wo-font-display font-black text-2xl uppercase tracking-tight text-[#0a0c10]">
+              FEISAR // EDDCOATES
+            </h2>
+          </div>
+          <span id="inspector-rank-badge" class="wo-chamfer-box bg-[#e60012] text-white px-3 py-1 wo-font-display font-black text-sm">
+            POS #04
+          </span>
+        </div>
+
+        <!-- Wireframe Craft Preview + PASS Circular Medal Badge -->
+        <div class="grid grid-cols-12 gap-3 items-center bg-[#f8f9fa] border border-gray-200 p-3">
+          <!-- Stylized Vector Anti-Gravity Craft -->
+          <div class="col-span-7 flex flex-col items-center justify-center">
+            <svg class="w-40 h-24" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Anti-Gravity Craft Wireframe">
+              <polygon id="craft-hull" points="18,62 135,24 224,56 172,70 135,96" fill="#facc15" stroke="#0a0c10" stroke-width="2.5"/>
+              <polygon points="135,24 224,56 172,70 135,52" fill="#2563eb" stroke="#0a0c10" stroke-width="1.5"/>
+              <polygon points="116,48 156,52 138,64 108,59" fill="#0a0c10"/>
+              <line x1="65" y1="56" x2="155" y2="56" stroke="#e60012" stroke-width="3"/>
+              <line x1="12" y1="62" x2="4" y2="62" stroke="#e60012" stroke-width="3"/>
+            </svg>
+            <span id="inspector-team-sub" class="wo-font-mono text-[10px] text-gray-500 uppercase mt-1">
+              TEAM: FEISAR AERO
+            </span>
+          </div>
+
+          <!-- WipEout Green PASS Circular Medal (Reference: image_d59d94.jpg) -->
+          <div class="col-span-5 flex flex-col items-center justify-center border-l border-gray-200 pl-2">
+            <div class="w-16 h-16 rounded-full bg-[#007a33] border-4 border-white shadow flex items-center justify-center text-white">
+              <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2L14.8 8.5L22 9.2L16.5 13.9L18.2 21L12 17.3L5.8 21L7.5 13.9L2 9.2L9.2 8.5L12 2Z"/>
+              </svg>
+            </div>
+            <span class="wo-font-display font-black text-lg tracking-wider text-[#0a0c10] mt-1">PASS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- E2. Segmented WipEout Statistics Panel (Reference: image_d54a21.jpg) -->
+      <div class="wo-crosshair-box p-4 space-y-3">
+        <span class="ch-tl"></span><span class="ch-tr"></span><span class="ch-bl"></span><span class="ch-br"></span>
+
+        <div class="wo-micro-label">STATISTICS</div>
+
+        <!-- Metric 1: SPEED -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="wo-chamfer-box bg-[#0a0c10] text-white px-2.5 py-0.5 wo-font-display font-extrabold text-xs tracking-wider">
+              ▶ SPEED
+            </span>
+            <span id="stat-speed-val" class="wo-font-mono text-xs font-bold text-[#0a0c10]">080 ▼</span>
+          </div>
+          <div class="wo-stat-track">
+            <div id="stat-speed-bar" class="wo-stat-fill" style="width: 80%;"></div>
+          </div>
+        </div>
+
+        <!-- Metric 2: HANDLING -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="wo-chamfer-box bg-[#0a0c10] text-white px-2.5 py-0.5 wo-font-display font-extrabold text-xs tracking-wider">
+              ▶ HANDLING
+            </span>
+            <span id="stat-handling-val" class="wo-font-mono text-xs font-bold text-[#0a0c10]">090 ▼</span>
+          </div>
+          <div class="wo-stat-track">
+            <div id="stat-handling-bar" class="wo-stat-fill" style="width: 90%;"></div>
+          </div>
+        </div>
+
+        <!-- Metric 3: FIREPOWER / THROUGHPUT -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="wo-chamfer-box bg-[#0a0c10] text-white px-2.5 py-0.5 wo-font-display font-extrabold text-xs tracking-wider">
+              ▶ THROUGHPUT
+            </span>
+            <span id="stat-power-val" class="wo-font-mono text-xs font-bold text-[#0a0c10]">065 ▼</span>
+          </div>
+          <div class="wo-stat-track">
+            <div id="stat-power-bar" class="wo-stat-fill" style="width: 65%;"></div>
+          </div>
+        </div>
+
+        <!-- Metric 4: INTEGRITY / HEALTH -->
+        <div>
+          <div class="flex justify-between items-baseline mb-1">
+            <span class="wo-chamfer-box bg-[#0a0c10] text-white px-2.5 py-0.5 wo-font-display font-extrabold text-xs tracking-wider">
+              ▶ INTEGRITY
+            </span>
+            <span id="stat-health-val" class="wo-font-mono text-xs font-bold text-[#0a0c10]">075 ▼</span>
+          </div>
+          <div class="wo-stat-track">
+            <div id="stat-health-bar" class="wo-stat-fill" style="width: 75%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E3. Dot-Matrix Progression Bar Panel (Reference: image_d54a7c.jpg) -->
+      <div class="wo-crosshair-box p-4">
+        <span class="ch-tl"></span><span class="ch-tr"></span><span class="ch-bl"></span><span class="ch-br"></span>
+
+        <div class="flex items-center justify-between mb-2">
+          <div class="wo-micro-label">PROGRESSION BAR // EVENT XP</div>
+          <span id="xp-total-label" class="wo-font-mono text-xs font-bold text-[#0a0c10]">10,530 XP</span>
+        </div>
+
+        <div class="w-full h-10 border border-gray-300 wo-dot-matrix-track overflow-hidden relative">
+          <div id="xp-dot-fill" class="h-full wo-dot-matrix-fill" style="width: 72%;"></div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- =========================================================================
+       ZONE F: BOTTOM CONSOLE NAVIGATION & ACTION PROMPT BAR [COMP-07: FOOTER-HUD]
+       Separated by a crisp 2px solid black top border (Reference: image_d59d72.png)
+       ========================================================================= -->
+  <footer id="comp-footer-hud" data-component="COMP-07: FOOTER-HUD" class="ai-zone-wrapper bg-white border-t-2 border-[#0a0c10] mt-4">
+    <span class="ai-zone-badge">[COMP-07: FOOTER-HUD]</span>
+
+    <div class="max-w-[1640px] mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-4 wo-font-display font-extrabold text-sm tracking-wider uppercase">
+      
+      <!-- Left: 4-Dot Navigation Indicator & Controller Action Prompts -->
+      <div class="flex flex-wrap items-center gap-6">
+        <!-- 4-Dot Wipeout D-Pad / Navigation Indicator -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0a0c10]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0a0c10]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0a0c10]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#e60012]"></span>
+          </div>
+          <span>NAVIGATION</span>
+        </div>
+
+        <!-- ✕ CONFIRM -->
+        <button onclick="triggerActionToast('SELECTION CONFIRMED', 'Node telemetry lock committed to active session.')" class="flex items-center gap-1.5 hover:text-[#e60012] transition-colors cursor-pointer">
+          <span class="w-5 h-5 rounded-full border-2 border-[#0a0c10] flex items-center justify-center text-xs font-black">✕</span>
+          <span>CONFIRM</span>
+        </button>
+
+        <!-- ◯ RESET -->
+        <button onclick="resetSelection()" class="flex items-center gap-1.5 hover:text-[#e60012] transition-colors cursor-pointer">
+          <span class="w-5 h-5 rounded-full border-2 border-[#0a0c10] flex items-center justify-center text-xs font-black">◯</span>
+          <span>RESET</span>
+        </button>
+
+        <!-- ▢ EXPORT CSV -->
+        <button onclick="triggerActionToast('CSV TELEMETRY EXPORTED', 'Generated wipeout_cluster_telemetry_2048.csv')" class="flex items-center gap-1.5 hover:text-[#e60012] transition-colors cursor-pointer">
+          <span class="w-5 h-5 border-2 border-[#0a0c10] flex items-center justify-center text-xs font-black">▢</span>
+          <span>EXPORT CSV</span>
+        </button>
+      </div>
+
+      <!-- Right: Shoulder Button Page Controls -->
+      <div class="flex items-center gap-4">
+        <button onclick="stepSelection(-1)" class="flex items-center gap-1.5 hover:text-[#e60012] transition-colors cursor-pointer">
+          <span class="border-2 border-[#0a0c10] px-1.5 py-0.2 rounded text-xs">L1</span>
+          <span>PREV NODE</span>
+        </button>
+        <button onclick="stepSelection(1)" class="flex items-center gap-1.5 hover:text-[#e60012] transition-colors cursor-pointer">
+          <span class="border-2 border-[#0a0c10] px-1.5 py-0.2 rounded text-xs">R1</span>
+          <span>NEXT NODE</span>
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       NON-INTRUSIVE WIPEOUT NOTIFICATION BANNER (Replaces alert/confirm)
+       ========================================================================= -->
+  <div id="wo-toast" class="fixed bottom-16 right-6 z-50 hidden bg-[#0a0c10] text-white border-l-4 border-[#e60012] px-4 py-3 shadow-xl max-w-sm">
+    <div id="wo-toast-title" class="wo-font-display font-black text-base tracking-wider uppercase text-[#ff001e]">
+      SYSTEM NOTICE
+    </div>
+    <div id="wo-toast-body" class="wo-font-mono text-xs text-gray-200 mt-0.5">
+      Action executed.
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CLEAN, MODULAR JAVASCRIPT CONTROLLER
+       ========================================================================= -->
+  <script>
+    // Structured Enterprise Node Dataset (Mirrors WipEout 2048 Leaderboard)
+    const NODES = [
+      { pos: 1, latency: "2.39.36", name: "AG-ALPHA-01", team: "AG SYSTEMS", cluster: "EU-WEST-1", pads: 23, speed: 88, handling: 82, power: 74, health: 80, color: "#2563eb" },
+      { pos: 2, latency: "2.39.80", name: "AG-BETA-02", team: "AG SYSTEMS", cluster: "EU-WEST-1", pads: 25, speed: 86, handling: 84, power: 72, health: 82, color: "#2563eb" },
+      { pos: 3, latency: "2.40.23", name: "AG-GAMMA-03", team: "AG SYSTEMS", cluster: "US-EAST-2", pads: 21, speed: 85, handling: 80, power: 76, health: 78, color: "#2563eb" },
+      { pos: 4, latency: "2.40.50", name: "EDDCOATES", team: "FEISAR", cluster: "EU-CENTRAL", pads: 16, speed: 80, handling: 90, power: 65, health: 75, color: "#facc15" },
+      { pos: 5, latency: "2.40.75", name: "AG-DELTA-05", team: "AG SYSTEMS", cluster: "AP-SOUTH-1", pads: 20, speed: 84, handling: 79, power: 70, health: 76, color: "#2563eb" },
+      { pos: 6, latency: "2.41.72", name: "S1LVERGUARDIAN", team: "QIREX", cluster: "RU-NORTH-1", pads: 19, speed: 94, handling: 68, power: 92, health: 90, color: "#7c3aed" },
+      { pos: 7, latency: "2.42.03", name: "CREAKYDUCHESS2", team: "FEISAR", cluster: "EU-CENTRAL", pads: 30, speed: 78, handling: 92, power: 62, health: 78, color: "#facc15" },
+      { pos: 8, latency: "2.42.70", name: "SPOOPLETT", team: "QIREX", cluster: "RU-NORTH-1", pads: 24, speed: 92, handling: 70, power: 90, health: 88, color: "#7c3aed" }
+    ];
+
+    const CLUSTER_VIEWS = ["PRIMARY CLUSTER", "GLOBAL CAMPAIGN", "PERSONAL RECORDS"];
+    let currentViewIndex = 0;
+    let selectedPos = 4;
+    let activeTeamFilter = "ALL";
+    let searchTerm = "";
+
+    // Render Leaderboard Rows
+    function renderLeaderboard() {
+      const container = document.getElementById("leaderboard-rows");
+      container.innerHTML = "";
+
+      const visibleNodes = NODES.filter(node => {
+        const matchesTeam = activeTeamFilter === "ALL" || node.team === activeTeamFilter;
+        const q = searchTerm.trim().toLowerCase();
+        const matchesQuery = !q ||
+          node.name.toLowerCase().includes(q) ||
+          node.team.toLowerCase().includes(q) ||
+          node.cluster.toLowerCase().includes(q);
+        return matchesTeam && matchesQuery;
+      });
+
+      visibleNodes.forEach(node => {
+        const isSelected = node.pos === selectedPos;
+        const row = document.createElement("button");
+        row.type = "button";
+        row.onclick = () => selectNode(node.pos);
+        row.className = `wo-pill-row w-full text-left grid grid-cols-12 gap-2 items-center px-3 py-2 cursor-pointer ${isSelected ? "is-selected" : ""}`;
+
+        const badgeClass = isSelected
+          ? "border-white text-white"
+          : "border-[#0a0c10] text-[#0a0c10]";
+
+        row.innerHTML = `
+          <div class="col-span-2 sm:col-span-1 wo-font-mono text-sm font-bold">${node.pos}</div>
+          <div class="col-span-3 sm:col-span-2 wo-font-mono text-sm">${node.latency}</div>
+          <div class="col-span-4 sm:col-span-4 flex items-center gap-2 truncate">
+            <span class="inline-flex items-center justify-center w-4 h-4 text-[9px] font-black border ${badgeClass} flex-shrink-0">
+              ${node.team.slice(0, 2)}
+            </span>
+            <span class="truncate tracking-wide">${node.name}</span>
+          </div>
+          <div class="hidden sm:block col-span-3 wo-font-mono text-xs opacity-80 truncate">${node.cluster}</div>
+          <div class="col-span-3 sm:col-span-2 text-right wo-font-mono text-sm font-bold">${node.pads}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // Update Right Telemetry Inspector when a row is selected
+    function selectNode(pos) {
+      selectedPos = pos;
+      const node = NODES.find(n => n.pos === pos) || NODES[0];
+
+      document.getElementById("inspector-node-name").textContent = `${node.team} // ${node.name}`;
+      document.getElementById("inspector-rank-badge").textContent = `POS #${String(node.pos).padStart(2, "0")}`;
+      document.getElementById("inspector-team-sub").textContent = `TEAM: ${node.team} (${node.cluster})`;
+
+      // Update craft hull color
+      const hull = document.getElementById("craft-hull");
+      if (hull) hull.setAttribute("fill", node.color);
+
+      // Update segmented stat bars
+      updateStatMeter("speed", node.speed);
+      updateStatMeter("handling", node.handling);
+      updateStatMeter("power", node.power);
+      updateStatMeter("health", node.health);
+
+      // Update XP dot-matrix bar
+      const xpPercent = Math.min(100, Math.round((node.speed + node.handling) / 2));
+      document.getElementById("xp-dot-fill").style.width = `${xpPercent}%`;
+      document.getElementById("xp-total-label").textContent = `${(10000 + node.pads * 33).toLocaleString()} XP`;
+
+      renderLeaderboard();
+    }
+
+    function updateStatMeter(key, value) {
+      document.getElementById(`stat-${key}-val`).textContent = `${String(value).padStart(3, "0")} ▼`;
+      document.getElementById(`stat-${key}-bar`).style.width = `${value}%`;
+    }
+
+    // Level 1 Primary Tab Selection
+    function selectPrimaryTab(btn, title) {
+      document.querySelectorAll(".l1-tab-btn").forEach(el => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      document.getElementById("active-screen-title").textContent = title;
+    }
+
+    // Level 2 View Cycle & Team Filter
+    function cycleClusterView(dir) {
+      currentViewIndex = (currentViewIndex + dir + CLUSTER_VIEWS.length) % CLUSTER_VIEWS.length;
+      document.getElementById("current-view-label").textContent = CLUSTER_VIEWS[currentViewIndex];
+    }
+
+    function filterByTeam(team, btn) {
+      activeTeamFilter = team;
+      document.querySelectorAll(".l2-filter-btn").forEach(el => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      renderLeaderboard();
+    }
+
+    // Sidebar Module & Speed Class Toggles
+    function selectSidebarModule(btn, label) {
+      document.querySelectorAll(".sidebar-btn").forEach(el => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      triggerActionToast("MODULE SWITCHED", `Loaded subsystem view: ${label}`);
+    }
+
+    function selectSpeedClass(btn, tierLabel) {
+      document.querySelectorAll(".tier-btn").forEach(el => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      const isOverdrive = tierLabel.includes("PHANTOM");
+      document.querySelectorAll(".wo-stat-fill").forEach(bar => {
+        bar.classList.toggle("is-boosted", isOverdrive);
+      });
+    }
+
+    // Global Search Filter
+    function handleSearchFilter(value) {
+      searchTerm = value;
+      renderLeaderboard();
+    }
+
+    // L1 / R1 Step Selection
+    function stepSelection(delta) {
+      const idx = NODES.findIndex(n => n.pos === selectedPos);
+      const nextIdx = (idx + delta + NODES.length) % NODES.length;
+      selectNode(NODES[nextIdx].pos);
+    }
+
+    function resetSelection() {
+      activeTeamFilter = "ALL";
+      searchTerm = "";
+      const input = document.getElementById("global-search-input");
+      if (input) input.value = "";
+      document.querySelectorAll(".l2-filter-btn").forEach((el, i) => {
+        el.classList.toggle("is-active", i === 0);
+      });
+      selectNode(4);
+    }
+
+    // AI Reference Overlay / Blueprint Mode Toggle
+    function toggleBlueprintMode() {
+      const isOn = document.body.classList.toggle("blueprint-mode");
+      document.getElementById("blueprint-btn-text").textContent = isOn
+        ? "AI BLUEPRINT: ON"
+        : "AI BLUEPRINT: OFF";
+    }
+
+    // Non-blocking Toast Feedback
+    let toastTimer = null;
+    function triggerActionToast(title, message) {
+      const toast = document.getElementById("wo-toast");
+      document.getElementById("wo-toast-title").textContent = title;
+      document.getElementById("wo-toast-body").textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
+    }
+
+    // Initialize on DOM load
+    window.addEventListener("DOMContentLoaded", () => {
+      selectNode(4);
+    });
+  </script>
+</body>
+</html>

@@ -147,8 +147,13 @@ test('the real table codes every planned mockup move', () => {
   assert.equal(mockupMoves.length, 16);
   assert.ok(mockupMoves.every((a) => a.to.endsWith('/index.html') || a.to.includes('/')));
   assert.ok(MOVE_TABLE.some((a) => a.kind === 'delete' && a.expectSha256));
-  assert.ok(MOVE_TABLE.some((a) => a.id === 'wtrp-already-moved'));
+  // wtrp returns with the origin/main merge, so it is deleted as a verified duplicate.
+  assert.ok(MOVE_TABLE.some((a) => a.id === 'duplicate-wtrp' && a.expectSha256));
+  assert.ok(MOVE_TABLE.some((a) => a.id === 'duplicate-tsds-root' && a.expectSha256));
+  assert.ok(MOVE_TABLE.some((a) => a.id === 'rename-first-order-bridge'));
   assert.ok(MOVE_TABLE.some((a) => a.kind === 'park'));
-  assert.ok(MOVE_TABLE.filter((a) => a.tentative).length >= 2);
   assert.ok(MOVE_TABLE.every((a) => !a.to || !a.to.startsWith('.')));
+  // Every action is unique, and nothing is left waiting on a human decision.
+  assert.equal(new Set(MOVE_TABLE.map((a) => a.id)).size, MOVE_TABLE.length);
+  assert.equal(MOVE_TABLE.filter((a) => a.tentative).length, 0);
 });

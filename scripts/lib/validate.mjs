@@ -4,9 +4,9 @@
  * Pure module: returns structured findings, never calls process.exit, never
  * writes, never logs. The CLI (scripts/catalog.mjs) owns exit codes and output.
  *
- * Severity policy for Phase 1: the tree is mid-reorganisation, so state that
- * Phase 2 is responsible for fixing is reported as a warning. Phase 2 promotes
- * those codes to errors.
+ * Severity policy: the tree is fully reorganised, so a loose root mockup, a
+ * missing reference or an unresolvable README link is a regression, not
+ * unfinished work. Those codes are errors.
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -16,12 +16,8 @@ import { loadManifest, normalisePath } from './manifest.mjs';
 
 const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
 
-// Codes that Phase 2 will promote to errors.
-export const PENDING_CODES = new Set([
-  'CHK-02-pending-reference',
-  'CHK-03-pending-move',
-  'CHK-05-backticked-path',
-]);
+// Empty by design: every code that Phase 1 deferred is now an error.
+export const PENDING_CODES = new Set([]);
 
 const CODE_EXT = new Set(['.md', '.html', '.json', '.mjs', '.js', '.css', '.txt', '.yml', '.ps1', '.sh']);
 
@@ -105,13 +101,23 @@ async function checkManifestEntries(rootDir, manifest, findings) {
       if (!(await pathExists(join(rootDir, ref)))) {
         findings.push(
           finding(
-            'warn',
+            'error',
             'CHK-02-pending-reference',
-            `entry "${entry.id}": reference not yet in folder at ${ref} (Phase 2 intake)`,
+            `entry "${entry.id}": reference missing at ${ref}`,
             ref,
           ),
         );
       }
+    }
+    if (entry.status === 'seed' && entry.references.length === 0) {
+      findings.push(
+        finding(
+          'error',
+          'CHK-03-seed-empty',
+          `seed theme "${entry.folder}" holds no reference material; a seed must carry the images that will inform it`,
+          entry.folder,
+        ),
+      );
     }
   }
   return pages;
@@ -135,7 +141,7 @@ async function checkCoverage(rootDir, manifest, findings) {
   }
   for (const name of loose.sort()) {
     findings.push(
-      finding('warn', 'CHK-03-pending-move', `loose root mockup "${name}" is scheduled for repositioning in Phase 2`, name),
+      finding('error', 'CHK-03-pending-move', `loose root mockup "${name}" must live inside a theme folder`, name),
     );
   }
   return loose.length;
@@ -226,7 +232,7 @@ async function checkReadmeLinks(rootDir, findings) {
         const isBackticked = !t.includes('/') && /\.(html|png|jpe?g|webp|mp4|avif|md|pdf)$/i.test(t);
         findings.push(
           finding(
-            'warn',
+            'error',
             isBackticked ? 'CHK-05-backticked-path' : 'CHK-05-dead-link',
             `${file}: "${t}" does not resolve on disk`,
             file,

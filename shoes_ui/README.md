@@ -33,5 +33,5 @@ An interactive promotional landing page mockup for an industrial breakbeat / kin
 
 ## Project Files
 
-- `vectra-tread-landing.html` — Single-file interactive HTML/CSS/JS promotional landing page mockup.
+- `index.html` — Single-file interactive HTML/CSS/JS promotional landing page mockup.
 - `README.md` — Project overview, original prompt, and material design documentation.

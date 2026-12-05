@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -55,7 +55,7 @@ test('normalisePath rejects traversal and absolute paths', () => {
 
 test('the real mockups.json passes shape validation', () => {
   assert.equal(validateManifestShape(realManifest), true);
-  assert.equal(realManifest.mockups.length, 8);
+  assert.equal(realManifest.mockups.length, 22); // Phase 2: 21 built themes + 1 seed
 });
 
 test('rejects an entry with a missing density', () => {
@@ -118,6 +118,16 @@ test('rejects non-POSIX paths in pages and references', () => {
 
 test('loadManifest reads and validates mockups.json from the repo root', async () => {
   const m = await loadManifest(root);
-  assert.equal(m.mockups.length, 8);
+  assert.equal(m.mockups.length, 22); // Phase 2: 21 built themes + 1 seed
   assert.ok(m.mockups.every((e) => e.folder.endsWith('_ui')));
+});
+
+test('a seed entry may have no pages', () => {
+  const m = manifestWith(entry({ status: 'seed', pages: [] }));
+  assert.equal(validateManifestShape(m), true);
+});
+
+test('a live entry must have at least one page', () => {
+  const m = manifestWith(entry({ status: 'live', pages: [] }));
+  assert.throws(() => validateManifestShape(m), /non-empty array/);
 });
