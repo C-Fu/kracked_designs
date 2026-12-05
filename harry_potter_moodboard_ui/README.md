@@ -30,3 +30,62 @@ A single-page HTML resume and portfolio template inspired by a gothic, Old Engli
 * **Hogwarts Express / Ticket Badges:** Portfolio project cards styled like vintage transit tickets with category badges, tech stack tags, and inspection links.
 * **Standard Resume Architecture:** Includes a hero masthead with call-to-action buttons, executive summary, chronological experience timeline, selected portfolio grid, categorized skills & education columns, and a correspondence footer.
 * **Print-Ready Stylesheet:** Built-in `@media print` rules ensure clicking **Print Parchment** outputs a clean, border-framed physical resume.
+
+---
+
+## Design Language
+
+The template is a single manuscript sheet floating on a dark stone page. One `main.manuscript` container holds everything: an archival index row of Roman-numeral links, a masthead with a folio edition number, then five numbered sections separated by engraved horizontal rules. Every element is drawn with double lines, hairline borders and small-caps tracking, so the page reads as letterpress rather than as an app. Nothing is flat: parchment is a layered radial and linear gradient, the wax seal uses inset and outset shadows to look embossed, and the navigation chips sit on brass borders.
+
+Colour never leaves the palette of an old book and its fittings. Parchment is the paper, castle stone is the desk it lies on, crimson wax is the only hot colour and is therefore reserved for seals and accents, and antique brass is the metal used for badges and rules. Type does the rest of the work: UnifrakturMaguntia is the voice of the banner, Cinzel Decorative is the engraver's hand for headings and dates, and Cormorant Garamond is the reading face.
+
+There is no script in the page, so interactions are native: anchor links between sections and one `window.print()` button. The printed rules drop the dark backdrop, replace the paper shadow with a 2px black frame, and hide the hero actions and navigation index so the sheet prints as a document.
+
+| Token | Hex | Used for |
+| :--- | :--- | :--- |
+| Parchment Light | `#F3E8D2` | The top of the manuscript gradient where light falls on the page. |
+| Parchment Shade | `#CBB389` | The lower and outer edges of the same gradient, reading as aged vellum. |
+| Castle Stone | `#120E0B` | The full-page backdrop that frames the manuscript sheet. |
+| Ink Wash | `#1D1610` | Body text and the darker letterpress rules. |
+| Crimson Wax | `#7A1419` | The embossed seal, primary borders, section rules and button hover states. |
+| Wax Highlight | `#9E1B22` | The raised lamination inside the seal and the hover tint of primary actions. |
+| Antique Brass | `#B88A2E` | Date badges, folio links, the secondary button frame and engraved dividers. |
+| Brass Metallic | `#DBB053` | The brightest metal in the gradient on rules, nav dividers and hover accents. |
+
+**Typography.** UnifrakturMaguntia (blackletter) for the masthead and section headings, Cinzel Decorative (engraved capitals with swash) for indices, role titles and dates, and Cormorant Garamond (a classical literary serif) for all reading copy, set with generous leading and an illuminated drop cap on the summary.
+
+**Density.** Consumer and editorial: few elements per section, wide margins, and rules that do the work a border would do in an app. Mobile collapses the about and two-column grids to a single column and keeps the navigation centred.
+
+---
+
+## Visual & Material Translation
+
+| Reference Element | Visual / Material Attribute | UI System Translation |
+| :--- | :--- | :--- |
+| **Moodboard collage** | Torn edges, layered scraps, overlapping stickers and ribbons | A single `manuscript` sheet whose sections are stacked plates of content rather than cards with shadows |
+| **Wax seals** | Deep red disc with an embossed monogram and a raised rim | `.wax-seal` built from layered radial gradients and inset/outset shadows carrying the initials of the person |
+| **Blackletter title** | Heavy gothic capitals with flourishes | `h1` and section `h2` in UnifrakturMaguntia, sized so the name reads as a book plate |
+| **Engraved lettering** | Thin carved capitals with swashes | Cinzel Decorative for the archival index, role titles and brass-framed date badges |
+| **Platform tickets and transit tags** | Small dated rectangles with a category stamp | Each folio is a `.folio-card` with a `.folio-ticket-badge` such as "Platform - 01" above the title |
+| **Red and black banner ribbon** | A repeating ribbon with white letters | Numeric `section-numeral` blocks beside each section heading |
+| **Parchment texture** | Warm paper with visible light falloff | The body gradient from parchment light to parchment shade, with castle stone behind it |
+| **Print edition** | A ruled, border-framed leaf | The `@media print` block that drops the backdrop and frames the sheet for paper |
+
+---
+
+## Reference Material
+
+Both moodboard images live beside this README:
+
+![Harry Potter moodboard](references/harry-potter-moodboard.jpg)
+
+- `harry_potter_moodboard_ui/references/harry-potter-moodboard.jpg`: the vertical collage that was supplied as the brief. It carries the crimson wax seals, the 9¾ platform roundel, the Hogwarts Express and Hogsmeade ticket stubs, the Gryffindor crest and scarves, and the gold-on-black title lettering.
+- `harry_potter_moodboard_ui/references/harry-potter-collage.jpg`: a taller version of the same collage with the same material vocabulary, including the "I solemnly swear" banner and the address label, used for crop details.
+
+---
+
+## Files
+
+- `index.html`: the entire resume and portfolio template, masthead, five sections, wax seal, folio cards, skills and academy columns, correspondence footer, responsive rules and the print stylesheet.
+- `references/harry-potter-moodboard.jpg`: the supplied collage.
+- `references/harry-potter-collage.jpg`: the taller collage variant.

@@ -52,3 +52,42 @@ Every UI section is wrapped in a semantic container with an explicit `data-compo
 
 7. **`CMP-07 // UI_PRIMITIVES_SPEC_SHEET` (Atomic Design Tokens)**
    - Standalone reference block showcasing color swatches with hex values, button variants, stepper controls, and status badges.
+
+---
+
+## Design Language
+
+The page is a drafting sheet. One white canvas, a 1.5px ink outline around every block, a hard unblurred offset shadow instead of elevation, and a lot of air between assemblies. Nothing is filled with gradient or glass; the only depth is the two-to-four pixel offset `box-shadow` that makes each card look like a cut-out part laid on paper. Reading the page is meant to feel like reading an exploded parts diagram: you look at the assembly, then at its component callouts, then at the parts list.
+
+The colour comes straight from the Gundam reference sheet: the blue armour, the red chest trim, the amber warning labels and the white-and-grey inner frame. Blue is reserved for anything you can act on, red for anything that needs attention, amber for anything that is due soon, and everything else is ink on paper. Every section is announced by a monospace strip like `CMP-04 // ITEM_SPEC_CARD_GRID`, which is the page's own AI-parsing legend, and the same strip appears as a small badge above each block.
+
+The theme is defined as a real Tailwind extension in the page's `tailwind.config`, so the colours are named tokens (`ink`, `armor`, `crimson`, `amber`, `frame`) rather than arbitrary values.
+
+| Token | Hex | Used for |
+| :--- | :--- | :--- |
+| Canvas White | `#FFFFFF` | The drafting-sheet ground and the interior of every card. |
+| Panel Ink | `#111318` | Borders, text, offset shadows and the black silhouette of every outline. |
+| Armor Blue | `#3B82C4` | Active room tabs, the `+ Log Home Item` button, selected highlights and warranty bars. |
+| Alert Crimson | `#D63638` | Low-stock and maintenance callouts, critical badges and the "restock" alert card. |
+| Caution Amber | `#F2A922` | Residence tags, due-soon badges and the schematic focal nodes that need attention but not alarm. |
+| Chassis Grey | `#F4F6F8` | Input fields, secondary spec strips, inactive steppers and technical metadata rows. |
+| Frame Border | `#D6DBE0` | Internal dividers inside cards, lighter than the ink outline so hierarchy survives. |
+
+**Typography.** Inter carries household copy so a family member can read it; JetBrains Mono carries every serial number, room coordinate, part code and component tag, which is what makes the page feel like an annotation layer on a technical drawing.
+
+**Density.** Consumer and airy: large vertical gaps between assemblies, generous card padding, and a four-up KPI strip above a card grid that can grow to many rows. Individual cards are dense inside (serial, location, value, sub-parts, status, stepper) because that is where the inventory detail lives.
+
+---
+
+## Reference Material
+
+The theme has one archived reference:
+
+- `gundam_ui/references/gundam-household-reference.jpg`: a mecha model sheet with a front elevation on the left, detail crops on the right, grey exploded line-art of the weapons and frame, and a small inked schematic panel. It supplies the four-colour armour palette, the black contour line, the exploded view and the drafting-sheet white that the mockup reuses.
+
+---
+
+## Files
+
+- `index.html`: the complete single-file inventory system, header, KPI strip, room filter, card grid, exploded inspector, spec sheet and log-item modal, plus the inline state and rendering script.
+- `references/gundam-household-reference.jpg`: the model-sheet reference described above.
