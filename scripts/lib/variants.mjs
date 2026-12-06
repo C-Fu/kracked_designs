@@ -1,0 +1,140 @@
+/**
+ * Per-theme variant listings for kracked_designs.
+ *
+ * Pure module: `renderVariantsPage(manifest, entry)` returns one complete
+ * static HTML document string. The CLI writes it through the artifact
+ * registry. Deterministic: same manifest, byte-identical output.
+ */
+
+import { GENERATED_MARK, esc, orderedPages } from './render.mjs';
+
+export const VARIANTS_CSS = `:root{
+  --bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6;
+  --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5}
+a{color:var(--accent-2)}
+a:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.page{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
+.back{font-size:14px;line-height:1.5;text-decoration:none}
+h1{font-size:32px;font-weight:600;line-height:1.2;margin:16px 0 8px;overflow-wrap:break-word}
+.subtitle{font-size:16px;line-height:1.5;color:var(--dim);margin:0 0 16px;overflow-wrap:break-word}
+.prompt{font-size:14px;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 16px;overflow-wrap:break-word}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 32px;font-size:12px;line-height:1.5}
+.badge{border:1px solid var(--line);border-radius:4px;padding:4px 8px;color:var(--dim);font-size:12px;line-height:1.5}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.row-identity{flex:1 1 280px;min-width:0}
+h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:break-word}
+.mono{font-family:var(--mono);font-size:16px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:break-word}
+.default-badge{color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:4px 8px;font-size:12px;font-weight:400;line-height:1.5}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.sw{width:16px;height:16px;border-radius:4px;background:var(--c);border:1px solid var(--line)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;line-height:1.5;color:var(--dim)}
+.actions{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;font-size:14px;line-height:1.5}
+.actions a{text-decoration:none}
+.actions a:hover{text-decoration:underline}
+.empty{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--panel)}
+.empty-body{font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0}
+@media (max-width:640px){
+  .page{padding:16px 16px 48px}
+}`;
+
+function resolveEntry(manifest, entry) {
+  if (manifest && Array.isArray(manifest.mockups)) {
+    const found = manifest.mockups.find((e) => e && e.folder === entry.folder);
+    if (found) return found;
+  }
+  return entry;
+}
+
+export function renderVariantsPage(manifest, entry) {
+  const resolved = resolveEntry(manifest, entry);
+  const pages = orderedPages(resolved);
+  const title = resolved.title;
+  const readmeLabel = `Open the ${title} README`;
+
+  const header = `<header>
+    <p><a class="back" href="../index.html"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
+    <h1>${esc(title)}</h1>
+    <p class="subtitle">${esc(resolved.subtitle)}</p>
+    <blockquote class="prompt">${esc(resolved.prompt)}</blockquote>
+    <div class="meta">
+      <span class="badge">${esc(resolved.density)}</span>
+      <a href="README.md" aria-label="${esc(readmeLabel)}">README <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </header>`;
+
+  let listing;
+  if (pages.length === 0) {
+    listing = `<section class="empty">
+      <h2>This theme has no catalogued variants</h2>
+      <p class="empty-body">Live themes always list at least one variant on this page. Browse every theme from the catalogue instead.</p>
+    </section>`;
+  } else {
+    const rows = pages
+      .map((page) => {
+        const swatches =
+          resolved.palette && resolved.palette.length > 0
+            ? `<div class="swatches">${resolved.palette
+                .map(
+                  (hex) =>
+                    `<span class="sw" style="--c:${esc(hex)}" title="${esc(hex)}" aria-hidden="true"></span>`,
+                )
+                .join('')}</div>`
+            : '';
+        const tags =
+          resolved.tags && resolved.tags.length > 0
+            ? `<div class="tags">${resolved.tags
+                .map((t) => `<span class="tag">${esc(t)}</span>`)
+                .join('')}</div>`
+            : '';
+        const badge = page.default
+          ? ` <span class="default-badge">Default</span>`
+          : '';
+        const previewHref = esc(`../index.html#/${resolved.folder}/${page.path}`);
+        const previewLabel = `Preview ${page.label} \u2014 ${page.variant} in the catalogue viewer`;
+        const openLabel = `Open ${page.label} mockup file`;
+        return `<article class="row">
+      <div class="row-identity">
+        <h2>${esc(page.label)} <span class="variant mono">${esc(page.variant)}</span>${badge}</h2>
+        ${swatches}
+        ${tags}
+      </div>
+      <div class="actions">
+        <a href="${previewHref}" aria-label="${esc(previewLabel)}">Preview</a>
+        <a href="${esc(page.path)}" aria-label="${esc(openLabel)}">Open</a>
+        <a href="README.md" aria-label="${esc(readmeLabel)}">README</a>
+      </div>
+    </article>`;
+      })
+      .join('\n');
+    listing = `<main class="rows">\n${rows}\n</main>`;
+  }
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} variants \u2014 kracked_designs</title>
+<!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
+<style>
+${VARIANTS_CSS}
+</style>
+</head>
+<body>
+<div class="page">
+${header}
+${listing}
+</div>
+</body>
+</html>
+`;
+}

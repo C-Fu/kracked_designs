@@ -93,12 +93,27 @@ async function runCheck(root) {
 test('expected set is index.html then catalogue.json with string renders (D-10, D-13)', () => {
   const manifest = { schemaVersion: 1, mockups: [entry()] };
   const artifacts = expectedArtifacts(manifest);
-  assert.deepEqual(artifacts.map((a) => a.path), ['index.html', 'catalogue.json']);
+  assert.deepEqual(artifacts.map((a) => a.path), [
+    'index.html',
+    'catalogue.json',
+    'demo_ui/variants.html',
+  ]);
   for (const artifact of artifacts) {
     assert.equal(typeof artifact.render, 'function');
     assert.equal(typeof artifact.render(manifest), 'string');
     assert.ok(artifact.render(manifest).length > 0);
   }
+  const withSeed = {
+    schemaVersion: 1,
+    mockups: [
+      entry(),
+      entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [] }),
+    ],
+  };
+  assert.deepEqual(
+    expectedArtifacts(withSeed).map((a) => a.path),
+    ['index.html', 'catalogue.json', 'demo_ui/variants.html'],
+  );
 });
 
 test('clean expected set yields zero findings', async () => {
@@ -174,18 +189,27 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   const first = await runCli(root, 'generate');
   assert.ok(first.stdout.includes('index.html'));
   assert.ok(first.stdout.includes('catalogue.json'));
+  assert.ok(first.stdout.includes('demo_ui/variants.html'));
   const index1 = await readFile(join(root, 'index.html'));
   const catalogue1 = await readFile(join(root, 'catalogue.json'));
+  const variants1 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.equal(sha(index1).length, 64);
 
   await runCli(root, 'generate');
   const index2 = await readFile(join(root, 'index.html'));
   const catalogue2 = await readFile(join(root, 'catalogue.json'));
+  const variants2 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.ok(index1.equals(index2));
   assert.ok(catalogue1.equals(catalogue2));
+  assert.ok(variants1.equals(variants2));
   assert.equal(sha(catalogue1), sha(catalogue2));
 
-  assert.deepEqual((await readdir(root)).sort(), ['catalogue.json', 'index.html', 'mockups.json']);
+  assert.deepEqual((await readdir(root)).sort(), [
+    'catalogue.json',
+    'demo_ui',
+    'index.html',
+    'mockups.json',
+  ]);
 });
 
 test('CLI edit without generate fails --check naming both stale; generate restores 0 (D-16)', async () => {

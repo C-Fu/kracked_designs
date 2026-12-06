@@ -45,7 +45,7 @@ function renderCard(entry, index) {
     .join('');
   const variants =
     pages.length > 1
-      ? `<span class="variants">${pages.length} pages</span>`
+      ? `<a class="variants" href="${esc(entry.folder)}/variants.html">${pages.length} pages</a>`
       : '';
 
   return `<article class="card" data-folder="${esc(entry.folder)}" data-density="${esc(entry.density)}" data-tags="${esc(entry.tags.join(' '))}" data-order="${index}">
@@ -519,4 +519,4 @@ const CLIENT_JS = String.raw`(function () {
   route();
 })();`;
 
-export { GENERATED_MARK, orderedPages, pagePath };
+export { GENERATED_MARK, esc, orderedPages, pagePath };

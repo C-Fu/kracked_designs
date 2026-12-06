@@ -3,7 +3,7 @@
  * kracked_designs catalogue tooling.
  *
  *   node scripts/catalog.mjs validate   # structural checks for the whole repo
- *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json)
+ *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json and per-theme variants.html)
  *
  * Exit codes
  *   0 — no errors (warnings allowed)
@@ -26,9 +26,9 @@ Usage:
 Commands:
   validate   Check folder conventions, manifest/disk parity, self-containment,
              README links, house-format READMEs and UTF-8 encoding.
-  generate   Write every generated artifact from mockups.json (index.html
-             and catalogue.json). With --check, write nothing and exit 1,
-             naming each stale, missing or orphaned artifact.
+  generate   Write every generated artifact from mockups.json (index.html,
+             catalogue.json and per-theme variants.html). With --check, write
+             nothing and exit 1, naming each stale, missing or orphaned artifact.
 
 Options:
   --json     Machine-readable output only
