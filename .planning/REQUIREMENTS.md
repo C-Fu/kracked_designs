@@ -24,8 +24,8 @@ Requirements for milestone v1.1 Catalogue Depth. Each maps to roadmap phases (nu
 
 ### Authoring Workflow
 
-- [ ] **WORK-10**: `node scripts/catalog.mjs add` records a new theme or a new variant page of an existing theme — flags and `--prompt-file` first, explicit `--reconstructed`/`--verbatim` provenance, disk-derived `pages[]`/`references[]`, duplicate id/folder/page refused, validated-before-write atomic manifest update, `--dry-run`/`--json` supported, and never auto-generates or commits
-- [ ] **WORK-11**: `node scripts/catalog.mjs scaffold` generates a house-format README skeleton for a new theme from disk-derived data (exact `> "prompt"` + reconstructed-marker contract, zero example CMP rows, greppable `TODO(author):` holes, refuses to clobber without `--force`), and `validate --strict` fails on unresolved scaffold markers so placeholders cannot pass as documentation
+- [x] **WORK-10**: `node scripts/catalog.mjs add` records a new theme or a new variant page of an existing theme — flags and `--prompt-file` first, explicit `--reconstructed`/`--verbatim` provenance, disk-derived `pages[]`/`references[]`, duplicate id/folder/page refused, validated-before-write atomic manifest update, `--dry-run`/`--json` supported, and never auto-generates or commits
+- [x] **WORK-11**: `node scripts/catalog.mjs scaffold` generates a house-format README skeleton for a new theme from disk-derived data (exact `> "prompt"` + reconstructed-marker contract, zero example CMP rows, greppable `TODO(author):` holes, refuses to clobber without `--force`), and `validate --strict` fails on unresolved scaffold markers so placeholders cannot pass as documentation
 
 ## v2 Requirements
 
@@ -71,8 +71,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CATL-15 | Phase 6 | Complete |
 | CATL-12 | Phase 7 | Complete |
 | VAL-01 | Phase 7 | Complete |
-| WORK-10 | Phase 8 | Pending |
-| WORK-11 | Phase 8 | Pending |
+| WORK-10 | Phase 8 | Complete |
+| WORK-11 | Phase 8 | Complete |
 
 **Coverage:**
 - v1 requirements: 8 total
