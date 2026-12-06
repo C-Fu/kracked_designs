@@ -31,6 +31,13 @@ const ROOT_GENERATED_NAMES = new Set([
   'components.html',
 ]);
 
+function catalogueRender(manifest, componentsIndex) {
+  if (componentsIndex === undefined) {
+    throw new Error('expectedArtifacts requires a components index (buildComponentIndex result)');
+  }
+  return renderCatalogueJson(manifest, componentsIndex.counts.components);
+}
+
 function componentsRender(componentsIndex, kind) {
   if (componentsIndex === undefined) {
     throw new Error('expectedArtifacts requires a components index (buildComponentIndex result)');
@@ -45,7 +52,7 @@ export function expectedArtifacts(manifest, componentsIndex) {
     .sort((a, b) => a.order - b.order);
   return [
     { path: 'index.html', render: renderCatalogue },
-    { path: 'catalogue.json', render: renderCatalogueJson },
+    { path: 'catalogue.json', render: (m) => catalogueRender(m, componentsIndex) },
     { path: 'components.json', render: () => componentsRender(componentsIndex, 'json') },
     { path: 'components.html', render: () => componentsRender(componentsIndex, 'html') },
     ...themes.map((entry) => ({
