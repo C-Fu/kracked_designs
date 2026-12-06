@@ -30,7 +30,10 @@ export function slugifyComponentName(name) {
 
 const TABLE_CANDIDATE_RE = /^\s*\|\s*`?[^|\n]*\bCMP-\d+\b/i;
 const TABLE_ROW_RE = /^\|\s*`?(CMP-\d+)`?\s*\|\s*\*\*(.+?)\*\*\s*\|(.*)\|\s*$/i;
-const LIST_CANDIDATE_RE = /^\s*\d+[.)]\s+.*\bCMP-\d+\b/i;
+// List candidates must open with the bold entry marker: a plain
+// ordered-list example mentioning a CMP token is prose, not a row
+// (a missing closing marker still counts and fails parsing below).
+const LIST_CANDIDATE_RE = /^\s*\d+[.)]\s+\*\*.*\bCMP-\d+\b/i;
 const LIST_ROW_RE =
   /^\s*\d+\.\s+\*\*`?(CMP-\d+)`?(?:\s*\/\/\s*([^`*]+?))?`?\s*(?:\(([^)]*)\))?\*\*\s*$/i;
 const HEADING_RE = /^\s*#/;
