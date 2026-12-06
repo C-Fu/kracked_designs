@@ -8,9 +8,15 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone: none — v1.1 Catalogue Depth shipped 2026-12-07
+## Current Milestone: v1.2 Discovery
 
-**Shipped goal:** Make the shipped catalogue browsable by theme variant, consumable as data, and searchable by component — and make adding the next mockup a one-command job. Delivered in full (8/8 requirements); see Current State below. The next milestone's version, name, and requirements are defined at its kickoff (`/gsd:new-milestone`).
+**Goal:** From the root page, reach every v1.1 surface in one click — and find any component on `components.html` by typing, without guessing URLs. Triggered by the author's own visit to the published site: the root catalogue linked neither `components.html` (zero anchors) nor 18 of 21 `variants.html` pages (only the 3 multi-page badges).
+
+**Target features:**
+- Hero-nav entry points on root `index.html`: Components and Themes/Variants, next to README / Prompt formula / Seeds
+- Variants visible for all 21 live themes: every card links its `<folder>/variants.html` (extending today's 3 multi-page badges; seed excluded)
+- Live filter/search on `components.html` — by name, key, theme, status (small inline script filtering the server-rendered full list; the full list remains usable with JavaScript disabled)
+- `componentCount` in `catalogue.json` (CATL-17) so tooling sees index size without fetching `components.json`; additive-counts vs `schemaVersion` bump resolved explicitly in planning
 
 ## Requirements
 
@@ -29,7 +35,10 @@ Anyone (human or AI) landing on the repo can go from "which mockup looks like wh
 
 ### Active
 
-- None yet — requirements for the next milestone are defined at its kickoff. Candidate scope is listed under Next Milestone Goals below; nothing there is committed until kickoff.
+- [ ] Root catalogue hero nav links Components and Themes/Variants (v1.2)
+- [ ] Every live theme card links its `variants.html` (21 themes; seed excluded) (v1.2)
+- [ ] `components.html` supports live filter/search by name, key, theme, status (v1.2)
+- [ ] `catalogue.json` carries `componentCount` (v1.2; CATL-17 remainder)
 
 ### Out of Scope
 
@@ -127,14 +136,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-Not yet decided — version, name, and requirements are set at the next milestone
-kickoff. Candidates carried from the v2 requirements: before/after reference
-comparisons (CATL-13), a self-hosted asset copy so previews work fully offline
-(CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), filtering/search
-on `components.html` plus a `componentCount` in `catalogue.json` (CATL-17),
-CMP backfill for the CMP-less themes (CATL-18), and a prompt-formula helper
-(WORK-12) — plus the accepted v1.1 tech debt above, if the author chooses to
-spend a milestone on it.
+Superseded by v1.2 Discovery above (kicked off 2026-12-07). Remaining candidates beyond v1.2: before/after reference comparisons (CATL-13), a self-hosted asset copy so previews work fully offline (CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), CMP backfill for the CMP-less themes (CATL-18), a prompt-formula helper (WORK-12) — plus the accepted v1.1 tech debt not folded into v1.2 (UI-review polish warnings, `*-SECURITY.md` records, SUMMARY frontmatter backfill).
 
 
 ## Evolution
@@ -155,4 +157,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-07 after v1.1 milestone*
+*Last updated: 2026-12-07 after v1.2 milestone kickoff*
