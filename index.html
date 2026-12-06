@@ -50,7 +50,8 @@ code{font-family:var(--mono);font-size:.9em}
 .badge{border-radius:999px;padding:2px 8px;border:1px solid var(--line)}
 .badge-consumer{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .badge-enterprise{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
-.variants{color:var(--dim)}
+.variants{color:var(--accent-2);text-decoration:none}
+.variants:hover,.variants:focus-visible{text-decoration:underline}
 .folder{color:var(--dim)}
 .card-tags{display:flex;gap:4px;flex-wrap:wrap}
 .tag{background:transparent;border:1px dashed var(--line);color:var(--dim);font:inherit;font-size:.72rem;border-radius:4px;padding:1px 6px;cursor:pointer}
@@ -93,6 +94,8 @@ code{font-family:var(--mono);font-size:.9em}
     <a href="README.md">How this repo works</a>
     <a href="README.md#the-prompt-formula">The prompt formula</a>
     <a href="references/INDEX.md">Seeds &amp; reference index</a>
+    <a href="components.html">Component index</a>
+    <a href="#grid">Browse themes</a>
   </nav>
 </header>
 
@@ -118,7 +121,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="cyberpunk_ui/variants.html" aria-label="Open Cyberpunk HUD Inventory Interface variants — 1 page">1 page</a>
     <code class="folder">cyberpunk_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="cyberpunk">cyberpunk</button><button type="button" class="tag" data-tag="hud">hud</button><button type="button" class="tag" data-tag="inventory">inventory</button><button type="button" class="tag" data-tag="neon">neon</button><button type="button" class="tag" data-tag="dark">dark</button><button type="button" class="tag" data-tag="light">light</button><button type="button" class="tag" data-tag="game-ui">game-ui</button></div>
@@ -137,7 +140,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    <a class="variants" href="first_order_ui/variants.html">2 pages</a>
+    <a class="variants" href="first_order_ui/variants.html" aria-label="Open First Order UI Component Kit variants — 2 pages">2 pages</a>
     <code class="folder">first_order_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="star-wars">star-wars</button><button type="button" class="tag" data-tag="first-order">first-order</button><button type="button" class="tag" data-tag="design-system">design-system</button><button type="button" class="tag" data-tag="component-kit">component-kit</button><button type="button" class="tag" data-tag="bridge">bridge</button><button type="button" class="tag" data-tag="console">console</button></div>
@@ -156,7 +159,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    
+    <a class="variants" href="gundam_ui/variants.html" aria-label="Open HOME-SPEC // Personal Household Inventory UI System variants — 1 page">1 page</a>
     <code class="folder">gundam_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="gundam">gundam</button><button type="button" class="tag" data-tag="mecha">mecha</button><button type="button" class="tag" data-tag="inventory">inventory</button><button type="button" class="tag" data-tag="consumer">consumer</button><button type="button" class="tag" data-tag="blueprint">blueprint</button><button type="button" class="tag" data-tag="negative-space">negative-space</button></div>
@@ -175,7 +178,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    
+    <a class="variants" href="harry_potter_moodboard_ui/variants.html" aria-label="Open Gothic Old English Resume &amp; Portfolio Template variants — 1 page">1 page</a>
     <code class="folder">harry_potter_moodboard_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="harry-potter">harry-potter</button><button type="button" class="tag" data-tag="gothic">gothic</button><button type="button" class="tag" data-tag="blackletter">blackletter</button><button type="button" class="tag" data-tag="moodboard">moodboard</button><button type="button" class="tag" data-tag="resume">resume</button><button type="button" class="tag" data-tag="parchment">parchment</button></div>
@@ -194,7 +197,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    
+    <a class="variants" href="metro_ui/variants.html" aria-label="Open Metro UI Personal Branding Portfolio variants — 1 page">1 page</a>
     <code class="folder">metro_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="metro">metro</button><button type="button" class="tag" data-tag="windows-8">windows-8</button><button type="button" class="tag" data-tag="tiles">tiles</button><button type="button" class="tag" data-tag="portfolio">portfolio</button><button type="button" class="tag" data-tag="flat">flat</button><button type="button" class="tag" data-tag="personal-branding">personal-branding</button></div>
@@ -213,7 +216,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    
+    <a class="variants" href="shoes_ui/variants.html" aria-label="Open VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 variants — 1 page">1 page</a>
     <code class="folder">shoes_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="footwear">footwear</button><button type="button" class="tag" data-tag="music">music</button><button type="button" class="tag" data-tag="landing-page">landing-page</button><button type="button" class="tag" data-tag="industrial">industrial</button><button type="button" class="tag" data-tag="texture">texture</button><button type="button" class="tag" data-tag="carbon">carbon</button></div>
@@ -232,7 +235,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="teenage_engineering_ui/variants.html" aria-label="Open WTRP — Weather Telemetry Relay Platform variants — 1 page">1 page</a>
     <code class="folder">teenage_engineering_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="telemetry">telemetry</button><button type="button" class="tag" data-tag="engineering">engineering</button><button type="button" class="tag" data-tag="weather">weather</button><button type="button" class="tag" data-tag="relay">relay</button><button type="button" class="tag" data-tag="orange">orange</button><button type="button" class="tag" data-tag="console">console</button></div>
@@ -251,7 +254,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    <a class="variants" href="yumeroom_ui/variants.html">2 pages</a>
+    <a class="variants" href="yumeroom_ui/variants.html" aria-label="Open YumeRoom 2000 — Isolated UI Components Sleep Tracker variants — 2 pages">2 pages</a>
     <code class="folder">yumeroom_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="y2k">y2k</button><button type="button" class="tag" data-tag="lo-fi">lo-fi</button><button type="button" class="tag" data-tag="sleep-tracker">sleep-tracker</button><button type="button" class="tag" data-tag="components">components</button><button type="button" class="tag" data-tag="bedroom">bedroom</button><button type="button" class="tag" data-tag="pink">pink</button></div>
@@ -270,7 +273,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="tape_deck_ui/variants.html" aria-label="Open HomeLAB.my // STUDER A800-MYS Mastering Console variants — 1 page">1 page</a>
     <code class="folder">tape_deck_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="tape-deck">tape-deck</button><button type="button" class="tag" data-tag="analog-audio">analog-audio</button><button type="button" class="tag" data-tag="mastering">mastering</button><button type="button" class="tag" data-tag="studio">studio</button><button type="button" class="tag" data-tag="vu-meter">vu-meter</button><button type="button" class="tag" data-tag="hardware">hardware</button></div>
@@ -289,7 +292,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="blueprint_cad_ui/variants.html" aria-label="Open Sovereign Cluster Blueprint — CAD Spec Sheet variants — 1 page">1 page</a>
     <code class="folder">blueprint_cad_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="blueprint">blueprint</button><button type="button" class="tag" data-tag="cad">cad</button><button type="button" class="tag" data-tag="architecture">architecture</button><button type="button" class="tag" data-tag="technical-drawing">technical-drawing</button><button type="button" class="tag" data-tag="cyan">cyan</button><button type="button" class="tag" data-tag="spec-sheet">spec-sheet</button></div>
@@ -308,7 +311,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="financial_audit_ui/variants.html" aria-label="Open Forensic Financial Audit Ledger variants — 1 page">1 page</a>
     <code class="folder">financial_audit_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="brutalist">brutalist</button><button type="button" class="tag" data-tag="audit">audit</button><button type="button" class="tag" data-tag="finance">finance</button><button type="button" class="tag" data-tag="ledger">ledger</button><button type="button" class="tag" data-tag="forensic">forensic</button><button type="button" class="tag" data-tag="neo-brutalist">neo-brutalist</button></div>
@@ -327,7 +330,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-consumer">consumer</span>
-    
+    <a class="variants" href="appliance_ui/variants.html" aria-label="Open HomeLAB.my — Industrial Appliance V8.2 variants — 1 page">1 page</a>
     <code class="folder">appliance_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="dieter-rams">dieter-rams</button><button type="button" class="tag" data-tag="appliance">appliance</button><button type="button" class="tag" data-tag="catalogue">catalogue</button><button type="button" class="tag" data-tag="industrial-design">industrial-design</button><button type="button" class="tag" data-tag="neo-brutalist">neo-brutalist</button><button type="button" class="tag" data-tag="minimal">minimal</button></div>
@@ -346,7 +349,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="executive_briefing_ui/variants.html" aria-label="Open Executive Briefing — Sovereign SME Infrastructure Audit variants — 1 page">1 page</a>
     <code class="folder">executive_briefing_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="executive">executive</button><button type="button" class="tag" data-tag="editorial">editorial</button><button type="button" class="tag" data-tag="briefing">briefing</button><button type="button" class="tag" data-tag="report">report</button><button type="button" class="tag" data-tag="warm">warm</button><button type="button" class="tag" data-tag="typography">typography</button></div>
@@ -365,7 +368,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="imperial_ui/variants.html" aria-label="Open Imperial Bridge Tactical Console variants — 1 page">1 page</a>
     <code class="folder">imperial_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="star-wars">star-wars</button><button type="button" class="tag" data-tag="imperial">imperial</button><button type="button" class="tag" data-tag="bridge">bridge</button><button type="button" class="tag" data-tag="console">console</button><button type="button" class="tag" data-tag="crt">crt</button><button type="button" class="tag" data-tag="vector-display">vector-display</button></div>
@@ -384,7 +387,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="telemetry_rack_ui/variants.html" aria-label="Open Industrial Telemetry Console v2.4 variants — 1 page">1 page</a>
     <code class="folder">telemetry_rack_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="telemetry">telemetry</button><button type="button" class="tag" data-tag="crt">crt</button><button type="button" class="tag" data-tag="phosphor">phosphor</button><button type="button" class="tag" data-tag="terminal">terminal</button><button type="button" class="tag" data-tag="rack">rack</button><button type="button" class="tag" data-tag="industrial">industrial</button></div>
@@ -403,7 +406,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="irix_ui/variants.html" aria-label="Open SGI IRIX 6.5 // 4Dwm Sovereign Workstation variants — 1 page">1 page</a>
     <code class="folder">irix_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="sgi">sgi</button><button type="button" class="tag" data-tag="irix">irix</button><button type="button" class="tag" data-tag="4dwm">4dwm</button><button type="button" class="tag" data-tag="motif">motif</button><button type="button" class="tag" data-tag="retro">retro</button><button type="button" class="tag" data-tag="workstation">workstation</button><button type="button" class="tag" data-tag="unix">unix</button></div>
@@ -422,7 +425,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="plc_hmi_ui/variants.html" aria-label="Open OMRON Sysmac NJ501-MY Factory HMI variants — 1 page">1 page</a>
     <code class="folder">plc_hmi_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="plc">plc</button><button type="button" class="tag" data-tag="hmi">hmi</button><button type="button" class="tag" data-tag="factory">factory</button><button type="button" class="tag" data-tag="omron">omron</button><button type="button" class="tag" data-tag="industrial">industrial</button><button type="button" class="tag" data-tag="control-panel">control-panel</button></div>
@@ -441,7 +444,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="stratcom_ui/variants.html" aria-label="Open STRATCOM — Sovereign Defense Command variants — 1 page">1 page</a>
     <code class="folder">stratcom_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="stratcom">stratcom</button><button type="button" class="tag" data-tag="scada">scada</button><button type="button" class="tag" data-tag="defense">defense</button><button type="button" class="tag" data-tag="command">command</button><button type="button" class="tag" data-tag="console">console</button><button type="button" class="tag" data-tag="war-room">war-room</button></div>
@@ -460,7 +463,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="rackmount_ui/variants.html" aria-label="Open HomeLAB.my // APPLIANCE-RACK-4U variants — 1 page">1 page</a>
     <code class="folder">rackmount_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="rackmount">rackmount</button><button type="button" class="tag" data-tag="hardware">hardware</button><button type="button" class="tag" data-tag="4u">4u</button><button type="button" class="tag" data-tag="led">led</button><button type="button" class="tag" data-tag="tactile">tactile</button><button type="button" class="tag" data-tag="server">server</button></div>
@@ -479,7 +482,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    <a class="variants" href="wipeout_ui/variants.html">3 pages</a>
+    <a class="variants" href="wipeout_ui/variants.html" aria-label="Open WipEout Enterprise Telemetry Console variants — 3 pages">3 pages</a>
     <code class="folder">wipeout_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="wipeout">wipeout</button><button type="button" class="tag" data-tag="agrc">agrc</button><button type="button" class="tag" data-tag="enterprise">enterprise</button><button type="button" class="tag" data-tag="dashboard">dashboard</button><button type="button" class="tag" data-tag="racing">racing</button><button type="button" class="tag" data-tag="design-system">design-system</button></div>
@@ -498,7 +501,7 @@ code{font-family:var(--mono);font-size:.9em}
   </a>
   <div class="card-meta">
     <span class="badge badge-enterprise">enterprise</span>
-    
+    <a class="variants" href="cyberpunk_light_ui/variants.html" aria-label="Open Cyberpunk Minimalist HUD Inventory Interface variants — 1 page">1 page</a>
     <code class="folder">cyberpunk_light_ui/</code>
   </div>
   <div class="card-tags"><button type="button" class="tag" data-tag="cyberpunk">cyberpunk</button><button type="button" class="tag" data-tag="hud">hud</button><button type="button" class="tag" data-tag="inventory">inventory</button><button type="button" class="tag" data-tag="light">light</button><button type="button" class="tag" data-tag="magenta">magenta</button><button type="button" class="tag" data-tag="game-ui">game-ui</button></div>
@@ -515,27 +518,27 @@ code{font-family:var(--mono);font-size:.9em}
 <noscript>
     <p class="ns-note">Live preview needs JavaScript. Every mockup and README opens directly:</p>
     <ul class="ns-list">
-      <li><a href="cyberpunk_ui/README.md"><strong>Cyberpunk HUD Inventory Interface</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="cyberpunk_ui/index.html">Inventory HUD (dark)</a></li></ul></li>
-      <li><a href="first_order_ui/README.md"><strong>First Order UI Component Kit</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="first_order_ui/index.html">Component Kit</a></li><li><a href="first_order_ui/bridge-console.html">Bridge Console</a></li></ul></li>
-      <li><a href="gundam_ui/README.md"><strong>HOME-SPEC // Personal Household Inventory UI System</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="gundam_ui/index.html">Household Inventory</a></li></ul></li>
-      <li><a href="harry_potter_moodboard_ui/README.md"><strong>Gothic Old English Resume &amp; Portfolio Template</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="harry_potter_moodboard_ui/index.html">Resume &amp; Portfolio</a></li></ul></li>
-      <li><a href="metro_ui/README.md"><strong>Metro UI Personal Branding Portfolio</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="metro_ui/index.html">Start Screen Portfolio</a></li></ul></li>
-      <li><a href="shoes_ui/README.md"><strong>VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="shoes_ui/index.html">Tread Landing</a></li></ul></li>
-      <li><a href="teenage_engineering_ui/README.md"><strong>WTRP — Weather Telemetry Relay Platform</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="teenage_engineering_ui/index.html">Relay Platform</a></li></ul></li>
-      <li><a href="yumeroom_ui/README.md"><strong>YumeRoom 2000 — Isolated UI Components Sleep Tracker</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="yumeroom_ui/index.html">Isolated Components</a></li><li><a href="yumeroom_ui/full-mockup.html">Full Mockup</a></li></ul></li>
-      <li><a href="tape_deck_ui/README.md"><strong>HomeLAB.my // STUDER A800-MYS Mastering Console</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="tape_deck_ui/index.html">Mastering Console</a></li></ul></li>
-      <li><a href="blueprint_cad_ui/README.md"><strong>Sovereign Cluster Blueprint — CAD Spec Sheet</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="blueprint_cad_ui/index.html">Spec Sheet</a></li></ul></li>
-      <li><a href="financial_audit_ui/README.md"><strong>Forensic Financial Audit Ledger</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="financial_audit_ui/index.html">Audit Ledger</a></li></ul></li>
-      <li><a href="appliance_ui/README.md"><strong>HomeLAB.my — Industrial Appliance V8.2</strong></a> <span class="ns-density">(consumer)</span><ul><li><a href="appliance_ui/index.html">Appliance Catalogue</a></li></ul></li>
-      <li><a href="executive_briefing_ui/README.md"><strong>Executive Briefing — Sovereign SME Infrastructure Audit</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="executive_briefing_ui/index.html">Briefing</a></li></ul></li>
-      <li><a href="imperial_ui/README.md"><strong>Imperial Bridge Tactical Console</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="imperial_ui/index.html">Tactical Console</a></li></ul></li>
-      <li><a href="telemetry_rack_ui/README.md"><strong>Industrial Telemetry Console v2.4</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="telemetry_rack_ui/index.html">Terminal Rack</a></li></ul></li>
-      <li><a href="irix_ui/README.md"><strong>SGI IRIX 6.5 // 4Dwm Sovereign Workstation</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="irix_ui/index.html">4Dwm Desktop</a></li></ul></li>
-      <li><a href="plc_hmi_ui/README.md"><strong>OMRON Sysmac NJ501-MY Factory HMI</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="plc_hmi_ui/index.html">Factory HMI</a></li></ul></li>
-      <li><a href="stratcom_ui/README.md"><strong>STRATCOM — Sovereign Defense Command</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="stratcom_ui/index.html">Command Console</a></li></ul></li>
-      <li><a href="rackmount_ui/README.md"><strong>HomeLAB.my // APPLIANCE-RACK-4U</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="rackmount_ui/index.html">4U Rack Panel</a></li></ul></li>
-      <li><a href="wipeout_ui/README.md"><strong>WipEout Enterprise Telemetry Console</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="wipeout_ui/index.html">Enterprise Console</a></li><li><a href="wipeout_ui/dark-mode.html">Dark Mode</a></li><li><a href="wipeout_ui/design-system-reference.html">Design System Reference</a></li></ul></li>
-      <li><a href="cyberpunk_light_ui/README.md"><strong>Cyberpunk Minimalist HUD Inventory Interface</strong></a> <span class="ns-density">(enterprise)</span><ul><li><a href="cyberpunk_light_ui/index.html">Inventory HUD (light)</a></li></ul></li>
+      <li><a href="cyberpunk_ui/README.md"><strong>Cyberpunk HUD Inventory Interface</strong></a> <span class="ns-density">(enterprise)</span> <a href="cyberpunk_ui/variants.html" aria-label="Open Cyberpunk HUD Inventory Interface variants">Variants</a><ul><li><a href="cyberpunk_ui/index.html">Inventory HUD (dark)</a></li></ul></li>
+      <li><a href="first_order_ui/README.md"><strong>First Order UI Component Kit</strong></a> <span class="ns-density">(enterprise)</span> <a href="first_order_ui/variants.html" aria-label="Open First Order UI Component Kit variants">Variants</a><ul><li><a href="first_order_ui/index.html">Component Kit</a></li><li><a href="first_order_ui/bridge-console.html">Bridge Console</a></li></ul></li>
+      <li><a href="gundam_ui/README.md"><strong>HOME-SPEC // Personal Household Inventory UI System</strong></a> <span class="ns-density">(consumer)</span> <a href="gundam_ui/variants.html" aria-label="Open HOME-SPEC // Personal Household Inventory UI System variants">Variants</a><ul><li><a href="gundam_ui/index.html">Household Inventory</a></li></ul></li>
+      <li><a href="harry_potter_moodboard_ui/README.md"><strong>Gothic Old English Resume &amp; Portfolio Template</strong></a> <span class="ns-density">(consumer)</span> <a href="harry_potter_moodboard_ui/variants.html" aria-label="Open Gothic Old English Resume &amp; Portfolio Template variants">Variants</a><ul><li><a href="harry_potter_moodboard_ui/index.html">Resume &amp; Portfolio</a></li></ul></li>
+      <li><a href="metro_ui/README.md"><strong>Metro UI Personal Branding Portfolio</strong></a> <span class="ns-density">(consumer)</span> <a href="metro_ui/variants.html" aria-label="Open Metro UI Personal Branding Portfolio variants">Variants</a><ul><li><a href="metro_ui/index.html">Start Screen Portfolio</a></li></ul></li>
+      <li><a href="shoes_ui/README.md"><strong>VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026</strong></a> <span class="ns-density">(consumer)</span> <a href="shoes_ui/variants.html" aria-label="Open VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 variants">Variants</a><ul><li><a href="shoes_ui/index.html">Tread Landing</a></li></ul></li>
+      <li><a href="teenage_engineering_ui/README.md"><strong>WTRP — Weather Telemetry Relay Platform</strong></a> <span class="ns-density">(enterprise)</span> <a href="teenage_engineering_ui/variants.html" aria-label="Open WTRP — Weather Telemetry Relay Platform variants">Variants</a><ul><li><a href="teenage_engineering_ui/index.html">Relay Platform</a></li></ul></li>
+      <li><a href="yumeroom_ui/README.md"><strong>YumeRoom 2000 — Isolated UI Components Sleep Tracker</strong></a> <span class="ns-density">(consumer)</span> <a href="yumeroom_ui/variants.html" aria-label="Open YumeRoom 2000 — Isolated UI Components Sleep Tracker variants">Variants</a><ul><li><a href="yumeroom_ui/index.html">Isolated Components</a></li><li><a href="yumeroom_ui/full-mockup.html">Full Mockup</a></li></ul></li>
+      <li><a href="tape_deck_ui/README.md"><strong>HomeLAB.my // STUDER A800-MYS Mastering Console</strong></a> <span class="ns-density">(enterprise)</span> <a href="tape_deck_ui/variants.html" aria-label="Open HomeLAB.my // STUDER A800-MYS Mastering Console variants">Variants</a><ul><li><a href="tape_deck_ui/index.html">Mastering Console</a></li></ul></li>
+      <li><a href="blueprint_cad_ui/README.md"><strong>Sovereign Cluster Blueprint — CAD Spec Sheet</strong></a> <span class="ns-density">(enterprise)</span> <a href="blueprint_cad_ui/variants.html" aria-label="Open Sovereign Cluster Blueprint — CAD Spec Sheet variants">Variants</a><ul><li><a href="blueprint_cad_ui/index.html">Spec Sheet</a></li></ul></li>
+      <li><a href="financial_audit_ui/README.md"><strong>Forensic Financial Audit Ledger</strong></a> <span class="ns-density">(enterprise)</span> <a href="financial_audit_ui/variants.html" aria-label="Open Forensic Financial Audit Ledger variants">Variants</a><ul><li><a href="financial_audit_ui/index.html">Audit Ledger</a></li></ul></li>
+      <li><a href="appliance_ui/README.md"><strong>HomeLAB.my — Industrial Appliance V8.2</strong></a> <span class="ns-density">(consumer)</span> <a href="appliance_ui/variants.html" aria-label="Open HomeLAB.my — Industrial Appliance V8.2 variants">Variants</a><ul><li><a href="appliance_ui/index.html">Appliance Catalogue</a></li></ul></li>
+      <li><a href="executive_briefing_ui/README.md"><strong>Executive Briefing — Sovereign SME Infrastructure Audit</strong></a> <span class="ns-density">(enterprise)</span> <a href="executive_briefing_ui/variants.html" aria-label="Open Executive Briefing — Sovereign SME Infrastructure Audit variants">Variants</a><ul><li><a href="executive_briefing_ui/index.html">Briefing</a></li></ul></li>
+      <li><a href="imperial_ui/README.md"><strong>Imperial Bridge Tactical Console</strong></a> <span class="ns-density">(enterprise)</span> <a href="imperial_ui/variants.html" aria-label="Open Imperial Bridge Tactical Console variants">Variants</a><ul><li><a href="imperial_ui/index.html">Tactical Console</a></li></ul></li>
+      <li><a href="telemetry_rack_ui/README.md"><strong>Industrial Telemetry Console v2.4</strong></a> <span class="ns-density">(enterprise)</span> <a href="telemetry_rack_ui/variants.html" aria-label="Open Industrial Telemetry Console v2.4 variants">Variants</a><ul><li><a href="telemetry_rack_ui/index.html">Terminal Rack</a></li></ul></li>
+      <li><a href="irix_ui/README.md"><strong>SGI IRIX 6.5 // 4Dwm Sovereign Workstation</strong></a> <span class="ns-density">(enterprise)</span> <a href="irix_ui/variants.html" aria-label="Open SGI IRIX 6.5 // 4Dwm Sovereign Workstation variants">Variants</a><ul><li><a href="irix_ui/index.html">4Dwm Desktop</a></li></ul></li>
+      <li><a href="plc_hmi_ui/README.md"><strong>OMRON Sysmac NJ501-MY Factory HMI</strong></a> <span class="ns-density">(enterprise)</span> <a href="plc_hmi_ui/variants.html" aria-label="Open OMRON Sysmac NJ501-MY Factory HMI variants">Variants</a><ul><li><a href="plc_hmi_ui/index.html">Factory HMI</a></li></ul></li>
+      <li><a href="stratcom_ui/README.md"><strong>STRATCOM — Sovereign Defense Command</strong></a> <span class="ns-density">(enterprise)</span> <a href="stratcom_ui/variants.html" aria-label="Open STRATCOM — Sovereign Defense Command variants">Variants</a><ul><li><a href="stratcom_ui/index.html">Command Console</a></li></ul></li>
+      <li><a href="rackmount_ui/README.md"><strong>HomeLAB.my // APPLIANCE-RACK-4U</strong></a> <span class="ns-density">(enterprise)</span> <a href="rackmount_ui/variants.html" aria-label="Open HomeLAB.my // APPLIANCE-RACK-4U variants">Variants</a><ul><li><a href="rackmount_ui/index.html">4U Rack Panel</a></li></ul></li>
+      <li><a href="wipeout_ui/README.md"><strong>WipEout Enterprise Telemetry Console</strong></a> <span class="ns-density">(enterprise)</span> <a href="wipeout_ui/variants.html" aria-label="Open WipEout Enterprise Telemetry Console variants">Variants</a><ul><li><a href="wipeout_ui/index.html">Enterprise Console</a></li><li><a href="wipeout_ui/dark-mode.html">Dark Mode</a></li><li><a href="wipeout_ui/design-system-reference.html">Design System Reference</a></li></ul></li>
+      <li><a href="cyberpunk_light_ui/README.md"><strong>Cyberpunk Minimalist HUD Inventory Interface</strong></a> <span class="ns-density">(enterprise)</span> <a href="cyberpunk_light_ui/variants.html" aria-label="Open Cyberpunk Minimalist HUD Inventory Interface variants">Variants</a><ul><li><a href="cyberpunk_light_ui/index.html">Inventory HUD (light)</a></li></ul></li>
     </ul>
   </noscript>
 
