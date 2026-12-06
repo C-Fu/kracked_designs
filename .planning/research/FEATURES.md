@@ -1,319 +1,281 @@
 # Feature Research
 
-**Domain:** Static generated catalogue depth — per-theme variant pages, public JSON endpoints, cross-theme component index, and authoring CLI for a no-backend GitHub Pages catalogue whose consumers include AI/tooling (kracked_designs v1.1)
-**Researched:** 2026-12-06
-**Confidence:** MEDIUM overall — HIGH for everything grounded in this repo's shipped v1.0 artefacts (`mockups.json`, `scripts/lib/{manifest,render,validate}.mjs`, house READMEs), MEDIUM/LOW for generic ecosystem conventions verified only via web search. Where local evidence contradicts the milestone brief, local evidence wins and is flagged.
+**Domain:** Discovery/navigation on a static generated catalogue — hero-nav entry points, per-card variant links, live filter/search on a static index page, and a machine-readable count (kracked_designs v1.2 Discovery)
+**Researched:** 2026-12-07
+**Confidence:** MEDIUM overall — HIGH for everything grounded in this repo's shipped v1.0/v1.1 artefacts (`scripts/lib/render.mjs`, `scripts/lib/components.mjs`, `scripts/lib/catalogue.mjs`, `components.json`, live `catalogue.json`), MEDIUM for filter/empty-state/navigation conventions verified against NN/g, DWP Design System, and Apple HIG. No user testing exists for this site; behaviour claims are convention-backed, not measured.
 
-> Scope note: v1.0 features (root card grid, hash deep links, viewer, filters, `validate --strict`, `generate --check`) are **already built and are not re-researched here**. They appear only as dependencies the new features must extend without breaking.
+> Scope note: v1.0/v1.1 features (root card grid, text search, density/tag filters, hash-routed viewer, per-theme `variants.html`, `components.json` + static `components.html`, `--check` drift gate) are **already built and are not re-researched here**. They appear only as (a) precedents the new features must copy for consistency, and (b) surfaces the new features must extend without breaking. This file covers only v1.2's four additions: hero-nav entry points, variants links on all live cards, live filter/search on `components.html`, and `componentCount` in `catalogue.json`.
 
-## Key local facts the new features must fit
+## How users actually behave on catalogue/index pages (the evidence base)
 
-- 21 live themes + 1 seed (`abstract_brutalist_ui`, `status:"seed"`, `pages:[]`); 25 mockup pages total. Multi-page themes: `wipeout_ui` (3), `yumeroom_ui` (2), `first_order_ui` (2); the other 18 live themes have exactly 1 page.
-- `mockups.json` (`schemaVersion: 1`) is the single source of truth. Per entry: `id, folder, title, subtitle, density (consumer|enterprise), tags[], palette[1-6 hex], prompt, prompt_reconstructed, pages[{path,label,variant,default}], references[], order, status (live|draft|seed), note?`. Exactly one `default:true` page per non-seed entry (enforced in `scripts/lib/manifest.mjs`).
-- The root catalogue already bakes a public-shaped array into `index.html` (`render.mjs:baked()`): `id, folder, title, subtitle, density, tags, palette, prompt, prompt_reconstructed, pages[{path,label,default}]` — note it **drops `variant`, `references`, `status`, `order`, `note`**. CATL-11 should superset this, not invent a third vocabulary.
-- Hash grammar (shipped): `#/<folder>` for the default page, `#/<folder>/<page-path>` otherwise (e.g. `#/wipeout_ui/dark-mode.html`), restored on cold load and Back/Forward via `popstate` + `history.pushState`. Any new page must *reuse* this grammar for "preview" links, never invent a parallel one.
-- `<folder>/index.html` **is the default mockup itself** — the obvious "theme landing page" URL (`/<folder>/`) is already taken. This collision drives the CATL-10 path decision below.
-- House README contract (enforced by `validate.mjs` `HOUSE_SECTIONS` + prompt checks): sections Original Prompt → Design Language → Visual & Material Translation → Key Features & Isolated UI Components → Reference Material → Files; reconstructed prompts must carry the exact marker `⚠️ **Reconstructed prompt**`; a bare `> "prompt"` blockquote must match `mockups.json` verbatim (whitespace-normalised). The skeleton generator must emit output that passes these checks, not merely look similar.
-- Component evidence is messier than the brief states — see CATL-12. Three hook dialects exist, and README `CMP` formats vary (table rows in most themes; a numbered list in `gundam_ui`).
+Three findings from the research drive every recommendation below:
 
----
+1. **Users scan, then click by information scent.** On arrival, users read hero text and link labels in seconds and click the label that best predicts their destination — specificity and sincerity of the label decide clicks, not click-count (NN/g "Information Scent", 2020-02-02; NN/g "Better Link Labels: 4 Ss", 2019-03-24 — *specific, sincere, substantial, succinct*). A link is a promise: label must accurately describe the destination, front-load the distinguishing words, and stand alone out of context (screen-reader link lists, browser find). Vague labels ("More", "Explore", format-only labels) are simply ignored.
+2. **Filtering is expected to be instant, simultaneous, and reversible.** Apple HIG: "start search immediately when a person types… searching while someone types makes the search experience feel more responsive." NN/g's filter research: exploratory users (the norm on a browseable catalogue) need interactive filtering with results updating per selection, controls and results visible together. DWP Design System's filter research adds the state contract: at a glance users must see *which filters are applied, what effect they had (count), and how to reset* — in all three states (no filters / results found / no results).
+3. **A filter feels "broken" through specific, avoidable failures, not through slowness.** The recurring killers across sources: blank area with no explanation (is it loading? error? zero results? — NN/g empty-states research, 2021-09-19), a short unexplained list (active filters invisible), no/late result count, no obvious way back to the full list, focus stolen or scrolled away, counts that don't match what is shown, and results that silently re-render/replace working content. On a 203-row static page performance is a non-issue (<10 ms); **all of v1.2's filter risk is feedback risk, not speed risk.**
 
-## CATL-10 — Per-theme variant pages
+What users look for first, concretely, on this site's two pages:
 
-**Expected behaviour in one line:** one generated, static, no-JS-required HTML page per live theme listing every variant page with three predictable actions each — catalogue preview (hash deep link), direct open (the file itself), and the theme README — linked bidirectionally with the root catalogue.
-
-### URL/path decision (opinionated)
-
-| Option | Verdict |
-|---|---|
-| `<folder>/variants.html` → `https://c-fu.github.io/kracked_designs/wipeout_ui/variants.html` | ✅ **Recommended.** Sibling of the mockups it lists; relative links are trivial (`dark-mode.html`, `./README.md`, `../#/<folder>/<page>`); passes today's validator untouched (root-loose-HTML check only scans repo root; self-containment check only iterates manifest pages); `Files:` sections already omit non-mockup artefacts (they don't list `README.md` itself either). |
-| `<folder>/` (folder index) | ❌ Impossible — that URL serves the default mockup, which must never be overwritten (non-destructive constraint). |
-| `themes/<folder>.html` at root | Viable but rejected: adds a new top-level tree the repo rules don't have, deepens every relative link, and separates the listing from the folder a GitHub browser is already looking at. |
-| Hash-only route `#/theme/<folder>` on root index | ❌ Not a page: invisible to crawlers/fetchers that don't run JS, and collides with the shipped `#/<folder>/<page>` grammar. |
-
-Generated ≠ manifest page: `variants.html` must **not** be added to `pages[]` in `mockups.json` (it would enter the viewer prev/next rotation, inflate page counts, and be iframed as a "mockup"). It is a generated sibling recognised by the `Generated by \`node scripts/catalog.mjs generate\`` marker, enumerated by the generator from the manifest (`status!=="seed" && pages.length>0`), and covered by `generate --check`.
-
-### Table Stakes (Users Expect These)
-
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| One generated page per **live** theme at predictable `<folder>/variants.html`, including single-page themes | Tooling and humans must not special-case "only multi-page themes get a page"; a 404 for 18 of 21 themes reads as broken. URL uniformity beats marginal value per page. | LOW | Generated in the same `generate` run as root `index.html`. Seed theme excluded (zero variants to list; consistent with seed exclusion from cards). |
-| Every variant listed with `label`, `variant` token, and a visible **Default** badge on the `default:true` page | The manifest already carries `label`/`variant`/`default` per page; hiding them forces users back to raw JSON to tell "dark-mode" from "design-system-reference". Order: default first, then manifest order (mirrors `orderedPages()`). | LOW | `wipeout_ui`: Enterprise Console (light, default) · Dark Mode (`dark`) · Design System Reference. `yumeroom_ui`: Isolated Components (default) · Full Mockup (non-default — the full build is *not* the landing default; the page must not imply otherwise). |
-| Per-variant **Preview** link reusing the shipped hash grammar: `../#/<folder>` for default, `../#/<folder>/<path>` otherwise | One-click "show me this variant in the catalogue viewer" is the core value; a second routing scheme would fork Back/Forward behaviour. | LOW | Relative `../` prefix — never root-absolute `/…` (Pages project subpath `/kracked_designs/`; validator already treats absolute paths as errors elsewhere). |
-| Per-variant **Open ↗** direct file link (relative page path, new tab) + theme **README** link | Offline/mobile constraint: if the iframe/hash viewer fails, every variant is still one plain `<a>` away. No JS required for any navigation on this page. | LOW | Same three-action pattern as v1.0 cards (Open / README / Copy prompt). |
-| Theme header block reused from manifest: title, subtitle, density badge, palette swatches, tags, one-line prompt | The page is the theme's landing surface on Pages; without it, a variant list is a bare file listing. All fields already exist in `mockups.json` — zero new metadata. | LOW | Prompt shown as text (one theme-level prompt is shared by all variants — manifest has no per-page prompt; do not invent one). |
-| Back-links: catalogue root (`../`) and README, always visible | Dead-end pages are the common failure of generated section indexes; users land here from a search result or card badge and need out in one click. | LOW | — |
-| Deterministic generation + drift gate: `generate` writes all `variants.html` files (write-only-if-changed), `generate --check` fails if any is stale, missing, or orphaned (folder removed/seeded) | v1.0's contract is "generated artefacts can never disagree with the manifest"; 21 new generated files outside that contract would silently rot. | LOW–MED | Extends the existing `--check` from 1 file to 1 + N files. Orphan detection: a `variants.html` whose folder is no longer a live manifest entry must fail `--check`/be pruned by `generate`. |
-| Root catalogue links here: the existing `N pages` card badge becomes the link to `<folder>/variants.html` | Discoverability — otherwise the pages are unreachable except by URL guessing. The badge already exists in v1.0 markup; making it an `<a>` is the minimal surface change. | LOW | Card's primary click still opens the default-variant preview (unchanged v1.0 behaviour). |
-| `<noscript>`-equivalent correctness by construction: valid standalone HTML, real anchors, no fetch, no module scripts needed | The catalogue's offline/mobile constraint applies to every generated page, not just the root. | LOW | Inline CSS only, same visual language as root index. No iframes on this page (a variant grid of live iframes would reload N× Tailwind CDN — the exact bandwidth trap v1.0 avoided with one viewer iframe). |
-
-### Differentiators (Competitive Advantage)
-
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Per-page **Copy prompt** button (progressive enhancement, theme-level prompt) | Parity with v1.0 cards; the theme page is where a user who found the right variant copy-pastes the recipe. | LOW | JS-guarded; absent JS, prompt text is already readable on the page. |
-| Variant **reference thumbnails/list** (filenames from `references[]`, linked, not embedded heavy media) | Shows provenance per theme without new authoring; links only — the repo carries ~91 MB of clips that must never be inlined/thumbnail-served from Pages. | LOW | Text list first; image `<img loading="lazy">` only for stills if ever added (CATL-13 territory). |
-| Sibling-theme footer nav (prev/next theme by `order`) | Converts a listing page into a browsable tour; cheap because `order` is already canonical. | LOW | — |
-
-### Anti-Features (Commonly Requested, Often Problematic)
-
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Live iframe grid (one preview per variant, in-grid) | "Moodboard feel" | N× (Tailwind Play CDN + fonts) per page load; destroys the 100 GB/month soft bandwidth budget and mobile RAM — the reason v1.0 shipped a single viewer iframe. | Static listing + hash Preview links (table stakes above). |
-| Registering `variants.html` as a manifest `pages[]` entry so it "just works" | Less generator code | Pollutes viewer rotation, page counts, `catalogue.json`, and search; the listing page would be iframed as if it were a mockup. | Generator-emitted sibling file, excluded from `pages[]`, marker-recognised. |
-| Per-variant palettes/prompts/descriptions invented by the generator | Richer cards | Manifest has no per-page metadata beyond `path/label/variant/default`; fabricating it creates a second, unverifiable source of truth. | Theme-level metadata only; per-variant = label + variant + default flag. |
-| A `variants.html` for the seed theme | Uniformity | Lists zero variants; contradicts the shipped "catalogue must not render a card for a seed" rule. | Exclude seeds; seed note already lives in `references/INDEX.md`. |
+- **Root `index.html`:** hero title + one-line promise → hero nav (existing: README / prompt formula / Seeds) → search box + density/tags → card grid. Three arrival tasks: (a) *browse* themes visually (the grid is the destination), (b) *known-item* search ("the Gundam one", "neon HUD"), (c) *tooling* (fetch `catalogue.json`). v1.1's failure was structural: `components.html` had **zero** anchors from root, and 18 of 21 `variants.html` pages had none — correct content, no scent trail to it.
+- **`components.html`:** header totals ("203 components indexed · 11 matched · 182 README-only · 10 HTML-only · 0 ambiguous") → theme sections → rows. Arrival tasks: (a) *known-item* lookup by name or key (`CMP-01`, `gundam_ui#CMP-01`, a slug), (b) *cross-theme pattern* search ("every toast/banner/KPI strip"), (c) *status audit* ("show me html-only gaps"). Today all three require Ctrl+F over 22 sections or reading `components.json` — the filter is the missing primary control, so it sits where the search box sits on the root page: directly under the header, not after it.
 
 ---
 
-## CATL-11 — Public `catalogue.json` endpoint
+## DISC-01 — Hero-nav entry points (Components, Themes/Variants)
 
-**Expected behaviour in one line:** a committed, generated, deterministic JSON file at repo root (`/catalogue.json` on Pages) that is a **superset** of `mockups.json` optimised for consumption — resolved relative URLs, catalogue deep links, counts, and explicit status — drift-checked by the same `--check` gate as `index.html`.
+**Expected behaviour in one line:** two more real anchors in the existing hero `<nav>`, styled and placed exactly like the current three, whose labels sincerely predict their destinations — "Component index" → `components.html` in one click, and a Themes/Variants entry that lands on a real themes/variants surface, not a guess.
 
-### Table Stakes
+### The destination problem the label must solve (read first)
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Fixed public path: repo-root `catalogue.json` → `https://c-fu.github.io/kracked_designs/catalogue.json`, plain static file, no query params, no `/api/` mimicry | Consumers (AI tools, scripts, humans) need one memorable URL that works with a bare GET/`fetch`/curl; there is no server to do filtering, so the file *is* the endpoint. | LOW | Name is `catalogue.json` per CATL-11 (British spelling already used in `renderCatalogue`/`renderCard`); do not also publish `catalog.json` — two files, two truths. |
-| Envelope object, not a bare array: `{ schemaVersion, catalogue, baseUrl, generatedFrom, counts, componentsUrl, mockups[] }` | Bare arrays give consumers nowhere to put version/base/counts without inventing wrapper keys later (a breaking change). Every serious static-catalogue JSON (schema-store catalogues, JSON Feed, llms.txt companions) uses an envelope. | LOW | `schemaVersion: 1` mirrors `SCHEMA_VERSION` in `manifest.mjs`; bump only on breaking shape changes, additive fields are free. |
-| Entries mirror manifest field names verbatim (`prompt_reconstructed`, `density`, `palette`, `references`, `order`, `status`) plus resolved links | Tooling already parses the baked v1.0 shape; renaming to camelCase would break the one consumer contract that exists. Additive-only evolution. | LOW | Normalise optionals for predictability: `note` always present (`string\|null`), arrays always present. |
-| Per-page resolved URLs: `url` (repo-relative direct file, e.g. `wipeout_ui/dark-mode.html`), `previewUrl` (hash deep link reusing shipped grammar, `#/wipeout_ui/dark-mode.html`; default page ⇒ `#/wipeout_ui`), `label`, `variant`, `default` | The #1 consumer task is "turn this entry into a working link". Raw manifest `pages[].path` alone forces every consumer to re-derive folder-joining and hash grammar — and get the default-page special case wrong. | LOW | All paths POSIX, repo-relative. **No absolute per-entry URLs**: forks/`file://`/raw GitHub must all work. |
-| Theme-level links: `readme` (`wipeout_ui/README.md`), `themePage` (`wipeout_ui/variants.html`, `null` for seed) | Completes "one click to prompt + palette + preview" for machines, mirroring the human card actions. | LOW | `themePage` depends on CATL-10's path decision — ship CATL-10 before/with CATL-11 or emit `null` until then. |
-| **Seeds included** with `status:"seed"`, `pages:[]`, `themePage:null`, counted separately in `counts` | A public inventory that silently omits the 22nd theme forces consumers to diff against the repo to know what's missing. Completeness beats curation at the data layer; *presentation* layers (cards) keep excluding seeds. | LOW | `counts:{themes:22, live:21, seed:1, pages:25}` lets renderers filter without scanning. This is a deliberate difference from the baked-in-page shape (which excludes seeds) — document it in the root README "Publishing" section. |
-| Deterministic bytes: sorted by `order`, stable key order, 2-space indent, LF, trailing newline, UTF-8 no BOM, **no timestamp** | `generate --check` is a byte-equality gate (v1.0 design). A `generatedAt` field would make every run dirty and train authors to ignore drift failures. | LOW | Consumers wanting freshness compare content (or the git commit), not a clock field. Pretty-printed (not minified): 22 entries is small, and diffable-in-git is a feature. |
-| Drift-checked: `generate` writes it, `generate --check` fails when stale; `validate` still owns structural truth | A public endpoint that drifts from `mockups.json` is worse than none — AI/tooling consumers trust it precisely because it's generated. | LOW | Extend the existing single-file `--check` to the full generated set (root page + variant pages + `catalogue.json` + `components.json`). |
-| Discoverability: linked from root `index.html` hero nav and root README (Publishing/Tooling) | An endpoint nobody can find doesn't get consumed; link text should say "catalogue.json (machine-readable)". | LOW | Optionally `<link rel="alternate" type="application/json">` — cheap, standard. |
+`components.html` is a single obvious destination. **There is no root "themes" or "variants" index page** — variants live only as per-theme siblings (`<folder>/variants.html`), and themes live only as the card grid itself. A hero link labelled "Themes/Variants" therefore has no sincere single destination today. Planning must pick one explicitly; the options, judged by promise-vs-deliver:
 
-### Differentiators
-
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| `baseUrl` + `componentsUrl` envelope fields | Lets a consumer jump from catalogue → component index without URL guessing; `baseUrl` is the *only* absolute URL in the file, so relocation stays one-field. | LOW | `componentsUrl:"components.json"` (relative to `baseUrl`). |
-| Per-theme `componentCount` (from CATL-12 parse) | Lets ranking/filtering consumers prefer component-rich themes without fetching a second file. | LOW | Only once CATL-12 exists; additive field, safe to add later. |
-| Companion `llms.txt` at root pointing at `catalogue.json` + `components.json` | Emerging AI-discovery convention (llmstxt.org): chat/RAG consumers that don't fetch JSON get a short curated map. Generated from the same manifest, still drift-checked. | LOW | **Not** a substitute for `catalogue.json` (prose index ≠ dataset). Defer unless a consumer asks; P3. |
-
-### Anti-Features
-
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Query-param filtering / pagination (`?density=consumer`) | "API feel" | Static Pages cannot execute it; parameters would be silently ignored — a lying API. | Whole file, client-side filter (22 entries; trivial). |
-| `generatedAt` timestamp / content-hash cache-busting fields | Freshness signalling | Breaks byte-identical `--check`; churns diffs on every generate. | Deterministic bytes; freshness = git history. |
-| Absolute `https://c-fu.github.io/…` URLs on every entry/page | "Ready to click" | Breaks forks, local static servers, `file://`, and raw-content consumption; duplicates `baseUrl` 25×. | Relative paths + one envelope `baseUrl`. |
-| Removing/renaming fields from the v1.0 baked shape (`prompt_reconstructed`, `pages[].default`, …) | Cleaner schema | Breaks the existing de-facto contract for zero gain; version bump + migration burden. | Superset: keep everything, add resolved links + envelope. |
-| Hand-editable `catalogue.json` (documented as source) | Flexibility | Two sources of truth (`mockups.json` + this) drift immediately. | Generated + committed; header convention documented in README ("edit `mockups.json`, run `generate`"). JSON has no comments — the README is the header. |
-
-**Reference shape (illustrative, `wipeout_ui` abridged):**
-
-```json
-{
-  "schemaVersion": 1,
-  "catalogue": "kracked_designs",
-  "baseUrl": "https://c-fu.github.io/kracked_designs/",
-  "generatedFrom": "mockups.json",
-  "counts": { "themes": 22, "live": 21, "seed": 1, "pages": 25 },
-  "componentsUrl": "components.json",
-  "mockups": [
-    {
-      "id": "wipeout_ui", "folder": "wipeout_ui",
-      "title": "WipEout Enterprise Telemetry Console",
-      "subtitle": "…", "density": "enterprise",
-      "tags": ["wipeout", "agrc", "…"],
-      "palette": ["#FF001E", "#0B0C10", "#2563EB", "#FACC15"],
-      "prompt": "…", "prompt_reconstructed": true,
-      "references": ["wipeout_ui/references/… .jpg"],
-      "order": 20, "status": "live", "note": "…",
-      "readme": "wipeout_ui/README.md",
-      "themePage": "wipeout_ui/variants.html",
-      "pages": [
-        { "path": "index.html", "label": "Enterprise Console", "variant": "light", "default": true,
-          "url": "wipeout_ui/index.html", "previewUrl": "#/wipeout_ui" },
-        { "path": "dark-mode.html", "label": "Dark Mode", "variant": "dark", "default": false,
-          "url": "wipeout_ui/dark-mode.html", "previewUrl": "#/wipeout_ui/dark-mode.html" }
-      ]
-    }
-  ]
-}
-```
-
----
-
-## CATL-12 — Cross-theme component index
-
-**Expected behaviour in one line:** a generated index (machine JSON + browsable HTML) that lists every component documented in theme READMEs (`CMP-0N`) and every component hook found in mockup HTML, **reconciled honestly** — matched where provable, listed separately where not — without editing any mockup or README to force a join.
-
-### What the sources actually look like (local evidence — read this before designing the parser)
-
-| Source | Reality in this repo | Join implication |
+| Destination for hero "Themes/Variants" | Promise vs deliver | Verdict |
 |---|---|---|
-| README CMP tables (most themes) | `\| \`CMP-01\` \| **Name** \| description… \|` | Primary source. Parse name + description cells. |
-| README CMP list (`gundam_ui`) | Numbered list: `` 1. **`CMP-01 // TOP_NAV_BAR`** (Household Header & Search) `` + bullets | §Parser must handle **both** shapes; a table-only parser silently yields zero components for gundam — the theme with the *best* hooks. |
-| `gundam_ui/index.html` hooks | `data-component="CMP-01 // TOP_NAV_BAR"` — id **and** slug match README exactly | The one theme where exact matching works end-to-end. |
-| `yumeroom_ui/{index,full-mockup}.html` hooks | `data-ui-component="sleep-score-hologram"` (kebab slug) + `data-component-id="UI-02"` (index) / `data-component-role="long description"` (full-mockup). README names embed `(UI-01)`, `(UI-02)`… **but offset from the HTML ids** (README: Environment = UI-02; HTML: environment-controls = UI-06). Same slug appears on **both** pages. | Numeric-suffix joining is **provably wrong** here. Slug present on 2 pages ⇒ occurrences list, not a single page link. |
-| `wipeout_ui/design-system-reference.html` hooks | `data-component="COMP-01: TOP-BAR"` ×7 zones — **`COMP-` not `CMP-`**, different slugs/descriptions from README `CMP-01..12`, present only on the reference page | Missed by the brief ("only gundam + yumeroom use hooks"). Must be indexed as its own dialect; forced-matching to README CMPs would be fabrication. |
-| All other themes | README CMP tables only, no HTML hooks | `readme-only` is the *normal* state, not an error. |
+| `index.html` grid (`#grid` anchor / scroll to cards) | Label promises a themes listing; grid *is* the themes listing, variants badges included. Sincere but weak — user is already on this page, link just scrolls. | ✅ **Recommended within stated scope** — label it for what it does (see below). |
+| A random/first theme's `variants.html` | Promises all themes/variants; delivers one theme. Insincere; teaches users hero links lie. | ❌ Never. |
+| A new root themes-index page | Perfect scent, but a **new generated artefact** — outside the four stated features, adds `--check` surface. | Deferred — legitimate v1.3 candidate if the grid anchor proves unsatisfying. |
+| No hero link; variants discovered only via card badges (DISC-02) | No false promise; discovery happens at point of need (on the card, in context — strongest scent). But contradicts the milestone's stated hero-nav scope. | Only if planning drops that requirement consciously. |
 
-Conclusion: the index's core job is **faithful aggregation with explicit match status**, not forced unification. Any design that renumbers, renames, or "repairs" source ids violates the non-destructive constraint.
+**Recommendation:** hero entry labelled **"Browse themes"** (or "Themes & variants" only if planning insists on the milestone wording) pointing at the grid. Honest label, honest destination, zero new artefacts. The real variants discovery work is done by DISC-02's uniform card badges, where context (this theme, this card) makes scent strongest. What planning must **not** do is ship the words "Themes/Variants" pointing at an unspecified or arbitrary page — that recreates, in miniature, the exact invisibility bug this milestone exists to fix.
 
 ### Table Stakes
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Machine artefact `components.json` at repo root (generated, committed, `--check`-gated like `catalogue.json`) | Primary consumers are AI/tooling (PROJECT.md core value); HTML-only would make the index un-consumable programmatically. | MEDIUM | Envelope `{schemaVersion, generatedFrom, counts, components[]}` mirroring CATL-11 conventions. |
-| Stable, unique component key `"<folder>#<sourceId>"` (e.g. `gundam_ui#CMP-01`, `yumeroom_ui#UI-02`, `wipeout_ui#COMP-01`) — source ids preserved **verbatim** in a separate `sourceId` field | `CMP-01` alone is meaningless globally (nearly every theme has one); consumers need a joinable key that never collides and never rewrites source truth. | LOW | `rawId` keeps dialect (`CMP-`/`COMP-`/`UI-`); sorting by theme `order`, then numeric id, then slug. |
-| Per-component record: `theme`/`folder`, `sourceId`, `name`, `description` (plain text, markdown stripped), `readme:{path}`, `occurrences:[{page, attribute, value}]`, `match: matched\|readme-only\|html-only\|ambiguous`, `matchNotes?` | The minimum a consumer needs to answer "which themes have a header/nav/modal/KPI-strip component, and where do I find it?" without opening 21 READMEs + 25 HTML files. | MEDIUM | `description` from README cell/list text; for html-only records, `name` = attribute value, `description` from `data-component-role` if present else `null`. |
-| Parser handles **both** README shapes (table rows and gundam-style numbered list) and **all three** HTML dialects (`data-component`, `data-ui-component`+`data-component-id`, `data-ui-component`+`data-component-role`) | Missing a dialect silently deletes that theme's components from a "cross-theme" index. | MEDIUM | Regex/string parsing on stock Node only (zero deps). No DOM parser needed: attribute extraction via regex over the mockup files is sufficient and already the validator's style. |
-| Coverage failure is loud: a theme README containing `CMP-` tokens but parsing to zero components fails generation; per-theme parsed counts reported in `counts`/generate log | Silent under-count is the worst failure mode for an index whose entire value is completeness. | LOW | Also covers the reverse: hooks found in a theme whose README has no CMP section → reported, not dropped. |
-| Reconciliation rules, in precedence order: (1) exact `sourceId`+slug match ⇒ `matched`; (2) slug/id-token match unique on both sides ⇒ `matched` with note; (3) numeric-suffix-only or multiple candidates ⇒ `ambiguous` (candidates listed, **not** joined); (4) otherwise `readme-only` / `html-only` | Prevents the yumeroom offset bug (UI-02 ≠ the README's UI-02) and the wipeout COMP/CMP false join from being baked into a trusted index. | MEDIUM | This is the research flag for the phase: match rules need test fixtures from the three hook themes before rollout. |
-| Occurrences deduped by (page, attribute, value): yumeroom's slug on `index.html` **and** `full-mockup.html` = one component, two occurrences | Consumers asking "where does this component live?" need all pages; duplicate component records for one slug would double-count. | LOW | — |
-| Human artefact `components.html` generated from the same parse: grouped by theme (in manifest `order`), each row linking README (`<folder>/README.md`) and mockup page file | Humans browsing Pages need the same index without fetching JSON; one parse → two renderings keeps them consistent by construction. | MEDIUM | Links are to files (README/page), **not** fake `#CMP-01` fragments — see Anti-Features. Linked from root hero nav alongside `catalogue.json`. |
-| Deterministic + drift-gated: any README/HTML edit that changes the parse fails `--check` until `generate` re-runs | Same contract as every other generated artefact; otherwise the index rots the first time a README is edited. | LOW | `validate` may additionally warn (not error) on `ambiguous`/`html-only` growth — visibility without blocking authoring. |
+| Both hero entries are real `<a href>` anchors in the existing `.hero nav`, same dotted-underline style, in the same visual row as README / Prompt formula / Seeds | Users scan the hero nav first for "where else can I go"; anchors work with no JS, in new tabs, from keyboard, and are copyable/shareable for free. A JS-only toggle or hover-menu would be invisible to all four. | LOW | `render.mjs` hero block (lines 216–220). No new CSS needed — reuse `.hero nav a`. Order: place the two new entries **first** (they are destinations a visitor came for; README/formula are meta) or grouped after existing three — either is fine, but keep all five in one row that wraps gracefully at 360 px (existing `flex-wrap`). |
+| "Component index" label matches the destination's `<h1>` verbatim | NN/g link-label rule: label must predict destination. Destination H1 and `<title>` are both "Component index"; a label "Components" is close but weaker — matching words exactly removes all doubt for scanning users and screen-reader link lists. Front-load: distinctive word first ("Component…"), not "See the component…". | LOW | `components.html` H1 = "Component index" (rendered by `renderComponentsHtml`). |
+| Components entry lands on `components.html` (relative path, same tab) | One click from root hero to the index is the milestone's core promise ("reach every v1.1 surface in one click"). Relative `components.html` works on Pages, `file://`, and any static server — never root-absolute `/components.html` (project subpath `/kracked_designs/`). | LOW | Same-tab navigation matches the existing hero links (README etc. have no `target`). |
+| Themes/Variants entry has a *named, sincere* destination decided in planning (recommended: grid anchor, label "Browse themes") | An undefined destination is how the v1.1 invisibility happened — pages existed with no trail. The label must say what the click delivers (see options table). | LOW | If grid anchor: give the grid wrapper an `id` and link `#grid`-style **without colliding with the viewer hash grammar** `#/<folder>…` — a non-slash hash (`#themes`) parses to "unknown folder" in `parseHash()` and safely no-ops the viewer. Verify in phase that cold-load with that hash does not open a preview. |
+| Header meta counts stay truthful everywhere the link appears | The components header already prints generated totals; hero link must not introduce a second, hand-typed number that can drift. | LOW | If a count cue is added to the hero label ("Component index · 203"), it must be rendered from the same `componentsIndex.counts` — generated, never hard-coded in the template. See Differentiators. |
 
 ### Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Flat filterable view on `components.html` (search by name/description, filter by theme/density) reusing the root page's existing client patterns | "Find me a modal/nav/KPI component across themes" is the index's headline query; grouping by theme alone doesn't answer it. | MEDIUM | Client-side only over baked data (v1.0 pattern); no fetch. |
-| Cross-theme *name-similarity* clusters (e.g. all `*NAV*`, `*MODAL*`, `*KPI*` components) as a secondary grouping | Turns an inventory into a pattern library — the teaching-artefact promise. Must be labelled heuristic/similarity, never merged identities. | MEDIUM | Token/substring grouping over names; P2, after exact index ships. |
-| `matchNotes` surfaced in HTML ("README UI-02 ≠ HTML UI-02 — listed separately") | Teaches consumers why counts differ; prevents future maintainers from "fixing" the index by forcing joins. | LOW | Data already required for `ambiguous`; rendering is trivial. |
+| Count cue in the Components hero label ("Component index · 203") | Adds scent: tells the user the destination is substantial before clicking, and sets the size expectation the page header then confirms. | LOW | Only as generated text from `counts.components`; must update automatically or not exist at all. Stale-count risk if hand-written — see Anti-Features. |
+| `aria-label` on the Components anchor describing the destination ("Component index — 203 indexed components across themes") | Screen-reader users get the count + scope without visiting. | LOW | Accessible name must *contain* the visible label text (WCAG label-in-name): start with "Component index". Existing hero anchors carry no `aria-label`; acceptable to leave the new one bare too — visible text already suffices. |
 
 ### Anti-Features
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| Editing mockups to add/normalise hooks so everything matches | "Clean data" | Violates the non-destructive constraint outright; rewrites frozen artefacts. | Index as-is; `html-only`/`ambiguous` are first-class states. |
-| Renumbering all components to one global scheme (`CMP-001…`) | Tidy keys | Destroys traceability to README/HTML source ids — the index's provenance. | Namespaced key `<folder>#<sourceId>`; source id verbatim. |
-| Joining on numeric suffix alone (CMP-02 ↔ UI-02 ↔ COMP-02) | Easy matching | Provably wrong on current data (yumeroom offset; wipeout COMP≠CMP). | Precedence rules above; suffix-only ⇒ `ambiguous`. |
-| Deep links claiming to land *on* a component (`#/<folder>/<page>#CMP-01`) | Precision | Catalogue hash grammar has no component target; iframe internals can't be scrolled/highlighted from outside without editing mockups (cross-document access). Fake anchors fail silently. | Link to mockup page + expose `attribute`/`value`/`page` in JSON for tooling-side location. |
-| Treating description prose as structured spec (props/states/styling extracted by heuristics or LLM) | Richer index | Unverifiable, unrepeatable generation breaks `--check` determinism and trust. | Verbatim name + description text only. |
+| Hero "Themes/Variants" → arbitrary/first `variants.html`, or → nowhere decided | "Just link it somewhere" | Insincere promise — the exact trust erosion NN/g warn about; user gets one theme when promised all. | Grid anchor with honest "Browse themes" label (above), or defer a real themes index to a later milestone. |
+| JS-driven nav (button that injects/fetches the components view into the root page) | "Keep users on one page" | Breaks no-JS, deep-linking, middle-click, and the static generated model; duplicates components rendering on root. | Plain anchor to `components.html`. |
+| Hand-typed "203" (or any count) in hero copy/template | Cheap scent | First component added/removed makes the hero lie while `generate --check` stays green — a silent broken promise. | Generate from `componentsIndex.counts`, or omit the count. |
+
+**Dependencies:** extends shipped v1.0 hero/`renderCatalogue()`; Components count cue (if adopted) depends on DISC-04's plumbing of `componentsIndex` into renderers.
 
 ---
 
-## WORK-10/11 — Authoring workflow (prompt entry + README skeleton)
+## DISC-02 — Variants link on all 21 live theme cards
 
-**Expected behaviour in one line:** one new subcommand on the existing zero-dependency CLI — `node scripts/catalog.mjs add …` — that records a new mockup (new theme **or** new variant page) in `mockups.json`, generates a house-format README skeleton when one is missing, refuses to overwrite anything, and leaves `generate`/`validate` as the author's explicit final gate.
+**Expected behaviour in one line:** every live theme card (21; seed has no card) carries the same variants affordance in the same meta slot today's 3 multi-page badges occupy — a real anchor to `<folder>/variants.html` whose visible text is the true page count.
 
 ### Table Stakes
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Extends the existing CLI (`scripts/catalog.mjs add`), same conventions: `node:util.parseArgs`, exit codes 0/1/2, `--json` machine output, `--help` text | Authors/AI already know `validate`/`generate`; a second entry script fragments the workflow. parseArgs `strict:true` is already the house style. | LOW | Windows PowerShell 5.1 is the shell: no `&&`, prompts must survive quoting — see `--prompt-file` below. |
-| Handles **both** shapes, decided by folder existence: new `<subject>_ui/` ⇒ new manifest entry (`order = max+1`, one default page); existing folder ⇒ append page (`default:false` unless `--default` explicitly flips the previous default) | WORK-10 says "new mockups"; in this repo new mockups arrive as both new themes and new sibling variants (wipeout/yumeroom/first_order precedent). Forcing manual JSON edits for variants leaves the common case unsolved. | MEDIUM | Exactly-one-default invariant enforced before write (reuse `validateManifestShape`). `--default` flip must demote the old default atomically in the same write. |
-| Required inputs as flags (no interactive-only prompts): `--folder`, `--title`, `--subtitle`, `--density consumer\|enterprise`, `--tags a,b,c`, `--palette #HEX,…`, `--page <path>`, `--label`, `--prompt` **or** `--prompt-file`, `--reconstructed` (boolean, default false) | Interactive TUI prompts are unusable from tooling/AI and painful under PowerShell quoting; flags are scriptable, diffable, testable. | LOW | Validate with the manifest's own rules (`ID`/`_ui` folder regex, hex regex, density enum) *before* touching disk; errors exit 2 with usage-style messages. `variant` derived from page filename slug (`dark-mode.html`→`dark-mode`; `index.html`→`default`) unless `--variant` given. |
-| `--prompt-file` supported and mutually exclusive with `--prompt` | Real prompts contain quotes/backticks/newlines; PowerShell quoting of a 300-char prompt is the #1 way this CLI fails in practice. Reading UTF-8 no-BOM text from file mirrors how prompts are actually kept. | LOW | Trim trailing newline only; store verbatim otherwise. |
-| Manifest write preserves existing bytes/diff hygiene: insert the new entry/page without reformatting untouched entries (or reserialise **only** if the file is already canonical — verified by round-trip test in phase) | A whole-file reserialise creates a 800-line churn diff for a 20-line addition, burying review and breaking blame. | MEDIUM | Preferred: targeted insertion before the closing bracket / after the target entry, then `validateManifestShape` + JSON.parse round-trip as pre-write assertion. Idempotency: re-running with same folder+page **refuses** (duplicate id/page) with exit 1 — never appends twice. |
-| README skeleton generated **only when missing** (new theme); existing README is never touched (new variant in existing folder ⇒ reminder printed, Files-section update left to author) | Overwriting hand-authored documentation is the classic scaffolder trust-killer; variant-add must not clobber the house README that documents sibling pages. | LOW | Print the exact follow-up ("add a Files entry for `<page>`") instead of editing. |
-| Skeleton emits the exact house contract: `# <Title>`, one-line description (`subtitle`), `## Original Prompt` with `> "prompt"` (or unquoted blockquote for multi-line — see note), reconstructed marker iff `--reconstructed`, `## Design Language & System` with Colour Tokens table pre-filled from `--palette`, `## Visual & Material Translation` (empty 3-col table + TODO), `## Key Features & Isolated UI Components` (CMP table header + TODO row), `## Reference Material`, `## Files` (pages found in folder), `## Notes` | Skeleton that fails `validate --strict` on arrival teaches authors to ignore the gate; skeleton that passes section checks lets the author commit incrementally and fill TODOs. | MEDIUM | Multi-line prompts: the validator's prompt-mismatch check only triggers on a bare single-line `> "…"` match (`extractQuotedPrompt`); emit quoted form only when the prompt is single-line, else plain `> …` (wipeout precedent) so `--strict` doesn't false-fail. |
-| TODO placeholders are greppable (`TODO:`) and reported as **warnings** by `validate` (hence `--strict` failures) until replaced | Balances "skeleton is committable" with "skeleton is not mistaken for finished documentation". | LOW | New finding code (e.g. `DOCS-02-todo`) — warning level, consistent with existing severity policy. |
-| `--dry-run` prints the planned manifest change + skeleton path/content summary, writes nothing; `--force` is the *only* overwrite path and defaults off | Dry-run is the standard scaffolder safety contract (preview before mutate) and is what AI/tooling consumers will always call first. | LOW | Default refusal messages name the existing file/id so the author can act without re-running discovery commands. |
-| Post-add guidance printed, nothing else executed: exact next commands (`generate`, `validate --strict`), and a summary of files written/skipped | "One-command job" (PROJECT.md goal) means one command to *record* the mockup correctly — not a CLI that commits/pushes on the author's behalf. | LOW | Opt-in `--generate` flag may run generation+validation and report; never default. |
-| Deterministic structure-only harvesting from the new HTML (optional-but-cheap): `<title>` suggestion, folder file listing for `## Files`, `references/` listing for Reference Material, hook attributes (`data-component*`/`data-ui-component`) listed as TODO CMP row seeds | "Skeleton from a new mockup's structure" (WORK-11) is literally this harvesting; it is deterministic string extraction, no heuristics. | MEDIUM | Harvested hooks become empty-description TODO rows the author completes — never invented descriptions. Font-family extraction from Google Fonts hrefs is deterministic too; P2. |
+| Uniform badge-link on **all 21** live cards, in the existing `.card-meta` slot between density badge and folder code | Inconsistent affordance is the bug that triggered this milestone: today the badge appears only when `pages.length > 1` (`render.mjs` lines 46–49), teaching users "no badge = no variants page" for 18 themes that have one. Uniformity beats per-card judgement — users learn one pattern and stop checking. | LOW | Change is one condition in `renderCard()`: render for every entry the catalogue cards (status ≠ seed, pages > 0). Seed excluded automatically (no card, no `variants.html` — existing orphan rules in `artifacts.mjs` already enforce this). |
+| Badge text is the **count**, not the word "Variants": `1 page` / `2 pages` / `3 pages` → `<folder>/variants.html` | Promise-vs-deliver: for 18 single-page themes the destination lists exactly **one** variant (verified: `gundam_ui/variants.html` renders one row, "Household Inventory — default"). The word "Variants" promises multiplicity the page doesn't deliver; "1 page" is perfectly sincere and still tells the user a theme page exists. For multi-page themes the existing "N pages" text already works — keep one vocabulary. | LOW | Existing 3 badges already say "2 pages"/"3 pages" — extending the pattern verbatim is the lowest-scent-risk option. Count comes from `pages.length`, already computed. |
+| Badge is a sibling anchor in `.card-meta`, **never nested** inside `.card-main` | Interactive-inside-interactive is invalid and breaks clicks: the card-main anchor intercepts, and current tests already assert the badge is not nested (`variants.test.mjs` line 341). Users must be able to click "1 page" without opening the preview. | LOW | Keep badge outside `<a class="card-main">`, exactly as today. Plain same-tab navigation (no `target`), matching existing badge behaviour. |
+| `aria-label` naming the destination theme, e.g. `View variants for Gundam… — 1 page` | Out of context, a link list reads "1 page, 1 page, 2 pages…" — meaningless. SR users navigating by links need the theme in the name. | LOW | Accessible name must contain visible text ("1 page") per label-in-name; put visible text at the end or keep it verbatim inside. Apply uniformly to all 21 (today's 3 badges have no `aria-label` — fix all at once in the same render change). |
+| Link target exists for every card: `<folder>/variants.html` for all 21 live themes | A badge pointing at a 404 is worse than no badge. All 21 pages already generate (v1.1) and are `--check`-covered; this feature adds links, not pages. | LOW | Relative path `${folder}/variants.html` (existing form). No new artefacts; `generate` re-renders `index.html` only (plus any DISC-01/04 changes), drift gate covers it. |
 
 ### Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Prompt-formula helper: `--subject/--preserve` template expansion from the root README formula (`Generate a one page html mockup for <subject>, …`) | Encodes the house prompt language at capture time; new entries start closer to the documented dials (density phrase, preserve-X). | LOW | Only on explicit request; verbatim `--prompt` always wins. Output still stored as plain prompt text. |
-| `--status seed` support (pages may be empty; requires ≥1 reference, per existing CHK-03 seed rule) | Seeds are a first-class state today; the next seed shouldn't need hand-JSON. | LOW | Validation reuse makes this nearly free once flags exist. |
-| `--json` result envelope `{ok, action, folder, page, filesWritten[], filesSkipped[], nextCommands[]}` | Mirrors `validate --json`; lets AI tooling drive `add` without parsing prose. | LOW | — |
-| Font-stack prefill in Design Language Type subsection from the HTML's Google Fonts request | Deterministic, saves the author the most tedious transcription step. | LOW | P2; skip if href absent. |
+| Visually strengthen multi-page badges (e.g. accent colour) while single-page badges stay muted | At-a-glance scent: "this theme has more to see" without reading. The count text already carries the information; colour is redundant coding, not new information. | LOW | Optional polish; must not make single-page badges look disabled/broken. Text remains the carrier. |
 
 ### Anti-Features
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| Interactive-only wizard (prompts on stdin, no flags) | "Friendly UX" | Unscriptable, untestable, PowerShell-hostile; AI consumers cannot drive it. | Flags primary; `--prompt-file` for long text. (A thin interactive wrapper may come later — never the only path.) |
-| Auto-running `generate` + `git commit/push` | "One command, done" | Commits unreviewed skeleton TODOs and generated churn on the author's behalf; breaks the repo's explicit validate-then-commit publishing flow. | Print next commands; opt-in `--generate` only. |
-| Overwriting/regenerating existing READMEs or live manifest entries | "Keep everything fresh" | Destroys authored prose and the reconstructed/verbatim prompt record — the catalogue's core trust asset. | Create-if-missing only; `--force` explicit. |
-| Auto-extracting design language (colour mining, LLM-summarised descriptions, invented CMP descriptions) | "Instant docs" | Non-deterministic (breaks `--check`/golden tests), unverifiable, and pollutes the teaching record with plausible fabrications. | Deterministic harvesting only: title, file lists, hook values as TODO seeds, palette **as supplied by author**. |
-| npm scaffolding packages / new script file (`add-mockup.mjs`) | Ecosystem habit | Violates zero-dependency constraint; fragments CLI conventions (exit codes, parseArgs, --json). | One CLI, stock Node built-ins. |
+| Link only when `pages.length > 1` (status quo) | "Only real variant pages deserve a link" | This conditional *is* the v1.2 trigger bug: 18 orphaned pages, users conclude absent badge = absent page. | Uniform link on all live cards (table stakes). |
+| Badge labelled "Variants" on single-page themes | Matches milestone wording | Overpromise: destination lists one default variant row; user feels baited, trust in all card affordances drops. | Count label ("1 page") — sincere at every N. |
+| Variants link for the seed theme | Uniformity | Seed has no `variants.html` by design (zero pages to list; tests assert exclusion) → guaranteed 404, and contradicts shipped seed rules. | Seeds stay card-less and link-less; seed note already exists on root. |
+| Badge inside the card-main click target / whole-card link | Bigger click area | Nested anchors break keyboard/AT semantics and the viewer-open handler; clicking "variants" would preview instead of navigate. | Sibling anchor in `.card-meta` (existing structure). |
+| `target="_blank"` on the badge | "Keep catalogue open" | Inconsistent with existing badge + hero links; users lose Back-button return to their filtered grid position. | Same-tab, like today's 3 badges. |
+
+**Dependencies:** requires shipped v1.1 `variants.html` for all 21 live themes (done) and `renderCard()` (v1.0). Independent of DISC-01/DISC-03/DISC-04 — can land in any order, cheapest win in the milestone.
+
+---
+
+## DISC-03 — Live filter/search on `components.html`
+
+**Expected behaviour in one line:** a small inline script filters the already server-rendered 203 rows **in place, per keystroke, AND-combining** a text query (name / key / theme / status / description), a theme selector, and a status selector — with a always-visible result count, an explicit empty state with a one-click reset, and the full unfiltered list intact when JavaScript is absent.
+
+This is the milestone's only genuinely interactive piece, and the one where "feels instant vs feels broken" is decided entirely by feedback design (see evidence base §3). The root catalogue already ships the house pattern to copy: `input` event → `apply()` → toggle `hidden` → update `"N of M mockups"` count (`render.mjs` lines 289–307). Components filtering should be recognisably the same idiom, extended with theme/status facets and the empty/clear states the root page lacks.
+
+### What the data actually looks like (constraints the filter must respect)
+
+Local evidence (`components.json`, `renderComponentsHtml` in `scripts/lib/components.mjs` lines 526–617):
+
+- **203 records**: 11 `matched`, 182 `readme-only`, 10 `html-only`, 0 `ambiguous`. Status is a *data* axis, not a quality grade — filtering by it is an audit task.
+- **10 html-only records have `name: null` and `description: null`**; their rendered identity falls back to `sourceId` (the hook slug, e.g. `bedroom-header-bar`). A name-only search makes these unfindable — the haystack must include key + rawIds.
+- **22 theme sections render, only 18 contain components** (3 CMP-less live themes + the seed render an "empty-theme" paragraph). A theme facet derived blindly from catalogue themes (21) or sections (22) offers guaranteed-empty choices.
+- Rows are `<li class="row">` inside `<ul class="rows">` per `<section class="theme" id="<folder>">`, with `.row{display:flex}` in CSS — note **`[hidden]` loses to author `display:flex`** unless an explicit `.row[hidden]{display:none}` rule is added (the root page already carries this lesson: `.card[hidden]{display:none}`, render.mjs line 42).
+- Section headers carry per-theme coverage lines ("7 README entries · 7 HTML hooks · 0 matched…") that describe the *unfiltered* theme. Filtering rows out from under a header while the header still claims full counts is one of the "broken" tells — filtered-out sections must hide entirely (below).
+
+### Table Stakes
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Filter the server-rendered DOM in place on the `input` event (per keystroke, synchronous); no fetch, no re-render from `components.json` | Instant-on-type is the platform expectation (Apple HIG; NN/g interactive filtering for exploratory intent), and 203 rows filter in milliseconds locally — no debounce needed for performance, and debouncing only adds perceived lag. Filtering rendered nodes preserves the no-JS full list, `file://` use, and one-render-path truth with `components.json`. | MEDIUM | Mirror root `apply()` idiom. Debounce, if used at all, applies only to the *announcement* (below), never to the visual update. |
+| Text query matches **name (or sourceId fallback), key, theme folder+title, status, rawIds, and description** — case-insensitive substring; whitespace-split tokens AND-combined | Users type what they remember: a name fragment ("toast"), a key (`CMP-01`, `gundam_ui#CMP-01`), a theme word ("yumeroom"), a status ("html-only"), or description vocabulary ("barcode ticker"). Every-token-must-match makes "gundam header" work. Key/rawId coverage is what keeps the 10 name-less html-only records findable. | MEDIUM | Haystack assembled per-row at render time into `data-search` (lowercased) or read from row text — prefer explicit `data-*` attributes emitted by `renderRow()` (name/sourceId, key, folder, status) + description text. Explicit attributes survive future markup changes; scraping `textContent` couples filtering to presentation. Tokens: `query.trim().toLowerCase().split(/\s+/)`, every token `includes` in haystack. |
+| Placeholder/label text **states the search scope honestly** ("Search names, keys, themes, statuses, descriptions…") | Placeholder is the only in-context teaching the control gets; DWP/NN/g both stress labelling filters in users' terms. If description is in the haystack, say so; if it isn't, don't imply it. | LOW | Visible `<label>` (or visually-hidden label matching root's `.visually-hidden` pattern) + placeholder carrying scope. Scope bar principles (Apple HIG): default broad, refine by facets. |
+| Theme facet: single-select `<select>` ("All themes" default) offering only themes that **have components** (18), labelled by theme title | 21/22 options where 3–4 guarantee "0 results" trains distrust and wastes the control. Options generated server-side from the rendered sections *that contain rows* — the facet mirrors the page's real structure. Single-select matches "pick a theme" intent; users wanting cross-theme results use "All themes" + text (the common pattern-search task). | MEDIUM | Option values = folder slugs; text = theme titles (+ folder code if space allows). Derive from `coverage.themes` filtered to ≥1 component — same source that renders sections, so facet and page cannot drift. The 3 CMP-less themes remain honestly visible in the *unfiltered* list (their empty-theme paragraphs); they are simply not offered as filters. |
+| Status facet: pressed-button group **All · Matched · README-only · HTML-only · Ambiguous** (root density-button idiom, `aria-pressed`), default All | Mirrors the shipped root density control (All/Consumer/Enterprise) — one filter vocabulary across the site. Single-select with an explicit "All" is *clearable* by construction; radios without an All option are a known trap (DWP). Status values are mutually exclusive per record, so multi-select adds nothing. | MEDIUM | Buttons, not checkboxes: none-checked≡all ambiguity avoided. `role="group"` + `aria-label="Status"` like root's density group. |
+| Facet counts on status buttons (and result count always visible): "Matched · 11", "Ambiguous · 0" — generated from the same index | Counts are scent at the control: "Ambiguous · 0" tells the user clicking it yields the empty state *by design* (honest data), instead of reading as breakage. DWP: result count always displayed; stale/wrong counts worse than none — these are generated, so always right. | LOW–MED | Counts are *global* facet counts (of 203), not live-recomputed per query — label semantics must be obvious; recomputing intersection counts per keystroke is possible (203 rows) but not required for v1.2 honesty. Result count (below) is the live number. |
+| **Result count line, always visible, updated synchronously**: "203 components" unfiltered → "12 of 203 components" filtered — inside an `aria-live="polite"` / `role="status"` region | The count is the feedback loop: it proves the filter ran, quantifies narrowing, and is the first sign of zero-results. Root precedent: "N of M mockups" (`countEl`). Announce on change; if SR verbosity is a concern, debouncing the *announcement* ~300 ms after last keystroke is acceptable — the visual count updates instantly regardless. | MEDIUM | `role="status"` element present in static HTML (so AT binds to it from first paint). Update text only when the number changes. |
+| **Empty state**: when count = 0, a message in the results area naming the active query/filters ("No components match “xyz” in theme … with status …") **plus a Clear filters button** | NN/g empty-states + DWP no-results state + Algolia clear-refinements: a blank list reads as loading/error/broken. The message must prove the system worked (echo the constraints) and offer the direct pathway out in the same place. | MEDIUM | One empty-state element, toggled by the same `apply()` that sets the count. Never leave 22 orphaned section headings as the "empty" experience (next row). |
+| Theme sections with **zero visible rows are hidden** (`hidden` on `<section>`), restored when filters clear | Orphaned headings + coverage lines claiming unfiltered counts over an empty list is the single most "broken-looking" outcome available here. Section visibility is derived in `apply()`: section shown iff ≥1 visible row *under current filters* (unfiltered: empty-theme sections show their honest paragraphs — preserve that default state exactly). | MEDIUM | Edge: selecting a theme facet only lists themes with components, so chosen-theme ⇒ its section always has rows; zero-state then occurs only via text/status combos — handled by the empty-state row above. |
+| **Clear/reset**: a "Clear filters" button, visible whenever any filter differs from default, restoring query + theme + status to defaults and the full list; individual facets clearable independently (delete text / "All themes" / "All" button) | DWP anatomy of filter state: applied filters + reset affordance near results. Pinch point: users who typed a dead-end query must escape in one action without hunting each control. Button appears next to the count (state summary location spec'd by DWP). | MEDIUM | Clearing returns focus sensibly (keep focus on the button if it remains, else move to search input — never strand focus on a removed element, WCAG 2.4.3). Clear also re-shows empty-theme sections (full default state). |
+| **Keyboard/AT correctness**: native controls with real labels; filtering never moves focus or scrolls; hidden rows/sections use `hidden` (removed from tab order + accessibility tree); focus-visible styles on inputs/buttons | WCAG: on-input changes must be predictable (no context change, no focus theft — SC 3.2.2); filter groups programmatically labelled (fieldset/legend or labelled group, SC 1.3.1); removing a control must not strand focus (2.4.3). Root precedent: visually-hidden labels, `aria-pressed` groups, `a:focus-visible` (components CSS already has link focus style — extend to controls). | MEDIUM | Tab order = DOM order: search → theme → status group → clear → result links. `Esc` inside the search input clears the query (native expectation for `type="search"`, and stock Chrome's clear-x doesn't exist everywhere) — recommended, tested in phase. **Do not** copy root's tag-filter `revealFirst()` auto-open behaviour here: filtering components must never navigate or open anything. |
+| **No-JS degradation**: with scripting off, the page is exactly today's static list; filter controls must not present as functional-but-dead | PROJECT.md hard constraint: "the full list remains usable with JavaScript disabled." A visible search box that does nothing is a broken promise worse than no box. | LOW | Standard progressive enhancement: controls container starts `hidden`, the inline script unhides it on init (one line). No-JS users get today's page byte-for-byte in behaviour. Script must also `preventDefault` any form submit if a `<form>` wraps controls — or use a plain `<div>`/`<search>` with `type="button"`s and no submit path at all (preferred; nothing to reload). |
+| Drift-gated generation: `renderComponentsHtml` emits the new controls + per-row `data-*` from the same parse; `generate` writes it, `generate --check` byte-compares | Every generated artefact in this repo lives under the `--check` contract; a hand-patched `components.html` would rot on the next README edit. Rows' data attributes emitted from record fields — no second source of truth, no hand-maintained search index. | LOW–MED | Extends the v1.1 contract; existing 151-test suite gains filter-markup assertions (controls present, data attrs per row, counts rendered). |
+
+### Differentiators
+
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Shareable filter state in the URL (`?q=…&theme=…&status=…` via `history.replaceState`, read on load) | "Show me all html-only gaps" becomes a link the author can send/save/bookmark; reload-safe. Aligns with the site's existing deep-link ethos (root viewer hashes). | MEDIUM | **Not** root-catalogue precedent (root search state is in-memory only) — hence differentiator, not table stake. If adopted, `replaceState` (not `pushState` per keystroke) to avoid history spam; parse defensively (unknown theme/status ignored). |
+| Matched-term highlighting (`<mark>` on name/key in visible rows) | Shows *why* each row matched — scent per result, especially for description matches. | MEDIUM | Requires text-node surgery on render or a light DOM walk; risky with existing escaped markup. Defer unless description-matching proves confusing in use. |
+| Live intersection counts on facet controls (status/theme counts recomputed against current text query) | Prevents dead-end selections entirely (count 0 disables/annotates the option before clicking). | MEDIUM | 203 rows make recompute trivial computationally; complexity is UI-state bookkeeping. Global counts (table stakes) already make the one known zero (Ambiguous) honest. |
+| Card → filtered components deep link (e.g. root card "N components" → `components.html?theme=<folder>`) | Point-of-need discovery: on the theme card, straight to its components. Depends on URL-state differentiator above. | MEDIUM | Also a DISC-02-adjacent scent gain. Only after URL state exists; otherwise set the theme facet via in-page state is impossible cross-page. |
+
+### Anti-Features
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Fetch `components.json` + JS re-render of rows | "Single source of truth in JSON" | Breaks `file://` (fetch CORS), breaks no-JS list (hard constraint), duplicates `renderRow()` logic in client JS (two renderers drift apart), and adds a load-failure mode where today there is none. | Filter server-rendered DOM in place (table stakes). JSON remains the machine artefact; HTML remains the human one. |
+| Fuzzy/typo-tolerant matching (Fuse.js etc.) or a search library | "Forgiving search" | New dependency (violates zero-dep constraint); fuzzy scoring on IDs surfaces wrong neighbours (`CMP-01`≈`CMP-02`) and unpredictable result sets on a 203-row exact-key dataset where users mostly paste exact keys. | Case-insensitive substring + token AND (above). Exactness is a feature for keys. |
+| Autocomplete/combobox dropdown with arrow-key virtual cursor | "Modern search feel" | Highest-complexity pattern (aria-activedescendant, focus management) for a page whose results are *already visible in place*; partial ARIA implementations are worse than none (multiple sources warn explicitly). | Filter-in-place list; Tab reaches real links in rows. |
+| Apply/Search button (batch filtering) or filtering on `change` instead of `input` | "Avoid list jumping while typing" | Violates the instant expectation and root-page precedent; batch mode desyncs controls from results (DWP/NN/g: exploratory users need per-selection feedback). The list jumping *is* the feedback. | Live `input`-event filtering; the count line makes each step legible. |
+| Auto-opening/highlighting the first match, or scrolling to results on filter | "Get me to the answer fast" | Focus theft + context change on input (WCAG 3.2.2 failure); root's `revealFirst()` exists for the viewer idiom and must not be ported here. | Leave focus and scroll untouched; user Tabs/Enter from the visible list. |
+| Relevance ranking / reordering rows by match score | "Best first" | Destroys the grouped-by-theme structure users scan by; on exact-key lookups ranking is noise. Order stays manifest/theme order, always. | Stable grouped order; narrowing is the relevance mechanism at n=203. |
+| Pagination or virtual scrolling | "203 rows is long" | The unfiltered page is already a long scroll by design (grouped sections); filtering is the length remedy. Pagination hides the "of 203" denominator and complicates counts/deep links. | Full list + filters (table stakes). |
+| Searching only `name` | "Simplest haystack" | 10 html-only components have no name → permanently unfindable by their only identifier (slug/key); recreates an invisibility bug inside the fix. | Haystack includes key + rawIds + sourceId fallback (table stakes). |
+
+**Dependencies:** requires shipped v1.1 `components.html`/`components.json` and `renderRow()`/`renderComponentsHtml()` (extend in place); copies root `render.mjs` `apply()`/count idiom (v1.0). No dependency on DISC-01/02/04. URL-state differentiator, if adopted, becomes a dependency for any future card→components deep link.
+
+---
+
+## DISC-04 — `componentCount` in `catalogue.json` (CATL-17 remainder)
+
+**Expected behaviour in one line:** the public `catalogue.json` gains an additive, generated **`componentCount`** (today: 203) so tooling can size the component index from the catalogue alone, without fetching `components.json` — byte-deterministic under the existing `--check` gate.
+
+### Table Stakes
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| `componentCount` present in `catalogue.json`, equal to `components.json`'s `counts.components` (203), derived from the **same parse in the same `generate` run** | The field's entire promise is "index size without a second fetch" — that promise is only kept if the number cannot drift from `components.json`. One parse (`buildComponentIndex`) feeds both artefacts in `expectedArtifacts()` (which already receives `componentsIndex`). | LOW–MED | Plumbing: `renderCatalogueJson(manifest, componentsIndex)` (signature change mirroring `componentsRender`), envelope gains the field. Pure-function determinism preserved. |
+| Placement in the existing `counts` envelope: `counts.componentCount` | Consumers already read `counts.{entries,live,seeds,pages}`; numbers live there. A new top-level key or per-entry fields would scatter the "size at a glance" contract. Exact name `componentCount` per CATL-17. | LOW | Shape: `"counts": { "entries": 22, "live": 21, "seeds": 1, "pages": 25, "componentCount": 203 }`. Additive — see schemaVersion row. |
+| Deterministic bytes, no timestamp/hash fields; covered by `generate --check` | The frozen-envelope contract (v1.1): same inputs → byte-identical file, `--check` fails on any drift. A derived count is naturally deterministic; nothing time-based may sneak in. | LOW | Existing serializer (`JSON.stringify(…, null, 2)` + LF) unchanged. |
+| **`schemaVersion` decision resolved explicitly in planning** (additive field ⇒ stay `1.0`, or bump — decided, not defaulted) | PROJECT.md flags this exact fork. Precedent from v1.1: envelope frozen at `1.0` with additive-fields-free evolution ("additive fields are free" in v1.1 FEATURES; reversal after push needs a bump). Nothing has been pushed yet (STATE.md), so the two-way-door argument cuts toward whichever planning chooses consciously. | LOW | Research recommendation: **stay `1.0`** — pure addition breaks no consumer. Whichever way planning decides, record it; do not let the field land undecided. |
+| A test asserting `catalogue.json` count ≡ `components.json` count | Cross-artefact equality is the feature's correctness condition; a golden-file test alone would pass with both wrong-in-agreement only if generated from same parse — equality test pins the semantic contract. | LOW | Sits beside existing catalogue/components tests; runs in the stock-Node suite, no new deps. |
+
+### Differentiators
+
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Per-entry `componentCount` (`entries[].componentCount`, incl. 0 for CMP-less/seed) | Ranking/filtering consumers can prefer component-rich themes from the catalogue alone (the v1.1 research already floated this as a P2). | LOW | 22 small integers from the same parse (`coverage.themes[folder]`). Additive like the envelope count. Adopt only if a consumer need appears; the milestone asks for index *size*, which the envelope field delivers. |
+
+### Anti-Features
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Hand-maintained count in the template/manifest | "Simpler than plumbing the parse through" | Guaranteed silent drift from `components.json` the first time a README gains a CMP row; `--check` stays green because the wrong number is stably rendered. | Derived from `componentsIndex.counts` in the same run (table stakes). |
+| `generatedAt`/freshness fields alongside the count | "Signal freshness" | Breaks byte-determinism and trains authors to ignore drift failures (v1.1 ruling, unchanged). | Freshness = git history; count equality test = correctness. |
+| Count via fetching/parsing `components.json` at generate time from disk | "Reuse the file" | Couples generation to a previously generated artefact's freshness (stale-file trap) instead of the in-memory parse both renders share. | Thread `componentsIndex` into both renderers (already the `expectedArtifacts` shape). |
+
+**Dependencies:** requires the v1.1 component parse (`buildComponentIndex`, shipped) and the frozen `1.0` envelope conventions (`catalogue.mjs`). The `componentsIndex` threading mirrors existing `componentsRender` — no new architecture. Independent of DISC-01/02/03 except that DISC-01's optional hero count cue would reuse the same number.
 
 ---
 
 ## Feature Dependencies
 
 ```
-mockups.json schema (v1.0, manifest.mjs)          ── foundation for everything below
-root index hash grammar #/<folder>[/<page>] (v1.0) ── foundation for CATL-10/11 previewUrl
-validate --strict / generate --check gates (v1.0)  ── extended by every new artefact
+<v1.0 root catalogue: renderCatalogue(), CLIENT_JS apply()/countEl idiom> ── copied by ──> DISC-03 filter
+<v1.1 components parse + renderComponentsHtml()/renderRow()>            ── extended by ──> DISC-03 (data-* attrs, controls, count, empty state)
+<v1.1 variants.html ×21 + artifacts registry/--check>                    ── required by ──> DISC-02 (targets exist), DISC-01 (honest labels)
+<v1.1 componentsIndex threaded through expectedArtifacts()>              ── extended by ──> DISC-04 (componentCount), DISC-01 count cue (optional)
 
-CATL-10 variants.html ──requires──> generate extension (multi-file --check)
-        │
-        └──feeds──> CATL-11 catalogue.json (themePage field)
-CATL-11 catalogue.json ──requires──> deterministic serializer + envelope (new, LOW)
-CATL-12 components.json/.html ──requires──> README+HTML parsers (NEW, MEDIUM — hardest piece)
-        │
-        └──enhances──> CATL-11 (componentCount, P2)
-WORK-10/11 add ──requires──> manifest.mjs validators + HOUSE_SECTIONS contract (v1.0)
-        │
-        └──enhances──> CATL-10/11/12 (new entries flow through generate --check automatically)
+DISC-02 badges ──independent──> DISC-01, DISC-03, DISC-04        (cheapest; land any time)
+DISC-03 filter ──independent──> DISC-01, DISC-02, DISC-04        (largest piece; no cross-deps)
+DISC-04 count  ──enhances──>    DISC-01 hero count cue (optional differentiator only)
+DISC-03 URL-state (diff.) ──enables──> future card→components deep link (not in v1.2 scope)
 ```
 
 ### Dependency Notes
 
-- **CATL-11 `themePage` requires CATL-10's path decision** — ship the `<folder>/variants.html` convention first (or emit `"themePage": null` until it lands; additive fix later).
-- **CATL-12 is parser-bound, not renderer-bound.** Rendering JSON/HTML from a successful parse is LOW; handling three hook dialects + two README shapes + honest non-joining is the MEDIUM core. It has no hard dependency on CATL-10/11 and can proceed in parallel, but sharing the envelope/serializer conventions with CATL-11 avoids two JSON dialects.
-- **WORK-10/11 requires the v1.0 validator contract, and strengthens it.** Skeleton output tuned to `HOUSE_SECTIONS`/reconstructed-marker/prompt-match rules; new TODO-warning code plugs into the existing findings system. `add` also benefits from — and must not bypass — `validateManifestShape`.
-- **Every new artefact extends `generate --check` from 1 file to N.** This is the single cross-cutting change: whatever the phase order, the drift gate must cover root `index.html` + all `variants.html` + `catalogue.json` + `components.{json,html}` in one pass, or the new files become the least-trusted files in the repo.
-- **No feature conflicts with seed rules:** seeds excluded from variant pages/cards but **included** in `catalogue.json` (status-filterable) and allowed via `add --status seed`.
+- **DISC-03 is renderer-bound, not parser-bound.** The parse already exists and is trusted; the work is `renderComponentsHtml` emitting controls + per-row data attributes, one inline script, and CSS (`[hidden]` fixes, control styles). Reuse root's `apply()` shape deliberately — two pages, one filter idiom.
+- **DISC-02 depends on nothing new.** All 21 targets generate today; the change is a condition removal in `renderCard()` plus `aria-label` uniformity. Existing tests asserting "badge only when multi-page" invert — expect test updates, not test loss.
+- **DISC-04's plumbing pattern already exists** (`componentsRender(componentsIndex, kind)` throws if the index is missing). `renderCatalogueJson` gains the same second parameter; `buildCatalogue` stays pure.
+- **DISC-01 is the only feature with an unresolved product decision** (Themes/Variants destination). It blocks on a planning choice, not on code. Components half is unblocked and trivial.
+- **Everything extends through `generate --check`** (index.html, components.html, catalogue.json) — no new artefacts, so the 25-artefact count is unchanged unless planning chooses a new themes-index page under DISC-01 (flagged there as out-of-scope-unless-decided).
 
-## MVP Definition (for v1.1 — all four features are milestone scope; MVP = their table stakes, differentiators follow within the milestone)
+## MVP Definition (v1.2 — all four features are milestone scope; MVP = their table stakes)
 
-### Launch With (v1.1 core)
+### Launch With (v1.2 core)
 
-- [ ] CATL-10: generated `<folder>/variants.html` for all 21 live themes, static links (Preview/Open/README), default badge, root `N pages` badge linked, multi-file `--check`
-- [ ] CATL-11: root `catalogue.json` envelope with resolved `url`/`previewUrl`/`readme`/`themePage`, seeds included, deterministic bytes, linked from root page + README
-- [ ] CATL-12: `components.json` + `components.html` from both README shapes and all three hook dialects, namespaced keys, honest `match` statuses, coverage-loud generation, `--check`-gated
-- [ ] WORK-10/11: `catalog.mjs add` (new theme + new variant), flag-only input incl. `--prompt-file`, byte-preserving manifest insertion, create-if-missing house skeleton with TODO warnings, `--dry-run`/`--force`/`--json`
+- [ ] DISC-01: hero anchors — "Component index" → `components.html`; Themes entry → grid with planning-chosen honest label ("Browse themes")
+- [ ] DISC-02: count-labelled variants badge-link on all 21 live cards, sibling of card-main, theme-named `aria-label`, seed excluded
+- [ ] DISC-03: in-place live filter on `components.html` — text (name/key/theme/status/rawIds/description, token-AND) + theme select (18 component-bearing themes) + status button group with generated counts; always-visible live count (`role="status"`); zero-hit empty state with Clear; section auto-hide; no-JS = today's static page
+- [ ] DISC-04: `counts.componentCount` in `catalogue.json` from the same parse, `schemaVersion` decision recorded, cross-artefact equality test
 
-### Add After Validation (within v1.1 if capacity allows)
+### Add After Validation (within v1.2 if capacity allows)
 
-- [ ] CATL-12 flat search/filter + name-similarity clusters on `components.html`
-- [ ] CATL-11 `componentCount`; WORK-11 font-stack prefill; CATL-10 sibling-theme footer nav
+- [ ] DISC-03: URL-synced filter state (`replaceState`) — shareable filtered views
+- [ ] DISC-01: generated count cue in hero Component-index label; DISC-04: per-entry `componentCount`
 
-### Future Consideration (v2+ — do not pull into v1.1)
+### Future Consideration (v2+ — do not pull into v1.2)
 
-- [ ] `llms.txt` companion (when a consumer actually asks)
-- [ ] CATL-13 before/after reference comparison; CATL-14 self-hosted fonts/CDN for full offline previews (carried v2 items, unchanged)
+- [ ] Root themes-index page (only if the hero grid anchor proves to be a broken promise in real use)
+- [ ] Card→filtered-components deep links ("N components" on theme cards) — needs URL state first
+- [ ] Matched-term highlighting; live intersection facet counts
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| CATL-11 `catalogue.json` (envelope, resolved URLs, seeds, deterministic) | HIGH | LOW | P1 — do first; unblocks tooling consumers and defines JSON conventions CATL-12 reuses |
-| CATL-10 `variants.html` per theme | HIGH | LOW | P1 — cheapest human-visible win; defines the `themePage` path CATL-11 references |
-| Multi-file `generate --check` extension | HIGH | LOW | P1 — prerequisite trust gate for both artefacts above |
-| CATL-12 `components.json` + `components.html` (honest reconciliation) | HIGH | MEDIUM | P1 (core) / clusters P2 — highest research risk; needs parser fixtures first |
-| WORK-10/11 `add` + skeleton | MEDIUM | MEDIUM | P1 (core flags/dry-run/skeleton) / prompt-formula + font prefill P2 |
-| `llms.txt` | LOW | LOW | P3 |
+| DISC-02 variants badge on all 21 cards | HIGH | LOW | P1 — the trigger bug's cheapest half; one condition + labels |
+| DISC-01 hero Components anchor | HIGH | LOW | P1 — one anchor; closes the zero-link gap |
+| DISC-01 hero Themes entry | MEDIUM | LOW (code) / decision needed | P1 with planning decision — destination must be chosen honestly, not defaulted |
+| DISC-03 live filter/search (table stakes incl. empty state, count, clear, no-JS) | HIGH | MEDIUM | P1 — the milestone's substance; all risk is feedback design, enumerated above |
+| DISC-04 `componentCount` | MEDIUM | LOW | P1 — small plumbing, closes CATL-17; schemaVersion call recorded in planning |
+| DISC-03 URL state; per-entry counts; hero count cue | MEDIUM | LOW–MED | P2 — differentiators behind the same plumbing |
+| Themes-index page; card→components links; highlighting | LOW (now) | MEDIUM | P3 — revisit on observed behaviour |
 
-**Priority key:** P1 = v1.1 launch · P2 = v1.1 if capacity · P3 = future
+**Suggested phase shape implied by dependencies:** (1) DISC-02 + DISC-01 + DISC-04 — three small render-side changes, each independently shippable and testable; (2) DISC-03 — the one MEDIUM piece, absorbing the full filter-state contract (count/empty/clear/keyboard/no-JS). DISC-03 could equally go first if the planner prefers risk-early; nothing in (1) depends on it.
 
-Suggested phase shape implied by dependencies: (1) multi-file generate/check plumbing + `catalogue.json`; (2) variant pages; (3) component index (parser spikes/fixtures first); (4) authoring CLI. WORK could swap with (2)/(3) — it depends only on v1.0 contracts — but placing it last lets `add` regenerate the full artefact set through gates that already exist.
+## Competitor / Analogue Analysis
 
-## Analogue Analysis (how comparable static catalogues handle these)
-
-| Capability | Pattern-library / gallery analogues | AI-index analogues | Our approach |
-|---|---|---|---|
-| Per-section landing page | Section index generated per collection (Pattern Lab/Storybook-style indexes); collection page sits beside its items | — | `<folder>/variants.html` beside the mockups; not a manifest page |
-| Machine-readable catalogue | Schema-store style single static `catalog.json` with envelope `{version, entries[]}`, fetched whole, filtered client-side | JSON Feed / `llm-index.json` companions to `llms.txt`; envelope + `$schema`/version fields | `catalogue.json` envelope, `schemaVersion:1`, relative URLs + one `baseUrl` |
-| Component index | Storybook/Pattern Lab indexes keyed by component id with source file + docs links; unmatched sources surface as warnings | — | Namespaced `<folder>#<sourceId>` keys; `matched/readme-only/html-only/ambiguous` instead of forced joins |
-| Scaffolding CLI | `create-*`/generator CLIs: flags, `--dry-run`, refuse-overwrite-by-default, `--force` opt-in (MEDIUM confidence — generic scaffolder convention) | Agent-driven CLIs favour `--json` + non-interactive flags | `add` subcommand on existing CLI, same exit-code/`--json` conventions as `validate` |
+| Capability | Analogues | Our approach |
+|---|---|---|
+| Hero/primary nav entry points | NN/g information-scent + 4 Ss link labels; docs-site anchors for persistent top-level destinations | Plain anchors in existing hero nav; destination-matched labels ("Component index" = H1); honest grid anchor for themes |
+| Per-card section link | Pattern-library collection pages; uniform card affordances (Storybook-style indexes) | One template, one slot, count-labelled badge on every live card — uniformity as the lesson of the trigger bug |
+| Instant static search/filter | Apple HIG search fields (immediate, scoped, clearable); Algolia InstantSearch no-results + ClearRefinements; DWP filter-state anatomy (count + applied + clear, three states) | In-place DOM filtering of server-rendered rows; root catalogue's own `input`→`apply()`→count idiom extended with facets, empty state, and clear |
+| Empty/no-results state | NN/g empty-state guidelines (status message + pathway, never blank); DWP no-results state | Echo-the-constraints message + Clear button in the results area; auto-hidden empty sections |
+| Machine-readable size/count | Static-catalogue JSON envelopes (`counts` blocks, schema-store style) | `counts.componentCount` inside the frozen `1.0` envelope, same-parse derived, equality-tested |
 
 ## Sources
 
-- Local (HIGH): `.planning/PROJECT.md` (v1.1 goals CATL-10..12, WORK-10/11; constraints), `.planning/milestones/v1.0-REQUIREMENTS.md` (CATL-10..14, WORK-10/11 definitions), `README.md` (prompt formula, publishing, layout rules), `mockups.json` (22 entries, page shapes), `scripts/lib/render.mjs` (hash grammar, baked shape, single-iframe viewer), `scripts/lib/manifest.mjs` (schema/invariants), `scripts/lib/validate.mjs` (house sections, prompt-match, severity policy), `scripts/catalog.mjs` (CLI conventions, exit codes), `gundam_ui/README.md` + `gundam_ui/index.html`, `yumeroom_ui/README.md` + both HTML pages, `wipeout_ui/README.md` + `design-system-reference.html` (hook dialect evidence).
-- Web (MEDIUM/LOW, conventions only — no repo-specific claims taken from search): JSON/manifest envelope + `schemaVersion` practice (schema-store catalogues, JSON Feed style envelopes); `llms.txt`/`llm-index.json` companion pattern (llmstxt.org convention, LLM-LD spec summaries); scaffolder CLI norms — `--dry-run`, refuse-overwrite/`--force`, non-interactive flags (generic generator-CLI practice). Publication dates on search results were inconsistent/SEO-heavy; treat all web-derived rows as LOW confidence until a phase needs them precisely.
+- Local (HIGH): `.planning/PROJECT.md` (v1.2 target features; constraints), `.planning/STATE.md` (v1.1 shipped state, 203 records, gate), `scripts/lib/render.mjs` (hero nav, card badge condition lines 46–49, CLIENT_JS `apply()`/count/input lines 289–307, `.card[hidden]`), `scripts/lib/components.mjs` (`renderRow`/`renderComponentsHtml` lines 526–617, null-name fallback, grouped sections), `scripts/lib/catalogue.mjs` (frozen envelope, `counts`, pure projection), `scripts/lib/artifacts.mjs` (`componentsIndex` threading, 25-artefact `--check`), `components.json` (status distribution 11/182/10/0; 18 component-bearing of 22 sections; 10 name-less html-only records), `catalogue.json` (current `counts` shape, `schemaVersion "1.0"`), `gundam_ui/variants.html` (single-page theme listing = one default row — the DISC-02 label evidence), `index.html`/`components.html` (current shipped surfaces).
+- Web (MEDIUM–HIGH, fetched primary pages): NN/g "Information Scent: How Users Decide Where to Go Next" (2020-02-02) — https://www.nngroup.com/articles/information-scent/ ; NN/g "Better Link Labels: 4Ss" (2019-03-24) — https://www.nngroup.com/articles/better-link-labels ; NN/g "Designing Empty States" (2021-09-19) — https://www.nngroup.com/articles/empty-state-interface-design ; NN/g "User Intent Affects Filter Design" (2016-02-07) — https://www.nngroup.com/articles/applying-filters ; Apple HIG "Search fields" (immediate search, scope, clear button) — https://developer.apple.com/design/human-interface-guidelines/search-fields ; DWP Design System "Designing a filter component" (state anatomy: count + applied filters + clear; three states; radio-with-All rule; updated 2026-01-30) — https://design-system.dwp.gov.uk/contribute/filters/design-notes ; Algolia InstantSearch conditional-display docs (no-results message + clear refinements) — https://www.algolia.com/doc/guides/building-search-ui/going-further/conditional-display/react
+- Web (LOW, corroboration only): UI Coach / Pencil & Paper / Interface Lab filter-UX write-ups on visible active filters, clear-all, zero-result prevention (consistent with DWP/NN/g; no claim rests solely on these).
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| CATL-10 paths/links | HIGH | Fully determined by shipped hash grammar + manifest shape + folder collision |
-| CATL-11 shape/determinism | HIGH (local), MEDIUM (ecosystem) | Baked v1.0 shape anchors the contract; envelope practice is broadly corroborated |
-| CATL-12 parser/matching | HIGH that naive joins are wrong (local evidence); MEDIUM on exact precedence rules | Needs phase-level fixtures for the three hook themes; `ambiguous` handling is the safeguard |
-| WORK-10/11 CLI contract | HIGH (local conventions), MEDIUM (scaffolder norms) | Byte-preserving manifest insertion needs one verification spike in phase |
-| Differentiators (clusters, llms.txt, formula helper) | LOW | Deliberately deferred; revisit on consumer signal |
+| DISC-02 badge uniformity + count label | HIGH | Fully determined by shipped markup + verified single-page variants content |
+| DISC-01 Components anchor | HIGH | One anchor to a shipped page; label-match rule is well-established |
+| DISC-01 Themes destination | MEDIUM | Options analysed; recommendation (grid anchor, honest label) needs a planning decision — product call, not research gap |
+| DISC-03 filter behaviour (instant, count, empty, clear, keyboard, no-JS) | MEDIUM–HIGH | Behaviour contract well-corroborated (NN/g, DWP, Apple); exact widget choices (select vs buttons, tokenisation) are judgement fitted to local data, flagged as such |
+| DISC-04 placement/shape | HIGH (local), schemaVersion fork explicitly deferred to planning | Additive-in-`counts` follows the shipped envelope contract |
+| Differentiators (URL state, highlighting, per-entry counts) | MEDIUM | Sound but scope-optional by design |
 
 ---
-*Feature research for: kracked_designs v1.1 Catalogue Depth (CATL-10, CATL-11, CATL-12, WORK-10, WORK-11)*
-*Researched: 2026-12-06*
+*Feature research for: kracked_designs v1.2 Discovery (hero-nav entry points, all-card variants links, components.html live filter/search, catalogue.json componentCount)*
+*Researched: 2026-12-07*
