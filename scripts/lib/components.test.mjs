@@ -15,6 +15,7 @@ import {
   renderComponentsJson,
   renderComponentsHtml,
   COMPONENTS_CSS,
+  COMPONENTS_FILTER_JS,
 } from './components.mjs';
 import { expectedArtifacts } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
@@ -51,6 +52,13 @@ function entry(overrides = {}) {
 const manifestOf = (...mockups) => ({ schemaVersion: 1, mockups });
 const recordByKey = (index, key) => index.components.find((c) => c.key === key);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+const unescapeAttr = (s) =>
+  String(s)
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&');
 
 const TABLE_HEADER = '| ID | Component | What it is |\n| :--- | :--- | :--- |\n';
 
@@ -488,7 +496,7 @@ function sectionSlice(html, folder) {
   return html.slice(start, next === -1 ? undefined : next);
 }
 
-test('renderer contract on the real index: structure, badges, links, CSS locks (D-07, D-08)', async () => {
+test('renderer contract on the real index: structure, badges, links, CSS locks (D-07, P13 successor)', async () => {
   const manifest = await loadManifest(root);
   const corpus = await loadComponentCorpus(root, manifest);
   const index = buildComponentIndex(manifest, corpus);
@@ -523,10 +531,115 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     assert.equal(countOf(html, `>${status}</span>`), expected, `badge count for ${status}`);
   }
 
-  assert.ok(!/<script/i.test(html));
+  const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
+  assert.equal(scriptTags.length, 1, 'exactly one script');
+  assert.ok(!/\ssrc=/i.test(scriptTags[0]), 'script has no src');
+  assert.ok(!/type="module"/i.test(scriptTags[0]), 'script is classic');
+  const lastSectionEnd = html.lastIndexOf('</section>');
+  const scriptStart = html.search(/<script\b/i);
+  assert.ok(scriptStart > lastSectionEnd, 'script starts after the last section');
+  assert.ok(html.indexOf('</script>') < html.indexOf('</body>'), 'script ends before </body>');
+  assert.doesNotThrow(() => new Function(COMPONENTS_FILTER_JS));
+  assert.ok(!/fetch\s*\(/.test(COMPONENTS_FILTER_JS), 'no fetch');
+  assert.ok(!/innerHTML/.test(COMPONENTS_FILTER_JS), 'no innerHTML');
+  assert.ok(!/history\.|pushState|replaceState|location\.hash/.test(COMPONENTS_FILTER_JS), 'no history writes');
+  assert.equal(countOf(html, '<li class="row"'), index.components.length, 'full list intact');
   assert.ok(!/<iframe/i.test(html));
   assert.ok(!/\son[a-zA-Z]+\s*=/i.test(html));
   assert.ok(!/javascript:/i.test(html));
+
+  const rowTags = [
+    ...html.matchAll(/<li class="row" data-folder="([^"]*)" data-status="([^"]*)" data-search="([^"]*)">/g),
+  ];
+  assert.equal(rowTags.length, index.components.length);
+  const recordStatuses = new Set(['matched', 'readme-only', 'html-only', 'ambiguous']);
+  rowTags.forEach((m, i) => {
+    const record = index.components[i];
+    assert.equal(m[1], record.folder, `row ${i} folder`);
+    assert.equal(m[2], record.status, `row ${i} status`);
+    assert.ok(recordStatuses.has(m[2]), `row ${i} status is a literal record status`);
+    const search = unescapeAttr(m[3]);
+    const identity = record.name !== null && record.name !== undefined ? record.name : record.sourceId;
+    assert.ok(search.includes(identity), `row ${i} search carries identity`);
+    assert.ok(search.includes(record.key), `row ${i} search carries key`);
+  });
+  for (const folder of sectionIds) {
+    const slice = sectionSlice(html, folder);
+    const folders = [...slice.matchAll(/data-folder="([^"]*)"/g)].map((m) => unescapeAttr(m[1]));
+    for (const value of folders) assert.equal(value, folder, `section ${folder} rows stay in their section`);
+  }
+
+  assert.ok(html.includes('<div class="filter-bar" id="filter-bar" hidden>'));
+  assert.ok(html.includes('<div class="filter-empty" id="filter-empty" hidden>'));
+  for (const id of [
+    'filter-bar',
+    'component-search',
+    'component-theme',
+    'component-status',
+    'filter-clear',
+    'filter-count',
+    'filter-live',
+    'filter-empty',
+    'filter-empty-echo',
+    'filter-empty-clear',
+  ]) {
+    assert.equal(countOf(html, `id="${id}"`), 1, `id ${id} appears once`);
+  }
+  assert.ok(/<label class="visually-hidden" for="component-search">/.test(html));
+  const initialCount = `${index.counts.components} of ${index.counts.components} ${index.counts.components === 1 ? 'component' : 'components'} shown`;
+  assert.ok(html.includes(`id="filter-count">${initialCount}</span>`));
+  assert.ok(html.includes('<span class="visually-hidden" role="status" id="filter-live"></span>'));
+
+  const themeSelect = html.slice(
+    html.indexOf('<select id="component-theme">'),
+    html.indexOf('</select>', html.indexOf('<select id="component-theme">')),
+  );
+  const bearingFolders = sectionIds.filter((folder) =>
+    index.components.some((record) => record.folder === folder),
+  );
+  const themeOptions = [...themeSelect.matchAll(/<option value="([^"]*)"(?: data-title="([^"]*)")?>([^<]*)<\/option>/g)];
+  assert.deepEqual(
+    themeOptions.map((m) => m[1]),
+    ['', ...bearingFolders],
+  );
+  assert.equal(themeOptions[0][3], `All themes (${bearingFolders.length})`);
+  themeOptions.slice(1).forEach((m, i) => {
+    const folder = bearingFolders[i];
+    const title = index.themeTitles[folder] ?? folder;
+    const n = index.components.filter((record) => record.folder === folder).length;
+    assert.equal(unescapeAttr(m[2]), title);
+    assert.equal(unescapeAttr(m[3]), `${title} (${n})`);
+  });
+
+  const statusSelect = html.slice(
+    html.indexOf('<select id="component-status">'),
+    html.indexOf('</select>', html.indexOf('<select id="component-status">')),
+  );
+  const statusOptions = [...statusSelect.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)];
+  assert.deepEqual(
+    statusOptions.map((m) => m[1]),
+    ['', 'matched', 'readme-only', 'html-only', 'ambiguous'],
+  );
+  assert.deepEqual(
+    statusOptions.map((m) => unescapeAttr(m[2])),
+    [
+      `All statuses (${index.counts.components})`,
+      `Matched (${index.counts.matched})`,
+      `README-only (${index.counts.readmeOnly})`,
+      `HTML-only (${index.counts.htmlOnly})`,
+      `Ambiguous (${index.counts.ambiguous})`,
+    ],
+  );
+
+  for (const rule of [
+    '.row[hidden]{display:none}',
+    '.theme[hidden]{display:none}',
+    '.filter-bar[hidden]{display:none}',
+    '.filter-empty[hidden]{display:none}',
+    '.visually-hidden{',
+  ]) {
+    assert.ok(COMPONENTS_CSS.includes(rule), `CSS carries ${rule}`);
+  }
 
   const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(hrefs.length > 0);
@@ -591,11 +704,20 @@ test('renderer synthetic branches: whole-page empty, single row, html-only ident
   );
   assert.ok(emptyHtml.includes('href="index.html"'));
   assert.equal(countOf(emptyHtml, '<section id="'), 0);
+  assert.ok(!/<script/i.test(emptyHtml));
+  assert.ok(!emptyHtml.includes('id="filter-bar"'));
+  assert.ok(!emptyHtml.includes('id="filter-empty"'));
+  assert.ok(!emptyHtml.includes('id="component-search"'));
 
   const single = demoIndex({
     readme: TABLE_HEADER + '| `CMP-01` | **Alpha Widget** | Alpha desc. |\n',
   });
-  assert.equal(countOf(renderComponentsHtml(single), '<li class="row">'), 1);
+  const singleHtml = renderComponentsHtml(single);
+  assert.equal(countOf(singleHtml, '<li class="row"'), 1);
+  assert.ok(singleHtml.includes('1 of 1 component shown'));
+  assert.ok(singleHtml.includes('All themes (1)'));
+  assert.ok(singleHtml.includes('Demo Theme (1)'));
+  assert.ok(singleHtml.includes('README-only (1)'));
 
   const htmlOnly = demoIndex({
     pages: { index: '<div data-ui-component="some-slug"></div>\n' },
@@ -603,6 +725,8 @@ test('renderer synthetic branches: whole-page empty, single row, html-only ident
   const htmlOnlyHtml = renderComponentsHtml(htmlOnly);
   assert.ok(htmlOnlyHtml.includes('<span>some-slug</span>'));
   assert.ok(!htmlOnlyHtml.includes('class="description"'));
+  assert.ok(htmlOnlyHtml.includes('data-status="html-only"'));
+  assert.ok(/data-search="[^"]*some-slug/.test(htmlOnlyHtml));
 
   const singular = demoIndex({
     readme: TABLE_HEADER + '| `CMP-01` | **Alpha Widget** | Alpha desc. |\n',
@@ -783,10 +907,13 @@ test('escaping: heap payloads in corpus text are escaped in the HTML render (T-0
   const index = demoIndex({
     readme:
       TABLE_HEADER +
-      '| `CMP-01` | **<img src=x onerror=alert(1)> Widget** | Desc with <b>tags</b> & "quotes". |\n',
+      '| `CMP-01` | **<img src=x onerror=alert(1)> Widget** | Desc with <b>tags</b> & "quotes". |\n' +
+      '| `CMP-02` | **Alpha "Quoted" Widget** | Quote desc. |\n',
   });
   const html = renderComponentsHtml(index);
   assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt; Widget'));
   assert.ok(html.includes('&lt;b&gt;tags&lt;/b&gt;'));
+  assert.ok(html.includes('Alpha &quot;Quoted&quot; Widget'));
+  assert.equal(countOf(html, 'data-search="'), countOf(html, '<li class="row"'));
 });
