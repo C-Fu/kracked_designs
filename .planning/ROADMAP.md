@@ -64,7 +64,12 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 ### Phase 7: Component Index
 **Goal**: Anyone looking for "a component like X" can find it across all themes — as data for AI/tooling and as a browsable human listing — with an honest picture of what is and isn't documented.
 **Depends on**: Phase 5 (independent of Phase 6 content; both consume the artifact registry)
-**Plans**: TBD
+**Plans**: 2 plans, 2 waves
+- [ ] 07-01 (Wave 1): Tracer — components parser/builder + both renderers + registry expansion + corruption-only validation → committed `components.json` + `components.html` (203 records) through the artifact map, `catalogue.json`/`index.html` byte-identical
+- [ ] 07-02 (Wave 2, blocked on Wave 1): D-12 fixture expansion (both formats, refusals, ambiguity, corruption trio, renderer/registry integration) + final phase gate
+**Cross-cutting constraints:**
+- Zero npm dependencies, stock Node only; one corpus parse feeds JSON, HTML, and validation; deterministic bytes (no timestamps, no locale collation)
+- `validate --strict` stays green on the frozen corpus (corruption-only `COMPONENT-01/02/03` errors; gaps are data); `catalogue.json` SHA-256 `E5C1B24B…85B13` and `index.html` bytes unchanged; no mockup HTML or theme README modified
 **Requirements**: CATL-12, VAL-01
 **Success Criteria** (what must be TRUE):
   1. Committed `components.json` and `components.html` exist, are produced by one parse of the README `CMP-0N` tables (table and numbered-list formats) and the `data-component`/`data-ui-component` hooks on manifest-listed HTML files only, and `generate --check` covers both like every other artifact
