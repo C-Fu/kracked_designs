@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
 import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
 import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
+import { buildComponentIndex } from './components.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
@@ -56,9 +57,10 @@ const hrefsOf = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 const matchesOf = (haystack, re) => haystack.match(re) ?? [];
 
-test('real-manifest live set: 23 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
-  const artifacts = expectedArtifacts(realManifest);
-  assert.equal(artifacts.length, 23);
+test('real-manifest live set: 25 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
+  const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
+  const artifacts = expectedArtifacts(realManifest, fixtureIndex);
+  assert.equal(artifacts.length, 25);
   const expectedThemes = realManifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order)
@@ -67,6 +69,8 @@ test('real-manifest live set: 23 artifacts, 21 variants in manifest order, seed 
   assert.deepEqual(artifacts.map((a) => a.path), [
     'index.html',
     'catalogue.json',
+    'components.json',
+    'components.html',
     ...expectedThemes,
   ]);
   assert.ok(!artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));

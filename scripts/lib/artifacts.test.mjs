@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 import { expectedArtifacts, checkArtifacts, writeArtifacts } from './artifacts.mjs';
+import { buildComponentIndex } from './components.mjs';
 
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -90,12 +91,15 @@ async function runCheck(root) {
   }
 }
 
-test('expected set is index.html then catalogue.json with string renders (D-10, D-13)', () => {
+test('expected set is roots then variants with string renders (D-10, D-13)', () => {
   const manifest = { schemaVersion: 1, mockups: [entry()] };
-  const artifacts = expectedArtifacts(manifest);
+  const fixtureIndex = buildComponentIndex(manifest, { readmeTexts: {}, pageTexts: {} });
+  const artifacts = expectedArtifacts(manifest, fixtureIndex);
   assert.deepEqual(artifacts.map((a) => a.path), [
     'index.html',
     'catalogue.json',
+    'components.json',
+    'components.html',
     'demo_ui/variants.html',
   ]);
   for (const artifact of artifacts) {
@@ -111,9 +115,16 @@ test('expected set is index.html then catalogue.json with string renders (D-10, 
     ],
   };
   assert.deepEqual(
-    expectedArtifacts(withSeed).map((a) => a.path),
-    ['index.html', 'catalogue.json', 'demo_ui/variants.html'],
+    expectedArtifacts(withSeed, fixtureIndex).map((a) => a.path),
+    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'demo_ui/variants.html'],
   );
+  // The components renders fail loud without an index (no silent empty index).
+  const withoutIndex = expectedArtifacts(manifest);
+  assert.deepEqual(withoutIndex.map((a) => a.path), artifacts.map((a) => a.path));
+  for (const path of ['components.json', 'components.html']) {
+    const artifact = withoutIndex.find((a) => a.path === path);
+    assert.throws(() => artifact.render(manifest), /components index/);
+  }
 });
 
 test('clean expected set yields zero findings', async () => {
@@ -189,23 +200,34 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   const first = await runCli(root, 'generate');
   assert.ok(first.stdout.includes('index.html'));
   assert.ok(first.stdout.includes('catalogue.json'));
+  assert.ok(first.stdout.includes('components.json'));
+  assert.ok(first.stdout.includes('components.html'));
   assert.ok(first.stdout.includes('demo_ui/variants.html'));
   const index1 = await readFile(join(root, 'index.html'));
   const catalogue1 = await readFile(join(root, 'catalogue.json'));
+  const componentsJson1 = await readFile(join(root, 'components.json'));
+  const componentsHtml1 = await readFile(join(root, 'components.html'));
   const variants1 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.equal(sha(index1).length, 64);
 
   await runCli(root, 'generate');
   const index2 = await readFile(join(root, 'index.html'));
   const catalogue2 = await readFile(join(root, 'catalogue.json'));
+  const componentsJson2 = await readFile(join(root, 'components.json'));
+  const componentsHtml2 = await readFile(join(root, 'components.html'));
   const variants2 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.ok(index1.equals(index2));
   assert.ok(catalogue1.equals(catalogue2));
+  assert.ok(componentsJson1.equals(componentsJson2));
+  assert.ok(componentsHtml1.equals(componentsHtml2));
   assert.ok(variants1.equals(variants2));
   assert.equal(sha(catalogue1), sha(catalogue2));
+  assert.ok(componentsJson1.length > 0 && componentsHtml1.length > 0);
 
   assert.deepEqual((await readdir(root)).sort(), [
     'catalogue.json',
+    'components.html',
+    'components.json',
     'demo_ui',
     'index.html',
     'mockups.json',
@@ -244,14 +266,14 @@ test('CLI names missing and orphaned; plain generate leaves orphans in place (A3
   assert.ok(missing.out.includes('missing') && missing.out.includes('catalogue.json'));
 
   await runCli(root, 'generate');
-  await write(root, 'components.json', '{}\n');
+  await write(root, 'seed_ui/variants.html', '<p>x</p>\n');
   const orphaned = await runCheck(root);
   assert.equal(orphaned.code, 1);
-  assert.ok(orphaned.out.includes('orphaned') && orphaned.out.includes('components.json'));
+  assert.ok(orphaned.out.includes('orphaned') && orphaned.out.includes('seed_ui/variants.html'));
 
   await runCli(root, 'generate');
-  assert.ok(existsSync(join(root, 'components.json')), 'plain generate does not delete orphans');
+  assert.ok(existsSync(join(root, 'seed_ui', 'variants.html')), 'plain generate does not delete orphans');
   const stillOrphaned = await runCheck(root);
   assert.equal(stillOrphaned.code, 1);
-  assert.ok(stillOrphaned.out.includes('orphaned') && stillOrphaned.out.includes('components.json'));
+  assert.ok(stillOrphaned.out.includes('orphaned') && stillOrphaned.out.includes('seed_ui/variants.html'));
 });
