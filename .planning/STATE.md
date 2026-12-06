@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-06T14:38:48.047Z"
 last_activity: 2026-12-06
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Milestone v1.1 Catalogue Depth — defining requirements
+**Current focus:** Milestone v1.1 Catalogue Depth — Phase 5 Artifact Registry & Public Catalogue Data
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 5 — Artifact Registry & Public Catalogue Data (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-06 — Milestone v1.1 started
+Status: Defining requirements complete; roadmap created, ready to plan Phase 5
+Last activity: 2026-12-06 — Milestone v1.1 roadmap created (Phases 5–8, 8/8 requirements mapped)
 
 ## Performance Metrics
 
@@ -44,6 +44,10 @@ Last activity: 2026-12-06 — Milestone v1.1 started
 | 02 Theme Reorganisation | 3 | verified |
 | 03 Documentation & Prompt Formula | 3 | verified |
 | 04 Catalogue, Live Preview & Discovery | 4 | verified |
+| 05 Artifact Registry & Public Catalogue Data | TBD | not started |
+| 06 Per-Theme Variant Pages | TBD | not started |
+| 07 Component Index | TBD | not started |
+| 08 Authoring Workflow | TBD | not started |
 
 **Gate:** `validate --strict` 0 errors · `generate --check` up to date · 58 tests pass.
 
