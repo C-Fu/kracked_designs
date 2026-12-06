@@ -519,4 +519,4 @@ const CLIENT_JS = String.raw`(function () {
   route();
 })();`;
 
-export { GENERATED_MARK };
+export { GENERATED_MARK, orderedPages, pagePath };

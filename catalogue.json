@@ -1,0 +1,878 @@
+{
+  "schemaVersion": "1.0",
+  "baseUrl": "https://c-fu.github.io/kracked_designs/",
+  "counts": {
+    "entries": 22,
+    "live": 21,
+    "seeds": 1,
+    "pages": 25
+  },
+  "componentsUrl": "components.json",
+  "entries": [
+    {
+      "id": "cyberpunk_ui",
+      "folder": "cyberpunk_ui",
+      "title": "Cyberpunk HUD Inventory Interface",
+      "subtitle": "Neon-on-void inventory HUD with a light variant; the canonical dark build is the folder default.",
+      "density": "enterprise",
+      "tags": [
+        "cyberpunk",
+        "hud",
+        "inventory",
+        "neon",
+        "dark",
+        "light",
+        "game-ui"
+      ],
+      "palette": [
+        "#FFEE00",
+        "#B026FF",
+        "#8B85A1",
+        "#332D47"
+      ],
+      "prompt": "Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "cyberpunk_ui/index.html",
+      "previewUrl": "index.html#/cyberpunk_ui/index.html",
+      "readme": "cyberpunk_ui/README.md",
+      "themePage": "cyberpunk_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Inventory HUD (dark)",
+          "variant": "dark",
+          "default": true,
+          "url": "cyberpunk_ui/index.html",
+          "previewUrl": "index.html#/cyberpunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "first_order_ui",
+      "folder": "first_order_ui",
+      "title": "First Order UI Component Kit",
+      "subtitle": "Star Wars Galactic Empire and First Order bridge console design system, with a separate bridge console mockup.",
+      "density": "enterprise",
+      "tags": [
+        "star-wars",
+        "first-order",
+        "design-system",
+        "component-kit",
+        "bridge",
+        "console"
+      ],
+      "palette": [
+        "#FF122B",
+        "#8D97AB",
+        "#3FE0D0",
+        "#1F2433"
+      ],
+      "prompt": "Now do a Star Wars Empire UI UX html interface mockup for web elements. Take great care in the strong colors, box design, font style, etc",
+      "prompt_reconstructed": false,
+      "status": "live",
+      "url": "first_order_ui/index.html",
+      "previewUrl": "index.html#/first_order_ui/index.html",
+      "readme": "first_order_ui/README.md",
+      "themePage": "first_order_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Component Kit",
+          "variant": "default",
+          "default": true,
+          "url": "first_order_ui/index.html",
+          "previewUrl": "index.html#/first_order_ui/index.html"
+        },
+        {
+          "path": "bridge-console.html",
+          "label": "Bridge Console",
+          "variant": "bridge-console",
+          "default": false,
+          "url": "first_order_ui/bridge-console.html",
+          "previewUrl": "index.html#/first_order_ui/bridge-console.html"
+        }
+      ]
+    },
+    {
+      "id": "gundam_ui",
+      "folder": "gundam_ui",
+      "title": "HOME-SPEC // Personal Household Inventory UI System",
+      "subtitle": "Consumer home inventory app styled as mechanical line-art schematics and exploded technical blueprints.",
+      "density": "consumer",
+      "tags": [
+        "gundam",
+        "mecha",
+        "inventory",
+        "consumer",
+        "blueprint",
+        "negative-space"
+      ],
+      "palette": [
+        "#111318",
+        "#D63638",
+        "#F2A922",
+        "#3B82C4"
+      ],
+      "prompt": "Generate a one page html mockup for a inventory web app for homes, not enterprise. lots of negative space, preserve color, style, and everything else necessary to show UI components. have some interactivity, and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": false,
+      "status": "live",
+      "url": "gundam_ui/index.html",
+      "previewUrl": "index.html#/gundam_ui/index.html",
+      "readme": "gundam_ui/README.md",
+      "themePage": "gundam_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Household Inventory",
+          "variant": "default",
+          "default": true,
+          "url": "gundam_ui/index.html",
+          "previewUrl": "index.html#/gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "harry_potter_moodboard_ui",
+      "folder": "harry_potter_moodboard_ui",
+      "title": "Gothic Old English Resume & Portfolio Template",
+      "subtitle": "Antique parchment, crimson wax seals and blackletter typography translated into a print-ready CV.",
+      "density": "consumer",
+      "tags": [
+        "harry-potter",
+        "gothic",
+        "blackletter",
+        "moodboard",
+        "resume",
+        "parchment"
+      ],
+      "palette": [
+        "#DBB053",
+        "#B88A2E",
+        "#9E1B22",
+        "#4A090C"
+      ],
+      "prompt": "This is my moodboard. I want to create a gothic, old english website about my resume. Create a one page html template, that conveys the feeling like one would get from this moodboard. the html template should show typical web elements for a resume/portfolio page.",
+      "prompt_reconstructed": false,
+      "status": "live",
+      "url": "harry_potter_moodboard_ui/index.html",
+      "previewUrl": "index.html#/harry_potter_moodboard_ui/index.html",
+      "readme": "harry_potter_moodboard_ui/README.md",
+      "themePage": "harry_potter_moodboard_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Resume & Portfolio",
+          "variant": "default",
+          "default": true,
+          "url": "harry_potter_moodboard_ui/index.html",
+          "previewUrl": "index.html#/harry_potter_moodboard_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "metro_ui",
+      "folder": "metro_ui",
+      "title": "Metro UI Personal Branding Portfolio",
+      "subtitle": "Personal branding page in Microsoft's authentic Windows 8 / Windows Phone Metro design language.",
+      "density": "consumer",
+      "tags": [
+        "metro",
+        "windows-8",
+        "tiles",
+        "portfolio",
+        "flat",
+        "personal-branding"
+      ],
+      "palette": [
+        "#2D2D30",
+        "#0078D7",
+        "#1D1D1D",
+        "#FFFFFF"
+      ],
+      "prompt": "Create a interactive html mockup for a personal branding website using Microsoft's Metro UI styling.",
+      "prompt_reconstructed": false,
+      "status": "live",
+      "url": "metro_ui/index.html",
+      "previewUrl": "index.html#/metro_ui/index.html",
+      "readme": "metro_ui/README.md",
+      "themePage": "metro_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Start Screen Portfolio",
+          "variant": "default",
+          "default": true,
+          "url": "metro_ui/index.html",
+          "previewUrl": "index.html#/metro_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "shoes_ui",
+      "folder": "shoes_ui",
+      "title": "VECTRA // TREAD — CARBON & PHOSPHOR 2026",
+      "subtitle": "Industrial breakbeat landing page built from the surface textures and palette of technical footwear.",
+      "density": "consumer",
+      "tags": [
+        "footwear",
+        "music",
+        "landing-page",
+        "industrial",
+        "texture",
+        "carbon"
+      ],
+      "palette": [
+        "#B8FF66",
+        "#D6E2BE",
+        "#8D9391",
+        "#B4BAB8"
+      ],
+      "prompt": "These are reference images of part of a shoe. Use this reference to create an interactive html mockup for a promotional landing page of a music band.",
+      "prompt_reconstructed": false,
+      "status": "live",
+      "url": "shoes_ui/index.html",
+      "previewUrl": "index.html#/shoes_ui/index.html",
+      "readme": "shoes_ui/README.md",
+      "themePage": "shoes_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tread Landing",
+          "variant": "default",
+          "default": true,
+          "url": "shoes_ui/index.html",
+          "previewUrl": "index.html#/shoes_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "teenage_engineering_ui",
+      "folder": "teenage_engineering_ui",
+      "title": "WTRP — Weather Telemetry Relay Platform",
+      "subtitle": "Orange-on-grey telemetry relay console; the author's reference for the teenage-engineering family.",
+      "density": "enterprise",
+      "tags": [
+        "telemetry",
+        "engineering",
+        "weather",
+        "relay",
+        "orange",
+        "console"
+      ],
+      "palette": [
+        "#FF5500",
+        "#F24E1E",
+        "#56585C",
+        "#9CA3AF"
+      ],
+      "prompt": "Create an interactive HTML mockup for a weather telemetry relay platform (WTRP) styled as a physical desktop instrument. Build it around a Teenage Engineering style product aesthetic: warm off-white plastic, tactile orange keys, a metal dot-matrix grille, milled seams and small status LEDs, with dense monospaced sensor data laid out on a glass display.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "teenage_engineering_ui/index.html",
+      "previewUrl": "index.html#/teenage_engineering_ui/index.html",
+      "readme": "teenage_engineering_ui/README.md",
+      "themePage": "teenage_engineering_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Relay Platform",
+          "variant": "default",
+          "default": true,
+          "url": "teenage_engineering_ui/index.html",
+          "previewUrl": "index.html#/teenage_engineering_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "yumeroom_ui",
+      "folder": "yumeroom_ui",
+      "title": "YumeRoom 2000 — Isolated UI Components Sleep Tracker",
+      "subtitle": "Lo-fi Y2K bedroom sleep tracker broken into isolated components; the full mockup ships as a sibling page.",
+      "density": "consumer",
+      "tags": [
+        "y2k",
+        "lo-fi",
+        "sleep-tracker",
+        "components",
+        "bedroom",
+        "pink"
+      ],
+      "palette": [
+        "#231718",
+        "#FBE266",
+        "#45E3FF",
+        "#E85D88"
+      ],
+      "prompt": "Create an interactive HTML mockup of a Y2K bedroom themed sleep tracker. Make every widget a physically shaped everyday object from a late-90s teen bedroom - flip phone, CRT television, boombox, wall calendar, notebook - sitting on a pastel illustrated room background, and expose each one as an isolated UI component with a data-ui-component attribute and an AI blueprint mode that outlines them.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "yumeroom_ui/index.html",
+      "previewUrl": "index.html#/yumeroom_ui/index.html",
+      "readme": "yumeroom_ui/README.md",
+      "themePage": "yumeroom_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Isolated Components",
+          "variant": "components",
+          "default": true,
+          "url": "yumeroom_ui/index.html",
+          "previewUrl": "index.html#/yumeroom_ui/index.html"
+        },
+        {
+          "path": "full-mockup.html",
+          "label": "Full Mockup",
+          "variant": "full-mockup",
+          "default": false,
+          "url": "yumeroom_ui/full-mockup.html",
+          "previewUrl": "index.html#/yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "id": "tape_deck_ui",
+      "folder": "tape_deck_ui",
+      "title": "HomeLAB.my // STUDER A800-MYS Mastering Console",
+      "subtitle": "Analog tape-deck mastering simulator with warm amber VU meters on a brushed studio-grey chassis.",
+      "density": "enterprise",
+      "tags": [
+        "tape-deck",
+        "analog-audio",
+        "mastering",
+        "studio",
+        "vu-meter",
+        "hardware"
+      ],
+      "palette": [
+        "#14171A",
+        "#2B333D",
+        "#404854",
+        "#DED1B4"
+      ],
+      "prompt": "Create an interactive HTML mockup for a STUDER A800 mastering console that doubles as a home-studio cost calculator. Style it like vintage professional rack equipment: dark brushed metal panels, chrome and champagne accents, VU-style metres, engraved monospaced labels and fine 1px separators, with the SaaS-versus-self-hosted cost model reading as console telemetry rather than as a spreadsheet.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "tape_deck_ui/index.html",
+      "previewUrl": "index.html#/tape_deck_ui/index.html",
+      "readme": "tape_deck_ui/README.md",
+      "themePage": "tape_deck_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Mastering Console",
+          "variant": "default",
+          "default": true,
+          "url": "tape_deck_ui/index.html",
+          "previewUrl": "index.html#/tape_deck_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "blueprint_cad_ui",
+      "folder": "blueprint_cad_ui",
+      "title": "Sovereign Cluster Blueprint — CAD Spec Sheet",
+      "subtitle": "Architectural blueprint spec sheet: cyan line-work, drafting grid and ISO-style drawing annotations on navy.",
+      "density": "enterprise",
+      "tags": [
+        "blueprint",
+        "cad",
+        "architecture",
+        "technical-drawing",
+        "cyan",
+        "spec-sheet"
+      ],
+      "palette": [
+        "#38BDF8",
+        "#1E3A8A",
+        "#070E1C",
+        "#E0F2FE",
+        "#F59E0B"
+      ],
+      "prompt": "Create an interactive HTML mockup for a sovereign-cluster amortization and pinout schematic, drawn as a formal CAD / blueprint spec sheet. Use a cyan-blue drafting grid, hairline borders, coordinate rulers, dimension caliper lines, monospaced annotation and an ISO title block with a certification stamp, with a switch to an architectural diazo vellum (whiteprint) variant.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "blueprint_cad_ui/index.html",
+      "previewUrl": "index.html#/blueprint_cad_ui/index.html",
+      "readme": "blueprint_cad_ui/README.md",
+      "themePage": "blueprint_cad_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Spec Sheet",
+          "variant": "default",
+          "default": true,
+          "url": "blueprint_cad_ui/index.html",
+          "previewUrl": "index.html#/blueprint_cad_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "financial_audit_ui",
+      "folder": "financial_audit_ui",
+      "title": "Forensic Financial Audit Ledger",
+      "subtitle": "Brutalist audit ledger in black, white and hazard yellow, with a forensic dossier of reference screenshots.",
+      "density": "enterprise",
+      "tags": [
+        "brutalist",
+        "audit",
+        "finance",
+        "ledger",
+        "forensic",
+        "neo-brutalist"
+      ],
+      "palette": [
+        "#FFF01F",
+        "#FF5500",
+        "#F8F9FA",
+        "#050505"
+      ],
+      "prompt": "Create an interactive HTML mockup for a forensic financial audit ledger that compares perpetual foreign SaaS rental with one-time depreciable on-premise hardware capital. Style it as a strict neo-brutalist printed dossier: pure black borders, zero rounded corners, oversized tabular figures, inverted black-and-white blocks and a printable audit memo, with Malaysian digital tax (SST) and PDPA 2010 framing.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "financial_audit_ui/index.html",
+      "previewUrl": "index.html#/financial_audit_ui/index.html",
+      "readme": "financial_audit_ui/README.md",
+      "themePage": "financial_audit_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Audit Ledger",
+          "variant": "default",
+          "default": true,
+          "url": "financial_audit_ui/index.html",
+          "previewUrl": "index.html#/financial_audit_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "appliance_ui",
+      "folder": "appliance_ui",
+      "title": "HomeLAB.my — Industrial Appliance V8.2",
+      "subtitle": "Dieter-Rams appliance catalogue: honest grey boxes, orange accents and neo-brutalist surface tiles.",
+      "density": "consumer",
+      "tags": [
+        "dieter-rams",
+        "appliance",
+        "catalogue",
+        "industrial-design",
+        "neo-brutalist",
+        "minimal"
+      ],
+      "palette": [
+        "#ECE9E2",
+        "#121315",
+        "#333740",
+        "#FF5400",
+        "#10B981"
+      ],
+      "prompt": "Generate a one page html mockup for an industrial appliance catalogue in the spirit of Dieter Rams, honest grey products with restrained orange accents and lots of negative space, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "appliance_ui/index.html",
+      "previewUrl": "index.html#/appliance_ui/index.html",
+      "readme": "appliance_ui/README.md",
+      "themePage": "appliance_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Appliance Catalogue",
+          "variant": "default",
+          "default": true,
+          "url": "appliance_ui/index.html",
+          "previewUrl": "index.html#/appliance_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "executive_briefing_ui",
+      "folder": "executive_briefing_ui",
+      "title": "Executive Briefing — Sovereign SME Infrastructure Audit",
+      "subtitle": "Warm editorial hardware briefing: serif report typography over a restrained amber-and-slate palette.",
+      "density": "enterprise",
+      "tags": [
+        "executive",
+        "editorial",
+        "briefing",
+        "report",
+        "warm",
+        "typography"
+      ],
+      "palette": [
+        "#D97736",
+        "#222D36",
+        "#F5F2EB",
+        "#8E968F"
+      ],
+      "prompt": "Generate a one page html mockup for a warm executive editorial hardware briefing, a printed-report feel with serif headlines and dense infrastructure data, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "executive_briefing_ui/index.html",
+      "previewUrl": "index.html#/executive_briefing_ui/index.html",
+      "readme": "executive_briefing_ui/README.md",
+      "themePage": "executive_briefing_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Briefing",
+          "variant": "default",
+          "default": true,
+          "url": "executive_briefing_ui/index.html",
+          "previewUrl": "index.html#/executive_briefing_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "imperial_ui",
+      "folder": "imperial_ui",
+      "title": "Imperial Bridge Tactical Console",
+      "subtitle": "Classic-trilogy Imperial console: crimson CRT phosphor, teal vector readouts and physical switchbanks.",
+      "density": "enterprise",
+      "tags": [
+        "star-wars",
+        "imperial",
+        "bridge",
+        "console",
+        "crt",
+        "vector-display"
+      ],
+      "palette": [
+        "#FF1E38",
+        "#3FE0D0",
+        "#7D859B",
+        "#FF9F1C"
+      ],
+      "prompt": "Generate a one page html mockup for a Star Wars Imperial bridge tactical console, crimson CRT phosphor and teal vector readouts on a dark gunmetal chassis, packed with switchbanks and telemetry, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "imperial_ui/index.html",
+      "previewUrl": "index.html#/imperial_ui/index.html",
+      "readme": "imperial_ui/README.md",
+      "themePage": "imperial_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tactical Console",
+          "variant": "default",
+          "default": true,
+          "url": "imperial_ui/index.html",
+          "previewUrl": "index.html#/imperial_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "telemetry_rack_ui",
+      "folder": "telemetry_rack_ui",
+      "title": "Industrial Telemetry Console v2.4",
+      "subtitle": "Phosphor-green CRT terminal rack with amber alerts on near-black green-bias substrate.",
+      "density": "enterprise",
+      "tags": [
+        "telemetry",
+        "crt",
+        "phosphor",
+        "terminal",
+        "rack",
+        "industrial"
+      ],
+      "palette": [
+        "#00FF66",
+        "#FFB000",
+        "#1C2820",
+        "#FF3344"
+      ],
+      "prompt": "Generate a one page html mockup for an industrial telemetry CRT terminal rack, phosphor-green readouts with amber alerts and scanline texture, dense with scrolling logs and gauges, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "telemetry_rack_ui/index.html",
+      "previewUrl": "index.html#/telemetry_rack_ui/index.html",
+      "readme": "telemetry_rack_ui/README.md",
+      "themePage": "telemetry_rack_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Terminal Rack",
+          "variant": "default",
+          "default": true,
+          "url": "telemetry_rack_ui/index.html",
+          "previewUrl": "index.html#/telemetry_rack_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "irix_ui",
+      "folder": "irix_ui",
+      "title": "SGI IRIX 6.5 // 4Dwm Sovereign Workstation",
+      "subtitle": "Authentic SGI IRIX 4Dwm desktop: teal-grey Motif chrome, beveled panels and indigo title bars.",
+      "density": "enterprise",
+      "tags": [
+        "sgi",
+        "irix",
+        "4dwm",
+        "motif",
+        "retro",
+        "workstation",
+        "unix"
+      ],
+      "palette": [
+        "#3FE0D0",
+        "#060C0E",
+        "#2D4852",
+        "#4A6874",
+        "#5D7E8B"
+      ],
+      "prompt": "Generate a one page html mockup of an SGI IRIX 6.5 4Dwm workstation desktop, teal-grey Motif chrome with beveled panels and indigo title bars, including a few open application windows for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "irix_ui/index.html",
+      "previewUrl": "index.html#/irix_ui/index.html",
+      "readme": "irix_ui/README.md",
+      "themePage": "irix_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "4Dwm Desktop",
+          "variant": "default",
+          "default": true,
+          "url": "irix_ui/index.html",
+          "previewUrl": "index.html#/irix_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "plc_hmi_ui",
+      "folder": "plc_hmi_ui",
+      "title": "OMRON Sysmac NJ501-MY Factory HMI",
+      "subtitle": "Japanese industrial PLC/HMI controller screen: high-saturation signal colours on a dark operator panel.",
+      "density": "enterprise",
+      "tags": [
+        "plc",
+        "hmi",
+        "factory",
+        "omron",
+        "industrial",
+        "control-panel"
+      ],
+      "palette": [
+        "#FFCC00",
+        "#00E676",
+        "#FF1744",
+        "#00E5FF",
+        "#F58220"
+      ],
+      "prompt": "Generate a one page html mockup for a Japanese industrial PLC factory HMI controller, an operator panel dense with signal lamps, setpoints and process diagrams, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "plc_hmi_ui/index.html",
+      "previewUrl": "index.html#/plc_hmi_ui/index.html",
+      "readme": "plc_hmi_ui/README.md",
+      "themePage": "plc_hmi_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Factory HMI",
+          "variant": "default",
+          "default": true,
+          "url": "plc_hmi_ui/index.html",
+          "previewUrl": "index.html#/plc_hmi_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "stratcom_ui",
+      "folder": "stratcom_ui",
+      "title": "STRATCOM — Sovereign Defense Command",
+      "subtitle": "Strategic defence SCADA command console: amber-and-cyan status grid on a near-black war-room display.",
+      "density": "enterprise",
+      "tags": [
+        "stratcom",
+        "scada",
+        "defense",
+        "command",
+        "console",
+        "war-room"
+      ],
+      "palette": [
+        "#FFAA00",
+        "#00E5FF",
+        "#06080A",
+        "#FF3344",
+        "#00FF66"
+      ],
+      "prompt": "Generate a one page html mockup for a strategic defense telemetry SCADA command console, an amber-and-cyan status grid on a near-black war-room display, packed with map, alerts and status readouts, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "stratcom_ui/index.html",
+      "previewUrl": "index.html#/stratcom_ui/index.html",
+      "readme": "stratcom_ui/README.md",
+      "themePage": "stratcom_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Command Console",
+          "variant": "default",
+          "default": true,
+          "url": "stratcom_ui/index.html",
+          "previewUrl": "index.html#/stratcom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "rackmount_ui",
+      "folder": "rackmount_ui",
+      "title": "HomeLAB.my // APPLIANCE-RACK-4U",
+      "subtitle": "Tactile 4U rackmount hardware front panel: brushed dark metal, status LEDs and physical toggle banks.",
+      "density": "enterprise",
+      "tags": [
+        "rackmount",
+        "hardware",
+        "4u",
+        "led",
+        "tactile",
+        "server"
+      ],
+      "palette": [
+        "#21262D",
+        "#30363D",
+        "#00FF66",
+        "#FFAA00",
+        "#FF5722"
+      ],
+      "prompt": "Generate a one page html mockup for a tactile 4U rackmount appliance front panel, brushed dark metal with status LEDs and toggle banks, photoreal hardware detail with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "rackmount_ui/index.html",
+      "previewUrl": "index.html#/rackmount_ui/index.html",
+      "readme": "rackmount_ui/README.md",
+      "themePage": "rackmount_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "4U Rack Panel",
+          "variant": "default",
+          "default": true,
+          "url": "rackmount_ui/index.html",
+          "previewUrl": "index.html#/rackmount_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "wipeout_ui",
+      "folder": "wipeout_ui",
+      "title": "WipEout Enterprise Telemetry Console",
+      "subtitle": "AGRC enterprise dashboard in three builds: light console, dark mode, and an AI/developer component reference.",
+      "density": "enterprise",
+      "tags": [
+        "wipeout",
+        "agrc",
+        "enterprise",
+        "dashboard",
+        "racing",
+        "design-system"
+      ],
+      "palette": [
+        "#FF001E",
+        "#0B0C10",
+        "#2563EB",
+        "#FACC15"
+      ],
+      "prompt": "Generate a one page html mockup for an enterprise telemetry console in the AGRC / WipEout visual language, aggressive red and cyan with a dark racing-stripe aesthetic, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "wipeout_ui/index.html",
+      "previewUrl": "index.html#/wipeout_ui/index.html",
+      "readme": "wipeout_ui/README.md",
+      "themePage": "wipeout_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Enterprise Console",
+          "variant": "light",
+          "default": true,
+          "url": "wipeout_ui/index.html",
+          "previewUrl": "index.html#/wipeout_ui/index.html"
+        },
+        {
+          "path": "dark-mode.html",
+          "label": "Dark Mode",
+          "variant": "dark",
+          "default": false,
+          "url": "wipeout_ui/dark-mode.html",
+          "previewUrl": "index.html#/wipeout_ui/dark-mode.html"
+        },
+        {
+          "path": "design-system-reference.html",
+          "label": "Design System Reference",
+          "variant": "design-system-reference",
+          "default": false,
+          "url": "wipeout_ui/design-system-reference.html",
+          "previewUrl": "index.html#/wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "id": "cyberpunk_light_ui",
+      "folder": "cyberpunk_light_ui",
+      "title": "Cyberpunk Minimalist HUD Inventory Interface",
+      "subtitle": "Light-mode sibling of the Cyberpunk HUD: magenta accents on a pale bone substrate.",
+      "density": "enterprise",
+      "tags": [
+        "cyberpunk",
+        "hud",
+        "inventory",
+        "light",
+        "magenta",
+        "game-ui"
+      ],
+      "palette": [
+        "#E50058",
+        "#9DA1A9",
+        "#CBCED4",
+        "#B9BCC4"
+      ],
+      "prompt": "Create an interactive HTML mockup for a light-mode cyberpunk HUD inventory interface, styled as an industrial-grey console with a single hot-magenta accent on a pale bone substrate. Keep the same deployable slots, telemetry readouts and summon-the-marker interaction as the dark build, with every panel visually distinct so components can be isolated for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "cyberpunk_light_ui/index.html",
+      "previewUrl": "index.html#/cyberpunk_light_ui/index.html",
+      "readme": "cyberpunk_light_ui/README.md",
+      "themePage": "cyberpunk_light_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Inventory HUD (light)",
+          "variant": "light",
+          "default": true,
+          "url": "cyberpunk_light_ui/index.html",
+          "previewUrl": "index.html#/cyberpunk_light_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "abstract_brutalist_ui",
+      "folder": "abstract_brutalist_ui",
+      "title": "Abstract Brutalist (seed)",
+      "subtitle": "A planned theme seeded by a teal-and-coral abstract poster; the mockup itself is not built yet.",
+      "density": "enterprise",
+      "tags": [
+        "abstract",
+        "brutalist",
+        "seed",
+        "planned"
+      ],
+      "palette": [
+        "#2DBDB0",
+        "#FF7A5C",
+        "#F4EFE6",
+        "#1A1A1A"
+      ],
+      "prompt": "Generate a one page html mockup for an abstract-brutalist interface, built from the teal-and-coral geometry of the seed poster, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "seed",
+      "url": null,
+      "previewUrl": null,
+      "readme": null,
+      "themePage": null,
+      "pages": []
+    }
+  ]
+}
