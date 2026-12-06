@@ -53,16 +53,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CATL-19 | Phase 9 | Pending |
-| CATL-20 | Phase 9 | Pending |
-| CATL-17 | Phase 10 | Pending |
-| CATL-21 | Phase 10 | Pending |
+| CATL-21 | Phase 9 | Pending |
+| CATL-19 | Phase 10 | Pending |
+| CATL-20 | Phase 10 | Pending |
+| CATL-17 | Phase 11 | Pending |
 
 **Coverage:**
 - v1 requirements: 4 total
-- Mapped to phases: 4 (proposed — confirmed when the roadmap is approved)
+- Mapped to phases: 4
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-07*
-*Last updated: 2026-12-07 after v1.2 definition*
+*Last updated: 2026-12-07 after v1.2 roadmap creation (Phases 9–11)*

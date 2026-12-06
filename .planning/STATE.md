@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Discovery
 status: planning
-last_updated: "2026-12-06T17:53:12.136Z"
-last_activity: 2026-12-06
+last_updated: "2026-12-07T00:00:00.000Z"
+last_activity: 2026-12-07
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Planning next milestone — v1.1 Catalogue Depth shipped 2026-12-07; define the next milestone with `/gsd:new-milestone`
+**Current focus:** v1.2 Discovery — roadmap created (Phases 9–11); Phase 9 (Envelope — `componentCount` in `catalogue.json`) is ready to plan
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 9 of 11 (Envelope — `componentCount` in `catalogue.json`) — first of 3 in v1.2 (Phases 9–11)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-06 — Milestone v1.2 started
+Status: Ready to plan
+Last activity: 2026-12-07 — v1.2 Discovery roadmap created (Phases 9–11: envelope → root nav/cards → components filter)
 
 ## Performance Metrics
 
@@ -48,6 +48,9 @@ Last activity: 2026-12-06 — Milestone v1.2 started
 | 06 Per-Theme Variant Pages | 2 | complete (verified 12/12; digest stale at close — see Deferred Items) |
 | 07 Component Index | 2 | complete (verified 13/13; digest stale at close — see Deferred Items) |
 | 08 Authoring Workflow | 2 | complete (verified 14/14) |
+| 09 Envelope — `componentCount` in `catalogue.json` | TBD | not started (v1.2) |
+| 10 Root Discovery — Hero Nav & Per-Card Variants Links | TBD | not started (v1.2) |
+| 11 Components Filter — Live Search on `components.html` | TBD | not started (v1.2) |
 
 **Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · 151 tests (150 pass, 1 host symlink-permission skip).
 
@@ -72,6 +75,7 @@ Last activity: 2026-12-06 — Milestone v1.2 started
 - **v1.1 — variants are generated siblings** (`CATL-10`/`CATL-15`): script-free `<folder>/variants.html` per live theme; Preview reuses `#/<folder>/<page>`; no mockup HTML edited.
 - **v1.1 — component index** (`CATL-12`/`VAL-01`): one parse → `components.json` + `components.html` (203 records); exact-token/slug joins only; gaps are data, corruption-only errors.
 - **v1.1 — authoring** (`WORK-10`/`WORK-11`): `add` validate-before-write/atomic, `scaffold` house skeleton whose `TODO(author):` holes fail `--strict` (`DOCS-02`); neither auto-generates or commits.
+- **v1.2 roadmap** (Phases 9–11, coarse): envelope first (`CATL-21` additive `counts.componentCount` appended last under frozen `"1.0"`, escape hatch = split constants + catalogue-only `"1.1"` if already published) → root hero/card discovery (`CATL-19` "Browse themes" → `#grid`, no new landing artifact; `CATL-20` sibling variants anchors on all 21 live cards) → components filter (`CATL-17`). Each step regenerates exactly one artifact with `components.json` + 21 `variants.html` byte-identical as regression proof; byte-gate woven through every phase, not a standalone phase.
 
 ### Pending Todos
 
@@ -85,6 +89,8 @@ Last activity: 2026-12-06 — Milestone v1.2 started
 - **GitHub settings need one manual visit:** set the default branch to `master`, and Pages source to `master` / `(root)`. Not automatable.
 - Nothing has been pushed yet. `origin/master` still lacks the mockup corpus until the first push.
 - On this machine `git hash-object` applies the `*.html text eol=lf` clean filter; use `Get-FileHash` or `hash-object --no-filters` for byte comparisons, or CRLF files (13 of the mockups) report false differences.
+- **v1.2 Phase 9 planning check:** confirm `catalogue.json` publish state before landing `componentCount` — expected unpublished (nothing pushed yet), so additive under `"1.0"`; if already published, use the split-constant `"1.1"` escape hatch recorded in the roadmap.
+- **v1.2 Phase 11 planning:** the components filter needs a UI-spec pass (`/gsd-ui-phase`) plus browser-level UAT with JS disabled and keyboard-only (focus/`[hidden]`/live-region behaviour is not observable from `node:test`; PITFALLS.md "Looks Done But Isn't" checklist is the acceptance list).
 
 ## Deferred Items
 
@@ -99,9 +105,9 @@ Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. F
 
 ## Session Continuity
 
-**Last session:** 2026-12-06T16:14:37.467Z
-**Stopped at:** Milestone v1.1 complete and archived
-**Resume file:** .planning/PROJECT.md (next step: `/gsd:new-milestone`; v1.1 phase artifacts under `.planning/milestones/v1.1-phases/`)
+**Last session:** 2026-12-07
+**Stopped at:** v1.2 Discovery roadmap created — Phases 9–11 in `.planning/ROADMAP.md`, traceability in `.planning/REQUIREMENTS.md`
+**Resume file:** .planning/ROADMAP.md (next step: `/gsd-plan-phase 9`)
 
 ### Tooling notes for this machine
 
@@ -114,4 +120,4 @@ Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. F
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 9 with /gsd-plan-phase 9 (confirm `catalogue.json` publish state first — see Blockers/Concerns)
