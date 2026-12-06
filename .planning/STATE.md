@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Discovery
-status: executing
+status: ready_to_plan
 stopped_at: Phase 11 context gathered
 last_updated: "2026-12-06T18:17:55.643Z"
 last_activity: 2026-12-06 -- Phase 09 planning complete
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
   completed_plans: 0
-  percent: 0
+  percent: 33
 ---
 
 # Project State
@@ -25,16 +25,16 @@ See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 ## Current Position
 
-Phase: 9 of 11 (Envelope — `componentCount` in `catalogue.json`) — first of 3 in v1.2 (Phases 9–11)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-12-06 -- Phase 09 planning complete
+Phase: 10 of 11 (root discovery hero nav per card variants links)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-06
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 22
+- Total plans completed: 23
 - Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8)
 
 **By Phase:**
