@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Catalogue Depth
 status: planning
-last_updated: "2026-12-06T14:38:48.047Z"
-last_activity: 2026-12-06
+stopped_at: Phase 5 context gathered
+last_updated: "2026-12-06T15:14:29.294Z"
+last_activity: 2026-12-06 — Milestone v1.1 roadmap created (Phases 5–8, 8/8 requirements mapped)
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State
@@ -83,9 +83,9 @@ Last activity: 2026-12-06 — Milestone v1.1 roadmap created (Phases 5–8, 8/8 
 
 ## Session Continuity
 
-**Last session:** 2026-12-05
-**Stopped at:** Milestone v1.0 audited PASS; next is `/gsd-complete-milestone` and the first push
-**Resume file:** `.planning/v1.0-MILESTONE-AUDIT.md`
+**Last session:** 2026-12-06T15:14:29.282Z
+**Stopped at:** Phase 5 context gathered
+**Resume file:** .planning/phases/05-artifact-registry-public-catalogue-data/05-CONTEXT.md
 
 ### Tooling notes for this machine
 
