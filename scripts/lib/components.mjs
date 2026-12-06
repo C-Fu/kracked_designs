@@ -586,7 +586,7 @@ export function renderComponentsHtml(index) {
         records.length === 0
           ? `    <p class="empty-theme">No components are indexed for ${esc(title)} (${esc(folder)}/): no README CMP entries and no HTML hooks were found.</p>`
           : `    <ul class="rows">\n${records.map(renderRow).join('\n')}\n    </ul>`;
-      return `<section class="theme" id="${esc(folder)}">
+      return `<section id="${esc(folder)}" class="theme">
     <h2>${esc(title)} <span class="folder-code">${esc(folder)}/</span></h2>
     <p class="coverage">${esc(coverageLine)}</p>${readmeLink}
 ${body}

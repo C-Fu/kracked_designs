@@ -20,6 +20,7 @@ import { normalisePath } from './manifest.mjs';
 import { renderCatalogue } from './render.mjs';
 import { renderCatalogueJson } from './catalogue.mjs';
 import { renderVariantsPage } from './variants.mjs';
+import { renderComponentsHtml, renderComponentsJson } from './components.mjs';
 
 // Root file names the generator owns, present and anticipated (A2): the
 // components.* names join the expected set in Phase 7 without scan changes.
@@ -30,14 +31,23 @@ const ROOT_GENERATED_NAMES = new Set([
   'components.html',
 ]);
 
+function componentsRender(componentsIndex, kind) {
+  if (componentsIndex === undefined) {
+    throw new Error('expectedArtifacts requires a components index (buildComponentIndex result)');
+  }
+  return kind === 'json' ? renderComponentsJson(componentsIndex) : renderComponentsHtml(componentsIndex);
+}
+
 /** The full expected artifact set for a manifest (D-10, D-13). */
-export function expectedArtifacts(manifest) {
+export function expectedArtifacts(manifest, componentsIndex) {
   const themes = [...manifest.mockups]
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
   return [
     { path: 'index.html', render: renderCatalogue },
     { path: 'catalogue.json', render: renderCatalogueJson },
+    { path: 'components.json', render: () => componentsRender(componentsIndex, 'json') },
+    { path: 'components.html', render: () => componentsRender(componentsIndex, 'html') },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
       render: (m) => renderVariantsPage(m, entry),

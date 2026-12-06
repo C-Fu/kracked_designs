@@ -3,7 +3,7 @@
  * kracked_designs catalogue tooling.
  *
  *   node scripts/catalog.mjs validate   # structural checks for the whole repo
- *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json and per-theme variants.html)
+ *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json, components.json, components.html and per-theme variants.html)
  *
  * Exit codes
  *   0 — no errors (warnings allowed)
@@ -15,6 +15,7 @@ import { parseArgs } from 'node:util';
 import { collectFindings, PENDING_CODES } from './lib/validate.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { checkArtifacts, expectedArtifacts, writeArtifacts } from './lib/artifacts.mjs';
+import { buildComponentIndex, loadComponentCorpus } from './lib/components.mjs';
 
 const USAGE = `kracked_designs catalogue tooling
 
@@ -27,8 +28,9 @@ Commands:
   validate   Check folder conventions, manifest/disk parity, self-containment,
              README links, house-format READMEs and UTF-8 encoding.
   generate   Write every generated artifact from mockups.json (index.html,
-             catalogue.json and per-theme variants.html). With --check, write
-             nothing and exit 1, naming each stale, missing or orphaned artifact.
+             catalogue.json, components.json, components.html and per-theme
+             variants.html). With --check, write nothing and exit 1, naming
+             each stale, missing or orphaned artifact.
 
 Options:
   --json     Machine-readable output only
@@ -118,7 +120,9 @@ async function main() {
   if (command === 'generate') {
     const root = process.cwd();
     const manifest = await loadManifest(root);
-    const artifacts = expectedArtifacts(manifest);
+    const corpus = await loadComponentCorpus(root, manifest);
+    const componentsIndex = buildComponentIndex(manifest, corpus);
+    const artifacts = expectedArtifacts(manifest, componentsIndex);
 
     if (values.check) {
       const findings = await checkArtifacts(root, artifacts, manifest);

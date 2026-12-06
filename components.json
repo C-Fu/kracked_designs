@@ -1,0 +1,3940 @@
+{
+  "schemaVersion": "1.0",
+  "baseUrl": "https://c-fu.github.io/kracked_designs/",
+  "counts": {
+    "themes": 22,
+    "components": 203,
+    "readmeEntries": 193,
+    "htmlHooks": 21,
+    "matched": 11,
+    "readmeOnly": 182,
+    "htmlOnly": 10,
+    "ambiguous": 0
+  },
+  "coverage": {
+    "themes": {
+      "cyberpunk_ui": {
+        "readmeEntries": 11,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 11,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "first_order_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 9,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "gundam_ui": {
+        "readmeEntries": 7,
+        "htmlHooks": 7,
+        "matched": 7,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "harry_potter_moodboard_ui": {
+        "readmeEntries": 0,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "metro_ui": {
+        "readmeEntries": 0,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "shoes_ui": {
+        "readmeEntries": 0,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "teenage_engineering_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "yumeroom_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 7,
+        "matched": 4,
+        "readmeOnly": 8,
+        "htmlOnly": 3,
+        "ambiguous": 0
+      },
+      "tape_deck_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "blueprint_cad_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "financial_audit_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "appliance_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 9,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "executive_briefing_ui": {
+        "readmeEntries": 11,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 11,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "imperial_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "telemetry_rack_ui": {
+        "readmeEntries": 11,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 11,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "irix_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 10,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "plc_hmi_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 10,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "stratcom_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 10,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "rackmount_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 9,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "wipeout_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 7,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 7,
+        "ambiguous": 0
+      },
+      "cyberpunk_light_ui": {
+        "readmeEntries": 12,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 12,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "abstract_brutalist_ui": {
+        "readmeEntries": 0,
+        "htmlHooks": 0,
+        "matched": 0,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      }
+    },
+    "cmpLessThemes": [
+      "harry_potter_moodboard_ui",
+      "metro_ui",
+      "shoes_ui",
+      "abstract_brutalist_ui"
+    ],
+    "unmatchedHooks": [
+      "yumeroom_ui#bedroom-header-bar",
+      "yumeroom_ui#environment-controls-panel",
+      "yumeroom_ui#sleep-score-hologram",
+      "wipeout_ui#COMP-01",
+      "wipeout_ui#COMP-02",
+      "wipeout_ui#COMP-03",
+      "wipeout_ui#COMP-04",
+      "wipeout_ui#COMP-05",
+      "wipeout_ui#COMP-06",
+      "wipeout_ui#COMP-07"
+    ]
+  },
+  "components": [
+    {
+      "key": "cyberpunk_ui#CMP-01",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Telemetry Header",
+      "description": "The <header> with backdrop-blur: a yellow status square, the CYBER_SYS // DARK_HUD wordmark and a violet [ULTRAVIOLET_V2] badge, then the three variant tabs (#tab-v1 to #tab-v3).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-02",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Audio & Loot Controls",
+      "description": "The right-hand cluster of the header: #soundToggle (toggles soundEnabled and swaps the label between ON and OFF) and the violet CYCLE LOOT [<->] button that calls cycleItemData().",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-03",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Resting Loot Marker",
+      "description": "The .resting-marker cube every variant starts on. Variant 1 uses a violet halo with a yellow core, variant 2 a yellow halo with a violet core, variant 3 a small yellow halo.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-04",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Horizontal Dock (VAR 01)",
+      "description": "A 24x24 target box with a [1] tag and crosshairs, a two-block .pixel-glyph connection stepper, an item title bar and a grid-cols-3 ADD / SAVE / SWAP button row.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-05",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Matrix HUD (VAR 02)",
+      "description": "A 440px-wide frame around a 12-column grid: two stacked buttons left, a 122px viewport centre with the rotating reticle, two buttons right, and a barcode footer reading SYS_ENC: ACTIVE.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-06",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Vertical Item Card (VAR 03)",
+      "description": "A 60-parameter-wide vertical stack: 36x36 target frame with dashed inner square, ITEM_SPEC header, and three full-width buttons that each carry a right-aligned hint (+LINK, .DAT, <>).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-07",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "HUD Action Button (.hud-action-btn)",
+      "description": "The reusable button: a slot-coloured face with a 1px border, a ::before pseudo-element that grows from 0% to 100% width on hover in 0.16s, draining a violet (or .btn-yellow gold) gradient behind the label.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-08",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Pixel Glyph (.pixel-glyph)",
+      "description": "The 3x3 4px-cell sprite used as corner ornament in all three variants; cells are toggled by the span classes (plain, .purple, .off).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-09",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Barcode Ticker (#barcodeStream)",
+      "description": "The procedural barcode line in variant 2, regenerated every 350ms from the characters |, ||, |||, space, : and ! and set in glowing yellow.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-10",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Action Toast (#toastMessage)",
+      "description": "A fixed bottom-centre toast with a 4px yellow left border, a pulsing dot and an opacity/translate-y transition, dismissed after 2400ms; every action, deploy and loot cycle reports through it.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_ui#CMP-11",
+      "folder": "cyberpunk_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Telemetry Footer",
+      "description": "The sticky footer: LINK: OPTIMAL with a pulsing dot, FREQ: 894.15 GHz, the current item name in #footerItemName, the violet GRID: 0x8F // ULTRAVIOLET readout and CYBER_SYS_2026.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-01",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Theme Header & Mode Switch",
+      "description": "The First Order crest, `#btnRedMode` and `#btnWhiteMode`, the `#audioLed` audio toggle and `#klaxonBtn` alarm, all present in both pages.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-02",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Component Category Filter",
+      "description": "Kit only: tabs that filter the showcase between buttons, boxes, indicators, widgets and telemetry.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-03",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Tactile Button Library",
+      "description": "`.tlj-btn` in default, `.active`, glyph-suffixed, multi-step toggle and segmented group forms; the bridge console ships them as CYCLE TARGET, SWEEP FREQ, CALIBRATE SENSORS and the alarm trigger.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-04",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Housing & Bezel Containers",
+      "description": "`.heavy-tlj-housing`, `.outer-bezel-step`, `.thick-cutout-border` and `.crt-monitor`, the four ways the system frames a block of content.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-05",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Lightbar Banks & Pill Array",
+      "description": "`.lightbar-pill` bulbs in four banks, the eight-lamp centre pillar, and the stepped top hood of the bridge console.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-06",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Octagonal Radar Emitter",
+      "description": "The left bay: polar grid, range ticks, oscillating cone, intercept marker and click-to-ping markers, with pause and sweep-speed controls.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-07",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Concentric Gyro Reticles",
+      "description": "The right bay: two guided-ring decks, satellite targets, emitter basket and an animated oscilloscope path, with lock toggle and glyph cycling.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-08",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Barcode Telemetry Strip",
+      "description": "`#barcodeStream`, the scrolling procedural pipe-barcode ticker with bracketed range tags.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "first_order_ui#CMP-09",
+      "folder": "first_order_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Command Toast",
+      "description": "`#toast`, a top-layer message that reports the last action instead of using `alert()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "first_order_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-01",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // TOP_NAV_BAR"
+      },
+      "name": "Household Header & Search",
+      "description": "Custom vector house-emblem badge with residence tag (`42 MAPLE ST`). Real-time global search bar filtering across item names, serial codes, rooms, and shelf spots. Primary `+ Log Home Item` trigger button.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-02",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // HOUSEHOLD_KPI_STRIP"
+      },
+      "name": "Live Aggregate Readouts",
+      "description": "Four auto-updating telemetry cards tracking total logged items, sum of individual stock pieces, estimated household replacement value (USD), and active maintenance/restock alerts.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-03",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // ROOM_ZONE_FILTER"
+      },
+      "name": "Spatial Room Selector",
+      "description": "Interactive room tabs (`ALL ZONES`, `KITCHEN & PANTRY`, `LIVING ROOM`, `GARAGE & TOOLS`, `HOME OFFICE`, `UTILITY CLOSET`) with live item counts. Quick-filter toggle to isolate items needing attention (`NEEDS ATTENTION ONLY`).",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-04",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // ITEM_SPEC_CARD_GRID"
+      },
+      "name": "Household Item Cards",
+      "description": "Responsive card grid displaying serial codes, room/shelf locations, unit values, sub-part verification counts, and status badges. Interactive `−` / `+` quantity steppers on every card that dynamically recalculate household totals.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-05",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // EXPLODED_ITEM_INSPECTOR"
+      },
+      "name": "Sub-Assembly & Care Breakdown",
+      "description": "Clicking any item card loads its exploded schematic overview, warranty lifecycle progress bar, interactive accessories/consumables checklist, and live-editable care/storage notes.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-06",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // QUICK_LOG_MODAL"
+      },
+      "name": "Item Entry Dialog",
+      "description": "Interactive modal form allowing users to log new personal household items with room assignment, shelf spot, quantity, estimated value, and condition status directly into the live state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "gundam_ui#CMP-07",
+      "folder": "gundam_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // UI_PRIMITIVES_SPEC_SHEET"
+      },
+      "name": "Atomic Design Tokens",
+      "description": "Standalone reference block showcasing color swatches with hex values, button variants, stepper controls, and status badges.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "gundam_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "gundam_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-01",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Appliance Chassis",
+      "description": "The outer body: #E4E4E2 surface, .chassis-inner-frame inset, .panel-seam joints and four .screw-cap corner fasteners, framed so the page reads as a single object on a light backdrop.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-02",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Nameplate Header",
+      "description": "The brand row with the WTRP wordmark, the station/region context strip and the live status badge with its pulsing LED dot.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-03",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Mode Nav Bar",
+      "description": "Horizontal nav of instrument modes that highlights the current section and drives the context strip beneath it.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-04",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Primary Hardware Key",
+      "description": "The large .hw-key/.active-orange orange key that starts and stops the telemetry stream, with pressed travel and a legend that flips colour.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-05",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Telemetry Hero Panel",
+      "description": "The instrument-glass hero: current conditions, a large numeric reading and the range controls for 1H / 24H / 7D / 30D.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-06",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Sensor Card Grid (.sensor-card)",
+      "description": "Seven data-channel cards, each with a label, value, unit and delta; the .selected card drives the seven-segment display and the chart.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-07",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Seven-Segment Display",
+      "description": "The inline SVG segment readout that redraws for whichever parameter is selected, styled as part of the device face.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-08",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Trend Chart",
+      "description": "A line chart for the selected range with a hover crosshair that reports the point value and time at the cursor.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-09",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Hardware Console Row",
+      "description": "The row of .hw-key buttons and the two rotary knobs; knob clicks cycle the target parameter while keys toggle modes and overlays.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-10",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Speaker Grille Panel",
+      "description": "The #braun-grille 16x16 hole field that anchors the console row and carries the brand engraving.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-11",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Telemetry Stream Log",
+      "description": "The .telemetry-scroll panel of time-stamped rows, appended every 6 seconds, each row with a severity accent bar and a monospaced body.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "teenage_engineering_ui#CMP-12",
+      "folder": "teenage_engineering_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "File Modal",
+      "description": "A .modal-backdrop dialog for opening a record file, closed with the ESC key, with a COPY PAYLOAD button that copies the dialog text via execCommand.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "teenage_engineering_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-01",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Studio Header Bar",
+      "description": "The data-ui-component=bedroom-header-bar row: navigation, a rabbit wall-clock SVG timepiece, the Clean Paper / Midnight Studio surface switcher, the status text and the AI Blueprint toggle.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-02",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Holo Flip Phone (UI-01)",
+      "description": "The sleep-score hologram: a flip-phone shell with a cyan holo screen showing the score, plus the AI spec badge that appears in blueprint mode.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-03",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Environment Controls (UI-02)",
+      "description": "The lamp, blinds, sticker-glow and fan controls, including .y2k-slider range inputs that write CSS variables to the document root.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-04",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "crt-sleep-cycles-monitor"
+      },
+      "name": "CRT Sleep Cycles Monitor (UI-03)",
+      "description": "The hypnogram on a CRT screen: stage bars for the selected night, hover crosshair, and stage filter buttons that isolate one sleep stage.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-05",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "boombox-soundscape-player"
+      },
+      "name": "Boombox Soundscape Player (UI-04)",
+      "description": "The stereo with one button per soundscape track; each button starts a WebAudio noise and chime synth and shows the active track.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-06",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "weekly-calendar-streak"
+      },
+      "name": "Weekly Calendar Streak (UI-05)",
+      "description": "The wall calendar with day cells, kept-night dots and the running streak count drawn in notebook hand.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-07",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "kotatsu-journal-log"
+      },
+      "name": "Kotatsu Journal Log (UI-06)",
+      "description": "The lined-notebook journal on the kotatsu with handwritten-style entries and the room's paper texture.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-08",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Sleep Stage Filters",
+      "description": "Stage filter buttons (ALL / REM / DEEP and the remaining stages) above the CRT monitor; highlightSleepStage() re-renders the hypnogram to isolate the chosen stage.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-09",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "AI Blueprint Mode",
+      "description": "body.ai-blueprint-active outlines every data-ui-component in 3px dashed cyan and reveals .ai-spec-badge labels, turning the mockup into an annotated component map.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-10",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Manga Card & Neon Sticker",
+      "description": "Reusable .manga-card (pink or CRT panel with a speech tail) and .neon-sticker (glow-driven glossy badge) primitives used throughout the room.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-11",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Electric Fan",
+      "description": "A desk fan whose blades run at .fan-spinning-low, .fan-spinning-high or .fan-stopped, giving the room a live mechanical element.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#CMP-12",
+      "folder": "yumeroom_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Ink Button",
+      "description": "The .ink-btn control: a bordered paper button with a hard 5px 6px offset shadow that presses toward the page on click, matching the .manga-card treatment.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "yumeroom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#bedroom-header-bar",
+      "folder": "yumeroom_ui",
+      "sourceId": "bedroom-header-bar",
+      "rawIds": {
+        "readme": null,
+        "html": "bedroom-header-bar"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#environment-controls-panel",
+      "folder": "yumeroom_ui",
+      "sourceId": "environment-controls-panel",
+      "rawIds": {
+        "readme": null,
+        "html": "environment-controls-panel"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "yumeroom_ui#sleep-score-hologram",
+      "folder": "yumeroom_ui",
+      "sourceId": "sleep-score-hologram",
+      "rawIds": {
+        "readme": null,
+        "html": "sleep-score-hologram"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/index.html"
+        },
+        {
+          "kind": "html",
+          "file": "yumeroom_ui/full-mockup.html"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-01",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Engraved Header Chassis",
+      "description": "The top plate with the HomeLAB.my / STUDER wordmark, the transport jewel lamp (#lamp-transport), the 23/23 channel quorum, the TNB 65W at RM 24.10/MO electricity chip and the 0% exempt digital-SST chip.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-02",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Monitor Audio Switch",
+      "description": "#btn-deck-audio, labelled MONITOR: ON with a speaker glyph; it lazily creates the AudioContext and mutes or unmutes the synthesized deck.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-03",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Tape Transport Deck",
+      "description": "The supply reel, centre head housing (erase / record / playback heads marked REC/PLAY and SOVEREIGN), take-up reel and tension rollers, framed as the Studer 2-inch master transport.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-04",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Transport Controls",
+      "description": "#btn-transport-play, #btn-transport-pause (labelled STOP) and #btn-transport-ff (30 IPS BOOST), each with a .pressed state and a solenoid thud; the BIAS: CCIR // HIGH-OUTPUT TAPE note sits alongside.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-05",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "VU Meter 01: SaaS Leakage",
+      "description": "A needle chamber scaled -20 to +3 dB with the caption RECURRING DRAIN and the cloud total in #meter-val-saas, needle angle fed by gross cloud spend.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-06",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "VU Meter 02: Sovereign Equity",
+      "description": "The right needle chamber for retained equity, with #meter-val-net showing the net monthly recovery; the needle angle comes from net savings.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-07",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Seat Fader",
+      "description": "A studio 100mm potentiometer fader (.fader-slot with a .fader-cap and indicator) with 01 / 02 / 05 / 10 / 15 / 50 / 100 SEAT scale markings and a #fader-seat-readout; dragging recalibrates seat-priced line items and retunes the console.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-08",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Channel Strip Isolation Grid",
+      "description": "#channelStripGrid with six subscription strips; each shows the service, its cost and a /seat or /flat unit, and toggling removes it from the bus.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-09",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Ledger Balance Strip",
+      "description": "Four cells: cloud bill with 8% SST (#ledger-cloud), TNB electricity, net monthly recovery (#ledger-net) and one-time hardware capex (#ledger-capex).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-10",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Sovereign Patchbay",
+      "description": "Seven clickable application jacks in #patchbayJacks, plus the #patchbayInspector showing title, port binding, ECC memory load, displaced cloud service and a PDPA residency note.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-11",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Payback Milestone Plaque",
+      "description": "The champagne panel reading MASTER TAPE HARDWARE PAYBACK with the months-to-zero banner and the 36-month revenue yield in dark gold.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "tape_deck_ui#CMP-12",
+      "folder": "tape_deck_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Spec Footer",
+      "description": "The engraved footer: MODEL: STUDER-A800-MYS, FREQ RESPONSE 20Hz-20,000Hz, KUALA LUMPUR jurisdiction, and a 100% UNCOMPRESSED SOVEREIGN HARDWARE status line.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tape_deck_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-01",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Drawing Sheet Frame",
+      "description": "The outer .cad-border container with the top coordinate bar (ISO-128-CAD, REF: REG-MYS-4U, tolerance tag, X 101.424 E / Y 03.158 N, GRID LOCKED) and the bottom bar (20mm x 20mm grid, ISO 5457 FORM A1, PAGE 01 / 01).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-02",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Drawing Header",
+      "description": "DWG NO: HL-2026-MYS-04 with REV 2.4.0-FINAL and SECURITY: CONFIDENTIAL, the schematic name at heading size, and the [SCALE 1:1] annotation.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-03",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Media & Tone Controls",
+      "description": "The CYANOTYPE (BLUE) / DIAZO (VELLUM) segmented toggle that calls setCadMode(), and the CALIPER SOUND button that plays the measurement tone.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-04",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Seat Capacity Caliper",
+      "description": "DIMENSION 01: a drafting slider from 5 to 100 seats with scale labels (MICRO SME at 05, MID-MARKET at 50, CAMPUS at 100) and the |<-- N USER SEATS -->| caliper readout.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-05",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Quick-Select Presets",
+      "description": "SPEC-A: 5 SEATS, SPEC-B: 15 SEATS and SPEC-C: 50 SEATS buttons; the active preset is filled with the cyan line colour.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-06",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Subsystem Allocation Matrix",
+      "description": "Six .cad-checkbox rows listing the replaced third-party SaaS and its per-seat or per-company price; toggling a row removes it from the computation.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-07",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Parametric Computation Output",
+      "description": "The readout sheet: monthly cloud bill, 65W TNB appliance opex, net capital retained, one-time hardware capex, breakeven crossover in months, and 36-month cumulative recovery.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-08",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Amortization Trajectory Vector",
+      "description": "The inline SVG #cadChart on a 0-36 month axis with the red cloud line, green sovereign line, dashed amber crossover, and a legend beneath.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-09",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Topology Node Grid",
+      "description": "Seven clickable nodes (#nodesContainer) giving NODE 01 to NODE 07, each with a label and port; the selected node is filled with a cyan tint.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-10",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Pinout Inspector",
+      "description": "The #nodeInspector terminal: node title, STATUS SIGNAL LOCK, port binding, memory footprint, displaced cloud SaaS and the node description, repopulated on click.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-11",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "ISO Title Block",
+      "description": "The bottom-right stamp grid with ORGANISATION, DRAWING TITLE, REVISION, APPROVED BY, DATE CODE and the filled CERTIFIED SOVEREIGN cell, beside the general technical notes.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "blueprint_cad_ui#CMP-12",
+      "folder": "blueprint_cad_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Drafting Control Primitives",
+      "description": "The reusable .crosshair-mark target, .dim-line calipers, the drafting range thumb and the .cad-checkbox, which together give the sheet its mechanical feel.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "blueprint_cad_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-01",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Audit Masthead",
+      "description": "The 4px-bordered header: inverted status banner (PDPA, reference, quorum), the HL.MY monogram, the FORM 10-K SOVEREIGN INFRASTRUCTURE LEDGER kicker and the FORENSIC BALANCE-SHEET AUDIT headline in Syne.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-02",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Live Savings Counter",
+      "description": "The bordered panel with [CUMULATIVE SOFTWARE TAX RETRACTED (20+ SMES)] and #live-tax-counter in yellow-orange tabular figures, incremented by the accrual ticker.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-03",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Audio & Reverse Controls",
+      "description": "The no-print control pair: #btn-audio toggling the mechanical click SFX label between ON and MUTED, and #btn-contrast flipping the dark-monolith theme.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-04",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Headcount Calibrator",
+      "description": "VARIABLE 01: a range slider from 1 to 100 units, a [CURRENT AUDIT SIZE: N SEATS] yellow tag, and four .btn-brutal presets for 05 MICRO / 15 SME / 50 MID-CORP / 100 CAMPUS.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-05",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "SaaS Replacement Matrix",
+      "description": "[TABLE 1.0] with seven columns (#, SaaS service and alternative, sovereign on-prem replacement, unit cost, gross monthly, 8% SST, interception status) rendered into #audit-table-body.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-06",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Interceptor Toggle Row",
+      "description": "The per-row toggle (toggleSaaSRow) that strikes a service from the audit and immediately recomputes the table footer, ledger and plot.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-07",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Table Subtotal Footer",
+      "description": "The [AUDIT FINDING NOTE 04] block beside the three-line subtotal: NET DISPLACED SOFTWARE BILL, + 8% DIGITAL SST AVOIDED in orange, and the underlined GROSS CLOUD TENANCY LEAKAGE.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-08",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Capital Recovery Ledger",
+      "description": "SCHEDULE C: four bordered boxes (monthly cloud drain, local electricity opex, the yellow net-retained box, and the one-time capex with its tier label), then the breakeven banner with the 36-month recovery.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-09",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Accrual Plot",
+      "description": "[DIAGRAM 2.0] the inline SVG #brutalist-chart with month calipers, a cloud line, a homelab line, a yellow crossing square and the crossover tag, followed by the legend and the [FORENSIC SUMMARY VERDICT].",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-10",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Action Row",
+      "description": "The two heavy CTAs: [+] RECONCILE LEDGER (recalculates and alerts the quorum) and [REC] PRINT AUDIT MEMO (calls window.print()).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-11",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Sovereign Fleet Accordion",
+      "description": "[SCHEDULE D] seven node rows; expanding one reveals port binding, memory RSS, PDPA status, an operational runbook and a [LAUNCH APPLICATION SOCKET] button.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "financial_audit_ui#CMP-12",
+      "folder": "financial_audit_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Statement Footer",
+      "description": "The closing rule: MALAYSIA SOVEREIGN REPOSITORY, ISO/IEC 27001 AUDIT SPEC, PDPA 2010 100% and the [END OF STATEMENT] NO CLOUD LEAKAGE DETECTED stamp.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "financial_audit_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-01",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Hardware Spec Header",
+      "description": "Sticky `<header>` with the logo square, `APPLIANCE V8.2` chip, three telemetry chips (`#quorum-stat`, TNB draw, SST), an EXECUTIVE / SYSADMIN mode toggle (`#view-exec-btn`, `#view-sys-btn`) and a `POWER CYCLE` button wired to `rebootSimulation()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-02",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Guest Services Rack",
+      "description": "Left `<aside>` listing 12 mounted services rendered by `renderServicesList()` into `#service-list-container`, each row with an online LED, hook copy, the SaaS it replaces and a memory chip; filtered live by `#service-search`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-03",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Hero Dispatch",
+      "description": "The `THE POWER OF A DATACENTER.` headline block with the spec pill, body paragraph and three hardware buttons: two-minute briefing, launch Nextcloud cluster, download PDP-A audit PDF (all routed through `triggerAction()`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-04",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Stat Pillars",
+      "description": "Three-column band: live ticking tax saved (`#live-tax-saved`, +1-3 every 3.8s), sovereign isolation 100.0%, and breakeven `#matrix-breakeven-banner` with the retained-per-month line, all updated by `calculateFinancials()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-05",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Seat Selector",
+      "description": "Headcount module with MICRO / GROWING / MID-MARKET preset buttons (`#preset-5`, `#preset-15`, `#preset-50`), the linear `#seat-slider` (1-100) and a live `#seat-display` orange badge.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-06",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Cloud Replacement Checklist",
+      "description": "Four `.accent-braun-orange` checkboxes (`#check-office`, `#check-accounting`, `#check-storage`, `#check-auto`) that each price a seat- or company-based SaaS bill and call `calculateFinancials()` on change.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-07",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Amortization Ledger",
+      "description": "Right-hand card with gross SaaS incl. 8% SST, homelab OpEx, net monthly recovery, tiered CapEx (`#calc-capex-tier`), a yellow-barred breakeven callout and the 3-year cumulative bar.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-08",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Hardware Runbook Inspector",
+      "description": "Bottom section populated by `renderInspector()`: service identity, the displaced cloud product, SLA uptime, container port and an `OPEN SERVICE CONSOLE` button that flashes `ROUTING TO ...` in the quorum chip.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "appliance_ui#CMP-09",
+      "folder": "appliance_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Status Ticker Footer",
+      "description": "Footer strip with daemon LED, RAM 14.2/32 GB, `STORAGE: 4.8 TB ZFS RAID-Z1` and the design credit `DIETER RAMS 1968 / BRAUN ET66`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "appliance_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-01",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Folio Masthead",
+      "description": "Sticky `<header>` with a mono folio bar (report number, circulation, TNB benchmark, live status) over the serif wordmark, a MYR / USD currency toggle (`#btn-currency-myr`, `#btn-currency-usd`) and the EXPORT MEMORANDUM print action (`.no-print`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-02",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Dispatch 01 - Investment Thesis",
+      "description": "The hero section: copper `DISPATCH 01` eyebrow, a serif headline with an italic subhead, the body paragraph about replacing rent with owned plant, and a ruled pull-quote with its citation.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-03",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "KPI Sidebar",
+      "description": "An `lg:col-span-4` panel showing Retained Capital (`#kpi-retained-capital`, ticking up every 4s), Median Payback Milestone (`#kpi-payback-months`) and the sovereignty claims, with a mono footer line.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-04",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Corporate Headcount Control",
+      "description": "`#seat-slider` (5-100 seats), a `#val-seat-counter` copper figure and three editorial preset buttons (`#preset-5`, `#preset-15`, `#preset-50`) wired to `applySeatPreset()` and `updatePresetButtons()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-05",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Replaceable Subscription Matrix",
+      "description": "`#saas-catalog-container` renders eight categories (office, accounting, storage, automation, wiki, publishing, ecommerce, PDF) as `.editorial-checkbox` rows with price, sovereign replacement and a `Select All` link (`toggleAllSaaS(true)`) plus per-item `toggleSaaS()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-06",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "CFO Operating Ledger",
+      "description": "The audited balance-sheet card: `#ledger-cloud-gross` with its SST sub-line, `#ledger-homelab-opex`, `#ledger-net-monthly`, `#ledger-hardware-capex`/`#ledger-appliance-model`, `#ledger-breakeven-months` and `#ledger-3yr-savings` with a net-ROI percentage - all recomputed by `calculateLedger()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-07",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Amortization Trajectory Chart",
+      "description": "`<svg id=\"amortization-chart\">` drawn by `renderChart()`: dashed grid, crimson cloud-spend line, emerald owned-hardware line, copper crossover marker and `#chart-crossover-text` caption.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-08",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Dossier Entry Point",
+      "description": "The copper `Examine Sovereign Technical Architecture` button that calls `scrollToDossier()` and smooth-scrolls to `#section-dossier`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-09",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Portfolio Dossier Grid",
+      "description": "`#dossier-grid`: nine `editorial-card` dossier tiles rendered by `renderDossierGrid()` from the `sovereignDossier` array, each with category, active dot, title, hook, displaced tool and on-premise port.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-10",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Feasibility Memo Modal",
+      "description": "`#modal-dossier` opened by `openModal(id)` and closed by `closeModal()` or Escape: executive overview, SaaS-vs-stack comparison, risk paragraph and a container runbook block (image, memory, port).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "executive_briefing_ui#CMP-11",
+      "folder": "executive_briefing_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Editorial Colophon",
+      "description": "Footer with publisher, the three Malaysian cities and the distribution restriction, styled as the last printed line of the report.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "executive_briefing_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-01",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Imperial Overview Bar",
+      "description": "Header with the SVG Empire crest, `IMPERIAL NAVY // FIRST ORDER BRIDGE COMMAND`, a `[DEVICE_ID: 00147.01]` crimson tag, the three alert buttons via `setAlertLevel()`, and AUDIO / CRT PHOSPHOR toggles.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-02",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Console Bezel Rails",
+      "description": "The top strip of the housing: two recessed bezel screws, the four-colour `.pill-indicator` cluster, `COM7-V / DESTROYER_CLASS`, the `▲▼▲▼▲▼` chevron tickers and `SUB-GRID 94-01-A`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-03",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Power Flux Gauge",
+      "description": "Left wing `#gauge-container` (28 tapered segments) with the `100% ... 000%` axis, the `#aux-gauge` narrow scale and the `#reactor-val` hyperdrive readout, all three driven by a 450ms fluctuation interval.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-04",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Colour Switchboard",
+      "description": "A single row of four `.emp-button` cells labelled CYN / CRIM / AMB / WHT; `pressPill(colour)` writes the selection to the log and toast.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-05",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Deflector & Mission Select",
+      "description": "Two sub-panels: a dashed deflector-dome SVG at `SHIELD: 97%` and the four-mode mission bank (`#mode-INTERCEPT` etc.) wired to `setTacticalMode()`, with `#active-mode-tag` showing the current mode.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-06",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Star Destroyer Schematic",
+      "description": "The centre display: concentric dashed radar rings, crosshairs and a `.radar-sweep` behind a hand-drawn Imperial-II wedge with five `.hardpoint-node` targets, a `TARGET-LOCK: ACTIVE` header and a `POS:` footer.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-07",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Hardpoint Callout",
+      "description": "`#callout-box` overlay updated by `inspectHardpoint(id)` from the `hardpointsData` table: title, `TGT-NN` code, description, vulnerability and sector, with a 150ms scale pulse.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-08",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Diagnostic Strip",
+      "description": "Barcode ticker rail (28 random glyphs regenerated every 380ms) plus the `DIAGNOSTIC SCAN` (`fireDiagnostic()`) and `RESET VECTOR` (`resetTelemetry()`) buttons that log a result and re-focus the DEFLECTORS callout.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-09",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Nav Reticle Pod",
+      "description": "Right-pod `NAV_POINT // DELTA`: a circular reticle with the Imperial delta glyph, crosslines and `TRG: ENDOR / ORBIT SYNC`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-10",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Targeting Keypad",
+      "description": "3x4 `pressKey()` grid from 1-9, CLR, 0, ENT with the `#keypad-input` readout, echoing the reference console's numeric block.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-11",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Transmission Buffer",
+      "description": "Live mono log (`#log-terminal`) seeded with four bridge lines and fed by `appendLog()`, a blinking `LIVE` mark and a `COM7-V / ENCRYPT` footer with chevrons.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "imperial_ui#CMP-12",
+      "folder": "imperial_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Footer Chrome & Toast",
+      "description": "Chassis lip stamp `KUAT DRIVE YARDS // ORD-SPEC 9948`, `COMMAND PROTOCOL: AUTHORITY GRANTED`, the fleet footer bar, and the slide-up `#toast` used by every action.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "imperial_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-01",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Diagnostic Ribbon",
+      "description": "10px top strip: `[NODE_ID: HOMELAB-MY-KL01]`, latency to MYIX-KUL, kernel string, TNB tariff, a UTC clock (`#live-time-utc`, 1s tick) and a pulsing `TELEMETRY_LINK_ESTABLISHED` dot.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-02",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Bezel Toolbar",
+      "description": "`HL` logo tile, `HOMELAB.MY // TELEMETRY CONSOLE` title with the `BUILD 2026.11-RC2` chip, then the `QUORUM`, `UPTIME`, `DIGITAL SST` chips and RELAY SFX / CRT RASTER / `[REBOOT_DAEMON]` controls.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-03",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Mode Deck",
+      "description": "Second header ribbon with `[1] BUSINESS_EXECUTIVE_AUDIT`, `[2] SYSADMIN_TOPOLOGY` (`setTab()`) and `[3] RUN_2MIN_EXECUTIVE_SCAN` (`runQuickTour()`), plus MEM/ZFS stats.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-04",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Cluster Rack Inventory",
+      "description": "The `lg:col-span-4` left rail: a `>_` search prompt (`#node-filter-input`), grouped node rows from `renderRackList()` (status dot, hook, replaced SaaS, port, memory) and a footer naming the selected shortname.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-05",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Three Gauge Pillars",
+      "description": "Hero-adjacent band of three readouts: `#live-tax-ticker` (RM 2,000,034, +1-3 every 3.5s), local data residency 100.00% and `#gauge-breakeven` / `#gauge-monthly-save` from `calculateMatrix()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-06",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Amortization Matrix Inputs",
+      "description": "Workforce card with `[MICRO (5)] / [GROWING (15)] / [MID-MARKET (50)]` (`setSeats()`), `#seat-range` and `#seat-badge`, plus `#saas-checklist` rendered from `saasCategories` (8 seat/company items) via `renderSaaSToggles()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-07",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Recovery Ledger",
+      "description": "`[FINANCIAL RECOVERY AUDIT]` card showing cloud bill + SST, homelab OpEx RM 24.10, `#calc-net-monthly`, CapEx tier (`#calc-capex`), the `#calc-breakeven-pill` and the `#led-meter` bar.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-08",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "36-Month Comparison",
+      "description": "ASCII-style bar pair: red `CLOUD` bar fixed at 100% with a `RM 58.8K` label and a green `HOMELAB` bar whose width is computed (`#bar-homelab-width`), plus `#calc-3yr-savings`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-09",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Runbook Inspector",
+      "description": "Bottom section: three cards rendered by `renderInspector()` (identity + SLA, replaced SaaS + ZFS path, port + launch), each `[LAUNCH ...]` button calling `launchSocketDirect()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-10",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Kernel Log Stream",
+      "description": "`#terminal-log-output` seeded with three init/wireguard/caddy lines and appended by every action through `appendTerminalLog()`, capped at five rows.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "telemetry_rack_ui#CMP-11",
+      "folder": "telemetry_rack_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Status Ticker Footer",
+      "description": "One-line footer with the `DAEMON_PID: 1042` ping dot, RAID-Z1 scrub pass, UPS battery and `ALL SYSTEMS OPERATIONAL` in glowing green.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "telemetry_rack_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-01",
+      "folder": "irix_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Toolchest Header",
+      "description": "Sticky raised bar with the SGI cube logo, four toolchest drop-downs, the `WS: SOVEREIGN-4D` pill, `MIPS R12000 @ 400MHz // OCTANE2` and `ZFS-POOL: 100% SECURE` insets, an AUDIO toggle (`#btn-audio`) and `#irix-clock`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-02",
+      "folder": "irix_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "File Manager Window",
+      "description": "`/usr/people/homelab/appliances` window: teal title bar with `_`/`□`/`✕`, a directory strip (`/dev/zpool0/sovereign-fleet/`, `[23 NODES DISCOVERED]`), the `#node-grid` icon view and an `IRIX FS: EFS/XFS 64-BIT` status footer.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-03",
+      "folder": "irix_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Appliance Icon Tile",
+      "description": "Each node (`📁`, `📖`, `📑`, `💼`, `🖥️`, `⚡`, `✏️`) is a raised button-style tile with an inset port chip; `selectNode(idx)` raises it and fills the inspector.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-04",
+      "folder": "irix_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Active Process Inspector",
+      "description": "Below the grid: `#inspect-name`, `#inspect-port`, `#inspect-replaces`, the `#inspect-desc` well, `PROCESS ID / STATE: EXECUTING` (`#inspect-status`) and `View Runbook` / `▶ Execute Binary` buttons (`triggerNodeAction()`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-05",
+      "folder": "irix_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "ROI Tool Window",
+      "description": "`IRIX Tool: SaaS Cost Amortization & ROI Ledger (MYR)` with an indigo title bar, a `MALAYSIAN 8% DIGITAL SST` tax chip and preset buttons `Micro (5) / SME (15) / Mid (50)` (`setSeats()`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-06",
+      "folder": "irix_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Seat Calibrator",
+      "description": "`[1] WORKFORCE SEAT HEADCOUNT CALIBRATOR` with `#seatSlider` (1-100) and the amber `#seat-readout`; `handleSeatSlider()` recomputes on every input.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-07",
+      "folder": "irix_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "SaaS Replacement Checklist",
+      "description": "`[2] THIRD-PARTY SAAS REPLACEMENTS`, `#saas-checklist` rendered by `renderSaaSChecklist()` as six `.motif-inset` label rows with `.motif-checkbox`, price in amber and the displaced vendor.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-08",
+      "folder": "irix_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Capital Recovery Audit",
+      "description": "`.motif-inset-deep` panel: `#stat-cloud-saas` + SST breakdown, local OpEx `RM 24.00`, `#stat-net-monthly`, `#stat-hardware-capex` with `#stat-capex-tier`, `#stat-breakeven-badge` and the 24-cell `#gauge-bar`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-09",
+      "folder": "irix_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "36-Month Value Strip",
+      "description": "A cyan-bordered callout showing `#stat-3yr-cumulative` (cloud vs CapEx + OpEx over 36 months) with the explanatory sub-line.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "irix_ui#CMP-10",
+      "folder": "irix_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Export Action & Window Footer",
+      "description": "`[PRINT SGI EXECUTIVE BRIEFING]` (`triggerExportAudit()` -> `window.print()`), a `MATH KERNEL: IEEE-754 DP FLOAT / PDPA AUDITED / SAVINGS: REAL-TIME` footer, and the bottom APM dock (`uptime: 142 days`, `23 CLUSTER PROCESSES HEALTHY`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "irix_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-01",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Controller Status Header",
+      "description": "OMRON red/white badge, `Sysmac NJ501-MY // SOVEREIGN CLUSTER CONTROLLER` with `HMI VER 8.2`, the JP subtitle, the PWR/RUN/ERR/NVMe pilot cluster, `SCAN: 0.82ms`, `NODES: 23/23 LATCHED` and the RELAY ON/OFF button.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-02",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "E-Stop & Alarm Banner",
+      "description": "The mushroom button (`toggleEStop()`); when tripped, `#alarm-banner` appears with `【重大警報】 EMERGENCY STOP TRIPPED ... SAAS DRAIN FROZEN` and a `RESET INTERLOCK [復旧]` action.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-03",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Line 01 Stations Panel",
+      "description": "`lg:col-span-4` apparatus list (`#station-list`) rendered by `renderStations()`: seven `STN-01..07` rows with a status lamp, replaced SaaS, port chip and ONLINE/INTERLOCKED label; selection raises an orange border.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-04",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Station Inspector Sub-Panel",
+      "description": "The selected station's `#inspect-station-name`, `#inspect-port`, `#inspect-mem`, `#inspect-replaces` and `#inspect-desc`, with `運転中 [RUNNING]` in green.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-05",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Digital Readout Blocks",
+      "description": "Four `.digital-meter` figures: `#readout-cloud` + `#readout-cloud-sub` (SST), static `RM 24.00` OpEx, `#readout-net` and `#readout-breakeven` + `#readout-capex-tier`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-06",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "CAPEX Level Meter",
+      "description": "`LEVEL METER: CAPEX AMORTIZATION VELOCITY / 償却スピード` with `#bargraph-pct` and the 28-segment `#led-bargraph`, scaled 0M to 24M.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-07",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Parameter Setup - Seats",
+      "description": "`TENANT WORKFORCE CAPACITY [座席数]` with `#display-seats`, five membrane presets and `#seatSlider` (5-100, step 5).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-08",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Displaced Cloud Suites",
+      "description": "`#saas-toggle-grid` rendered from six `saasItems` (office, accounting, drive, Zapier, Notion wiki, Acrobat) with `accent-[#ffcc00]` checkboxes and `toggleSaasItem()`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-09",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Ladder Logic Rung",
+      "description": "`LIVE PLC LADDER LOGIC RUNG 0001 // 制御シーケンス`: rails, three contacts, `#rung-output-wire` and `#rung-coil`, with the boolean expression printed above.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "plc_hmi_ui#CMP-10",
+      "folder": "plc_hmi_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Operator Membrane Deck",
+      "description": "Footer with `#plc-status-text`, the serial `2026-MYS-NJ501`, `RE-SCAN AUDIT [再計算]` (`cycleAudit()`) and `COMMISSION APPLIANCE [設備導入]` (`commissionHardware()`).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "plc_hmi_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-01",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Classification Header",
+      "description": "The clipped `RESTRICTED ... NOFORN` tab, `HL` tile, title, node chip, DEFCON block (`#header-quorum` quorum chip), the UTC/MYT clock pair, AUDIO toggle (`#audio-state`) and `[THREAT TEST]`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-02",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Perimeter Sidebar",
+      "description": "`lg:col-span-4` left rail: `DEFENSIVE PERIMETER NODES [ENCRYPTED]`, the radar display with stats, `#tactical-node-list` rendered by `renderNodeList()`, and a footer naming the selected `CODE: ...`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-03",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Tactical HUD Strip",
+      "description": "Three clipped cards: `#hud-tax-saved` (RM 2,000,034, +1-2 every 3s), `#hud-breakeven` with `#hud-monthly-retain`, and `#hud-3yr-reserve`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-04",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Expenditure Audit Header",
+      "description": "`TACTICAL SAAS EXPENDITURE INTERCEPTION AUDIT` with a `PARAMETRIC BREACH ASSESSMENT` sub-line and a `TNB TARIFF B // 65W CONTINUOUS` chip.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-05",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Operator Deployment [PARAM 01]",
+      "description": "`#seat-readout` operator count, three macros `[SQUAD: 5] / [PLATOON: 15] / [REGIMENT: 50]` (`setSeats()`) and `#seatRange` (1-100) with a hexagonal amber thumb.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-06",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Vendor Interception [PARAM 02]",
+      "description": "`#saas-checklist` rendered from `saasMatrix` (six vendors, seat/company pricing) as `.tactical-checkbox` rows with an `Intercept:` sub-label; `toggleSaaSItem()` recalculates.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-07",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Financial Interception Matrix",
+      "description": "The right-hand balance sheet: `#val-cloud-bill` + `#val-cloud-sst`, local grid draw `RM 24`, `#val-net-monthly`, `#val-capex` with `#val-capex-tier`, `#val-breakeven-pill` and the 20-cell `#segmented-bar`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-08",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Commission CTA",
+      "description": "The full-width `[COMMISSION SOVEREIGN HARDWARE DEPLOYMENT]` button calling `triggerDispatch()` (an airborne-style dispatch confirmation).",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-09",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Air-Gap Runbook Dossier",
+      "description": "Bottom panel with a `CONTAINER SOCKET` readout and `#dossier-cards` (four cards) written by `renderDossier()` for the selected node, including `[ENGAGE RUNBOOK]`.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "stratcom_ui#CMP-10",
+      "folder": "stratcom_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Health Ribbon Footer",
+      "description": "`SYS_UPTIME`, `AES-256-GCM / WIREGUARD`, `PDPA-2010 CERTIFIED` and the blinking `ALL 23 DEFENSE PODS IN QUORUM LOCK` line.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "stratcom_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-01",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Rack Ears & Hex Fasteners",
+      "description": "Two absolute columns outside the faceplate, each with four .hex-screw heads, that make the panel read as bolted into a cabinet.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-02",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Silk-Screen Header Strip",
+      "description": "Model plate (MODEL: HL-4U-MYS), HOMELAB.MY wordmark with the SERIES 1.5 chip, and a three-lamp telemetry bus for quorum, tariff and data residency.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-03",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Hot-Swap Service Bays",
+      "description": "#serviceList, seven compact bays rendered from the services array, each with a link LED, name, port tag, the SaaS product it replaces, and a READY stamp.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-04",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Tenant Capacity Calibrator",
+      "description": "The #knobGraphic rotary wheel, a #seatCountDisplay VFD, and the #seatSlider stepping 5 to 100 seats with Micro, SME and Corp end labels.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-05",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Bus Routing Toggles",
+      "description": "Four .category-toggle checkboxes, each carrying a data-cost and optionally data-fixed, that add a per-seat or flat monthly charge to the SaaS total.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-06",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Mains Power Rocker",
+      "description": "#masterPower, the isolation-relay rocker whose .off state also clears or restores every .status-led on the panel.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-07",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Amortization Monitor",
+      "description": "The VFD panel with CAPEX breakeven months, SaaS bill with 8% SST, hardware opex, net monthly saving and the three-year cumulative return.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-08",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Hardware Spec Inspector",
+      "description": "The bay well under the monitor showing the selected appliance's name, description, the product it replaces, its port and runtime, plus a TEST TELEMETRY button.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "rackmount_ui#CMP-09",
+      "folder": "rackmount_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Ventilation Footer",
+      "description": "Ventilation, chassis gauge and jurisdiction legend on the left, six tally bars tallied to five dark and one orange.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "rackmount_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-01",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Header & System ID",
+      "description": "Sticky white header with the AG mark, A-G-R-C PROTOCOL line, the mission revision, node latency, cluster chip and an audio toggle.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-02",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Level-1 Navigation",
+      "description": "Five black .wo-cut-box tabs from Fleet Overview to Security Protocols; the active one fills with AGRC Red and updates the page title on click.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-03",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "View Selector & Team Filters",
+      "description": "A VIEW box with arrow glyphs, a red subview label, and five team filter pills that re-render the table beside the node search field.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-04",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Module Sidebar",
+      "description": "Six numbered chamfered module buttons plus a speed-class card and a runtime-health card for the sidebar.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-05",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "KPI Card Row",
+      "description": "Three stat cards: objective speed with a dot-matrix progress bar, a PASS medal rating, and acceleration pads drawn as five tally bars.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-06",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Leaderboard & Search",
+      "description": "The live telemetry matrix: filter input, randomise button, black headers, and rows that select a node when clicked.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-07",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "Vessel Telemetry HUD",
+      "description": "The right panel with an inline SVG hover-racer whose hull recolours to the selected team, four stat bars, and the boost and diagnostics actions.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-08",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "2048 Event Directive",
+      "description": "A navy event card stating laps, class, circuit and objective with a pulsing status dot.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-09",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Console Footer Legend",
+      "description": "D-pad dots plus confirm, back, export and archive prompts on the left and L1, R1, L2 shoulder keys on the right.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-10",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Notification Modal",
+      "description": "A black-bordered dialog that replaces alert(), opened by most actions and dismissable with the acknowledge button or Escape.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-11",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Sound Engine",
+      "description": "playBeep synthesises short oscillator blips per action through the Web Audio API, with no audio files and a mute toggle.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#CMP-12",
+      "folder": "wipeout_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "AI Blueprint Overlay",
+      "description": "Reference build only: toggling blueprint mode outlines every data-component zone with a dashed navy border and reveals a token badge.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "wipeout_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-01",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-01",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-01: TOP-BAR"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-02",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-02",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-02: L1-MENU"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-03",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-03",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-03: L2-SUBMENU"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-04",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-04",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-04: SIDEBAR"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-05",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-05",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-05: DATA-GRID"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-06",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-06",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-06: INSPECTOR-PANEL"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "wipeout_ui#COMP-07",
+      "folder": "wipeout_ui",
+      "sourceId": "COMP-07",
+      "rawIds": {
+        "readme": null,
+        "html": "COMP-07: FOOTER-HUD"
+      },
+      "name": null,
+      "description": null,
+      "status": "html-only",
+      "sources": [
+        {
+          "kind": "html",
+          "file": "wipeout_ui/design-system-reference.html"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-01",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": null
+      },
+      "name": "Telemetry Header",
+      "description": "The sticky <header>: ink status square, the CYBER_SYS // LIGHT_HUD wordmark, and the three variant tabs (#tab-v1 to #tab-v3) styled black-on-grey with a magenta active state.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-02",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": null
+      },
+      "name": "Audio & Loot Controls",
+      "description": "The right cluster: #soundToggle (black pill with ON/OFF label) and the CYCLE LOOT button, the only magenta-outlined control in the header.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-03",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": null
+      },
+      "name": "Resting Loot Marker",
+      "description": "The idle 16px square plus halo that each variant shows before deploy; magenta core on grey in every variant.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-04",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": null
+      },
+      "name": "Horizontal Dock (VAR 01)",
+      "description": "Target box with [1] tag and crosshair ticks, pixel-glyph connection stepper, item title bar, and the grid-cols-3 ADD / SAVE / SWAP row where one button is filled black.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-05",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": null
+      },
+      "name": "Matrix HUD (VAR 02)",
+      "description": "The wide frame with a 12-column grid: stacked buttons either side of a reticle viewport, plus the barcode footer reading SYS_ENC: ACTIVE.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-06",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": null
+      },
+      "name": "Vertical Item Card (VAR 03)",
+      "description": "Compact vertical stack with a 36x36 dashed target frame, ITEM_SPEC header and three full-width action rows carrying +LINK, .DAT and <> hints.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-07",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": null
+      },
+      "name": "HUD Action Button",
+      "description": "The reusable .hud-action-btn: grey face, 1px ink border, and a ::before sweep that fills from left to right in magenta on hover.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-08",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": null
+      },
+      "name": "Pixel Glyph",
+      "description": "The 3x3 cell sprite used as corner ornament across all three variants.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-09",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": null
+      },
+      "name": "Barcode Ticker",
+      "description": "The regenerated bar, double-bar and colon string in the variant-2 footer, drawn in ink on the grey panel.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-10",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": null
+      },
+      "name": "Action Toast",
+      "description": "The fixed bottom-centre confirmation with a magenta left edge and pulsing dot, auto-dismissed after 2400ms.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-11",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": null
+      },
+      "name": "Data Shard List",
+      "description": "The variant-specific inventory rows (the first entry reads ARASAKA ICE BREAKER), each a click target that pushes its name and code into the footer and toast.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "cyberpunk_light_ui#CMP-12",
+      "folder": "cyberpunk_light_ui",
+      "sourceId": "CMP-12",
+      "rawIds": {
+        "readme": "CMP-12",
+        "html": null
+      },
+      "name": "Telemetry Footer",
+      "description": "Sticky footer with LINK: OPTIMAL and its emerald dot, FREQ, the current item name, GRID readout and CYBER_SYS_2026.",
+      "status": "readme-only",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    }
+  ]
+}
