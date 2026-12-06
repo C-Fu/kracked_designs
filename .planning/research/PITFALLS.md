@@ -1,282 +1,283 @@
 # Pitfalls Research
 
-**Domain:** Static single-file HTML mockup catalogue — folder reorganisation + iframe gallery published on GitHub Pages (zero build tooling)
-**Researched:** 2026-12-05
-**Confidence:** HIGH (grounded in direct inspection of *this* repo plus official GitHub Pages limits, Chromium autoplay policy, and MDN Permissions Policy docs)
+**Domain:** Adding per-theme variant pages (CATL-10), a public `catalogue.json` (CATL-11), a markdown+HTML-derived component index (CATL-12), and authoring generators (WORK-10/11) to the existing generated static Pages catalogue
+**Researched:** 2026-12-06
+**Confidence:** HIGH for repo-grounded facts (direct inspection of manifest, generator, validator and all 21 theme READMEs/pages); MEDIUM for recommended naming/schema choices, which are decisions for the roadmap to freeze
 
-> **Ground-truth established while researching this repo** (drives everything below):
-> - `git status`: the **only committed content is `.planning/` scaffolding** (3 commits, all `docs`/`chore`). All 16 root mockups, all 7 existing theme folders, and `references/` are **untracked**. `git mv` for history preservation is therefore **inert** — there is no prior history for these files, and "no redirects / don't break links" assumes a prior public site that does not exist.
-> - There are actually **17** root HTML files, not 16: `wipeout_enterprise_dashboard_dark_mode.html` (52 KB) is extra and was missed in PROJECT.md's count.
-> - **Zero** mockup references a **relative** asset (`src=`/`href=` to a local file). Every mockup is genuinely self-contained — moving files **cannot** break asset paths. (The "minimal fix-ups if a relative asset path breaks" constraint is a non-issue for these files; the only relative paths are inside READMEs.)
-> - `cyberpunk_hud_inventory_interface_dark.html` is **byte-identical** (SHA-256 match) to `cyberpunk_ui/index.html`. The `_light` file differs.
-> - Repo is **119 MB** as laid out on disk, but only **~68 MB** of that is reference media; four `references/wip3out/*.mp4` are **14.7–30.5 MB each**. Largest single file 30.5 MB (under GitHub's 100 MB hard block but far past GitHub's 50 MB warning and infeasible for a gallery).
-> - **No** mockup uses `window.top`, `window.parent`, `requestFullscreen`, `localStorage`, `navigator.clipboard`, `target="_blank"`, or `<iframe>`. So the feared top-level-assumption breakages are mostly **not present**. The real cross-window hazards are narrower (see Pitfall 8).
-> - Audio: **18 of ~18** HTML files call `AudioContext`/`new Audio`/`.play()`, and all pair it with a gesture handler — so autoplay is gesture-gated already. The iframe-specific risk is subtler than "no gesture" (see Pitfall 7).
-> - Fixed/vh sizing in `metro_ui/index.html` (5× `position:fixed`, 4× `100vh`), `yumeroom_2000…` (6× fixed, 6× across files), `industrial_telemetry…` (2× fixed). One `window.location.href` use in `metro_ui` (a copy-to-clipboard fallback — traps a wrong URL when iframed).
-> - **Mojibake is in tracked-to-be text, not just prose:** `shoes_ui/README.md` line 1 title reads `VECTRA // TREAD �?" CARBON…`, `metro_ui/README.md` has 4 bad markers, `.gitattributes` and `.gitignore` **comments** contain `�?"` runs. HTML bodies are clean.
-> - Known-broken link: `shoes_ui/README.md:36` points at `vectra-tread-landing.html`; the file is `index.html`.
+> **Scope of this file:** v1.1 only — mistakes made *when adding* these four features to the shipped v1.0 system. Already-handled v1.0 pitfalls are **not** repeated as new findings: root `index.html` drift (`generate --check`), card/README prompt parity (`DOCS-01-prompt-mismatch`), root-relative links under the `/kracked_designs/` subpath, seed exclusion from the root grid, hash routing under `file://` vs Pages, iframe `src` cleanup, frozen mockup HTML (one parse fix in `wipeout_ui`), zero npm dependencies, no CI build. Where v1.1 re-opens one of these surfaces (new artifacts, deeper pages, CLIs that mutate the manifest), the pitfall below is the *new* failure mode, not the old one.
+
+> **Ground truth established while researching this repo** (drives everything below):
+> - `node scripts/catalog.mjs generate --check` gates **exactly one artifact**: byte-equality of the root `index.html` against `renderCatalogue(manifest)` (`scripts/catalog.mjs:119-144`). There is no artifact registry, no expected-file-set, and the generator marker is recognised only for the root page (`scripts/lib/render.mjs:12,132`; loose-root-HTML exception in `scripts/lib/validate.mjs:144-152`).
+> - Manifest: 22 entries, 21 live + 1 seed (`abstract_brutalist_ui`, empty `pages`, no README), 25 manifest pages total. Multi-page themes: `first_order_ui` (kit + bridge console), `yumeroom_ui` (stripped component canvas `index.html` is the *default* page, illustrated `full-mockup.html` is the sibling), `wipeout_ui` (index + dark-mode + design-system-reference). `cyberpunk_ui` and `cyberpunk_light_ui` are separate folders/entries, so "theme" is container-shaped, not variant-shaped, there.
+> - CMP ids in READMEs: **18 of 21** themes carry them, in two shapes — a `| \`CMP-01\` | **Name** | description |` table in most, and a numbered bold list in `gundam_ui` (`1. **\`CMP-01 // TOP_NAV_BAR\` (label)**` + bullets). `harry_potter_moodboard_ui`, `metro_ui` and `shoes_ui` carry **zero** `CMP-` mentions; their component material is unnumbered prose/bullets under a differently-worded heading (`Key Features & Material Translations`).
+> - HTML hooks: `gundam_ui/index.html` — 7× `data-component="CMP-01 // TOP_NAV_BAR"` style (DOM order has CMP-07 before CMP-06). `yumeroom_ui` — 7 `data-ui-component="<slug>"` in **both** pages, but only `index.html` adds `data-component-id="UI-0N"` and only `full-mockup.html` adds `data-component-role="…"`; the README's parenthetical UI-numbers disagree with `index.html`'s ids for environment-controls (README UI-02 vs HTML UI-06), calendar (UI-05 vs UI-07) and journal (UI-06 vs UI-05). **Correction to the brief:** `wipeout_ui/design-system-reference.html` (a manifest page) also has hooks — 7× `data-component="COMP-01: TOP-BAR"` style — a different prefix (`COMP-` not `CMP-`) and format from its own README's `CMP-01…12` table. `first_order_ui`, a component kit by design, has none (v1.0 deferred debt).
+> - The DOCS-01 gate checks only that six house headings match regexes, that the reconstructed marker agrees bidirectionally, and that the quoted prompt matches the manifest **if a quoted prompt is found** — `extractQuotedPrompt` returning `null` (missing, multi-line, or unquotable prompt) passes silently (`scripts/lib/validate.mjs:318-391`). Seed entries skip the README check entirely (`validate.mjs:331`).
+> - `render.mjs` already contains a *second*, implicit public schema: `baked()` (`render.mjs:90-105`) whitelists a subset of manifest fields (drops `references`, `order`, `status`, `note`, and page `variant`) for embedding in the root page. CATL-11 must not accidentally become a third shape.
+> - Several READMEs document decorative/no-op controls as features (`tape_deck_ui`: reels/head-block clicks do nothing; `cyberpunk_ui`: telemetry frozen; `blueprint_cad_ui`: coordinates decorative; `financial_audit_ui`: savings counter decorative). Truncating descriptions loses these caveats.
+> - Tooling reality (`.planning/STATE.md`): Windows + PowerShell 5.1 mangles quoting in inline commands; stock Node ≥18 with `.mjs` only; `.gitattributes` forces LF for `*.json`/`*.html`/`*.md`.
 
 ---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Treating `git mv` as history preservation when there is no history to preserve
+### Pitfall 1: Generated-artifact sprawl — three new artifact families bolted onto a one-file drift gate
 
 **What goes wrong:**
-The project's central mechanism is "move via `git mv <file>.html <folder>/index.html` so per-mockup history follows the file." But **none of the mockups are committed yet**. `git mv` on an untracked file is just a file operation; it does not create history, and a subsequent commit is an *initial add* at the new path. If the reorganisation phase assumes "history is preserved by git mv" it will silently skip the one step that actually matters (committing current state *before* restructuring, so the tidy-up is a reviewable diff), and reviewers/AI consumers of the repo will see 17 "Added" files with no provenance.
-Two compounding failures:
-1. Moving files **before** any baseline commit means there is **no rollback point** — a bad manifest-driven move is only recoverable from the working tree/OS trash, not `git revert`.
-2. If files are later re-added after being moved, GitHub commit history attributes them to the *reorganisation date*, defeating the "versioned catalogue" premise.
+v1.0's safety comes from one invariant: one generated file, one string-equality `--check`. v1.1 adds ~21 per-theme pages + `catalogue.json` + a component index (page and/or JSON), and the naive extension is to grow `generate` into "also write these" while `--check` still only compares the root `index.html`. Result: theme pages and JSON drift silently (stale variant lists after a manifest edit, a deleted theme's page still served, a hand-edited `catalogue.json`), and the artefact set is nobody's mental model. Three compounding specifics:
+
+1. **Filename collision is structural, not hypothetical.** A per-theme page inside `<folder>/` cannot be named `index.html` — that *is* the mockup. Whatever name is chosen (`variants.html`, `catalogue.html`, …) becomes a new HTML file living among frozen mockups, invisible to `CHK-04` (which scans manifest pages only), uncounted by coverage checks, and a trap for any future "scan every `.html` in the folder" logic (see Pitfall 6). Put the page at the repo root instead and it trips the loose-root-HTML check unless the marker exception is generalised — which, done carelessly, also exempts hand-written root pages the v1.1 gate was designed to catch (`validate.mjs:147-152`).
+2. **Orphans are the failure mode, not staleness.** Renaming/removing a theme leaves its old generated page on disk and on Pages. A `--check` that only compares *expected* files never notices the extra one.
+3. **Half-written sets.** `generate` writing 24 files sequentially can die midway (render throw on a malformed new entry, disk error) leaving a mixed-generation tree that `--check` then reports as "just stale — re-run it", masking the real error.
 
 **Why it happens:**
-The plan was written against a mental model of "an existing content repo with history." Reality is "greenfield import + a planning scaffold committed first." `git mv` is the correct tool *for tracked files*; the pitfall is applying the rule to the wrong precondition.
+The v1 gate was built for a single render function returning one string. Each new artifact arrives in a different feature phase (CATL-10, then -11, then -12), so each gets its own ad-hoc write/check code instead of joining a registry — the exact sprawl pattern the v1 marker/check design was meant to prevent, now at file-set scale.
 
 **How to avoid:**
-- **Phase 0 / first task of Phase 1: commit the current layout verbatim** (`git add -A && git commit -m "chore: import existing mockups and references"`), *including* the known quirks, **before** any move. That single commit is the baseline and the real history root.
-- Then `git mv` in **separate, reviewable commits per theme batch** (or per manifest run) so each batch is an isolated rename diff.
-- Verify with `git log --follow <new-path>` after the first post-move commit — if `--follow` shows only one commit, the baseline commit didn't land first.
-- Do **not** try to "preserve" history that never existed; instead, record provenance in the baseline commit message (date of import, source).
-- Decide explicitly whether the untracked 119 MB (esp. the 4 large MP4s) should enter the baseline at all — see Pitfall 3. If they shouldn't, add them to `.gitignore`/move them **before** the baseline commit, not after (removing large blobs from history later is painful).
+- Introduce an **artifact registry** in the generator before CATL-10 lands: a list of `{ path(manifest), render(manifest), marker }` entries covering root `index.html` *and* every new artifact. `generate` renders **all** strings first, then writes; `--check` compares **all**, reports every stale/missing/**orphan** file by name (compare the expected set against a scan for marker-bearing files), and exits 1 listing them all — never just the first.
+- Decide the per-theme page location/name **once, in the CATL-10 plan, and freeze it**: recommended inside the theme folder as `variants.html` (co-located with README and previews, relative links stay one level deep), explicitly **never** `index.html`. Generalise the `validate.mjs` generated-marker exception to the registry's marker so generated pages are recognised anywhere, while a hand-written page without the marker still fails.
+- Determinism per artifact: sort by manifest `order` with `id` tiebreak (never `readdir` order, never locale-dependent collation), LF endings, no timestamps (see Pitfall 3), stable key order in JSON.
+- Keep **one** command habit: `generate` / `generate --check` must cover everything, because that is the gate the v1.0 workflow (and root README) trains authors to run. A separate `generate-json --check` nobody runs is a drift gate that does not exist.
+- Validator additions: `GEN-01` codes for stale artifact, missing artifact, and orphan generated file — so `validate --strict` and `generate --check` tell the same story.
 
 **Warning signs:**
-- `git status` still shows `??` for every mockup when the reorganisation plan starts.
-- `git log --follow` on a moved file returns exactly one commit.
-- The "reorganisation" PR diff shows only adds/deletes with no renames (GitHub shows `renamed` only when similarity is detected *against a prior commit*).
-- Someone proposes `git add -f` to force-track a folder mid-move "to be safe."
+- `--check` passes but `git status` shows a modified theme page or `catalogue.json` after a manifest-only edit.
+- A renamed theme folder still has a live Pages URL serving the old variant list.
+- The number of generated `.html` files on disk ≠ 1 + number of expectable theme pages.
+- `generate` output stops mid-list with a stack trace and some files already rewritten.
 
 **Phase to address:**
-**Phase 1 (Baseline + Reorganisation).** Explicitly gate: "no file is moved until the verbatim baseline commit exists." Record as a success criterion: `git log --follow` traces a moved mockup back to the baseline commit.
+**CATL-11/foundation phase (first v1.1 phase)** — build the registry and set-equality `--check` while adding `catalogue.json`; CATL-10 then registers theme pages into the existing mechanism instead of inventing a second one. Roadmap should not sequence CATL-10 before this refactor.
 
 ---
 
-### Pitfall 2: Reorganising without a rollback/repeatability harness — half-moved state, orphaned folders, duplicate `index.html` collisions
+### Pitfall 2: Deeper pages silently break links — one directory level changes every relative path
 
 **What goes wrong:**
-Manually shuttling 17 files + 7 existing folders into theme folders produces a predictable mess: a theme folder that already has an `index.html` gets a second file dropped in and one silently wins; a mockup is *copied* instead of moved and now exists in two places; an "empty" folder is left behind with a stray README; a file is moved to a folder name that differs by one character from an existing convention (`neo-brutalism_ui` vs `neo-brutalist_ui`). With zero build tooling and a hand-run move script, there is no atomic undo.
-Concrete collisions already latent in this repo:
-- `cyberpunk_hud_inventory_interface_dark.html` is **byte-identical** to `cyberpunk_ui/index.html` — moving it into `cyberpunk_ui/` collides with the existing `index.html` (and duplicates it if renamed).
-- `first_order_ui/` holds `first_order_bridge_tactical_console_dark-red_and_light-white.html` **and** `index.html` **and** a `.md` design-system file — so a root file named `imperial_bridge_tactical_console.html` conceptually belongs here but `index.html` is taken.
-- `wipeout_enterprise_dashboard.html` **and** `wipeout_enterprise_dashboard_dark_mode.html` (the extra 17th file) both want a `wipeout_ui/` folder whose `index.html` slot can hold only one.
+Every link in v1.0 was authored from the repo root: `href="<folder>/"`, `src = folder + "/" + page.path`, `../`-free README links, `#/<folder>/<page>` hash routes. A per-theme page lives one level deeper, so root-authored URLs resolve to `<theme>_ui/<theme>_ui/…` — or, if "fixed" with a leading `/`, to the domain root and 404 under the project subpath `/kracked_designs/`. The subtle variants:
+- A theme page linking **back into the root viewer's hash route** (`../#/<folder>/<page>`) works, but linking `#/<folder>/<page>` from the theme page itself just changes the hash of the wrong document.
+- The root viewer's `open()` **silently falls back to page 0** when `pagePath` matches nothing (`render.mjs:410-412`) — a typo'd variant slug in a generated theme-page link previews the *wrong variant* instead of failing loudly anywhere.
+- `file://` preview masks some breakage (relative links work from disk) while the deployed subpath breaks others; the inverse also occurs. Either way, "works on my double-click" proves nothing.
 
 **Why it happens:**
-Renames/copies across a large batch are error-prone by hand; the `index.html`-per-folder rule creates a **one-slot** target while several themes have **two** source files (light/dark variants, mode variants). The plan's "one theme = one folder" rule collides with real file multiplicity.
+Copy-pasting the root template (hero, nav, card markup) into per-theme pages feels DRY, but every URL in that template is root-relative by construction. Nothing in the v1 generator computes links from the *emitting file's* location, because there was only ever one location.
 
 **How to avoid:**
-- **Move, never copy.** Use `git mv` only; verify with a before/after file-count and SHA-256 manifest that every source byte exists at exactly one destination.
-- **Pre-resolve multi-file themes explicitly** in the manifest *before* executing: for `cyberpunk_ui` the dark file is a duplicate (decide: delete or keep `index.html` + a `light.html` sibling — do not create a second `index.html`); for `wipeout_ui` pick which is `index.html` and name the other `dark.html`/`light.html`; the `first_order_ui` variant already demonstrates the `variant .html` sibling pattern — follow it.
-- **Collision guard in the script:** refuse to write `index.html` if the destination exists unless the manifest declares the replace/rename.
-- **Dry-run first:** run the Node move script in `--dry-run` (print planned src→dst, flag collisions) before any write; commit the dry-run output.
-- **Idempotent, re-runnable:** the script should no-op when already applied (as Key Decision "Manifest + script drives moves" requires) so a half-run can simply be re-run rather than hand-repaired.
-- **One theme batch per commit** so a botched batch is `git revert`-able.
+- One link helper, used by every renderer: `relHref(fromDir, toRepoPath)` built on POSIX relative computation (the same normalisation discipline as `normalisePath` in `manifest.mjs:30-43`) — never a leading `/`, never a stored absolute Pages URL.
+- Generator test that resolves **every** `href`/`src` in **every** generated artifact against that artifact's own directory and asserts the target exists (manifest pages, `README.md`, `../catalogue.json`, `../` root) — and asserts each variant deep link's `<page>` exists in that entry's `pages[]`, closing the silent page-0 fallback hole for generated links.
+- Decide the theme-page → preview contract explicitly: direct links to the page files (always work, no JS) *plus* `../#/<folder>/<page>` viewer links (work only from the root document). Do not embed the root `CLIENT_JS` in theme pages — it assumes root-relative `src`, root `byFolder` data, and root hash state.
+- Label the way back unambiguously: a theme folder's URL (`<folder>/`) serves the mockup `index.html`, not the theme page, so "back to catalogue" and "open mockup" must be distinct, correctly-targeted links on the theme page itself.
 
 **Warning signs:**
-- Two `index.html` in one folder (Windows silently overwrites; you find out later).
-- Source root still contains `.html` files after "reorganisation."
-- File count before ≠ after (minus intentional deletions/ignored media).
-- Folder names near-duplicates of each other (`*-ui`, `*_ui`, singular/plural drift).
-- A move "worked" but `git status` shows `D` old + `??` new (copy, not `git mv`).
+- Theme-page links return 200 under `file://` but 404 on `https://c-fu.github.io/kracked_designs/…`.
+- Any generated `href` starting with `/` or containing a doubled `<folder>/<folder>/` prefix.
+- Clicking a variant on a theme page opens a different variant than the label says.
 
 **Phase to address:**
-**Phase 1 (Reorganisation)** for the moves; **Phase 4 (Manifest + script)** should be built *early enough* to be the executor, or at minimum its collision/dry-run logic must exist before the moves — recommend folding the move script into Phase 1 rather than treating it as a late phase.
+**CATL-10 phase** (per-theme pages), with the link-resolver test added then — it also becomes the harness CATL-12's index page reuses.
 
 ---
 
-### Pitfall 3: Committing ~68 MB of reference media (incl. four 15–30 MB MP4s) straight into the repo and Pages site
+### Pitfall 3: `catalogue.json` becomes an accidental public contract — leaked internals, silent schema drift
 
 **What goes wrong:**
-The natural reading of "reference images and videos are co-located with the mockups they informed" is to `git mv` the `references/` media into each theme folder. That:
-1. Permanently bloats **git history** (Git keeps every version of a binary forever; the four Wipeout MP4s alone are 30.5 + 23.6 + 22.0 + 14.7 MB ≈ 91 MB, and re-sorting them later adds *another* full copy to history — total repo easily >200 MB).
-2. Bloats the **published Pages site** — GitHub's doc limits: *published site ≤ 1 GB*, *source repo 1 GB recommended*, *files > 100 MB blocked*. You are under the hard block *today*, but every future re-sort compounds it, and a gallery page that lazy-loads these videos at full bitrate burns the **100 GB/month soft bandwidth** fast (30 MB per desktop visitor × a few thousand views).
-3. Breaks the pages' loading experience: reference MP4s/videos referenced from the gallery or READMEs will be slow and will not "degrade gracefully" as the Constraints demand.
+CATL-11 turns an internal manifest into an endpoint "for AI/tooling consumption". External consumers (including AI agents committing derived data) will cache it, code against its exact field set, and break on changes — but the cheapest implementation, `JSON.stringify(loadManifest())`, publishes the *internal* schema verbatim:
+- **`note`** (present on only 8 of 22 entries) is an internal annotation — e.g. "the uncompressed originals stay gitignored in…" (`mockups.json:772`), "parked as a candidate future theme" (`:236`), "The catalogue must not render a card for a seed" (`:835`) — meaningless and occasionally misleading to outside consumers, and its sporadic presence invites consumers to code for `undefined`.
+- **Seed semantics diverge silently.** The root grid excludes seeds (`render.mjs:108-111`); a verbatim dump includes `abstract_brutalist_ui` with `pages: []`, which crashes naive consumers expecting at least a default page — or worse, they silently skip it and nobody can tell whether exclusion was a decision or a bug.
+- **`schemaVersion` is barely a version.** `validateManifestShape` checks only that it is a number (`manifest.mjs:61-63`) — a public endpoint needs its *own* version discipline; bumping the internal manifest version must not silently change the public contract, and renaming/dropping a public field later is a breaking change for consumers who already cached it.
+- **Third schema.** The root page's baked data (`render.mjs:90-105`) already differs from both manifest and any verbatim dump (no `variant`, no `status`, no `references`). Three shapes for "the catalogue" guarantees one is stale.
+- **Timestamp temptation.** Adding `generatedAt: new Date().toISOString()` feels informative but makes `--check` fail on every run (or forces the check to ignore a field, weakening the gate it exists to provide).
 
 **Why it happens:**
-"Co-locate reference assets" reads as "git mv them in." Nobody notices Git duplicates binaries across history, and Pages' 1 GB figure feels distant until the repo is 300 MB and Pages builds get slow (10-minute deployment timeout).
+`mockups.json` is already valid JSON with the right data, so dumping it is a one-liner. The internal schema was designed for validation and rendering, not publication: it carries presentation sort keys (`order`), author notes, and repository-relative paths whose meaning ("relative to what?") is undocumented for outsiders.
 
 **How to avoid:**
-- **Decide media policy before the baseline commit (Pitfall 1).** Pick one, and record it as a Key Decision:
-  - **(A) Keep small stills in-repo** (`references/*.jpg/webp/png` that are actually referenced/linked from READMEs — the ~2–8 MB ones) and **keep large clips out** — host them externally (GitHub Release assets, or a `references/` folder excluded from the Pages site) and link them, or
-  - **(B) Downscale/compress** the reference stills to web sizes (≤ ~300 KB) and **transcode** clips to small previews, checked before commit; never commit the 30 MB originals.
-- **Never commit the four raw `wip3out/*.mp4`** unless the user has explicitly accepted a >100 MB repo; if they must live in-repo, add them **after** the baseline in a dedicated commit so they can be removed from history with a single `git filter-repo` if needed.
-- **Separate "site payload" from "archive":** Pages serves everything in the branch. If media is for the archive but not the gallery, put it where Pages won't serve it (a `.gitignore`d local folder, or an external store) — *or* accept serving it.
-- **Lazy-load** any media actually shown on the gallery: `loading="lazy"` on images, `preload="none"` + `poster` on `<video>`, never autoplay video.
+- An explicit pure mapper `toPublicCatalogue(manifest)` — whitelist, not dump. Recommended envelope: `{ "schemaVersion": 1, "mockups": [ … ] }` (a bare array leaves nowhere to version), each entry whitelisting `id, folder, title, subtitle, density, tags, palette, prompt, prompt_reconstructed, status, references, pages[{path,label,variant,default}]` — **excluding `note`** and deciding `order` deliberately (include only if documented as display order, not identity). All paths repo-relative POSIX; **no** hard-coded `https://c-fu.github.io/kracked_designs/` prefix (breaks forks, local servers, and any future domain).
+- **Decide seed inclusion as a documented, tested contract**, not an accident of the mapper: recommended include every entry *with* explicit `status` (a data endpoint should not silently drop a theme the way a UI grid does), and state in the root README that seed entries have `pages: []`. Whichever way the roadmap decides, encode it in a test asserting the entry count and the seed's shape.
+- Preserve `prompt_reconstructed` verbatim — it is the only thing stopping AI consumers from treating 16 reverse-written prompts as the author's originals. Document additive-only evolution within a schema version (new optional fields OK; rename/remove/retype = bump), and never reuse the internal manifest's `schemaVersion` as the public one.
+- No timestamps, deterministic key order and entry order (`order`, then `id`), LF, no BOM (`CHK-06` already warns on JSON BOMs). Pretty-print with 2-space indent so humans can open the endpoint directly.
+- Golden test: a fixture manifest → expected `catalogue.json` string, plus a "manifest edit changes public output" test in the style of `render.test.mjs:33` so the endpoint can't be vacuous or hand-edited.
 
 **Warning signs:**
-- `git count-objects -vH` / repo size climbing by tens of MB per commit.
-- Pages deployment time creeping up; gallery first-load transfer > several MB before any interaction.
-- A README shows a 3.7 MB `JORDANTRIANGLEPFc.png` (set to be "logged, not kept") as an inline image.
-- `references/INDEX.md` lists files but they are still committed alongside it.
+- `catalogue.json` contains `note` keys, or its entry count differs from `mockups.json` with no documented reason.
+- A consumer-facing field disappears between commits without a `schemaVersion` bump.
+- `generate --check` needs `--ignore-generatedAt` (or similar) to pass.
+- Any absolute `c-fu.github.io` URL inside the JSON.
 
 **Phase to address:**
-**Phase 1 (Baseline)** sets the policy and excludes/commits deliberately; **Phase 3 (Pages gallery)** must lazy-load and must not embed the heavy assets; **Phase 2 (Reference matching)** tags which assets are referenced vs. archived.
+**CATL-11 phase**, sequenced **with** the Pitfall 1 registry refactor; the theme-page URL scheme (Pitfall 2) must be decided in the same phase if the public schema will reference theme pages, so the v1 public contract is frozen once, correctly.
 
 ---
 
-### Pitfall 4: Jekyll quietly rewrites your README/`.md` files and (with `_`-prefixed paths) drops files → 404s and mangled "open the mockup" links
+### Pitfall 4: Markdown CMP parsing brittleness — the component index is built on the repo's least structured text
 
 **What goes wrong:**
-GitHub Pages runs **Jekyll by default** on a branch-published site. Consequences that bite this repo specifically:
-- **`README.md` files get converted to `index.html`.** Every theme folder has (or will have) a `README.md`, *and* every theme folder has an `index.html`. Jekyll turns `README.md` → `index.html`, **colliding with the mockup's `index.html`**. The generator order is non-deterministic/`index.md`-first; when both exist, behaviour is "inconsistent results / race condition" per community reporting. Net effect: a theme folder's URL can serve the *README rendered as HTML* instead of the *mockup*, or flakily flip between deploys.
-- **`_`-prefixed files/dirs are not published** (Jekyll treats them as special). If the manifest, `.planning/`, a `_partials/` gallery, or any underscore-named helper lands on the served branch, it is silently absent. `.nojekyll` is the documented fix.
-- Markdown **links** written as `foo.md` or as `vectra-tread-landing.html` are **not** rewritten to real paths unless you use `jekyll-relative-links`; the already-broken `shoes_ui/README.md → vectra-tread-landing.html` proves the failure mode.
+CATL-12's source of truth is authored markdown that was never written to be parsed. Concrete hazards, all present in the current corpus:
+- **Two formats.** Most themes use a 3-column table (``| `CMP-01` | **Name** | description |``); `gundam_ui` uses a numbered bold list with the id *and* a `// MACHINE_NAME` inside the bold run, freeform bullets as the description, and a prose range mention `` `CMP-01`–`CMP-07` `` in the Design Language section that a naive grep turns into phantom components.
+- **Three themes have no CMP ids at all** (`harry_potter_moodboard_ui`, `metro_ui`, `shoes_ui`) — their sections are prose/bullets under "Key Features & Material Translations". A parser that assumes CMP rows exist either crashes, or worse, returns zero and the index silently claims these themes have no components.
+- **Cell-content hazards.** Real descriptions contain `|`-adjacent markup (HTML tags like `<header>`, `#ids`, backticked code, unicode, Japanese text, and escaped pipes). A naive `line.split('|')` mis-splits columns; a name extractor assuming `` **Name** `` as the whole second cell breaks when bolding varies.
+- **Wrong-section capture.** READMEs contain several tables (Visual & Material Translation is also a table). Parsing from the top of the file, or assuming the heading text is exactly `Key Features & Isolated UI Components`, captures the wrong table or — for the three CMP-less themes whose heading differs — nothing, silently. Note the validator's own regex already accepts heading variants (`validate.mjs:322`: `Key Features|Isolated UI Components`), so the parser and the gate can disagree about which section is authoritative.
+- **Line-shape drift.** Trailing spaces, `CMP-1` vs `CMP-01` padding, bold-within-backticks variants, and CRLF from a Windows editor all occur naturally in authored markdown.
 
 **Why it happens:**
-People assume Pages serves files "as-is like a static server." It doesn't — it Jekyll-processes the branch first, and `README.md` → `index.html` is a footgun precisely because this repo uses `README.md` in every folder *and* `index.html` in every folder.
+The tables were written for humans (and, aspirationally, AI readers) — the "individually addressable" promise in each README is honoured by convention, not by a machine-checked grammar. A regex written against one theme (`cyberpunk_ui`'s clean table) passes its tests and fails on `gundam_ui`, `yumeroom_ui` (ids inside descriptions like "The data-ui-component=bedroom-header-bar row") and the CMP-less themes in production.
 
 **How to avoid:**
-- **Add an empty `.nojekyll` at the repo root as part of the baseline commit.** This disables Jekyll, so `README.md` stays `README.md` (no `index.html` collision), `.md` links render as raw markdown on Pages (acceptable — open mockup links should point to `index.html`, not READMEs), and `_`-paths are safe.
-- **Canonical "open" link is always `…/<theme>_ui/` (directory → its `index.html`), never `…/README.md` and never a renamed file.** The gallery manifest should store folder slugs, not README paths.
-- If markdown-on-Pages rendering is desired for READMEs, accept `.nojekyll` means they'll be served as plain text — so **do not link READMEs as user-facing pages**; link `index.html`.
-- Fix `shoes_ui/README.md`'s dead link **while touching that file anyway** (strip the stale `vectra-tread-landing.html` reference or point it to `./` / `index.html`). Keep it minimal (Non-destructive constraint) — link text only.
+- A pure parser module (`scripts/lib/components.mjs` or similar) with **section-scoped** extraction: find the component-section heading using the *same* heading regexes `validate.mjs` uses (one shared constant — see Pitfall 8), stop at the next `##`, then parse that slice only.
+- Support **both** shapes explicitly (table rows; `gundam`-style numbered bold entries), with a small cell splitter that respects `\|` escapes and backtick spans. Test fixtures per shape, built from the real corpus: a clean table theme, `gundam_ui`, `yumeroom_ui`, `wipeout_ui`, and a CMP-less theme (must yield *zero entries plus an explicit "no CMP ids" status*, not an error and not silence).
+- **Fail loudly on the ambiguous middle:** a line inside the component section that looks like a CMP entry but doesn't parse (per surrounding shape) is a validation error naming file and line — never a silent skip. A parser regression then shows up as an error, not as missing components in the index.
+- Per-theme count snapshot: assert parsed counts for the current 21 READMEs (e.g. 9–12 per CMP-carrying theme) so a parser change that drops a format fails a test immediately with the theme named.
 
 **Warning signs:**
-- A theme folder URL shows rendered markdown instead of the mockup (or vice versa) and behaves differently between deploys.
-- Pages build log mentions `README.md` being processed / "conflict."
-- A link to a file 404s on Pages but works on disk.
-- Any underscore-prefixed folder in the manifest URL.
+- Index total drops between commits with no README edits to explain it; `gundam_ui` shows 0 components.
+- Descriptions truncated at the first `|` or containing raw `<header>` markup rendered as HTML.
+- Phantom entries named from prose ranges, or entries whose "name" is a chunk of a description sentence.
 
 **Phase to address:**
-**Phase 1** (add `.nojekyll`, fix the one known dead link, establish `index.html`-only canonical links); **Phase 3 (Gallery)** must build all links against folder slugs and verify them on the live Pages URL, not `file://`.
+**CATL-12 phase**, as its first plan — parser + fixtures before any index rendering. The heading-regex sharing with `validate.mjs` should land in the CATL-11/foundation refactor if the constants module is created there.
 
 ---
 
-### Pitfall 5: Hand-rolling the gallery in HTML instead of generating it from the manifest → the index drifts, and the manifest becomes a lie
+### Pitfall 5: Duplicate and stale component identities — `CMP-01` is not an identity, and the three id systems don't agree
 
 **What goes wrong:**
-The stated design is "manifest + zero-dependency Node script rebuilds the Pages index." The common failure is to **also** hand-write/maintain `index.html` (or, worse, let the AI generate the gallery once and keep editing it in place). Within a few added mockups the hand-edited gallery and the manifest disagree: mockups missing from the gallery, gallery cards pointing at deleted paths, category counts wrong. Then "AI lands on the repo" gets an incomplete catalogue — the exact opposite of the Core Value.
+CATL-12 merges three incompatible identity systems and calls the result an index, unless identity is designed:
+- **Bare ids collide globally.** Every CMP-carrying theme has a `CMP-01` (18 themes). An index keyed by raw id merges 18 unrelated headers into one entry; keyed by name-similarity it merges things that merely share words ("Header", "Footer", "Toast" recur constantly).
+- **The systems disagree within one theme.** `yumeroom_ui`: README `CMP-02` is "Holo Flip Phone **(UI-01)**" but `index.html` gives the flip phone `data-component-id="UI-02"`, environment controls are README UI-02 but HTML UI-06, calendar README UI-05 vs HTML UI-07, journal UI-06 vs UI-05. Any join on the parenthetical number attaches the wrong description to the wrong DOM element for half the theme. `full-mockup.html` has no ids at all, only roles — so the "same" component has different secondary attributes per page.
+- **`wipeout_ui`:** README `CMP-01…12` describe the main page; the design-system-reference page's `COMP-01: TOP-BAR … COMP-07: FOOTER-HUD` describe overlapping zones of (presumably) the same UI in a different taxonomy. Joining by number (`CMP-01` ↔ `COMP-01`) asserts an equivalence nobody has verified; not joining leaves two parallel component lists for one theme with no stated relationship.
+- **DOM order ≠ numeric order.** `gundam_ui`'s modal (`CMP-06`) sits at the end of the document after `CMP-07`'s spec sheet; order-based matching against the README list misaligns from CMP-06 onward.
+- **Renumbering is silent breakage.** CMP ids are how other documents (and future deep links) refer to components. Inserting a component by renumbering CMP-04…11 invalidates every external reference, and nothing in v1.0 forbids it — `validate.mjs` doesn't check CMP ids at all today.
 
 **Why it happens:**
-Generating a pretty gallery is easy to do once by hand; regenerating it from a script feels like overhead until the drift is already visible. Zero-build-tooling ("no bundlers, no deps") tempts people to "just edit the HTML."
+Each theme's author invented a local labelling scheme (CMP-nn, UI-nn, COMP-nn, slugs) for human/AI reading convenience. Treating any of them as a global key, or treating numeric coincidence across schemes as a join key, is the path of least resistance — and wrong in ways that produce a plausible-looking but false index.
 
 **How to avoid:**
-- **The generated `index.html` must be committed and tagged as generated** (e.g. a `<!-- GENERATED by scripts/build-index.js — do not edit -->` header) and be **byte-identical on re-run** (deterministic ordering: sort by folder slug/category).
-- **Manifest is the single source of truth.** A `verify` mode in the script (`--check`) fails (non-zero exit) if `index.html` differs from a fresh render of the manifest → catches hand-edits before commit.
-- **Reverse-check:** script also scans the tree for `<theme>_ui/index.html` folders **not** in the manifest and reports them (so a new folder can't be silently orphaned from the gallery).
-- **Document the loop in the root README:** "add folder → add manifest entry → run `node scripts/build-index.js` → commit both."
-- Keep it **zero-dependency, stock Node** (no `fs/promises` surprises, no `node:test` requirement unless you also gate Node version in README).
+- Index entries carry a **composite key** (`<folder>/<rawSourceId>`, page-scoped where the source is page-scoped) plus the raw source id verbatim (`CMP-01`, `UI-06`, `COMP-03: L2-SUBMENU`, `sleep-score-hologram`) and a `sources` provenance list. Raw ids are data, never keys.
+- **Conservative reconciliation rules, encoded as flags not guesses:** exact raw-id match within the same folder (and page, when both sides have pages) → `matched`; README-only → `readme-only`; HTML-only → `html-only`; number-similar-but-scheme-different (`CMP` vs `COMP`, `CMP` vs `UI`) → reported as *unmatched pairs to review*, never auto-merged. The `yumeroom_ui` UI-number scramble should be the fixture that proves the joiner refuses to guess.
+- Page scope for README rows is theme-level unless the description says otherwise (e.g. `first_order_ui` CMP-01 "present in both pages", CMP-02 "Kit only" — that scope text lives *inside the description* and must survive into the index; see Pitfall 6). Don't fabricate per-page attribution for README rows.
+- Validator warnings (not yet errors): duplicate raw id within one theme+page scope; gap in a theme's CMP numbering. Document the rule the index depends on: **CMP ids are append-only; renumbering is a breaking change** — and make WORK-11's skeleton assign the *next* id, never renumber (Pitfall 8).
+- Frozen-HTML constraint means mismatches are *reported*, not fixed: the index's job is to surface `yumeroom_ui`'s scramble as known-unmatched, not to edit either side into agreement.
 
 **Warning signs:**
-- `git diff index.html` shows manual edits unrelated to a manifest change.
-- A folder exists on disk but not in the manifest (or vice versa).
-- Card count in gallery ≠ number of `<theme>_ui/index.html` on disk.
-- Re-running the generator produces a non-empty diff (non-deterministic output).
+- Index contains a single global `CMP-01` entry, or component counts *decrease* when a second page's hooks are added (false merging).
+- `yumeroom_ui` environment-controls shows the sleep-score description (wrong join on UI-02).
+- Two themes' "Header" components share an entry; or `wipeout_ui` shows exactly 12 components when 7 hook entries were also scanned.
 
 **Phase to address:**
-**Phase 4 (Manifest + generator).** Success criterion: `node scripts/build-index.js --check` is clean on a fresh clone and CI-freely (a pre-commit habit or a documented manual step, since there's no CI build).
+**CATL-12 phase** — identity scheme and reconciliation policy decided before the parser's output is rendered anywhere; fixtures from `yumeroom_ui`, `wipeout_ui`, `gundam_ui` mandatory.
 
 ---
 
-### Pitfall 6: A heavy iframe gallery that freezes the page or fails on mobile — every preview is a full self-contained mockup with its own RAF loop, Web Audio, and CDN fetches
+### Pitfall 6: Hook coverage gaps presented as completeness — absence of evidence rendered as evidence of absence
 
 **What goes wrong:**
-The "live iframe preview" is the showcase, but each mockup is an **entire app**: `requestAnimationFrame` animation loops, `AudioContext` instances, Tailwind CDN + Google Fonts loads (third-party network), `position:fixed`/`100vh` layout, and scrollbar styling. Put **all 17** in a single gallery page and:
-- The page spawns **17 RAF loops + 17 network pipelines + possibly 17 AudioContexts** → jank, high CPU, mobile Safari thermal throttling, and the user's first paint blocked on 17 Tailwind CDN requests (Tailwind CDN is a JS JIT — slow).
-- Each iframe is a **separate browsing context with its own layout viewport**; `position:fixed`/`100vh` in `metro_ui`, `yumeroom_2000…`, `industrial_telemetry…` position against the **iframe box**, not the screen — so fixed headers, full-height columns and 100vh sections get clipped or doubled inside a short thumbnail (typically 16:9 ~ 300 px tall).
-- On **slow/offline** mobile, the Tailwind/Fonts CDN fails and the mockup renders unstyled behind a spinner — with no fallback because the iframe shows nothing, not an error.
+The component index's credibility problem: HTML hooks exist for only a minority of themes (`gundam_ui` 7, `yumeroom_ui` 7 per page, `wipeout_ui` reference page 7 — and that last one contradicts the working assumption that only two themes have hooks, which is itself the warning). `first_order_ui` is a purpose-built component kit with **zero** hooks. Three themes have neither CMP rows nor hooks. An index that lists "components found" per theme without coverage signalling will be read — by humans and especially by AI consumers — as "components that exist". Concrete sub-pitfalls:
+- **False positives from text mentions.** `yumeroom_ui` pages contain CSS selectors `body.ai-blueprint-active [data-ui-component] {…}`, a JS template string mentioning `data-component-id`, and prose `<code>data-component</code>` (`gundam_ui/index.html:69`). The root `index.html` embeds the yumeroom *prompt text* mentioning `data-ui-component` in baked JSON. A loose regex over the wrong file set counts all of these as hooks.
+- **False negatives from attribute shapes.** Single-quoted or unquoted attributes, attributes split across lines, and the secondary attributes (`data-component-id`, `data-component-role`) that carry the human-readable labels in `yumeroom_ui` are easy to miss with a double-quote-only pattern — silently dropping exactly the themes that *did* hook up.
+- **Double counting across pages.** The same 7 yumeroom slugs exist in both pages; `wipeout_ui`'s reference page re-describes the main page's zones. Scanning "all HTML in the folder" and counting raw matches inflates totals and duplicates entries with conflicting metadata.
+- **Descriptions stripped of caveats.** Index entries reduced to `{name, id}` lose the sentences that say a control is decorative/frozen/kit-only (Pitfall 4 ground truth: `tape_deck_ui`, `cyberpunk_ui`, `blueprint_cad_ui`, `financial_audit_ui` READMEs). AI consumers then treat inert controls as interactive components — the precise misreading the READMEs were written to prevent.
 
 **Why it happens:**
-Embedding "one mockup" works great, so people assume "N mockups in a grid" is the same thing ×N. They forget each frame is a full app and that iframe viewport ≠ viewport.
+"Aggregate every `data-component` entry" (the original CATL-12 wording) sounds like a grep. But hook *presence* in this repo is historical accident, not coverage: two themes were authored with AI-isolation in mind, one reference page was retrofitted, the kit was exempted by the frozen-HTML rule. A grep returns a confidently-shaped subset and hides its own blind spots.
 
 **How to avoid:**
-- **One iframe, not N.** The gallery is a **card grid of static info** (title, theme, palette, component count, "Open" link) + a **single preview iframe** shown on demand (click a card → that mockup loads into the large preview). This is the single biggest protection for performance and for the mobile constraint.
-- If a multi-preview grid is insisted upon, **lazy-load iframes via `loading="lazy"`** and only mount on intersection — but expect `position:fixed` mocks to look broken in small frames regardless.
-- **Give the preview a generous, realistic viewport** (≥ ~820 px tall, full content width) so `100vh`/`fixed` mocks render coherently. Document that thumbnails are a compromise for mocks designed at a specific viewport.
-- **Provide a visible, always-present "Open mockup in new tab" link on every card** (Constraints: graceful degradation). This is the primary fallback when CDN/iframe fails; do not rely on the iframe to show errors.
-- Consider a lightweight loading state in the preview shell and a short `title`/`explanation` so users understand the frame.
+- Scan **manifest pages only** (the single scope definition the whole system already uses) — never the root generated page, never stray sibling HTML. Attribute pattern anchored on the attribute itself (`data-(?:ui-)?component\s*=\s*["'][^"']*["']`, plus capturing adjacent `data-component-id`/`data-component-role` within the same tag), with fixtures proving CSS-selector and prose mentions are *not* counted.
+- The index schema/UI carries **per-theme coverage** explicitly: `{ readmeCount, htmlCountByPage, matched, readmeOnly, htmlOnly, status: "reconciled" | "readme-only" | "html-only" | "unindexed" }`, rendered as badges on the index page and fields in any JSON form. Totals copy must never claim "every component" — e.g. "components documented or hooked, per theme" with the unindexed themes named.
+- Validator *warning* for a built theme with neither CMP rows nor hooks (today: the three CMP-less themes and `first_order_ui`'s hooks) so the gap is visible debt in `validate --strict` output, not a silent zero. Not an error: fixing it would require editing frozen mockups, which is out of scope.
+- Index entries store the **full description text** (escaped at render time — descriptions contain `<header>`-like markup), so decorative/kit-only caveats travel with the entry into every downstream use.
 
 **Warning signs:**
-- Gallery `Performance`/Lighthouse: high TBT, many long tasks, main-thread saturated before interaction.
-- Mobile devices get hot / scroll stutters after the gallery loads.
-- Fixed headers in the preview appear in the wrong place or duplicated.
-- User reports "the preview is blank" while the "Open" link works — CDN blocked/offline.
+- Index claims hook coverage for `first_order_ui`, or lists `yumeroom_ui` components twice per slug with no page distinction.
+- Component counts include the root `index.html`'s baked prompt text.
+- A theme with a rich README component section shows "0 components" because it never got CMP ids.
 
 **Phase to address:**
-**Phase 3 (Pages gallery)** — make single-preview + cards the default architecture, lazy-load, add open-in-new-tab fallback. Verify on a phone and with DevTools network throttling.
+**CATL-12 phase** (coverage schema + scanner scope), with the validator warning added in the same phase so CATL-10 theme pages can link to the index honestly.
 
 ---
 
-### Pitfall 7: Assuming the iframe will be "just like opening the file" for audio/fullscreen/clipboard — or over-granting with `sandbox`/`allow` that breaks the mockups
+### Pitfall 7: Prompt-entry CLI mutates the manifest unsafely — the source of truth is one bad write from corrupt
 
 **What goes wrong:**
-Two opposite errors:
-1. **Under-permissioning (breaks functionality):** The default `sandbox` and Permissions Policy block capabilities in frames. If the gallery wraps mockups in `<iframe sandbox>` (a tempting "security" move), it disables scripts, and `localStorage`/`AudioContext` throw / `play()` rejects. Audio: all 18 files use Web Audio and rely on a user gesture — that works **same-origin**, but if the iframe is ever served **cross-origin** (custom domain, or the gallery moved to another host), the `autoplay` feature default allowlist is `self` and the Web Audio context will never run unless the iframe has `allow="autoplay"`. Fullscreen: no mockup currently calls `requestFullscreen()`, but if one is added, cross-origin frames need `allow="fullscreen"` / `allowfullscreen`. Clipboard: `metro_ui` uses `window.location.href` in a copy fallback and `navigator.clipboard` patterns require `allow="clipboard-write"` in cross-origin frames.
-2. **Over-permissioning / wrong knob:** Adding `sandbox` without `allow-scripts allow-same-origin` breaks everything; adding `allow-scripts allow-same-origin` **together** negates the sandbox's protection (can reach the parent origin). Copy-pasting an `allow="autoplay; fullscreen"` snippet from a video-player example grants permissions the mockups don't need.
-
-**Key nuance for THIS repo:** The Pages gallery and the mockups are **same-origin** (`https://c-fu.github.io/kracked_designs/index.html` iframing `https://c-fu.github.io/kracked_designs/<theme>_ui/index.html`). Same-origin iframes are **not** blocked for fullscreen (default `self`) and autoplay is permitted **if** the user has gestured — so most `allow`/`allowfullscreen` scaffolding is **unnecessary here and often unnecessary noise**. The real trap is people adding them "to be safe" and the `sandbox` attribute breaking the demos.
+WORK-10 makes `mockups.json` machine-written. The manifest's invariants are enforced by `validateManifestShape` (`manifest.mjs:57-162`) but only *when something loads it* — a CLI that writes first and validates never (or exits 0 regardless) can persist a tree that every later command rejects, with a whole-file diff burying the actual change. Specific failure modes:
+- **Invariant violations by default values:** duplicate `id`/`folder` (append without upsert check), `order` collisions (rendering sorts by `order` — ties make card order depend on sort stability and file position), palette guessed from HTML CSS (Tailwind arbitrary values like `text-[#6BFF6B]` in `yumeroom_ui` are not a palette; the validator demands 1–6 strict `#RRGGBB` hexes), exactly-one-default-page violated by appending a sibling page, Windows backslashes in a typed folder path failing the POSIX check (`manifest.mjs:146-158`) *after* the write.
+- **Provenance flipped by default.** `prompt_reconstructed` must be an explicit author choice: defaulting it either way lets WORK-10 mint a "verbatim" prompt that was reverse-written, and DOCS-01's bidirectional marker check then forces a README to lie in whichever direction disagrees. The CLI, not the author's memory, must demand the flag.
+- **Prompt text mangling.** Prompts contain quotes, `$`, backticks, unicode and emoji. Through PowerShell 5.1 argument quoting (a documented hazard in `.planning/STATE.md`) a `--prompt "…"` argument can arrive truncated or substituted; through a file it can arrive multi-line with CRLF. Multi-line breaks the README parity check's single-line prompt extraction (`validate.mjs:387-391` — returns `null`, gate passes, parity unguarded) and makes the public JSON prompt ugly. BOM/CRLF from a PowerShell-saved prompt file compounds it (`CHK-06` warns on JSON BOMs).
+- **Non-atomic, reformatting writes.** `writeFile` directly over `mockups.json` with a differently-formatted serialisation (key order from a hastily-built object literal, inline vs expanded arrays) turns a one-entry addition into a 28 KB diff — unreviewable, and `git checkout mockups.json` becomes the tempting "fix" that discards the entry. An interrupted write leaves truncated JSON with no recovery short of git.
+- **Workflow staging lie.** A prompt-entry that succeeds while the mockup file, folder, or README doesn't exist yet leaves `validate --strict` red for reasons unrelated to the prompt — authors learn to ignore the gate, which is how all gates die. Note `draft` entries with pages *do* appear in the catalogue (`render.mjs:108-111` filters only `seed`), so a half-staged entry can go publicly live.
 
 **Why it happens:**
-Most iframe guidance online is written for **cross-origin** embeds (YouTube, game portals). Copying it into a same-origin catalogue mis-applies the permissions model.
+`mockups.json` looks like plain data a script can append to. Its real contract — shape validation, POSIX paths, one-default-page, prompt provenance, deterministic formatting — lives across `manifest.mjs`, `validate.mjs` and `render.mjs`, and a CLI written against the JSON alone re-derives none of it.
 
 **How to avoid:**
-- **Do not add `sandbox` to the mockup iframes.** They are first-party code; sandboxing them breaks scripts/storage/audio and buys nothing against your own content.
-- **If you add `allow`/`allowfullscreen` at all, only add what a specific mockup needs, and confirm it's still same-origin.** For the current same-origin gallery, **no `allow` attributes are required**; add `allow="fullscreen"` **only** if a future mockup calls `requestFullscreen()` *and* the site moves cross-origin.
-- **Gesture-gate audio in the shell:** since all mockups already attach a gesture handler, don't autostart anything; if you add a "start" overlay on the preview for reliability, keep it optional and never block the "Open" link.
-- If the site ever gets a custom domain or is mirrored on another origin, revisit this pitfall explicitly (cross-origin → add `allow="autoplay; fullscreen; clipboard-write"` as needed).
+- Mutate a copy, then run the **existing** `validateManifestShape` (and ideally a findings pass scoped to the new entry: folder/page/README existence) *before* writing; refuse to write on failure and print the specific invariant. Write via temp-file + rename in the same directory; serialise with the file's established style (2-space indent, insertion key order matching existing entries, trailing LF, no BOM).
+- **Upsert semantics with explicit flags:** refuse to append when `id` or `folder` already exists unless `--update` is given; allocate `order` as max+1; require `--reconstructed|--verbatim` (no default); accept prompt via `--prompt-file` (preferred; trim BOM, normalise CRLF, collapse to single-line whitespace — matching the normalisation `promptMatches` already applies) as well as `--prompt` for short prompts.
+- Normalise every path through `normalisePath` before it touches the manifest; reject `--folder` values that aren't a single `<subject>_ui` segment.
+- Print a **diff preview / dry-run** (`--dry-run` default-off but documented) showing the exact entry JSON that will be added, and finish with the commands to run next (`generate`, `validate --strict`) — the CLI's success message is the workflow documentation.
+- Never create/move mockup files or folders in WORK-10: recording a prompt and placing the artefact are separate author steps; the CLI should *check* for the folder/page and warn (not auto-create), keeping the frozen-HTML and `git mv` disciplines intact.
 
 **Warning signs:**
-- Console: `play() failed because the user didn't interact`, `AudioContext was not allowed to start`, `SecurityError` on storage, or `requestFullscreen` `TypeError` — only appears on the deployed site, not `file://`.
-- A mockup works opened directly but is silent/inert in the gallery (or vice versa).
-- A `sandbox` attribute present without `allow-scripts`.
+- A prompt-entry commit diffs most of `mockups.json`; `validate` fails immediately after a "successful" entry; two entries share an `order`.
+- A new entry's prompt appears verbatim in the catalogue but its README (once written) carries a mismatched reconstructed marker.
+- `catalogue.json`/index regeneration after entry shows the new theme before its README exists.
 
 **Phase to address:**
-**Phase 3 (Gallery)** — decide the embed security posture (no sandbox; no `allow` while same-origin), document the same-origin assumption, and verify audio + copy + any fullscreen on the real `*.github.io` URL.
+**WORK-10 phase** (authoring workflow), deliberately **last** in v1.1: it must emit entries that already satisfy the CATL-10/11/12 artifact gates, so those gates need to exist first. Reuse `manifest.mjs` validators rather than re-implementing any invariant in the CLI.
 
 ---
 
-### Pitfall 8: Iframe viewport ≠ window — top-level assumptions, `window.location`, and scrollbars behave differently inside the frame
+### Pitfall 8: Skeleton READMEs that pass every structural gate and lie about the content
 
 **What goes wrong:**
-A handful of mockups (and the gallery shell itself) make assumptions that are true top-level and subtly false in a frame:
-- **`window.location.href` in a copy fallback** (`metro_ui/index.html:2017`) copies the **iframe's** URL on the deployed site — which is technically correct, but if the shell ever wraps or proxied the mockup, it'd be wrong. Low-risk today, but a known "looks fine, copies a weird URL" trap.
-- **`position:fixed` + `100vh`** (Pitfall 6) are viewport-relative to the **iframe**, not the browser — fixed footers/headers may sit at the bottom of the thumbnail or overlap.
-- **`::-webkit-scrollbar` styling** (in 5 files) only applies if the iframe actually scrolls; many gallery shells expect the page to scroll, but the mockup's `100vh` content means the **inner frame** scrolls and the **outer page doesn't move** → users scroll over the preview and the gallery beneath doesn't advance (scroll chaining), or the mockup is cropped.
-- **`document.documentElement`** sizing (`yumeroom…`, `metro_ui`, `yumeroom_ui`) reflects the frame's document — fine for self-contained mocks, but any shell that tries to "measure" the mockup from the **parent** (e.g. auto-sizing the iframe via `scrollHeight`) is blocked by same-origin-in-name-only failures if ever moved cross-origin.
+WORK-11 generates a README "skeleton from a new mockup's structure". The existing DOCS-01 gate is purely structural — six heading regexes, a marker agreement check, and a prompt-parity check that *skips itself* when no quoted prompt is found (`validate.mjs:371-391`) — and it skips seeds entirely. A skeleton of empty headings and `TODO` prose therefore passes `validate --strict` while asserting nothing, and the catalogue's core promise ("here is its prompt, design language, palette, components") is quietly broken by a file that looks done. The generator's temptations make it worse:
+- **Invented structure:** deriving CMP rows from DOM sections/tags/classes (`<header>`, `<aside>`, first `<section>`) mints component ids and names the frozen HTML never declares — the inverse of Pitfall 5's stale ids: *aspirational* ids that no hook or authored README backs, which CATL-12 then indexes as fact.
+- **Invented translation:** auto-filling the Visual & Material Translation table by pairing reference filenames with guessed UI effects fabricates provenance — the one table whose entire job is honest attribution.
+- **Guessed identity:** `<title>` text as the theme title, arbitrary-value hexes as the palette, inferred density from element counts — each plausible, each capable of being wrong in the permanent record.
+- **Heading drift:** emitting a heading variant the validator accepts but the CATL-12 parser doesn't scope (or vice versa) makes new themes unindexable from birth. The validator accepts `Visual & Material…` *or* `Visual and Material…` etc. (`validate.mjs:318-325`); a skeleton must emit the exact canonical strings the parser constants define.
+- **Overwrite risk:** "generate skeleton" run in an existing theme folder clobbers an authored README — data loss dressed as scaffolding, with git as the only recovery.
 
 **Why it happens:**
-You test by double-clicking the HTML (top-level window). The iframe is a different environment and nobody re-tests *inside* the gallery on a phone.
+A skeleton *should* be mostly empty — that's its purpose. The pitfall is that this repo's gates can't currently distinguish "honestly empty, awaiting author" from "authored and true", so the path of least resistance (generate → validate green → commit) ships placeholders as documentation, and the prompt-formula teaching artefact starts teaching from templates nobody filled.
 
 **How to avoid:**
-- Treat each mockup's **intended viewport as documentation** (add it to the README template: "designed for ≥ 1280×800 desktop") and render the preview at that size.
-- For the shell: prefer **one large, generously sized preview** (Pitfall 6) over cramped thumbnails, and **don't try to auto-measure** the mockup from the parent. If you must resize, do it explicitly from a manifest-provided height.
-- For scroll: make the preview shell **the scroll container** at a fixed, tall height; document that inner scrollbars are intentional. Avoid embedding mockups in cells so short that their fixed/100vh elements dominate.
-- Leave the `window.location.href` copy fallback alone (non-destructive) but **test it in the gallery**: the copied value should be the mockup's own Pages URL, which is desirable.
-- **Re-test every core interaction on the live site inside the gallery on mobile**, not just desktop file://.
+- Skeleton = **facts + explicit holes**: emit only machine-verifiable facts (manifest title/folder, actual page filenames, actual reference filenames, the manifest prompt blockquoted verbatim — WORK-10 must run first), and mark every authored-content section with `TODO(author): …` lines plus an HTML comment header `<!-- SCAFFOLD: skeleton generated …; remove markers as you author -->`. Component section gets the canonical heading and either rows parsed from *existing* hooks/CMP (rare for a new mockup) or a single TODO row — **never invented CMP ids**; translation table gets headers + a TODO row, never fabricated pairs.
+- Add a validator code (e.g. `DOCS-02-scaffold-marker` / placeholder detection) that **errors while scaffold markers remain**, so a skeleton alone cannot merge green — the author fills the holes, markers come out, gate goes green for true reasons. (Seed skipping must not exempt a scaffolded theme once it has pages: the existing seed-skip is the loophole to close for `status !== 'seed'` entries carrying markers.)
+- Refuse to overwrite an existing `README.md` without an explicit `--force`, and print the path it would write. Write UTF-8/LF via Node `writeFile` only (never a shell redirection that could add BOM/CRLF on Windows).
+- Single source for house headings: extract the section-heading constants/regexes into the shared lib both `validate.mjs` and the skeleton generator (and CATL-12 parser) import, so the three can never drift apart again.
 
 **Warning signs:**
-- Fixed elements appear at the top-left of the thumbnail or clipped.
-- Mouse wheel over a preview scrolls nothing / traps scroll.
-- "Copy" yields the gallery URL instead of the mockup URL.
-- Layout looks correct at full size but broken when embedded at 300 px tall.
+- A new theme README validates green while containing `TODO`, `lorem`, empty tables, or a prompt blockquote that doesn't match the manifest.
+- Generated CMP ids appear in a README whose mockup has no matching hooks.
+- Running the skeleton command twice changes an authored README.
 
 **Phase to address:**
-**Phase 3 (Gallery)**, with a Phase 1 documentation note (record intended viewport per mockup so the gallery can size correctly).
+**WORK-11 phase**, after WORK-10 (prompt must exist to quote) and after CATL-12's parser constants exist to share. Includes the small `validate.mjs` addition for scaffold markers.
 
 ---
 
-### Pitfall 9: "Fixing" mojibake / "tidying" HTML during the move — encoding corruption and non-destructive-constraint violations
+## Moderate Pitfalls
+
+### Pitfall 9: Seed / draft / multi-page semantics diverge across the new artifacts
 
 **What goes wrong:**
-The repo already has mojibake (`�?"`) in `shoes_ui/README.md`, `metro_ui/README.md`, `.gitattributes` comments, and `.gitignore` comments. A reorganisation that touches these files is a magnet for two failure modes:
-1. **Accidental re-encoding:** Saving any text file through an editor/tool at the "wrong" encoding (e.g. Windows-1252 ↔ UTF-8 round-trip) **doubles the damage** — mojibake becomes *double* mojibake (`Ã¢â‚¬â€œ`), or a clean file becomes corrupt. Git's `.gitattributes` here sets `*.md text eol=lf` but **not** `working-tree-encoding`, so Git will happily normalise line-endings only — it will neither fix nor protect the character encoding.
-2. **Scope creep into HTML:** While moving/copying, someone "fixes" an em-dash in a mockup body or tweaks styling — violating "no mockup's HTML may be edited for aesthetics."
-
-**Why it happens:**
-The mojibake is visible and ugly, so it *looks* like a trivial thing to clean. It is not trivial: it's an encoding problem, and fixing it wrong is worse than leaving it. Also, moving text files through `git mv` is safe; moving them through copy-paste/editor "save as UTF-8" is not.
+v1.0 encodes status policy ad hoc: the grid excludes seeds, the docs check skips seeds, `draft` behaves like `live` for cards, and "variants" are `pages[]` inside an entry — except where v1.0 split them into separate entries (`cyberpunk_light_ui`). Each new artifact re-deciding these questions produces contradictions: a per-theme page for the seed theme listing zero variants (or the roadmap quietly shipping 21 theme pages while claiming one per theme of 22), a component index that indexes the seed's non-existent pages, a `catalogue.json` whose count matches neither the grid nor the manifest (Pitfall 3), a draft theme publicly previewable via its theme page before its README exists.
 
 **How to avoid:**
-- **Do NOT wholesale "fix" mojibake unless it's an explicit, separate task with a known correct source encoding.** Determine the original encoding (likely UTF-8 text that was decoded as CP1252) and repair **only** with a deliberate conversion that you diff and visually verify; if uncertain, **leave it** and log it (it's already known).
-- **For READMEs you're rewriting anyway** (the 16 reconstructed-prompt READMEs), write **fresh in UTF-8** rather than "repairing" — author correct em/en dashes directly; don't copy the corrupt bytes from the old files. Verify the written file opens as UTF-8 (`Get-Content -Encoding utf8` / `file`).
-- **Add a guard:** `git diff --numstat` should show equal/small line deltas; a "move" that shows every line changed indicates re-encoding. Also a pre-commit `grep` for U+FFFD (`�`) in `.md` to flag new damage.
-- **HTML: don't touch it.** `git mv` moves bytes untouched; verify with SHA-256 that each moved mockup is byte-identical to the source. Any SHA mismatch on an HTML file is a bug in the move, not an improvement.
-- Consider adding `* text=auto` or explicit `working-tree-encoding=UTF-8` to `.gitattributes` **only after** confirming files are valid UTF-8; otherwise you'll move the corruption blindly.
+One shared visibility/policy helper (e.g. `catalogueEntries(manifest)` in the manifest lib) consumed by root renderer, theme pages, public JSON mapper and component index, with the seed/draft decision per artifact documented in one place. Tests per status: seed → theme page absent-or-references-only (decided, not emergent), JSON shape per Pitfall 3, index coverage `unindexed`. Theme pages must enumerate `entry.pages` with their manifest `label`s (e.g. yumeroom's "Isolated Components" default vs "Full Mockup") — never present `index.html` as "the mockup" by default assumption, and never scan the folder for variants.
 
-**Warning signs:**
-- `git diff` for a "moved" text file shows all lines changed (re-encoded) vs. a pure rename.
-- A README now contains doubled `Ã¢â‚¬` sequences.
-- HTML file SHA-256 changes across the move.
-- A replacement character (`�`) count increases.
+**Warning signs:** inconsistent counts across artifacts (22 manifest / 21 cards / 20 theme pages with no explanation); a seed URL serving a variant list of nothing; a draft theme reachable from its theme page but absent from search.
 
-**Phase to address:**
-**Phase 1 (moves — keep bytes untouched, verify SHA)** and **Phase 2 (README authoring — write UTF-8 fresh, don't repair)**. Explicitly out-of-scope: repairing existing mojibake in mockups/`shoes_ui`/`metro_ui` (log it as a known issue in `references/INDEX.md` or a TODO), unless the user asks for a dedicated cleanup task.
+**Phase to address:** **foundation/CATL-11 phase** (policy helper + JSON decision), applied by CATL-10 and CATL-12 thereafter.
+
+### Pitfall 10: New artifacts inherit the root page's baked-data habits
+
+**What goes wrong:**
+`render.mjs` embeds catalogue data as JSON inside a `<script>` with `<` escaped to `\u003c` (`render.mjs:89-105`) — correct for inline embedding, wrong to copy into a `.json` file (consumers get `\\u003c` literals in prompt text) and wrong to skip for component descriptions rendered into HTML (authored `<header>` text becomes live markup). Theme/index pages reusing root helpers by copy-paste inherit the wrong variant per context; reusing them by import without checking assumptions (`orderedPages` default-first sort, seed filtering) silently encodes root-grid policy into data endpoints.
+
+**How to avoid:** reuse *pure* helpers deliberately (`esc()` for HTML text/attributes, `normalisePath`, policy helper from Pitfall 9); keep JSON serialisation separate from HTML embedding (plain `JSON.stringify` for files, `\u003c` escaping only for inline `<script>`); test that a prompt/description containing `<`, quotes and unicode round-trips correctly in both the HTML and JSON artifacts.
+
+**Warning signs:** literal `\u003c` in `catalogue.json`; a component description rendering as an actual `<header>` element on the index page.
+
+**Phase to address:** **CATL-10/CATL-12 phases** (where HTML rendering of new text occurs).
 
 ---
 
@@ -284,120 +285,82 @@ The mojibake is visible and ugly, so it *looks* like a trivial thing to clean. I
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |----------|-------------------|----------------|-----------------|
-| Reorganise before committing a verbatim baseline | Faster start; no "extra" commit | No rollback point; history attributed to reorg date; can't prove renames | Never — baseline commit first |
-| Hand-edit the gallery `index.html` | No need to run the script | Manifest drift; gallery ≠ tree; AI consumers see stale catalogue | Only in the very first static prototype, before the generator exists |
-| Commit the raw 4 large MP4s "for completeness" | Visual reference preserved | +91 MB history forever; Pages bandwidth/size bloat; painful to remove | Only if user explicitly accepts >100 MB repo — otherwise never |
-| `sandbox` iframes "to be safe" | Feels secure | Breaks scripts/storage/audio; mockups inert in gallery | Never for first-party mockups |
-| Copy instead of `git mv` | Slightly faster/more forgiving in Explorer | Duplicate content, lost rename detection, "where is the original?" | Never |
-| Add `.nojekyll` "later" | Nothing to remember up front | README→index.html collisions + `_`-path 404s appear only after deploy | Never — add in baseline commit |
-| Leave existing mojibake in READMEs alone | Zero risk | Ugly titles; but re-encoding risks double damage | Acceptable — but log it; do not "fix" by editor save |
+| Dump `mockups.json` verbatim as `catalogue.json` | One-liner; always "in sync" | Publishes `note`s/ephemera, seed-crash shape, ties public API to internal schema (Pitfall 3) | Never |
+| Per-artifact `--check` commands (`generate-json --check`, …) | Each feature ships independently | Authors run the one habit they know; other artifacts drift ungated (Pitfall 1) | Never — one `generate --check` |
+| `line.split('|')` CMP parser | Works on the first README tried | Mis-parses real descriptions, drops `gundam_ui`, ghosts entries from prose (Pitfall 4) | Never |
+| Join components by number/name similarity across CMP/UI/COMP schemes | Index looks complete | False merges (`yumeroom_ui` scramble, `wipeout` COMP≠CMP) presented as fact (Pitfall 5) | Never |
+| Scan every `.html` in theme folders for hooks | Catches pages the manifest forgot | Counts CSS/prose mentions, double-counts sibling pages, indexes the generated pages themselves (Pitfall 6) | Never — manifest pages only |
+| Skeleton with invented CMP rows / translation pairs | README looks finished instantly | Fabricated provenance in the teaching artefact; unbacked ids indexed as fact (Pitfall 8) | Never |
+| CLI writes manifest, validates "later" | Entry appears in one command | Corrupt source-of-truth persists; whole-file reformatting diffs (Pitfall 7) | Never |
+| Timestamps (`generatedAt`) in artifacts | Feels transparent | `--check` permanently red or permanently weakened (Pitfalls 1, 3) | Never |
 
 ## Integration Gotchas
 
 | Integration | Common Mistake | Correct Approach |
 |-------------|----------------|------------------|
-| **GitHub Pages (branch deploy)** | Assuming static passthrough | Jekyll processes the branch: `README.md`→`index.html` collision with mockup `index.html`; `_` files dropped. Add root `.nojekyll`. |
-| **GitHub Pages limits** | "119 MB is fine, it's under 1 GB" | 1 GB is *published site* + *repo*; 100 MB is a hard file block; 100 GB/month is soft bandwidth. Four MP4s ≈ 91 MB will compound with every re-sort. Exclude/lazy-load heavy media. |
-| **Pages project-site URLs** | Writing absolute `/mockup.html` links | Project site lives under `/kracked_designs/`; use **relative** links (from a generated manifest), never root-absolute. |
-| **iframe embedding (same-origin)** | Copying cross-origin `allow="autoplay; fullscreen"` snippets or adding `sandbox` | Same-origin: no `allow` needed; fullscreen default is `self`; audio gated by user gesture. Do not sandbox. |
-| **Tailwind CDN + Google Fonts inside iframe** | Expecting them to load offline / fast | Each iframe re-fetches CDN; offline → unstyled. Gallery must offer "Open" link and lazy-load previews. |
-| **Web Audio in iframe** | Autoplaying sounds on load | Mockups already gesture-gate; keep it; never autoplay in the shell preview. |
-| **`window.location.href` copy fallback (`metro_ui`)** | Copying gallery URL instead of mockup URL | Same-origin iframe copies the mockup's own URL — correct; verify in deployed gallery. |
-| **Windows + `git mv` + case/long paths** | Case-only folder renames lost; long paths fail | Use `git mv -f`/`git config core.ignorecase false` care; prefer distinct lowercase slugs; the existing all-lowercase `_ui` convention helps. |
+| GitHub Pages project subpath (`/kracked_designs/`) | Root-absolute or root-authored links from deeper pages | `relHref(fromDir, …)` from the emitting file's directory; no leading `/` (Pitfall 2) |
+| `file://` local preview | Assuming `fetch('catalogue.json')` works from disk (it doesn't — opaque origin) | Public JSON is an HTTP-context endpoint; document that, and keep HTML artifacts fetch-free as v1.0 does |
+| AI/tooling consumers of `catalogue.json` | Treating reconstructed prompts as verbatim; caching a pre-v2 shape | Preserve `prompt_reconstructed`; envelope + additive-only versioning; document in root README (Pitfall 3) |
+| Theme folder URL | Expecting `<folder>/` to serve the theme page | It serves the mockup `index.html`; theme page is a distinctly named/linked file (Pitfalls 1–2) |
+| Root viewer hash routing | Deep-linking variants from theme pages by bare `#/…` on the wrong document, or an unmatched page silently falling back to page 0 | `../#/<folder>/<page>` viewer links + generator-side existence validation (Pitfall 2) |
 
 ## Performance Traps
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |------|----------|------------|----------------|
-| N full mockups iframed at once | 17 RAF loops, 17 CDNs, CPU pinned, mobile hot/slow | Single on-demand preview; lazy-load; cards otherwise | Immediately on mobile / mid-range laptops |
-| Every iframe loads Tailwind CDN | 17 slow JIT script fetches block preview | Single preview; lazy-load; accept that each frame pays for CDN once only when opened | ~5+ frames visible simultaneously |
-| `position:fixed`/`100vh` mocks in short thumbnail frames | Clipped fixed bars, doubled height, broken layout | Large realistic preview viewport (≥ ~800 px tall) | Any frame shorter than the mockup's design height |
-| Heavy reference media in gallery (or bloating Pages) | Slow first load; Pages bandwidth/quota pressure; 10-min deploy timeout risk | Don't embed; compress/lazy-load; keep big MP4s out of the served site | First visitor on 3G; or a few thousand gallery views |
-| Re-rendering the whole gallery per keystroke/filter | Jank when filtering | Static generated HTML; filter with CSS/show-hide, not re-render | Large catalogue with live search |
-| Non-deterministic generator output | Every run "changes" index.html; noisy diffs | Sort keys; fixed formatting; `--check` mode | First time you re-run after any change |
+| Per-theme pages embed a live iframe per variant | Theme page loads N Tailwind CDN bundles + RAF loops | List variants as links (direct + viewer deep links); at most the existing one-lazy-iframe semantics if embedded at all (Pitfall 2) | Immediately on mobile for multi-page themes (`wipeout_ui` ×3) |
+| Component index re-scans/re-renders per keystroke or embeds everything inline | Jank on a few-hundred-entry index | Static generated HTML/JSON; filter client-side over the baked/loaded data; index built at generation time, not request time | ~200+ entries with naive DOM rebuilds |
+| `catalogue.json` + index + 21 theme pages re-emitted with timestamps | Perpetual diffs, cache churn | Deterministic, timestamp-free output (Pitfall 1) | First `generate --check` after generation |
 
 ## Security Mistakes
 
 | Mistake | Risk | Prevention |
 |---------|------|------------|
-| Adding `sandbox allow-scripts allow-same-origin` "for safety" | Negates sandbox; false sense of security; may break storage/audio | Don't sandbox first-party content; understand the pair is unsafe together |
-| Treating mojibake "fix" with an external online converter | Pastes private prompts/notes to a third-party service; may reintroduce corruption | Repair locally with known encoding; or rewrite fresh in UTF-8 |
-| `git add -f` to force-commit ignored media/`.env` by accident | Leaks secrets (`git.env`, `.env` are gitignored *and* `-diff` in `.gitattributes`) into history | Never `git add -f` broadly; commit specific paths; audit `git status` before commit |
-| Committing `git.env` (PAT holder) during a bulk `git add -A` | PAT leak, unrecoverable in history | Confirm `.gitignore` covers it (it does) and inspect staged list; prefer `git add -A -- ':!git.env'` style checks |
-| Linking untrusted external videos/images in gallery | Referrer leakage / mixed content | Self-host small assets; `rel="noopener"` on external links |
+| Publishing manifest `note` fields / local paths in `catalogue.json` | Internal annotations (gitignore layout, parked assets) become public API surface | Whitelist mapper excluding `note` (Pitfall 3) |
+| Component descriptions/prompts rendered into HTML unescaped | Authored markup (`<header>`, `#ids`) breaks layout or injects elements | `esc()` every README-derived string at render (Pitfall 10) |
+| Authoring CLIs accepting raw folder/path args | Path traversal (`../` segments, absolute Windows paths) writing outside the theme folder or corrupting POSIX manifest paths | `normalisePath` + single-segment `<subject>_ui` enforcement before any write (Pitfall 7) |
+| Skeleton generator overwriting authored READMEs | Irreversible loss of authored documentation (git recovery only) | Refuse without `--force`; print target path (Pitfall 8) |
 
 ## UX Pitfalls
 
 | Pitfall | User Impact | Better Approach |
 |---------|-------------|-----------------|
-| Blank preview when CDN blocked / offline | Users think mockup is broken | Always-visible "Open mockup" link; loading/fallback text in preview shell |
-| Cramped 300 px-tall thumbnails for 100vh mocks | Design looks bad, misrepresents work | One large preview; cards hold info not live frames |
-| No filter/category in a 17+ card catalogue | Hard to find "the one that looks like X" | Category chips + palette swatches generated from manifest |
-| README link dead (`vectra-tread-landing.html`) | Broken navigation; looks unmaintained | Fix to `index.html`/`./`; verify all links on deployed site |
-| Mojibake in visible README titles (`VECTRA // TREAD �?" …`) | Looks sloppy / unprofessional | Rewrite reconstructed READMEs fresh; log legacy files |
-| Auto-playing sound when previewing | Jarring; browser blocks anyway | Require click; gesture-gated audio only |
+| Component index implies completeness | Users/AI trust that unlisted = nonexistent; `first_order_ui` looks component-free | Per-theme coverage badges/status; honest totals copy (Pitfall 6) |
+| Decorative controls listed as working components | AI consumers wire up inert controls; users file "broken" reports against frozen mockups | Full descriptions travel into the index; caveats preserved (Pitfalls 5–6) |
+| Theme page lacks a clear route back | `<folder>/` serves the mockup, "catalogue" links mis-target | Explicit labelled links: viewer deep link, direct file, README, root catalogue (Pitfall 2) |
+| Raw one-line `catalogue.json` | Humans opening the endpoint see a wall of text | 2-space pretty-print (Pitfall 3) |
+| Seed theme page with zero variants | Dead-end page that looks broken | Decided policy: omit or references-only, labelled as seed (Pitfall 9) |
 
 ## "Looks Done But Isn't" Checklist
 
-- [ ] **Baseline commit:** Every mockup/folder/reference is committed **verbatim before** any move — verify `git status` is clean before the first `git mv`.
-- [ ] **Rename detection:** `git log --follow <new-path>` reaches the baseline commit for a moved mockup.
-- [ ] **Byte fidelity:** SHA-256 of every moved HTML equals its original (no accidental edits/re-encoding).
-- [ ] **No collisions:** Exactly one `index.html` per theme folder; variants named `<theme>/light.html` / `dark.html` siblings, not duplicate `index.html`.
-- [ ] **No orphan duplicates:** `cyberpunk_hud_inventory_interface_dark.html` is resolved (duplicate of `cyberpunk_ui/index.html`) — not silently re-added.
-- [ ] **The 17th file accounted for:** `wipeout_enterprise_dashboard_dark_mode.html` is placed (or deliberately dropped), not forgotten.
-- [ ] **`.nojekyll` present at repo root** — and a theme folder URL serves the **mockup**, not the README.
-- [ ] **Canonical links:** Gallery/README links point to `<theme>_ui/` or `<theme>_ui/index.html`, never `README.md` and never the stale `vectra-tread-landing.html`.
-- [ ] **Every reference file is either referenced or logged:** compare `references/` + per-folder media against HTML/README references; unmatched → `references/INDEX.md`.
-- [ ] **Unreferenced heavy assets decided:** the three `JORDANTRIANGLEPF*.png` (~10.5 MB) and the four Wipeout MP4s are either excluded/compressed or explicitly accepted (Pitfall 3).
-- [ ] **Generator determinism:** `node scripts/build-index.js` twice → no diff; `--check` passes on fresh checkout.
-- [ ] **Gallery on a real phone:** one preview, lazy-loaded, scroll doesn't trap, "Open" works, audio gesture-gated, no broken layout in fixed/100vh mocks.
-- [ ] **Deployed-URL checks:** all links tested on `https://c-fu.github.io/kracked_designs/` (subpath), not `file://`; no 404s; no rendered-markdown-instead-of-mockup.
-- [ ] **No mojibake regression:** new READMEs are valid UTF-8; `git diff` shows pure renames for moved text files; HTML `�` counts unchanged.
-- [ ] **No secrets staged:** `git.env`/`.env` not in the commit; `git status --short` audited before each commit.
+- [ ] `generate --check` fails when *any* artifact is stale — mutate the manifest in a test and confirm root page, theme pages, `catalogue.json` and index are all reported, by name.
+- [ ] Deleting/renaming a theme leaves no orphan generated page detectable by the expected-set scan.
+- [ ] Every `href`/`src` in every generated artifact resolves from that artifact's directory; no leading-`/` URLs; every variant deep link targets an existing manifest page.
+- [ ] `catalogue.json`: envelope versioned, `note` absent, seed shape tested and documented, `prompt_reconstructed` intact, no absolute Pages URLs, no timestamps, golden-fixture test passes.
+- [ ] Component parser: `gundam_ui` (list format) yields 7 entries; a table-format theme yields its full count; CMP-less themes yield an explicit unindexed status; prose range mentions create no entries; CSS-selector/prose hook mentions are not counted.
+- [ ] Reconciliation refuses the `yumeroom_ui` UI-number join and the `wipeout_ui` CMP↔COMP join (flagged unmatched, not merged); no global bare-`CMP-01` key exists anywhere.
+- [ ] Prompt-entry dry-run shows a one-entry, format-stable diff; duplicate id/folder and missing provenance flag are refused; validate-after-write is part of the command's success path.
+- [ ] A fresh skeleton fails validation on its scaffold markers, contains no invented CMP rows or translation pairs, and a second run cannot overwrite an authored README.
+- [ ] Counts agree across artifacts or differ only by documented policy: manifest entries = JSON entries (per decision); theme pages = live themes (per decision).
 
-## Recovery Strategies
+## Phase-Specific Warnings
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Organised before baseline commit | MEDIUM | Commit current state now; future moves have a root. Lost provenance acceptable if documented in commit message. |
-| Half-moved / collision overwrote a file | LOW–MEDIUM | Re-run idempotent move script; recover overwritten file from git baseline or OS trash; add collision guard and re-run in dry-run first. |
-| Large MP4s committed to history | HIGH | `git filter-repo --path references/wip3out/*.mp4 --invert-paths` (or BFG), force-push, remove from manifest; coordinate if already public/Pages-deployed. |
-| README↔index.html Jekyll collision live | LOW | Add root `.nojekyll`; push; Pages rebuild; verify folder URL serves mockup. |
-| Mojibake doubled by re-encoding | MEDIUM | Revert the encoding-touched commit; re-author fresh UTF-8 from the *pre-damage* version (baseline) or a clean source; do not re-open in the same editor. |
-| `sandbox` broke mockups in gallery | LOW | Remove `sandbox` (and unneeded `allow`) from iframe; redeploy; re-verify audio/copy/fullscreen. |
-| Gallery drifted from manifest | LOW | Run generator to overwrite `index.html`; adopt `--check` guard; add reverse-scan for unlisted folders. |
-| Heavy gallery kills mobile | MEDIUM | Switch to single-preview architecture; lazy-load; test throttled; remove embedded video/images. |
+> v1.1 phases are not yet numbered in `.planning/ROADMAP.md` (only v1.0 is listed; STATE shows 0 phases defined). Names below are the recommended grouping; the roadmap creator assigns numbers. Recommended order: **(A) foundation + CATL-11 → (B) CATL-10 → (C) CATL-12 → (D) WORK-10/11**, because the artifact registry and public-schema freeze must precede everything built on them, and the authoring CLIs must emit formats the other three features have already defined.
 
-## Pitfall-to-Phase Mapping
-
-Phases assumed coarse (~4): **P1 Baseline + Reorganisation (moves, folders, `.nojekyll`, link fixes)** · **P2 Document (READMEs, prompts, reference matching/INDEX)** · **P3 Pages gallery (iframe preview, fallbacks)** · **P4 Manifest + zero-dep generator (repeatability)**.
-
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| No baseline → no history/rollback (P1) | P1 (first task) | Baseline commit exists; `git log --follow` reaches it; `git status` clean before moves |
-| Move collisions / duplicates / half-move (P2) | P1 (dry-run + idempotent script early) | File-count & SHA manifest: each source byte at exactly one destination; one `index.html` per folder |
-| Heavy media bloat (P3) | P1 (policy + exclusion) / P3 (lazy-load) | `git count-objects -vH` reasonable; Pages loads fast; big MP4s handled per decision |
-| Jekyll README→index.html / `_` 404s (P4) | P1 | `.nojekyll` at root; theme folder URL serves mockup; no `_`-path 404s on deployed site |
-| Gallery/manifest drift (P5) | P4 (and P3 consumes it) | `build-index.js --check` clean; folder scan == manifest == gallery count |
-| Heavy iframe gallery / fixed-vh clipping (P6) | P3 | Single preview + lazy-load; mobile perf OK; fixed mocks render in large preview |
-| iframe permissions: sandbox/allow audio-fullscreen (P7) | P3 | No `sandbox` on mockup iframes; audio/copy work on deployed URL; document same-origin assumption |
-| Viewport / fixed / location-quirk mismatch (P8) | P3 (+ viewport doc from P2) | Preview viewport matches documented size; copy fallback yields mockup URL; mobile scroll OK |
-| Mojibake corruption / editing HTML (P9) | P1 (byte-safe moves) + P2 (fresh UTF-8) | Moved HTML SHA unchanged; new READMEs valid UTF-8; `git diff` shows renames not rewrites; `�` count stable |
-| Stale/broken links (`vectra-tread-landing.html`) (P4) | P1 (fix during touch) / P3 (verify) | Link checker on deployed URL returns 200 for every card/README link |
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|---------------|------------|
+| A — Artifact registry + `catalogue.json` (CATL-11) | One-file gate stretched instead of rebuilt; verbatim manifest dump; seed shape by accident | Registry + set-equality `--check` first; whitelist mapper + golden test; seed decision encoded (Pitfalls 1, 3, 9) |
+| B — Per-theme variant pages (CATL-10) | `index.html` name collision; root-authored links one level too shallow; silent page-0 fallback | Frozen non-`index` filename; `relHref` helper + link-resolution test (Pitfalls 1, 2, 9) |
+| C — Component index (CATL-12) | Single-format parser; number-based joins; grep-counted hooks; completeness theatre | Dual-format parser + fixtures; composite keys + flagged-unmatched reconciliation; manifest-page scan + coverage schema (Pitfalls 4, 5, 6) |
+| D — Authoring CLIs (WORK-10/11) | Unsafe manifest writes; provenance defaults; skeletons that pass gates while empty/invented | Validate-before-write + atomic write + explicit provenance; facts-plus-TODO skeleton + scaffold-marker gate (Pitfalls 7, 8) |
 
 ## Sources
 
-- **Repo evidence (direct):** `git status --short`, `git log --oneline`, SHA-256 hashes (cyberpunk duplicate), file-size inventory (~119 MB, four 14.7–30.5 MB MP4s), relative-asset scan (zero local `src/href`), pattern scan (`window.top/parent`, `requestFullElement`, `localStorage`, `position:fixed`, `100vh`, `::-webkit-scrollbar`, `document.documentElement`, `window.location.href`), mojibake scan, `shoes_ui/README.md:36` dead link. HIGH confidence (observed, not inferred).
-- **GitHub Docs — GitHub Pages limits** (1 GB published site, 1 GB recommended repo, 100 GB/mo soft bandwidth, 10-min deploy timeout, 100 MiB file block): https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits — HIGH.
-- **GitHub Blog — Bypassing Jekyll on GitHub Pages (`.nojekyll`):** https://github.blog/news-insights/bypassing-jekyll-on-github-pages — HIGH.
-- **Community reports of README.md→index.html conversion & index.md-vs-README conflicts on Pages** (e.g. https://tatsuya-nonogaki.github.io/Straypenguins-Tips-Inventory/GitHub/github-pages-md-link-behavior.html ; https://github.com/orgs/community/discussions/22400) — MEDIUM (consistent across multiple sources, not one canonical doc line).
-- **MDN Permissions Policy — fullscreen** (default allowlist `self`; cross-origin needs `allow="fullscreen"`): https://github.com/mdn/content/blob/main/files/en-us/web/http/reference/headers/permissions-policy/fullscreen/index.md — HIGH.
-- **Chrome for Developers — Autoplay policy** (iframe delegation via `allow="autoplay"`; cross-origin iframes need delegation; same-origin allowed by default; `NotAllowedError` on gestureless `play()`): https://developer.chrome.com/blog/autoplay — HIGH.
-- **Chromium autoplay docs** (hosts embedding content: `allow="autoplay"` + prior user gesture): https://www.chromium.org/audio-video/autoplay — HIGH.
-- **iframe `sandbox` semantics** (no scripts/storage; `allow-scripts`+`allow-same-origin` negation): multiple (https://testiframe.com/blog/iframe-sandbox-attribute, https://iframe-detector.com/iframe-sandbox-attribute) — MEDIUM.
-- **iframe `allowfullscreen` / `allow="fullscreen"` requirement for cross-origin frames:** https://codeshack.io/references/html/allowfullscreen ; https://bugnet.io/blog/fix-html5-game-fullscreen-api-denied-cross-origin-iframe — MEDIUM (agrees with MDN).
-- **Same-origin implication:** derived from the project-site URL (`https://c-fu.github.io/kracked_designs/<theme>_ui/`) — HIGH (architectural inference from documented same-origin policy).
+- Repo inspection (2026-12-06, this research): `.planning/PROJECT.md` (v1.1 targets CATL-10/11/12, WORK-10/11, lines 11-19; constraints lines 64-70), `.planning/milestones/v1.0-ROADMAP.md` (deferred `data-component` hooks on `first_order_ui`, decorative controls documented-not-fixed), `.planning/milestones/v1.0-REQUIREMENTS.md:52-67` (v2 requirements now promoted), `.planning/STATE.md` (PowerShell 5.1 quoting hazards, seed semantics).
+- `scripts/catalog.mjs:119-144` (single-artifact `--check`), `scripts/lib/render.mjs:12,90-105,132,384-412` (generator marker, baked-data subset schema, hash routing, silent page-0 fallback), `scripts/lib/validate.mjs:17,144-152,318-391` (folder regex, marker exception, DOCS-01 gate limits), `scripts/lib/manifest.mjs:14,30-43,57-162` (schema version check, `normalisePath`, manifest invariants).
+- Corpus counts (node scripts over tree, 2026-12-06): 22 manifest entries (21 live + 1 seed), 25 manifest pages; CMP mentions per theme 9–12 across 18 themes, 0 in `harry_potter_moodboard_ui`/`metro_ui`/`shoes_ui`; hooks — `gundam_ui/index.html` 7× `data-component="CMP-nn // NAME"`, `yumeroom_ui` 7+7× `data-ui-component` with divergent secondary attributes (UI-number scramble vs README), `wipeout_ui/design-system-reference.html` 7× `data-component="COMP-nn: NAME"`, `first_order_ui` none; decorative-control notes in `tape_deck_ui`, `cyberpunk_ui`, `blueprint_cad_ui`, `financial_audit_ui` READMEs; manifest `note` fields at `mockups.json:42,83,236,273,537,772,807,835`.
+- v1.0 research baseline `.planning/research/PITFALLS.md` (2026-12-05) — excluded from repetition per scope note above; its gate/marker design is the system these pitfalls extend.
 
 ---
-*Pitfalls research for: static single-file HTML mockup catalogue on GitHub Pages*
-*Researched: 2026-12-05*
+*Pitfalls research for: kracked_designs v1.1 Catalogue Depth (CATL-10/11/12, WORK-10/11)*
+*Researched: 2026-12-06*

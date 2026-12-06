@@ -1,199 +1,319 @@
 # Feature Research
 
-**Domain:** Curated static catalogue of single-file HTML UI mockups (design-mockup gallery + design-system reference library)
-**Project:** kracked_designs
-**Researched:** 2026-12-05
-**Confidence:** MEDIUM-HIGH
+**Domain:** Static generated catalogue depth — per-theme variant pages, public JSON endpoints, cross-theme component index, and authoring CLI for a no-backend GitHub Pages catalogue whose consumers include AI/tooling (kracked_designs v1.1)
+**Researched:** 2026-12-06
+**Confidence:** MEDIUM overall — HIGH for everything grounded in this repo's shipped v1.0 artefacts (`mockups.json`, `scripts/lib/{manifest,render,validate}.mjs`, house READMEs), MEDIUM/LOW for generic ecosystem conventions verified only via web search. Where local evidence contradicts the milestone brief, local evidence wins and is flagged.
 
-> Confidence notes up front: the *catalogue mechanics* (filter, search, preview, copy, deep-link) are well-evidenced from live design galleries (Curated.design, Land-book, MaxiBestOf, shadcn.io, ui-ux-pro-max) and GitHub Pages constraints — HIGH. The *AI-reference framing* (treating each mockup as a documented design system an AI can consume) is the author's own premise plus observed patterns (DESIGN.md files, `data-component` attributes, prompt-tagged catalogues) — MEDIUM. Where a recommendation is mostly project-fit judgment, it is flagged in Notes.
+> Scope note: v1.0 features (root card grid, hash deep links, viewer, filters, `validate --strict`, `generate --check`) are **already built and are not re-researched here**. They appear only as dependencies the new features must extend without breaking.
 
-## Premise in One Line
+## Key local facts the new features must fit
 
-The catalogue is **not** a component marketplace or a live app — it is a **browsable, deep-linkable, documented index of self-contained mockups** whose job is to take a visitor from "which mockup looks like what I need" to "prompt + palette + components + live preview, in one click" (PROJECT.md Core Value). Every feature below is judged against that sentence, and against the hard constraints: **static GitHub Pages, zero npm dependencies, no build step, no backend, no editing mockups**.
+- 21 live themes + 1 seed (`abstract_brutalist_ui`, `status:"seed"`, `pages:[]`); 25 mockup pages total. Multi-page themes: `wipeout_ui` (3), `yumeroom_ui` (2), `first_order_ui` (2); the other 18 live themes have exactly 1 page.
+- `mockups.json` (`schemaVersion: 1`) is the single source of truth. Per entry: `id, folder, title, subtitle, density (consumer|enterprise), tags[], palette[1-6 hex], prompt, prompt_reconstructed, pages[{path,label,variant,default}], references[], order, status (live|draft|seed), note?`. Exactly one `default:true` page per non-seed entry (enforced in `scripts/lib/manifest.mjs`).
+- The root catalogue already bakes a public-shaped array into `index.html` (`render.mjs:baked()`): `id, folder, title, subtitle, density, tags, palette, prompt, prompt_reconstructed, pages[{path,label,default}]` — note it **drops `variant`, `references`, `status`, `order`, `note`**. CATL-11 should superset this, not invent a third vocabulary.
+- Hash grammar (shipped): `#/<folder>` for the default page, `#/<folder>/<page-path>` otherwise (e.g. `#/wipeout_ui/dark-mode.html`), restored on cold load and Back/Forward via `popstate` + `history.pushState`. Any new page must *reuse* this grammar for "preview" links, never invent a parallel one.
+- `<folder>/index.html` **is the default mockup itself** — the obvious "theme landing page" URL (`/<folder>/`) is already taken. This collision drives the CATL-10 path decision below.
+- House README contract (enforced by `validate.mjs` `HOUSE_SECTIONS` + prompt checks): sections Original Prompt → Design Language → Visual & Material Translation → Key Features & Isolated UI Components → Reference Material → Files; reconstructed prompts must carry the exact marker `⚠️ **Reconstructed prompt**`; a bare `> "prompt"` blockquote must match `mockups.json` verbatim (whitespace-normalised). The skeleton generator must emit output that passes these checks, not merely look similar.
+- Component evidence is messier than the brief states — see CATL-12. Three hook dialects exist, and README `CMP` formats vary (table rows in most themes; a numbered list in `gundam_ui`).
 
 ---
 
-## Feature Landscape
+## CATL-10 — Per-theme variant pages
+
+**Expected behaviour in one line:** one generated, static, no-JS-required HTML page per live theme listing every variant page with three predictable actions each — catalogue preview (hash deep link), direct open (the file itself), and the theme README — linked bidirectionally with the root catalogue.
+
+### URL/path decision (opinionated)
+
+| Option | Verdict |
+|---|---|
+| `<folder>/variants.html` → `https://c-fu.github.io/kracked_designs/wipeout_ui/variants.html` | ✅ **Recommended.** Sibling of the mockups it lists; relative links are trivial (`dark-mode.html`, `./README.md`, `../#/<folder>/<page>`); passes today's validator untouched (root-loose-HTML check only scans repo root; self-containment check only iterates manifest pages); `Files:` sections already omit non-mockup artefacts (they don't list `README.md` itself either). |
+| `<folder>/` (folder index) | ❌ Impossible — that URL serves the default mockup, which must never be overwritten (non-destructive constraint). |
+| `themes/<folder>.html` at root | Viable but rejected: adds a new top-level tree the repo rules don't have, deepens every relative link, and separates the listing from the folder a GitHub browser is already looking at. |
+| Hash-only route `#/theme/<folder>` on root index | ❌ Not a page: invisible to crawlers/fetchers that don't run JS, and collides with the shipped `#/<folder>/<page>` grammar. |
+
+Generated ≠ manifest page: `variants.html` must **not** be added to `pages[]` in `mockups.json` (it would enter the viewer prev/next rotation, inflate page counts, and be iframed as a "mockup"). It is a generated sibling recognised by the `Generated by \`node scripts/catalog.mjs generate\`` marker, enumerated by the generator from the manifest (`status!=="seed" && pages.length>0`), and covered by `generate --check`.
 
 ### Table Stakes (Users Expect These)
 
-The catalogue is not credible or not usable without these. Users don't praise them; they penalise their absence.
-
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Every mockup is listed on the Pages index** | A gallery that doesn't enumerate its contents is not a gallery. ~21 folders must all appear. | S | Generated from the manifest so a new folder can't silently go missing. |
-| **Card grid with name + one-line description + palette swatch** | Every gallery (Curated, Land-book, Dribbble) opens with a visual card grid. The swatch is the fastest style signal. | S | Swatch chips come straight from each README's colour tokens; can be hand-curated in the manifest. |
-| **Live iframe preview of the mockup** | The whole point of these files is *interactivity*; a static screenshot undersells them and can't show hover/JS behaviour. PROJECT.md mandates it. | M | Mockups set no `X-Frame-Options`/`frame-ancestors` (verified in Context), so iframe embedding works. Embed `./<folder>/` on the same origin (Pages). |
-| **"Open mockup" fallback link (new tab)** | Iframe preview **will** fail: offline, Tailwind CDN blocked, Google Fonts slow, mobile. A dead preview with no escape = broken catalogue. | S | PROJECT.md Constraint. Always render an explicit open-in-new-tab link beside the iframe, not just on error. |
-| **Per-mockup detail view: prompt + description + components** | The documented prompt is the catalogue's unique asset ("here is its prompt" is literally in the Core Value). Each README already contains it. | M | Detail surface can be an in-page expanding panel (no routing) — see dependency note. Surfaced content comes from README/manifest. |
-| **Link from index card → its folder README** | Users must be able to read the full house-format doc (Visual & Material Translation table, `CMP-01` list). | S | Trivial `href` to `<folder>/README.md` (GitHub-rendered if viewing repo; raw link target on Pages — see pitfall). |
-| **Consistent house format across every folder** | The catalogue's core promise is consistency; one README missing a section breaks trust in every other. `gundam_ui`/`first_order_ui` are the proven template. | M | Already a requirement; feature-wise this is "every card links to a structurally identical doc". Validation is content work, not code. |
-| **Root README explaining the prompt formula** | This is the teaching artefact half of the project (PROJECT.md). Without it the catalogue is just a pile of files. | M | Content feature: prompt style, each required phrase, and what each phrase does. Not an interactive feature — but it is a *table-stakes deliverable*. |
-| **Responsive / mobile-degrading layout** | Most inspiration-gallery traffic is mobile; the mockups themselves are desktop-dense. | M | Iframes of dense enterprise mockups on a phone are unusable at full size — plan a scaled-down or "tap to open" mobile treatment. |
+| One generated page per **live** theme at predictable `<folder>/variants.html`, including single-page themes | Tooling and humans must not special-case "only multi-page themes get a page"; a 404 for 18 of 21 themes reads as broken. URL uniformity beats marginal value per page. | LOW | Generated in the same `generate` run as root `index.html`. Seed theme excluded (zero variants to list; consistent with seed exclusion from cards). |
+| Every variant listed with `label`, `variant` token, and a visible **Default** badge on the `default:true` page | The manifest already carries `label`/`variant`/`default` per page; hiding them forces users back to raw JSON to tell "dark-mode" from "design-system-reference". Order: default first, then manifest order (mirrors `orderedPages()`). | LOW | `wipeout_ui`: Enterprise Console (light, default) · Dark Mode (`dark`) · Design System Reference. `yumeroom_ui`: Isolated Components (default) · Full Mockup (non-default — the full build is *not* the landing default; the page must not imply otherwise). |
+| Per-variant **Preview** link reusing the shipped hash grammar: `../#/<folder>` for default, `../#/<folder>/<path>` otherwise | One-click "show me this variant in the catalogue viewer" is the core value; a second routing scheme would fork Back/Forward behaviour. | LOW | Relative `../` prefix — never root-absolute `/…` (Pages project subpath `/kracked_designs/`; validator already treats absolute paths as errors elsewhere). |
+| Per-variant **Open ↗** direct file link (relative page path, new tab) + theme **README** link | Offline/mobile constraint: if the iframe/hash viewer fails, every variant is still one plain `<a>` away. No JS required for any navigation on this page. | LOW | Same three-action pattern as v1.0 cards (Open / README / Copy prompt). |
+| Theme header block reused from manifest: title, subtitle, density badge, palette swatches, tags, one-line prompt | The page is the theme's landing surface on Pages; without it, a variant list is a bare file listing. All fields already exist in `mockups.json` — zero new metadata. | LOW | Prompt shown as text (one theme-level prompt is shared by all variants — manifest has no per-page prompt; do not invent one). |
+| Back-links: catalogue root (`../`) and README, always visible | Dead-end pages are the common failure of generated section indexes; users land here from a search result or card badge and need out in one click. | LOW | — |
+| Deterministic generation + drift gate: `generate` writes all `variants.html` files (write-only-if-changed), `generate --check` fails if any is stale, missing, or orphaned (folder removed/seeded) | v1.0's contract is "generated artefacts can never disagree with the manifest"; 21 new generated files outside that contract would silently rot. | LOW–MED | Extends the existing `--check` from 1 file to 1 + N files. Orphan detection: a `variants.html` whose folder is no longer a live manifest entry must fail `--check`/be pruned by `generate`. |
+| Root catalogue links here: the existing `N pages` card badge becomes the link to `<folder>/variants.html` | Discoverability — otherwise the pages are unreachable except by URL guessing. The badge already exists in v1.0 markup; making it an `<a>` is the minimal surface change. | LOW | Card's primary click still opens the default-variant preview (unchanged v1.0 behaviour). |
+| `<noscript>`-equivalent correctness by construction: valid standalone HTML, real anchors, no fetch, no module scripts needed | The catalogue's offline/mobile constraint applies to every generated page, not just the root. | LOW | Inline CSS only, same visual language as root index. No iframes on this page (a variant grid of live iframes would reload N× Tailwind CDN — the exact bandwidth trap v1.0 avoided with one viewer iframe). |
 
 ### Differentiators (Competitive Advantage)
 
-Where this catalogue beats a plain folder listing or a screenshots-only gallery. Aligned to the Core Value (one-click prompt→preview) and to the "AI reference library" premise.
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Per-page **Copy prompt** button (progressive enhancement, theme-level prompt) | Parity with v1.0 cards; the theme page is where a user who found the right variant copy-pastes the recipe. | LOW | JS-guarded; absent JS, prompt text is already readable on the page. |
+| Variant **reference thumbnails/list** (filenames from `references[]`, linked, not embedded heavy media) | Shows provenance per theme without new authoring; links only — the repo carries ~91 MB of clips that must never be inlined/thumbnail-served from Pages. | LOW | Text list first; image `<img loading="lazy">` only for stills if ever added (CATL-13 territory). |
+| Sibling-theme footer nav (prev/next theme by `order`) | Converts a listing page into a browsable tour; cheap because `order` is already canonical. | LOW | — |
+
+### Anti-Features (Commonly Requested, Often Problematic)
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Live iframe grid (one preview per variant, in-grid) | "Moodboard feel" | N× (Tailwind Play CDN + fonts) per page load; destroys the 100 GB/month soft bandwidth budget and mobile RAM — the reason v1.0 shipped a single viewer iframe. | Static listing + hash Preview links (table stakes above). |
+| Registering `variants.html` as a manifest `pages[]` entry so it "just works" | Less generator code | Pollutes viewer rotation, page counts, `catalogue.json`, and search; the listing page would be iframed as if it were a mockup. | Generator-emitted sibling file, excluded from `pages[]`, marker-recognised. |
+| Per-variant palettes/prompts/descriptions invented by the generator | Richer cards | Manifest has no per-page metadata beyond `path/label/variant/default`; fabricating it creates a second, unverifiable source of truth. | Theme-level metadata only; per-variant = label + variant + default flag. |
+| A `variants.html` for the seed theme | Uniformity | Lists zero variants; contradicts the shipped "catalogue must not render a card for a seed" rule. | Exclude seeds; seed note already lives in `references/INDEX.md`. |
+
+---
+
+## CATL-11 — Public `catalogue.json` endpoint
+
+**Expected behaviour in one line:** a committed, generated, deterministic JSON file at repo root (`/catalogue.json` on Pages) that is a **superset** of `mockups.json` optimised for consumption — resolved relative URLs, catalogue deep links, counts, and explicit status — drift-checked by the same `--check` gate as `index.html`.
+
+### Table Stakes
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Fixed public path: repo-root `catalogue.json` → `https://c-fu.github.io/kracked_designs/catalogue.json`, plain static file, no query params, no `/api/` mimicry | Consumers (AI tools, scripts, humans) need one memorable URL that works with a bare GET/`fetch`/curl; there is no server to do filtering, so the file *is* the endpoint. | LOW | Name is `catalogue.json` per CATL-11 (British spelling already used in `renderCatalogue`/`renderCard`); do not also publish `catalog.json` — two files, two truths. |
+| Envelope object, not a bare array: `{ schemaVersion, catalogue, baseUrl, generatedFrom, counts, componentsUrl, mockups[] }` | Bare arrays give consumers nowhere to put version/base/counts without inventing wrapper keys later (a breaking change). Every serious static-catalogue JSON (schema-store catalogues, JSON Feed, llms.txt companions) uses an envelope. | LOW | `schemaVersion: 1` mirrors `SCHEMA_VERSION` in `manifest.mjs`; bump only on breaking shape changes, additive fields are free. |
+| Entries mirror manifest field names verbatim (`prompt_reconstructed`, `density`, `palette`, `references`, `order`, `status`) plus resolved links | Tooling already parses the baked v1.0 shape; renaming to camelCase would break the one consumer contract that exists. Additive-only evolution. | LOW | Normalise optionals for predictability: `note` always present (`string\|null`), arrays always present. |
+| Per-page resolved URLs: `url` (repo-relative direct file, e.g. `wipeout_ui/dark-mode.html`), `previewUrl` (hash deep link reusing shipped grammar, `#/wipeout_ui/dark-mode.html`; default page ⇒ `#/wipeout_ui`), `label`, `variant`, `default` | The #1 consumer task is "turn this entry into a working link". Raw manifest `pages[].path` alone forces every consumer to re-derive folder-joining and hash grammar — and get the default-page special case wrong. | LOW | All paths POSIX, repo-relative. **No absolute per-entry URLs**: forks/`file://`/raw GitHub must all work. |
+| Theme-level links: `readme` (`wipeout_ui/README.md`), `themePage` (`wipeout_ui/variants.html`, `null` for seed) | Completes "one click to prompt + palette + preview" for machines, mirroring the human card actions. | LOW | `themePage` depends on CATL-10's path decision — ship CATL-10 before/with CATL-11 or emit `null` until then. |
+| **Seeds included** with `status:"seed"`, `pages:[]`, `themePage:null`, counted separately in `counts` | A public inventory that silently omits the 22nd theme forces consumers to diff against the repo to know what's missing. Completeness beats curation at the data layer; *presentation* layers (cards) keep excluding seeds. | LOW | `counts:{themes:22, live:21, seed:1, pages:25}` lets renderers filter without scanning. This is a deliberate difference from the baked-in-page shape (which excludes seeds) — document it in the root README "Publishing" section. |
+| Deterministic bytes: sorted by `order`, stable key order, 2-space indent, LF, trailing newline, UTF-8 no BOM, **no timestamp** | `generate --check` is a byte-equality gate (v1.0 design). A `generatedAt` field would make every run dirty and train authors to ignore drift failures. | LOW | Consumers wanting freshness compare content (or the git commit), not a clock field. Pretty-printed (not minified): 22 entries is small, and diffable-in-git is a feature. |
+| Drift-checked: `generate` writes it, `generate --check` fails when stale; `validate` still owns structural truth | A public endpoint that drifts from `mockups.json` is worse than none — AI/tooling consumers trust it precisely because it's generated. | LOW | Extend the existing single-file `--check` to the full generated set (root page + variant pages + `catalogue.json` + `components.json`). |
+| Discoverability: linked from root `index.html` hero nav and root README (Publishing/Tooling) | An endpoint nobody can find doesn't get consumed; link text should say "catalogue.json (machine-readable)". | LOW | Optionally `<link rel="alternate" type="application/json">` — cheap, standard. |
+
+### Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **Copy-prompt button** | Turns any mockup into a reproducible starting point in one click. No screenshot gallery does this because they don't own the prompt. | S | `navigator.clipboard.writeText()` with a `document.execCommand('copy')` fallback; must work on `http(s)` Pages (clipboard API needs secure context — Pages is HTTPS, fine). Store prompt text in the manifest, not scraped from README at runtime. |
-| **Style/tag filter (e.g. `cyberpunk`, `editorial`, `brutalist`, `skeuomorphic`, `enterprise`, `consumer`)** | Solves the actual user question: "show me the warm-paper ones" / "show me dense enterprise HUDs". Curated.design & Land-book compete on exactly this. | S–M | Driven by a controlled vocabulary in the manifest (see "tag vocabulary" below). Pure client-side filter, no server. |
-| **Density / tone facet (personal-consumer vs enterprise)** | The authoring prompt itself branches on "personal/consumer (negative spacing) vs enterprise (no negative space)". Surfacing that axis is uniquely native to this project. | S | Two-value facet; could be a toggle chip row. High value, low cost because it's already the author's mental model. |
-| **Keyword search over name + description + tags** | Faster than scrolling once the catalogue grows past ~20–30. | S–M | Client-side substring/alias match over manifest fields. No index needed at this size. |
-| **Controlled tag vocabulary (fixed set, documented)** | A wild tag soup (users can't filter reliably) is worse than none. A small, documented vocabulary is itself the "design-system" of the catalogue. | S | Define once in a `TAGS` doc/section; validate in the Node script that every folder's tags are in the set. Pairs with filter + search. |
-| **Component index / "components shipped" cross-list** | Every README has a `CMP-01…CMP-0N` list. Aggregating them ("which mockups ship a data table? a stepper? a KPI strip?") is exactly the "AI reference library" use case. | M–L | Requires parsing/curating component lists into the manifest. Strong differentiator, but justified only after core is proven — see MVP. |
-| **Deep-linkable state (filter/search/mockup encoded in URL)** | Lets the author share "here's the brutalist set" or a specific mockup; standard for modern galleries where previews are also linkable. | M | `?tag=brutalist` / `#gundam_ui` via `history.replaceState`. Enables back/forward. Depends on filter/search existing. |
-| **Before/after density comparison (consumer ↔ enterprise, or light ↔ dark)** | Directly showcases the author's signature move (same subject, opposite density/tone). `cyberpunk_ui` already keeps light+dark HUD together. | M–L | Only meaningful where a real pair exists; do NOT synthesise pairs. Treat as an optional per-mockup "variants" link, not a generic slider. |
-| **Palette / typography at a glance (colour chips + font names on the card)** | The card itself communicates the design system before opening it; speeds the "which looks like what I need" scan. | S | Derivable from README colour sections; goes in manifest, not live-extracted. |
-| **"Reference images" thumbnail strip per mockup** | Shows the moodboard→interface translation the author cares about (references are co-located). | M | Only where reference assets exist locally (some folders have none). Lazy-load; watch repo size. |
-| **Machine-readable manifest (`catalogue.json`)** | Makes the catalogue an *API* for AI tools — the literal "reference library for AI" promise. | M | Already a PROJECT.md requirement (manifest + Node script). The public JSON is the differentiator; the generating script is infrastructure. |
-| **Keyboard-accessible filtering + visible focus** | Galleries that respect power-users and a11y stand out; also makes it usable without a mouse. | S–M | Native `<button>` chips, focus rings, `/` to focus search. Cheap polish with outsized perceived quality. |
+| `baseUrl` + `componentsUrl` envelope fields | Lets a consumer jump from catalogue → component index without URL guessing; `baseUrl` is the *only* absolute URL in the file, so relocation stays one-field. | LOW | `componentsUrl:"components.json"` (relative to `baseUrl`). |
+| Per-theme `componentCount` (from CATL-12 parse) | Lets ranking/filtering consumers prefer component-rich themes without fetching a second file. | LOW | Only once CATL-12 exists; additive field, safe to add later. |
+| Companion `llms.txt` at root pointing at `catalogue.json` + `components.json` | Emerging AI-discovery convention (llmstxt.org): chat/RAG consumers that don't fetch JSON get a short curated map. Generated from the same manifest, still drift-checked. | LOW | **Not** a substitute for `catalogue.json` (prose index ≠ dataset). Defer unless a consumer asks; P3. |
 
-### Anti-Features (Deliberately Do NOT Build)
+### Anti-Features
 
-These seem reasonable for a "gallery" but directly violate the static, zero-dependency, non-destructive constraints in PROJECT.md, or add cost without serving the Core Value.
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Query-param filtering / pagination (`?density=consumer`) | "API feel" | Static Pages cannot execute it; parameters would be silently ignored — a lying API. | Whole file, client-side filter (22 entries; trivial). |
+| `generatedAt` timestamp / content-hash cache-busting fields | Freshness signalling | Breaks byte-identical `--check`; churns diffs on every generate. | Deterministic bytes; freshness = git history. |
+| Absolute `https://c-fu.github.io/…` URLs on every entry/page | "Ready to click" | Breaks forks, local static servers, `file://`, and raw-content consumption; duplicates `baseUrl` 25×. | Relative paths + one envelope `baseUrl`. |
+| Removing/renaming fields from the v1.0 baked shape (`prompt_reconstructed`, `pages[].default`, …) | Cleaner schema | Breaks the existing de-facto contract for zero gain; version bump + migration burden. | Superset: keep everything, add resolved links + envelope. |
+| Hand-editable `catalogue.json` (documented as source) | Flexibility | Two sources of truth (`mockups.json` + this) drift immediately. | Generated + committed; header convention documented in README ("edit `mockups.json`, run `generate`"). JSON has no comments — the README is the header. |
 
-| Anti-Feature | Why Requested | Why Problematic | Alternative |
-|--------------|---------------|-----------------|-------------|
-| **Accounts / login / saved favourites server-side** | "Let users save mockups" feels like standard gallery UX. | Requires a backend; PROJECT.md forbids server-side. Also gates the content behind a wall, killing the share-one-link use case. | URL deep-links + browser bookmarks. (Optional purely-client `localStorage` "star" is a maybe, not table stakes.) |
-| **CMS / admin panel** | "Easier to add mockups without touching files." | Contradicts "content is the repo"; adds build/deploy and auth surface. Authors edit folders + manifest, run the script. | Manifest + `git mv` + zero-dep Node script (already required). |
-| **Analytics / tracking** | "Know what's popular." | Adds a third-party dependency, privacy concerns, and zero value to a personal teaching artefact. | GitHub Pages built-in traffic stats if ever needed. |
-| **Comments / ratings / reactions** | "Community engagement." | Needs backend; invites moderation; not a community product (single author's curation). | None needed. |
-| **CI build pipeline / bundler / framework (Next, Vite, etc.)** | "Let's make it a real app." | PROJECT.md forbids; reintroduces lockfiles/versions that rot; complexity dwarfs the content. | Static HTML/CSS/vanilla JS; optionally Jekyll-free raw HTML served as-is (note Pages' Jekyll quirks below). |
-| **Static screenshot gallery instead of live iframe** | "Screenshots are more reliable/faster." | Undersells the interactivity that *is* the product; screenshots go stale and must be regenerated. | Live iframe + explicit open-link fallback. |
-| **Editing/redesigning the mockups for aesthetics** | "Clean them up to look consistent in cards." | Violates non-destructive constraint; the mockups are the artefact. | Frame them in consistent card chrome; never touch the HTML. |
-| **Full-text code viewer / syntax-highlighted source per mockup** | "Show the code." | The value is prompt + design language + preview, not a code dump (code is already in the repo). Adds heaviness. | Link to the raw file on GitHub. |
-| **Auto-generating tags/descriptions by scraping the README at runtime** | "Stay in sync automatically." | Fragile, slow, and breaks the moment a README's prose changes; markup-derived data is brittle. | Curate tags/description in the manifest; validate in the Node script that every folder has an entry. |
+**Reference shape (illustrative, `wipeout_ui` abridged):**
+
+```json
+{
+  "schemaVersion": 1,
+  "catalogue": "kracked_designs",
+  "baseUrl": "https://c-fu.github.io/kracked_designs/",
+  "generatedFrom": "mockups.json",
+  "counts": { "themes": 22, "live": 21, "seed": 1, "pages": 25 },
+  "componentsUrl": "components.json",
+  "mockups": [
+    {
+      "id": "wipeout_ui", "folder": "wipeout_ui",
+      "title": "WipEout Enterprise Telemetry Console",
+      "subtitle": "…", "density": "enterprise",
+      "tags": ["wipeout", "agrc", "…"],
+      "palette": ["#FF001E", "#0B0C10", "#2563EB", "#FACC15"],
+      "prompt": "…", "prompt_reconstructed": true,
+      "references": ["wipeout_ui/references/… .jpg"],
+      "order": 20, "status": "live", "note": "…",
+      "readme": "wipeout_ui/README.md",
+      "themePage": "wipeout_ui/variants.html",
+      "pages": [
+        { "path": "index.html", "label": "Enterprise Console", "variant": "light", "default": true,
+          "url": "wipeout_ui/index.html", "previewUrl": "#/wipeout_ui" },
+        { "path": "dark-mode.html", "label": "Dark Mode", "variant": "dark", "default": false,
+          "url": "wipeout_ui/dark-mode.html", "previewUrl": "#/wipeout_ui/dark-mode.html" }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## CATL-12 — Cross-theme component index
+
+**Expected behaviour in one line:** a generated index (machine JSON + browsable HTML) that lists every component documented in theme READMEs (`CMP-0N`) and every component hook found in mockup HTML, **reconciled honestly** — matched where provable, listed separately where not — without editing any mockup or README to force a join.
+
+### What the sources actually look like (local evidence — read this before designing the parser)
+
+| Source | Reality in this repo | Join implication |
+|---|---|---|
+| README CMP tables (most themes) | `\| \`CMP-01\` \| **Name** \| description… \|` | Primary source. Parse name + description cells. |
+| README CMP list (`gundam_ui`) | Numbered list: `` 1. **`CMP-01 // TOP_NAV_BAR`** (Household Header & Search) `` + bullets | §Parser must handle **both** shapes; a table-only parser silently yields zero components for gundam — the theme with the *best* hooks. |
+| `gundam_ui/index.html` hooks | `data-component="CMP-01 // TOP_NAV_BAR"` — id **and** slug match README exactly | The one theme where exact matching works end-to-end. |
+| `yumeroom_ui/{index,full-mockup}.html` hooks | `data-ui-component="sleep-score-hologram"` (kebab slug) + `data-component-id="UI-02"` (index) / `data-component-role="long description"` (full-mockup). README names embed `(UI-01)`, `(UI-02)`… **but offset from the HTML ids** (README: Environment = UI-02; HTML: environment-controls = UI-06). Same slug appears on **both** pages. | Numeric-suffix joining is **provably wrong** here. Slug present on 2 pages ⇒ occurrences list, not a single page link. |
+| `wipeout_ui/design-system-reference.html` hooks | `data-component="COMP-01: TOP-BAR"` ×7 zones — **`COMP-` not `CMP-`**, different slugs/descriptions from README `CMP-01..12`, present only on the reference page | Missed by the brief ("only gundam + yumeroom use hooks"). Must be indexed as its own dialect; forced-matching to README CMPs would be fabrication. |
+| All other themes | README CMP tables only, no HTML hooks | `readme-only` is the *normal* state, not an error. |
+
+Conclusion: the index's core job is **faithful aggregation with explicit match status**, not forced unification. Any design that renumbers, renames, or "repairs" source ids violates the non-destructive constraint.
+
+### Table Stakes
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Machine artefact `components.json` at repo root (generated, committed, `--check`-gated like `catalogue.json`) | Primary consumers are AI/tooling (PROJECT.md core value); HTML-only would make the index un-consumable programmatically. | MEDIUM | Envelope `{schemaVersion, generatedFrom, counts, components[]}` mirroring CATL-11 conventions. |
+| Stable, unique component key `"<folder>#<sourceId>"` (e.g. `gundam_ui#CMP-01`, `yumeroom_ui#UI-02`, `wipeout_ui#COMP-01`) — source ids preserved **verbatim** in a separate `sourceId` field | `CMP-01` alone is meaningless globally (nearly every theme has one); consumers need a joinable key that never collides and never rewrites source truth. | LOW | `rawId` keeps dialect (`CMP-`/`COMP-`/`UI-`); sorting by theme `order`, then numeric id, then slug. |
+| Per-component record: `theme`/`folder`, `sourceId`, `name`, `description` (plain text, markdown stripped), `readme:{path}`, `occurrences:[{page, attribute, value}]`, `match: matched\|readme-only\|html-only\|ambiguous`, `matchNotes?` | The minimum a consumer needs to answer "which themes have a header/nav/modal/KPI-strip component, and where do I find it?" without opening 21 READMEs + 25 HTML files. | MEDIUM | `description` from README cell/list text; for html-only records, `name` = attribute value, `description` from `data-component-role` if present else `null`. |
+| Parser handles **both** README shapes (table rows and gundam-style numbered list) and **all three** HTML dialects (`data-component`, `data-ui-component`+`data-component-id`, `data-ui-component`+`data-component-role`) | Missing a dialect silently deletes that theme's components from a "cross-theme" index. | MEDIUM | Regex/string parsing on stock Node only (zero deps). No DOM parser needed: attribute extraction via regex over the mockup files is sufficient and already the validator's style. |
+| Coverage failure is loud: a theme README containing `CMP-` tokens but parsing to zero components fails generation; per-theme parsed counts reported in `counts`/generate log | Silent under-count is the worst failure mode for an index whose entire value is completeness. | LOW | Also covers the reverse: hooks found in a theme whose README has no CMP section → reported, not dropped. |
+| Reconciliation rules, in precedence order: (1) exact `sourceId`+slug match ⇒ `matched`; (2) slug/id-token match unique on both sides ⇒ `matched` with note; (3) numeric-suffix-only or multiple candidates ⇒ `ambiguous` (candidates listed, **not** joined); (4) otherwise `readme-only` / `html-only` | Prevents the yumeroom offset bug (UI-02 ≠ the README's UI-02) and the wipeout COMP/CMP false join from being baked into a trusted index. | MEDIUM | This is the research flag for the phase: match rules need test fixtures from the three hook themes before rollout. |
+| Occurrences deduped by (page, attribute, value): yumeroom's slug on `index.html` **and** `full-mockup.html` = one component, two occurrences | Consumers asking "where does this component live?" need all pages; duplicate component records for one slug would double-count. | LOW | — |
+| Human artefact `components.html` generated from the same parse: grouped by theme (in manifest `order`), each row linking README (`<folder>/README.md`) and mockup page file | Humans browsing Pages need the same index without fetching JSON; one parse → two renderings keeps them consistent by construction. | MEDIUM | Links are to files (README/page), **not** fake `#CMP-01` fragments — see Anti-Features. Linked from root hero nav alongside `catalogue.json`. |
+| Deterministic + drift-gated: any README/HTML edit that changes the parse fails `--check` until `generate` re-runs | Same contract as every other generated artefact; otherwise the index rots the first time a README is edited. | LOW | `validate` may additionally warn (not error) on `ambiguous`/`html-only` growth — visibility without blocking authoring. |
+
+### Differentiators
+
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Flat filterable view on `components.html` (search by name/description, filter by theme/density) reusing the root page's existing client patterns | "Find me a modal/nav/KPI component across themes" is the index's headline query; grouping by theme alone doesn't answer it. | MEDIUM | Client-side only over baked data (v1.0 pattern); no fetch. |
+| Cross-theme *name-similarity* clusters (e.g. all `*NAV*`, `*MODAL*`, `*KPI*` components) as a secondary grouping | Turns an inventory into a pattern library — the teaching-artefact promise. Must be labelled heuristic/similarity, never merged identities. | MEDIUM | Token/substring grouping over names; P2, after exact index ships. |
+| `matchNotes` surfaced in HTML ("README UI-02 ≠ HTML UI-02 — listed separately") | Teaches consumers why counts differ; prevents future maintainers from "fixing" the index by forcing joins. | LOW | Data already required for `ambiguous`; rendering is trivial. |
+
+### Anti-Features
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Editing mockups to add/normalise hooks so everything matches | "Clean data" | Violates the non-destructive constraint outright; rewrites frozen artefacts. | Index as-is; `html-only`/`ambiguous` are first-class states. |
+| Renumbering all components to one global scheme (`CMP-001…`) | Tidy keys | Destroys traceability to README/HTML source ids — the index's provenance. | Namespaced key `<folder>#<sourceId>`; source id verbatim. |
+| Joining on numeric suffix alone (CMP-02 ↔ UI-02 ↔ COMP-02) | Easy matching | Provably wrong on current data (yumeroom offset; wipeout COMP≠CMP). | Precedence rules above; suffix-only ⇒ `ambiguous`. |
+| Deep links claiming to land *on* a component (`#/<folder>/<page>#CMP-01`) | Precision | Catalogue hash grammar has no component target; iframe internals can't be scrolled/highlighted from outside without editing mockups (cross-document access). Fake anchors fail silently. | Link to mockup page + expose `attribute`/`value`/`page` in JSON for tooling-side location. |
+| Treating description prose as structured spec (props/states/styling extracted by heuristics or LLM) | Richer index | Unverifiable, unrepeatable generation breaks `--check` determinism and trust. | Verbatim name + description text only. |
+
+---
+
+## WORK-10/11 — Authoring workflow (prompt entry + README skeleton)
+
+**Expected behaviour in one line:** one new subcommand on the existing zero-dependency CLI — `node scripts/catalog.mjs add …` — that records a new mockup (new theme **or** new variant page) in `mockups.json`, generates a house-format README skeleton when one is missing, refuses to overwrite anything, and leaves `generate`/`validate` as the author's explicit final gate.
+
+### Table Stakes
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Extends the existing CLI (`scripts/catalog.mjs add`), same conventions: `node:util.parseArgs`, exit codes 0/1/2, `--json` machine output, `--help` text | Authors/AI already know `validate`/`generate`; a second entry script fragments the workflow. parseArgs `strict:true` is already the house style. | LOW | Windows PowerShell 5.1 is the shell: no `&&`, prompts must survive quoting — see `--prompt-file` below. |
+| Handles **both** shapes, decided by folder existence: new `<subject>_ui/` ⇒ new manifest entry (`order = max+1`, one default page); existing folder ⇒ append page (`default:false` unless `--default` explicitly flips the previous default) | WORK-10 says "new mockups"; in this repo new mockups arrive as both new themes and new sibling variants (wipeout/yumeroom/first_order precedent). Forcing manual JSON edits for variants leaves the common case unsolved. | MEDIUM | Exactly-one-default invariant enforced before write (reuse `validateManifestShape`). `--default` flip must demote the old default atomically in the same write. |
+| Required inputs as flags (no interactive-only prompts): `--folder`, `--title`, `--subtitle`, `--density consumer\|enterprise`, `--tags a,b,c`, `--palette #HEX,…`, `--page <path>`, `--label`, `--prompt` **or** `--prompt-file`, `--reconstructed` (boolean, default false) | Interactive TUI prompts are unusable from tooling/AI and painful under PowerShell quoting; flags are scriptable, diffable, testable. | LOW | Validate with the manifest's own rules (`ID`/`_ui` folder regex, hex regex, density enum) *before* touching disk; errors exit 2 with usage-style messages. `variant` derived from page filename slug (`dark-mode.html`→`dark-mode`; `index.html`→`default`) unless `--variant` given. |
+| `--prompt-file` supported and mutually exclusive with `--prompt` | Real prompts contain quotes/backticks/newlines; PowerShell quoting of a 300-char prompt is the #1 way this CLI fails in practice. Reading UTF-8 no-BOM text from file mirrors how prompts are actually kept. | LOW | Trim trailing newline only; store verbatim otherwise. |
+| Manifest write preserves existing bytes/diff hygiene: insert the new entry/page without reformatting untouched entries (or reserialise **only** if the file is already canonical — verified by round-trip test in phase) | A whole-file reserialise creates a 800-line churn diff for a 20-line addition, burying review and breaking blame. | MEDIUM | Preferred: targeted insertion before the closing bracket / after the target entry, then `validateManifestShape` + JSON.parse round-trip as pre-write assertion. Idempotency: re-running with same folder+page **refuses** (duplicate id/page) with exit 1 — never appends twice. |
+| README skeleton generated **only when missing** (new theme); existing README is never touched (new variant in existing folder ⇒ reminder printed, Files-section update left to author) | Overwriting hand-authored documentation is the classic scaffolder trust-killer; variant-add must not clobber the house README that documents sibling pages. | LOW | Print the exact follow-up ("add a Files entry for `<page>`") instead of editing. |
+| Skeleton emits the exact house contract: `# <Title>`, one-line description (`subtitle`), `## Original Prompt` with `> "prompt"` (or unquoted blockquote for multi-line — see note), reconstructed marker iff `--reconstructed`, `## Design Language & System` with Colour Tokens table pre-filled from `--palette`, `## Visual & Material Translation` (empty 3-col table + TODO), `## Key Features & Isolated UI Components` (CMP table header + TODO row), `## Reference Material`, `## Files` (pages found in folder), `## Notes` | Skeleton that fails `validate --strict` on arrival teaches authors to ignore the gate; skeleton that passes section checks lets the author commit incrementally and fill TODOs. | MEDIUM | Multi-line prompts: the validator's prompt-mismatch check only triggers on a bare single-line `> "…"` match (`extractQuotedPrompt`); emit quoted form only when the prompt is single-line, else plain `> …` (wipeout precedent) so `--strict` doesn't false-fail. |
+| TODO placeholders are greppable (`TODO:`) and reported as **warnings** by `validate` (hence `--strict` failures) until replaced | Balances "skeleton is committable" with "skeleton is not mistaken for finished documentation". | LOW | New finding code (e.g. `DOCS-02-todo`) — warning level, consistent with existing severity policy. |
+| `--dry-run` prints the planned manifest change + skeleton path/content summary, writes nothing; `--force` is the *only* overwrite path and defaults off | Dry-run is the standard scaffolder safety contract (preview before mutate) and is what AI/tooling consumers will always call first. | LOW | Default refusal messages name the existing file/id so the author can act without re-running discovery commands. |
+| Post-add guidance printed, nothing else executed: exact next commands (`generate`, `validate --strict`), and a summary of files written/skipped | "One-command job" (PROJECT.md goal) means one command to *record* the mockup correctly — not a CLI that commits/pushes on the author's behalf. | LOW | Opt-in `--generate` flag may run generation+validation and report; never default. |
+| Deterministic structure-only harvesting from the new HTML (optional-but-cheap): `<title>` suggestion, folder file listing for `## Files`, `references/` listing for Reference Material, hook attributes (`data-component*`/`data-ui-component`) listed as TODO CMP row seeds | "Skeleton from a new mockup's structure" (WORK-11) is literally this harvesting; it is deterministic string extraction, no heuristics. | MEDIUM | Harvested hooks become empty-description TODO rows the author completes — never invented descriptions. Font-family extraction from Google Fonts hrefs is deterministic too; P2. |
+
+### Differentiators
+
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Prompt-formula helper: `--subject/--preserve` template expansion from the root README formula (`Generate a one page html mockup for <subject>, …`) | Encodes the house prompt language at capture time; new entries start closer to the documented dials (density phrase, preserve-X). | LOW | Only on explicit request; verbatim `--prompt` always wins. Output still stored as plain prompt text. |
+| `--status seed` support (pages may be empty; requires ≥1 reference, per existing CHK-03 seed rule) | Seeds are a first-class state today; the next seed shouldn't need hand-JSON. | LOW | Validation reuse makes this nearly free once flags exist. |
+| `--json` result envelope `{ok, action, folder, page, filesWritten[], filesSkipped[], nextCommands[]}` | Mirrors `validate --json`; lets AI tooling drive `add` without parsing prose. | LOW | — |
+| Font-stack prefill in Design Language Type subsection from the HTML's Google Fonts request | Deterministic, saves the author the most tedious transcription step. | LOW | P2; skip if href absent. |
+
+### Anti-Features
+
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Interactive-only wizard (prompts on stdin, no flags) | "Friendly UX" | Unscriptable, untestable, PowerShell-hostile; AI consumers cannot drive it. | Flags primary; `--prompt-file` for long text. (A thin interactive wrapper may come later — never the only path.) |
+| Auto-running `generate` + `git commit/push` | "One command, done" | Commits unreviewed skeleton TODOs and generated churn on the author's behalf; breaks the repo's explicit validate-then-commit publishing flow. | Print next commands; opt-in `--generate` only. |
+| Overwriting/regenerating existing READMEs or live manifest entries | "Keep everything fresh" | Destroys authored prose and the reconstructed/verbatim prompt record — the catalogue's core trust asset. | Create-if-missing only; `--force` explicit. |
+| Auto-extracting design language (colour mining, LLM-summarised descriptions, invented CMP descriptions) | "Instant docs" | Non-deterministic (breaks `--check`/golden tests), unverifiable, and pollutes the teaching record with plausible fabrications. | Deterministic harvesting only: title, file lists, hook values as TODO seeds, palette **as supplied by author**. |
+| npm scaffolding packages / new script file (`add-mockup.mjs`) | Ecosystem habit | Violates zero-dependency constraint; fragments CLI conventions (exit codes, parseArgs, --json). | One CLI, stock Node built-ins. |
 
 ---
 
 ## Feature Dependencies
 
 ```
-Manifest (catalogue.json + Node generator)            [foundation]
-    ├──requires──> every folder has one entry (folder, title, description, tags, palette, prompt)
-    │
-    ├──enables──> Card grid / index listing
-    │                 └──requires──> Live iframe preview + Open-fallback link
-    │                 └──requires──> Detail view (prompt/description/components)
-    │
-    ├──enables──> Tag filter ──requires──> Controlled tag vocabulary
-    │                 └──requires──> Search (shares the same data fields)
-    │
-    ├──enables──> Deep-linkable state ──requires──> Filter/Search (needs something to encode)
-    │
-    └──enables──> Palette/typography at-a-glance ──requires──> manifest palette fields
+mockups.json schema (v1.0, manifest.mjs)          ── foundation for everything below
+root index hash grammar #/<folder>[/<page>] (v1.0) ── foundation for CATL-10/11 previewUrl
+validate --strict / generate --check gates (v1.0)  ── extended by every new artefact
 
-Copy-prompt button ──requires──> Detail view (or card) with prompt text present
-
-Component index ──requires──> curated per-folder component lists in manifest
-                            ──enhances──> Search / filter (component becomes another facet)
-
-Before/after comparison ──requires──> per-mockup "variants" field (only where a real pair exists)
-                            ──conflicts──>  (with) inventing pairs; do not synthesise
-
-Machine-readable public JSON ──shares artifact with──> Manifest (same file, published)
+CATL-10 variants.html ──requires──> generate extension (multi-file --check)
+        │
+        └──feeds──> CATL-11 catalogue.json (themePage field)
+CATL-11 catalogue.json ──requires──> deterministic serializer + envelope (new, LOW)
+CATL-12 components.json/.html ──requires──> README+HTML parsers (NEW, MEDIUM — hardest piece)
+        │
+        └──enhances──> CATL-11 (componentCount, P2)
+WORK-10/11 add ──requires──> manifest.mjs validators + HOUSE_SECTIONS contract (v1.0)
+        │
+        └──enhances──> CATL-10/11/12 (new entries flow through generate --check automatically)
 ```
 
 ### Dependency Notes
 
-- **Card grid requires Manifest:** every other feature reads one source of truth. Hand-editing the HTML per mockup is the thing the script exists to prevent; building the grid off the manifest is what makes "add a folder → rebuild" a one-liner.
-- **Live preview requires same-origin path:** the iframe `src` must point at `./<folder>/` (which resolves to `index.html`), so the "every mockup is `index.html`" folder convention is a *dependency of the preview feature*, not just a nicety.
-- **Open-fallback link is required by live preview, not optional:** treat it as part of the preview component, not a separate nice-to-have.
-- **Filter and search share the manifest data model:** build them together from the same fields (name, description, tags, density) so they don't drift.
-- **Deep-links require filter/search to exist first:** no point encoding state before there is state.
-- **Component index requires extra curation effort**, so it depends on the manifest existing *and* on the author doing per-folder component-list clean-up — a content task that must be sequenced *after* the READMEs are finalised.
-- **Before/after comparison conflicts with the non-destructive + no-synthesis rules:** only reuse pairs that already coexist (e.g. `cyberpunk_ui` light/dark); never fabricate a "comparison" by generating new mockups.
+- **CATL-11 `themePage` requires CATL-10's path decision** — ship the `<folder>/variants.html` convention first (or emit `"themePage": null` until it lands; additive fix later).
+- **CATL-12 is parser-bound, not renderer-bound.** Rendering JSON/HTML from a successful parse is LOW; handling three hook dialects + two README shapes + honest non-joining is the MEDIUM core. It has no hard dependency on CATL-10/11 and can proceed in parallel, but sharing the envelope/serializer conventions with CATL-11 avoids two JSON dialects.
+- **WORK-10/11 requires the v1.0 validator contract, and strengthens it.** Skeleton output tuned to `HOUSE_SECTIONS`/reconstructed-marker/prompt-match rules; new TODO-warning code plugs into the existing findings system. `add` also benefits from — and must not bypass — `validateManifestShape`.
+- **Every new artefact extends `generate --check` from 1 file to N.** This is the single cross-cutting change: whatever the phase order, the drift gate must cover root `index.html` + all `variants.html` + `catalogue.json` + `components.{json,html}` in one pass, or the new files become the least-trusted files in the repo.
+- **No feature conflicts with seed rules:** seeds excluded from variant pages/cards but **included** in `catalogue.json` (status-filterable) and allowed via `add --status seed`.
 
----
+## MVP Definition (for v1.1 — all four features are milestone scope; MVP = their table stakes, differentiators follow within the milestone)
 
-## MVP Definition
+### Launch With (v1.1 core)
 
-### Launch With (v1)
+- [ ] CATL-10: generated `<folder>/variants.html` for all 21 live themes, static links (Preview/Open/README), default badge, root `N pages` badge linked, multi-file `--check`
+- [ ] CATL-11: root `catalogue.json` envelope with resolved `url`/`previewUrl`/`readme`/`themePage`, seeds included, deterministic bytes, linked from root page + README
+- [ ] CATL-12: `components.json` + `components.html` from both README shapes and all three hook dialects, namespaced keys, honest `match` statuses, coverage-loud generation, `--check`-gated
+- [ ] WORK-10/11: `catalog.mjs add` (new theme + new variant), flag-only input incl. `--prompt-file`, byte-preserving manifest insertion, create-if-missing house skeleton with TODO warnings, `--dry-run`/`--force`/`--json`
 
-Minimum to validate "one click from shape → prompt → preview". All are P1.
+### Add After Validation (within v1.1 if capacity allows)
 
-- [ ] **Manifest (`catalogue.json`) + zero-dependency Node generator** — foundation; every folder represented; regenerates the Pages index. *Why essential: without it there is no list, and hand-listing rots.*
-- [ ] **Card grid listing every mockup** (name, one-line description, palette swatch, folder link). *Why essential: the gallery itself.*
-- [ ] **Live iframe preview + explicit open-in-new-tab fallback.** *Why essential: the interactivity is the product; fallback honours the graceful-degradation constraint.*
-- [ ] **Per-mockup detail view exposing the prompt (copy-prompt button), description, and `CMP-0N` component list.** *Why essential: "see its prompt" is in the Core Value verbatim; copy is the differentiator that makes the prompt actionable.*
-- [ ] **Link to each folder's house-format README.** *Why essential: full docs must be reachable in one click.*
-- [ ] **Root README explaining the prompt formula.** *Why essential: teaching artefact half of the project.*
-- [ ] **Responsive layout that degrades to "open in new tab" on small screens.** *Why essential: dense mockups in a phone-sized iframe are unusable.*
+- [ ] CATL-12 flat search/filter + name-similarity clusters on `components.html`
+- [ ] CATL-11 `componentCount`; WORK-11 font-stack prefill; CATL-10 sibling-theme footer nav
 
-### Add After Validation (v1.x)
+### Future Consideration (v2+ — do not pull into v1.1)
 
-Trigger: v1 ships, the author uses it to browse their own catalogue and finds scrolling insufficient. All P2.
-
-- [ ] **Controlled tag vocabulary + style/density filter** — add when the grid exceeds ~1 screenful or the author keeps scrolling to find a vibe.
-- [ ] **Keyword search** — add when filter alone isn't enough; cheap once the manifest fields exist.
-- [ ] **Deep-linkable state (`?tag=…` / `#folder`)** — add when the author wants to share a filtered view or a specific mockup.
-- [ ] **Palette + typography at-a-glance on cards** — add if palette info proves useful before opening a card.
-- [ ] **Keyboard-accessibility pass (focus, `/` to search)** — add alongside search.
-
-### Future Consideration (v2+)
-
-Defer until the core is proven and the READMEs are finalised.
-
-- [ ] **Component index / cross-list of shipped components** — high value for AI-reference use, but needs curation; defer until component lists are stable. (P2/P3 boundary.)
-- [ ] **Reference-image thumbnail strip** — defer; only benefits folders that actually have local references, and adds asset-weight concerns.
-- [ ] **Before/after density (consumer↔enterprise) / light↔dark comparison** — defer; only where real pairs exist; do not synthesise.
-- [ ] **Published public `catalogue.json` as a small "API"** — defer formal packaging until the fields have stabilised (the artifact already exists as the manifest).
-
----
+- [ ] `llms.txt` companion (when a consumer actually asks)
+- [ ] CATL-13 before/after reference comparison; CATL-14 self-hosted fonts/CDN for full offline previews (carried v2 items, unchanged)
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Manifest + Node generator | HIGH (foundation) | MEDIUM | P1 |
-| Card grid of all mockups | HIGH | MEDIUM | P1 |
-| Live iframe preview + open-fallback | HIGH | MEDIUM | P1 |
-| Detail view: prompt + copy-prompt | HIGH | MEDIUM | P1 |
-| Link to folder README | HIGH | LOW | P1 |
-| Root README prompt formula | HIGH | MEDIUM (writing) | P1 |
-| Responsive / mobile "open" degradation | HIGH | MEDIUM | P1 |
-| Controlled tag vocabulary | MEDIUM | LOW | P2 |
-| Style/tag filter | HIGH | MEDIUM | P2 |
-| Density facet (consumer vs enterprise) | MEDIUM-HIGH | LOW | P2 |
-| Keyword search | MEDIUM | MEDIUM | P2 |
-| Deep-linkable state | MEDIUM | MEDIUM | P2 |
-| Palette/typography at-a-glance | MEDIUM | LOW | P2 |
-| Keyboard accessibility | MEDIUM | LOW-MEDIUM | P2 |
-| Component index (cross-list) | MEDIUM-HIGH (AI use) | HIGH | P3 |
-| Reference-image strip | LOW-MEDIUM | MEDIUM | P3 |
-| Before/after comparison | LOW-MEDIUM | MEDIUM | P3 |
+| CATL-11 `catalogue.json` (envelope, resolved URLs, seeds, deterministic) | HIGH | LOW | P1 — do first; unblocks tooling consumers and defines JSON conventions CATL-12 reuses |
+| CATL-10 `variants.html` per theme | HIGH | LOW | P1 — cheapest human-visible win; defines the `themePage` path CATL-11 references |
+| Multi-file `generate --check` extension | HIGH | LOW | P1 — prerequisite trust gate for both artefacts above |
+| CATL-12 `components.json` + `components.html` (honest reconciliation) | HIGH | MEDIUM | P1 (core) / clusters P2 — highest research risk; needs parser fixtures first |
+| WORK-10/11 `add` + skeleton | MEDIUM | MEDIUM | P1 (core flags/dry-run/skeleton) / prompt-formula + font prefill P2 |
+| `llms.txt` | LOW | LOW | P3 |
 
-**Priority key:** P1 = must have for launch · P2 = should have, add when possible · P3 = nice to have, defer.
+**Priority key:** P1 = v1.1 launch · P2 = v1.1 if capacity · P3 = future
 
----
+Suggested phase shape implied by dependencies: (1) multi-file generate/check plumbing + `catalogue.json`; (2) variant pages; (3) component index (parser spikes/fixtures first); (4) authoring CLI. WORK could swap with (2)/(3) — it depends only on v1.0 contracts — but placing it last lets `add` regenerate the full artefact set through gates that already exist.
 
-## Competitor / Neighbour Analysis
+## Analogue Analysis (how comparable static catalogues handle these)
 
-| Mechanism | shadcn.io / shadcn registries | Curated.design / Land-book | ui-ux-pro-max (skill) | Our Approach |
-|-----------|-------------------------------|----------------------------|-----------------------|--------------|
-| Discovery | Search + category groups (17 groups) | Search + industry/style/typeface/colour filters | Searchable CSV across domains (style, colour, typography) | Card grid + controlled tag/density filter + search (P2) |
-| Preview | Live rendered demos per component | Desktop screenshot/video of full site | None (data + prompt keywords) | **Live iframe of the actual mockup** + open-fallback |
-| "Take it away" | Copy install command / copy code | Links to live site | Copy AI prompt keywords | **Copy-prompt button** (we own the prompt) |
-| Reference metadata | Anatomy/API per component | Tags + screenshots | Style + palette + font pairing + CSS keywords | Palette chips + fonts + Visual/Material table + `CMP-0N` list |
-| Machine use | MCP server / registry API (Pro) | — | Skill/CLI search | `catalogue.json` manifest (zero-dep, static) |
-| Hosting model | Account + CLI/registry | Dynamic site | Local skill | **Static GitHub Pages, no build, no deps** |
-
-Takeaway: the differentiators that fit THIS project and its constraints are **copy-prompt, live iframe, a density facet, and a public manifest** — precisely because we own the source prompts and the mockup files, which screenshot galleries and component marketplaces do not.
-
----
+| Capability | Pattern-library / gallery analogues | AI-index analogues | Our approach |
+|---|---|---|---|
+| Per-section landing page | Section index generated per collection (Pattern Lab/Storybook-style indexes); collection page sits beside its items | — | `<folder>/variants.html` beside the mockups; not a manifest page |
+| Machine-readable catalogue | Schema-store style single static `catalog.json` with envelope `{version, entries[]}`, fetched whole, filtered client-side | JSON Feed / `llm-index.json` companions to `llms.txt`; envelope + `$schema`/version fields | `catalogue.json` envelope, `schemaVersion:1`, relative URLs + one `baseUrl` |
+| Component index | Storybook/Pattern Lab indexes keyed by component id with source file + docs links; unmatched sources surface as warnings | — | Namespaced `<folder>#<sourceId>` keys; `matched/readme-only/html-only/ambiguous` instead of forced joins |
+| Scaffolding CLI | `create-*`/generator CLIs: flags, `--dry-run`, refuse-overwrite-by-default, `--force` opt-in (MEDIUM confidence — generic scaffolder convention) | Agent-driven CLIs favour `--json` + non-interactive flags | `add` subcommand on existing CLI, same exit-code/`--json` conventions as `validate` |
 
 ## Sources
 
-- PROJECT.md (Core Value, Out of Scope, Constraints) — HIGH (internal, authoritative for scope).
-- `gundam_ui/README.md`, `first_order_ui/README.md`, `metro_ui/README.md`, `shoes_ui/README.md`, `harry_potter_moodboard_ui/README.md` — HIGH (establish the house format / `CMP-0N` component convention / prompt sections).
-- shadcn.io components catalogue (https://www.shadcn.io/ui) — HIGH (live gallery: search, category groups, live demos, copy/install command, DESIGN.md/AI angle).
-- Curated.design, Land-book, MaxiBestOf summaries via adhamdannaway "Best free web design inspiration sites" and Magic UI blog — MEDIUM (filter sets: industry/style/colour/typeface; section-level filtering; live vs screenshot preview debate).
-- ui-ux-pro-max skill docs (style domain, palettes, prompt keywords) — MEDIUM (design-language-as-searchable-catalogue pattern; prompt-keyword reuse).
-- GitHub Pages / Jekyll docs (https://docs.github.com/en/pages/...) — HIGH (static hosting constraints; Jekyll quirks e.g. underscore/dot-prefixed paths and `.md` serving behaviour that affect README/link targets).
-- Assumption flagged: mockups are self-contained & frameable is taken from PROJECT.md Context ("None set `X-Frame-Options` or `frame-ancestors`") — MEDIUM-HIGH; re-verify if any new mockup is added.
+- Local (HIGH): `.planning/PROJECT.md` (v1.1 goals CATL-10..12, WORK-10/11; constraints), `.planning/milestones/v1.0-REQUIREMENTS.md` (CATL-10..14, WORK-10/11 definitions), `README.md` (prompt formula, publishing, layout rules), `mockups.json` (22 entries, page shapes), `scripts/lib/render.mjs` (hash grammar, baked shape, single-iframe viewer), `scripts/lib/manifest.mjs` (schema/invariants), `scripts/lib/validate.mjs` (house sections, prompt-match, severity policy), `scripts/catalog.mjs` (CLI conventions, exit codes), `gundam_ui/README.md` + `gundam_ui/index.html`, `yumeroom_ui/README.md` + both HTML pages, `wipeout_ui/README.md` + `design-system-reference.html` (hook dialect evidence).
+- Web (MEDIUM/LOW, conventions only — no repo-specific claims taken from search): JSON/manifest envelope + `schemaVersion` practice (schema-store catalogues, JSON Feed style envelopes); `llms.txt`/`llm-index.json` companion pattern (llmstxt.org convention, LLM-LD spec summaries); scaffolder CLI norms — `--dry-run`, refuse-overwrite/`--force`, non-interactive flags (generic generator-CLI practice). Publication dates on search results were inconsistent/SEO-heavy; treat all web-derived rows as LOW confidence until a phase needs them precisely.
+
+## Confidence Assessment
+
+| Area | Confidence | Notes |
+|------|------------|-------|
+| CATL-10 paths/links | HIGH | Fully determined by shipped hash grammar + manifest shape + folder collision |
+| CATL-11 shape/determinism | HIGH (local), MEDIUM (ecosystem) | Baked v1.0 shape anchors the contract; envelope practice is broadly corroborated |
+| CATL-12 parser/matching | HIGH that naive joins are wrong (local evidence); MEDIUM on exact precedence rules | Needs phase-level fixtures for the three hook themes; `ambiguous` handling is the safeguard |
+| WORK-10/11 CLI contract | HIGH (local conventions), MEDIUM (scaffolder norms) | Byte-preserving manifest insertion needs one verification spike in phase |
+| Differentiators (clusters, llms.txt, formula helper) | LOW | Deliberately deferred; revisit on consumer signal |
 
 ---
-*Feature research for: kracked_designs curated HTML mockup catalogue*
-*Researched: 2026-12-05*
+*Feature research for: kracked_designs v1.1 Catalogue Depth (CATL-10, CATL-11, CATL-12, WORK-10, WORK-11)*
+*Researched: 2026-12-06*

@@ -1,323 +1,425 @@
 # Stack Research
 
-**Domain:** Static catalogue site + zero-dependency build tooling for a curated set of single-file HTML UI mockups, hosted on GitHub Pages (project site)
-**Researched:** 2026-12-05
+**Domain:** Static GitHub Pages catalogue (v1.1 Catalogue Depth — delta on the shipped v1.0 stack)
+**Researched:** 2026-12-06
 **Confidence:** HIGH
+
+> **Scope.** This is a *delta* document. The v1.0 stack is shipped and validated and is
+> **not re-researched here**: `mockups.json` manifest (22 entries: 21 built + 1 seed, `pages[]`
+> with variant/default, prompt, palette, tags, density, references), `scripts/lib/render.mjs`
+> deterministic generation with a `generate --check` drift gate, `scripts/lib/validate.mjs`
+> zero-dep validator (CHK-01..07 + DOCS-01 prompt parity), `scripts/catalog.mjs`
+> validate/generate CLIs on stock Node ESM, root `index.html` (hash routing `#/<folder>/<page>`,
+> one lazy iframe, filters/search, noscript fallback), 21 house-format READMEs, Pages branch
+> deploy from `master` root with `.nojekyll`, zero npm dependencies (hard constraint).
+> Everything below is only what CATL-10/11/12 and WORK-10/11 add on top.
 
 ## TL;DR — the prescriptive answer
 
-| Layer | Choice |
-|-------|--------|
-| Hosting | **GitHub Pages, "Deploy from a branch" → `master` / `(root)`**, plus a committed **`.nojekyll`** at repo root |
-| Catalogue page | **One hand-written `index.html`** (vanilla HTML + inline CSS + a small vanilla `<script type="module">`). No framework, no Tailwind for the catalogue itself. |
-| Catalogue data | **`catalogue.json`** (schema + manifest) and **`gallery.js`** (committed "baked data" that the page reads without `fetch`). Both generated. |
-| Preview surface | **One lazy `<iframe>`** at a time (never N iframes) + **Fullscreen API on the iframe's container `div`** + **URL/history driven by `history.pushState` / `location.hash`** |
-| Node tooling | **Stock Node.js ESM (`.mjs`) using only built-ins**: `node:fs/promises`, `node:path`, `node:url`, `node:process`, `node:util.parseArgs`, `node:child_process` (for `git mv`). Absolute floor: **Node 18**; canonical: **Node ≥ 22.18 / 24 / 26** (see Version Compatibility). |
-| Validation | Built-in **`node:test`** + **`node --check`** for syntax of generated `<script>` payloads |
+| New feature | Stack addition | New npm deps |
+|---|---|---|
+| Per-theme variant pages (CATL-10) | Extend `render.mjs` with a second pure renderer; generated `<folder>/variants.html` per live theme | **None** |
+| Public `catalogue.json` (CATL-11) | New pure builder `scripts/lib/catalogue.mjs`; generated root `catalogue.json` | **None** |
+| Component index (CATL-12) | New pure parsers `scripts/lib/components.mjs` (line-regex README scan + attribute-regex HTML scan); generated `components.json` + `components.html` | **None** |
+| Authoring CLIs (WORK-10/11) | New subcommands on `catalog.mjs` + pure helpers `scripts/lib/author.mjs`; `node:readline/promises` only when interactive; `node:util.parseArgs` `multiple:true` for repeatable flags | **None** |
 
-Everything below explains *why*, with the decisive facts verified against official docs on 2026-12-05.
-
----
+**No external library or tool is needed for any v1.1 feature, at any version.** Every new
+capability is string-in/string-out work over shapes that already exist in the tree (verified
+below against all 21 READMEs and all 25 pages), which is exactly what the existing
+`render.mjs` / `validate.mjs` modules already do with regexes. Adding a markdown parser, an
+HTML parser, a globber, a schema validator, or a prompt library would add a dependency and a
+lockfile to solve problems the repo demonstrably does not have (see Alternatives / What NOT
+to Use). The only "new" technology is two more Node built-ins, both verified present and
+working on this machine today.
 
 ## Recommended Stack
 
-### Core Technologies
+### Core Technologies (inherited, unchanged)
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| GitHub Pages (branch deploy from root) | n/a (GitHub-hosted) | Static hosting | Project site at `https://c-fu.github.io/kracked_designs/`; root deploy means every `<subject>_ui/index.html` is immediately a live URL (`/kracked_designs/gundam_ui/`) with no rewrite rules. Docs explicitly support publishing from `/(root)` of any branch. |
-| `.nojekyll` (empty file at repo root) | n/a | Disable Jekyll processing | **Verified:** GitHub Pages "optionally runs the files through a build process" (Jekyll). Jekyll is not officially supported on Windows, and default Jekyll also *excludes* files/folders starting with `_`, `.`, `#` and `node_modules/`. A committed `.nojekyll` makes Pages serve the repo **byte-for-byte** — no Liquid pass over mockup HTML, no dependency on Ruby, no silent file exclusions, and no 10-builds/hour branch-build quota pressure. |
-| Vanilla HTML/CSS/JS (`index.html`) | HTML Living Standard | The catalogue page itself | The deliverable is *one* page with a card grid, a viewer, keyboard nav and deep links. That's a few hundred lines. A framework adds a toolchain the project has explicitly ruled out, and gains nothing on a 25–40 item static list. |
-| Vanilla ES modules (`<script type="module">`) | ES2022+ | Catalogue interactivity | Native modules give you `import`/`export` for splitting `viewer.js` / `manifest` logic without a bundler; true module scope for clean state; deferred execution by default. |
-| Fullscreen API (`Element.requestFullscreen()`) | Living Standard | "Fullscreen" viewer control | **Verified (MDN):** requires *transient user activation* (a click/keypress — fine, it's a button), gated by Permissions-Policy `fullscreen` whose default allowlist is `self` (same-origin nested frames allowed). **Do not** call it on the `<iframe>` itself (see pitfall); call it on the wrapper `div` so the back/next/fullscreen chrome stays visible. Handle the rejected Promise (`fullscreenerror`/`TypeError`) and the `fullscreenchange` event. |
-| History API (`history.pushState` / `popstate`) + `location.hash` | Living Standard | Deep-linkable viewer state | **Verified (MDN):** `pushState(state, "", url)` with a *same-origin* URL; `popstate` fires on Back/Forward; the **initial** page-load entry has no state, so seed it with `history.replaceState(...)`. Recommend **hash-based routing** (`#/gundam_ui`, `#/gundam_ui?full`) because it works identically on Pages, via `file://` local preview and in a local static server — whereas `pushState` to clean paths breaks under `file://` and needs a 404 fallback on real servers. |
-| Stock Node.js (ESM) | Node 18 minimum, 22.18+/24/26 canonical | Manifest verification, gallery rebuild, file moves | See **Version Compatibility** for why 22.18 is the practical floor for type-stripping and `--experimental-strip-types` history. |
+| Technology | Version | Purpose | Why (unchanged from v1.0) |
+|---|---|---|---|
+| GitHub Pages, branch deploy `master` / `(root)` + `.nojekyll` | n/a | Hosting | Every generated artefact in v1.1 (`<folder>/variants.html`, `catalogue.json`, `components.json`, `components.html`) is a static file at a predictable repo-relative path, so branch deploy keeps working with **no workflow, no build step, no new config**. `.nojekyll` is also why the component index must be HTML, not Markdown (see CATL-12). |
+| Stock Node.js ESM (`.mjs`), built-ins only | ≥18.11 floor; **v26.13.1 verified on this machine 2026-12-06** | All generation/validation/authoring scripts | Existing scripts already run on this floor. `parseArgs` (used today) needs 18.11+; nothing in v1.1 raises the floor. |
+| Vanilla HTML/CSS/JS, inline CSS, no framework/Tailwind for generated pages | HTML Living Standard | Variant pages + components page | Generated pages must work from `file://`, offline, and with JS off. Inline CSS per page (extracted from `render.mjs`'s existing `<style>`) keeps each file self-contained with zero extra requests. |
 
-### Supporting Libraries
+### Supporting (new built-ins used by v1.1 code)
 
-**None.** Zero npm packages is a hard project constraint and is achievable without loss. The full toolchain decomposition:
+| Built-in | Available since | Used for | Notes |
+|---|---|---|---|
+| `node:fs/promises` — `readFile`, `writeFile`, `readdir` (withFileTypes), `stat`, `mkdir` | Long-standing (Node 10+/16+) | READMEs/pages for CATL-12; folder scan for WORK-10; writing all generated artefacts | Already the pattern in `validate.mjs`/`catalog.mjs`. `readdir` recursive walk is hand-rolled there today (`listFilesRecursive`) — reuse that idiom locally, no `glob`. |
+| `node:path` — `join`, plus string POSIX normalisation | Long-standing | Portable relative links on Windows | Keep using `normalisePath` from `manifest.mjs` and forward-slash joins; never store `\` in any generated artefact. Validator already greps for root-absolute `src="/"`/`href="/"` paths. |
+| `node:util` — `parseArgs` with `multiple:true`, `strict:true` | `parseArgs` stable 18.11+; `multiple` verified executing on v26.13.1 (2026-12-06) | Repeatable `--tag` / `--palette` flags for WORK-10 | Verified: `--tag a --tag b` → `['a','b']`; omitted → `undefined` (default to `[]` in code). One existing `parseArgs` call in `catalog.mjs` gains the new options; `strict:true` keeps unknown flags as exit-2 usage errors. |
+| `node:readline/promises` — `createInterface({ input: process.stdin, output: process.stdout })` | Node 15+ (promises API); verified present on v26.13.1 | **Optional** interactive fill-in for WORK-10/11 when flags are missing | Only engage when `process.stdin.isTTY` is true. Scripted/non-TTY runs (CI, agents, pipes) must use flags and get a clear exit-2 usage error instead of hanging on stdin. This replaces any prompt library. |
+| Global `structuredClone` | Node 17+; present on v26.13.1 | Deep-copying manifest entries when building `catalogue.json` | Or `JSON.parse(JSON.stringify(...))` — either is fine; pick `structuredClone` and note the 18.11 floor covers it. |
+| `node:test` + `node:assert/strict` | Node 18+ (already in use: 24 tests pass today) | Unit tests for every new pure module | Zero-dep, matches existing `*.test.mjs` pattern. Run: `node --test scripts/lib/` |
 
-| Built-in module | Purpose | When to Use |
-|-----------------|---------|-------------|
-| `node:fs/promises` (`readFile`, `writeFile`, `readdir`, `mkdir`, `stat`, `rename`, `cp`, `access`) | Read/write JSON + HTML, walk theme folders, check existence | Every script |
-| `node:path` (`join`, `dirname`, `relative`, `posix.join`, `sep`) | Build **portable** relative paths | Critically: never store Windows `\` separators in `catalogue.json` or `src` attributes — normalise with `path.posix` so the manifest is valid on Linux CI/GitHub. |
-| `node:url` (`fileURLToPath`, `pathToFileURL`) | Convert `import.meta.url` → path | ESM entrypoints |
-| `node:process` (`argv`, `exitCode`, `cwd`) | CLI args, exit codes for `node:test` / pre-commit | All CLIs |
-| `node:util` (`parseArgs`) | Tiny `--check`, `--rebuild`, `--dry-run`, `--fix` flags | Each CLI (`node --help`-style parsing, no minimist) |
-| `node:child_process` (`execFileSync('git', ['mv', ...])`) | History-preserving moves | `reorganize.mjs` only. Use `execFile` (not `exec`) so paths with spaces/quotes are safe; verify the file isn't tracked first and fall back to `fs.rename` only with `--allow-untracked`. |
-| `node:crypto` (`createHash('sha1')`) | Optional content hash / cache-busting query (`?v=<hash>`) for the iframe | Nice-to-have: append `?v=` so a mockup edit bypasses stale GitHub Pages CDN caches |
-| `node:assert/strict` + `node:test` | Built-in test runner and assertions | `node --test` — **zero deps**, works in Node 18+ |
-
-### Development Tools
+### Development Tools (unchanged)
 
 | Tool | Purpose | Notes |
-|------|---------|-------|
-| Node.js (local) | Run all `scripts/*.mjs` | Use **ESM** (`"type":"module"` in a minimal root `package.json` **or** `.mjs` extension). Recommend `.mjs` extension so stock Node runs them from any directory root with no `package.json` at all. |
-| `node --check file.mjs` (and `.js` chunks) | Syntax-check generated JS and scripts | No deps; can be wired into `npm` absent — just a `node` invocation in a Makefile/ps1/bash guard. |
-| `node --test` | Unit tests for manifest validators, slug derivation, gallery renderer | Node's test runner is stable and dependency-free; works for a repo with zero `node_modules`. |
-| `git mv` (via `execFileSync`) | Moves that preserve per-mockup history | Required by project constraint. Do moves **before** the rebuild step, in the same commit. |
-| GitHub Actions (`actions/checkout@v6`, `configure-pages@v5`, `upload-pages-artifact@v4`, `deploy-pages@v4`) | **Optional** CI validation + deploy | Only if you outgrow branch deploys. `upload-pages-artifact` requires a tar < 10 GB; `deploy-pages` needs `pages: write` + `id-token: write`. **Not recommended initially** — branch deploy is simpler and satisfies the "no build step in CI" constraint (see below). |
-| Local static server (`npx serve`, `python -m http.server`, `npx http-server`) | Preview catalogue locally | Not a dependency — run any zero-config server you have. Avoid `file://` for final QA (iframe origin rules and `fetch` behave differently); hash routing keeps the *catalogue* working under `file://` but `fetch()` does not. |
+|---|---|---|
+| `node scripts/catalog.mjs validate --strict` / `generate` / `generate --check` | Gate + generation | v1.1 extends `generate` (below); validate gains **no new failing checks** in v1.1 (see CATL-12 decision). |
+| No `package.json`, no `node_modules`, no lockfile | — | Still true after v1.1. Do not create one "just for scripts". |
 
 ## Installation
 
-```bash
-# There is nothing to install. Clone, then:
+```powershell
+# Nothing to install. Zero npm dependencies — before and after v1.1.
+# Clone, then (PowerShell-safe examples; note quoted "#..." palette values):
 
-node --version          # Expect >= 22.18 (works down to 18 — see Version Compatibility)
-node scripts/build.mjs  # (planned name) verifies catalogue.json + regenerates gallery.js + index.html
-node --test             # runs scripts/*.test.mjs
+node scripts/catalog.mjs generate            # writes index.html + variants.html ×21 + catalogue.json + components.json/html
+node scripts/catalog.mjs generate --check    # drift gate over every generated artefact
+node scripts/catalog.mjs validate --strict   # unchanged gate
 ```
 
-Root `package.json` (optional convenience only — no dependencies):
+## Feature-by-feature design
+
+### CATL-10 — Per-theme variant pages
+
+**Output:** one generated `variants.html` **inside each live theme folder**
+(`<folder>/variants.html`), for every non-seed entry with ≥1 page (21 files today).
+The seed theme (`abstract_brutalist_ui`, `status:"seed"`, `pages:[]`) gets **no** page —
+consistent with `renderCatalogue` excluding seeds from the grid.
+
+**Why inside the folder, and why that filename (both are load-bearing):**
+
+- `<folder>/index.html` **is the mockup itself** (frozen, non-destructive constraint).
+  A per-theme page at that path would overwrite a mockup. `variants.html` cannot collide
+  with any manifest page (verified page filenames: `index.html`, `bridge-console.html`,
+  `full-mockup.html`, `dark-mode.html`, `design-system-reference.html`).
+- Inside the folder, every link is trivially relative: `README.md`, `index.html`,
+  `dark-mode.html`, and back to the catalogue viewer as `../index.html#/wipeout_ui/dark-mode.html`.
+  No `themes/` directory to create inside the Pages tree, no depth arithmetic.
+- It does not trip existing validator rules: CHK-03's loose-HTML check only inspects the
+  repo root, and CHK-04 only scans manifest `pages[]`. `variants.html` is ignored by both,
+  and CHK-06 (UTF-8 scan) is satisfied by LF output like everything else.
+
+**Renderer:** add `renderThemePage(entry)` to `scripts/lib/render.mjs`, reusing the existing
+private `esc()`, `orderedPages()` (default-first), and `GENERATED_MARK` — export nothing new
+externally except the renderer. Extract the inline `<style>` into a module-level
+`CATALOGUE_CSS` constant shared by `renderCatalogue` and `renderThemePage` (one-line refactor;
+the per-theme pages need only a subset, but sharing beats duplicating ~200 lines). Prefer
+**no `<script>` at all** on variant pages: static list, works with JS off, matches the
+noscript story. Each variant row offers both link styles the catalogue already uses:
+*Preview* → `../index.html#/<folder>/<page.path>` (root viewer, hash routing unchanged) and
+*Open ↗* → `<page.path>` (direct file), plus README link and palette/tags/density from the
+manifest entry. Single-page themes still get a page (predictable URL for `catalogue.json`'s
+`variantsUrl`), but root `index.html` cards only link to it when `pages.length > 1` (the
+existing "N pages" badge themes: `first_order_ui`, `yumeroom_ui`, `wipeout_ui`), to avoid
+card clutter for the other 18.
+
+**Generation/drift:** refactor `catalog.mjs generate` to build a deterministic
+**output map** — e.g. `collectOutputs(manifest)` in `render.mjs` returning
+`[{ path, content }]` sorted by construction order (root `index.html`, then variants in
+manifest `order`, then `catalogue.json`, then components artefacts; see CATL-11/12).
+`generate --check` compares **every** entry and reports all stale paths (not just the first);
+`generate` writes all. **No timestamps, dates, or random ids in any generated artefact** —
+byte-identical output for identical input is what makes `--check` a gate, and `render.test.mjs`
+already encodes that contract (determinism test must extend to the new renderers).
+
+**Validator:** no new check needed. Drift is owned by `generate --check` (existing separation
+of concerns: validate checks the tree, generate --check checks the artefacts).
+
+### CATL-11 — Public `catalogue.json`
+
+**Output:** root `catalogue.json`, committed, generated, drift-checked like `index.html`.
+Pages branch deploy serves it as JSON at `/kracked_designs/catalogue.json` with no server,
+no endpoint code, no CORS story (same-origin static file; AI/tooling consumers fetch it
+directly — the browser catalogue itself keeps using baked JSON, never `fetch`, so `file://`
+still works).
+
+**Builder:** new pure module `scripts/lib/catalogue.mjs` exporting
+`buildCatalogue(manifest)` (object) — CLI does `JSON.stringify(obj, null, 2) + "\n"`.
+Keep it separate from `render.mjs`'s `baked()` (that is the *client payload* in index.html,
+a subset with no `variant`; the public file is a different, richer schema — duplication of a
+projection function is cheaper than coupling them).
+
+**Schema (v1):**
 
 ```json
 {
-  "name": "kracked-designs-catalogue",
-  "private": true,
-  "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": {
-    "check": "node scripts/check.mjs",
-    "build": "node scripts/build.mjs",
-    "test": "node --test"
-  }
+  "schemaVersion": 1,
+  "source": "mockups.json",
+  "count": 22,
+  "mockups": [
+    {
+      "id": "wipeout_ui", "folder": "wipeout_ui", "title": "…", "subtitle": "…",
+      "density": "enterprise", "tags": ["…"], "palette": ["#FF001E"],
+      "prompt": "…", "prompt_reconstructed": true,
+      "pages": [
+        { "path": "index.html", "label": "Enterprise Console", "variant": "light",
+          "default": true, "url": "wipeout_ui/index.html",
+          "previewUrl": "index.html#/wipeout_ui/index.html" }
+      ],
+      "references": ["wipeout_ui/references/…"],
+      "order": 20, "status": "live",
+      "url": "wipeout_ui/",
+      "readme": "wipeout_ui/README.md",
+      "variantsUrl": "wipeout_ui/variants.html"
+    }
+  ]
 }
 ```
 
-> If the root `package.json` is omitted entirely, `.mjs` extensions suffice. Adding it is useful for `engines` documentation and `npm test` muscle memory; it does **not** introduce npm packages.
+Decisions encoded above:
 
----
+- **All 22 entries included, in manifest order, including the seed** (`status:"seed"`,
+  `pages:[]`, `variantsUrl:null`). The public data product should describe the whole
+  catalogue; the *web grid* is the thing that hides seeds. Consumers filter on `status`.
+- **Explicit projection, not a copy of `mockups.json`.** Add the derived URL fields
+  (`url`, `readme`, `variantsUrl`, per-page `url`/`previewUrl`) that every consumer would
+  otherwise have to re-derive from folder+path rules; omit internal-only fields
+  (`note`). `previewUrl` always uses the explicit form `index.html#/<folder>/<path>`
+  (the viewer's `parseHash` accepts `index.html` as the page segment — verified in
+  `render.mjs` client JS).
+- **`schemaVersion: 1`** as its own constant (independent of the manifest's), so the public
+  contract can evolve without touching `mockups.json`. No `generatedAt` timestamp
+  (determinism, above).
+- LF + 2-space indent; `.gitattributes` already pins `*.json text eol=lf`.
 
-## GitHub Pages facts (verified 2026-12-05, docs.github.com)
+**Validator:** none new. Shape is guaranteed by construction + `catalogue.test.mjs`
+unit tests (seed included, multi-page URLs correct, deterministic key order). Do **not**
+add `ajv`/JSON-Schema — `validateManifestShape` already hand-validates the source, and the
+output is code-generated from it.
 
-These drive the architecture, so record them:
+### CATL-12 — Cross-theme component index
 
-| Fact | Source | Design consequence |
-|------|--------|--------------------|
-| Source repository **recommended** ≤ 1 GB; **published site** ≤ 1 GB | Pages limits | Repo is ~119 MB today (105 MB of it `references/` media, 5 of the 16 largest files are `.mp4` totaling ~91 MB). Comfortable, but the catalogue must **not** embed or thumbnail the heavy media — link to it only. |
-| Soft bandwidth limit **100 GB/month** | Pages limits | With ~25 mockups, each iframe load re-downloads **Tailwind Play CDN (~400 KB)** + Google Fonts per mockup. That is the real budget driver, not the HTML. See PITFALLS: throttle iframe loads, prefetch only on intent. |
-| Soft limit **10 builds/hour** — *but* "does not apply if you build and publish your site with a custom GitHub Actions workflow" | Pages limits | Branch deploys share a 10/hour ceiling **per Pages builder**. Commits that touch `.planning/`, docs, or a README each trigger a rebuild. `.nojekyll` doesn't remove the quota but removes the Jekyll step; if you start hitting the limit, batch pushes or add `paths-ignore`. |
-| Deploys **time out after 10 minutes** | Pages limits | Another argument against a build step in CI: a 100 MB upload/deploy is fine, but a Jekyll build over 105 MB of `references/` media wastes time and risk. |
-| Branch deploy supports `/(root)` on *any* branch | Publishing source docs | Matches the project: one Pages site per repo, root publish, folders already URL-addressable. |
-| Pages **optionally runs files through Jekyll** | What is GitHub Pages? | This is the default. `_config.yml` is optional; if absent, Jekyll still processes. `.nojekyll` opts out. |
-| Jekyll **not officially supported on Windows** | Jekyll on GitHub Pages | Even if you *did* use Jekyll, local build parity is poor on this machine. Another reason to use `.nojekyll`. |
-| Custom workflow requires artifact tar < 10 GB, `pages: write`, `id-token: write` | Using custom workflows | Not needed now; documented for the escape hatch. |
-| Commits pushed by a workflow using `GITHUB_TOKEN` do **not** trigger a Pages build | Publishing source docs | **Important if** you ever auto-commit `gallery.js` from CI — it won't trigger redeploy. Plan to keep generation local/committed, or use a PAT (which contradicts zero-secret hygiene). |
-| `gh-pages` branches: "Most external CI workflows […] commit the build output to the `gh-pages` branch […] and typically include a `.nojekyll`" | Publishing source docs | Confirms `gh-pages` branch is legacy CI-driven. **Do not** adopt it — you'd duplicate the repo and lose "root = URL". |
+**Verified ground truth (inspected 2026-12-06, all 21 READMEs + all 25 pages):**
 
----
+| Shape | Count |
+|---|---|
+| README CMP **table rows** `\| CMP-0N \| **Name** \| Description \|` | 18 of 21 themes (9–12 rows each) |
+| README CMP **numbered list** `1. **CMP-01 // NAME** (Subtitle)` | `gundam_ui` only (7) |
+| READMEs with **zero** CMP mentions | `harry_potter_moodboard_ui`, `metro_ui`, `shoes_ui` (their Key Features sections use `###`/bullets, no CMP ids) |
+| HTML `data-component="…"` | 2 files: `gundam_ui/index.html` (7, values literally `CMP-01 // TOP_NAV_BAR`…), `wipeout_ui/design-system-reference.html` (7, values `COMP-01: TOP-BAR`… — **COMP, not CMP**) |
+| HTML `data-ui-component="…"` | 2 files: `yumeroom_ui/index.html` + `full-mockup.html` (7 unique kebab slugs each, 14 assignments) |
+| Pages with **no hooks at all** | 21 of 25 |
 
-## The live-preview viewer — exact approach (this is the risky part)
+Consequences that drive the design: (1) there are exactly **two** README shapes to parse;
+(2) hook↔README reconciliation can only be exact-token/slug based — there is no consistent
+naming across themes (`CMP-01`, `COMP-01:`, kebab slugs), so **no fuzzy matching**;
+(3) CMP-less themes are a coverage fact to report, not a parser failure.
 
-### 1. Never render N iframes
+**Outputs (both from one builder):**
 
-**Verified (MDN `<iframe>`):** "every `<iframe>` in a page requires increased memory and other computing resources." Each mockup pulls Tailwind Play CDN + fonts; a 25-card grid with live iframes would pull the Tailwind CDN 25× on load.
+- `components.json` (root, generated, drift-checked) — the AI/tooling index.
+- `components.html` (root, generated, same drift gate) — human-browsable index page reusing
+  `render.mjs` esc/CSS. HTML, **not** Markdown: with `.nojekyll`, Pages serves `.md` as raw
+  text, so a generated `COMPONENTS.md` would be unreadable on the site (fine on GitHub, broken
+  on Pages). Link it from the root hero nav alongside the existing README/references links.
 
-**Use exactly one `<iframe>`**, created/reused for the currently selected mockup, in one of two layouts:
+**Parsers — new pure module `scripts/lib/components.mjs`** (CLI reads files; functions take
+strings, mirroring `render.mjs` testability):
 
-- **Card grid is static** (title, palette swatches, tags, thumbnail image — preferably an OG-ish screenshot or a CSS gradient, **not** a live frame).
-- **Viewer is a separate region** (side panel on desktop, modal/sheet on mobile) containing the single iframe.
+1. `parseReadmeComponents(text)` → `[{ cmpId, name, description }]`
+   - **Section-scoped:** start at the heading matching the validator's existing
+     `/^##+\s+.*(?:Key Features|Isolated UI Components)\b/im` (same regex as `HOUSE_SECTIONS`
+     in `validate.mjs` — reuse, don't reinvent), stop at the next `## ` heading. This excludes
+     the one stray `CMP-01`–`CMP-07` mention in gundam's Visual & Material table.
+   - **Table shape:** lines matching `/^\|\s*`?(CMP-\d+)`?\s*\|/`; split on `|`, trim cells,
+     skip header/separator rows (they can't match the CMP token). Strip `**`/backticks from
+     name. Descriptions may contain `#`, backticks, parens — all inert to a line split.
+     (Escaped `\|` inside a cell does not occur in the verified corpus; if a future row has
+     one, the split must split on unescaped pipes only — note it in the test.)
+   - **List shape (gundam):** `/^\d+\.\s+\*\*`?(CMP-\d+)`?\s*\/\/\s*([^*]+?)\*\*(?:\s*\(([^)]*)\))?/`
+     — name = parenthetical if present else the `//` name; description = `""` (the list items
+     in gundam have no body text; the hook join below supplies the linkage).
+   - CMP-less READMEs → `[]`, no error (the 3 themes above).
+2. `scanHtmlHooks(html)` → deduped `[{ attribute, value }]`
+   - Regex `/\b(data-(?:ui-)?component)\s*=\s*["']([^"']+)["']/gi` over the page text —
+     the same technique `validate.mjs` already uses for `src`/`href`/framing scans.
+     The `=\s*"…"` requirement matters: yumeroom's JS/CSS contain bare `[data-ui-component]`
+     selectors and prose mentions that must **not** count (verified: 14 real assignments).
+   - Dedupe by `(attribute, value)` per page. Known limitation, accepted: a quoted
+     `[data-ui-component="x"]` selector string inside JS would match — harmless for an
+     index (it *is* referencing a real hook) and dedupe absorbs repeats. We need attribute
+     values only, not element text/structure/ancestry — that is the entire reason no DOM
+     parser is justified.
+3. `buildComponentIndex(manifest, readmes, hooksByPage)` → the JSON object:
+   - **Join rule 1 (exact id):** hook value's leading `CMP-\d+` token equals README `cmpId`
+     → one merged record (gundam: 7/7 expected).
+   - **Join rule 2 (slug mention):** hook value (kebab slug) appears verbatim in the README
+     row's name/description → merged record (yumeroom: partial — e.g. `bedroom-header-bar`
+     is named in CMP-01's description; several slugs are not mentioned anywhere in prose).
+   - **Otherwise:** README-only and hook-only records stay separate. Wipeout's `COMP-0N:`
+     hooks will **not** join to its `CMP-0N` rows (different token, unprovable equivalence)
+     and surface as unmatched hooks — honest, visible, fixable later by the author.
+   - Record shape: `{ id: "<folder>:CMP-01" | "<folder>:hook:<value>", theme, cmpId|null,
+     name, description, sources: ["readme","html"], hooks: [{page, attribute, value}],
+     readme: "<folder>/README.md" }`, sorted by manifest `order`, then numeric CMP id,
+     then slug. Top-level `coverage` block: per-theme counts + `themesWithoutComponents`
+     + unmatched-hook count. No timestamps.
 
-Two viable variants — recommend **B**, keep **A** for a future "all-live" mode:
+**Validator integration — deliberately none in v1.1.** The current tree really does contain
+unmatched hooks (wipeout COMP×7, several yumeroom slugs) and 3 CMP-less themes, so any new
+finding would either fail `validate --strict` on day one (it currently passes with 0 warnings)
+or be born as a warning everyone learns to ignore. The index is **descriptive**: gaps live in
+`components.json`'s `coverage` block and in the generated page, where the author can act on
+them. Revisit a warn-level `COMP-01-*` check only after backfill. Drift is still gated:
+`components.json`/`components.html` regenerate-or-fail via `generate --check`.
 
-| Variant | Description | Verdict |
-|---------|-------------|---------|
-| A. Lazy one-at-a-time in-grid | Each card contains an iframe with `loading="lazy"`; browser defers off-screen ones. | OK, but with 25 cards the first scroll still spins up many Tailwind loads, and `loading="lazy"`'s distance heuristic is not a guarantee. Use only if the catalogue stays < ~12 items. |
-| **B. Single viewer iframe (recommended)** | Grid has no iframes. Clicking a card sets `src` on the one viewer iframe; back/next change `src`. | 1 Tailwind load at a time; deterministic bandwidth; simple. |
-| C. IntersectionObserver "swap-in" | Placeholder `<div>` per card; on intersect, insert iframe; on exit, remove. | Best of A and B if you truly want in-grid previews. More code and more edge cases (scroll thrash, focus). Defer. |
+**Do not "fix" the gaps inside this feature:** no editing mockups to add hooks (frozen), no
+inventing CMP ids for harry_potter/metro/shoes READMEs as part of the indexer (content work,
+separate decision). The indexer reports the corpus as it is.
 
-**Iframe element (recommended attributes):**
+### WORK-10 — Prompt entry / manifest update (`add`)
 
-```html
-<iframe
-  id="preview"
-  title="Live preview: Gundam UI"        <!-- required for a11y -->
-  src="about:blank"                       <!-- start empty; never load all -->
-  loading="lazy"                          <!-- helps only if it ever starts off-screen -->
-  referrerpolicy="strict-origin-when-cross-origin"
-  allow="fullscreen 'self'"               <!-- explicit; see Fullscreen note -->
-  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
-></iframe>
-```
+`node scripts/catalog.mjs add --folder <subject>_ui --title "…" --density consumer|enterprise
+--tag a --tag b --palette "#FF0000" --prompt "…" [--subtitle "…"] [--reconstructed] [--seed]
+[--dry-run]`
 
-> **`sandbox` decision:** the mockups are same-origin with the catalogue (both under `c-fu.github.io/kracked_designs/`). **MDN warns that using both `allow-scripts` + `allow-same-origin` on a *same-origin* embed lets the embedded document remove its own sandbox — so it is "no more secure than not using sandbox at all."** Since these are first-party, versioned, reviewed files, the *honest* choice is **omit `sandbox`** and rely on review + the fact that the mockups contain no `window.top`/`parent.*`/`window.open`/`postMessage` code today (verified by grep across all 25 HTML files: **zero** hits). If, later, third-party mockups are added, switch to `sandbox` *with* `allow-same-origin` **only if** you move those files to a separate origin/repo so same-origin XSS escalation is impossible.
+- **Flags first, interactive second.** All values come from flags (`parseArgs`,
+  `multiple:true` for `--tag`/`--palette`); missing flags fall back to
+  `readline/promises` prompts **only if** `stdin.isTTY`, else exit 2 with usage. Scripted,
+  piped, and agent runs never hang waiting for input.
+- **Disk-derived fields** (pure helpers in new `scripts/lib/author.mjs`, IO in the CLI):
+  `pages[]` from `*.html` at the theme-folder root (`index.html` first + `default:true` if
+  present, else first file is default; `variant` = filename stem, `index`→`"default"`;
+  `label` = humanised stem — author edits semantics in `mockups.json` afterwards);
+  `references[]` from `<folder>/references/**` sorted POSIX paths; `order` = max+1;
+  `id` = folder (true for all 22 current entries); `status` = `--seed` ? `"seed"` : `"live"`
+  (seed ⇒ `pages:[]` regardless of disk). Missing folder / no HTML (non-seed) → error.
+- **Validation before write:** reuse `validateManifestShape` from `manifest.mjs` on the
+  *updated* manifest; reuse its `HEX_RE`. Export `FOLDER_RE` from `manifest.mjs` (currently
+  private in `validate.mjs`) and import it in both places instead of duplicating the
+  `<subject>_ui` pattern a third time. Duplicate `id`/`folder` → refuse, exit 1.
+- **Write:** `JSON.stringify(manifest, null, 2) + "\n"` back to `mockups.json` — key order is
+  preserved by parse-then-append for existing entries; construct the new entry in the same
+  key order as existing ones (`id, folder, title, subtitle, density, tags, palette, prompt,
+  prompt_reconstructed, pages, references, order, status`). `--dry-run` prints the new entry
+  and writes nothing. On success, print the next commands (`scaffold`, `generate`, `validate`)
+  — do **not** auto-run generation silently; the author keeps the explicit gate habit.
 
-**`window.parent` sanity check (verified in repo):** the concern "a mockup's JS grabs window parent context and breaks the gallery" is **not currently real** — 0/25 files reference `parent`/`top`/`frameElement`/`window.open`. But `framebusting` in a cross-origin context would *break the gallery* (a 140 KB mockup could navigate the top frame). Keep the validator asserting **no** `top.location` / `parent.location` / `window.top` assignments, so regressions are caught before deploy. That's a 5-line regex in `check.mjs` and is the cheapest insurance you can buy.
+### WORK-11 — README skeleton generator (`scaffold`)
 
-**Iframe + fullscreen interplay:** a mockup that itself calls `requestFullscreen()` works — *if* its parent chain allows fullscreen, which it does because MDN says "normal, short-lived user-triggered transient activation can propagate to the parent frame's `allowfullscreen` value." Translated: **you get mockup-initiated fullscreen for free in the same-origin iframe**, even with no `sandbox`, as long as nothing in the chain omits it.
+`node scripts/catalog.mjs scaffold --folder <subject>_ui [--force] [--stdout] [--dry-run]`
 
-### 2. Fullscreen: target the wrapper, not the frame
+Pure `renderReadmeSkeleton(entry, derived)` in `author.mjs`, where `derived` =
+HTML hooks on the entry's pages (reuse CATL-12's `scanHtmlHooks`) + font families extracted
+from the pages' Google Fonts `family=` params (best-effort regex, sorted, deduped).
 
-```js
-const stage = document.getElementById('viewer-stage'); // div containing the iframe + topbar with back/next/fullscreen
-async function toggleFullscreen() {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await stage.requestFullscreen({ navigationUI: 'hide' });
-  } catch (err) {
-    console.warn('Fullscreen unavailable:', err.name, err.message); // stays in-page; not fatal
-  }
-}
-document.addEventListener('fullscreenchange', () => {
-  document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement);
-});
-```
+Template = house format as *enforced* by `validate.mjs`, so a fresh skeleton passes DOCS-01
+except its TODO bodies:
 
-- **Verified (MDN):** `requestFullscreen()` returns a Promise that rejects with `TypeError` if the element/document isn't permitted fullscreen or isn't fully active; rejections are routine (iOS Safari < 16.4, embedded WebViews) — **handle them**, show the "Open mockup ↗" fallback.
-- **Verified (MDN):** `allowfullscreen` on the iframe is the legacy alias of `allow="fullscreen *"`. Add it if a mockup needs to fullscreen *itself*, but for the catalogue's own fullscreen button you need nothing on the iframe — only transient user activation (which a click provides).
-- Fullscreening the wrapper means back/next/fullscreen buttons remain usable inside fullscreen; **fullscreening the iframe alone** hides your own chrome and strands the user. Don't do that.
+1. `# <title>` + subtitle line (from manifest — manifest is source of truth, not HTML `<title>`)
+2. `## Original Prompt` + the exact `RECONSTRUCTED_MARKER`
+   (`⚠️ **Reconstructed prompt**`, already exported from `validate.mjs`) iff
+   `prompt_reconstructed`, then `> "<prompt>"` — the exact line shape DOCS-01's
+   `extractQuotedPrompt` (`/^>\s*"(.+?)"\s*$/m`) parses. **Guard:** if the prompt contains
+   `"` or a newline (none do today — verified), refuse with instructions instead of emitting
+   a skeleton that fails parity.
+3. `## Visual & Material Translations` — placeholder table + TODO row.
+4. `## Key Features & Isolated UI Components` — CMP table header; one row per unique hook
+   (`CMP-01…` sequential, name humanised from the hook value, description
+   `TODO (hook: data-component="…")`); if no hooks, a single `CMP-01` TODO row telling the
+   author to add `data-component` hooks or hand-write rows.
+5. `## Design Language` — TODO bullets seeded with manifest palette hexes, extracted fonts,
+   density, tags.
+6. `## Reference Material` — `references[]` as backticked root-relative paths (CHK-05b form).
+7. `## Files` — page filenames backticked bare (CHK-05 resolves them relative to the README).
 
-### 3. Deep links: hash routing, pushState, popstate
-
-**Verified (MDN History API):**
-- `history.pushState(state, "", url)` — *url must be same-origin*.
-- `popstate` fires on Back/Forward; `event.state` is the object passed to `pushState`.
-- The entry created by the *initial page load* has **no state**, so seed it with `history.replaceState(initialState, "", location.href)` on `DOMContentLoaded`.
-
-**Recommended URL shape (hash):**
-
-```
-/kracked_designs/#/gundam_ui                         → viewer open on gundam_ui
-/kracked_designs/#/gundam_ui/full                    → same, fullscreen requested (best-effort)
-/kracked_designs/#/gundam_ui?cmp=CMP-03              → future: scroll/select a component
-/kracked_designs/                                    → grid only
-```
-
-- Why hash over path: search-engine- and Pages-safe, never 404s on reload, works under `file://` and any static server, and needs no GitHub Pages 404.html fallback. Deep-link one-click "send me this mockup" is the stated core value.
-- **Implement a single `route()` function** that reads the hash and reconciles state — **bidirectional**: clicking a card calls `pushState` (so Back returns to the grid); a direct load of `#/x` on cold start must open the viewer *without* adding a duplicate history entry (`replaceState`). A one-way hashchange handler that only opens the viewer will make Back feel broken.
-- `popstate`/`hashchange`: pick **one** — `popstate` fires for both `pushState` and hash changes and is sufficient; listening to both double-fires in Chrome. Use `popstate` only.
-- Make the card link a real `<a href="#/gundam_ui">` — that gives middle-click/cmd-click/copy-link for free, and JS only needs to `preventDefault` when it wants the SPA transition. This is the single biggest code-savings / accessibility win.
-
-### 4. Offline / degraded behaviour (hard constraint from PROJECT.md)
-
-"When iframe preview fails (offline font/CDN, slow load), users still get a clear 'open mockup' link."
-
-- **`<noscript>`**: render the grid as plain `<a href="../gundam_ui/">` opens. Because card markup is static HTML generated by the build script (see below), the catalogue is *useful with JS off* — that's a real answer, not just a fallback.
-- **Per-card "Open ↗"** always visible. Never depend on JS for navigation.
-- **Iframe load watchdog:** start a 8–10 s timer; if the mockup hasn't signalled loaded, show an in-frame message (overlay `<div>` outside the iframe — you cannot style the cross-document error page) "Taking too long? Open the mockup ↗". `iframe.onload` fires even on failure (MDN: "the `load` event is always triggered even if the iframe content fails to load"), so use the timer + the fact that the mockup's own `<title>`/body is char white-ish — not a reliable signal. The timer + overlay is.
-- **Don't** use `iframe.onerror` — **MDN: user agents do not fire `error` on `<iframe>`s** (local-network probing mitigation). Only `onload`.
-
-### 5. Thumbnails without a build step in CI
-
-Do not generate screenshots in CI (needs headless Chrome + the Play CDN online; contradicts "no build step in CI"). Options, in order of preference:
-
-1. **No images**: card = title + tags + a CSS-only "palette chip row" derived from the mockup's `:root` CSS variables (regex-parseable). Zero assets, fast, on-brand for a design catalogue.
-2. **Committed, manually captured screenshots**, resized to ~600 px wide / WebP, stored under `catalogue/thumbs/<slug>.webp`, referenced from `catalogue.json` (optional `thumb` field). Validator warns if missing but does not fail.
-3. **`<img loading="lazy" decoding="async">`** for whichever of the above; never a live iframe grid.
-
-## Recommended tooling architecture (`scripts/`)
-
-```
-catalogue.json              ← single source of truth: metadata + groups + schema version
-gallery.js                  ← generated, committed: window.__CATALOGUE__ = {...} (no fetch needed)
-index.html                  ← generated card grid region + hand-maintained shell/CSS/JS modules,
-                              OR hand-written shell with <script src="gallery.js"> and JS-rendered grid
-scripts/
-  lib/manifest.mjs          ← schema validate; load/derive slugs; resolve paths (posix)
-  lib/render.mjs            ← pure string functions: renderCard(), renderGrid() (testable)
-  lib/scan.mjs              ← fs.walk: find every */index.html, cross-check against manifest
-  build.mjs                 ← parseArgs → validate → scan → write gallery.js → write index.html → --check exit code
-  reorganize.mjs            ← reads moves[] from catalogue.json, runs `git mv` via execFileSync, dry-run by default
-  lib/*.test.mjs            ← node:test
-```
-
-**Why `gallery.js` instead of `fetch('catalogue.json')`:**
-
-- `fetch()` of a local JSON fails under `file://` (CORS/opaque origin) — students/curators cloning and double-clicking the page get an empty grid. A `<script src="gallery.js">` assigns `window.__CATALOGUE__` and works from `file://`, any static server, and Pages.
-- No request waterfall: the grid is in the same parse as the page.
-- Still data-driven: `catalogue.json` remains the hand-editable source; `gallery.js` is generated and committed precisely so it survives a Pages branch deploy that runs *no build*.
-- **Why both?** `catalogue.json` is for humans/other tools/lint; `gallery.js` is for the browser with zero server. `build.mjs --check` fails if they drift. This dual-artifact pattern is exactly what the branch-deploy constraint demands.
-
-**Why generate cards as static HTML rather than JS-rendering them:**
-
-- Works with `<noscript>`; instant first paint; search engines + GitHub link-preview always see the catalogue.
-- `renderCard()` becomes a pure function trivially unit-testable in `node:test`.
-- The viewer interaction layer (`viewer.js`) stays tiny and separate from data.
+**Safety:** refuse if `<folder>/README.md` exists unless `--force` (README is author work
+product; skeleton generation must never clobber the 21 existing ones). `--stdout` prints
+instead of writing (implies dry-run). After scaffolding, the printed next step is
+`node scripts/catalog.mjs validate` — the skeleton is designed to pass it once TODO bodies
+are filled, and prompt parity passes immediately.
 
 ## Alternatives Considered
 
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| Branch deploy from `master` root + `.nojekyll` | **GitHub Actions deploy** (`upload-pages-artifact` + `deploy-pages`) | If you ever want to generate on-the-fly, run tests as a gate, or need paths not representable in repo. Adds a workflow file and 2-step deploy; contradicts "no build step in CI". Not now. |
-| `.nojekyll` (no Jekyll) | **Jekyll with `layout: none` / `jekyll-readme-index`** | Never for this repo. Jekyll isn't Windows-supported for local parity, is slow over 105 MB of media, and its default `_`/`.git` exclusions would silently hide files (e.g. `.planning/` — which is fine — but also any future folder starting `_`). |
-| Vanilla JS + hash routing | **React / Vue / Svelte SPA** | Only if the viewer grows into an app (component inspector, side-by-side compare, filtering, auth). Today: 25–40 cards, 1 iframe, 3 buttons. A framework is 40× the code for the same result and breaks "stock Node, zero deps". |
-| Hash routing | **`pushState` clean URLs** (`/gundam_ui`, `/browse/gundam_ui`) | If SEO/shareability of path UI matters *and* you control a server rewrite (you don't — static Pages). Clean URLs on Pages need a `404.html` copy of `index.html` and are a documented SPA workaround — more failure surface than a `#`. |
-| Hash routing | **`?mockup=slug` query string** | Acceptable, works with `pushState` to the same-origin `?q=`  URL and survives reloads; slightly uglier but equally valid if you prefer `#/` avoidance. Pick **one**; do not mix. |
-| Static generated cards | **`fetch('catalogue.json')` + JS render** | Only if you guarantee the catalogue is always served over HTTP(S) (Pages is) and you're OK with a blank grid offline/`file://`. That defeats the offline constraint. |
-| `git mv` via `execFileSync` | **`fs.rename`** | Only for untracked scratch files; never for the one-theme-one-folder reorganisation, where history is a hard requirement. |
-| Nothing installed | **`lodash` / `chalk` / `commander` / `prettier`** | Never as runtime deps (constraint). `chalk` is unnecessary — fine in only 1–2 CLIs, use raw ANSI escapes if you must. `parseArgs` covers `commander`. |
+| Recommended | Alternative | Why not (for this repo, now) |
+|---|---|---|
+| Two regex parsers (section-scoped line scan + attribute scan) | Markdown parser (`marked`, `markdown-it`) + HTML parser (`cheerio`, `parse5`, `node-html-parser`) | The corpus has exactly 2 README shapes and needs only attribute *values* from HTML. A parser stack parses a whole document model (headings, AST, DOM) we would immediately flatten back to strings — while adding deps, a lockfile, and version churn to a hard zero-dep constraint. Regex false-positive risk is bounded, enumerated above, and covered by fixture tests taken from the real corpus. |
+| Hand-built `collectOutputs` + generated-if-committed files | Any static-site generator / bundler (Vite, Eleventy, Astro…) | Violates "no build step in CI, generated files committed, zero npm". The generators are ~50 lines of string templating over 22 entries. |
+| Pure-function `renderThemePage` + shared `CATALOGUE_CSS` | Template engine (`handlebars`, `ejs`, tagged-template libs) | `render.mjs` already *is* a template string with `esc()`; a second one for 21 near-identical pages adds a dep to interpolate ~8 fields. |
+| Explicit projection in `catalogue.mjs` | Ship `mockups.json` verbatim as the public file | Consumers would each re-derive URLs from folder+path rules and ingest internal fields (`note`). The projection is ~30 lines and is the product. |
+| Flags + optional `readline/promises` prompts | Interactive prompt library (`inquirer`, `@clack/prompts`) | Flags are the scriptable, PowerShell-pipe-friendly primary path; `readline/promises` covers the interactive nicety in 10 lines. A prompt lib optimises for the *minority* path and still needs flag parsing beside it. |
+| `parseArgs` (existing) | `commander`/`yargs` | Already rejected in v1.0; `parseArgs` with `multiple:true` covers repeatable flags (verified executing). |
+| Extend `catalog.mjs` with `add`/`scaffold` subcommands | New standalone scripts | One discoverable CLI (`help` already lists commands); `loadManifest`/shape validation/ exit-code conventions are shared. (`reorganize.mjs` precedent exists, but it is a one-off migration, not a recurring workflow.) |
+| Descriptive-only component index (no new validator findings) | Warn/error checks for unmatched hooks & CMP-less themes | Day-one tree has real gaps (wipeout `COMP-`, yumeroom slugs, 3 CMP-less themes); failing/warning `validate --strict` (currently 0/0) over *pre-existing descriptive gaps* the index exists to reveal would teach everyone to ignore the gate. Revisit after author backfill. |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| **`gh-pages` branch deploys / `gh-pages` npm tool** | Duplicates the repo, forces you to publish *compiled output* rather than source, loses "every folder is a URL", and the docs describe it as the legacy external-CI workaround. Also can't be done with zero deps (the `gh-pages` tool is an npm package). | Branch deploy from `/(root)` on `master`. |
-| **Vite / Webpack / esbuild / Rollup** | Any bundler needs `node_modules`, a dev server, and a production build committed. The page is 1 file. | `<!-- exact source -->` and load `.mjs` modules natively. |
-| **Tailwind for the catalogue UI** | The mockups' Tailwind is the thing being shown. Tailwind Play CDN re-scans the DOM and injects `<style>` at runtime, can flash on load, and emits a console warning "should not be used in production" (verified in official docs). Using it for the *catalogue* doubles the source of truth and adds a runtime CDN dependency to the one page that must degrade offline. | Hand-written ~200-line CSS with custom properties in `index.html`. |
-| **Upgrading the mockups from `https://cdn.tailwindcss.com` (v3 Play CDN)** to `@tailwindcss/browser@4` for the catalogue project | **Verified:** v4's Play CDN is `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4` (latest `4.3.5`) and is configured via `@theme {}` CSS, **not** `tailwind.config = {...}`. Every mockup in this repo uses the **v3** script and at least `gundam_ui` uses `tailwind.config`. Swapping the script tag would silently break `tailwind.config`-based theme extensions. | **Leave the mockup CDN tags exactly as-is** (non-destructive constraint). Document the pin in READMEs if you want reproducibility. For *new* mockups in future, prefer pinning to a specific version (`cdn.tailwindcss.com/3.4.x` if available) — but do not retro-edit existing files. |
-| **Web Components / shadow DOM for the catalogue** | Shadow DOM isolates the iframe-stage CSS you control anyway; a custom element adds lifecycle bugs for a 3-method viewer. Also offers zero benefit directed at a plain iframe swap. | Plain `<div class="viewer">` + functions. |
-| **`iframe.srcdoc` to inline the mockup** | `srcdoc` re-parses the whole document as an attribute string; any `"` in the mockup must be escaped, the mockup's relative URLs resolve against the *parent* URL (not the folder), and Tailwind CDN + font loading order changes. Guaranteed source of "works standalone, broken in catalogue" bugs. | `src="<relative path>"`. |
-| **Per-card live iframes** | N × (Tailwind ~400 KB + fonts) per page load; kills the 100 GB/soft bandwidth budget and mobile RAM. | Single viewer iframe (variant B). |
-| **`iframe.onerror` for load failure** | **Verified (MDN):** `error` is deliberately never fired on iframes (local-network probing mitigation). | Load timeout + "Open ↗" overlay. |
-| **`sandbox="allow-scripts allow-same-origin"` on the same-origin iframe** | **Verified (MDN):** same-origin + both tokens = sandbox is removable by the embedded doc = no security gain. Creates false assurance. | Omit `sandbox` for first-party mockups; isolate third-party ones in a separate origin if ever added. |
-| **`window.parent` / `top`-aware catalogue JS** | Cross-origin top-navigation is restricted by "framebusting intervention" (requires sticky activation); assuming parent access makes the viewer brittle in embedded previews. | All state in the werkzeug top document; never read into the iframe. |
-| **Committing `.planning/` into the published site** | It's served at `/kracked_designs/.planning/...` (Pages serves dotfiles). No auth, no secrets today (`git.env` is gitignored), but it leaks roadmap and research. | `.nojekyll` does **not** exclude dotfolders. Move planning out of the Pages tree at the next milestone, or accept it consciously as an open-by-design artefact and scrub `git.env` hygiene. Flag for roadmap. |
-| **`node_modules`-based validators (ajv, jsonschema)** | Adds deps and a `package-lock.json` for what is ~40 lines of hand checks: required fields, slug regex, folder existence, `index.html` presence, unique keys. | `node:assert` structural validation in `lib/manifest.mjs`. |
-| **`npm i -D lighthouse` / axe in repo** | Heavy deps. | Run Lighthouse CLI via `npx` ad hoc, never commit. |
-| **A source `style.css` regenerated into inline CSS** | Adds a build output to review and a sourcemap story for 200 lines. | Inline the CSS in `index.html`; the whole point is one file. |
+|---|---|---|
+| **Any npm dependency at all** (parsers, `glob`, `ajv`, prompt libs, template engines) | Hard project constraint; every need above is met by built-ins over verified corpus shapes. A dep also drags `package.json`/`node_modules` into a repo whose publishing model is "commit generated files, deploy branch". | Stock Node built-ins as tabled above. |
+| `<folder>/index.html` for the variant page | That path **is the frozen mockup**. Overwriting it destroys the artefact CATL-10 exists to showcase. | `<folder>/variants.html`. |
+| `fetch('catalogue.json')` from catalogue JS | Breaks `file://` (opaque origin), breaking the documented offline story; the page already works via baked JSON. | Baked JSON in `index.html` (unchanged); `catalogue.json` is for external consumers over HTTP. |
+| Fuzzy/name-similarity component matching | Non-deterministic judgement calls (`COMP-01: TOP-BAR` ≈ `CMP-01`?) baked into generated output; hides exactly the gaps the index should surface. | Exact CMP-token join + slug-mention join; everything else reported unmatched in `coverage`. |
+| Editing mockups to add `data-component` hooks, or inventing CMP ids for the 3 CMP-less READMEs, inside CATL-12 | Mockups are frozen; README CMP backfill is author content work. Smuggling either into the indexer corrupts the "index reflects reality" contract. | Index reports corpus as-is; backfill is a separate author task the coverage block now makes visible. |
+| Timestamps / `Date.now()` / random ids in any generator | Kills byte-determinism → `generate --check` becomes flaky noise instead of a gate. | Pure functions of `mockups.json` + tree contents only. |
+| Auto-formatting `mockups.json` beyond parse→append | Rewriting all 22 entries' formatting in WORK-10's diff buries the one-entry change and invites merge pain. | Append-only write preserving existing key order/formatting. |
+| Opening `$EDITOR` (or `notepad`/`code`) from `scaffold` | Cross-platform editor resolution on Windows/PowerShell is a swamp (`EDITOR` unset by default; GUI launch semantics differ per editor). Zero stack gain. | Write the file (or `--stdout`), print path + next command. |
+| TypeScript for the new modules | Node 18 floor has no type-stripping; would require a transpiler dep or raise the floor for zero runtime benefit over `.mjs` + JSDoc conventions already in the tree. | Plain `.mjs`, JSDoc where the existing modules use it. |
+| A server/route for `catalogue.json` ("endpoint") | Pages is static; a committed JSON file *is* the endpoint at a stable URL. Any server contradicts hosting constraints. | Generated root `catalogue.json`. |
 
 ## Stack Patterns by Variant
 
-**If the catalogue stays ≤ 12 mockups:**
-- Use in-grid live iframes with `loading="lazy"` (Variant A) for the "moodboard feel", keep the single viewer iframe as the click target.
-- Because 12 × Tailwind load is ~5 MB of bandwidth per scroll-to-bottom; tolerable at this scale.
+**If a theme has >1 page (`first_order_ui`, `yumeroom_ui`, `wipeout_ui` today):**
+- Its card links to `<folder>/variants.html`; the variants page is the wayfinding hub
+  (Preview via root viewer hash, Open direct, README). Because multi-page themes are
+  where "which variant did I want?" actually happens.
 
-**If the catalogue grows past ~40 mockups or media ever crosses ~300 MB:**
-- Split Pages: keep `index.html` + `gallery.js` in `master` root deploy; move `references/` videos behind GitHub **Releases** assets (Pages docs text explicitly suggests "making use of other GitHub features such as releases").
-- Because `references/wip3out/*.mp4` (~91 MB) is 76% of the repo and need not be served by Pages at all.
+**If a theme has exactly 1 page:**
+- Still generate `variants.html` (uniform `variantsUrl` in `catalogue.json`), but don't
+  link it from the card — the card's direct links suffice and clutter would recur 18×.
 
-**If mobile UX is prioritised:**
-- Use the modal/sheet viewer with the single iframe at full width; back/next as swipe gestures (Pointer Events) *plus* visible buttons (never gesture-only).
-- Because iframe content intercepts touch inside itself; gestures must live on the wrapper, above the iframe, or on the perimeter.
+**If a theme is a seed (`status:"seed"`, `pages:[]`):**
+- Present in `catalogue.json` (`variantsUrl:null`), absent from grid (existing) and from
+  variant pages. `scaffold` still works for it once pages exist (hooks/fonts derive to empty).
 
-**If the author adds an automated screenshot pipeline later:**
-- Do it in a local `scripts/shoot.mjs` using Playwright *via `npx` ad hoc* (not a dependency), commit the resulting `catalogue/thumbs/*.webp`.
-- Because CI screenshotting is a build step in CI (constraint) and requires network to the Play CDN.
+**If an authoring run is interactive (TTY) vs scripted:**
+- TTY: missing flags are prompted (`readline/promises`). Non-TTY: flags are required,
+  missing → exit 2 usage. Same code path, same validation — interactivity only fills gaps.
+
+**If a README has CMP rows but a page has no hooks (the common case):**
+- Index record is README-only (`sources:["readme"]`, `hooks:[]`). This is the *expected*
+  majority outcome (18 themes), not an error state.
 
 ## Version Compatibility
 
 | Component | Compatible With | Notes |
-|-----------|-----------------|-------|
-| Node 18.0 | stock ESM, `node:test`, `parseArgs`, `fs/promises` | **Absolute floor.** `node:test` stable 18.x; `util.parseArgs` stable 18.11. But **type-stripping and `--experimental-strip-types` do not exist**, so **write plain `.mjs` JavaScript**, not `.ts`. |
-| Node 22.18+ | `node --experimental-strip-types` **enabled by default** (no flag) | **Verified (Node CLI docs, current release line).** If you ever *must* ship `.ts` under zero deps, 22.18 is the floor where `tsx`-like flag-free running *works*. Still recommend `.mjs` to keep Node 18–22.17 working. |
-| Node 24 / 26 (current LTS/main in Dec 2026) | All of the above | The machine has **v26.13.1**. Everything here runs there unchanged. Document `engines.node: ">=18"` to protect older clones. |
-| `actions/checkout@v6`, `configure-pages@v5`, `upload-pages-artifact@v4`, `deploy-pages@v4` | GitHub-hosted runners | Current majors per official docs (Dec 2026). Artifact tar < 10 GB; needs `pages: write` + `id-token: write`. |
-| `@tailwindcss/browser` **4.3.5** | v4 Play CDN | **Latest verified** on npm 2026-12-05. Uses `@theme {}` not `tailwind.config`. **Do not** swap existing mockups (v3 Play CDN) — see What NOT to Use. |
-| Tailwind 3 Play CDN (`cdn.tailwindcss.com`) used by all 25 mockups | Their embedded `tailwind.config` | Official docs say Play CDN is "for development purposes only, and is not intended for production". It still works on Pages, unversioned (floating latest v3). This is an accepted risk of immutable mockups; document it, don't fix it. |
-| Google Fonts `css2` URLs used by 25/25 mockups | All modern browsers | Each mockup adds ~3–6 font families. Font bytes load per iframe; pre-warm via `<link rel="preconnect">` inside the mockups is already present in most. |
-| `.gitattributes` `*.html text eol=lf` | Generated `index.html` + `gallery.js` | Keep output LF so Pages serves stable bytes and diffs don't churn on Windows. |
-| Root path `/kracked_designs/` | All relative links | **Never hard-code `/` at the start of `href`/`src`** — project Pages are served under the repo subpath. Build with `path.posix.relative` from the file's location; validator greps for `src="/"`/`href="/` and fails. |
+|---|---|---|
+| New v1.1 modules (built-ins only) | Node ≥18.11 | Floor set by existing `parseArgs` use; `readline/promises`, `structuredClone`, `fs/promises` all predate it. Verified executing on **v26.13.1** (this machine, 2026-12-06): `parseArgs` `multiple:true`, `readline/promises` import. |
+| Generated artefacts | GitHub Pages branch deploy (unchanged), any static server, `file://` | All-relative links; `.json` files need no config. LF endings via existing `.gitattributes` (`*.html`, `*.json`, `*.md`, `*.mjs` all `eol=lf`). |
+| `catalogue.json` schemaVersion 1 | `mockups.json` schemaVersion 1 | Independent counters; bump the public one only on breaking public-shape changes. |
+| Existing mockups (Tailwind v3 Play CDN etc.) | Untouched | Frozen-HTML constraint: v1.1 reads mockups (hooks/fonts) but never writes them. `scaffold`'s hook row in a *new* README is the only write-adjacent-to-mockup surface, and it writes the README, not the HTML. |
+
+## Integration map (existing files touched)
+
+| File | Change | Feature |
+|---|---|---|
+| `scripts/lib/render.mjs` | Extract shared `CATALOGUE_CSS`; add `renderThemePage(entry)`, `renderComponentsPage(index)`; add `collectOutputs(manifest)`; hero nav gains Components/Catalogue links | CATL-10, CATL-12 page |
+| `scripts/lib/catalogue.mjs` *(new)* | `buildCatalogue(manifest)` pure projection | CATL-11 |
+| `scripts/lib/components.mjs` *(new)* | `parseReadmeComponents`, `scanHtmlHooks`, `buildComponentIndex` pure | CATL-12 |
+| `scripts/lib/author.mjs` *(new)* | `derivePages`, `buildEntry`, `renderReadmeSkeleton`, helpers | WORK-10/11 |
+| `scripts/lib/manifest.mjs` | Export `FOLDER_RE` (and reuse `HEX_RE`) for author validation | WORK-10 |
+| `scripts/catalog.mjs` | `generate` writes/checks full output map; new `add`/`scaffold` subcommands + flags in the single `parseArgs` | All |
+| `scripts/lib/validate.mjs` | **No new findings** (deliberate, above); optionally import shared `FOLDER_RE` | — |
+| Generated, committed | `index.html` (nav links), `<folder>/variants.html` ×21, `catalogue.json`, `components.json`, `components.html` | CATL-10/11/12 |
+| Tests *(new)* | `catalogue.test.mjs`, `components.test.mjs`, `author.test.mjs`; extend `render.test.mjs` determinism to new renderers; fixtures from real shapes (gundam list, wipeout table, yumeroom slugs, CMP-less themes, `COMP-` non-join) | All |
 
 ## Sources
 
-- GitHub Docs — **GitHub Pages limits** (1 GB repo/site, 10-min deploy timeout, 100 GB/month soft bandwidth, 10 builds/hour soft, Actions exception, 429 rate limits): https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits — HIGH
-- GitHub Docs — **Configuring a publishing source** (branch + `/(root)`, Actions alternative, workflow-pushed commits don't trigger a build, symlinks need Actions): https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site — HIGH
-- GitHub Docs — **What is GitHub Pages?** (project site URL `https://<owner>.github.io/<repo>`; "optionally runs the files through a build process"): https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages — HIGH
-- GitHub Docs — **About GitHub Pages and Jekyll** (default Jekyll build; excluded `_`, `.`, `#`, `node_modules`, `vendor`, `~`; unsupported on Windows): https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll — HIGH
-- GitHub Docs — **Troubleshooting Jekyll build errors** (UTF-8, colons in filenames, symlink requirement): https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/troubleshooting-jekyll-build-errors-for-github-pages-sites — HIGH
-- GitHub Docs — **Using custom workflows** (`configure-pages@v5`, `upload-pages-artifact@v4`, `deploy-pages@v4`, permissions, tar < 10 GB): https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages — HIGH
-- `https://pages.github.com/versions.json` (current Jekyll 3.10.0, Ruby 3.3.4, github-pages 232) — HIGH
-- MDN — **`<iframe>`** (`loading=lazy`; `allowfullscreen` legacy alias; sandbox same-origin+scripts warning; `error` never fires; `load` always fires; N iframes cost memory; top-navigation framebusting): https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe — HIGH
-- MDN — **`Element.requestFullscreen()`** (transient activation; Promise rejection/`TypeError`; permissive default allowlist `self`; Permissions-Policy `fullscreen`; `fullscreenchange`/`fullscreenerror`): https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen — HIGH
-- MDN — **Working with the History API** (`pushState` state+same-origin url; `popstate` on Back/Forward; `replaceState` to seed the initial entry): https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API — HIGH
-- Node.js — **Command-line API** (`--experimental-strip-types` default-on from 22.18; `--watch`; `--check`): https://nodejs.org/api/cli.html — HIGH
-- Tailwind CSS — **Play CDN docs** (v4 uses `@tailwindcss/browser@4`, `@theme {}`; "development purposes only"): https://tailwindcss.com/docs/installation/play-cdn — HIGH
-- npm registry — `@tailwindcss/browser` latest **4.3.5**, `tailwindcss` 4.1.0/4.3.5 packument, verified 2026-12-05: https://registry.npmjs.org/@tailwindcss/browser/latest — HIGH
-- Repository inspection (local, 2026-12-05): 25 HTML files, all `charset=UTF-8`; all 25 load `https://cdn.tailwindcss.com`; all 25 load `fonts.googleapis.com`; **0** references to `window.parent`/`top`/`frameElement`/`window.open`/`localStorage`/`history.*State`; **0** `X-Frame-Options`/`frame-ancestors`; repo size **119.2 MB** of which `references/` = 105.5 MB, `shoes_ui` = 11.1 MB; 4 Wipeout `.mp4` = 91 MB; `data-component` present in 3 of 7 existing folders (gundam 8, yumeroom 8, yumeroom root 7) — **makes `data-component` count a conditional manifest field, not a required one** — HIGH
-- Local `node --version` = **v26.13.1**, `git` = 2.55.0.windows.5, remote `https://github.com/C-Fu/kracked_designs.git`, branch `master` — HIGH
+- Repo inspection (HIGH, 2026-12-06): `mockups.json` — 22 entries, `id===folder` for all,
+  multi-page themes exactly `first_order_ui`(2)/`yumeroom_ui`(2)/`wipeout_ui`(3), statuses
+  `live`+`seed` only, no prompt contains `"` or newline; 21 READMEs — 18 table-shape CMP,
+  `gundam_ui` list-shape (7), `harry_potter_moodboard_ui`/`metro_ui`/`shoes_ui` zero CMP;
+  25 pages — hooks only in `gundam_ui/index.html` (7 `data-component`), 
+  `wipeout_ui/design-system-reference.html` (7 `COMP-`), `yumeroom_ui/{index,full-mockup}.html`
+  (7 unique `data-ui-component` slugs, 14 assignments; bare `[data-ui-component]` selectors
+  in CSS/JS correctly excluded by the `="…"` pattern); every manifest page has a `<title>`.
+- Existing code (HIGH): `scripts/lib/render.mjs` (`esc`, `orderedPages`, `baked`,
+  `GENERATED_MARK`, hash `parseHash`/`urlFor`, single-iframe viewer), `scripts/lib/validate.mjs`
+  (regex HTML scans, `HOUSE_SECTIONS`, `RECONSTRUCTED_MARKER`, `extractQuotedPrompt` contract),
+  `scripts/lib/manifest.mjs` (`normalisePath`, `validateManifestShape`, `HEX_RE`),
+  `scripts/catalog.mjs` (`parseArgs` strict single-call, exit codes 0/1/2).
+- Executed verification (HIGH, 2026-12-06): `node --version` → v26.13.1; `parseArgs`
+  `multiple:true` returns arrays / `undefined` when omitted; `node:readline/promises`
+  `createInterface` present; `node scripts/catalog.mjs validate --strict` exits 0 (0 errors,
+  0 warnings); `node --test` on existing suites: 24 pass. No `package.json` exists.
+- Inherited v1.0 findings (not re-researched, per scope): GitHub Pages limits/branch-deploy
+  behaviour, `.nojekyll` semantics, Fullscreen/History API constraints — summarized in the
+  Core table; v1.1 adds no hosting surface beyond static files.
 
 ---
-
-*Stack research for: curated single-file HTML mockup catalogue + live-preview gallery on GitHub Pages*
-*Researched: 2026-12-05*
+*Stack research for: kracked_designs v1.1 Catalogue Depth (delta on v1.0)*
+*Researched: 2026-12-06*
