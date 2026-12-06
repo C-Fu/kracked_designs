@@ -1,0 +1,614 @@
+/**
+ * Cross-theme component index for kracked_designs.
+ *
+ * One parse of the theme README CMP rows (table and numbered-list
+ * formats) plus the component hooks on manifest-listed mockup pages
+ * feeds both public artifacts: `components.json` (machine-readable
+ * envelope) and `components.html` (static human listing). The pure
+ * parsers/builder/renderers below work only on strings and objects;
+ * the single async loader owns the disk reads. Joins are exact only:
+ * normalized CMP-token equality (CMP- prefix required) or verbatim
+ * slug equality against the frozen slugify. Nothing is invented,
+ * renumbered, or fuzzy-matched.
+ */
+
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { normalisePath } from './manifest.mjs';
+import { BASE_URL, PUBLIC_SCHEMA_VERSION } from './catalogue.mjs';
+import { GENERATED_MARK, esc, pagePath } from './render.mjs';
+
+/** Frozen slugify: strip parenthesized groups, collapse separators. */
+export function slugifyComponentName(name) {
+  return String(name ?? '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+const TABLE_CANDIDATE_RE = /^\s*\|\s*`?[^|\n]*\bCMP-\d+\b/i;
+const TABLE_ROW_RE = /^\|\s*`?(CMP-\d+)`?\s*\|\s*\*\*(.+?)\*\*\s*\|(.*)\|\s*$/i;
+const LIST_CANDIDATE_RE = /^\s*\d+[.)]\s+.*\bCMP-\d+\b/i;
+const LIST_ROW_RE =
+  /^\s*\d+\.\s+\*\*`?(CMP-\d+)`?(?:\s*\/\/\s*([^`*]+?))?`?\s*(?:\(([^)]*)\))?\*\*\s*$/i;
+const HEADING_RE = /^\s*#/;
+const RULE_RE = /^\s*---\s*$/;
+
+/**
+ * Parse one theme README's CMP rows.
+ *
+ * Table rows keep the description greedy to the last pipe on the line
+ * (real descriptions contain literal pipes). List entries take their
+ * description from the following lines until the next list candidate,
+ * heading, or --- rule, with leading "- " bullets stripped and the
+ * non-empty lines joined by single spaces.
+ *
+ * Returns { entries, candidateCount, failures } and never throws on
+ * malformed text: every candidate that fails its format regex lands
+ * in failures with its 1-based line number.
+ */
+export function parseReadmeComponents(text) {
+  const lines = String(text ?? '').split(/\r?\n/);
+  const entries = [];
+  const failures = [];
+  let candidateCount = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const isTableCandidate = TABLE_CANDIDATE_RE.test(line);
+    const isListCandidate = !isTableCandidate && LIST_CANDIDATE_RE.test(line);
+    if (!isTableCandidate && !isListCandidate) continue;
+    candidateCount++;
+
+    if (isTableCandidate) {
+      const m = line.match(TABLE_ROW_RE);
+      if (!m) {
+        failures.push({ line: i + 1, text: line.trim() });
+        continue;
+      }
+      entries.push({
+        token: m[1],
+        name: m[2].trim(),
+        description: m[3].trim(),
+        format: 'table',
+      });
+      continue;
+    }
+
+    const m = line.match(LIST_ROW_RE);
+    if (!m) {
+      failures.push({ line: i + 1, text: line.trim() });
+      continue;
+    }
+    const parenthetical = (m[3] ?? '').trim();
+    const slugPart = (m[2] ?? '').trim();
+    const name = parenthetical || slugPart || m[1];
+    const descriptionLines = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      const next = lines[j];
+      if (LIST_CANDIDATE_RE.test(next) || HEADING_RE.test(next) || RULE_RE.test(next)) break;
+      const trimmed = next.trim();
+      const stripped = trimmed.startsWith('- ') ? trimmed.slice(2).trim() : trimmed;
+      if (stripped) descriptionLines.push(stripped);
+    }
+    entries.push({
+      token: m[1],
+      name,
+      description: descriptionLines.join(' '),
+      format: 'list',
+    });
+  }
+
+  return { entries, candidateCount, failures };
+}
+
+const HOOK_RE = /\sdata-(?:ui-)?component\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
+/**
+ * Component hook values on one mockup page, in document order.
+ *
+ * The attribute-anchored regex requires whitespace before the
+ * attribute name and a quoted value right after `component`, which
+ * excludes CSS selector text, bare prose mentions, and decoy
+ * attributes such as the id/role variants.
+ */
+export function parseHtmlHooks(html) {
+  const values = [];
+  const text = String(html ?? '');
+  HOOK_RE.lastIndex = 0;
+  let m;
+  while ((m = HOOK_RE.exec(text)) !== null) {
+    values.push(m[1] ?? m[2] ?? '');
+  }
+  return values;
+}
+
+function codeUnitCompare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function orderCompare(a, b) {
+  if (a.order !== b.order) return a.order - b.order;
+  return codeUnitCompare(a.folder, b.folder);
+}
+
+function tokenNumericValue(token) {
+  const m = String(token).match(/(\d+)\s*$/);
+  return m ? Number.parseInt(m[1], 10) : 0;
+}
+
+function recordOrderCompare(a, b) {
+  const aCmp = /^CMP-\d+$/i.test(a.sourceId);
+  const bCmp = /^CMP-\d+$/i.test(b.sourceId);
+  if (aCmp && bCmp) {
+    const byNumber = tokenNumericValue(a.sourceId) - tokenNumericValue(b.sourceId);
+    if (byNumber !== 0) return byNumber;
+    return codeUnitCompare(a.sourceId, b.sourceId);
+  }
+  if (aCmp) return -1;
+  if (bCmp) return 1;
+  return codeUnitCompare(a.sourceId, b.sourceId);
+}
+
+function sourceIdForGroup(group) {
+  return group.token !== null ? group.token : group.value;
+}
+
+function makeRecord({ key, folder, sourceId, readme, html, name, description, status, sources }) {
+  return {
+    key,
+    folder,
+    sourceId,
+    rawIds: { readme, html },
+    name,
+    description,
+    status,
+    sources,
+  };
+}
+
+/**
+ * Build the component index from a manifest and a corpus snapshot
+ * ({ readmeTexts, pageTexts }). Pure: no disk, no clock.
+ *
+ * The seed theme contributes a zero-count coverage row and no
+ * records; corpus texts keyed under a seed folder are never
+ * consulted. Duplicate normalized README tokens keep the first
+ * parsed entry (validation owns the error). Classification follows
+ * the frozen join rules: token match (CMP only), slug match, both
+ * agreeing = matched, conflicts or shared slugs = ambiguous,
+ * neither = html-only, unconsumed entries = readme-only.
+ */
+export function buildComponentIndex(manifest, corpus) {
+  const readmeTexts = corpus?.readmeTexts ?? {};
+  const pageTexts = corpus?.pageTexts ?? {};
+  const themes = [...manifest.mockups].sort(orderCompare);
+
+  const coverageThemes = {};
+  const themeTitles = {};
+  const readmePresent = {};
+  const cmpLessThemes = [];
+  const allComponents = [];
+
+  const totals = {
+    themes: manifest.mockups.length,
+    components: 0,
+    readmeEntries: 0,
+    htmlHooks: 0,
+    matched: 0,
+    readmeOnly: 0,
+    htmlOnly: 0,
+    ambiguous: 0,
+  };
+  const statusKey = {
+    matched: 'matched',
+    'readme-only': 'readmeOnly',
+    'html-only': 'htmlOnly',
+    ambiguous: 'ambiguous',
+  };
+
+  for (const entry of themes) {
+    const folder = entry.folder;
+    const seed = entry.status === 'seed';
+    themeTitles[folder] = entry.title;
+
+    const readmeText = seed ? null : (readmeTexts[folder] ?? null);
+    readmePresent[folder] = !seed && readmeText !== null;
+
+    const parsed = readmeText === null ? { entries: [] } : parseReadmeComponents(readmeText);
+    const keptEntries = [];
+    const seenTokens = new Set();
+    for (const parsedEntry of parsed.entries) {
+      const normalized = parsedEntry.token.toUpperCase();
+      if (seenTokens.has(normalized)) continue;
+      seenTokens.add(normalized);
+      keptEntries.push(parsedEntry);
+    }
+
+    // Hook groups in scan order: manifest pages in array order,
+    // occurrences in document order.
+    const groups = [];
+    const groupByKey = new Map();
+    if (!seed) {
+      for (const page of entry.pages) {
+        const file = pagePath(entry, page);
+        const pageText = pageTexts[file] ?? null;
+        if (pageText === null || pageText === undefined) continue;
+        const values = parseHtmlHooks(pageText);
+        for (const value of values) {
+          let kind = 'slug';
+          let token = null;
+          let slugPart = value;
+          const cmp = value.match(/^(CMP-\d+)(?:\s*\/\/\s*(.*))?$/i);
+          const comp = cmp ? null : value.match(/^(COMP-\d+)(?:\s*:\s*(.*))?$/i);
+          if (cmp) {
+            kind = 'cmp';
+            token = cmp[1];
+            slugPart = cmp[2] ?? '';
+          } else if (comp) {
+            kind = 'comp';
+            token = comp[1];
+            slugPart = comp[2] ?? '';
+          }
+          const groupKey =
+            token !== null ? `token:${token.toUpperCase()}` : `slug:${value}`;
+          let group = groupByKey.get(groupKey);
+          if (!group) {
+            group = { kind, token, slugPart, value, files: [] };
+            groupByKey.set(groupKey, group);
+            groups.push(group);
+          }
+          if (!group.files.includes(file)) group.files.push(file);
+        }
+      }
+    }
+
+    const byToken = new Map();
+    const bySlug = new Map();
+    for (const kept of keptEntries) {
+      byToken.set(kept.token.toUpperCase(), kept);
+      const slug = slugifyComponentName(kept.name);
+      if (slug) {
+        const list = bySlug.get(slug) ?? [];
+        list.push(kept);
+        bySlug.set(slug, list);
+      }
+    }
+
+    const consumed = new Set();
+    const records = [];
+
+    const readmeSource = () => ({ kind: 'readme', file: `${folder}/README.md` });
+    const htmlSources = (group) => group.files.map((file) => ({ kind: 'html', file }));
+
+    for (const group of groups) {
+      const tokenEntry =
+        group.kind === 'cmp' ? (byToken.get(group.token.toUpperCase()) ?? null) : null;
+      const slugified = slugifyComponentName(group.slugPart);
+      const slugMatches = slugified ? (bySlug.get(slugified) ?? []) : [];
+
+      if (slugMatches.length > 1 || (tokenEntry && slugMatches.length === 1 && slugMatches[0] !== tokenEntry)) {
+        const involved = new Set(slugMatches);
+        if (tokenEntry) involved.add(tokenEntry);
+        for (const involvedEntry of involved) consumed.add(involvedEntry);
+        const sortedSlug = [...slugMatches].sort((a, b) => {
+          const byNumber = tokenNumericValue(a.token) - tokenNumericValue(b.token);
+          return byNumber !== 0 ? byNumber : codeUnitCompare(a.token, b.token);
+        });
+        const chosen = tokenEntry ?? sortedSlug[0];
+        records.push(
+          makeRecord({
+            key: `${folder}#${chosen.token}`,
+            folder,
+            sourceId: chosen.token,
+            readme: chosen.token,
+            html: group.value,
+            name: chosen.name,
+            description: chosen.description,
+            status: 'ambiguous',
+            sources: [readmeSource(), ...htmlSources(group)],
+          }),
+        );
+        continue;
+      }
+
+      const soleEntry = tokenEntry ?? (slugMatches.length === 1 ? slugMatches[0] : null);
+      if (soleEntry) {
+        if (consumed.has(soleEntry)) {
+          // Double-claim freeze: a second hook group claiming an
+          // already-matched entry is ambiguous, keyed by its own
+          // hook candidate so record keys stay unique.
+          const sourceId = sourceIdForGroup(group);
+          records.push(
+            makeRecord({
+              key: `${folder}#${sourceId}`,
+              folder,
+              sourceId,
+              readme: soleEntry.token,
+              html: group.value,
+              name: soleEntry.name,
+              description: soleEntry.description,
+              status: 'ambiguous',
+              sources: [readmeSource(), ...htmlSources(group)],
+            }),
+          );
+        } else {
+          consumed.add(soleEntry);
+          records.push(
+            makeRecord({
+              key: `${folder}#${soleEntry.token}`,
+              folder,
+              sourceId: soleEntry.token,
+              readme: soleEntry.token,
+              html: group.value,
+              name: soleEntry.name,
+              description: soleEntry.description,
+              status: 'matched',
+              sources: [readmeSource(), ...htmlSources(group)],
+            }),
+          );
+        }
+        continue;
+      }
+
+      const sourceId = sourceIdForGroup(group);
+      records.push(
+        makeRecord({
+          key: `${folder}#${sourceId}`,
+          folder,
+          sourceId,
+          readme: null,
+          html: group.value,
+          name: null,
+          description: null,
+          status: 'html-only',
+          sources: htmlSources(group),
+        }),
+      );
+    }
+
+    for (const kept of keptEntries) {
+      if (consumed.has(kept)) continue;
+      records.push(
+        makeRecord({
+          key: `${folder}#${kept.token}`,
+          folder,
+          sourceId: kept.token,
+          readme: kept.token,
+          html: null,
+          name: kept.name,
+          description: kept.description,
+          status: 'readme-only',
+          sources: [readmeSource()],
+        }),
+      );
+    }
+
+    records.sort(recordOrderCompare);
+
+    const themeCounts = {
+      readmeEntries: keptEntries.length,
+      htmlHooks: groups.length,
+      matched: 0,
+      readmeOnly: 0,
+      htmlOnly: 0,
+      ambiguous: 0,
+    };
+    for (const record of records) {
+      themeCounts[statusKey[record.status]]++;
+    }
+    coverageThemes[folder] = themeCounts;
+    if (themeCounts.readmeEntries === 0) cmpLessThemes.push(folder);
+
+    totals.components += records.length;
+    totals.readmeEntries += themeCounts.readmeEntries;
+    totals.htmlHooks += themeCounts.htmlHooks;
+    totals.matched += themeCounts.matched;
+    totals.readmeOnly += themeCounts.readmeOnly;
+    totals.htmlOnly += themeCounts.htmlOnly;
+    totals.ambiguous += themeCounts.ambiguous;
+
+    allComponents.push(...records);
+  }
+
+  const unmatchedHooks = allComponents
+    .filter((record) => record.status === 'html-only' || record.status === 'ambiguous')
+    .map((record) => record.key);
+
+  return {
+    counts: totals,
+    coverage: {
+      themes: coverageThemes,
+      cmpLessThemes,
+      unmatchedHooks,
+    },
+    components: allComponents,
+    themeTitles,
+    readmePresent,
+  };
+}
+
+/**
+ * Load the corpus snapshot for a manifest: README texts and
+ * manifest-page texts for non-seed entries only. Any read failure
+ * yields null for that slot; seed entries produce no keys, so seed
+ * files are never read even when they exist on disk.
+ */
+export async function loadComponentCorpus(rootDir, manifest) {
+  const corpus = { readmeTexts: {}, pageTexts: {} };
+  for (const entry of manifest.mockups) {
+    if (entry.status === 'seed') continue;
+    try {
+      corpus.readmeTexts[entry.folder] = await readFile(
+        join(rootDir, entry.folder, 'README.md'),
+        'utf8',
+      );
+    } catch {
+      corpus.readmeTexts[entry.folder] = null;
+    }
+    for (const page of entry.pages) {
+      const key = normalisePath(pagePath(entry, page));
+      try {
+        corpus.pageTexts[key] = await readFile(join(rootDir, entry.folder, page.path), 'utf8');
+      } catch {
+        corpus.pageTexts[key] = null;
+      }
+    }
+  }
+  return corpus;
+}
+
+export const COMPONENTS_CSS = `:root{
+  --bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6;
+  --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5}
+a{color:var(--accent-2)}
+a:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.page{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
+.back{font-size:14px;font-weight:400;line-height:1.5;text-decoration:none}
+h1{font-size:32px;font-weight:600;line-height:1.2;margin:16px 0 8px;overflow-wrap:break-word}
+.subtitle{font-size:16px;font-weight:400;line-height:1.5;color:var(--dim);margin:0 0 16px;overflow-wrap:break-word}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 32px;font-size:14px;font-weight:400;line-height:1.5}
+.totals{color:var(--dim);overflow-wrap:break-word}
+.theme{margin:0 0 32px}
+h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:break-word}
+.folder-code{font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.coverage{font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);margin:0 0 8px;overflow-wrap:break-word}
+.theme-readme{font-size:14px;font-weight:400;line-height:1.5;margin:0 0 16px}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:8px}
+.identity{font-size:16px;font-weight:600;line-height:1.3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;overflow-wrap:break-word}
+.badge{border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;font-weight:400;line-height:1.5;color:var(--dim)}
+.badge-matched{color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 40%, transparent)}
+.badge-ambiguous{color:var(--accent-2);border:1px solid color-mix(in srgb, var(--accent-2) 40%, transparent)}
+.badge-readme-only{color:var(--dim)}
+.badge-html-only{color:var(--dim)}
+.keyline{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.rawid{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.description{font-size:16px;font-weight:400;line-height:1.5;margin:0;overflow-wrap:break-word}
+.sources{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:400;line-height:1.5}
+.empty-theme{font-size:16px;font-weight:400;line-height:1.5;color:var(--dim);margin:0;overflow-wrap:break-word}
+.empty-heading{overflow-wrap:break-word}
+@media (max-width:640px){
+  .page{padding:16px 16px 48px}
+}`;
+
+/** Machine-readable envelope: explicit whitelist literal, Phase 5 style. */
+export function renderComponentsJson(index) {
+  return `${JSON.stringify(
+    {
+      schemaVersion: PUBLIC_SCHEMA_VERSION,
+      baseUrl: BASE_URL,
+      counts: index.counts,
+      coverage: index.coverage,
+      components: index.components,
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+function entryLabel(count, singular, plural) {
+  return count === 1 ? singular : plural;
+}
+
+function renderRow(record) {
+  const identity = record.name !== null && record.name !== undefined ? record.name : record.sourceId;
+  const lines = [
+    `        <div class="identity"><span>${esc(identity)}</span> <span class="badge badge-${esc(record.status)}">${esc(record.status)}</span></div>`,
+    `        <div class="keyline">${esc(record.key)}</div>`,
+  ];
+  if (record.rawIds.readme !== null && record.rawIds.readme !== undefined) {
+    lines.push(`        <div class="rawid">README id: ${esc(record.rawIds.readme)}</div>`);
+  }
+  if (record.rawIds.html !== null && record.rawIds.html !== undefined) {
+    lines.push(`        <div class="rawid">HTML hook: ${esc(record.rawIds.html)}</div>`);
+  }
+  if (
+    record.description !== null &&
+    record.description !== undefined &&
+    String(record.description).trim() !== ''
+  ) {
+    lines.push(`        <p class="description">${esc(record.description)}</p>`);
+  }
+  const sourceLinks = record.sources
+    .map((source) => {
+      if (source.kind === 'readme') {
+        return `<a href="${esc(source.file)}" aria-label="${esc(`Open the ${record.folder} README \u2014 source for ${record.key}`)}">README <span aria-hidden="true">&#8599;</span></a>`;
+      }
+      const filename = String(source.file).split('/').pop();
+      return `<a href="${esc(source.file)}" aria-label="${esc(`Open ${source.file} \u2014 source for ${record.key}`)}">${esc(filename)} <span aria-hidden="true">&#8599;</span></a>`;
+    })
+    .join(' ');
+  lines.push(`        <div class="sources">${sourceLinks}</div>`);
+  return `      <li class="row">\n${lines.join('\n')}\n      </li>`;
+}
+
+/** Static human listing: grouped by theme in manifest order, no scripting. */
+export function renderComponentsHtml(index) {
+  const counts = index.counts;
+  const totalsLine = `${counts.components} components indexed \u00b7 ${counts.matched} matched \u00b7 ${counts.readmeOnly} README-only \u00b7 ${counts.htmlOnly} HTML-only \u00b7 ${counts.ambiguous} ambiguous`;
+
+  const header = `<header>
+    <p><a class="back" href="index.html" aria-label="Back to the kracked_designs catalogue"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
+    <h1>Component index</h1>
+    <p class="subtitle">Every documented UI component across all themes, mirrored from components.json \u2014 README entries and mockup hooks reconciled as found, with gaps shown as data.</p>
+    <div class="meta"><span class="totals">${esc(totalsLine)}</span> <a href="components.json" aria-label="Open components.json, the machine-readable component index for this page">components.json <span aria-hidden="true">&#8599;</span></a></div>
+  </header>`;
+
+  let listing;
+  if (counts.components === 0) {
+    listing = `<div class="empty">
+      <h2>No components are indexed yet</h2>
+      <p class="empty-theme">No README CMP entries or mockup HTML hooks were found in any theme. Browse every theme from the catalogue instead.</p>
+    </div>`;
+  } else {
+    const sections = Object.keys(index.coverage.themes).map((folder) => {
+      const title = index.themeTitles[folder] ?? folder;
+      const themeCounts = index.coverage.themes[folder];
+      const coverageLine = `${themeCounts.readmeEntries} ${entryLabel(themeCounts.readmeEntries, 'README entry', 'README entries')} \u00b7 ${themeCounts.htmlHooks} ${entryLabel(themeCounts.htmlHooks, 'HTML hook', 'HTML hooks')} \u00b7 ${themeCounts.matched} matched \u00b7 ${themeCounts.readmeOnly} README-only \u00b7 ${themeCounts.htmlOnly} HTML-only \u00b7 ${themeCounts.ambiguous} ambiguous`;
+      const readmeLink = index.readmePresent[folder]
+        ? `\n    <p class="theme-readme"><a href="${esc(`${folder}/README.md`)}" aria-label="${esc(`Open the ${title} README`)}">README <span aria-hidden="true">&#8599;</span></a></p>`
+        : '';
+      const records = index.components.filter((record) => record.folder === folder);
+      const body =
+        records.length === 0
+          ? `    <p class="empty-theme">No components are indexed for ${esc(title)} (${esc(folder)}/): no README CMP entries and no HTML hooks were found.</p>`
+          : `    <ul class="rows">\n${records.map(renderRow).join('\n')}\n    </ul>`;
+      return `<section class="theme" id="${esc(folder)}">
+    <h2>${esc(title)} <span class="folder-code">${esc(folder)}/</span></h2>
+    <p class="coverage">${esc(coverageLine)}</p>${readmeLink}
+${body}
+  </section>`;
+    });
+    listing = sections.join('\n');
+  }
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component index \u2014 kracked_designs</title>
+<!-- ${GENERATED_MARK} from the theme READMEs and mockup hooks. Edit the sources, not this file. -->
+<style>
+${COMPONENTS_CSS}
+</style>
+</head>
+<body>
+<div class="page">
+${header}
+${listing}
+</div>
+</body>
+</html>
+`;
+}
