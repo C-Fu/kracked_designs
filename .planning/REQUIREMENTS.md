@@ -14,7 +14,7 @@ Requirements for milestone v1.2 Discovery. Each maps to roadmap phases (numberin
 
 ### Component Findability
 
-- [ ] **CATL-17**: A visitor on `components.html` can filter the 203 records live per keystroke — token-AND text search over structured fields (name-or-sourceId fallback, key, raw ids, theme, status; html-only records with no name remain findable by key/raw id), a theme facet offering only the 18 sections bearing records, and a status facet — with an always-visible polite live result count, an empty state echoing active constraints with a Clear action, zero-result theme sections auto-hidden, the full server-rendered list intact with JavaScript disabled, and focus never moved by filtering (except rescue to the search box if the focused row hides)
+- [x] **CATL-17**: A visitor on `components.html` can filter the 203 records live per keystroke — token-AND text search over structured fields (name-or-sourceId fallback, key, raw ids, theme, status; html-only records with no name remain findable by key/raw id), a theme facet offering only the 18 sections bearing records, and a status facet — with an always-visible polite live result count, an empty state echoing active constraints with a Clear action, zero-result theme sections auto-hidden, the full server-rendered list intact with JavaScript disabled, and focus never moved by filtering (except rescue to the search box if the focused row hides)
 - [x] **CATL-21**: `catalogue.json`'s envelope `counts` carries `componentCount`, additively appended last under the frozen `schemaVersion` `"1.0"` (recorded decision; escape hatch documented if publication happens first), threaded from the same single parse as `components.json` so it always equals `components.json`'s component total (203 today), pinned by a cross-artifact equality test
 
 ## v2 Requirements
@@ -56,7 +56,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CATL-21 | Phase 9 | Complete |
 | CATL-19 | Phase 10 | Complete |
 | CATL-20 | Phase 10 | Complete |
-| CATL-17 | Phase 11 | Pending |
+| CATL-17 | Phase 11 | Complete |
 
 **Coverage:**
 - v1 requirements: 4 total

@@ -75,6 +75,7 @@ Each task was committed atomically:
 1. **task 1: tracer (components.mjs)** - `5f9a98c` (feat)
 2. **task 2: successor invariants (components.test.mjs)** - `cc189f8` (test)
 3. **task 3: regenerate components.html + byte gate** - `c7396a2` (feat)
+4. **UAT-driven fix (S9 layout)** - `9965a6e` (fix)
 
 **Plan metadata:** pending (docs: complete plan)
 
@@ -92,6 +93,7 @@ Pre-regeneration hashes were captured for all 25 artifacts, then `node scripts/c
 | components.html (pre) | `683EAB7DDF0AFE27DE2D197807651D57656FF0A34E452907AA3C4A0095E976FB` | changed |
 | components.html (post, run 1) | `FFA49506B115EE8BC8685032395A64AD130A997C31AEEEA3E3185F27F268BD75` | changed |
 | components.html (post, run 2) | `FFA49506B115EE8BC8685032395A64AD130A997C31AEEEA3E3185F27F268BD75` | byte-stable |
+| components.html (post UAT fix `9965a6e`) | `418CE0665E4A7919405692BA098DC15C791185C049DB4DB863CF73661D7AE4F8` | final |
 | index.html | `A156D0337800D43200345A7AEAFA32409D22DECC1B522CF1B74F2F75559D51A8` | unchanged |
 | catalogue.json | `B385E885D6FF6FE2F9A30C5EDA24234964521113B77D6AE7076C492FE069AE14` | unchanged |
 | components.json | `21C105815C35862B85BAA79EF5F0F3C3A8C2A06F694488E2CC2C773E427CBB66` | unchanged |
@@ -140,6 +142,16 @@ The 21 variants pages stay script-free because their bytes did not change.
 - **Committed in:** `cc189f8`
 
 **Total deviations:** 1 auto-fixed (Rule 1). **Impact:** none on the plan's intent (progressive-enhancement markup absence is still pinned).
+
+**2. [Rule 1 - Bug] Narrow-width toolbar overflow and count placement (found by the 11-02 runtime UAT)**
+- **Found during:** 11-02 S9, after the plan was first closed
+- **Issue:** `.filter-field` lacked `min-width:0`, so the wide native theme select could not shrink and the page overflowed horizontally at ≤480px (+46px @480, +151 @375, +206 @320); `.filter-count{margin-left:0}` alone left the count sharing the status line at 640/560 where the UI-SPEC expects its own line at inline-start.
+- **Fix:** `.filter-field{…;min-width:0}` and `.filter-count{margin-left:0;flex-basis:100%}` inside the existing 640px media query, with two CSS guard pins in the test.
+- **Files modified:** scripts/lib/components.mjs, scripts/lib/components.test.mjs, components.html
+- **Verification:** 30/30 components tests, 155-test suite green, `generate --check` + `validate --strict` clean, S9 and the long-text backstop re-run green at 1280/640/560/480/375/320, all other 24 artifacts byte-identical.
+- **Committed in:** `9965a6e`
+
+**Total deviations:** 2 auto-fixed (2 Rule 1). **Impact:** both necessary for UI-SPEC conformance; no scope creep.
 
 ## Issues Encountered
 None.

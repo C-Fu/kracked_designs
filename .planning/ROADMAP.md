@@ -51,7 +51,7 @@ Archive: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) · [milestones
 
 - [x] **Phase 9: Envelope — `componentCount` in `catalogue.json`** - Tooling can read the component index size from `catalogue.json` without fetching `components.json`, and the count always agrees with it (completed 2026-12-06)
 - [x] **Phase 10: Root Discovery — Hero Nav & Per-Card Variants Links** - From the root hero, open the Component index and jump to the theme grid; from any live theme card, open its variants page in one click (completed 2026-12-06)
-- [ ] **Phase 11: Components Filter — Live Search on `components.html`** - A visitor can narrow the 203 component records live by text, theme, and status — with the full list intact when JavaScript is disabled
+- [x] **Phase 11: Components Filter — Live Search on `components.html`** - A visitor can narrow the 203 component records live by text, theme, and status — with the full list intact when JavaScript is disabled (completed 2026-12-06)
 
 ## Phase Details
 
@@ -121,7 +121,7 @@ Archive: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 9. Envelope — `componentCount` in `catalogue.json` | 1/1 | Complete    | 2026-12-06 |
 | 10. Root Discovery — Hero Nav & Per-Card Variants Links | 1/1 | Complete    | 2026-12-06 |
-| 11. Components Filter — Live Search on `components.html` | 1/2 | In Progress|  |
+| 11. Components Filter — Live Search on `components.html` | 2/2 | Complete   | 2026-12-06 |
 
 ---
 
