@@ -9,8 +9,8 @@ Requirements for milestone v1.2 Discovery. Each maps to roadmap phases (numberin
 
 ### Catalogue Discovery
 
-- [ ] **CATL-19**: A visitor on the generated root `index.html` can open the Component index (`components.html`, hero label matching the destination H1) and jump to the theme card grid ("Browse themes" → `#grid`) from the hero nav, with no scrolling or searching required and both links present in the no-JavaScript markup; no new landing-page artifact is created
-- [ ] **CATL-20**: Every live theme card (21; seed excluded) carries a variants anchor to `<folder>/variants.html` with a count label ("1 page" / "N pages") and a theme-named `aria-label`, as a sibling of — never inside — the card's main link, so any theme's variants page is one click from its card
+- [x] **CATL-19**: A visitor on the generated root `index.html` can open the Component index (`components.html`, hero label matching the destination H1) and jump to the theme card grid ("Browse themes" → `#grid`) from the hero nav, with no scrolling or searching required and both links present in the no-JavaScript markup; no new landing-page artifact is created
+- [x] **CATL-20**: Every live theme card (21; seed excluded) carries a variants anchor to `<folder>/variants.html` with a count label ("1 page" / "N pages") and a theme-named `aria-label`, as a sibling of — never inside — the card's main link, so any theme's variants page is one click from its card
 
 ### Component Findability
 
@@ -54,8 +54,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CATL-21 | Phase 9 | Complete |
-| CATL-19 | Phase 10 | Pending |
-| CATL-20 | Phase 10 | Pending |
+| CATL-19 | Phase 10 | Complete |
+| CATL-20 | Phase 10 | Complete |
 | CATL-17 | Phase 11 | Pending |
 
 **Coverage:**

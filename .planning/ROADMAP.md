@@ -50,7 +50,7 @@ Archive: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) · [milestones
 **Milestone Goal:** From the root page, reach every v1.1 surface in one click — and find any component on `components.html` by typing, without guessing URLs.
 
 - [x] **Phase 9: Envelope — `componentCount` in `catalogue.json`** - Tooling can read the component index size from `catalogue.json` without fetching `components.json`, and the count always agrees with it (completed 2026-12-06)
-- [ ] **Phase 10: Root Discovery — Hero Nav & Per-Card Variants Links** - From the root hero, open the Component index and jump to the theme grid; from any live theme card, open its variants page in one click
+- [x] **Phase 10: Root Discovery — Hero Nav & Per-Card Variants Links** - From the root hero, open the Component index and jump to the theme grid; from any live theme card, open its variants page in one click (completed 2026-12-06)
 - [ ] **Phase 11: Components Filter — Live Search on `components.html`** - A visitor can narrow the 203 component records live by text, theme, and status — with the full list intact when JavaScript is disabled
 
 ## Phase Details
@@ -120,7 +120,7 @@ Archive: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 9. Envelope — `componentCount` in `catalogue.json` | 1/1 | Complete    | 2026-12-06 |
-| 10. Root Discovery — Hero Nav & Per-Card Variants Links | 0/TBD | Not started | - |
+| 10. Root Discovery — Hero Nav & Per-Card Variants Links | 1/1 | Complete    | 2026-12-06 |
 | 11. Components Filter — Live Search on `components.html` | 0/TBD | Not started | - |
 
 ---
