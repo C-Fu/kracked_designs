@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Discovery
 status: planning
-last_updated: "2026-12-07T00:00:00.000Z"
-last_activity: 2026-12-07
+stopped_at: Phase 9 context gathered
+last_updated: "2026-12-06T18:07:33.465Z"
+last_activity: "2026-12-07 — v1.2 Discovery roadmap created (Phases 9–11: envelope → root nav/cards → components filter)"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State
@@ -105,9 +105,9 @@ Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. F
 
 ## Session Continuity
 
-**Last session:** 2026-12-07
-**Stopped at:** v1.2 Discovery roadmap created — Phases 9–11 in `.planning/ROADMAP.md`, traceability in `.planning/REQUIREMENTS.md`
-**Resume file:** .planning/ROADMAP.md (next step: `/gsd-plan-phase 9`)
+**Last session:** 2026-12-06T18:07:33.452Z
+**Stopped at:** Phase 9 context gathered
+**Resume file:** .planning/phases/09-envelope-componentcount-in-catalogue-json/09-CONTEXT.md
 
 ### Tooling notes for this machine
 
