@@ -43,10 +43,8 @@ function renderCard(entry, index) {
   const tags = entry.tags
     .map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`)
     .join('');
-  const variants =
-    pages.length > 1
-      ? `<a class="variants" href="${esc(entry.folder)}/variants.html">${pages.length} pages</a>`
-      : '';
+  const variantsLabel = pages.length === 1 ? '1 page' : `${pages.length} pages`;
+  const variants = `<a class="variants" href="${esc(entry.folder)}/variants.html" aria-label="Open ${esc(entry.title)} variants — ${variantsLabel}">${variantsLabel}</a>`;
 
   return `<article class="card" data-folder="${esc(entry.folder)}" data-density="${esc(entry.density)}" data-tags="${esc(entry.tags.join(' '))}" data-order="${index}">
   <a class="card-main" href="${esc(href)}" data-open="${esc(entry.folder)}">
@@ -75,7 +73,7 @@ function renderNoscript(entries) {
       const pages = orderedPages(e)
         .map((p) => `<li><a href="${esc(pagePath(e, p))}">${esc(p.label)}</a></li>`)
         .join('');
-      return `<li><a href="${esc(e.folder)}/README.md"><strong>${esc(e.title)}</strong></a> <span class="ns-density">(${esc(e.density)})</span><ul>${pages}</ul></li>`;
+      return `<li><a href="${esc(e.folder)}/README.md"><strong>${esc(e.title)}</strong></a> <span class="ns-density">(${esc(e.density)})</span> <a href="${esc(e.folder)}/variants.html" aria-label="Open ${esc(e.title)} variants">Variants</a><ul>${pages}</ul></li>`;
     })
     .join('\n      ');
   return `<noscript>
@@ -174,7 +172,8 @@ code{font-family:var(--mono);font-size:.9em}
 .badge{border-radius:999px;padding:2px 8px;border:1px solid var(--line)}
 .badge-consumer{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .badge-enterprise{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
-.variants{color:var(--dim)}
+.variants{color:var(--accent-2);text-decoration:none}
+.variants:hover,.variants:focus-visible{text-decoration:underline}
 .folder{color:var(--dim)}
 .card-tags{display:flex;gap:4px;flex-wrap:wrap}
 .tag{background:transparent;border:1px dashed var(--line);color:var(--dim);font:inherit;font-size:.72rem;border-radius:4px;padding:1px 6px;cursor:pointer}
@@ -217,6 +216,8 @@ code{font-family:var(--mono);font-size:.9em}
     <a href="README.md">How this repo works</a>
     <a href="README.md#the-prompt-formula">The prompt formula</a>
     <a href="references/INDEX.md">Seeds &amp; reference index</a>
+    <a href="components.html">Component index</a>
+    <a href="#grid">Browse themes</a>
   </nav>
 </header>
 
