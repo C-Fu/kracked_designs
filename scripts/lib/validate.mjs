@@ -16,7 +16,7 @@ import { loadManifest, normalisePath } from './manifest.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { loadComponentCorpus, parseReadmeComponents } from './components.mjs';
 
-const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
+export const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
 
 // Empty by design: every code that Phase 1 deferred is now an error.
 export const PENDING_CODES = new Set([]);
@@ -375,6 +375,18 @@ async function checkReadmes(rootDir, manifest, findings) {
           'error',
           'DOCS-01-prompt-mismatch',
           `${rel}: the prompt under "Original Prompt" is not the prompt in mockups.json, so the card and the README advertise different text`,
+          rel,
+        ),
+      );
+    }
+
+    const scaffoldMarkers = text.split('TODO(author):').length - 1;
+    if (scaffoldMarkers > 0) {
+      findings.push(
+        finding(
+          'warn',
+          'DOCS-02-scaffold-marker',
+          `${rel}: ${scaffoldMarkers} unresolved TODO(author): scaffold marker(s) — fill the author holes before this README can pass validate --strict`,
           rel,
         ),
       );
