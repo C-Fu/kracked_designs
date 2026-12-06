@@ -1,3 +1,18 @@
+---
+gsd_state_version: 1.0
+milestone: v1.1
+milestone_name: Catalogue Depth
+status: planning
+last_updated: "2026-12-06T14:38:48.047Z"
+last_activity: 2026-12-06
+progress:
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+---
+
 # Project State
 
 ## Project Reference
@@ -5,20 +20,19 @@
 See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Milestone v1.0 complete — all four phases executed and verified; awaiting the author's first push and two GitHub Settings changes
+**Current focus:** Milestone v1.1 Catalogue Depth — defining requirements
 
 ## Current Position
 
-**Phase:** 04 — Catalogue, Live Preview & Discovery (complete)
-**Plan:** 4 of 4
-**Status:** Milestone audited — PASS (30/30 requirements)
-**Last activity:** 2026-12-05 — Phase 3 and 4 executed and verified; cross-phase integration check run and its one defect fixed; `v1.0-MILESTONE-AUDIT.md` written
-
-Progress: ██████████ 100%
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-06 — Milestone v1.1 started
 
 ## Performance Metrics
 
 **Velocity:**
+
 - Total plans completed: 14
 - Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4)
 

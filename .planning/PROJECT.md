@@ -8,23 +8,33 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
+## Current Milestone: v1.1 Catalogue Depth
+
+**Goal:** Make the shipped catalogue browsable by theme variant, consumable as data, and searchable by component — and make adding the next mockup a one-command job.
+
+**Target features:**
+- Per-theme variant pages (CATL-10) — one generated page per theme listing all variants with deep links
+- Public `catalogue.json` endpoint (CATL-11) — generated from `mockups.json` for AI/tooling consumption
+- Component index (CATL-12) — cross-theme index from README `CMP-0N` tables plus HTML `data-component` hooks, reconciled with no mockup edits
+- Authoring workflow (WORK-10/11) — prompt-entry/manifest update and README skeleton generation for new mockups
+
 ## Requirements
 
 ### Validated
 
 <!-- Shipped and confirmed valuable. -->
 
-(None yet — ship to validate)
+- ✓ Curated catalogue: one theme per `<subject>_ui/` folder, all mockups sorted, references co-located — v1.0
+- ✓ Root `README.md` + 21 house-format theme READMEs with prompt formula, Visual & Material Translation, and isolated components — v1.0
+- ✓ GitHub Pages `index.html` generated from the manifest with live iframe preview, deep links, filters, and search — v1.0
+- ✓ Data-driven manifest + zero-dependency Node validation/generation scripts (`validate --strict`, `generate --check`) — v1.0
 
 ### Active
 
-- [ ] Root `README.md` explains the curation premise and formalises the prompt formula (prompt style, required phrases, and what each phrase does)
-- [ ] Every mockup lives in its own `<subject>_ui/` folder as `index.html`
-- [ ] Every theme folder has a `README.md` with: design language, design system, colour tokens, prompt used, response notes, Visual & Material Translation table, Key Features & Isolated UI Components, and reference images
-- [ ] All 16 loose root mockups are sorted into theme folders
-- [ ] Reference images and videos are co-located with the mockups they informed
-- [ ] A GitHub Pages `index.html` lists every mockup and previews them live in an iframe
-- [ ] A data-driven manifest + zero-dependency Node script makes reorganisation and Pages-index rebuilds repeatable
+- [ ] Per-theme pages list every variant of a theme with deep links to each preview and its README
+- [ ] A public `catalogue.json` is generated from the manifest for AI/tooling consumption and drift-checked
+- [ ] A cross-theme component index aggregates README `CMP-0N` entries and HTML component hooks without editing mockups
+- [ ] Adding a mockup is a scripted workflow: prompt entry updates the manifest, and a README skeleton is generated in house format
 
 ### Out of Scope
 
@@ -112,4 +122,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 — v1.0 shipped*
+*Last updated: 2026-12-06 — v1.1 Catalogue Depth started*
