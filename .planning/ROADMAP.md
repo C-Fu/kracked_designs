@@ -30,7 +30,12 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 ### Phase 5: Artifact Registry & Public Catalogue Data
 **Goal**: AI and tooling can consume the whole catalogue as one deterministic public data file, and no generated artifact can silently drift from the manifest.
 **Depends on**: Phase 4 (v1.0 shipped)
-**Plans**: TBD
+**Plans**: 2 plans, 2 waves
+- [ ] 05-01 (Wave 1): Tracer — catalogue builder + artifact registry + CLI rewiring → committed `catalogue.json` through the artifact map, `index.html` byte-identical
+- [ ] 05-02 (Wave 2, blocked on Wave 1): D-16 test expansion (builder units + registry/CLI integration) + final phase gate
+
+**Cross-cutting constraints:**
+- Zero npm dependencies, stock Node only; deterministic bytes, no timestamps; internal `note`/`order`/`references` never in `catalogue.json`; root `index.html` SHA-256 `BB113874…97029` unchanged through the refactor (D-17)
 **Requirements**: CATL-11, GEN-01
 **Success Criteria** (what must be TRUE):
   1. Fetching the committed root `catalogue.json` on Pages returns a versioned envelope (`schemaVersion`, `baseUrl`, `counts`, `componentsUrl`) carrying all 22 entries — including the seed flagged with its `status` and empty `pages` — with resolved relative `url`/`previewUrl`/`readme`/`themePage` per entry, no internal `note` fields, and no timestamps; re-running `generate` reproduces byte-identical bytes
@@ -98,7 +103,7 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 5. Artifact Registry & Public Catalogue Data | 0/TBD | Not started | - |
+| 5. Artifact Registry & Public Catalogue Data | 0/2 | Planned | - |
 | 6. Per-Theme Variant Pages | 0/TBD | Not started | - |
 | 7. Component Index | 0/TBD | Not started | - |
 | 8. Authoring Workflow | 0/TBD | Not started | - |
