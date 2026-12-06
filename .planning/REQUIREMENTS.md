@@ -14,8 +14,8 @@ Requirements for milestone v1.1 Catalogue Depth. Each maps to roadmap phases (nu
 
 ### Per-Theme Pages
 
-- [ ] **CATL-10**: Every live theme has a generated `<folder>/variants.html` page listing all its variants default-first (label, variant, Default badge, palette/tags/prompt), with Preview deep links reusing the `#/<folder>/<page>` hash grammar, direct Open links, and a README link — requiring no JavaScript and containing no iframes; the seed theme has none
-- [ ] **CATL-15**: Root catalogue cards for multi-page themes link from their page-count badge to that theme's variant page
+- [x] **CATL-10**: Every live theme has a generated `<folder>/variants.html` page listing all its variants default-first (label, variant, Default badge, palette/tags/prompt), with Preview deep links reusing the `#/<folder>/<page>` hash grammar, direct Open links, and a README link — requiring no JavaScript and containing no iframes; the seed theme has none
+- [x] **CATL-15**: Root catalogue cards for multi-page themes link from their page-count badge to that theme's variant page
 
 ### Component Index
 
@@ -67,8 +67,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | CATL-11 | Phase 5 | Complete |
 | GEN-01 | Phase 5 | Complete |
-| CATL-10 | Phase 6 | Pending |
-| CATL-15 | Phase 6 | Pending |
+| CATL-10 | Phase 6 | Complete |
+| CATL-15 | Phase 6 | Complete |
 | CATL-12 | Phase 7 | Pending |
 | VAL-01 | Phase 7 | Pending |
 | WORK-10 | Phase 8 | Pending |

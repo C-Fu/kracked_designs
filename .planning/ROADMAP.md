@@ -21,7 +21,7 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 ## Phases
 
 - [x] **Phase 5: Artifact Registry & Public Catalogue Data** - One artifact map drives every generated file, and AI/tooling can fetch a deterministic public `catalogue.json` (completed 2026-12-06)
-- [ ] **Phase 6: Per-Theme Variant Pages** - Every live theme has a static page listing all its variants with working deep links, reachable from the root catalogue
+- [x] **Phase 6: Per-Theme Variant Pages** - Every live theme has a static page listing all its variants with working deep links, reachable from the root catalogue (completed 2026-12-06)
 - [ ] **Phase 7: Component Index** - Components are searchable cross-theme in machine and human form, reconciled honestly from READMEs and HTML hooks without editing any mockup
 - [ ] **Phase 8: Authoring Workflow** - Adding a mockup is a scripted, validated, non-interactive job: `add` updates the manifest and `scaffold` emits a house-format README skeleton
 
@@ -47,8 +47,8 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 **Goal**: A visitor who wants "all versions of this theme" lands on one static listing per theme and can jump into any variant's live preview in one click.
 **Depends on**: Phase 5
 **Plans**: 2 plans, 2 waves
-- [ ] 06-01 (Wave 1): Tracer — variants renderer + registry expansion → 21 live `<folder>/variants.html` through the artifact map, CATL-15 badge anchors in root `index.html`, `catalogue.json` byte-identical
-- [ ] 06-02 (Wave 2, blocked on Wave 1): Variants test expansion (21/seed, no-script/no-iframe, link resolution, default-first, badge rule, CSS locks) + final phase gate
+- [x] 06-01 (Wave 1): Tracer — variants renderer + registry expansion → 21 live `<folder>/variants.html` through the artifact map, CATL-15 badge anchors in root `index.html`, `catalogue.json` byte-identical
+- [x] 06-02 (Wave 2, blocked on Wave 1): Variants test expansion (21/seed, no-script/no-iframe, link resolution, default-first, badge rule, CSS locks) + final phase gate
 
 **Cross-cutting constraints:**
 - Zero npm dependencies, stock Node only; generated variants pages contain no `<script>` and no `<iframe>`; Preview links are exactly `../index.html#/<folder>/<page>`; no mockup HTML modified; root `index.html` changes only in the three multi-page badge lines (D-08), `catalogue.json` bytes unchanged
@@ -109,7 +109,7 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 5. Artifact Registry & Public Catalogue Data | 2/2 | Complete    | 2026-12-06 |
-| 6. Per-Theme Variant Pages | 0/TBD | Not started | - |
+| 6. Per-Theme Variant Pages | 2/2 | Complete    | 2026-12-06 |
 | 7. Component Index | 0/TBD | Not started | - |
 | 8. Authoring Workflow | 0/TBD | Not started | - |
 

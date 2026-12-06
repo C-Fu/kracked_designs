@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Catalogue Depth
 current_phase: 6
 current_phase_name: Per-Theme Variant Pages
-status: executing
+status: ready_to_plan
 stopped_at: Phase 8 context gathered
 last_updated: "2026-12-06T16:19:10.360Z"
 last_activity: 2026-12-07
@@ -12,10 +12,10 @@ last_activity_desc: Phase 6 planning complete
 state_head: 0df83bd1645f7db996e57ddbf63263d91803db97
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 4
   completed_plans: 2
-  percent: 50
+  percent: 75
 ---
 
 # Project State
@@ -29,16 +29,16 @@ See: `.planning/PROJECT.md` (updated 2026-12-05)
 
 ## Current Position
 
-Phase: 6 (Per-Theme Variant Pages) — READY TO EXECUTE
+Phase: 07
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-07 — Phase 6 planning complete
+Status: Ready to plan
+Last activity: 2026-12-06
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 16
+- Total plans completed: 18
 - Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4)
 
 **By Phase:**
