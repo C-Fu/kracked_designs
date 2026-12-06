@@ -500,9 +500,146 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 .sources{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:400;line-height:1.5}
 .empty-theme{font-size:16px;font-weight:400;line-height:1.5;color:var(--dim);margin:0;overflow-wrap:break-word}
 .empty-heading{overflow-wrap:break-word}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.filter-bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 32px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);font-size:14px;font-weight:400;line-height:1.5}
+.filter-bar[hidden]{display:none}
+.filter-search{flex:1 1 260px;min-width:200px}
+.filter-field{display:flex;align-items:center;gap:8px}
+.filter-field label{color:var(--dim)}
+.filter-bar input,.filter-bar select,.filter-bar button,.filter-empty button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:8px 16px;font-family:var(--sans);font-size:14px;font-weight:400;line-height:1.5}
+.filter-bar input{width:100%}
+.filter-bar select{max-width:100%;min-width:0}
+.filter-bar button,.filter-empty button{cursor:pointer}
+.filter-bar :focus-visible,.filter-empty button:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.filter-count{margin-left:auto;color:var(--dim)}
+.filter-empty{margin:0 0 32px}
+.filter-empty[hidden]{display:none}
+.filter-empty button{margin-top:8px}
+.row[hidden]{display:none}
+.theme[hidden]{display:none}
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
+  .filter-count{margin-left:0}
 }`;
+
+export const COMPONENTS_FILTER_JS = String.raw`(function () {
+  "use strict";
+  var bar = document.getElementById("filter-bar");
+  var search = document.getElementById("component-search");
+  var theme = document.getElementById("component-theme");
+  var status = document.getElementById("component-status");
+  var clear = document.getElementById("filter-clear");
+  var count = document.getElementById("filter-count");
+  var live = document.getElementById("filter-live");
+  var empty = document.getElementById("filter-empty");
+  var emptyEcho = document.getElementById("filter-empty-echo");
+  var emptyClear = document.getElementById("filter-empty-clear");
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".theme"));
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".row"));
+
+  if (!bar || !search || !theme || !status || !clear || !count || !live || !empty || !emptyEcho || !emptyClear) return;
+  if (!sections.length || !rows.length) return;
+  for (var g = 0; g < rows.length; g++) {
+    if (!rows[g].getAttribute("data-search") || !rows[g].getAttribute("data-folder") || !rows[g].getAttribute("data-status")) return;
+  }
+
+  var total = rows.length;
+  var noun = total === 1 ? "component" : "components";
+  var timer = null;
+  var statusWords = {
+    matched: "Matched",
+    "readme-only": "README-only",
+    "html-only": "HTML-only",
+    ambiguous: "Ambiguous"
+  };
+
+  function fold(value) {
+    return String(value).toLowerCase().replace(/[-_\s]+/g, " ").trim();
+  }
+
+  function apply() {
+    var folded = fold(search.value).split(" ");
+    var tokens = [];
+    var t;
+    for (t = 0; t < folded.length; t++) if (folded[t]) tokens.push(folded[t]);
+    var active = search.value.trim() !== "" || theme.value !== "" || status.value !== "";
+    var shown = 0;
+    var i;
+    for (i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var hay = fold(row.getAttribute("data-search"));
+      var ok = true;
+      for (t = 0; t < tokens.length && ok; t++) if (hay.indexOf(tokens[t]) === -1) ok = false;
+      if (ok && theme.value !== "" && row.getAttribute("data-folder") !== theme.value) ok = false;
+      if (ok && status.value !== "" && row.getAttribute("data-status") !== status.value) ok = false;
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    for (i = 0; i < sections.length; i++) {
+      var section = sections[i];
+      var sectionRows = section.querySelectorAll(".row");
+      if (sectionRows.length === 0) {
+        section.hidden = active;
+      } else {
+        var anyVisible = false;
+        for (var j = 0; j < sectionRows.length; j++) if (!sectionRows[j].hidden) anyVisible = true;
+        section.hidden = !anyVisible;
+      }
+    }
+    count.textContent = shown + " of " + total + " " + noun + " shown";
+    clear.hidden = !active;
+    empty.hidden = !(active && shown === 0);
+    if (!empty.hidden) {
+      var fragments = [];
+      if (search.value.trim() !== "") fragments.push('search "' + search.value.trim() + '"');
+      if (theme.value !== "") {
+        var option = theme.options[theme.selectedIndex];
+        fragments.push('theme "' + (option ? option.getAttribute("data-title") : theme.value) + '"');
+      }
+      if (status.value !== "") fragments.push('status "' + (statusWords[status.value] || status.value) + '"');
+      emptyEcho.textContent = "0 of " + total + " " + noun + " shown. Active filters: " + fragments.join(", ") + ".";
+    }
+    var focused = document.activeElement;
+    if (focused && focused !== document.body && focused.closest) {
+      var holder = focused.closest(".row, .theme");
+      if (holder && holder.hidden) search.focus();
+    }
+    if (timer !== null) clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (count.textContent !== live.textContent) live.textContent = count.textContent;
+    }, 500);
+  }
+
+  function reset() {
+    search.value = "";
+    theme.value = "";
+    status.value = "";
+    apply();
+    search.focus();
+  }
+
+  search.addEventListener("input", apply);
+  theme.addEventListener("change", apply);
+  status.addEventListener("change", apply);
+  clear.addEventListener("click", reset);
+  emptyClear.addEventListener("click", reset);
+  search.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && search.value !== "") {
+      event.preventDefault();
+      search.value = "";
+      apply();
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    var target = event.target;
+    var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea" || (target && target.isContentEditable)) return;
+    event.preventDefault();
+    search.focus();
+  });
+  bar.hidden = false;
+})();`;
 
 /** Machine-readable envelope: explicit whitelist literal, Phase 5 style. */
 export function renderComponentsJson(index) {
@@ -523,8 +660,12 @@ function entryLabel(count, singular, plural) {
   return count === 1 ? singular : plural;
 }
 
-function renderRow(record) {
+function renderRow(record, themeTitle) {
   const identity = record.name !== null && record.name !== undefined ? record.name : record.sourceId;
+  const searchParts = [identity, record.key];
+  if (record.rawIds.readme !== null && record.rawIds.readme !== undefined) searchParts.push(record.rawIds.readme);
+  if (record.rawIds.html !== null && record.rawIds.html !== undefined) searchParts.push(record.rawIds.html);
+  searchParts.push(record.folder, themeTitle, record.status);
   const lines = [
     `        <div class="identity"><span>${esc(identity)}</span> <span class="badge badge-${esc(record.status)}">${esc(record.status)}</span></div>`,
     `        <div class="keyline">${esc(record.key)}</div>`,
@@ -552,7 +693,7 @@ function renderRow(record) {
     })
     .join(' ');
   lines.push(`        <div class="sources">${sourceLinks}</div>`);
-  return `      <li class="row">\n${lines.join('\n')}\n      </li>`;
+  return `      <li class="row" data-folder="${esc(record.folder)}" data-status="${esc(record.status)}" data-search="${esc(searchParts.join(' '))}">\n${lines.join('\n')}\n      </li>`;
 }
 
 /** Static human listing: grouped by theme in manifest order, no scripting. */
@@ -567,13 +708,66 @@ export function renderComponentsHtml(index) {
     <div class="meta"><span class="totals">${esc(totalsLine)}</span> <a href="components.json" aria-label="Open components.json, the machine-readable component index for this page">components.json <span aria-hidden="true">&#8599;</span></a></div>
   </header>`;
 
+  const recordsByFolder = new Map();
+  for (const record of index.components) {
+    const list = recordsByFolder.get(record.folder) ?? [];
+    list.push(record);
+    recordsByFolder.set(record.folder, list);
+  }
+
   let listing;
+  let filterBar = '';
+  let emptyRegion = '';
+  let filterScript = '';
   if (counts.components === 0) {
     listing = `<div class="empty">
       <h2>No components are indexed yet</h2>
       <p class="empty-theme">No README CMP entries or mockup HTML hooks were found in any theme. Browse every theme from the catalogue instead.</p>
     </div>`;
   } else {
+    const bearingFolders = Object.keys(index.coverage.themes).filter(
+      (folder) => (recordsByFolder.get(folder) ?? []).length > 0,
+    );
+    const themeOptions = bearingFolders
+      .map((folder) => {
+        const title = index.themeTitles[folder] ?? folder;
+        return `<option value="${esc(folder)}" data-title="${esc(title)}">${esc(title)} (${recordsByFolder.get(folder).length})</option>`;
+      })
+      .join('');
+    const statusOptions = [
+      ['matched', 'Matched', counts.matched],
+      ['readme-only', 'README-only', counts.readmeOnly],
+      ['html-only', 'HTML-only', counts.htmlOnly],
+      ['ambiguous', 'Ambiguous', counts.ambiguous],
+    ]
+      .map(([value, label, n]) => `<option value="${esc(value)}">${esc(label)} (${n})</option>`)
+      .join('');
+    filterBar = `<div class="filter-bar" id="filter-bar" hidden>
+  <div class="filter-search">
+    <label class="visually-hidden" for="component-search">Search components by name, key, raw id, theme or status (press / to jump to search, Esc clears)</label>
+    <input id="component-search" type="search" autocomplete="off" placeholder="Search name, key, theme or status\u2026" title="Press / to focus search \u00b7 Esc clears the search text">
+  </div>
+  <div class="filter-field">
+    <label for="component-theme">Theme</label>
+    <select id="component-theme"><option value="">All themes (${bearingFolders.length})</option>${themeOptions}</select>
+  </div>
+  <div class="filter-field">
+    <label for="component-status">Status</label>
+    <select id="component-status"><option value="">All statuses (${counts.components})</option>${statusOptions}</select>
+  </div>
+  <button id="filter-clear" type="button" hidden>Clear filters</button>
+  <span class="filter-count" id="filter-count">${counts.components} of ${counts.components} ${entryLabel(counts.components, 'component', 'components')} shown</span>
+  <span class="visually-hidden" role="status" id="filter-live"></span>
+</div>`;
+    emptyRegion = `<div class="filter-empty" id="filter-empty" hidden>
+  <h2>No components match the active filters</h2>
+  <p class="empty-theme" id="filter-empty-echo"></p>
+  <button id="filter-empty-clear" type="button">Clear filters</button>
+</div>`;
+    filterScript = `<script>
+${COMPONENTS_FILTER_JS}
+</script>`;
+
     const sections = Object.keys(index.coverage.themes).map((folder) => {
       const title = index.themeTitles[folder] ?? folder;
       const themeCounts = index.coverage.themes[folder];
@@ -581,11 +775,11 @@ export function renderComponentsHtml(index) {
       const readmeLink = index.readmePresent[folder]
         ? `\n    <p class="theme-readme"><a href="${esc(`${folder}/README.md`)}" aria-label="${esc(`Open the ${title} README`)}">README <span aria-hidden="true">&#8599;</span></a></p>`
         : '';
-      const records = index.components.filter((record) => record.folder === folder);
+      const records = recordsByFolder.get(folder) ?? [];
       const body =
         records.length === 0
           ? `    <p class="empty-theme">No components are indexed for ${esc(title)} (${esc(folder)}/): no README CMP entries and no HTML hooks were found.</p>`
-          : `    <ul class="rows">\n${records.map(renderRow).join('\n')}\n    </ul>`;
+          : `    <ul class="rows">\n${records.map((record) => renderRow(record, title)).join('\n')}\n    </ul>`;
       return `<section id="${esc(folder)}" class="theme">
     <h2>${esc(title)} <span class="folder-code">${esc(folder)}/</span></h2>
     <p class="coverage">${esc(coverageLine)}</p>${readmeLink}
@@ -609,8 +803,11 @@ ${COMPONENTS_CSS}
 <body>
 <div class="page">
 ${header}
+${filterBar}
+${emptyRegion}
 ${listing}
 </div>
+${filterScript}
 </body>
 </html>
 `;
