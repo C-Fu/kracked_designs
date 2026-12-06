@@ -9,8 +9,8 @@ Requirements for milestone v1.1 Catalogue Depth. Each maps to roadmap phases (nu
 
 ### Public Catalogue Data
 
-- [ ] **CATL-11**: A public `catalogue.json` at the site root is generated from `mockups.json` for AI/tooling consumption, with a versioned envelope (`schemaVersion`, `baseUrl`, `counts`, `componentsUrl`), all 22 entries including the seed with its `status`, resolved relative `url`/`previewUrl`/`readme`/`themePage` per entry and page, internal `note` fields excluded, and deterministic bytes with no timestamps
-- [ ] **GEN-01**: `generate` renders every generated artifact (root `index.html`, `catalogue.json`, per-theme pages, component index outputs) through one artifact map, and `generate --check` byte-compares all of them, reporting stale, missing, and orphaned artifacts by expected-set scan
+- [x] **CATL-11**: A public `catalogue.json` at the site root is generated from `mockups.json` for AI/tooling consumption, with a versioned envelope (`schemaVersion`, `baseUrl`, `counts`, `componentsUrl`), all 22 entries including the seed with its `status`, resolved relative `url`/`previewUrl`/`readme`/`themePage` per entry and page, internal `note` fields excluded, and deterministic bytes with no timestamps
+- [x] **GEN-01**: `generate` renders every generated artifact (root `index.html`, `catalogue.json`, per-theme pages, component index outputs) through one artifact map, and `generate --check` byte-compares all of them, reporting stale, missing, and orphaned artifacts by expected-set scan
 
 ### Per-Theme Pages
 
@@ -65,8 +65,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CATL-11 | Phase 5 | Pending |
-| GEN-01 | Phase 5 | Pending |
+| CATL-11 | Phase 5 | Complete |
+| GEN-01 | Phase 5 | Complete |
 | CATL-10 | Phase 6 | Pending |
 | CATL-15 | Phase 6 | Pending |
 | CATL-12 | Phase 7 | Pending |
