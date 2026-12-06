@@ -127,7 +127,7 @@ export function renderCatalogue(manifest) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kracked_designs — single-file HTML UI mockups</title>
+<title>://kracked_designs — single-file HTML UI mockups</title>
 <meta name="description" content="A curated catalogue of single-file HTML UI mockups, each with the prompt that produced it, its design language, and its isolated UI components.">
 <!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
 <style>
@@ -211,7 +211,7 @@ code{font-family:var(--mono);font-size:.9em}
 </head>
 <body>
 <header class="hero">
-  <h1>kracked<span>_</span>designs</h1>
+  <h1><span>://</span>kracked<span>_</span>designs</h1>
   <p>A curated catalogue of single-file HTML UI mockups. Each one is a moodboard-to-interface experiment: the reference it translates, the prompt that produced it, and the isolated components it ships.</p>
   <nav>
     <a href="README.md">How this repo works</a>
