@@ -46,6 +46,7 @@ test('seed entries are excluded from the grid', () => {
     manifestOf(entry(), entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 })),
   );
   assert.ok(!html.includes('data-folder="seed_ui"'));
+  assert.ok(!html.includes('seed_ui/variants.html'), 'seed gets no variants anchor in either slice');
   assert.match(html, /seed theme/);
 });
 
@@ -76,6 +77,10 @@ test('noscript lists every page as a real link', () => {
   assert.ok(noscript.includes('href="demo_ui/index.html"'));
   assert.ok(noscript.includes('href="demo_ui/dark.html"'));
   assert.ok(noscript.includes('href="demo_ui/README.md"'));
+  assert.ok(
+    noscript.includes('<a href="demo_ui/variants.html" aria-label="Open Demo Title variants">Variants</a>'),
+    'noscript Variants twin alongside the retained page links',
+  );
 });
 
 test('embedded JSON cannot close the script tag', () => {
@@ -89,4 +94,30 @@ test('heap payloads are escaped in HTML', () => {
   const html = renderCatalogue(manifestOf(entry({ title: '<img src=x onerror=alert(1)>' })));
   assert.ok(!html.includes('<img src=x onerror'));
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  const quoted = renderCatalogue(manifestOf(entry({ title: 'Bad "Quoted" Title' })));
+  assert.ok(
+    quoted.includes('aria-label="Open Bad &quot;Quoted&quot; Title variants — 1 page"'),
+    'quote-bearing title is &quot;-escaped inside the aria-label',
+  );
+  assert.ok(!quoted.includes('aria-label="Open Bad "Quoted"'), 'no unescaped attribute breakout');
+});
+
+test('hero nav appends Component index then Browse themes after Seeds, with no counts (CATL-19)', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  const seeds = html.indexOf('Seeds &amp; reference index');
+  const component = html.indexOf('<a href="components.html">Component index</a>');
+  const browse = html.indexOf('<a href="#grid">Browse themes</a>');
+  assert.ok(seeds >= 0 && component > seeds, 'Component index appended after Seeds & reference index');
+  assert.ok(browse > component, 'Browse themes appended after Component index');
+  assert.ok(browse < html.indexOf('</nav>', browse), 'both anchors sit inside the hero nav');
+  for (const label of ['Component index', 'Browse themes']) {
+    assert.ok(!/\d/.test(label), `no count in hero label: ${label}`);
+  }
+});
+
+test('empty manifest renders both hero links and zero variants anchors (CATL-19, CATL-20)', () => {
+  const html = renderCatalogue(manifestOf());
+  assert.ok(html.includes('<a href="components.html">Component index</a>'));
+  assert.ok(html.includes('<a href="#grid">Browse themes</a>'));
+  assert.equal((html.match(/class="variants"/g) ?? []).length, 0);
 });

@@ -321,7 +321,7 @@ test('empty and partial branches: empty-state copy, header back link, omitted co
   assert.ok(partialHtml.includes('class="tags"') === false);
 });
 
-test('multi-page badge is an anchor outside .card-main with unchanged copy (D-08, CATL-15)', () => {
+test('per-card variants anchor is outside .card-main with unchanged copy (CATL-20)', () => {
   const e = entry({
     pages: [
       { path: 'index.html', label: 'Main', variant: 'default', default: true },
@@ -339,30 +339,55 @@ test('multi-page badge is an anchor outside .card-main with unchanged copy (D-08
   assert.ok(mainClose > mainOpen);
   const mainSlice = from.slice(mainOpen, mainClose);
   assert.ok(!mainSlice.includes('variants.html'), 'badge is not nested inside .card-main');
-  const badgePos = from.indexOf('<a class="variants" href="demo_ui/variants.html">3 pages</a>');
+  const badgePos = from.indexOf('<a class="variants" href="demo_ui/variants.html" aria-label="Open Demo variants — 3 pages">3 pages</a>');
   assert.ok(badgePos > mainClose, 'badge anchor appears after the .card-main close');
 });
 
-test('single-page themes render no badge anchor and no "1 pages" text (D-08)', () => {
+test('single-page themes render exactly one variants anchor with singular copy, never "1 pages" (CATL-20)', () => {
   const html = renderCatalogue(manifestOf(entry()));
-  assert.ok(!html.includes('href="demo_ui/variants.html"'));
-  assert.ok(!html.includes('demo_ui/variants.html'));
+  const cardStart = html.indexOf('data-folder="demo_ui"');
+  assert.ok(cardStart >= 0);
+  const cardEnd = html.indexOf('</article>', cardStart);
+  assert.ok(cardEnd > cardStart);
+  const cardSlice = html.slice(cardStart, cardEnd);
+  assert.equal(countOf(cardSlice, 'href="demo_ui/variants.html"'), 1, 'exactly one card variants anchor');
+  assert.ok(
+    cardSlice.includes('<a class="variants" href="demo_ui/variants.html" aria-label="Open Demo variants — 1 page">1 page</a>'),
+    'singular visible label and aria-label',
+  );
+  const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
+  assert.equal(countOf(noscript, 'href="demo_ui/variants.html"'), 1, 'exactly one noscript Variants link');
   assert.ok(!html.includes('1 pages'));
   assert.ok(html.includes('href="#/demo_ui/index.html"') || html.includes('href="#/demo_ui"'));
 });
 
-test('real-manifest badge set links exactly the three multi-page folders once each (CATL-15)', () => {
+test('real-manifest card and noscript variants hrefs set-equal the 21 generated targets, seed absent (CATL-20)', () => {
   const html = renderCatalogue(realManifest);
-  for (const folder of ['first_order_ui', 'yumeroom_ui', 'wipeout_ui']) {
-    assert.equal(countOf(html, `href="${folder}/variants.html"`), 1, `${folder} badge href once`);
-  }
-  assert.ok(!html.includes('href="gundam_ui/variants.html"'));
-  const badgeHrefs = [...html.matchAll(/href="([^"]*\/variants\.html)"/g)]
-    .map((m) => m[1])
+  const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
+  const expectedVariants = expectedArtifacts(realManifest, fixtureIndex)
+    .map((a) => a.path)
+    .filter((p) => p.endsWith('/variants.html'))
     .sort();
-  assert.deepEqual(badgeHrefs, [
-    'first_order_ui/variants.html',
-    'wipeout_ui/variants.html',
-    'yumeroom_ui/variants.html',
-  ]);
+  assert.equal(expectedVariants.length, 21);
+
+  const gridStart = html.indexOf('<main class="grid" id="grid">');
+  assert.ok(gridStart >= 0);
+  const gridEnd = html.indexOf('</main>', gridStart);
+  assert.ok(gridEnd > gridStart);
+  const cardSlice = html.slice(gridStart, gridEnd);
+  const cardHrefs = [...cardSlice.matchAll(/href="([^"]*\/variants\.html)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(cardHrefs, expectedVariants, 'card-region variants hrefs equal the generated targets');
+  assert.equal(countOf(cardSlice, 'href="gundam_ui/variants.html"'), 1, 'gundam card anchor present exactly once');
+
+  const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
+  const noscriptHrefs = [...noscript.matchAll(/href="([^"]*\/variants\.html)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(noscriptHrefs, expectedVariants, 'noscript variants hrefs equal the generated targets');
+  assert.equal(countOf(noscript, '>Variants</a>'), 21, 'one visible Variants link per live theme in noscript');
+  assert.equal(matchesOf(noscript, /aria-label="Open [^"]* variants"/g).length, 21, 'theme-named aria-labels in noscript');
+
+  const seed = realManifest.mockups.find((e) => e.status === 'seed');
+  assert.ok(seed, 'real manifest has a seed entry');
+  assert.ok(!cardSlice.includes(`${seed.folder}/variants.html`), 'seed absent from card slice');
+  assert.ok(!noscript.includes(`${seed.folder}/variants.html`), 'seed absent from noscript slice');
+  assert.ok(!html.includes('1 pages'));
 });
