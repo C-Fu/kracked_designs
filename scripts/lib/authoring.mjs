@@ -48,6 +48,15 @@ function assertSingleLineString(value, flagName) {
   return value;
 }
 
+/** label/variant overrides must be non-empty when passed (RESEARCH flags freeze). */
+function assertNonEmptySingleLine(value, flagName) {
+  assertSingleLineString(value, flagName);
+  if (value.trim() === '') {
+    throw new UsageError(`${flagName} must be a non-empty single-line string when passed`);
+  }
+  return value;
+}
+
 function stemOf(filename) {
   return filename.toLowerCase().endsWith('.html') ? filename.slice(0, -5) : filename;
 }
@@ -147,6 +156,9 @@ async function walkReferences(dirAbs, prefix) {
  * so they are excluded from both scans.
  */
 export async function scanThemeFolder(rootDir, folder) {
+  if (typeof folder !== 'string' || !FOLDER_RE.test(folder)) {
+    throw new UsageError(`folder "${folder}" does not match the theme folder rule ${FOLDER_RE}`);
+  }
   const folderAbs = join(rootDir, folder);
   let entries;
   try {
@@ -224,8 +236,8 @@ export function buildThemeEntry(manifest, scan, opts) {
   const tags = opts.tags ?? [];
   if (!Array.isArray(tags)) throw new UsageError('--tags must be a list of single-line strings');
   for (const tag of tags) assertSingleLineString(tag, '--tags value');
-  if (opts.label !== undefined) assertSingleLineString(opts.label, '--label');
-  if (opts.variant !== undefined) assertSingleLineString(opts.variant, '--variant');
+  if (opts.label !== undefined) assertNonEmptySingleLine(opts.label, '--label');
+  if (opts.variant !== undefined) assertNonEmptySingleLine(opts.variant, '--variant');
 
   const density = opts.density ?? 'enterprise';
   if (!DENSITIES.includes(density)) {
@@ -341,8 +353,8 @@ export function applyVariantAdd(manifest, scan, opts) {
   if (!entry) {
     throw new UsageError(`folder "${folder}" is not in mockups.json (variant add needs an existing theme)`);
   }
-  if (opts.label !== undefined) assertSingleLineString(opts.label, '--label');
-  if (opts.variant !== undefined) assertSingleLineString(opts.variant, '--variant');
+  if (opts.label !== undefined) assertNonEmptySingleLine(opts.label, '--label');
+  if (opts.variant !== undefined) assertNonEmptySingleLine(opts.variant, '--variant');
 
   const page = opts.page;
   if (

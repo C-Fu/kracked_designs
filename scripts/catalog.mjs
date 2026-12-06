@@ -347,8 +347,11 @@ async function main() {
       if (!FOLDER_RE.test(values.folder)) {
         throw new UsageError(`--folder "${values.folder}" does not match the theme folder rule ${FOLDER_RE}`);
       }
-      if (values.title === undefined) {
+      if (values.title === undefined || values.title.trim() === '') {
         throw new UsageError('--title is required for scaffold');
+      }
+      if (values.title.includes('\n') || values.title.includes('\r')) {
+        throw new UsageError('--title must be a non-empty single-line string');
       }
       refuseIf(
         values,

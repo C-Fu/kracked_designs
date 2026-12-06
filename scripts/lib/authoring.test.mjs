@@ -924,3 +924,41 @@ test('plan02 variant references are append-only: existing order preserved, new p
     'demo_ui/references/a.jpg',
   ]);
 });
+
+test('plan02 code-review fixes: scaffold title must be non-empty single-line; empty label/variant refused; scan folder guard', async () => {
+  const root = await makeScaffoldTree();
+  const scaffoldWithTitle = (title) => [
+    'scaffold', '--folder', 'demo_ui', '--title', title, '--verbatim',
+    '--prompt', 'Generate a demo thing.',
+  ];
+  await expectRefusal(root, scaffoldWithTitle(''), 2, /--title is required for scaffold/);
+  await expectRefusal(root, scaffoldWithTitle('Bad\nTitle'), 2, /--title must be a non-empty single-line string/);
+  assert.equal(existsSync(join(root, 'demo_ui', 'README.md')), false);
+
+  const baseOpts = {
+    folder: 'demo_ui', title: 'Demo', prompt: 'Generate a demo thing.',
+    reconstructed: false, palette: ['#111318'],
+  };
+  assert.throws(
+    () => buildThemeEntry(manifestFixture([]), { pages: ['index.html'], references: [] }, { ...baseOpts, label: '' }),
+    (err) => err instanceof UsageError && /--label/.test(err.message),
+  );
+  assert.throws(
+    () => buildThemeEntry(manifestFixture([]), { pages: ['index.html'], references: [] }, { ...baseOpts, variant: '  ' }),
+    (err) => err instanceof UsageError && /--variant/.test(err.message),
+  );
+  assert.throws(
+    () => applyVariantAdd(
+      manifestFixture([entryFixture()]),
+      { pages: ['index.html', 'dark-mode.html'], references: [] },
+      { folder: 'demo_ui', page: 'dark-mode.html', variant: '' },
+    ),
+    (err) => err instanceof UsageError && /--variant/.test(err.message),
+  );
+
+  await assert.rejects(scanThemeFolder(root, '../escape_ui'), (err) => {
+    assert.ok(err instanceof UsageError);
+    assert.match(err.message, /does not match the theme folder rule/);
+    return true;
+  });
+});
