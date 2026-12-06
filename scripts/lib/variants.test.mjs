@@ -1,0 +1,364 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
+import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
+import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+
+const temps = [];
+
+after(async () => {
+  for (const t of temps) await rm(t, { recursive: true, force: true });
+});
+
+async function tempRoot() {
+  const dir = await mkdtemp(join(tmpdir(), 'kracked-variants-'));
+  temps.push(dir);
+  return dir;
+}
+
+async function write(rootDir, rel, content) {
+  const full = join(rootDir, rel);
+  await mkdir(dirname(full), { recursive: true });
+  await writeFile(full, content);
+}
+
+/** Minimal valid entry (full manifest shape incl. page variant), overridable. */
+function entry(overrides = {}) {
+  return {
+    id: 'demo_ui',
+    folder: 'demo_ui',
+    title: 'Demo',
+    subtitle: 'Demo subtitle',
+    density: 'consumer',
+    tags: ['demo'],
+    palette: ['#FFFFFF'],
+    prompt: 'prompt text',
+    prompt_reconstructed: false,
+    pages: [{ path: 'index.html', label: 'Main', variant: 'default', default: true }],
+    references: [],
+    order: 1,
+    status: 'live',
+    ...overrides,
+  };
+}
+
+const manifestOf = (...mockups) => ({ schemaVersion: 1, mockups });
+const hrefsOf = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+const matchesOf = (haystack, re) => haystack.match(re) ?? [];
+
+test('real-manifest live set: 23 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
+  const artifacts = expectedArtifacts(realManifest);
+  assert.equal(artifacts.length, 23);
+  const expectedThemes = realManifest.mockups
+    .filter((e) => e.status !== 'seed' && e.pages.length > 0)
+    .sort((a, b) => a.order - b.order)
+    .map((e) => `${e.folder}/variants.html`);
+  assert.equal(expectedThemes.length, 21);
+  assert.deepEqual(artifacts.map((a) => a.path), [
+    'index.html',
+    'catalogue.json',
+    ...expectedThemes,
+  ]);
+  assert.ok(!artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));
+  for (const artifact of artifacts) {
+    const out = artifact.render(realManifest);
+    assert.equal(typeof out, 'string');
+    assert.ok(out.length > 0);
+  }
+  for (const path of expectedThemes) {
+    const artifact = artifacts.find((a) => a.path === path);
+    const out = artifact.render(realManifest);
+    assert.ok(out.includes(GENERATED_MARK), `${path} carries GENERATED_MARK`);
+    assert.equal(matchesOf(out, /<h1\b/g).length, 1, `${path} has exactly one h1`);
+  }
+});
+
+test('single-page theme renders the full normal page with one default row (D-11, D-05, D-06)', () => {
+  const gundam = realManifest.mockups.find((e) => e.folder === 'gundam_ui');
+  assert.ok(gundam);
+  assert.equal(gundam.pages.length, 1);
+  const html = renderVariantsPage(realManifest, gundam);
+  assert.ok(html.includes(`<h1>${esc(gundam.title)}</h1>`));
+  assert.ok(html.includes(esc(gundam.subtitle)));
+  assert.ok(html.includes(esc(gundam.prompt)));
+  assert.ok(html.includes(esc(gundam.density)));
+  assert.equal(matchesOf(html, /<article class="row">/g).length, 1);
+  assert.equal(countOf(html, '>Default<'), 1);
+  assert.ok(hrefsOf(html).includes('../index.html#/gundam_ui/index.html'));
+  assert.ok(hrefsOf(html).includes('../index.html'));
+  assert.ok(hrefsOf(html).includes('README.md'));
+});
+
+test('rows are default-first then manifest order, Default badge on default row only (D-09, D-03)', () => {
+  const e = entry({
+    pages: [
+      { path: 'a.html', label: 'Alpha', variant: 'a-var', default: false },
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'b.html', label: 'Beta', variant: 'b-var', default: false },
+    ],
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  const posDefault = html.indexOf('href="index.html"');
+  const posA = html.indexOf('href="a.html"');
+  const posB = html.indexOf('href="b.html"');
+  assert.ok(posDefault >= 0 && posA >= 0 && posB >= 0);
+  assert.ok(posDefault < posA, 'default row first');
+  assert.ok(posA < posB, 'remaining rows keep manifest order');
+  assert.equal(countOf(html, '>Default<'), 1);
+  const badgePos = html.indexOf('>Default<');
+  const secondRowPos = html.indexOf('href="a.html"');
+  assert.ok(badgePos < secondRowPos, 'badge sits in the first (default) row');
+});
+
+test('row contents: label, variant, palette swatches and static tag spans on every row (D-03)', () => {
+  const e = entry({
+    palette: ['#123456', '#ABCDEF'],
+    tags: ['alpha', 'beta'],
+    pages: [
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'dark.html', label: 'Dark', variant: 'dark-var', default: false },
+    ],
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  const rows = html.split('<article class="row">').slice(1);
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    assert.ok(row.includes('#123456'));
+    assert.ok(row.includes('#ABCDEF'));
+    assert.equal(matchesOf(row, /class="sw"/g).length, 2, 'one swatch per palette hex');
+    assert.ok(row.includes('title="#123456"'));
+    assert.ok(row.includes('title="#ABCDEF"'));
+    assert.ok(row.includes('aria-hidden="true"'));
+    assert.ok(row.includes('<span class="tag">alpha</span>'));
+    assert.ok(row.includes('<span class="tag">beta</span>'));
+    assert.ok(!row.includes('<button'), 'tags are static spans, never buttons');
+  }
+  assert.ok(html.includes('Main'));
+  assert.ok(html.includes('default'));
+  assert.ok(html.includes('Dark'));
+  assert.ok(html.includes('dark-var'));
+});
+
+test('theme prompt appears exactly once and CSS has no line-clamp (D-04)', () => {
+  const wipeout = realManifest.mockups.find((e) => e.folder === 'wipeout_ui');
+  const realHtml = renderVariantsPage(realManifest, wipeout);
+  assert.equal(countOf(realHtml, esc(wipeout.prompt)), 1);
+  const e = entry({ prompt: 'A unique synthetic prompt string.' });
+  const html = renderVariantsPage(manifestOf(e), e);
+  assert.equal(countOf(html, esc(e.prompt)), 1);
+  assert.ok(!VARIANTS_CSS.toLowerCase().includes('line-clamp'));
+});
+
+test('rendered output has no script/iframe elements, handlers, javascript: or external href/src (CATL-10)', () => {
+  const e = entry();
+  const wipeout = realManifest.mockups.find((e2) => e2.folder === 'wipeout_ui');
+  const gundam = realManifest.mockups.find((e2) => e2.folder === 'gundam_ui');
+  const renders = [
+    renderVariantsPage(manifestOf(e), e),
+    renderVariantsPage(realManifest, wipeout),
+    renderVariantsPage(realManifest, gundam),
+  ];
+  for (const html of renders) {
+    assert.ok(!/<script[\s>]/i.test(html), 'no script element');
+    assert.ok(!/<iframe[\s>]/i.test(html), 'no iframe element');
+    assert.ok(!/javascript:/i.test(html), 'no javascript: URL');
+    assert.ok(!/(?:href|src)\s*=\s*"https?:\/\//i.test(html), 'no http(s) href/src');
+    assert.ok(!/\son\w+\s*=/i.test(html), 'no on* handler attributes');
+    assert.ok(!/<button\b/i.test(html), 'no button elements at all');
+  }
+});
+
+test('link strings are exact: Preview ../index.html#/, Open bare, README, back (D-05..D-07)', () => {
+  const e = entry({
+    pages: [
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'dark.html', label: 'Dark', variant: 'dark-var', default: false },
+    ],
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  assert.deepEqual(hrefsOf(html), [
+    '../index.html',
+    'README.md',
+    '../index.html#/demo_ui/index.html',
+    'index.html',
+    'README.md',
+    '../index.html#/demo_ui/dark.html',
+    'dark.html',
+    'README.md',
+  ]);
+  for (const href of hrefsOf(html)) {
+    assert.ok(!href.startsWith('#/'), `no bare fragment href: ${href}`);
+    assert.ok(!href.startsWith('/'), `no leading-slash href: ${href}`);
+    assert.ok(!href.includes('\\'), `no backslash href: ${href}`);
+  }
+});
+
+test('every link resolves from inside the folder to a real file (D-07)', async () => {
+  const dir = await tempRoot();
+  await write(dir, 'index.html', '<p>root</p>\n');
+  await write(dir, 'demo_ui/index.html', '<p>main</p>\n');
+  await write(dir, 'demo_ui/dark.html', '<p>dark</p>\n');
+  await write(dir, 'demo_ui/README.md', '# Demo\n');
+  const e = entry({
+    pages: [
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'dark.html', label: 'Dark', variant: 'dark-var', default: false },
+    ],
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  const base = 'https://x.test/demo_ui/variants.html';
+  const hrefs = hrefsOf(html);
+  assert.ok(hrefs.length > 0);
+  for (const href of hrefs) {
+    const resolved = new URL(href, base);
+    const rel = decodeURIComponent(resolved.pathname).replace(/^\//, '');
+    assert.ok(existsSync(join(dir, rel)), `${href} resolves to ${rel} on disk`);
+  }
+});
+
+test('registry names seed variants.html orphaned and live variants missing (D-11)', async () => {
+  const dir = await tempRoot();
+  await write(dir, 'seed_ui/variants.html', '<p>x</p>\n');
+  const artifacts = expectedArtifacts(realManifest);
+  const findings = await checkArtifacts(dir, artifacts, realManifest);
+  assert.ok(
+    findings.some((f) => f.path === 'seed_ui/variants.html' && f.kind === 'orphaned'),
+    'seed variants file is orphaned',
+  );
+  assert.ok(
+    findings.some((f) => f.path === 'abstract_brutalist_ui/variants.html' && f.kind === 'missing') === false,
+    'seed theme is never an expected (missing) artifact',
+  );
+  assert.ok(
+    findings.some((f) => f.path === 'gundam_ui/variants.html' && f.kind === 'missing'),
+    'live variants file is named missing',
+  );
+  assert.ok(
+    findings.some((f) => f.path === 'wipeout_ui/variants.html' && f.kind === 'missing'),
+  );
+});
+
+test('CSS locks: tokens verbatim, sizes/weights/spacing bounded, accent confined (D-01, UI-SPEC)', () => {
+  for (const token of ['#0e1013', '#15191d', '#262d34', '#e8ecf0', '#8d99a6', '#b8ff66', '#67d0ff']) {
+    assert.ok(VARIANTS_CSS.includes(token), `token ${token} present`);
+  }
+  const sizes = [...VARIANTS_CSS.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
+  assert.ok(sizes.length > 0);
+  for (const size of sizes) assert.ok(['32px', '16px', '14px', '12px'].includes(size), `size ${size}`);
+  const weights = [...VARIANTS_CSS.matchAll(/font-weight:\s*([^;]+);/g)].map((m) => m[1].trim());
+  assert.ok(weights.length > 0);
+  for (const weight of weights) assert.ok(['400', '600'].includes(weight), `weight ${weight}`);
+  const spacingDecls = [...VARIANTS_CSS.matchAll(/(?:padding|margin|gap)\s*:\s*([^;}]+)/g)].map(
+    (m) => m[1],
+  );
+  assert.ok(spacingDecls.length > 0);
+  for (const decl of spacingDecls) {
+    for (const num of decl.match(/(\d+)px/g) ?? []) {
+      const value = Number.parseInt(num, 10);
+      assert.equal(value % 4, 0, `spacing ${num} is a multiple of 4`);
+    }
+  }
+  const rules = [...VARIANTS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const accentRules = rules.filter((r) => /var\(--accent\)/.test(r[2]));
+  assert.ok(accentRules.length >= 1, 'need at least the Default badge accent rule');
+  for (const rule of accentRules) {
+    assert.ok(rule[1].includes('default-badge'), `--accent confined to badge rule, saw: ${rule[1]}`);
+  }
+  assert.match(VARIANTS_CSS, /:focus-visible\{[^}]*var\(--accent-2\)/);
+  const e = entry({
+    pages: [
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'dark.html', label: 'Dark', variant: 'dark-var', default: false },
+    ],
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  assert.equal(matchesOf(html, /<h1\b/g).length, 1);
+  assert.equal(matchesOf(html, /<h2\b/g).length, 2);
+});
+
+test('escaping: heap payload title is escaped and internal fields never render (T-06-02, T-06-03)', () => {
+  const e = entry({
+    title: '<img src=x onerror=alert(1)>',
+    note: 'SENTINEL_INTERNAL_NOTE',
+  });
+  const html = renderVariantsPage(manifestOf(e), e);
+  assert.ok(html.includes('&lt;img'));
+  assert.ok(!html.includes('<img src=x onerror=alert(1)>'), 'no raw payload');
+  assert.ok(!html.includes('SENTINEL_INTERNAL_NOTE'), 'internal note field absent');
+});
+
+test('empty and partial branches: empty-state copy, header back link, omitted containers', () => {
+  const empty = entry({ pages: [] });
+  const emptyHtml = renderVariantsPage(manifestOf(empty), empty);
+  assert.ok(emptyHtml.includes('This theme has no catalogued variants'));
+  assert.ok(
+    emptyHtml.includes(
+      'Live themes always list at least one variant on this page. Browse every theme from the catalogue instead.',
+    ),
+  );
+  assert.ok(hrefsOf(emptyHtml).includes('../index.html'));
+  assert.equal(matchesOf(emptyHtml, /<article class="row">/g).length, 0);
+
+  const partial = entry({ palette: [], tags: [] });
+  const partialHtml = renderVariantsPage(manifestOf(partial), partial);
+  assert.ok(!partialHtml.includes('class="sw"'), 'no swatch spans for empty palette');
+  assert.ok(!partialHtml.includes('class="tag"'), 'no tag chips for empty tags');
+  assert.ok(partialHtml.includes('class="swatches"') === false);
+  assert.ok(partialHtml.includes('class="tags"') === false);
+});
+
+test('multi-page badge is an anchor outside .card-main with unchanged copy (D-08, CATL-15)', () => {
+  const e = entry({
+    pages: [
+      { path: 'index.html', label: 'Main', variant: 'default', default: true },
+      { path: 'dark.html', label: 'Dark', variant: 'dark-var', default: false },
+      { path: 'third.html', label: 'Third', variant: 'third-var', default: false },
+    ],
+  });
+  const html = renderCatalogue(manifestOf(e));
+  const cardStart = html.indexOf('data-folder="demo_ui"');
+  assert.ok(cardStart >= 0);
+  const from = html.slice(cardStart);
+  const mainOpen = from.indexOf('<a class="card-main"');
+  assert.ok(mainOpen >= 0);
+  const mainClose = from.indexOf('</a>', mainOpen);
+  assert.ok(mainClose > mainOpen);
+  const mainSlice = from.slice(mainOpen, mainClose);
+  assert.ok(!mainSlice.includes('variants.html'), 'badge is not nested inside .card-main');
+  const badgePos = from.indexOf('<a class="variants" href="demo_ui/variants.html">3 pages</a>');
+  assert.ok(badgePos > mainClose, 'badge anchor appears after the .card-main close');
+});
+
+test('single-page themes render no badge anchor and no "1 pages" text (D-08)', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  assert.ok(!html.includes('href="demo_ui/variants.html"'));
+  assert.ok(!html.includes('demo_ui/variants.html'));
+  assert.ok(!html.includes('1 pages'));
+  assert.ok(html.includes('href="#/demo_ui/index.html"') || html.includes('href="#/demo_ui"'));
+});
+
+test('real-manifest badge set links exactly the three multi-page folders once each (CATL-15)', () => {
+  const html = renderCatalogue(realManifest);
+  for (const folder of ['first_order_ui', 'yumeroom_ui', 'wipeout_ui']) {
+    assert.equal(countOf(html, `href="${folder}/variants.html"`), 1, `${folder} badge href once`);
+  }
+  assert.ok(!html.includes('href="gundam_ui/variants.html"'));
+  const badgeHrefs = [...html.matchAll(/href="([^"]*\/variants\.html)"/g)]
+    .map((m) => m[1])
+    .sort();
+  assert.deepEqual(badgeHrefs, [
+    'first_order_ui/variants.html',
+    'wipeout_ui/variants.html',
+    'yumeroom_ui/variants.html',
+  ]);
+});
