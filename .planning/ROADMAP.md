@@ -121,7 +121,7 @@ Archive: [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 9. Envelope — `componentCount` in `catalogue.json` | 1/1 | Complete    | 2026-12-06 |
 | 10. Root Discovery — Hero Nav & Per-Card Variants Links | 1/1 | Complete    | 2026-12-06 |
-| 11. Components Filter — Live Search on `components.html` | 2/2 | Complete   | 2026-12-06 |
+| 11. Components Filter — Live Search on `components.html` | 2/2 | Complete    | 2026-12-06 |
 
 ---
 
