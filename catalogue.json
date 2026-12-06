@@ -1,11 +1,12 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
     "entries": 22,
     "live": 21,
     "seeds": 1,
-    "pages": 25
+    "pages": 25,
+    "componentCount": 203
   },
   "componentsUrl": "components.json",
   "entries": [

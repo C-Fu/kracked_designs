@@ -245,3 +245,17 @@ test('fail-fast: missing or invalid componentCount throws TypeError (D-03)', () 
   assert.throws(() => buildCatalogue(realManifest), { name: 'TypeError', message: /componentCount/ });
   assert.throws(() => renderCatalogueJson(realManifest), { name: 'TypeError', message: /componentCount/ });
 });
+
+test('cross-artifact equality: committed catalogue count pins the components index (CATL-21)', () => {
+  const catalogue = JSON.parse(readFileSync(join(root, 'catalogue.json'), 'utf8'));
+  const components = JSON.parse(readFileSync(join(root, 'components.json'), 'utf8'));
+  assert.equal(catalogue.schemaVersion, '1.1');
+  assert.equal(components.schemaVersion, '1.0');
+  assert.equal(catalogue.counts.componentCount, components.counts.components);
+  assert.equal(
+    components.counts.components,
+    components.counts.matched + components.counts.readmeOnly + components.counts.htmlOnly + components.counts.ambiguous,
+  );
+  const countsKeys = Object.keys(catalogue.counts);
+  assert.equal(countsKeys[countsKeys.length - 1], 'componentCount');
+});
