@@ -637,6 +637,8 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     '.filter-bar[hidden]{display:none}',
     '.filter-empty[hidden]{display:none}',
     '.visually-hidden{',
+    '.filter-field{display:flex;align-items:center;gap:8px;min-width:0}',
+    '.filter-count{margin-left:0;flex-basis:100%}',
   ]) {
     assert.ok(COMPONENTS_CSS.includes(rule), `CSS carries ${rule}`);
   }
