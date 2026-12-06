@@ -19,8 +19,8 @@ Requirements for milestone v1.1 Catalogue Depth. Each maps to roadmap phases (nu
 
 ### Component Index
 
-- [ ] **CATL-12**: A cross-theme component index is generated as `components.json` (machine) and `components.html` (human) from one parse of the README `CMP-0N` tables (table and numbered-list formats) and HTML `data-component`/`data-ui-component` hooks on manifest pages, with namespaced keys, raw ids preserved verbatim, deduped occurrences, honest match status (`matched`/`readme-only`/`html-only`/`ambiguous`), and per-theme coverage reported as data — without editing any mockup or inventing ids
-- [ ] **VAL-01**: `validate` fails loudly on component parse corruption (duplicate CMP ids within a theme, unparseable CMP rows, CMP tokens present but parsing to zero) while reporting pre-existing coverage gaps (CMP-less themes, unmatched hooks) as data, not warnings, so `validate --strict` stays green on the frozen corpus
+- [x] **CATL-12**: A cross-theme component index is generated as `components.json` (machine) and `components.html` (human) from one parse of the README `CMP-0N` tables (table and numbered-list formats) and HTML `data-component`/`data-ui-component` hooks on manifest pages, with namespaced keys, raw ids preserved verbatim, deduped occurrences, honest match status (`matched`/`readme-only`/`html-only`/`ambiguous`), and per-theme coverage reported as data — without editing any mockup or inventing ids
+- [x] **VAL-01**: `validate` fails loudly on component parse corruption (duplicate CMP ids within a theme, unparseable CMP rows, CMP tokens present but parsing to zero) while reporting pre-existing coverage gaps (CMP-less themes, unmatched hooks) as data, not warnings, so `validate --strict` stays green on the frozen corpus
 
 ### Authoring Workflow
 
@@ -69,8 +69,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-01 | Phase 5 | Complete |
 | CATL-10 | Phase 6 | Complete |
 | CATL-15 | Phase 6 | Complete |
-| CATL-12 | Phase 7 | Pending |
-| VAL-01 | Phase 7 | Pending |
+| CATL-12 | Phase 7 | Complete |
+| VAL-01 | Phase 7 | Complete |
 | WORK-10 | Phase 8 | Pending |
 | WORK-11 | Phase 8 | Pending |
 

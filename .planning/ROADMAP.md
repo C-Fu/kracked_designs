@@ -22,7 +22,7 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 
 - [x] **Phase 5: Artifact Registry & Public Catalogue Data** - One artifact map drives every generated file, and AI/tooling can fetch a deterministic public `catalogue.json` (completed 2026-12-06)
 - [x] **Phase 6: Per-Theme Variant Pages** - Every live theme has a static page listing all its variants with working deep links, reachable from the root catalogue (completed 2026-12-06)
-- [ ] **Phase 7: Component Index** - Components are searchable cross-theme in machine and human form, reconciled honestly from READMEs and HTML hooks without editing any mockup
+- [x] **Phase 7: Component Index** - Components are searchable cross-theme in machine and human form, reconciled honestly from READMEs and HTML hooks without editing any mockup (completed 2026-12-06)
 - [ ] **Phase 8: Authoring Workflow** - Adding a mockup is a scripted, validated, non-interactive job: `add` updates the manifest and `scaffold` emits a house-format README skeleton
 
 ## Phase Details
@@ -65,8 +65,8 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 **Goal**: Anyone looking for "a component like X" can find it across all themes — as data for AI/tooling and as a browsable human listing — with an honest picture of what is and isn't documented.
 **Depends on**: Phase 5 (independent of Phase 6 content; both consume the artifact registry)
 **Plans**: 2 plans, 2 waves
-- [ ] 07-01 (Wave 1): Tracer — components parser/builder + both renderers + registry expansion + corruption-only validation → committed `components.json` + `components.html` (203 records) through the artifact map, `catalogue.json`/`index.html` byte-identical
-- [ ] 07-02 (Wave 2, blocked on Wave 1): D-12 fixture expansion (both formats, refusals, ambiguity, corruption trio, renderer/registry integration) + final phase gate
+- [x] 07-01 (Wave 1): Tracer — components parser/builder + both renderers + registry expansion + corruption-only validation → committed `components.json` + `components.html` (203 records) through the artifact map, `catalogue.json`/`index.html` byte-identical
+- [x] 07-02 (Wave 2, blocked on Wave 1): D-12 fixture expansion (both formats, refusals, ambiguity, corruption trio, renderer/registry integration) + final phase gate
 **Cross-cutting constraints:**
 - Zero npm dependencies, stock Node only; one corpus parse feeds JSON, HTML, and validation; deterministic bytes (no timestamps, no locale collation)
 - `validate --strict` stays green on the frozen corpus (corruption-only `COMPONENT-01/02/03` errors; gaps are data); `catalogue.json` SHA-256 `E5C1B24B…85B13` and `index.html` bytes unchanged; no mockup HTML or theme README modified
@@ -115,7 +115,7 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 |-------|----------------|--------|-----------|
 | 5. Artifact Registry & Public Catalogue Data | 2/2 | Complete    | 2026-12-06 |
 | 6. Per-Theme Variant Pages | 2/2 | Complete    | 2026-12-06 |
-| 7. Component Index | 0/TBD | Not started | - |
+| 7. Component Index | 2/2 | Complete    | 2026-12-06 |
 | 8. Authoring Workflow | 0/TBD | Not started | - |
 
 ---

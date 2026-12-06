@@ -1,0 +1,33 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.1 — Overview",
+  "phases": [
+    {
+      "number": "5",
+      "name": "Artifact Registry & Public Catalogue Data",
+      "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "Per-Theme Variant Pages",
+      "status": "complete"
+    },
+    {
+      "number": "7",
+      "name": "Component Index",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Authoring Workflow",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 3 of 4 · 67% · executing"
+  },
+  "updated_at": "2026-12-06T16:51:39.195Z"
+}
