@@ -21,13 +21,13 @@
     {
       "number": "8",
       "name": "Authoring Workflow",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 4 of 4 · 75% · executing"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-06T17:21:21.082Z"
+  "updated_at": "2026-12-06T17:43:21.390Z"
 }
