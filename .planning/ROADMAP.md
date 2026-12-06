@@ -46,7 +46,12 @@ v1.1 adds depth, not a new architecture: `mockups.json` stays the only hand-edit
 ### Phase 6: Per-Theme Variant Pages
 **Goal**: A visitor who wants "all versions of this theme" lands on one static listing per theme and can jump into any variant's live preview in one click.
 **Depends on**: Phase 5
-**Plans**: TBD
+**Plans**: 2 plans, 2 waves
+- [ ] 06-01 (Wave 1): Tracer — variants renderer + registry expansion → 21 live `<folder>/variants.html` through the artifact map, CATL-15 badge anchors in root `index.html`, `catalogue.json` byte-identical
+- [ ] 06-02 (Wave 2, blocked on Wave 1): Variants test expansion (21/seed, no-script/no-iframe, link resolution, default-first, badge rule, CSS locks) + final phase gate
+
+**Cross-cutting constraints:**
+- Zero npm dependencies, stock Node only; generated variants pages contain no `<script>` and no `<iframe>`; Preview links are exactly `../index.html#/<folder>/<page>`; no mockup HTML modified; root `index.html` changes only in the three multi-page badge lines (D-08), `catalogue.json` bytes unchanged
 **Requirements**: CATL-10, CATL-15
 **Success Criteria** (what must be TRUE):
   1. Each of the 21 live themes has a committed `<folder>/variants.html` served by Pages (single-page themes included, for a uniform URL); the seed theme has none
