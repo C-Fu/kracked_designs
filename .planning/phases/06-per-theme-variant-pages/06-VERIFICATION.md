@@ -18,7 +18,7 @@ covered_files:
   - scripts/lib/artifacts.test.mjs
   - wipeout_ui/variants.html
   - gundam_ui/variants.html
-covered_digest: "v4:sha256:0fb4197e2d0523b6f9a224a319f128828af659c11bfe38c56e2ddcb4ef7471dabe08ec0"
+covered_digest: "v4:sha256:0fb4197e2d0523b6f9a224a319f128828af659c11bfe38c56e2ddcb4ef7471da"
 behavior_unverified: 0
 ---
 
