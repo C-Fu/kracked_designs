@@ -751,7 +751,7 @@ test('registry seam: 25 paths in order on the real manifest; missing index throw
 
   const withoutIndex = expectedArtifacts(manifest);
   assert.deepEqual(withoutIndex.map((a) => a.path), artifacts.map((a) => a.path));
-  for (const path of ['components.json', 'components.html']) {
+  for (const path of ['catalogue.json', 'components.json', 'components.html']) {
     const artifact = withoutIndex.find((a) => a.path === path);
     assert.throws(() => artifact.render(manifest), /components index/);
   }

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PUBLIC_SCHEMA_VERSION,
+  COMPONENTS_SCHEMA_VERSION,
+  CATALOGUE_SCHEMA_VERSION,
   BASE_URL,
   buildCatalogue,
   renderCatalogueJson,
@@ -13,6 +15,10 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+// Real-corpus count source (CATL-21): the committed components.json total,
+// so no component-total literal is hard-coded in this suite.
+const realComponents = JSON.parse(readFileSync(join(root, 'components.json'), 'utf8'));
+const realComponentCount = realComponents.counts.components;
 
 /** Minimal valid entry, overridable per test (full manifest shape incl. page variant). */
 function entry(overrides = {}) {
@@ -58,20 +64,24 @@ const ENTRY_KEYS = [
 const PAGE_KEYS = ['path', 'label', 'variant', 'default', 'url', 'previewUrl'];
 
 test('envelope shape, values and key order (D-01..D-04, D-14)', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   assert.deepEqual(Object.keys(out), ['schemaVersion', 'baseUrl', 'counts', 'componentsUrl', 'entries']);
   assert.equal(PUBLIC_SCHEMA_VERSION, '1.0');
-  assert.equal(out.schemaVersion, '1.0');
+  assert.equal(COMPONENTS_SCHEMA_VERSION, '1.0');
+  assert.equal(PUBLIC_SCHEMA_VERSION, COMPONENTS_SCHEMA_VERSION);
+  assert.equal(CATALOGUE_SCHEMA_VERSION, '1.1');
+  assert.equal(out.schemaVersion, '1.1');
+  assert.equal(out.schemaVersion, CATALOGUE_SCHEMA_VERSION);
   assert.equal(typeof out.schemaVersion, 'string');
   assert.equal(BASE_URL, 'https://c-fu.github.io/kracked_designs/');
   assert.equal(out.baseUrl, BASE_URL);
   assert.equal(out.componentsUrl, 'components.json');
-  assert.deepEqual(Object.keys(out.counts), ['entries', 'live', 'seeds', 'pages']);
+  assert.deepEqual(Object.keys(out.counts), ['entries', 'live', 'seeds', 'pages', 'componentCount']);
 });
 
 test('counts on the real manifest and for a synthetic draft (D-02, A1)', () => {
-  const out = buildCatalogue(realManifest);
-  assert.deepEqual(out.counts, { entries: 22, live: 21, seeds: 1, pages: 25 });
+  const out = buildCatalogue(realManifest, realComponentCount);
+  assert.deepEqual(out.counts, { entries: 22, live: 21, seeds: 1, pages: 25, componentCount: realComponentCount });
 
   const withDraft = buildCatalogue(manifestWith(
     entry({ id: 'live_ui', folder: 'live_ui', order: 1 }),
@@ -85,14 +95,16 @@ test('counts on the real manifest and for a synthetic draft (D-02, A1)', () => {
         { path: 'alt.html', label: 'Alt', variant: 'alt', default: false },
       ],
     }),
-  ));
+  ), 7);
   // A draft increments entries and pages only; live + seeds < entries by design.
-  assert.deepEqual(withDraft.counts, { entries: 2, live: 1, seeds: 0, pages: 3 });
+  // The injected componentCount (7) is corpus-derived and independent of the
+  // manifest shape, so adjacency/draft entries never shift it.
+  assert.deepEqual(withDraft.counts, { entries: 2, live: 1, seeds: 0, pages: 3, componentCount: 7 });
   assert.notEqual(withDraft.counts.live + withDraft.counts.seeds, withDraft.counts.entries);
 });
 
 test('seed entry on the real manifest carries explicit nulls (D-05, D-09)', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   const seed = out.entries.find((e) => e.id === 'abstract_brutalist_ui');
   assert.ok(seed, 'seed entry present');
   assert.equal(seed.status, 'seed');
@@ -104,19 +116,19 @@ test('seed entry on the real manifest carries explicit nulls (D-05, D-09)', () =
 });
 
 test('no internal note, order or references keys anywhere (D-05)', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   const keys = collectKeys(out);
   for (const banned of ['note', 'order', 'references']) {
     assert.ok(!keys.includes(banned), `no "${banned}" key at any depth`);
   }
-  const rendered = renderCatalogueJson(realManifest);
+  const rendered = renderCatalogueJson(realManifest, realComponentCount);
   assert.ok(!rendered.includes('"note":'), 'rendered JSON has no note key');
   // Meaningful check: the source manifest really carries internal fields.
   assert.ok(realManifest.mockups.some((e) => 'note' in e), 'real manifest has note fields to drop');
 });
 
 test('all entry URLs are repo-relative; previewUrl uses the exact D-08 form', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   for (const e of out.entries) {
     if (e.status === 'seed') continue;
     const def = e.pages.find((p) => p.default);
@@ -138,12 +150,12 @@ test('all entry URLs are repo-relative; previewUrl uses the exact D-08 form', ()
   }
   const gundam = out.entries.find((e) => e.id === 'gundam_ui');
   assert.equal(gundam.previewUrl, 'index.html#/gundam_ui/index.html');
-  const rendered = renderCatalogueJson(realManifest);
+  const rendered = renderCatalogueJson(realManifest, realComponentCount);
   assert.equal(rendered.split('://').length - 1, 1, 'exactly one absolute URL (baseUrl)');
 });
 
 test('entry and page key order on real data; variant survives (D-05, D-06)', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   for (const e of out.entries) {
     assert.deepEqual(Object.keys(e), ENTRY_KEYS, `${e.id} entry key order`);
     for (const p of e.pages) {
@@ -157,7 +169,7 @@ test('entry and page key order on real data; variant survives (D-05, D-06)', () 
 });
 
 test('ordering: manifest order for entries, default-first for pages (D-15)', () => {
-  const out = buildCatalogue(realManifest);
+  const out = buildCatalogue(realManifest, realComponentCount);
   const expectedIds = [...realManifest.mockups]
     .sort((a, b) => a.order - b.order)
     .map((e) => e.id);
@@ -169,7 +181,7 @@ test('ordering: manifest order for entries, default-first for pages (D-15)', () 
       { path: 'index.html', label: 'Main', variant: 'default', default: true },
       { path: 'alt-b.html', label: 'Alt B', variant: 'alt', default: false },
     ],
-  })));
+  })), 0);
   const built = shuffled.entries[0];
   assert.deepEqual(built.pages.map((p) => p.path), ['index.html', 'alt-a.html', 'alt-b.html']);
   assert.equal(built.url, 'demo_ui/index.html');
@@ -181,7 +193,7 @@ test('adjacency and empty edges (seed between lives; empty manifest)', () => {
     entry({ id: 'one_ui', folder: 'one_ui', order: 1 }),
     entry({ id: 'seed_ui', folder: 'seed_ui', order: 2, status: 'seed', pages: [], note: 'internal' }),
     entry({ id: 'three_ui', folder: 'three_ui', order: 3 }),
-  ));
+  ), 0);
   assert.deepEqual(out.entries.map((e) => e.id), ['one_ui', 'seed_ui', 'three_ui']);
   for (const id of ['one_ui', 'three_ui']) {
     const live = out.entries.find((e) => e.id === id);
@@ -191,25 +203,45 @@ test('adjacency and empty edges (seed between lives; empty manifest)', () => {
     assert.equal(live.themePage, `${id}/variants.html`);
   }
 
-  const empty = buildCatalogue({ schemaVersion: 1, mockups: [] });
+  const empty = buildCatalogue({ schemaVersion: 1, mockups: [] }, 0);
   assert.deepEqual(empty.entries, []);
-  assert.deepEqual(empty.counts, { entries: 0, live: 0, seeds: 0, pages: 0 });
+  assert.deepEqual(empty.counts, { entries: 0, live: 0, seeds: 0, pages: 0, componentCount: 0 });
+  assert.ok('componentCount' in empty.counts, 'componentCount key present on an empty corpus (D-05)');
 });
 
 test('serialisation is deterministic, LF-only and timestamp-free (D-14, A4, A5)', () => {
-  const first = renderCatalogueJson(realManifest);
-  const second = renderCatalogueJson(realManifest);
+  const first = renderCatalogueJson(realManifest, realComponentCount);
+  const second = renderCatalogueJson(realManifest, realComponentCount);
   assert.equal(first, second);
   assert.ok(first.endsWith('\n') && !first.endsWith('\n\n'), 'exactly one trailing LF');
   assert.ok(!first.includes('\r'), 'no CR byte');
-  assert.deepEqual(JSON.parse(first), buildCatalogue(realManifest));
+  assert.deepEqual(JSON.parse(first), buildCatalogue(realManifest, realComponentCount));
 
   const keyRe = /date|time|generatedat|timestamp/i;
-  for (const key of collectKeys(buildCatalogue(realManifest))) {
+  for (const key of collectKeys(buildCatalogue(realManifest, realComponentCount))) {
     assert.ok(!keyRe.test(key), `key "${key}" is not timestamp-like`);
   }
 
   const orderBefore = realManifest.mockups.map((e) => e.id);
-  buildCatalogue(realManifest);
+  buildCatalogue(realManifest, realComponentCount);
   assert.deepEqual(realManifest.mockups.map((e) => e.id), orderBefore, 'input manifest order unmutated');
+});
+
+test('fail-fast: missing or invalid componentCount throws TypeError (D-03)', () => {
+  const badCounts = [undefined, null, -1, 1.5, '203'];
+  for (const bad of badCounts) {
+    assert.throws(
+      () => buildCatalogue(realManifest, bad),
+      { name: 'TypeError', message: /componentCount/ },
+      `buildCatalogue rejects ${String(bad)}`,
+    );
+    assert.throws(
+      () => renderCatalogueJson(realManifest, bad),
+      { name: 'TypeError', message: /componentCount/ },
+      `renderCatalogueJson rejects ${String(bad)}`,
+    );
+  }
+  // Missing argument entirely (the JSON.stringify-silent-drop trap, P10).
+  assert.throws(() => buildCatalogue(realManifest), { name: 'TypeError', message: /componentCount/ });
+  assert.throws(() => renderCatalogueJson(realManifest), { name: 'TypeError', message: /componentCount/ });
 });

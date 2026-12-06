@@ -121,7 +121,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   // The components renders fail loud without an index (no silent empty index).
   const withoutIndex = expectedArtifacts(manifest);
   assert.deepEqual(withoutIndex.map((a) => a.path), artifacts.map((a) => a.path));
-  for (const path of ['components.json', 'components.html']) {
+  for (const path of ['catalogue.json', 'components.json', 'components.html']) {
     const artifact = withoutIndex.find((a) => a.path === path);
     assert.throws(() => artifact.render(manifest), /components index/);
   }
