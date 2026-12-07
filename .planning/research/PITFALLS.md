@@ -1,700 +1,445 @@
 # Pitfalls Research
 
-**Domain:** Adding a baked markdown reader, a hash-routed drawer and a rule map
-to an existing deterministic generated static site (stock-Node generators,
-23 committed HTML artifacts, byte gate, zero deps, GitHub Pages root deploy)
+**Domain:** Adding an authored design-token theme system (21 themes, fixed 10-token schema),
+a pure Node theme engine, and a generated root `theme-preview.html` with a live-switching
+`<select>` and `#theme/<key>` hash route to an existing deterministic generated static site
+(stock-Node generators, committed HTML artifacts, byte gate, zero deps, GitHub Pages root deploy,
+file:// support, one reader drawer + one viewer router already sharing the hash stack)
 **Researched:** 2026-12-07
-**Confidence:** HIGH for this-system pitfalls (traced to current renderer,
-corpus and test code named below); MEDIUM for browser/assistive-tech behaviour
-(MDN-level claims, marked where they matter)
+**Confidence:** HIGH for this-system pitfalls (traced to the current renderer, reader, artifact
+registry and test code named below); HIGH for the WCAG and History API claims (W3C/MDN sources at
+the end); MEDIUM for assistive-tech behaviour and first-paint timing, which need browser UAT.
 
-> Scope note: v1.0–v1.2 architecture is **not** re-researched here. Every
-> pitfall below is about *adding* v1.3's features to the shipped system:
-> `renderCatalogue()` + inline `CLIENT_JS` hash router (`scripts/lib/render.mjs`),
-> `renderVariantsPage()` (`scripts/lib/variants.mjs`), `renderComponentsHtml()`
-> (`scripts/lib/components.mjs`), and the 25-artifact byte gate
-> (`scripts/lib/artifacts.mjs`).
+> Scope note: v1.0–v1.3 architecture is **not** re-researched here. Every pitfall below is about
+> *adding* v1.4's features to the shipped system: the shared hash grammar in
+> `scripts/lib/reader.mjs`, the root router in `scripts/lib/render.mjs`, the 25-artifact registry in
+> `scripts/lib/artifacts.mjs`, and the reader drawer that already owns part of the history stack.
 >
-> Phase labels below are by workstream, not number — map them onto whatever
-> numbers the roadmap assigns:
-> **MD** = markdown renderer + rule map ·
-> **ROUTE** = hash routing + drawer shell ·
-> **A11Y** = focus/inert/scroll-lock/keyboard ·
-> **BAKE** = embedding into the 23 pages, duplication and determinism ·
-> **GATE** = cross-cutting verification inside whichever phase touches the file.
+> Phase labels below are by workstream, not number — map them onto whatever numbers the roadmap
+> assigns:
+> **ENGINE** = token schema, validation, CSS rendering, theme list, contrast math ·
+> **DATA** = authoring the 21 theme definitions ·
+> **PREVIEW** = `theme-preview.html` shell, UI kit, select markup, head script, scoping ·
+> **ROUTE** = `parseHash` extension, history session, coexistence with the reader ·
+> **A11Y** = select semantics, focus, announcements, no-JS ·
+> **GATE** = artifact registry, determinism, tests, byte regression, validate coverage.
 
-## Grounding: what the real corpus actually contains
+## Grounding: the shipped system this milestone plugs into
 
-Scanned all 22 committed READMEs (root + 21 themes, ≈233 KB total) on
-2026-12-07. These facts drive the pitfalls below; re-check them if the corpus
-changes.
+Everything below was read from the current tree on 2026-12-07, not assumed.
 
-| Construct | Reality in this corpus | Why it matters |
+| Area | What exists today | Why it constrains v1.4 |
 |---|---|---|
-| Size | 7.4–16 KB per README; ≈233 KB total | Baked into 23 pages naively ≈ 8–10 MB of HTML |
-| Tables | 693 table rows; 680 three-column, root README has 2-column tables; delimiter rows use both `|---|` and `| :--- |` | Alignment colons and 2/3-column shapes must both parse |
-| Pipes in table text | **4 rows** contain bare `|` outside code: `blueprint_cad_ui` L55/L74 (`\|<-- 15 USER SEATS -->\|`) and `cyberpunk_ui` L54/L76 (`\|\|\|`, `\|`) | `line.split('|')` produces 5, 6 and 9 cells for 3-column rows |
-| Pipes outside tables | `# HomeLAB.my \| Industrial Appliance V8.2` (H1), `setTab('executive'\|'sysadmin')`, `\|`/`:` glyph prose | A "line with a pipe = table" detector corrupts headings and prose |
-| Fenced code | 4 fences, all in root `README.md` (repository tree, tooling, publishing); one fence body contains `#`-comment lines | Fence-blind heading/list parsing turns `# check the tree` into an `<h1>` |
-| Lists | 256 items; nested `   *` items in `first_order_ui`; wrapped continuation lines; ordered `1.` lists | Flat per-line list parsing breaks nesting and continuation paragraphs |
-| Blockquotes | 44 lines; `harry_potter_moodboard_ui` L9–10 is a multi-line quote with an empty `>` line | Single-line `>` handling loses the quote body |
-| Bold spanning lines | Root `README.md` L3–6 opens `**` on one line and closes four lines later | Per-line inline parsing leaves a literal `**` |
-| Intraword underscores | `CYBER_SYS // LIGHT_HUD`, `ISOLATION_PROTOCOL`, `ITEM_SPEC`, `#barcodeStream` appear outside code spans | Naive `_…_` emphasis italicises `SYS // LIGHT` |
-| Inline code | 727 spans; code inside link text (`[\`appliance_ui\`](appliance_ui/)`) | Link text must be inline-parsed; code wins over emphasis |
-| Bracket text that is not a link | `[SCALE 1:1]`, `input[type=range]`, `[ARCHITECTURAL FORMULATION 01]`, `[1]` (70 occurrences, 13 files) | Shortcut-reference-link support would silently link some of these |
-| Raw HTML in text | `<header>` (cyberpunk_ui L68, cyberpunk_light_ui L69), `<button …>` (wipeout L111), autolink `<https://…>`, escaped `\<subject\>` | The "no passthrough" rule must escape, not strip; autolinks and `\` escapes are separate grammar |
-| Hex tokens | 248 `#RRGGBB` tokens, **220 of them inside code spans** | A chip rule that skips code spans produces almost no chips |
-| Existing entities | none (`&amp;` etc. never appear), but bare `&` is everywhere (`Design Language & System`) | Escape `&` first; never decode entities after escaping |
-| Headings | `## Original Prompt` ×21, `## Files` ×21; `first_order_ui` has the *same heading text at two levels* | Heading ids collide across READMEs and need GitHub-style `-1` dedupe |
-| Line endings | All READMEs LF today, no BOM, no tabs, no `</script>` | Nothing guarantees that on another checkout (`core.autocrlf`) |
+| Shared hash grammar | `parseHash(hash, byFolder)` is a discriminated union `readme` / `viewer` / `none` (`reader.mjs:237–258`). Its **exact source** is interpolated into the root client script (`render.mjs:411`), the drawer core (`reader.mjs:274`) and the readme route glue (`reader.mjs:548`). | A `theme` branch changes every page at once. Collision and per-page ownership must be designed, not improvised. |
+| Root router | `route()` on `popstate` only; seeds `history.replaceState({kd:"base"})` on load; closes the viewer only when the hash is empty or a `data-closing` marker is set (`render.mjs:552–576`). `#grid` is deliberately a no-op fragment (accepted S6 deviation). | The theme route must not disturb this frozen behaviour, and must not add a second `popstate`/`hashchange` listener. |
+| Reader history | Drawer owns its history session: push on open, replace within, seed on cold load, guarded `history.back()` on dismiss (`reader.mjs:300–333`). Seeded dismiss replaces the URL with `pathname+search`, dropping any hash (`reader.mjs:331`). Readme route glue closes only on empty hash or `data-closing` (`reader.mjs:550–560`). | A theme router is a second URL owner on the same page. Seed clobber and "drawer stays open over `#theme`" are real, not hypothetical. |
+| Artifact registry | 25 artifacts: 4 root files + 21 `variants.html` (`artifacts.mjs:54–68`). `ROOT_GENERATED_NAMES` has exactly `index.html`, `catalogue.json`, `components.json`, `components.html` (`artifacts.mjs:27–32`). Orphan scan only knows those names (`artifacts.mjs:71–100`). `--check` byte-compares Buffers (`artifacts.mjs:106–127`). | `theme-preview.html` must be added to **both** structures or it is half-registered. |
+| Loose-root detection | `validate` exempts a root HTML file only if its first **2048 characters** contain `GENERATED_MARK` (`validate.mjs:143–159`, marker check at 150–151). | The new page must carry the marker early, or `validate --strict` fails it as a loose mockup. |
+| Existing token vocabulary | Three copies of a 10-variable root block with names `--bg --panel --line --text --dim --accent --accent-2 --radius --mono --sans` (`reader.mjs:16`, `variants.mjs:21–26`, `components.mjs:476–481`). | The v1.4 schema uses different names (`background surface border text textMuted accent accentAlt radius fontSans fontMono`). Two vocabularies on one page is a collision waiting to happen. |
+| Hero nav | Server-rendered anchors only; order is asserted by tests (`render.mjs:235–241`, `render.test.mjs:119–127`). | The theme-preview link is a one-line server-rendered addition, and its position is pinned by a test. |
+| Test pins | `variants.test.mjs:64` asserts **25** artifacts; `artifacts.test.mjs:313` asserts **23** HTML pages and branches on classic-script/template counts (317–328); `render.test.mjs:119–127` pins hero anchor order. | Adding one page with 2–3 classic scripts deliberately breaks existing assertions. That churn must be planned, not "loosened". |
+| Determinism conventions | LF via `.gitattributes` for `*.html`, `*.json`, `*.mjs`; byte gate over raw Buffers; manifest ordered by numeric `order` (`artifacts.mjs:55–57`); `normalize()` strips BOM/CRLF (`markdown.mjs:20–24`). | The new page and token file inherit every one of these constraints. |
 
 ---
 
 ## Critical Pitfalls
 
-### Pitfall 1: README text reaches the page as live HTML (escaping hole)
+### Pitfall 1: Token values are interpolated into `<style>` without a CSS-safe grammar
 
 **What goes wrong:**
-The renderer builds HTML by string concatenation and forgets one path:
-paragraph text, a table cell, a blockquote body, link text, alt text, or an
-attribute value. A README line like
-`<img src=x onerror=alert(1)>` or `[x](javascript:alert(1))` then executes on
-every generated page that bakes it. Because READMEs are editable by anyone
-who can add a mockup, a README edit becomes a site-wide script injection.
+The engine builds a stylesheet by string concatenation. A token value such as
+`fontSans: "Inter; } body { display:none } x {"` escapes its declaration and block;
+`"</style><script>…` terminates the raw-text element; a backslash or `@import` starts new CSS
+constructs. Even a benign typo silently breaks a theme: `radius: "10"` (no unit) is invalid for
+`border-radius`, `background: "#FFF"` is accepted by browsers but unparseable by the contrast
+checker, a trailing `;` creates an empty declaration. `esc()` is **not** a fix for CSS: HTML
+entities are not decoded inside `<style>` (`&quot;` stays literal), so HTML-escaping a CSS value
+corrupts it while doing nothing for `</style`.
 
 **Why it happens:**
-Markdown is "mostly text", so it is tempting to only escape `<` in code spans
-and trust prose. Attribute contexts (`href`, `title`, `alt`, `id`, `style`)
-are forgotten separately from text contexts. Escaping is also applied in the
-wrong order (`<` before `&` turns `&lt;` into `&amp;lt;` and displays
-`&lt;`).
+JSON values are "just strings", and the repo's existing habit is `esc()` at the HTML boundary
+(`html.mjs:9–16`). The manifest validates hex for `palette` (`manifest.mjs:24`), but the new token
+file has no equivalent yet. The engine is written by someone thinking about colours, not parsers.
 
 **How to avoid:**
-- One `esc()` used for **every** text and attribute value, escaping `&` first,
-  then `<`, `>`, `"`, `'` (the existing `esc()` in `scripts/lib/render.mjs:15`
-  is exactly this and should be imported, not re-implemented).
-- Escape at serialization time, per token type: text tokens, code-span
-  contents, link text, link `href`, image `src`/`alt`. Never build a token
-  from raw source and paste it.
-- Treat "no raw HTML passthrough" as a security requirement, not a style
-  choice: `<header>` in `cyberpunk_ui/README.md:68` must render as the visible
-  text `<header>`, never as an element and never be dropped.
-- Add injection tests for every context: `<script>`, `" onmouseover=`,
-  `</script><script>`, `[x](javascript:alert(1))`, `![x" onerror="y](z)`.
+Validate every value against a per-token grammar before any rendering, and reject, never
+sanitise:
+
+| Token kind | Grammar |
+|---|---|
+| 7 colour tokens | `^#[0-9a-fA-F]{6}$` only (6-digit hex; normalise case or reject non-canonical). No named colours, `rgb()`, alpha, `transparent` or `currentColor` — the contrast math needs a parseable value. |
+| `radius` | A single non-negative length or percentage: `^(?:0|\d+(?:\.\d+)?(?:px|rem|em|%))$`; cap absurd values (e.g. ≤ 999px) as a warning. |
+| `fontSans`, `fontMono` | Comma-separated family list; each family a plain identifier with spaces/hyphens or a double-quoted name; must end in a generic (`sans-serif`, `monospace`, `system-ui`, …); reject `url(`, `@`, `;`, `{`, `}`, `\`, `<`, `>`, `!`. |
+
+In addition, one shared defence-in-depth check over every value: reject control characters,
+`<`, `>`, `{`, `}`, `;`, `\`, `@`, `!important`, `url(`, `expression(`, `var(`, `</`, and values
+longer than ~200 chars. Render by iterating the **fixed schema array**, never by spreading the
+parsed object (Pitfall 3 covers extras). The theme key is validated separately (Pitfall 2).
 
 **Warning signs:**
-A helper named `renderInline()` that returns source substrings unchanged; a
-test that only checks `<script>` in body text; any `+ '<' +` in the renderer.
+- A theme "works" except one property, and `getComputedStyle(el).getPropertyValue('--text')` is empty.
+- The generated `<style>` contains an HTML entity such as `&quot;`.
+- Counting declarations per theme block yields ≠ 10.
+- A value contains whitespace-delimited CSS at all.
 
-**Phase to address:**
-**MD** (renderer core), re-verified in **GATE**.
+**Phase to address:** ENGINE (grammar + validator) and GATE (malicious/typo fixtures, generated-output assertions).
 
 ---
 
-### Pitfall 2: "No raw HTML passthrough" implemented by stripping tags
+### Pitfall 2: The theme key from the URL is treated as trusted text
 
 **What goes wrong:**
-The renderer strips `<...>` before rendering. README content silently loses
-meaning: `The sticky <header>` becomes `The sticky`, `<button …> tag` becomes
-`tag`, and the autolink `<https://…>` disappears entirely. The page is safe
-but wrong, and the loss is invisible in review because the output is still
-valid HTML.
+`#theme/<key>` is user input. If the decoded key is interpolated into
+`[data-theme="${key}"]`, an `<option value="${key}">`, a `data-theme` attribute, or used to index
+a plain object, then a crafted hash can break the selector/markup (`"`, `]`, `{`, `}`,
+`</option>`), index prototype properties (`__proto__`, `constructor`), or create duplicate state
+for casing/encoding variants (`#theme/GUNDAM_UI`, `#theme/gundam_ui`, `#theme/gundam_ui%2F`).
+A `select.value = key` for a key that has no option silently blanks the control.
 
 **Why it happens:**
-The requirement "no raw HTML passthrough" is easy to satisfy destructively,
-and stripping feels simpler than escaping plus autolink/backslash handling.
+Theme keys look like repo-owned identifiers, so they get treated as constants. But they arrive
+through the same channel as the readme key, and the readme parser deliberately decodes almost
+anything and fails safely later (`reader.test.mjs:328–364`).
 
 **How to avoid:**
-- Escape, never strip. The only `<…>` constructs the house subset recognises
-  are the CommonMark autolink `<scheme:…>` and backslash escapes `\<` `\>`.
-- Pin corpus cases in tests: `cyberpunk_ui` drawer contains the literal text
-  `<header>`; root README `<https://c-fu.github.io/kracked_designs/>` is an
-  anchor; `\<subject\>` renders `<subject>`.
+- One canonical key form: the manifest `folder` (e.g. `gundam_ui`), lowercase, matching
+  `^[a-z0-9][a-z0-9_-]*$`. Do not mix `id` and `folder`; do not invent a display-derived key.
+- Resolve with a `Map` (or `Object.create(null)` plus `hasOwnProperty`), never `map[key]` on a
+  plain object.
+- Never interpolate the hash value. Interpolate only keys taken from the already-validated theme
+  map/array; the hash only *selects*.
+- `parseHash` returns the decoded string; the route validates it and falls back. Keep the
+  existing decode try/catch (`reader.mjs:241–247`).
+- Test `#theme/%22%5D%7B`, `#theme/__proto__`, `#theme/constructor`, `#theme/GUNDAM_UI`,
+  `#theme/a%2Fb`, `#theme/`, `#theme`.
 
 **Warning signs:**
-Diff of rendered output against the README source showing words missing.
+- A generated selector exists that is not in the theme list.
+- The select contains an option whose value is not a theme block key.
+- A weird hash produces a console error instead of a fallback.
 
-**Phase to address:**
-**MD**.
+**Phase to address:** ROUTE (parsing/validation) and ENGINE (map shape).
 
 ---
 
-### Pitfall 3: The rule map runs as regex replacement over rendered HTML
+### Pitfall 3: The theme set silently drifts from the manifest
 
 **What goes wrong:**
-The extensible rule map ("hex tokens → chips", "CMP ids → badges",
-"`## Original Prompt` blockquote → prompt box") is implemented as
-`html.replace(/#[0-9a-f]{6}/gi, chip)` on the final HTML string. It then
-matches inside attributes the renderer itself emitted: `style="--c:#121315"`
-on existing palette swatches, `id="CMP-01"`, `href="#..."`, code content,
-even already-inserted chip markup. Output is corrupted, double-transformed
-(not idempotent), and the chip rule becomes a CSS-injection surface
-(`#fff;background:url(…)`).
+There are now two hand-maintained lists: `mockups.json` and the theme token file. A theme added
+with `catalog.mjs add` or renamed during a reorganisation has no token entry; the engine iterates
+"themes it knows" and the preview quietly shows 20. Or a seed/removed folder keeps its entry, or a
+theme is declared twice (JSON duplicate key → last one wins silently), or the file's object order
+differs from manifest order and the select is scrambled. `generate --check` cannot catch a missing
+theme if the engine silently skipped it: the gate only compares the bytes the engine chose to
+render.
 
 **Why it happens:**
-Post-processing HTML strings is the shortest path to "extensible rules", and
-the corpus has 248 hex tokens so the rule visibly "works" on the happy path.
+A join with no owner. The seed entry (`abstract_brutalist_ui`) exists in the manifest, `order` is
+not array order, and object iteration is easy to mistake for "manifest order".
 
 **How to avoid:**
-- Apply rules to the **token stream before serialization** (text/inline-code
-  tokens with a context flag), or to a narrow, generated AST node type.
-  Never regex the serialized document.
-- Give each rule an explicit scope: block type, token type, and whether it may
-  fire inside `<code>` (for hex chips it must: 220/248 live in code spans) or
-  never inside `<pre>`.
-- Validate captured values before interpolating: hex
-  `/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i`; CMP `/^CMP-\d{2,}$/`; page paths only
-  when they came from the manifest, not from README text.
-- Emit only classes from a fixed allowlist (`class="chip chip-color"`), and
-  pass the colour as a validated custom property, not raw CSS text.
-- Require rules to be idempotent (`apply(apply(x)) === apply(x)`) and test
-  unknown/malformed rules are ignored, never throw.
+- The engine validates **exact set equality** against the same previewable set the artifact
+  registry uses (`status !== 'seed' && pages.length > 0`, `artifacts.mjs:55–57`), and the error
+  names every missing and extra key.
+- Canonical order comes from `manifest.mockups` sorted by numeric `order`, tie-broken by
+  code-unit folder compare. Never `readdir`, never `localeCompare`, never object insertion order.
+- Display names come from the manifest title only. Do not author a second name in the token file.
+- Reject duplicate keys (custom JSON parse/reviver, or a schema that forbids them) and duplicate
+  display names.
+- Add a `validate` finding (new code, e.g. `THEME-01-missing-tokens`) that loads the theme file, so
+  `validate --strict` fails before `generate` has a chance to skip.
+- Do **not** cross-validate token colours against `manifest.palette`: the palette is a 1–6 colour
+  identity swatch (often accent-first), not a background/surface contract. Coupling them produces
+  false failures.
 
 **Warning signs:**
-A rule function whose input and output are both `html`; chips appearing inside
-`<style>` or `href`; the same token wrapped twice.
+- Select option count ≠ 21, or a theme block exists with no option.
+- Adding a theme passes validate but the preview doesn't change.
+- `generate --check` is green after a theme rename that never regenerated the page.
 
-**Phase to address:**
-**MD**.
+**Phase to address:** ENGINE + DATA + GATE (validate coverage, set-equality test pinned at 21).
 
 ---
 
-### Pitfall 4: Router grammar collision (`#readme/<folder>` vs `#/<folder>/<page>` vs every other fragment)
+### Pitfall 4: Syntactically valid tokens that render a broken theme (no contrast gate tied to actual use)
 
 **What goes wrong:**
-`parseHash()` (`scripts/lib/render.mjs:389`) strips `#/` and treats the first
-segment as a theme folder. `#readme/gundam_ui` parses as folder `readme` →
-`null` → `route()` closes the viewer. If the drawer route is checked *after*
-that, opening `#readme/…` first destroys viewer state (and `close()` pushes a
-new history entry, see Pitfall 5). Symmetrically, arbitrary fragments the
-page already uses (`#grid` from the hero nav) or that README content will
-introduce (`#original-prompt`) hit the same `null` branch and can close
-whatever is open.
+Every value is valid CSS, but the theme is unusable: `text` on `background` or `surface` fails
+4.5:1; `textMuted` is unreadable at body size; `accent` is used as a button fill with `text` on top;
+`border` disappears; the focus ring vanishes. The fixed 10-token schema has no
+success/warning/danger tokens, so the kit hardcodes red/green for alerts and statuses and those
+stop following the theme. Conversely, an over-strict checker rejects authentic neon themes and the
+author disables it.
 
 **Why it happens:**
-The v1.0 router was written when the only hash grammar was `#/<folder>/<page>`;
-every non-matching hash was safely "nothing". A second grammar turns that
-assumption into a collision.
+"It renders" is mistaken for "it works". Contrast is invisible in code review, tokens are picked
+by eye from the mockups, and the schema's token names are semantic-sounding enough to assume any
+combination is legal.
 
 **How to avoid:**
-- Parse routes with an explicit ordered grammar and return a tagged result:
-  `{kind:'readme', folder, anchor}` for `#readme/…` (check **first**),
-  `{kind:'catalogue', folder, page}` for `#/…`, `{kind:'anchor', id}` for any
-  other non-empty fragment, `{kind:'none'}` for empty.
-- `route()` acts only on the matching kind; an unknown/anchor hash must never
-  close an open surface.
-- Reserve `readme` as a first segment forever (folders all end `_ui`, so this
-  is cheap now but must be asserted/tested).
-- Keep one pure `parseRoute(hash)` function, unit-tested against
-  `#readme/gundam_ui`, `#readme/gundam_ui#original-prompt`, `#/gundam_ui/index.html`,
-  `#grid`, `#`, `#readme/`, `#readme/%E0%A4%A` (malformed percent-encoding),
-  and `#READMe/x` (case).
+- Write the kit's **usage matrix first**: every place a token is used as foreground on a background
+  (text/background, text/surface, textMuted/background, textMuted/surface, accent-as-text/background,
+  text-on-accent-fill, border/background, border/surface, focus-ring/background and /surface).
+- Then validate exactly those pairs with WCAG relative luminance: normal text ≥ 4.5:1, large text
+  and UI boundaries/focus indicators ≥ 3:1 (W3C 1.4.3 and 1.4.11).
+- Report theme + pair + measured ratio. A boolean is not actionable.
+- Derive state colours from tokens (`color-mix()`, opacity, or accent-only alerts) rather than
+  adding hex literals; if the kit truly needs a fifth semantic colour, that is a schema decision
+  to raise, not a silent hardcode.
+- If a real theme fails, fix the authored token or record a named, reviewed exemption with the
+  measured ratio. Never blanket-downgrade to a warning.
+- Test the select itself under every theme: its text/background pair is part of the matrix.
 
 **Warning signs:**
-Clicking `#grid` closes the drawer; opening a drawer hash closes the viewer;
-`decodeURIComponent` throwing on a hand-typed hash.
+- Any literal hex in the kit CSS.
+- A theme where the select, table header or secondary text disappears.
+- Review comments quoting contrast numbers.
+- "It looks fine in the dark themes."
 
-**Phase to address:**
-**ROUTE**.
+**Phase to address:** ENGINE (contrast math) + DATA (fix the 21 sets) + PREVIEW (usage matrix).
 
 ---
 
-### Pitfall 5: A second history writer makes Back reopen what you closed
+### Pitfall 5: `#theme/<key>` is grafted onto the shared `parseHash` union without an ownership table
 
 **What goes wrong:**
-`close()` currently pushes a new entry to clear the hash
-(`scripts/lib/render.mjs:452`: `history.pushState(…, location.pathname + location.search)`)
-and `route()` calls `close()` from inside a `popstate` handler. With a drawer
-added, closing via Back triggers a push *during* popstate, which can bounce
-Back straight back into the previous view. Two overlays (viewer + drawer) each
-pushing on close produces a history stack where Back alternates between them.
-Opening the drawer from the viewer's "Prompt" link and closing it with the
-same `close()` path also clears `#/folder/page`, closing the viewer too.
+`parseHash` is injected into three browser scripts. Adding a `theme` branch changes every page at
+once. Naive orderings collide: a future readme key or folder named `theme`; `#theme/x` versus
+`#/theme_ui/index.html`; `#grid` accidentally matching; `#theme` with an empty key. Each page must
+also define what it does with a `theme` kind: the root page ignores it (or worse, `liveUrl()`
+starts returning true for it, changing card-reveal behaviour at `render.mjs:347,413`), the variants
+page ignores it, and the preview page applies it. A catch-all "else → reset to default" in the
+preview route makes opening a README (`#readme/...`) wipe the theme.
 
 **Why it happens:**
-Push-on-open plus push-on-close is a simple pattern that looks symmetric; it
-only misbehaves when Back is used or when two surfaces share the writer.
+`parseHash` was designed as "the first segment decides the grammar", with `readme` reserved only
+because folders end in `_ui` (`reader.mjs:230–236`). A second reserved word needs the same explicit
+invariant and a per-page switch, but the function is shared as opaque source text.
 
 **How to avoid:**
-- Define a small state machine first: at most one overlay entry is active;
-  open pushes one entry, user close uses `history.back()` (guarded so the
-  resulting popstate does not re-open), or replaceState when there is nothing
-  to go back to.
-- Separate `close({push})`: user-initiated close may push/back; `route()`-initiated
-  close must never write history.
-- On cold load with a valid hash, open with `replaceState` (the existing seed at
-  `render.mjs:518` must not be duplicated or skipped).
-- Never add a `hashchange` listener next to `popstate` (double-fire; the code
-  comment at `render.mjs:505` records this decision).
-- Test the full matrix: open drawer → Back; open drawer → close → Back;
-  viewer open → open drawer → close → Back; deep link cold start → Back;
-  Forward in each case.
+- Extend the union table in `reader.test.mjs:328–364` with theme rows (`#theme/<key>`, `#theme`,
+  `#theme/`, `#theme/a/b`, `#theme/%E0%A4%A`, `#theme/gundam_ui%2Fdark`, `#theme/readme/x`,
+  uppercase) and re-assert **every existing row unchanged** (`#grid` none, readme rows, viewer rows).
+- Document the reserved-first-segment invariant next to `parseHash`: `readme`, `theme`; folders
+  always end `_ui`; reserved words are lowercase and exact.
+- Give every page an explicit `switch (kind)` with a defined `none` branch; never a catch-all that
+  resets state.
+- One `popstate` listener per page. Never add `hashchange` alongside (the project already proved
+  that double-fires in Chrome).
+- Decide what extra segments mean (`#theme/a/b`): reject to fallback, or treat `a/b` as the key and
+  then fail key validation. Test it either way.
 
 **Warning signs:**
-Back "does nothing" once, then jumps two views; the hash reappears after
-close; the viewer and drawer both close on one Back.
+- The root viewer opens for a `#theme/...` hash.
+- Back from a README changes the theme, or `#theme` throws.
+- An existing `parseHash` row in the test table changes expected value.
+- Tag toggling on root no longer reveals the first card under `#theme/...` (the `liveUrl()` side effect).
 
-**Phase to address:**
-**ROUTE** (design), **GATE** (matrix tests).
+**Phase to address:** ROUTE.
 
 ---
 
-### Pitfall 6: Two overlays share one Esc handler, one focus trap and one scroll lock
+### Pitfall 6: Two history writers on one page, and a drawer that never closes on the theme route
 
 **What goes wrong:**
-The viewer already listens on `document` for Escape and sets
-`document.body.style.overflow = "hidden"` (`render.mjs:495–502`, `436`,
-`447`). The drawer adds its own listener and its own lock. With both open:
-one Esc closes both; closing the top one restores `overflow` while the other
-is still open (background scrolls under the modal); two focus traps
-(`focusin` handlers) fight and focus ping-pongs; the lower dialog's
-`aria-modal` lies to screen readers.
+On cold load, `READER_CORE_JS` seeds `history.state` with `{kd:'readme'}` via `replaceState`
+(`reader.mjs:317–321`), and a theme router seeds `{kd:'theme'}`. The later seed clobbers the
+earlier one, so `dismissReader()`/`originOf()` see the wrong owner and Back becomes
+unpredictable. On `popstate` from `#readme/...` to `#theme/<key>`, the readme route glue sees kind
+`theme`, is neither readme nor empty/`data-closing`, and does nothing (`reader.mjs:550–560`): the
+drawer stays open over a theme URL. A theme route that calls `pushState`/`replaceState` while
+handling `popstate` creates loops or skipped entries. And `dismissReader()` on a seeded entry
+replaces the URL with `pathname+search` (`reader.mjs:331`), dropping `#theme/<key>` entirely.
 
 **Why it happens:**
-Each feature is implemented in isolation against "there is one overlay", an
-assumption that stops being true this milestone.
+v1.3 deliberately gave the drawer sole ownership of drawer history. v1.4 adds a second URL-owned
+surface to the same page without a written ownership rule.
 
 **How to avoid:**
-- One overlay manager: an ordered stack of open surfaces. Esc, focus trap and
-  the scroll lock all consult only the top of the stack.
-- Reference-count the scroll lock (or lock once while the stack is non-empty
-  and restore the saved value exactly once).
-- Prefer the `inert` attribute on page siblings over `aria-hidden`; never set
-  `aria-hidden` on an ancestor of the currently focused element (Chrome
-  blocks it and warns). Remove `inert` on close.
-- If the drawer opens above the viewer, inert the viewer too, and restore its
-  focus state on close; otherwise define them as mutually exclusive (opening
-  one closes the other) and test that choice.
-- One document-level keydown dispatcher with explicit priority
-  (`Escape` → top surface; arrows/`f` → viewer only when it is top).
+- One owner per concern, written down:
+  - **Head script:** applies DOM only. No history writes.
+  - **Theme router:** owns theme writes.
+  - **Drawer core:** owns drawer writes.
+- Seed only when `history.state` is null or its `kd` is your own kind. Never overwrite another
+  `kd`.
+- On `popstate` to a theme hash, apply the theme, sync the select, and close an open drawer via
+  the existing `kd:reader-route-close` event (or unify both surfaces in one `route()` like
+  `render.mjs:557–569`).
+- Select `change`: apply + push (call apply directly; `pushState` fires no `popstate`). Never push
+  the same URL twice (the root router already checks `location.hash !== url`, `render.mjs:457`).
+- `popstate`: apply only, never push/replace.
+- Back to a foreign or empty hash: keep the current theme; do not reset.
+- If `#theme/default` is canonical, seed it once on cold load with `replaceState`; never seed on
+  `popstate`.
+- Add a state-table test: cold `#theme`, cold `#readme`, open readme from `#theme`, Back, Forward,
+  close button, Esc, unknown key, empty hash.
 
 **Warning signs:**
-One Esc closes two things; page scrolls behind an open drawer; Tab escapes to
-the grid; focus jumps to the viewer close button when the drawer is open.
+- Two Back presses needed to leave a theme.
+- The drawer is open while the URL is `#theme/...`.
+- `history.state.kd` changes without a matching URL change.
+- One selection creates two history entries.
 
-**Phase to address:**
-**A11Y** + **ROUTE**.
+**Phase to address:** ROUTE + PREVIEW integration.
 
 ---
 
-### Pitfall 7: Everything baked into one DOM at once → duplicate ids, wrong anchors, eager assets
+### Pitfall 7: Flash of wrong theme and select desync on cold load
 
 **What goes wrong:**
-Baking all 22 READMEs into hidden `<section hidden>` blocks on a page creates
-21 duplicate `id="original-prompt"`, 21 `id="files"` and 21 `id="cmp-01"` (and
-`first_order_ui` alone already repeats one heading text at two levels). Then:
-`document.getElementById('original-prompt')` picks the first README for every
-deep link; `README.md#original-prompt` opens the wrong document; `<img>`
-tags inside hidden READMEs download immediately (the two README images, plus
-any future giant reference like the 11 MB `shoes_ui` assets); `Ctrl+F`
-finds text that is not visible on open.
+All 21 blocks are in the CSS, but `data-theme` is set by the body-end script. A cold load of
+`#theme/metro_ui` paints the default (dark) page first and then flips to the light theme: a visible
+flash (FOWT/FOUC), with the select still showing the default until it is synced. If the base
+`:root` block is not exactly the default theme, even a no-hash load flashes. Any colour transition
+animates the flip and makes it worse.
 
 **Why it happens:**
-"Hiding" with `hidden`/`display:none` is the obvious way to swap drawer
-content, but hidden elements are still in the document: ids, images and
-accessibility relationships all apply.
+The standard localStorage recipe does not apply (the requirement forbids storage), so the hash must
+be read before paint. A script at the end of `<body>` is too late; browsers paint once the head is
+parsed.
 
 **How to avoid:**
-- Keep exactly **one** README in the live DOM: bake each README as an inert
-  `<template data-readme="<folder>">` and on open
-  `drawer.replaceChildren(tpl.content.cloneNode(true))`. Template content has
-  no document ids, no eager image loads, no a11y exposure, and avoids
-  `innerHTML` entirely (preserving the project's no-innerHTML precedent from
-  the components filter).
-- Namespace every generated id with the folder (`readme-gundam_ui-original-prompt`)
-  and rewrite same-README anchor hrefs to the namespaced ids, so even the one
-  live copy cannot collide with page ids (`components.html` already uses
-  `id="cyberpunk_ui"` for its sections).
-- Do not bake ids at all for elements that do not need anchors (CMP badges can
-  be `data-cmp` instead of `id`).
-- Test: count templates vs clones; open every README in turn and assert the
-  live drawer contains exactly one `id="readme-…-original-prompt"`.
+- Emit a tiny **render-blocking inline classic script in `<head>`, before the `<style>`**: read
+  `location.hash` in try/catch, validate against an inlined key array generated from the same
+  source as the options and CSS blocks, then
+  `document.documentElement.setAttribute('data-theme', key)` and set the derived
+  `color-scheme`. No history writes.
+- Generate the base `:root` defaults from the same default theme data (not hand-typed), so no-hash
+  and no-JS match.
+- Render the select with the default option selected; then either a 3-line script immediately
+  after the select (still before first paint) sets `select.value` from the already-applied dataset,
+  or accept a brief text desync. Never dispatch a synthetic `change`.
+- No colour transitions until after load (or none at all). Respect `prefers-reduced-motion` if any
+  are added.
+- Verify with a real browser (throttled CPU/network filmstrip); `node:test` cannot see paint.
 
 **Warning signs:**
-Network panel shows README images before any drawer is opened; `getElementById`
-returns a heading from another theme; two elements with the same id in the
-generated HTML (a simple duplicate-id check in tests catches it).
+- A screen recording shows the flip.
+- First-frame select text ≠ stage theme.
+- `color-scheme` stays `dark` on a light theme (native select/scrollbars look wrong).
+- A transition runs on initial load.
 
-**Phase to address:**
-**BAKE** (embedding shape) + **A11Y** (template inertness).
+**Phase to address:** PREVIEW (head script + select markup), verified in browser UAT.
 
 ---
 
-### Pitfall 8: Relative URLs baked once, then reused on 23 pages at different depths
+### Pitfall 8: Two token vocabularies, a specificity fight, and theme bleed into the reader drawer
 
 **What goes wrong:**
-A README's links and images are relative to the README's folder
-(`references/harry-potter-moodboard.jpg`, `appliance_ui/`, `references/INDEX.md`,
-`index.html`). The baked fragment is pasted into the root page (depth 0),
-`components.html` (depth 0) and 21 `<folder>/variants.html` (depth 1). A link
-baked as `references/INDEX.md` resolves correctly only from the root; on a
-variants page it points at `<folder>/references/INDEX.md`. Images 404 and links
-navigate to the wrong place on 21 of 23 pages.
+The repo already has a 10-variable root set with **different names** (`--bg --panel --line --text
+--dim --accent --accent-2 --radius --mono --sans`) in three files. If the engine emits
+`--background/--surface/...` but the kit CSS uses the legacy names (or vice versa), switching does
+nothing. If the engine emits the legacy names on `:root`, the reader drawer (which consumes them)
+changes appearance with every theme and its markdown link/accent styles can fail contrast. And
+`:root{...}` and `[data-theme="x"]{...}` have equal specificity (0,1,0 each), so whichever comes
+later wins: a base block placed after the theme blocks silently overrides every theme.
 
 **Why it happens:**
-The README's own folder is the natural base, and it happens to equal the page
-directory for a theme's variants page and the repo root for root README links,
-so the bug is invisible in the two most-tested views.
+Three lookalike copies already exist, so everyone assumes "the tokens are already there". The new
+schema was named semantically and doesn't match the old shorthand.
 
 **How to avoid:**
-- Decide explicitly: either rewrite every relative URL at generation time with
-  `path.posix.relative(dirname(pagePath), resolveFromReadmeFolder(target))`
-  (23 variants of the same fragment), or keep canonical repo-relative URLs and
-  bake a per-page `data-root` that the drawer JS prepends at open time.
-- Never hard-code a leading `/` (project Pages lives under `/kracked_designs/`).
-- Apply the same resolution to images, page paths, and in-README anchor links.
-- Test one non-root README link and one image from a variants page and from
-  the root page.
+- One vocabulary for the preview, with an explicit mapping table in a comment if both must exist.
+- Emit theme blocks as `:root[data-theme="<key>"]` (0,2,0), after the base `:root` block.
+- Decide deliberately whether the page chrome follows the theme:
+  - **Recommended:** the kit and select follow the theme; the reader drawer keeps its neutral
+    legacy tokens (do not redefine `--bg/--panel/...` on `:root` from the theme engine). Scope kit
+    variables under a container if needed.
+  - If the whole page follows the theme, then the drawer is part of the theme: add its pairs to the
+    contrast matrix and UAT it, because v1.3's drawer styling was never designed for 21 palettes.
+- Test that every `var(--x)` in the kit CSS is declared by the engine, and every engine token is
+  used at least once.
 
 **Warning signs:**
-Works from root, 404 from `gundam_ui/variants.html`; `href` starting with `/`.
+- The select changes but the cards don't.
+- The drawer turns pink in one theme.
+- `--bg` and `--background` both appear in the same page.
+- `getComputedStyle(document.documentElement).getPropertyValue('--background')` is empty.
 
-**Phase to address:**
-**BAKE** (decide the base strategy before baking).
+**Phase to address:** PREVIEW + ENGINE.
 
 ---
 
-### Pitfall 9: Link interception erodes the no-JS fallback or hijacks the wrong clicks
+### Pitfall 9: The UI kit is copied instead of derived (and collides with page CSS)
 
 **What goes wrong:**
-Interception is implemented by replacing `href` with `#`/`data-readme` (JS-off
-users lose README access, and the link cannot be copied), by intercepting every
-`<a>` (external links, `#grid`, `mailto:`, `references/INDEX.md` open the
-drawer and fail), or by ignoring modifier clicks (`Ctrl`/`Cmd`/`Shift`/middle
-click no longer open a new tab). Components.html alone has **214 README
-links**; one wrong selector affects all of them.
+The fast path is to copy a mockup's HTML/CSS (Tailwind Play CDN + Google Fonts + bespoke classes)
+or to copy the catalogue hero/card CSS. The first imports a runtime CDN (breaks offline/file://,
+makes 21 themes impossible, and mockup HTML is frozen anyway); the second creates a fourth drifting
+copy of the page chrome, and generic class names (`.card`, `.badge`, `.tag`, `.row`) collide between
+kit, page and reader CSS, producing style-order-dependent hybrids. Hand-writing the same button six
+times gives inconsistent and inaccessible one-offs. Hardcoded colours mean the "theme preview"
+previews nothing.
 
 **Why it happens:**
-`e.preventDefault()` is easy to add globally, and the drawer path is the only
-tested path.
+Copying is faster than extracting, the existing CSS is right there, and "representative" is
+mistaken for "pixel-identical to the mockups".
 
 **How to avoid:**
-- Keep the real `href` (README.md, folder/README.md, README.md#anchor) exactly
-  as today; enhance with `preventDefault()` only when the drawer successfully
-  opens.
-- Intercept only anchors whose resolved target is a **baked** README, plus
-  the same-page anchor fragments inside a baked README; delegate from one
-  container with `closest('a')`.
-- Skip when `event.defaultPrevented`, `button !== 0`, or
-  `metaKey/ctrlKey/shiftKey/altKey`; respect `target="_blank"` deliberately
-  (decide and test: the viewer's Prompt link has `target="_blank"`).
-- Skips must still navigate: `references/INDEX.md` is not a baked README.
-- On any open failure, fall through to the native navigation (no dead click).
-- Test with the script removed: every README link still resolves.
+- Namespaced, token-only `KIT_CSS` (`.kit-btn`, `.kit-card`, `.kit-badge`, …) built from the
+  10 variables; no Tailwind, no Google Fonts, no iframes, no reads of mockup HTML.
+- A data-driven section builder (array of `{id, title, html}`) so repeated components come from
+  one function, not repeated markup.
+- Reuse the page shell CSS by importing `READER_CSS` for the drawer rather than retyping it. If
+  extracting the triplicated root block is cheap, do it as one small shared module; do **not**
+  refactor all pages this milestone.
+- Keep kit samples inside `<main>` with exactly one `h1`; use `h2`/`h3` for sections (no second
+  `h1`), no nested `<main>`, no unlabelled second `<nav>` landmark, no `role="alert"` on static
+  samples, no `<form>` that can submit, and no `href="#"` demo links (they mutate the hash and
+  fight the router).
+- Sample copy is escaped like any other generated text (`esc()`), including prompts containing
+  quotes, `&` and backticks.
 
 **Warning signs:**
-JS-off page has dead README links; Ctrl-click opens the drawer instead of a tab;
-clicking a theme folder link opens the wrong drawer.
+- `cdn.tailwindcss.com` or `fonts.googleapis.com` appears in `theme-preview.html`.
+- A hex literal in `KIT_CSS`.
+- Two components that look the same but have different markup.
+- Clicking a demo button or link changes the URL.
+- A heading outline with two `h1`s.
 
-**Phase to address:**
-**ROUTE**.
+**Phase to address:** PREVIEW.
 
 ---
 
-### Pitfall 10: A line-based regex markdown parser breaks on the actual corpus
+### Pitfall 10: Non-determinism and a half-registered artifact on the new large page
 
 **What goes wrong:**
-Implementing block parsing line-by-line with independent regexes fails on
-constructs that are already committed:
-- root `README.md` L3–6: `**` opens and closes on different lines → literal `**`
-- root `README.md` fences: `# check the tree` inside a fence becomes a heading
-- `first_order_ui`: nested list items and wrapped continuation lines flatten
-- `harry_potter_moodboard_ui` L9–10: multi-line blockquote
-- tables: a delimiter row is required; `# HomeLAB.my | Industrial Appliance V8.2`
-  is a heading, not a table
+The page is the largest hand-generated root file and joins a byte gate. Non-determinism makes
+`generate --check` flap: object iteration of the theme map, `localeCompare`, unsorted `Set`,
+`Date`, CRLF, Windows separators, template-literal indentation. The artifact is generated but not
+registered: absent from `ROOT_GENERATED_NAMES` (`artifacts.mjs:27–32`) the orphan scan never sees a
+stale copy; absent from `expectedArtifacts` (`artifacts.mjs:54–68`) `--check` never validates it.
+Without `GENERATED_MARK` in the first 2048 characters, `validate` reports it as a loose root mockup
+(`validate.mjs:150–151`). Existing pins break: `variants.test.mjs:64` (25 artifacts),
+`artifacts.test.mjs:313` (23 HTML pages) and its script/template branch (317–328),
+`render.test.mjs:119–127` (hero order). A theme page with head script + reader + theme router has
+**three** classic scripts and does not fit the "reader only" else branch.
 
 **Why it happens:**
-Line regexes pass on simple paragraphs and fail exactly at the long tail that
-the house format (tables, quotes, nested lists, code) exercises constantly.
+Generated-page work feels done when the file appears; the registry, marker and pinned counts are invisible.
 
 **How to avoid:**
-- Parse in two passes: block structure first (fence-aware, list-aware,
-  table-aware, quote-aware), then inline parsing over the *complete text of
-  each block* (never per line).
-- Order matters: fenced code → blockquote/list containers → table → heading
-  → hr → paragraph.
-- Table detection requires a header line **and** a matching delimiter row
-  (`^\s*\|?\s*:?-{3,}` per cell); a lone pipe never starts a table.
-- Keep an explicit supported-subset document and fail `validate` (not silently
-  render) on an unclosed fence or a table with a malformed delimiter.
-- Add corpus-level golden tests: for every committed README, assert no output
-  contains `**`, an unclosed `<code>`, or a heading originating from inside a
-  fence.
+- Order themes from the manifest (numeric `order`, code-unit tie-break), never `localeCompare`.
+- Normalise token text on load (trim, LF, lowercase hex, reject newlines).
+- No timestamps or environment values in the output.
+- Test purity: render twice → identical bytes; shuffle the token object's keys → identical bytes
+  (if order is manifest-driven); CRLF input → identical output.
+- Add the artifact to **both** registry structures in the same commit as its renderer.
+- Put `GENERATED_MARK` in the head comment, before the big style block.
+- Update pinned counts deliberately (25→26, 23→24) and add an explicit `theme-preview.html`
+  branch to the cross-page invariant with its expected classic-script count and template-key set,
+  rather than loosening the assertion.
+- At the gate, prove the other artifacts are byte-identical (hash or `git diff --stat`) so the new
+  page is the only generated change.
 
 **Warning signs:**
-Literal asterisks/backticks in the drawer; `<h1>` for `# comment` lines; list
-items merging into one paragraph.
+- `--check` passes locally, fails on another checkout.
+- The page is reported as an orphan after a rename.
+- `validate` says "loose root mockup theme-preview.html".
+- Only the artifact-count assertion fails.
+- Unrelated artifacts appear in the diff.
 
-**Phase to address:**
-**MD**.
-
----
-
-### Pitfall 11: Emphasis and code-span precedence mangles intraword underscores
-
-**What goes wrong:**
-A naive `_([^_]+)_` turns `CYBER_SYS // LIGHT_HUD` into
-`CYBER<em>SYS // LIGHT</em>HUD` and `ISOLATION_PROTOCOL` into fragments.
-`**` inside code spans gets bolded; `` `code` `` inside `**bold**` breaks;
-link text ``[`appliance_ui`](appliance_ui/)`` fails if link parsing runs before
-code-span parsing. Escaped `\*` and `\<` are mishandled.
-
-**Why it happens:**
-Inline parsing is a precedence puzzle; testing on plain prose hides it.
-
-**How to avoid:**
-- Code spans first, then backslash escapes, then links/autolinks, then
-  emphasis (or a proper precedence-climbing inline parser).
-- Either implement CommonMark's `_` flanking rules (intraword `_` is not
-  emphasis) or explicitly **do not support `_` emphasis** in the house subset
-  (the corpus uses `**bold**` and `*italic*`); document the choice.
-- Test the exact corpus strings above.
-
-**Warning signs:**
-`<em>` inside identifiers; `<strong>` inside `<code>`.
-
-**Phase to address:**
-**MD**.
-
----
-
-### Pitfall 12: Heading slugs don't match GitHub → existing deep links silently break
-
-**What goes wrong:**
-The viewer's Prompt link is `folder/README.md#original-prompt`
-(`render.mjs:419`) and the hero nav links `README.md#the-prompt-formula`. If
-the drawer generates `id="original_prompt"`, `original-prompt-1` for the second
-README, or drops `&` differently from GitHub (GitHub: lowercase, strip
-punctuation, spaces→`-`; `Design Language & System` → `design-language--system`
-with a double hyphen), these existing links open the drawer at the top or the
-wrong heading. Within one README, duplicate heading text needs the `-1`
-suffix (`first_order_ui` repeats a heading at two levels).
-
-**Why it happens:**
-Slugging looks trivial, so it is implemented ad hoc instead of matched to the
-algorithm the links were authored against.
-
-**How to avoid:**
-- Implement GitHub's slugger exactly (lowercase, remove punctuation except
-  `-`/space, spaces → `-`, dedupe with `-1`, `-2`) and unit-test
-  `Design Language & System` → `design-language--system`, `Original Prompt` →
-  `original-prompt`, duplicates → `-1`.
-- Prefix ids per folder at serialization, and rewrite anchor hrefs from the
-  unprefixed slug to the prefixed id.
-- Deep-link test: `#readme/gundam_ui#original-prompt` cold-loads and scrolls
-  to the heading, and `README.md#the-prompt-formula` from the hero opens the
-  root README at that heading.
-
-**Warning signs:**
-Drawer opens at the top when the URL has an anchor; `#original-prompt-1` in
-the DOM.
-
-**Phase to address:**
-**MD** (slugs) + **ROUTE** (anchor deep links).
-
----
-
-### Pitfall 13: Determinism and test churn from large embedded fragments
-
-**What goes wrong:**
-- One README typo makes `generate --check` report **all 23** HTML artifacts
-  stale at once, and the commit diff is tens of thousands of lines across 23 files.
-- Platform-dependent inputs leak into the output: CRLF from a Windows checkout
-  (`core.autocrlf`), `readdir` order, `localeCompare`, `Date`, absolute paths,
-  `Map` insertion order. `generate --check` then passes locally and fails on
-  another clone.
-- Existing tests that encoded v1.1/v1.2 invariants break in ways that tempt a
-  quick weakening: `variants.test.mjs:166` asserts variants pages have **no**
-  `<script>`, and `components.test.mjs:534` asserts **exactly one** script.
-  Whole-document string counts (e.g. `href="…/variants.html"`) can now match
-  inside embedded README content.
-- The `git hash-object` clean filter (`*.html text eol=lf`) already produces
-  false byte differences on this machine (STATE.md); large generated fragments
-  make that mistake easier to hit.
-
-**Why it happens:**
-The byte gate is strict by design, so any nondeterminism or broad test is
-amplified by 23 copies of ~233 KB of source.
-
-**How to avoid:**
-- Thread a loaded README corpus through the artifact render closures (like
-  `componentsIndex` today) instead of reading files inside `render(manifest)`.
-  `checkArtifacts()` calls `artifact.render(manifest)`
-  (`artifacts.mjs:114`); a corpus captured in the closure keeps render pure and
-  avoids CWD-dependent reads.
-- Normalize line endings in the loader (`text.replace(/\r\n/g, '\n')`) and/or add
-  `*.md text eol=lf` to `.gitattributes`; sort folders with `readdir` + explicit
-  sort; never use `localeCompare`; no timestamps.
-- Memoize rendered READMEs per folder once per generate run (do not re-parse
-  233 KB × 23).
-- Update the old invariant tests **deliberately**: variants pages now contain
-  exactly one inline reader script (assert no `src`, no `fetch`, no
-  `innerHTML`), components.html exactly two (or one merged) with the same
-  guarantees. Do not delete the assertions wholesale.
-- Prefer structural assertions (`contains <table>`, heading count, no duplicate
-  ids) over full-page snapshots; keep golden fixtures tiny (2–3 markdown
-  snippets).
-- Keep regression proof elsewhere: `catalogue.json` and `components.json`
-  must stay byte-identical, and mockup HTML hashes must not change.
-
-**Warning signs:**
-`generate --check` green locally, red on another machine; test diffs dominated
-by embedded README text; a "fix" that deletes an old invariant test.
-
-**Phase to address:**
-**BAKE** (loader/determinism) + **GATE** (test strategy).
-
----
-
-## Moderate Pitfalls
-
-### Pitfall 14: Two README parsers disagree (component index vs reader)
-
-**What goes wrong:**
-`parseReadmeComponents()` (`components.mjs`) already interprets README CMP
-tables (keeping pipes in descriptions to the last pipe). The reader brings a
-second, independent markdown parser. The same CMP table can be indexed one way
-and displayed another (different cell splits, different bold handling), which
-undermines the "components are honest data" promise.
-
-**How to avoid:** Share the block/table scanner at least; where the reader must
-differ (GFM-like cell truncation), document and test the 4 pipe-bearing rows
-listed in the grounding table. Do not "fix" the index parser silently.
-
-**Phase to address:** **MD**.
-
----
-
-### Pitfall 15: Table cell splitting with bare pipes
-
-**What goes wrong:** `line.split('|')` yields 5, 6 and 9 cells for 3-column rows
-at `blueprint_cad_ui` L55/L74 and `cyberpunk_ui` L54/L76. GFM drops the extra
-cells (losing text); a last-pipe-wins split keeps text but differs from GitHub.
-
-**How to avoid:** Split on unescaped pipes outside code spans; choose explicitly
-between GFM-exact truncation and merging extras into the last cell; pin the 4
-rows in tests. Encouraging README authors to escape `\|` is a docs fix, not a
-parser substitute.
-
-**Phase to address:** **MD**.
-
----
-
-### Pitfall 16: Setext heading vs horizontal rule
-
-**What goes wrong:** A paragraph line followed by `---` is a setext `<h2>` in
-CommonMark, not an `<hr>`. The corpus uses `---` heavily as a separator; none
-currently sits directly under a paragraph line, but a future README will.
-**How to avoid:** Decide explicitly (support or not), test both, and never let
-`| :--- |` table delimiters reach the hr/setext rule.
-**Phase to address:** **MD**.
-
----
-
-### Pitfall 17: Unclosed fence swallows the rest of a README silently
-
-**What goes wrong:** One missing closing fence renders everything after it as
-code inside the drawer, with no error.
-**How to avoid:** `validate` (which already checks house-format READMEs) should
-report unbalanced fences per README as an error; the renderer should also be
-tested with an unclosed-fence fixture.
-**Phase to address:** **MD** + **GATE**.
-
----
-
-### Pitfall 18: Embedding rendered HTML inside a `<script>` JSON payload
-
-**What goes wrong:** If the baked fragment is carried as JSON (for runtime
-`innerHTML`), a README containing `</script>` (none today) or `<` terminates the
-script tag. The existing `baked()` fix (`render.mjs:102`) escapes only `<`.
-**How to avoid:** Prefer `<template>` over script-carried HTML; if JSON is used,
-escape `<` as `\u003c` (and test with `</script>`).
-**Phase to address:** **BAKE**.
-
----
-
-### Pitfall 19: Giant or missing images in the drawer
-
-**What goes wrong:** `shoes_ui` is 11.1 MB and README image links are relative;
-a future README could embed a huge image that the drawer loads full-size.
-**How to avoid:** Resolve image paths per page (Pitfall 8); consider rendering
-images as links (or `loading="lazy"`, `max-width:100%`) rather than eager `<img>`;
-verify the 2 existing images resolve from a variants page.
-**Phase to address:** **MD** + **BAKE**.
-
----
-
-### Pitfall 20: Drawer hidden with transform/opacity and still tabbable
-
-**What goes wrong:** A slide-in drawer left in the DOM with
-`transform: translateX(100%)` keeps its links in the tab order and the a11y tree.
-**How to avoid:** Closed state = `hidden`/`display:none` (or `inert`) plus
-`aria-hidden` toggled only when not focused; open state moves focus into the
-drawer (close button or `tabindex="-1"` heading) and restores it to the exact
-trigger on close (components.html has 214 candidates).
-**Phase to address:** **A11Y**.
-
----
-
-### Pitfall 21: Scroll lock jumps the page and fails on iOS
-
-**What goes wrong:** `body{overflow:hidden}` on iOS Safari does not stop
-rubber-band scrolling; setting `position:fixed` without saving scrollY jumps to
-top on lock and loses position on unlock; hiding the scrollbar shifts layout.
-**How to avoid:** One lock helper that saves/restores scroll position (if using
-fixed body), `overscroll-behavior: contain` on the drawer, `scrollbar-gutter:
-stable` where supported, and a test at mobile width.
-**Phase to address:** **A11Y**.
-
----
-
-### Pitfall 22: Click-outside fires on drag-selection
-
-**What goes wrong:** User starts selecting text inside the drawer and releases
-over the overlay; the `click` lands on the overlay and closes the drawer.
-**How to avoid:** Track `pointerdown` target: close only when both pointerdown
-and click originate on the overlay; ignore when `getSelection()` is non-empty.
-**Phase to address:** **A11Y**.
-
----
-
-### Pitfall 23: Mobile sheet and long tables overflow
-
-**What goes wrong:** README tables are wide (3 columns of long prose); a
-full-width sheet on a phone clips them or forces the whole drawer to scroll
-horizontally. `100vh` hides the close button behind the iOS URL bar.
-**How to avoid:** Wrap each table in `overflow-x:auto`; `overflow-wrap:anywhere`
-for long inline code; drawer `height:100dvh` with `env(safe-area-inset-*)`;
-close button always visible (sticky header).
-**Phase to address:** **A11Y**.
-
----
-
-### Pitfall 24: Generate-time cost and page-weight multiplication
-
-**What goes wrong:** Parsing 233 KB of markdown once per artifact (23×) and
-embedding the full corpus in every page adds seconds to `generate` and ~8–10 MB
-to the repo. `components.html` is already 202 KB.
-**How to avoid:** Parse each README once per run (memoized), bake only the
-reachable set per page (all on root/components; one on each variants page),
-and measure `index.html`/`components.html` size before/after in the phase's
-verification. Page weight is accepted by the milestone, but not unmeasured.
-**Phase to address:** **BAKE**.
-
----
-
-## Minor Pitfalls
-
-| Pitfall | Detail | Prevention |
-|---|---|---|
-| Emoji/variation selectors | `⚠️`, arrows, box-drawing chars must pass through byte-stable | Never normalize/strip non-ASCII; test a fixture with `⚠️` |
-| Trailing whitespace | None in the corpus today; trailing spaces are CommonMark hard breaks | Decide: strip or honour; test |
-| Ordered-list start | `1.` lists in root README | Preserve `start` attribute or accept 1-based renumbering |
-| Empty blockquote line | `>` alone continues a quote (harry potter L10) | Treat as quote continuation |
-| Link titles | `[x](url "title")` not in corpus yet | Escape title attribute; test |
-| Alt text | 2 images today | Escape `"`/`<`/`&` in alt |
-| README H1 contains `\|` | `# HomeLAB.my \| Industrial Appliance V8.2` | Heading parser must not table-split |
-| `References` folder links | `appliance_ui/references/...` in list items | Resolve per page (Pitfall 8) |
+**Phase to address:** GATE, woven through every phase that touches the artifact map.
 
 ---
 
@@ -702,160 +447,160 @@ verification. Page weight is accepted by the milestone, but not unmeasured.
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |---|---|---|---|
-| Runtime markdown parser in the drawer instead of baked HTML | One copy of the source, smaller pages | Contradicts the baked requirement; JS-off loses content; parser shipped 23× anyway | Never for this milestone |
-| All READMEs in every page as hidden sections | Simplest generator | Duplicate ids, eager images, ~10 MB, every README edit stales all pages | Never |
-| Rule map as regex on final HTML | Fast to write, "works" | Corruption, CSS injection, non-idempotent rules | Only if rules are text-node-scoped and validated |
-| Reusing `close()` for the drawer | Less code | Clears the viewer's hash, pushes during popstate | Never without a `{push:false}` split |
-| Embedding the README source and re-rendering client-side | Smaller baked payload | Client parser must mirror server parser; drift | Only if drawer is JS-only by design (it is) *and* size forces it — not now |
-| Weakening the variants no-script test to make the suite green | Unblocks immediately | Loses the invariant that justified script-free variants | Never; replace with an equally strict reader-script contract |
-
----
+| Token values as free strings validated only by "browser didn't complain" | Fast authoring | Broken theme ships; contrast checker can't even parse it | Never |
+| Hardcoded hexes in the kit for success/warning/danger | Alert looks right today | Themes stop controlling the page; light themes break; schema quietly grows | Only if the kit is relabelled a static demo and the alert uses no colour semantics |
+| Leaving the reader drawer on legacy tokens while the kit themes | No drawer redesign | Two vocabularies forever; confusion when someone retires the legacy block | Acceptable for v1.4 if documented and tested |
+| `replaceState` on every select change | No history spam | Back no longer returns to the previous theme (not Back-coherent) | Never for the primary control; acceptable inside a debounced burst |
+| No `validate` check for the token file | One less code path | Broken/missing theme reaches `generate` as a stack trace, or silently skips | Never |
+| A giant snapshot test of `theme-preview.html` | Obvious diff | Unreviewable churn; fails on every copy tweak; hides the invariant that broke | Never |
+| Baking all 23 READMEs into the new page because the reader is included by habit | "Consistency" | +~340 KB page weight for links the page may not even have | Never; use an explicit reachable set |
+| Copying the hero/card CSS for a fourth time | Fast | Fourth drift point; class collisions | Only if the copy is namespaced and the milestone records the duplication as debt |
 
 ## Integration Gotchas
 
 | Integration | Common Mistake | Correct Approach |
 |---|---|---|
-| Artifact registry (`artifacts.mjs`) | Reading README files inside `render(manifest)` | Load the corpus once in the CLI and capture it in the render closures (same shape as `componentsIndex`) |
-| `generate --check` | Assuming only manifest edits stale artifacts | READMEs are now build inputs; document `generate` after any README edit |
-| Existing tests | Deleting the variants "no script" test | Replace with "exactly one inline reader script; no src/fetch/innerHTML" |
-| Existing tests | Whole-document counts that now match embedded content | Scope assertions to slices (`noscript`, drawer template) |
-| `components.html` | Reusing `id="<folder>"` or unprefixed CMP ids in drawer content | Prefix generated ids (`readme-<folder>-…`) |
-| Root viewer | `vcode.href = folder + "/README.md#original-prompt"` (`render.mjs:419`) | Intercept to the drawer and scroll to the prefixed `#original-prompt` id |
-| Hero nav | `#grid` is both an anchor and a would-be route | Explicit route grammar; unknown fragments are left alone |
-| file:// support | Using `fetch()` for README data | Bake it; inline scripts; `<template>`, no fetch |
-| Windows checkout | Assuming LF READMEs | Normalize `\r\n` in the loader and/or `.gitattributes` |
-| `git hash-object` | Comparing generated bytes with the clean filter applied (STATE.md) | Use `Get-FileHash`/`--no-filters` when verifying |
-
----
+| `<select>` → history | Handling `input` (fires per arrow key on some platforms) or both `input` and `change`, pushing several entries per choice | `change` only; push one entry; coalesce/debounce if per-arrow `change` is observed |
+| `pushState` → router | Expecting the router to run after `pushState` | `pushState` fires no `popstate`; apply the theme directly, and let `popstate` handle Back/Forward |
+| `popstate` → select | Setting `select.value` then dispatching `change`, causing a push loop | Assign `.value` only (fires no event) and guard with an `applying` flag |
+| Reader seed → theme seed | Both call `replaceState` on cold load; last wins and `history.state.kd` lies | One seed owner; never overwrite another `kd` |
+| Reader close → theme URL | Back from `#readme` to `#theme` leaves the drawer open | Theme branch closes an open drawer via `kd:reader-route-close` (or one unified route) |
+| Reader seeded dismiss | `dismissReader()` replaces to `pathname+search`, dropping `#theme` (`reader.mjs:331`) | Treat empty hash as "keep current theme"; do not push a default entry on `popstate` |
+| Hero nav | `href="/theme-preview.html"` (breaks project Pages subpath) or wrong relative depth from `variants.html` | Root-level page: `theme-preview.html` from root; `../theme-preview.html` from a theme folder |
+| Artifact registry | Adding the renderer but not `ROOT_GENERATED_NAMES` or `expectedArtifacts` | Add to both; orphan scan and `--check` need different structures |
+| Loose-root detection | Putting the marker after a big style block | `GENERATED_MARK` in the head comment, within the first 2048 chars |
+| `color-scheme` | Leaving `dark` for a light theme | Derive from background luminance (or a documented rule) and set it in the head script and theme block |
+| file:// | Using `fetch()` for the theme data or an external ES module import | Inline generated CSS/JS; the theme file is read at generation time by Node, never by the browser |
+| Script order | Registering the theme router before the reader's Esc guard | Reader body script first (v1.3 rule), theme router after; the head script registers no key handlers |
+| Inline JSON | Embedding keys/names with `</script>` unescaped | `</` → `<\/` or `\u003c`; keys are validated but names come from the manifest |
 
 ## Performance Traps
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |---|---|---|---|
-| Re-parsing READMEs per artifact | `generate` takes seconds longer per page | Parse once per folder per run | Immediately at 23 pages |
-| Full corpus in every page | 8–10 MB repo growth; slow page parse on mobile | Reachable-set baking | As soon as one page gets all 22 |
-| Eager README images | Image requests on page load though drawer closed | `<template>` / lazy images | When a README embeds a large image |
-| Rendering markdown at open time | Drawer jank on low-end phones | Baked HTML, clone only | Large READMEs |
-| Re-running rule map on already-rendered HTML | Repeated work and double markup | Token-level, idempotent rules | As soon as 2 rules overlap |
-
----
+| One live iframe per theme to "show" the theme | Page loads 21 × Tailwind (~400 KB) + fonts; mobile RAM blows up | Never; the preview is a token-driven kit, not iframes | Immediately on mobile |
+| Baking every README into the new page | Page grows ~340 KB for no reachable links | Explicit reachable key array (root README only if the hero links it) | At first `generate --check` size review |
+| 21 separate `<style>` elements or per-element inline styles | Hard to switch atomically; duplicated CSS; specificity mess | One `<style>` with 21 attribute-scoped blocks; one attribute flip on `<html>` | As soon as two themes are toggled |
+| Replacing stylesheets or re-rendering the kit DOM on switch | Visible jank, lost focus, reflow | Set one attribute; CSS does the rest | With any re-render |
+| Loading Google Fonts for theme fonts | Offline/file:// breaks; extra requests per theme | System/local font stacks only, with generic fallbacks | Offline |
+| A 21-option select with multi-line titles on mobile | Horizontal overflow / clipped control | `max-width:100%`, short-enough display text or a documented truncation, test at 320 px | At small widths |
+| Hundreds of kit rows/table rows | Large artifact, slow byte compare, noisy test expectations | 3–5 representative rows; byte gate is the size guard | If the kit becomes a full design system |
 
 ## Security Mistakes
 
 | Mistake | Risk | Prevention |
 |---|---|---|
-| Unescaped README text in HTML | Stored XSS on every generated page | Single `esc()` for text and attributes; injection tests per context |
-| `javascript:`/`data:` link href accepted | Script execution from a README edit | Scheme allowlist (relative, `http:`, `https:`, `mailto:`); reject after trimming/decoding |
-| Hex token injected into `style` unfiltered | CSS injection (`#fff;background:url(…)`) | Strict hex regex; fixed classes; validated custom property |
-| Heading text used as an `id` | Attribute injection / broken anchors | Restrict slugs to `[a-z0-9-]`, prefix with folder |
-| Raw HTML passthrough | Full XSS | Escape everything; autolink/backslash only |
-| Baked HTML in `<script>` JSON | `</script>` breakout | Escape `<` as `\u003c` |
-| `target="_blank"` without `rel="noopener"` | Reverse tabnabbing | Add `rel="noopener"` to generated links |
-| Duplicate ids across baked READMEs | Anchor/`getElementById` confusion (not XSS, but integrity) | One README in DOM; prefixed ids |
-
----
+| Interpolating token values into `<style>` | CSS injection: restyle/hide the page, `</style>` breaks out into HTML/script | Strict per-token grammar + defence-in-depth character ban (Pitfall 1) |
+| Interpolating the hash key into CSS/HTML/state | Selector/markup injection, prototype pollution, duplicate state | Validate key, look up in a `Map`, only interpolate validated keys (Pitfall 2) |
+| Indexing a plain object with a URL-derived key | `__proto__`/`constructor` pollution | `Map` or `Object.create(null)` + `hasOwnProperty` |
+| Embedding theme data in inline `<script>` JSON | `</script>` terminates the script element | Escape `</` in JSON payloads |
+| Trusting manifest titles in generated markup | Broken markup if a title ever contains `</option>` or a quote | Always `esc()` text and attributes (`html.mjs:9–16`) |
+| Executing the theme file as JS | Arbitrary code at generate time | Keep it JSON data parsed by the engine |
+| Allowing `url(...)`/`@import` in font tokens | External request, privacy/offline break, potential tracking | Reject `url(`, `@`, backslashes in token values |
+| Publishing the token file with something sensitive | Pages serves root files publicly | Tokens are design data only; no secrets in any published source |
 
 ## UX Pitfalls
 
 | Pitfall | User Impact | Better Approach |
 |---|---|---|
-| Back reopens the drawer | Feels broken; user fights history | One entry per view; user close uses Back; test matrix |
-| Esc closes drawer + viewer | Loses preview context | Top-of-stack priority |
-| Focus dumped on `<body>` after close | Keyboard users restart from the top | Restore to the exact trigger link |
-| Anchor deep link opens at top | Core "one click to its prompt" promise fails | Scroll to heading after the drawer content is visible |
-| Drawer links navigate away from the catalogue | Loses browsing state | Intercept only baked READMEs; leave the rest normal (documented) |
-| Tables clipped on mobile | README unreadable | Per-table `overflow-x:auto` |
-| No visible close on mobile sheet | Trap | Sticky header with close button; overlay + Esc still work |
-| JS-off dead README links | Regression from today | Keep real hrefs |
-| Background scrolls behind drawer | Disorientation | Correct scroll lock |
-
----
+| Select without a visible label, or a placeholder option as the label | Screen reader/voice users don't know what the control is | `<label for="theme-select">Theme</label>`; no placeholder option |
+| Custom-styled select with `appearance:none`, no chevron, no focus ring | Users can't tell it's a select or where focus is | Keep the native control; if restyling, keep a visible indicator and `:focus-visible` ring ≥ 3:1 |
+| Auto-switching on `input` / arrow keys | History spam; theme flickers while browsing options | `change` only |
+| Moving focus into the preview on change | Keyboard users lose their place | Keep focus on the select |
+| Silent theme change | SR users may not know anything changed | The select's own value announcement is usually enough; add a polite status only if not |
+| Unknown key applies nothing or blanks the page | Broken shared link looks like a broken site | Apply the defined default, keep the page readable, show the select on default, and either normalise the URL on cold load or show a short notice |
+| Resetting to default when the drawer opens/closes | Theme jumps while reading | Theme route acts only on theme hashes |
+| `color-scheme` not following the theme | Native select popup, scrollbars and form controls look inverted | Derive and set it with the theme |
+| Transition on theme switch | Disorienting flash/anim; worse with vestibular sensitivity | No transition by default; respect `prefers-reduced-motion` if added |
+| Long manifest titles in options | Clipped control on mobile; unwieldy menu | Test at 320 px; define a documented short-name rule or truncation if needed |
+| No-JS: select looks active but does nothing | Users think the site is broken | `<noscript>` note ("theme switching needs JavaScript; showing the default theme") and a readable default |
+| Demo controls that navigate/submit | Hash mutates, page reloads, theme lost | `type="button"`, no `<form>`, no `href="#"`; inert samples clearly labelled |
 
 ## "Looks Done But Isn't" Checklist
 
-- [ ] **Esc:** closes only the top surface; with both open, one press does not close two.
-- [ ] **Back:** after closing a drawer, Back does not reopen it; deep link cold start → Back returns to grid.
-- [ ] **Route grammar:** `#grid` still scrolls to the grid, `#/folder/page` still previews, `#readme/<folder>` opens the drawer, `#readme/<folder>#anchor` scrolls to the heading.
-- [ ] **Fallback:** with JavaScript disabled, every README link still navigates to the README file.
-- [ ] **Modifier clicks:** Ctrl/Cmd/middle click on a README link still opens a new tab.
-- [ ] **All 214 components.html README links** open the correct theme's drawer.
-- [ ] **Escaping:** a README line with `<header>` shows the text; `<script>alert(1)</script>` in a fixture is inert.
-- [ ] **No stripping:** rendered text still contains every word of the README (compare textContent to a naive strip of markdown).
-- [ ] **Emphasis:** root README L3–6 is one `<strong>`; `CYBER_SYS // LIGHT_HUD` contains no `<em>`.
-- [ ] **Fences:** `# check the tree` inside root README's tooling block is not a heading.
-- [ ] **Tables:** the 4 pipe-bearing rows render all their text; delimiter colons supported; `| HomeLAB.my | …` heading is not a table.
-- [ ] **Brackets:** `[SCALE 1:1]` and `input[type=range]` are not links.
-- [ ] **Ids:** no duplicate id in any generated page; only one README clone lives in the DOM at a time.
-- [ ] **Assets:** README images resolve from both root and a variants page; no README image request before the drawer opens.
-- [ ] **Determinism:** `generate` twice is byte-identical; `generate --check` passes; after editing one README it reports stale (and the suite still passes after regenerate).
-- [ ] **Frozen things:** `catalogue.json`, `components.json` and every mockup HTML byte-identical.
-- [ ] **Latitude:** `file://` open of index.html and a variants page works (no fetch, no CORS).
-- [ ] **A11y:** Tab cycles inside the drawer; Shift+Tab wraps; focus returns to the trigger; `inert` removed on close; page scroll restored.
-- [ ] **Responsive:** 320 px wide, 200% zoom, long table scrolls inside the drawer, close button reachable.
-
----
+- [ ] **Theme set:** 21 options, 21 CSS blocks, 21 entries in the head key list, and 21 manifest live themes — all the same set, asserted in one test.
+- [ ] **Schema:** every theme has exactly 10 tokens; a missing token and an extra token both fail with a named error.
+- [ ] **Value grammar:** a malicious `;`, `}`, `</style>`, `url(...)`, 3-digit hex, unitless radius and unquoted multi-word font each fail validation.
+- [ ] **Contrast:** the usage matrix is computed for all 21 themes and every pair passes or has a documented exemption.
+- [ ] **Cold load:** `#theme/<key>` applies before first paint (filmstrip), and the select text matches.
+- [ ] **No hash:** default theme applied, readable with JS off, select shows default.
+- [ ] **Unknown key:** page readable, select shows default, no crash, URL policy is the documented one.
+- [ ] **Back/Forward:** one select change = one entry; Back returns to the previous theme; Forward re-applies; no writes during `popstate`.
+- [ ] **Reader coexistence:** opening a README from `#theme/x` and closing it returns to `#theme/x` with the theme intact; Back from the README to `#theme/x` closes the drawer.
+- [ ] **Seed ownership:** cold `#readme/...` does not get its `history.state` clobbered by the theme router (and vice versa).
+- [ ] **Select a11y:** visible label, native keyboard behaviour, focus ring, 44 px target, no autofocus, `change` only.
+- [ ] **Colour scheme:** native controls/scrollbars match every theme.
+- [ ] **Scoping:** switching a theme does not change the reader drawer's readability (or the drawer is in the matrix and UAT).
+- [ ] **No hardcoded colours:** kit CSS contains no hex/rgb literals; grep proves it.
+- [ ] **No external runtime:** no Tailwind CDN, no Google Fonts, no fetch, no module import; works from file://.
+- [ ] **Markup a11y:** one h1, ordered headings, no nested landmarks, no live roles on static samples, no submit-capable form, table with caption/headers.
+- [ ] **Artifact registration:** in `expectedArtifacts` *and* `ROOT_GENERATED_NAMES`; `generate --check` detects stale, missing and orphaned copies.
+- [ ] **Marker:** `GENERATED_MARK` within the first 2048 bytes; validate does not call it a loose mockup.
+- [ ] **Byte gate:** all pre-existing artifacts byte-identical; only the new page and intended sources changed.
+- [ ] **Determinism:** two renders identical; shuffled input keys identical; CRLF input identical; no timestamps/paths in output.
+- [ ] **Pinned counts:** the 25→26 and 23→24 updates are deliberate, with the new page explicitly branched in the cross-page invariant.
+- [ ] **Weight:** the page's size is stated and accepted, not discovered at the gate.
 
 ## Recovery Strategies
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---|---|---|
-| XSS escaping hole | HIGH | Re-render all 23 pages after the fix; add injection tests; grep generated HTML for unescaped `<script`; regenerate |
-| Rule map corrupting HTML | MEDIUM | Move rules to token level; re-render; diff; add idempotence test |
-| Router collision / history bounce | MEDIUM | Extract pure `parseRoute`; rewrite route/reconcile; replay Back/Forward matrix |
-| Duplicate ids from multi-README DOM | MEDIUM | Switch to `<template>` + single clone; prefix ids; re-render |
-| Relative URLs wrong on variants pages | LOW–MEDIUM | Fix base strategy; re-render; click-through from a variants page |
-| Parser gaps on corpus | MEDIUM | Add corpus regression test first (fail), then fix parser construct by construct |
-| Determinism failure across machines | MEDIUM | Normalize line endings, sort inputs, remove clocks/locale; reproduce with a CRLF fixture |
-| Old invariant test weakening | LOW | Restore strict assertion in the new form (inline script contract) before merging |
-
----
+| CSS injection / broken token | LOW–MEDIUM | Tighten the validator, fix the authored value, regenerate; if `<style>` escaped, inspect the generated page for a second `<style>`/script before trusting it |
+| Key injection / prototype pollution | MEDIUM | Replace object indexing with `Map`, validate keys, regenerate; audit generated selectors and options |
+| Theme drift | LOW | Add the missing entry or remove the extra, regenerate, re-run the set-equality test; add the validate finding so it cannot recur |
+| Contrast failure | MEDIUM | Adjust the authored colour, re-run the matrix; if the kit's usage is wrong, fix the component and the matrix together |
+| Hash collision | MEDIUM | Add the reserved-segment invariant, fix the branch order, extend the union table, re-run every page scenario |
+| History incoherence | HIGH | Write the state table from observed behaviour, reduce to one writer per concern, remove writes from `popstate`, re-test cold/Back/Forward/close |
+| FOWT | LOW–MEDIUM | Move the apply script before the style, inline the key list, disable transitions, verify on a throttled profile |
+| Vocabulary / specificity clash | MEDIUM | Decide the page's token vocabulary, scope or rename, put theme blocks after the base with `:root[data-theme]`, test computed values |
+| Kit duplication | MEDIUM | Namespace classes, delete copied CSS, rebuild from tokens; if chrome was copied, note the extraction debt |
+| Determinism / registry gap | LOW–MEDIUM | Fix the sort/normalisation, register in both structures, update pinned counts, re-run the byte gate and diff |
 
 ## Pitfall-to-Phase Mapping
 
-| Pitfall | Prevention Phase | Verification |
+| Pitfall | Prevention workstream | Verification |
 |---|---|---|
-| 1 Escaping hole | MD | Injection fixtures per context; generated HTML has no raw `<script` from README text |
-| 2 Strip-not-escape | MD | `<header>` text present; autolink works; `\<subject\>` renders |
-| 3 Rule map over HTML | MD | Idempotence test; chips only in drawer text/code, never in attributes |
-| 4 Router collision | ROUTE | `parseRoute` unit table incl. `#grid`, malformed `%`, nested anchor |
-| 5 History bounce | ROUTE + GATE | Back/Forward matrix test |
-| 6 Overlay stack | A11Y | Both-open scenario: one Esc closes one surface; scroll lock restored once |
-| 7 Duplicate ids / eager assets | BAKE + A11Y | Duplicate-id scan; template count vs clone count; no image requests before open |
-| 8 Relative URLs | BAKE | Click every drawer link/image from root and a variants page |
-| 9 Interception overreach | ROUTE | JS-off link test; Ctrl-click; non-README link still navigates |
-| 10 Line-based parser | MD | Corpus golden test over all 22 READMEs |
-| 11 Emphasis precedence | MD | Exact corpus strings (`CYBER_SYS // LIGHT_HUD`, multi-line bold) |
-| 12 Slug mismatch | MD + ROUTE | `#original-prompt` and `#the-prompt-formula` deep links |
-| 13 Determinism/churn | BAKE + GATE | Generate twice; CRLF fixture; check old invariants updated not deleted |
-| 14 Two parsers disagree | MD | Same CMP table rendered and indexed consistently |
-| 15 Table pipes | MD | 4 known rows pinned |
-| 16 Setext vs hr | MD | Fixture both ways |
-| 17 Unclosed fence | MD + GATE | `validate` errors on unbalanced fence |
-| 18 `</script>` embedding | BAKE | Fixture with `</script>` |
-| 19 Giant images | MD + BAKE | Image resolves; no eager load |
-| 20 Hidden but tabbable | A11Y | Tab from closed state never enters drawer |
-| 21 Scroll lock | A11Y | Mobile width; scroll position preserved |
-| 22 Drag-select close | A11Y | Pointer-down inside, release outside → stays open |
-| 23 Mobile tables | A11Y | 320 px; table scrolls inside drawer |
-| 24 Generate cost / weight | BAKE | Measure before/after sizes and generate time |
+| 1. CSS injection via token values | ENGINE + GATE | Malicious/typo fixtures rejected; generated page has one `<style>` and 10 declarations per block |
+| 2. Untrusted theme key | ROUTE + ENGINE | Adversarial hash rows fall back; no non-generated selector/option; `Map` lookup |
+| 3. Theme/manifest drift | ENGINE + DATA + GATE | Set equality pinned at 21; validate finding on a missing/extra theme |
+| 4. Contrast / semantic misuse | ENGINE + DATA + PREVIEW | Usage matrix computed for 21 themes; every pair passes or is exempted; no literal hex in kit CSS |
+| 5. `parseHash` collision | ROUTE | Extended union table; all old rows unchanged; per-page kind switch |
+| 6. Two history writers / drawer | ROUTE + PREVIEW | State-table test (cold, open, Back, Forward, close, Esc) |
+| 7. FOWT / select desync | PREVIEW | Head script before style; browser filmstrip; select matches applied theme |
+| 8. Vocabulary / specificity / drawer bleed | PREVIEW + ENGINE | Computed-value test per token; drawer neutral or in the matrix |
+| 9. Kit duplication / collisions | PREVIEW | No CDN/fonts/hex in kit; namespaced classes; one builder function; a11y outline test |
+| 10. Determinism / artifact registry | GATE | Double render equal; shuffled keys equal; `--check` stale/missing/orphan; marker; pinned counts updated |
+| Select a11y | A11Y | Label association, keyboard UAT, focus ring, no autofocus, `change` only |
+| No-JS / offline | PREVIEW + A11Y | file:// load; JS-off default readable; noscript note; no fetch/module import |
+| Scope creep (public schema, mockups, localStorage) | GATE | `catalogue.json`/`components.json` byte-identical; no mockup diff; grep for localStorage |
 
----
+## Decisions to settle before planning
+
+These are the choices that determine which pitfalls above apply:
+
+1. **Key identity:** theme key = manifest `folder` (recommended) or `id`? One canonical form everywhere.
+2. **Default:** explicitly marked in the theme file (recommended) or derived from manifest order? Never implicit array[0].
+3. **Unknown key:** keep the hash + show default + notice, or normalise to the default hash on cold load? Define both cold-load and `popstate` behaviour.
+4. **Canonical URL:** always `#theme/<key>` including default, or empty hash for default? Two URLs for one state creates duplicate entries.
+5. **History granularity:** push per `change`, or coalesce a burst into one entry? Back-coherence is the requirement; spam is the risk.
+6. **Reader on the new page:** include it (then define the reachable README set) or omit it (then no `data-readme` links and no drawer script)?
+7. **Theme scope:** engine variables on `:root` for the whole page (drawer included in the contrast matrix), or kit-scoped with the drawer left neutral (recommended)?
+8. **Token value grammar:** hex-only colours (recommended, required for contrast math), radius grammar, font-stack grammar.
+9. **Contrast thresholds and the exact usage matrix:** decide before authoring 21 themes, or the data will be rewritten.
+10. **`color-scheme`:** derive from background luminance (recommended) or a documented per-theme rule? It is not one of the 10 tokens.
+11. **Token file location/format:** JSON at the root or under `scripts/`; duplicate-key policy; canonical hex case.
+12. **Display names:** manifest title only (recommended), or a documented short-name derivation?
+13. **Validate coverage:** should `validate --strict` load the theme file and report findings (recommended), or is `generate` the only consumer?
 
 ## Sources
 
-- Local code (read 2026-12-07): `scripts/lib/render.mjs` (router `parseHash` 389, `close` 445–454, routing 504–520, escaping 15–22), `scripts/lib/variants.mjs`, `scripts/lib/components.mjs` (`parseReadmeComponents`), `scripts/lib/artifacts.mjs` (`checkArtifacts` byte compare 101–122), `scripts/catalog.mjs` (generate pipeline 190–216)
-- Local tests encoding old invariants: `scripts/lib/variants.test.mjs:166` (no script/iframe/handlers on variants pages), `scripts/lib/components.test.mjs:534` (exactly one script on components.html), `scripts/lib/render.test.mjs:86` (embedded JSON cannot close the script tag)
-- Corpus scan of all 22 committed READMEs (this session): 693 table rows, 4 rows with bare pipes, 727 inline-code spans, 44 blockquote lines, 4 fences (root only), 256 list items incl. nested, multi-line bold at root L3–6, intraword underscores, 248 hex tokens (220 in code spans), 21 duplicate `## Original Prompt`, no entities/BOM/tabs/`</script>`, LF endings
-- CommonMark specification (block/inline precedence, setext headings, autolinks, backslash escapes): https://spec.commonmark.org/ — HIGH
-- GitHub Flavored Markdown spec (tables, pipe splitting, extra-cell handling): https://github.github.com/gfm/ — HIGH
-- MDN — `inert` (baseline, 2023): https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inert — MEDIUM
-- MDN — `<template>` (inert content, not in the document): https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/template — HIGH
-- MDN — History API (`pushState`/`popstate`/`replaceState`): https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API — HIGH
-- MDN — `overscroll-behavior`: https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior — MEDIUM
-- OWASP XSS Prevention Cheat Sheet (context-specific escaping, URL schemes): https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html — HIGH
-- Project history: `.planning/PROJECT.md` Key Decisions (frozen hash router, S6 back-hash deviation, artifact byte gate, `.planning` visibility), `.planning/STATE.md` Tooling notes (PowerShell quoting, `git hash-object` clean filter)
+- W3C WCAG 2.2, Understanding 1.4.3 Contrast (Minimum) and 1.4.11 Non-text Contrast; MDN colour-contrast guide (4.5:1 normal text, 3:1 large text and UI components) — https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast — HIGH
+- MDN History API and `popstate`/`pushState` docs (same-origin URL; `pushState` fires no `popstate`; Back/Forward fire it; state serialisation limits) — https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event https://developer.mozilla.org/en-US/docs/Web/API/History/pushState — HIGH
+- MDN `change` event and `HTMLSelectElement` (`change` is not fired for every alteration; programmatic value assignment) — https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement — HIGH
+- Next.js "preventing flash before hydration" and Chrome's dark-mode guidance (inline render-blocking head script sets the theme before first paint; `color-scheme` affects native UI) — https://nextjs.org/docs/app/guides/preventing-flash-before-hydration https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/dark-mode-toggle — HIGH
+- Design-token literature on drift, single source of truth, semantic layers and "raw values leak back" (Figma, zeroheight, USWDS/VA) — https://www.figma.com/resource-library/design-token-architecture/ https://zeroheight.com/blog/when-design-tokens-become-technical-debt/ https://design.va.gov/foundation/design-tokens/ — MEDIUM (industry guidance; the mitigations here are derived from this repo's own gates)
+- Repository inspection on 2026-12-07: `scripts/lib/reader.mjs` (parseHash, reader history, READER_CSS root block), `scripts/lib/render.mjs` (hero nav, root route/seed), `scripts/lib/variants.mjs`, `scripts/lib/components.mjs`, `scripts/lib/artifacts.mjs`, `scripts/lib/validate.mjs`, `scripts/lib/manifest.mjs`, `scripts/lib/html.mjs`, `scripts/lib/markdown.mjs`, `tests` pinning 25 artifacts / 23 pages, `.gitattributes`, `mockups.json` (22 entries, 21 previewable + 1 seed) — HIGH
 
 ---
-
-*Pitfalls research for: v1.3 Reader (baked markdown drawer on a deterministic generated site)*
+*Pitfalls research for: kracked_designs v1.4 Theme Engine*
 *Researched: 2026-12-07*
