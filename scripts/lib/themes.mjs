@@ -538,3 +538,64 @@ export function themeEntries(manifest, themeFile) {
     return { key: entry.folder, title: entry.title, tokens: themes[entry.folder] };
   });
 }
+
+const THEME_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
+const COLOR_TOKEN_KEYS = new Set(TOKEN_KEYS.filter((token) => TOKEN_SPEC[token].kind === 'color'));
+
+/** Canonical emitted form: trimmed; colour tokens lowercased. */
+export function canonicalTokenValue(token, value) {
+  const trimmed = value.trim();
+  return COLOR_TOKEN_KEYS.has(token) ? trimmed.toLowerCase() : trimmed;
+}
+
+/** Luminance-derived native colour scheme for a background. */
+export function colorSchemeFor(backgroundHex) {
+  return relativeLuminance(backgroundHex) >= 0.5 ? 'light' : 'dark';
+}
+
+/** The ten `--kd-*` declarations for one theme, in TOKEN_KEYS order. */
+export function renderDeclarations(tokens) {
+  return TOKEN_KEYS.map((token) => `  ${CSS_VARS[token]}: ${canonicalTokenValue(token, tokens[token])};`).join('\n');
+}
+
+function renderThemeBlock(selector, entry) {
+  return [
+    `${selector} {`,
+    renderDeclarations(entry.tokens),
+    `  color-scheme: ${colorSchemeFor(entry.tokens.background)};`,
+    '}',
+  ].join('\n');
+}
+
+/**
+ * Render the full theme stylesheet: a `:root` fallback from the default theme,
+ * then one `:root[data-theme="<key>"]` block per theme in manifest order.
+ * Every key and token is validated before anything is emitted; output is
+ * LF-only, comment-free and ends with a single newline.
+ */
+export function renderThemeCss(manifest, themeFile) {
+  const entries = themeEntries(manifest, themeFile);
+  const defaultEntry = entries.find((entry) => entry.key === themeFile.defaultTheme);
+  if (!defaultEntry) {
+    throw new ThemeError(
+      'theme-default',
+      `themes.json: defaultTheme "${themeFile.defaultTheme}" is not a catalogue-visible theme`,
+      { theme: themeFile.defaultTheme },
+    );
+  }
+  for (const entry of entries) {
+    if (!THEME_KEY_RE.test(entry.key)) {
+      throw new ThemeError(
+        'theme-key',
+        `theme key ${JSON.stringify(entry.key)} is not a valid selector key`,
+        { theme: entry.key },
+      );
+    }
+  }
+  for (const entry of entries) validateTheme(entry.key, entry.tokens);
+  const blocks = [renderThemeBlock(':root', defaultEntry)];
+  for (const entry of entries) {
+    blocks.push(renderThemeBlock(`:root[data-theme="${entry.key}"]`, entry));
+  }
+  return `${blocks.join('\n')}\n`;
+}

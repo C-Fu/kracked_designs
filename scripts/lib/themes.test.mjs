@@ -25,6 +25,10 @@ import {
   validateThemeFile,
   loadThemes,
   themeEntries,
+  canonicalTokenValue,
+  colorSchemeFor,
+  renderDeclarations,
+  renderThemeCss,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -510,5 +514,81 @@ test('theme entries throw on a missing theme with the key in the message', () =>
   assert.throws(
     () => themeEntries(realManifest, file),
     (err) => err instanceof ThemeError && err.code === 'theme-missing' && err.message.includes(key),
+  );
+});
+
+function cssBlocks(css) {
+  const blocks = [];
+  let current = null;
+  for (const line of css.split('\n')) {
+    if (/^:root(?:\[data-theme="[^"]+"\])? \{$/.test(line)) {
+      current = { header: line, lines: [] };
+      blocks.push(current);
+    } else if (line === '}') {
+      current = null;
+    } else if (current) {
+      current.lines.push(line);
+    }
+  }
+  return blocks;
+}
+
+test('theme css structure: :root fallback then one block per theme', () => {
+  const file = completeThemeFile(realManifest);
+  const css = renderThemeCss(realManifest, file);
+  const blocks = cssBlocks(css);
+  assert.equal(blocks.length, 22);
+  assert.equal(blocks[0].header, ':root {');
+  assert.equal(blocks[1].header, `:root[data-theme="${file.defaultTheme}"] {`);
+  for (const block of blocks) {
+    assert.equal(block.lines.filter((line) => line.startsWith('  --kd-')).length, 10, block.header);
+    assert.equal(block.lines.filter((line) => line.startsWith('  color-scheme: ')).length, 1, block.header);
+  }
+  assert.match(css, /--kd-text-muted:/);
+  assert.match(css, /--kd-accent-alt:/);
+});
+
+test('theme css canonicalises hex and derives color-scheme', () => {
+  const file = completeThemeFile(realManifest);
+  const [first, second] = Object.keys(file.themes);
+  file.defaultTheme = first;
+  file.themes[first] = tokens({ background: '#000000', accent: '#FF5C00' });
+  file.themes[second] = tokens({ background: '#ffffff' });
+  const css = renderThemeCss(realManifest, file);
+  assert.match(css, /--kd-accent: #ff5c00;/);
+  assert.match(css, /--kd-background: #000000;/);
+  const blocks = cssBlocks(css);
+  assert.ok(blocks[0].lines.includes('  color-scheme: dark;'));
+  const secondBlock = blocks.find((block) => block.header === `:root[data-theme="${second}"] {`);
+  assert.ok(secondBlock.lines.includes('  color-scheme: light;'));
+  assert.equal(colorSchemeFor('#000000'), 'dark');
+  assert.equal(colorSchemeFor('#ffffff'), 'light');
+  assert.equal(canonicalTokenValue('textMuted', '  #AbCdEf '), '#abcdef');
+  assert.equal(canonicalTokenValue('radius', ' 8px '), '8px');
+  assert.equal(renderDeclarations(tokens()).split('\n').length, 10);
+});
+
+test('theme css validates before interpolating', () => {
+  const badDefault = completeThemeFile(realManifest);
+  badDefault.defaultTheme = 'nope_ui';
+  assert.throws(
+    () => renderThemeCss(realManifest, badDefault),
+    (err) => err instanceof ThemeError && err.code === 'theme-default',
+  );
+
+  for (const key of ['bad"key_ui', 'bad key_ui']) {
+    const manifest = { mockups: [fakeEntry(key, 1)] };
+    assert.throws(
+      () => renderThemeCss(manifest, { defaultTheme: key, themes: { [key]: tokens() } }),
+      (err) => err instanceof ThemeError && err.code === 'theme-key',
+      key,
+    );
+  }
+
+  const file = completeThemeFile(realManifest);
+  file.themes[file.defaultTheme] = tokens({ fontSans: 'Inter;} body{display:none}, sans-serif' });
+  assert.throws(
+    () => renderThemeCss(realManifest, file),
+    (err) => err instanceof ThemeError && err.code === 'theme-banned-character',
   );
 });
