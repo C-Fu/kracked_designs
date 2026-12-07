@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-import { collectFindings } from './validate.mjs';
+import { collectFindings, collectThemeFindings } from './validate.mjs';
 
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -76,7 +76,31 @@ function houseReadme({ reconstructed = false, prompt = 'Prompt for demo_ui' } = 
   ].join('\n');
 }
 
-async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, overrides = {} } = {}) {
+/** Complete valid token set: passes the grammars and every contrast pair. */
+const FIXTURE_TOKENS = Object.freeze({
+  background: '#ffffff',
+  surface: '#ffffff',
+  border: '#767676',
+  text: '#000000',
+  textMuted: '#000000',
+  accent: '#000000',
+  accentAlt: '#000000',
+  radius: '10px',
+  fontSans: 'system-ui',
+  fontMono: 'monospace',
+});
+
+/** A themes.json covering `folders`, with per-folder token overrides. */
+function themeFileFor(folders, overrides = {}) {
+  return {
+    defaultTheme: folders[0],
+    themes: Object.fromEntries(
+      folders.map((folder) => [folder, { ...FIXTURE_TOKENS, ...(overrides[folder] ?? {}) }]),
+    ),
+  };
+}
+
+async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, overrides = {}, themes } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'kracked-val-'));
   temps.push(root);
   // `files` is written first so a test can replace a scaffolded index.html.
@@ -102,6 +126,13 @@ async function makeTree({ folders = ['demo_ui'], files = {}, manifestFolders, ov
     }
   }
   await writeFile(join(root, 'mockups.json'), JSON.stringify(entries, null, 2));
+  // Only written when supplied: every pre-existing test keeps its tree.
+  if (themes !== undefined) {
+    await writeFile(
+      join(root, 'themes.json'),
+      typeof themes === 'string' ? themes : JSON.stringify(themes, null, 2),
+    );
+  }
   return root;
 }
 
@@ -350,6 +381,152 @@ test('invalid UTF-8 text file is an encoding error', async () => {
   const hit = findings.find((f) => f.code === 'CHK-06-encoding');
   assert.ok(hit, 'expected CHK-06-encoding');
   assert.equal(hit.level, 'error');
+});
+
+test('a tree without themes.json reports no theme findings', async () => {
+  const root = await makeTree({});
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code.startsWith('THEME')).length, 0);
+  assert.equal(summary.themesChecked, 0);
+});
+
+test('a valid themes.json is checked with zero findings', async () => {
+  const folders = ['demo_ui', 'other_ui'];
+  const root = await makeTree({ folders, themes: themeFileFor(folders) });
+  const { findings, summary } = await collectFindings(root);
+  const themeFindings = findings.filter((f) => f.code.startsWith('THEME'));
+  assert.equal(themeFindings.length, 0, JSON.stringify(themeFindings));
+  assert.equal(summary.themesChecked, folders.length);
+});
+
+test('THEME-01 names the theme and token for a bad radius, a 3-digit hex and a banned character', async () => {
+  const rows = [
+    ['radius', '10'],
+    ['background', '#fff'],
+    ['background', 'red; }'],
+  ];
+  for (const [token, value] of rows) {
+    const root = await makeTree({ themes: themeFileFor(['demo_ui'], { demo_ui: { [token]: value } }) });
+    const { findings } = await collectFindings(root);
+    const hits = findings.filter((f) => f.code === 'THEME-01-invalid-token');
+    assert.equal(hits.length, 1, `${token}=${value}: ${JSON.stringify(findings)}`);
+    assert.equal(hits[0].level, 'error');
+    assert.match(hits[0].message, /demo_ui/);
+    assert.match(hits[0].message, new RegExp(token));
+  }
+});
+
+test('THEME-02 names a missing key, an extra key and a non-live defaultTheme', async () => {
+  const missing = themeFileFor(['demo_ui', 'other_ui']);
+  delete missing.themes.other_ui;
+  let root = await makeTree({ folders: ['demo_ui', 'other_ui'], themes: missing });
+  let { findings } = await collectFindings(root);
+  let hits = findings.filter((f) => f.code === 'THEME-02-theme-set-mismatch');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /other_ui/);
+
+  const extra = themeFileFor(['demo_ui']);
+  extra.themes.zzz_ui = { ...FIXTURE_TOKENS };
+  root = await makeTree({ themes: extra });
+  ({ findings } = await collectFindings(root));
+  hits = findings.filter((f) => f.code === 'THEME-02-theme-set-mismatch');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /zzz_ui/);
+
+  const badDefault = themeFileFor(['demo_ui']);
+  badDefault.defaultTheme = 'nope_ui';
+  root = await makeTree({ themes: badDefault });
+  ({ findings } = await collectFindings(root));
+  hits = findings.filter((f) => f.code === 'THEME-02-theme-set-mismatch');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /nope_ui/);
+});
+
+test('THEME-03 names the pair and the measured ratio', async () => {
+  const root = await makeTree({ themes: themeFileFor(['demo_ui'], { demo_ui: { text: '#ffffff' } }) });
+  const { findings } = await collectFindings(root);
+  const hit = findings.find((f) => f.code === 'THEME-03-contrast-fail');
+  assert.ok(hit, JSON.stringify(findings));
+  assert.equal(hit.level, 'error');
+  assert.match(hit.message, /demo_ui/);
+  assert.match(hit.message, /text-on-background/);
+  assert.match(hit.message, /1:1/);
+});
+
+test('THEME-04 carries the exemption family with the engine sub-code', () => {
+  const manifestObj = manifest(['demo_ui']);
+  const file = themeFileFor(['demo_ui']);
+
+  const stale = collectThemeFindings(file, manifestObj, {
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'test', ratio: 21 }],
+  });
+  const staleHits = stale.findings.filter((f) => f.code === 'THEME-04-stale-exemption');
+  assert.equal(staleHits.length, 1, JSON.stringify(stale.findings));
+  assert.match(staleHits[0].message, /demo_ui/);
+  assert.match(staleHits[0].message, /text-on-background/);
+  assert.match(staleHits[0].message, /exemption-stale/);
+
+  const mismatch = collectThemeFindings(file, manifestObj, {
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'test', ratio: 4.48 }],
+  });
+  const mismatchHits = mismatch.findings.filter((f) => f.code === 'THEME-04-stale-exemption');
+  assert.equal(mismatchHits.length, 1, JSON.stringify(mismatch.findings));
+  assert.match(mismatchHits[0].message, /exemption-ratio/);
+});
+
+test('theme findings are ordered shape, set, contrast, exemptions in one call', () => {
+  const manifestObj = manifest(['alpha_ui', 'beta_ui']);
+  const file = themeFileFor(['alpha_ui', 'beta_ui'], {
+    alpha_ui: { radius: '10' }, // THEME-01
+    beta_ui: { text: '#ffffff' }, // THEME-03 (white on white)
+  });
+  file.themes.zzz_ui = { ...FIXTURE_TOKENS }; // THEME-02
+  const { findings } = collectThemeFindings(file, manifestObj, {
+    // black-on-white measures 21:1, so the recorded exemption is stale → THEME-04
+    exemptions: [{ theme: 'alpha_ui', pair: 'text-on-background', reason: 'test', ratio: 21 }],
+  });
+  const codes = findings.map((f) => f.code);
+  const first = (code) => codes.indexOf(code);
+  const last = (code) => codes.lastIndexOf(code);
+  for (const code of [
+    'THEME-01-invalid-token',
+    'THEME-02-theme-set-mismatch',
+    'THEME-03-contrast-fail',
+    'THEME-04-stale-exemption',
+  ]) {
+    assert.notEqual(first(code), -1, `${code} missing from ${JSON.stringify(codes)}`);
+  }
+  assert.ok(last('THEME-01-invalid-token') < first('THEME-02-theme-set-mismatch'));
+  assert.ok(last('THEME-02-theme-set-mismatch') < first('THEME-03-contrast-fail'));
+  assert.ok(last('THEME-03-contrast-fail') < first('THEME-04-stale-exemption'));
+});
+
+test('a malformed themes.json is one THEME-01 finding, never a throw', async () => {
+  const root = await makeTree({ themes: '{ not json' });
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'THEME-01-invalid-token');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /themes\.json/);
+});
+
+test('CLI validate --json keeps its shape for a corrupted themes.json', async () => {
+  const root = await makeTree({ themes: themeFileFor(['demo_ui'], { demo_ui: { radius: '10' } }) });
+  await assert.rejects(
+    execFileAsync(process.execPath, [catalogPath, 'validate', '--json'], { cwd: root }),
+    (err) => {
+      assert.equal(err.code, 1);
+      const parsed = JSON.parse(err.stdout);
+      assert.equal(parsed.ok, false);
+      assert.equal(typeof parsed.summary, 'object');
+      assert.equal(parsed.summary.themesChecked, 1);
+      assert.ok(Array.isArray(parsed.findings));
+      const hit = parsed.findings.find((f) => f.code === 'THEME-01-invalid-token');
+      assert.ok(hit);
+      assert.equal(typeof hit.level, 'string');
+      assert.equal(typeof hit.message, 'string');
+      return true;
+    },
+  );
 });
 
 test('CLI exits 0 on a healthy tree and 1 on a broken one', async () => {
