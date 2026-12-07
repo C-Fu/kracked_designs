@@ -247,3 +247,55 @@ test('every RULE_MAP className appears in MARKDOWN_CSS', () => {
     assert.ok(MARKDOWN_CSS.includes(`.${rule.className}`), rule.className);
   }
 });
+
+/* --- Generated per-rule collateral (D-10) ---------------------------------- */
+
+function textOf(html) {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+const RULE_FIXTURES = {
+  prompt: { positive: '## Original Prompt\n\n> the words', negative: '## Other\n\n> the words', className: 'md-prompt' },
+  hex: { positive: 'tint #ffee00 here', negative: 'tint #FF12 here', className: 'md-hex' },
+  cmp: { positive: '`CMP-01`', negative: '`CMP-1`', className: 'md-cmp' },
+  status: { positive: '| Status |\n| --- |\n| matched |', negative: '| Name |\n| --- |\n| matched |', className: 'md-status' },
+  page: { positive: '`gundam_ui/index.html`', negative: '`index.html`', className: 'md-page' },
+};
+
+for (const rule of RULE_MAP) {
+  const fixture = RULE_FIXTURES[rule.id];
+
+  test(`rule ${rule.id}: a fixture exists`, () => {
+    assert.ok(fixture, `no RULE_FIXTURES entry for ${rule.id}`);
+  });
+
+  test(`rule ${rule.id}: positive fixture renders class ${rule.className}`, () => {
+    assert.ok(renderMarkdown(fixture.positive).includes(`class="${rule.className}"`), fixture.positive);
+  });
+
+  test(`rule ${rule.id}: negative fixture renders no ${rule.className}`, () => {
+    assert.ok(!renderMarkdown(fixture.negative).includes(`class="${rule.className}"`), fixture.negative);
+  });
+
+  test(`rule ${rule.id}: never changes textContent`, () => {
+    for (const input of [fixture.positive, fixture.negative]) {
+      assert.equal(textOf(renderMarkdown(input)), textOf(renderMarkdown(input, { rules: [] })));
+    }
+  });
+
+  test(`rule ${rule.id}: inert inside a fenced block`, () => {
+    const fenced = `\`\`\`\n${fixture.positive}\n\`\`\``;
+    assert.ok(!renderMarkdown(fenced).includes(`class="${rule.className}"`));
+  });
+}
+
+test('every fixture key belongs to a rule in RULE_MAP', () => {
+  const ids = new Set(RULE_MAP.map((rule) => rule.id));
+  for (const key of Object.keys(RULE_FIXTURES)) assert.ok(ids.has(key), key);
+});

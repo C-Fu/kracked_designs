@@ -17,7 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ALLOWED_TAGS = new Set([
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'p', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
-  'blockquote', 'ul', 'ol', 'li', 'hr', 'a', 'strong', 'em',
+  'blockquote', 'ul', 'ol', 'li', 'hr', 'a', 'strong', 'em', 'span',
 ]);
 
 /** Strip tags and decode the five entities (amp last) to compare text content. */
@@ -80,6 +80,14 @@ test('rendering is byte-deterministic and CRLF/BOM input equals LF input', () =>
     assert.equal(renderMarkdown(lf), once, `${rel}: second render differs`);
     assert.equal(renderMarkdown(lf.replace(/\n/g, '\r\n')), once, `${rel}: CRLF differs`);
     assert.equal(renderMarkdown(`\uFEFF${lf}`), once, `${rel}: BOM differs`);
+  }
+});
+
+test('rules decorate but never change textContent across the corpus', () => {
+  for (const { rel, text } of documents) {
+    const ruled = renderMarkdown(text);
+    assert.equal(textOf(ruled), textOf(renderMarkdown(text, { rules: [] })), `${rel}: rules changed text`);
+    assert.equal(renderMarkdown(text), ruled, `${rel}: rule-on render is not byte-deterministic`);
   }
 });
 
