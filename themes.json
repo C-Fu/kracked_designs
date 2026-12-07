@@ -1,0 +1,17 @@
+{
+  "defaultTheme": "cyberpunk_ui",
+  "themes": {
+    "cyberpunk_ui": {
+      "background": "#0a0910",
+      "surface": "#14121d",
+      "border": "#7a6f99",
+      "text": "#ede9fe",
+      "textMuted": "#8b85a1",
+      "accent": "#ffee00",
+      "accentAlt": "#b026ff",
+      "radius": "2px",
+      "fontSans": "\"Segoe UI\", system-ui, sans-serif",
+      "fontMono": "\"Cascadia Code\", Consolas, monospace"
+    }
+  }
+}
