@@ -207,3 +207,43 @@ test('MARKDOWN_CSS carries a selector for every rule class defined so far', () =
     assert.ok(MARKDOWN_CSS.includes(`.${cls}`), cls);
   }
 });
+
+test('CMP chip fires in code (corpus form) and in text', () => {
+  assert.ok(renderMarkdown('`CMP-01`').includes('<code><span class="md-cmp">CMP-01</span></code>'));
+  assert.ok(renderMarkdown('the CMP-01 pill').includes('<span class="md-cmp">CMP-01</span>'));
+});
+
+test('CMP needs two digits: CMP-1 does not match', () => {
+  assert.ok(!renderMarkdown('CMP-1').includes('md-cmp'));
+});
+
+test('status fires only under a Status table header', () => {
+  const html = renderMarkdown('| Status |\n| --- |\n| matched |');
+  assert.ok(html.includes('<span class="md-status" data-status="matched">matched</span>'), html);
+});
+
+test('status does not fire under a different header', () => {
+  const html = renderMarkdown('| Name |\n| --- |\n| matched |');
+  assert.ok(!html.includes('md-status'), html);
+});
+
+test('status does not fire in plain text or in a code span', () => {
+  assert.ok(!renderMarkdown('matched in prose').includes('md-status'));
+  assert.ok(!renderMarkdown('`matched`').includes('md-status'));
+});
+
+test('page hook fires only for a repo-relative path in code', () => {
+  const html = renderMarkdown('`gundam_ui/index.html`');
+  assert.ok(html.includes('<span class="md-page">gundam_ui/index.html</span>'), html);
+});
+
+test('page hook ignores a bare filename and plain text', () => {
+  assert.ok(!renderMarkdown('`index.html`').includes('md-page'));
+  assert.ok(!renderMarkdown('gundam_ui/index.html').includes('md-page'));
+});
+
+test('every RULE_MAP className appears in MARKDOWN_CSS', () => {
+  for (const rule of RULE_MAP) {
+    assert.ok(MARKDOWN_CSS.includes(`.${rule.className}`), rule.className);
+  }
+});

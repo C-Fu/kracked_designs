@@ -75,6 +75,53 @@ export const RULE_MAP = [
       };
     },
   },
+  {
+    id: 'cmp',
+    kind: 'inline',
+    className: 'md-cmp',
+    contexts: ['text', 'code'],
+    pattern: /\bCMP-\d{2}\b/,
+    wrap(match) {
+      return {
+        type: 'rule',
+        ruleId: 'cmp',
+        className: 'md-cmp',
+        children: [{ type: 'text', value: match[0] }],
+      };
+    },
+  },
+  {
+    id: 'status',
+    kind: 'inline',
+    className: 'md-status',
+    contexts: ['text'],
+    pattern: /\b(?:matched|readme-only|html-only|ambiguous)\b/,
+    wrap(match, ctx) {
+      if (ctx.tableHeader !== 'Status') return null;
+      return {
+        type: 'rule',
+        ruleId: 'status',
+        className: 'md-status',
+        attrs: { 'data-status': match[0] },
+        children: [{ type: 'text', value: match[0] }],
+      };
+    },
+  },
+  {
+    id: 'page',
+    kind: 'inline',
+    className: 'md-page',
+    contexts: ['code'],
+    pattern: /\b(?:[a-z0-9_-]+\/)+[a-z0-9_.-]+\.(?:html|md|json)\b/i,
+    wrap(match) {
+      return {
+        type: 'rule',
+        ruleId: 'page',
+        className: 'md-page',
+        children: [{ type: 'text', value: match[0] }],
+      };
+    },
+  },
 ];
 
 /** Minimal framework-free CSS: one selector per rule className plus the cell tint. */
@@ -82,6 +129,9 @@ export const MARKDOWN_CSS = [
   '.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}',
   '.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}',
   '.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}',
+  '.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}',
+  '.md-status{font-variant:small-caps;letter-spacing:.04em}',
+  '.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}',
   '.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}',
 ].join('\n');
 
