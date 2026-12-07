@@ -121,7 +121,7 @@ Evidence legend: `README` = the mockup's Design Language / Colour Tokens table; 
 2. **Task 2: Author the remaining 20 themes in manifest order** - `ed95189` (feat)
 3. **Task 3: Default theme, full engine gate and rationale table** - `05465d8` (feat)
 
-**Plan metadata:** `{meta}` (docs: complete plan)
+**Plan metadata:** carried in this SUMMARY's own `docs(17-01)` commit.
 
 ## Files Created/Modified
 - `themes.json` - 21 authored theme token sets (manifest order) + explicit `defaultTheme`.

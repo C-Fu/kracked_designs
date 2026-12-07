@@ -83,7 +83,7 @@ status: complete
 2. **Task 2: Spread gate as data, dark default and zero-exemption proof** - `35eab03` (test)
 3. **Task 3: Corruption drills, canonical bytes and full-suite gate** - `8411a55` (test)
 
-**Plan metadata:** `{meta}` (docs: complete plan)
+**Plan metadata:** carried in this SUMMARY's own `docs(17-02)` commit.
 
 ## Files Created/Modified
 - `scripts/lib/themes.data.test.mjs` - the data-acceptance suite.
