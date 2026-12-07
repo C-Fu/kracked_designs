@@ -13,6 +13,7 @@ import { expectedArtifacts, checkArtifacts, writeArtifacts } from './artifacts.m
 import { buildComponentIndex, loadComponentCorpus } from './components.mjs';
 import { loadManifest } from './manifest.mjs';
 import { loadReadmeCorpus } from './reader.mjs';
+import { loadThemes } from './themes.mjs';
 
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -68,6 +69,26 @@ function fakeArtifacts() {
   ];
 }
 
+/** Complete token set: passes the grammars and every contrast pair. */
+const FIXTURE_TOKENS = Object.freeze({
+  background: '#ffffff',
+  surface: '#ffffff',
+  border: '#767676',
+  text: '#000000',
+  textMuted: '#000000',
+  accent: '#000000',
+  accentAlt: '#000000',
+  radius: '10px',
+  fontSans: 'system-ui',
+  fontMono: 'monospace',
+});
+
+/** A themeFile covering the manifest's live folders, default first. */
+function themeFixture(manifest) {
+  const live = manifest.mockups.filter((e) => e.status !== 'seed' && e.pages.length > 0).map((e) => e.folder);
+  return { defaultTheme: live[0], themes: Object.fromEntries(live.map((key) => [key, FIXTURE_TOKENS])) };
+}
+
 async function writeFakeExpected(root) {
   await write(root, 'index.html', FAKE_RENDER['index.html']);
   await write(root, 'catalogue.json', FAKE_RENDER['catalogue.json']);
@@ -77,6 +98,11 @@ async function makeCliTree() {
   const root = await tempRoot();
   const manifest = { schemaVersion: 1, mockups: [entry()] };
   await write(root, 'mockups.json', JSON.stringify(manifest, null, 2));
+  await write(
+    root,
+    'themes.json',
+    JSON.stringify({ defaultTheme: 'demo_ui', themes: { demo_ui: FIXTURE_TOKENS } }, null, 2) + '\n',
+  );
   return root;
 }
 
@@ -96,12 +122,13 @@ async function runCheck(root) {
 test('expected set is roots then variants with string renders (D-10, D-13)', () => {
   const manifest = { schemaVersion: 1, mockups: [entry()] };
   const fixtureIndex = buildComponentIndex(manifest, { readmeTexts: {}, pageTexts: {} });
-  const artifacts = expectedArtifacts(manifest, fixtureIndex);
+  const artifacts = expectedArtifacts(manifest, fixtureIndex, {}, themeFixture(manifest));
   assert.deepEqual(artifacts.map((a) => a.path), [
     'index.html',
     'catalogue.json',
     'components.json',
     'components.html',
+    'theme-preview.html',
     'demo_ui/variants.html',
   ]);
   for (const artifact of artifacts) {
@@ -118,7 +145,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   };
   assert.deepEqual(
     expectedArtifacts(withSeed, fixtureIndex).map((a) => a.path),
-    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'demo_ui/variants.html'],
+    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'demo_ui/variants.html'],
   );
   // The catalogue/components renders fail loud without an index (no silent empty index).
   const withoutIndex = expectedArtifacts(manifest);
@@ -127,14 +154,17 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
     const artifact = withoutIndex.find((a) => a.path === path);
     assert.throws(() => artifact.render(manifest), /components index/);
   }
+  // The theme preview fails loud without a theme file, at render time only.
+  const themePreview = withoutIndex.find((a) => a.path === 'theme-preview.html');
+  assert.throws(() => themePreview.render(manifest), /theme file/);
 });
 
 test('the readme corpus reaches the variants render closure and leaves both JSON envelopes deep-equal (D-07)', () => {
   const manifest = { schemaVersion: 1, mockups: [entry()] };
   const fixtureIndex = buildComponentIndex(manifest, { readmeTexts: {}, pageTexts: {} });
   const readmes = { demo_ui: '# Demo\n\n## Original Prompt\n\n> prompt text\n' };
-  const before = expectedArtifacts(manifest, fixtureIndex);
-  const after = expectedArtifacts(manifest, fixtureIndex, readmes);
+  const before = expectedArtifacts(manifest, fixtureIndex, {}, themeFixture(manifest));
+  const after = expectedArtifacts(manifest, fixtureIndex, readmes, themeFixture(manifest));
   assert.deepEqual(after.map((a) => a.path), before.map((a) => a.path));
 
   const variants = after.find((a) => a.path === 'demo_ui/variants.html').render(manifest);
@@ -179,6 +209,7 @@ test('orphans are named from known locations only; scan is bounded (D-11, A2)', 
   await write(root, 'components.json', '{}\n');
   await write(root, 'components.html', '<p>x</p>\n');
   await write(root, 'seed_ui/variants.html', '<p>x</p>\n');
+  await write(root, 'theme-preview.html', '<p>x</p>\n');
   await write(root, 'notes.txt', 'hello\n');
   await write(root, 'mockups.json', '{}\n');
   const findings = await checkArtifacts(root, fakeArtifacts(), {});
@@ -186,6 +217,7 @@ test('orphans are named from known locations only; scan is bounded (D-11, A2)', 
     { path: 'components.html', kind: 'orphaned' },
     { path: 'components.json', kind: 'orphaned' },
     { path: 'seed_ui/variants.html', kind: 'orphaned' },
+    { path: 'theme-preview.html', kind: 'orphaned' },
   ]);
   assert.ok(!findings.some((f) => f.path === 'notes.txt' || f.path === 'mockups.json'));
 });
@@ -225,11 +257,13 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   assert.ok(first.stdout.includes('catalogue.json'));
   assert.ok(first.stdout.includes('components.json'));
   assert.ok(first.stdout.includes('components.html'));
+  assert.ok(first.stdout.includes('theme-preview.html'));
   assert.ok(first.stdout.includes('demo_ui/variants.html'));
   const index1 = await readFile(join(root, 'index.html'));
   const catalogue1 = await readFile(join(root, 'catalogue.json'));
   const componentsJson1 = await readFile(join(root, 'components.json'));
   const componentsHtml1 = await readFile(join(root, 'components.html'));
+  const themePreview1 = await readFile(join(root, 'theme-preview.html'));
   const variants1 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.equal(sha(index1).length, 64);
 
@@ -238,11 +272,13 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   const catalogue2 = await readFile(join(root, 'catalogue.json'));
   const componentsJson2 = await readFile(join(root, 'components.json'));
   const componentsHtml2 = await readFile(join(root, 'components.html'));
+  const themePreview2 = await readFile(join(root, 'theme-preview.html'));
   const variants2 = await readFile(join(root, 'demo_ui', 'variants.html'));
   assert.ok(index1.equals(index2));
   assert.ok(catalogue1.equals(catalogue2));
   assert.ok(componentsJson1.equals(componentsJson2));
   assert.ok(componentsHtml1.equals(componentsHtml2));
+  assert.ok(themePreview1.equals(themePreview2));
   assert.ok(variants1.equals(variants2));
   assert.equal(sha(catalogue1), sha(catalogue2));
   assert.ok(componentsJson1.length > 0 && componentsHtml1.length > 0);
@@ -254,6 +290,8 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
     'demo_ui',
     'index.html',
     'mockups.json',
+    'theme-preview.html',
+    'themes.json',
   ]);
 });
 
@@ -271,6 +309,7 @@ test('CLI edit without generate fails --check naming both stale; generate restor
   const lines = stale.out.split('\n');
   assert.ok(lines.some((l) => l.includes('stale') && l.includes('index.html')), 'index.html stale line');
   assert.ok(lines.some((l) => l.includes('stale') && l.includes('catalogue.json')), 'catalogue.json stale line');
+  assert.ok(lines.some((l) => l.includes('stale') && l.includes('theme-preview.html')), 'theme-preview.html stale line');
 
   await runCli(root, 'generate');
   const clean = await runCheck(root);
@@ -301,16 +340,17 @@ test('CLI names missing and orphaned; plain generate leaves orphans in place (A3
   assert.ok(stillOrphaned.out.includes('orphaned') && stillOrphaned.out.includes('seed_ui/variants.html'));
 });
 
-test('cross-page invariant: all 23 pages bake their reachable set and both JSON envelopes equal the committed bytes', async () => {
+test('cross-page invariant: all 24 pages bake their reachable set and both JSON envelopes equal the committed bytes', async () => {
   const repoRoot = join(here, '..', '..');
   const manifest = await loadManifest(repoRoot);
   const corpus = await loadComponentCorpus(repoRoot, manifest);
   const componentsIndex = buildComponentIndex(manifest, corpus);
   const readmes = await loadReadmeCorpus(repoRoot, manifest, corpus.readmeTexts);
-  const artifacts = expectedArtifacts(manifest, componentsIndex, readmes);
+  const themeFile = await loadThemes(repoRoot);
+  const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile);
 
   const pages = artifacts.filter((a) => a.path.endsWith('.html'));
-  assert.equal(pages.length, 23, 'root + components + 21 variants pages');
+  assert.equal(pages.length, 24, 'root + components + theme-preview + 21 variants pages');
 
   for (const artifact of pages) {
     const html = artifact.render(manifest);
@@ -323,6 +363,9 @@ test('cross-page invariant: all 23 pages bake their reachable set and both JSON 
     } else if (artifact.path === 'components.html') {
       assert.equal(classicScripts, 2, 'components: reader + filter');
       assert.equal(templateKeys.length, 21, 'components bakes 21 READMEs');
+    } else if (artifact.path === 'theme-preview.html') {
+      assert.equal(classicScripts, 0, 'theme-preview: no script');
+      assert.equal(templateKeys.length, 0, 'theme-preview bakes no READMEs');
     } else {
       assert.equal(classicScripts, 1, `${artifact.path}: reader only`);
       assert.equal(templateKeys.length, 1, `${artifact.path} bakes its theme README`);

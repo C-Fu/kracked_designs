@@ -3,7 +3,7 @@
  * kracked_designs catalogue tooling.
  *
  *   node scripts/catalog.mjs validate   # structural checks for the whole repo
- *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json, components.json, components.html and per-theme variants.html)
+ *   node scripts/catalog.mjs generate   # regenerates every artifact (index.html, catalogue.json, components.json, components.html, theme-preview.html and per-theme variants.html)
  *   node scripts/catalog.mjs add        # record a new theme or variant page in mockups.json (sources only, never generates)
  *   node scripts/catalog.mjs scaffold   # write a house-format README skeleton for a theme folder (sources only, never generates)
  *
@@ -21,6 +21,7 @@ import { loadManifest } from './lib/manifest.mjs';
 import { checkArtifacts, expectedArtifacts, writeArtifacts } from './lib/artifacts.mjs';
 import { buildComponentIndex, loadComponentCorpus } from './lib/components.mjs';
 import { loadReadmeCorpus } from './lib/reader.mjs';
+import { loadThemes } from './lib/themes.mjs';
 import {
   UsageError,
   ValidationError,
@@ -46,9 +47,10 @@ Commands:
   validate   Check folder conventions, manifest/disk parity, self-containment,
              README links, house-format READMEs and UTF-8 encoding.
   generate   Write every generated artifact from mockups.json (index.html,
-             catalogue.json, components.json, components.html and per-theme
-             variants.html). With --check, write nothing and exit 1, naming
-             each stale, missing or orphaned artifact.
+             catalogue.json, components.json, components.html,
+             theme-preview.html and per-theme variants.html). With --check,
+             write nothing and exit 1, naming each stale, missing or orphaned
+             artifact.
   add        Record a new theme (or a variant page of an existing theme) in
              mockups.json from flags, validated before an atomic write.
              Writes sources only: never generates artifacts, never commits.
@@ -194,7 +196,8 @@ async function main() {
     const corpus = await loadComponentCorpus(root, manifest);
     const componentsIndex = buildComponentIndex(manifest, corpus);
     const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
-    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes);
+    const themeFile = await loadThemes(root);
+    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile);
 
     if (values.check) {
       const findings = await checkArtifacts(root, artifacts, manifest);

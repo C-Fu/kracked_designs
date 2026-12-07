@@ -943,7 +943,7 @@ test('loader: seed files are never read; missing files yield nulls without throw
   assert.equal(index.components.length, 0);
 });
 
-test('registry seam: 25 paths in order on the real manifest; missing index throws (Pattern 2)', async () => {
+test('registry seam: 26 paths in order on the real manifest; missing index throws (Pattern 2)', async () => {
   const manifest = await loadManifest(root);
   const corpus = await loadComponentCorpus(root, manifest);
   const realIndex = buildComponentIndex(manifest, corpus);
@@ -957,6 +957,7 @@ test('registry seam: 25 paths in order on the real manifest; missing index throw
     'catalogue.json',
     'components.json',
     'components.html',
+    'theme-preview.html',
     ...expectedVariants,
   ]);
 

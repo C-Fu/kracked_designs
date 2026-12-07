@@ -10,10 +10,12 @@ import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
 import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
 import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
 import { buildComponentIndex } from './components.mjs';
+import { loadThemes } from './themes.mjs';
 import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+const realThemes = await loadThemes(root);
 
 const temps = [];
 
@@ -58,10 +60,10 @@ const hrefsOf = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 const matchesOf = (haystack, re) => haystack.match(re) ?? [];
 
-test('real-manifest live set: 25 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
+test('real-manifest live set: 26 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
-  const artifacts = expectedArtifacts(realManifest, fixtureIndex);
-  assert.equal(artifacts.length, 25);
+  const artifacts = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes);
+  assert.equal(artifacts.length, 26);
   const expectedThemes = realManifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order)
@@ -72,6 +74,7 @@ test('real-manifest live set: 25 artifacts, 21 variants in manifest order, seed 
     'catalogue.json',
     'components.json',
     'components.html',
+    'theme-preview.html',
     ...expectedThemes,
   ]);
   assert.ok(!artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));
@@ -325,7 +328,7 @@ test('every link resolves from inside the folder to a real file (D-07)', async (
 test('registry names seed variants.html orphaned and live variants missing (D-11)', async () => {
   const dir = await tempRoot();
   await write(dir, 'seed_ui/variants.html', '<p>x</p>\n');
-  const artifacts = expectedArtifacts(realManifest);
+  const artifacts = expectedArtifacts(realManifest, undefined, {}, realThemes);
   const findings = await checkArtifacts(dir, artifacts, realManifest);
   assert.ok(
     findings.some((f) => f.path === 'seed_ui/variants.html' && f.kind === 'orphaned'),
@@ -456,7 +459,7 @@ test('single-page themes render exactly one variants anchor with singular copy, 
 test('real-manifest card and noscript variants hrefs set-equal the 21 generated targets, seed absent (CATL-20)', () => {
   const html = renderCatalogue(realManifest);
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
-  const expectedVariants = expectedArtifacts(realManifest, fixtureIndex)
+  const expectedVariants = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes)
     .map((a) => a.path)
     .filter((p) => p.endsWith('/variants.html'))
     .sort();
