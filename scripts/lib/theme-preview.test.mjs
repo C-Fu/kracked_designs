@@ -94,6 +94,32 @@ const SECTION_HEADINGS = {
 };
 
 const sectionIds = (html) => [...html.matchAll(/<section class="kit-section" id="([^"]+)"/g)].map((m) => m[1]);
+const pageScripts = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const routeScript = (html = render()) => pageScripts(html)[1];
+
+/** Extract a `function name(...) {...}` definition with brace balancing. */
+function functionSource(script, name) {
+  const start = script.indexOf(`function ${name}(`);
+  assert.ok(start !== -1, `function ${name} exists`);
+  let depth = 0;
+  for (let i = script.indexOf('{', start); i < script.length; i += 1) {
+    if (script[i] === '{') depth += 1;
+    else if (script[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return script.slice(start, i + 1);
+    }
+  }
+  throw new Error(`unbalanced function ${name}`);
+}
+
+/** Extract one `addEventListener("type", ...)` registration up to its closing line. */
+function listenerSource(script, type) {
+  const start = script.indexOf(`addEventListener("${type}"`);
+  assert.ok(start !== -1, `${type} listener exists`);
+  const end = script.indexOf('\n  });', start);
+  assert.ok(end !== -1, `${type} listener closes`);
+  return script.slice(start, end + '\n  });'.length);
+}
 
 test('renders a complete deterministic document', () => {
   const html = render();
@@ -373,4 +399,56 @@ test('real data: 21 options, 21 theme blocks, deterministic bytes', () => {
     themes: Object.fromEntries(Object.entries(themeFile.themes).reverse()),
   };
   assert.equal(renderThemePreview(manifest, reversed), html, 'reversed theme key order yields identical bytes');
+});
+
+test('parseThemeHash grammar table', () => {
+  const source = functionSource(routeScript(), 'parseThemeHash');
+  const parse = new Function(`return (${source});`)();
+  const cases = [
+    ['#theme/demo_ui', 'demo_ui'],
+    ['#theme/second%5Fui', 'second_ui'],
+    ['#theme/a%2Fb', 'a/b'],
+    ['#theme/__proto__', '__proto__'],
+    ['#theme/', null],
+    ['#theme/demo_ui/extra', null],
+    ['#theme/demo_ui/', null],
+    ['#theme', null],
+    ['#Theme/demo_ui', null],
+    ['#themefoo', null],
+    ['#theme/%E0%A4%A', null],
+    ['#buttons', null],
+    ['', null],
+  ];
+  for (const [hash, expected] of cases) assert.equal(parse(hash), expected, JSON.stringify(hash));
+});
+
+test('state table: change pushes only when the hash differs; popstate never writes', () => {
+  const script = routeScript();
+  const change = listenerSource(script, 'change');
+  assert.equal(countOf(change, 'pushState'), 1, 'exactly one push in change');
+  assert.ok(change.includes('if (location.hash !== target)'), 'push is conditional on the hash differing');
+  const pop = listenerSource(script, 'popstate');
+  assert.equal(countOf(pop, 'history.'), 0, 'popstate contains no history call');
+  assert.equal(countOf(pop, 'pushState'), 0);
+  assert.equal(countOf(pop, 'replaceState'), 0);
+  assert.ok(script.includes('history.replaceState({ kd: "theme" }, "", location.pathname + location.search)'));
+});
+
+test('history is written only through safeHistory', () => {
+  const script = routeScript();
+  assert.equal(countOf(script, 'history.pushState('), 1, 'one push call site');
+  assert.equal(countOf(script, 'history.replaceState('), 1, 'one replace call site');
+  const historyLines = script.split('\n').filter((line) => line.includes('history.'));
+  assert.equal(historyLines.length, 2, 'no other history use');
+  for (const line of historyLines) assert.ok(line.includes('safeHistory(function'), line);
+  assert.match(script, /function safeHistory\(fn\) \{\s*try \{\s*fn\(\);\s*\} catch \(e\) \{\}\s*\}/);
+});
+
+test('wiring check precedes the single reveal and fails closed', () => {
+  const script = routeScript();
+  assert.equal(countOf(script, 'control.hidden = false'), 1);
+  const wiring = script.indexOf('var wired =');
+  assert.ok(wiring !== -1, 'wiring check exists');
+  assert.ok(wiring < script.indexOf('control.hidden = false'), 'wiring check precedes reveal');
+  assert.match(script, /if \(!wired\) \{\s*return;\s*\}\s*control\.hidden = false;/);
 });
