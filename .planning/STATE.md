@@ -1,19 +1,16 @@
 ---
-gsd_state_version: "1.0"
-milestone: v1.3
-milestone_name: Reader
-status: Awaiting next milestone
-stopped_at: Milestone v1.3 completed and archived
-last_updated: "2026-12-07T13:05:53.550Z"
+gsd_state_version: 1.0
+milestone: v1.4
+milestone_name: Theme Engine
+status: planning
+last_updated: "2026-12-07T14:22:06.518Z"
 last_activity: 2026-12-07
-last_activity_desc: Milestone v1.3 completed and archived
-state_head: 84288ce40e238e9b0f2097644a604f1ad7764ecd
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -27,10 +24,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 ## Current Position
 
-Phase: Milestone v1.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-07 — Milestone v1.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-07 — Milestone v1.4 started
 
 ## Performance Metrics
 

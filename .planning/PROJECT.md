@@ -8,9 +8,15 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone
+## Current Milestone: v1.4 Theme Engine
 
-None active — v1.3 Reader shipped 2026-12-07 (see Current State below). The next milestone is defined with `/gsd-new-milestone`.
+**Goal:** Every catalogue theme becomes a switchable design token set rendered by one small engine, previewable live on a single page.
+
+**Target features:**
+- Authored themes token file: 21 live themes (manifest order, display names), each supplying the fixed 10-token schema (background, surface, border, text, textMuted, accent, accentAlt, radius, fontSans, fontMono); missing or extra tokens rejected by the engine
+- Theme engine as a pure module: token validation + CSS custom-property block rendering + theme list (consumed only by the preview this milestone; retrofitting other pages is a later milestone at most)
+- Generated root `theme-preview.html` linked from the hero nav: a representative UI kit (type scale, buttons, form controls, cards, badges/tags, data table, header/nav, alert, empty state, prompt-block sample) with project-flavoured sample copy
+- Theme dropdown (native `<select>`) applying `data-theme` live; selection reflected in `#theme/<key>` (shareable, Back-coherent, cold-load applies; no localStorage), with a defined default and safe fallback for unknown keys
 
 ## Requirements
 
@@ -37,7 +43,10 @@ None active — v1.3 Reader shipped 2026-12-07 (see Current State below). The ne
 
 ### Active
 
-(No active requirements — v1.3 shipped 2026-12-07. Next milestone requirements are defined by `/gsd-new-milestone`.)
+- [ ] Authored 10-token theme definitions for all 21 live themes, validated by the engine (v1.4)
+- [ ] Pure theme engine module: validation + CSS custom-property rendering + theme list (v1.4)
+- [ ] Generated theme-preview.html with representative UI kit and project-flavoured copy, hero-linked (v1.4)
+- [ ] Theme dropdown with #theme/<key> hash state, default and safe unknown-key fallback (v1.4)
 
 ### Out of Scope
 
@@ -185,7 +194,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v1.3 Reader shipped 2026-12-07; the next milestone is not yet defined (`/gsd-new-milestone`). Candidates: the remaining v2 requirements — before/after reference comparisons (CATL-13), a self-hosted asset copy so previews work fully offline (CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), CMP backfill for the CMP-less themes (CATL-18), URL-synced filter state on `components.html` (CATL-22), a prompt-formula helper (WORK-12), reader extras (READ-04 TOC, READ-05 search, REND-04 broader CommonMark) — plus the accepted v1.1/v1.2/v1.3 tech debt (UI-review polish, `*-SECURITY.md` records, publishing steps).
+v1.4 Theme Engine is the current milestone (kicked off 2026-12-07). Remaining candidates after v1.4: the leftover v2 requirements - before/after reference comparisons (CATL-13), a self-hosted asset copy so previews work fully offline (CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), CMP backfill for the CMP-less themes (CATL-18), URL-synced filter state on `components.html` (CATL-22), a prompt-formula helper (WORK-12), reader extras (READ-04 TOC, READ-05 search, REND-04 broader CommonMark) - plus the accepted v1.1/v1.2/v1.3 tech debt (UI-review polish, `*-SECURITY.md` records, publishing steps).
 
 
 ## Evolution
@@ -206,4 +215,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-07 after v1.3 milestone*
+*Last updated: 2026-12-07 after v1.4 milestone kickoff*
