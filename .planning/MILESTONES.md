@@ -1,5 +1,18 @@
 # Milestones
 
+## v1.2 Discovery (Shipped: 2026-12-07)
+
+**Phases completed:** 3 phases, 4 plans, 12 tasks
+
+**Key accomplishments:**
+
+- `catalogue.json` now carries `counts.componentCount` (203) appended last under a catalogue-only schemaVersion 1.1, threaded fail-fast from the same single components parse — while `components.json` stays byte-identical at 1.0
+- Generated root catalogue gains a 'Component index' → components.html and 'Browse themes' → #grid hero scent trail plus unconditional per-card variants anchors (21 cards + noscript twins) with the frozen hash router proven live over real HTTP
+- 203 server-rendered component rows gain structured search attributes plus one guarded inline filter script, sticky toolbar and empty state; components.html is the only regenerated artifact and the retired script-free pin is succeeded by its P13 invariant
+- Ten browser scenarios over 127.0.0.1 HTTP prove JS-off completeness, folded token-AND search, literal facets, `[hidden]` tab-order removal, a settled-only live announcement with an immutable totals line, focus discipline, sticky/wrapping layout and a clean console
+
+---
+
 ## v1.1 Catalogue Depth (Shipped: 2026-12-07)
 
 **Delivered:** The shipped catalogue made browsable by theme variant, consumable as data, and searchable by component — with a one-command authoring workflow for the next mockup.
@@ -7,6 +20,7 @@
 **Phases completed:** 5–8 (8 plans total)
 
 **Key accomplishments:**
+
 - Deterministic public `catalogue.json` (frozen 1.0 envelope, 22 entries incl. seed) generated through one artifact map alongside a byte-identical `index.html`
 - 20 new stock-Node tests pin the frozen catalogue envelope, the D-08 previewUrl grammar, and stale/missing/orphaned drift naming at unit and CLI level — full gate 78/78 green
 - 21 script-free per-theme `variants.html` listings generated through the Phase 5 artifact map, plus CATL-15 root badge anchors on exactly the three multi-page themes, with `catalogue.json` byte-identical

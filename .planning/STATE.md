@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Discovery
-status: milestone_complete
+status: completed
 stopped_at: Completed 11-02-PLAN.md (runtime UAT)
-last_updated: "2026-12-06T20:42:05.515Z"
-last_activity: 2026-12-06
+last_updated: "2026-12-07T01:38:00.662Z"
+last_activity: 2026-12-07
 progress:
   total_phases: 3
-  completed_phases: 4
+  completed_phases: 3
   total_plans: 4
   completed_plans: 4
-  percent: 133
+  percent: 100
 ---
 
 # Project State
@@ -21,21 +21,21 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 11 — Components Filter - Live Search on components.html
+**Current focus:** Milestone v1.2 complete — next milestone not yet defined (`/gsd-new-milestone`).
 
 ## Current Position
 
-Phase: 11
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-06
+Phase: —
+Plan: —
+Status: Milestone v1.2 complete (shipped 2026-12-07)
+Last activity: 2026-12-07
 
 ## Performance Metrics
 
 **Velocity:**
 
 - Total plans completed: 26
-- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8)
+- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11)
 
 **By Phase:**
 
@@ -49,11 +49,11 @@ Last activity: 2026-12-06
 | 06 Per-Theme Variant Pages | 2 | complete (verified 12/12; digest stale at close — see Deferred Items) |
 | 07 Component Index | 2 | complete (verified 13/13; digest stale at close — see Deferred Items) |
 | 08 Authoring Workflow | 2 | complete (verified 14/14) |
-| 09 Envelope — `componentCount` in `catalogue.json` | TBD | not started (v1.2) |
-| 10 Root Discovery — Hero Nav & Per-Card Variants Links | TBD | not started (v1.2) |
-| 11 Components Filter — Live Search on `components.html` | TBD | not started (v1.2) |
+| 09 Envelope — `componentCount` in `catalogue.json` | 1 | complete (verified 7/7) |
+| 10 Root Discovery — Hero Nav & Per-Card Variants Links | 1 | complete (verified 8/8; S6 deviation accepted) |
+| 11 Components Filter — Live Search on `components.html` | 2 | complete (verified 18/18; UAT-backed) |
 
-**Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · 151 tests (150 pass, 1 host symlink-permission skip).
+**Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · 155 tests (154 pass, 1 host symlink-permission skip).
 
 ## Accumulated Context
 
@@ -77,6 +77,9 @@ Last activity: 2026-12-06
 - **v1.1 — component index** (`CATL-12`/`VAL-01`): one parse → `components.json` + `components.html` (203 records); exact-token/slug joins only; gaps are data, corruption-only errors.
 - **v1.1 — authoring** (`WORK-10`/`WORK-11`): `add` validate-before-write/atomic, `scaffold` house skeleton whose `TODO(author):` holes fail `--strict` (`DOCS-02`); neither auto-generates or commits.
 - **v1.2 roadmap** (Phases 9–11, coarse): envelope first (`CATL-21` additive `counts.componentCount` appended last under frozen `"1.0"`, escape hatch = split constants + catalogue-only `"1.1"` if already published) → root hero/card discovery (`CATL-19` "Browse themes" → `#grid`, no new landing artifact; `CATL-20` sibling variants anchors on all 21 live cards) → components filter (`CATL-17`). Each step regenerates exactly one artifact with `components.json` + 21 `variants.html` byte-identical as regression proof; byte-gate woven through every phase, not a standalone phase.
+- **v1.2 — catalogue-only schema 1.1** (`CATL-21`): `catalogue.json` proved already published at 1.0, so `componentCount` shipped under split per-file constants (`CATALOGUE_SCHEMA_VERSION` 1.1, `PUBLIC_SCHEMA_VERSION` never bumped); threaded fail-fast from the single components parse; `components.json` stays 1.0 and byte-identical.
+- **v1.2 — root discovery** (`CATL-19`/`CATL-20`): plain server-rendered hero anchors plus an unconditional sibling variants anchor on every live card (21 + noscript twins); no new landing artifact; the frozen hash router was proven over real HTTP (S1–S5 exact; S6 back-hash deviation accepted as deterministic `close()` behaviour).
+- **v1.2 — components filter** (`CATL-17`): one guarded inline classic script over generator-emitted `data-*` attributes; toolbar stays `hidden` until the wiring is verified; no `fetch`, `innerHTML`, or history writes; the full list remains with JS off.
 
 ### Pending Todos
 
@@ -88,17 +91,18 @@ Last activity: 2026-12-06
 ### Blockers/Concerns
 
 - **GitHub settings need one manual visit:** set the default branch to `master`, and Pages source to `master` / `(root)`. Not automatable.
-- Nothing has been pushed yet. `origin/master` still lacks the mockup corpus until the first push.
+- Nothing has been pushed yet. `origin/master` still lacks the mockup corpus until the first push. The next push moves the public `catalogue.json` envelope from schema 1.0 to 1.1 (`components.json` stays 1.0).
 - On this machine `git hash-object` applies the `*.html text eol=lf` clean filter; use `Get-FileHash` or `hash-object --no-filters` for byte comparisons, or CRLF files (13 of the mockups) report false differences.
-- **v1.2 Phase 9 planning check:** confirm `catalogue.json` publish state before landing `componentCount` — expected unpublished (nothing pushed yet), so additive under `"1.0"`; if already published, use the split-constant `"1.1"` escape hatch recorded in the roadmap.
-- **v1.2 Phase 11 planning:** the components filter needs a UI-spec pass (`/gsd-ui-phase`) plus browser-level UAT with JS disabled and keyboard-only (focus/`[hidden]`/live-region behaviour is not observable from `node:test`; PITFALLS.md "Looks Done But Isn't" checklist is the acceptance list).
 
 ## Deferred Items
 
-Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. Full list: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` block).
+Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent first. Full lists: `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| tech_debt | v1.2 UI-review advisories (Phase 10 23/24; Phase 11 24/24 + 3 observations): defensive empty-state copy not implemented, 36×18 px variants tap target, stale noscript note, wrapped desktop toolbar, duplicate visible-count/live-region string | accepted into backlog | 2026-12-07 | v1.2 |
+| tech_debt | 5 INFO-level code-review notes (Phase 9: 2, Phase 10: 3); no `*-SECURITY.md` for Phases 9-11 (STRIDE mitigations in code/tests); S6 back-hash router deviation accepted as frozen behaviour | accepted into backlog | 2026-12-07 | v1.2 |
+| tech_debt | Housekeeping: stray v1.0-era `.planning/phases/03-04-VERIFICATION.md`; one host symlink-permission test skip | accepted into backlog | 2026-12-07 | v1.2 |
 | verification_overrides | Phases 05-07 verification digests stale at close (later phases changed shared covered files); superseded by the v1.1 milestone audit re-verification at `5085633` | override closeout | 2026-12-07 | v1.1 |
 | tech_debt | Phase 6/7 UI-review warnings (18/24, 19/24, no blockers): back-link UA margin, text-height tap targets, no root forward link to `components.html` (deliberate freeze) | accepted into backlog | 2026-12-07 | v1.1 |
 | tech_debt | 13 INFO-level code-review notes (Phases 5-8); no `*-SECURITY.md` for Phases 5-8 (STRIDE mitigations in code/tests); SUMMARY-frontmatter under-listing (7/8) | accepted into backlog | 2026-12-07 | v1.1 |
@@ -106,8 +110,8 @@ Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. F
 
 ## Session Continuity
 
-**Last session:** 2026-12-06T20:42:05.503Z
-**Stopped at:** Completed 11-02-PLAN.md (runtime UAT)
+**Last session:** 2026-12-07
+**Stopped at:** Milestone v1.2 completed and archived
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -121,4 +125,5 @@ Items accepted as tech debt at the v1.1 close (2026-12-07), most recent first. F
 
 ## Operator Next Steps
 
-- Plan Phase 9 with /gsd-plan-phase 9 (confirm `catalogue.json` publish state first — see Blockers/Concerns)
+- Start the next milestone with `/gsd-new-milestone` (questioning → research → requirements → roadmap).
+- Publishing remains: push `master`, set the GitHub default branch and Pages source, rotate the PAT (see Blockers/Concerns).
