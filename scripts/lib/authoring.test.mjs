@@ -306,6 +306,33 @@ test('dogfood: scaffold hole fails --strict, filled skeleton passes and flows th
   await seedManifest(root, manifestFixture([]));
   await write(root, 'demo_ui/index.html', '<!doctype html><title>Demo</title><p>ok</p>\n');
   await write(root, 'demo_ui/references/pic.jpg', 'x');
+  // generate now composes theme-preview.html from themes.json, so the dogfood
+  // tree carries a valid one-theme file.
+  await write(
+    root,
+    'themes.json',
+    JSON.stringify(
+      {
+        defaultTheme: 'demo_ui',
+        themes: {
+          demo_ui: {
+            background: '#ffffff',
+            surface: '#ffffff',
+            border: '#767676',
+            text: '#000000',
+            textMuted: '#000000',
+            accent: '#000000',
+            accentAlt: '#000000',
+            radius: '10px',
+            fontSans: 'system-ui',
+            fontMono: 'monospace',
+          },
+        },
+      },
+      null,
+      2,
+    ) + '\n',
+  );
 
   const scaffoldRun = await runCatalog(root, [
     'scaffold', '--folder', 'demo_ui', '--title', 'Demo', '--reconstructed',
