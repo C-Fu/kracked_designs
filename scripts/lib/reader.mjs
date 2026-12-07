@@ -124,3 +124,67 @@ export function inlineScript(...parts) {
     .replace(/<\/script/gi, '<\\/script');
   return `<script>\n${body}\n</script>`;
 }
+
+/**
+ * Drawer behaviour - one IIFE: trigger delegation, open/close, template clone,
+ * header derivation and focus save/restore.
+ */
+export const READER_CORE_JS = String.raw`(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+
+  function openReader(key, section, trigger) {
+    lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      state = body.textContent.trim() === "" ? "empty" : "content";
+    } else {
+      state = "missing";
+      title.textContent = key;
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) dialog.showModal();
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();`;

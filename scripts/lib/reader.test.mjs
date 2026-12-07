@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript } from './reader.mjs';
+import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript, READER_CORE_JS } from './reader.mjs';
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS } from './markdown.mjs';
 
@@ -158,4 +158,25 @@ test('inlineScript: a hostile payload cannot break out of the script tag', () =>
   const out = inlineScript('x</script><script>alert(1)</script>');
   assert.equal((out.match(/<\/script/gi) || []).length, 1);
   assert.ok(out.includes('x<\\/script>'));
+});
+
+test('READER_CORE_JS: parses and is a guarded IIFE with the native dialog path (D-09)', () => {
+  assert.doesNotThrow(() => new Function(READER_CORE_JS));
+  assert.match(READER_CORE_JS, /^\(function \(\) \{/);
+  assert.ok(READER_CORE_JS.includes('"use strict"'));
+  assert.ok(READER_CORE_JS.includes('showModal()'));
+  assert.ok(READER_CORE_JS.includes('replaceChildren('));
+  assert.ok(READER_CORE_JS.includes('cloneNode(true)'));
+  assert.ok(READER_CORE_JS.includes('Object.create(null)'));
+  assert.ok(READER_CORE_JS.includes('data-reader-state'));
+  assert.ok(READER_CORE_JS.includes('focus({ preventScroll: true })'));
+  assert.ok(READER_CORE_JS.includes('isConnected'));
+  assert.match(READER_CORE_JS, /e\.button !== 0 \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.shiftKey \|\| e\.altKey/);
+});
+
+test('READER_CORE_JS: no innerHTML family, no history, no globals or storage', () => {
+  assert.doesNotMatch(READER_CORE_JS, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(READER_CORE_JS, /history\.(pushState|replaceState|back)/);
+  assert.doesNotMatch(READER_CORE_JS, /window\.[A-Za-z_$]+\s*=/);
+  assert.doesNotMatch(READER_CORE_JS, /localStorage|sessionStorage/);
 });
