@@ -159,3 +159,8 @@ test('a quote-breaking link label cannot break out of an attribute', () => {
   assert.ok(!html.includes('onmouseover="x"'), html);
   assert.ok(html.includes('&quot; onmouseover=&quot;x'), html);
 });
+
+test('unmatched emphasis openers stay literal text', () => {
+  assert.equal(renderMarkdown('**unclosed'), '<p>**unclosed</p>');
+  assert.equal(renderMarkdown('a * b'), '<p>a * b</p>');
+});
