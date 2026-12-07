@@ -592,3 +592,47 @@ test('theme css validates before interpolating', () => {
     (err) => err instanceof ThemeError && err.code === 'theme-banned-character',
   );
 });
+
+test('determinism: repeat and shuffled key order render byte-identically', () => {
+  const file = completeThemeFile(realManifest);
+  const baseline = renderThemeCss(realManifest, file);
+  assert.equal(renderThemeCss(realManifest, file), baseline);
+
+  for (const key of Object.keys(file.themes)) {
+    const shuffled = {
+      ...file,
+      themes: {
+        ...file.themes,
+        [key]: Object.fromEntries(Object.entries(file.themes[key]).reverse()),
+      },
+    };
+    assert.equal(renderThemeCss(realManifest, shuffled), baseline, key);
+  }
+
+  assert.ok(!baseline.includes('\r'));
+  assert.ok(baseline.endsWith('\n'));
+  assert.ok(!baseline.endsWith('\n\n'));
+
+  let last = -1;
+  for (const entry of themeEntries(realManifest, file)) {
+    const header = `:root[data-theme="${entry.key}"] {`;
+    const index = baseline.indexOf(header);
+    assert.ok(index > last, header);
+    last = index;
+  }
+});
+
+test('determinism: CRLF and LF themes.json parse to the same object', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kd-themes-'));
+  try {
+    const file = completeThemeFile(realManifest);
+    const lf = JSON.stringify(file, null, 2);
+    await writeFile(join(dir, 'themes.json'), lf, 'utf8');
+    const fromLf = await loadThemes(dir);
+    await writeFile(join(dir, 'themes.json'), lf.replace(/\n/g, '\r\n'), 'utf8');
+    const fromCrlf = await loadThemes(dir);
+    assert.deepEqual(fromCrlf, fromLf);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
