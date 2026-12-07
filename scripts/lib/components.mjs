@@ -18,6 +18,16 @@ import { join } from 'node:path';
 import { normalisePath } from './manifest.mjs';
 import { BASE_URL, PUBLIC_SCHEMA_VERSION } from './catalogue.mjs';
 import { GENERATED_MARK, esc, pagePath } from './render.mjs';
+import {
+  READER_CSS,
+  renderReaderShell,
+  renderTemplateStore,
+  inlineScript,
+  READER_CORE_JS,
+  README_ROUTE_JS,
+  readmeTemplateEntries,
+  readmeAnchorAttrs,
+} from './reader.mjs';
 
 /** Frozen slugify: strip parenthesized groups, collapse separators. */
 export function slugifyComponentName(name) {
@@ -660,7 +670,7 @@ function entryLabel(count, singular, plural) {
   return count === 1 ? singular : plural;
 }
 
-function renderRow(record, themeTitle) {
+function renderRow(record, themeTitle, baked = new Set()) {
   const identity = record.name !== null && record.name !== undefined ? record.name : record.sourceId;
   const searchParts = [identity, record.key];
   if (record.rawIds.readme !== null && record.rawIds.readme !== undefined) searchParts.push(record.rawIds.readme);
@@ -686,7 +696,7 @@ function renderRow(record, themeTitle) {
   const sourceLinks = record.sources
     .map((source) => {
       if (source.kind === 'readme') {
-        return `<a href="${esc(source.file)}" aria-label="${esc(`Open the ${record.folder} README \u2014 source for ${record.key}`)}">README <span aria-hidden="true">&#8599;</span></a>`;
+        return `<a href="${esc(source.file)}"${readmeAnchorAttrs(record.folder, '', baked)} aria-label="${esc(`Open the ${record.folder} README \u2014 source for ${record.key}`)}">README <span aria-hidden="true">&#8599;</span></a>`;
       }
       const filename = String(source.file).split('/').pop();
       return `<a href="${esc(source.file)}" aria-label="${esc(`Open ${source.file} \u2014 source for ${record.key}`)}">${esc(filename)} <span aria-hidden="true">&#8599;</span></a>`;
@@ -697,9 +707,19 @@ function renderRow(record, themeTitle) {
 }
 
 /** Static human listing: grouped by theme in manifest order, no scripting. */
-export function renderComponentsHtml(index) {
+export function renderComponentsHtml(index, readmes = {}) {
   const counts = index.counts;
   const totalsLine = `${counts.components} components indexed \u00b7 ${counts.matched} matched \u00b7 ${counts.readmeOnly} README-only \u00b7 ${counts.htmlOnly} HTML-only \u00b7 ${counts.ambiguous} ambiguous`;
+
+  const themeKeys =
+    counts.components === 0
+      ? []
+      : Object.keys(index.coverage.themes).filter((folder) => index.readmePresent[folder]);
+  const entries = readmeTemplateEntries(themeKeys, readmes, {
+    linkBaseFor: (folder) => folder,
+    rawFor: (folder) => `${folder}/README.md`,
+  });
+  const baked = new Set(entries.map((e) => e.key));
 
   const header = `<header>
     <p><a class="back" href="index.html" aria-label="Back to the kracked_designs catalogue"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
@@ -773,13 +793,13 @@ ${COMPONENTS_FILTER_JS}
       const themeCounts = index.coverage.themes[folder];
       const coverageLine = `${themeCounts.readmeEntries} ${entryLabel(themeCounts.readmeEntries, 'README entry', 'README entries')} \u00b7 ${themeCounts.htmlHooks} ${entryLabel(themeCounts.htmlHooks, 'HTML hook', 'HTML hooks')} \u00b7 ${themeCounts.matched} matched \u00b7 ${themeCounts.readmeOnly} README-only \u00b7 ${themeCounts.htmlOnly} HTML-only \u00b7 ${themeCounts.ambiguous} ambiguous`;
       const readmeLink = index.readmePresent[folder]
-        ? `\n    <p class="theme-readme"><a href="${esc(`${folder}/README.md`)}" aria-label="${esc(`Open the ${title} README`)}">README <span aria-hidden="true">&#8599;</span></a></p>`
+        ? `\n    <p class="theme-readme"><a href="${esc(`${folder}/README.md`)}"${readmeAnchorAttrs(folder, '', baked)} aria-label="${esc(`Open the ${title} README`)}">README <span aria-hidden="true">&#8599;</span></a></p>`
         : '';
       const records = recordsByFolder.get(folder) ?? [];
       const body =
         records.length === 0
           ? `    <p class="empty-theme">No components are indexed for ${esc(title)} (${esc(folder)}/): no README CMP entries and no HTML hooks were found.</p>`
-          : `    <ul class="rows">\n${records.map((record) => renderRow(record, title)).join('\n')}\n    </ul>`;
+          : `    <ul class="rows">\n${records.map((record) => renderRow(record, title, baked)).join('\n')}\n    </ul>`;
       return `<section id="${esc(folder)}" class="theme">
     <h2>${esc(title)} <span class="folder-code">${esc(folder)}/</span></h2>
     <p class="coverage">${esc(coverageLine)}</p>${readmeLink}
@@ -788,6 +808,13 @@ ${body}
     });
     listing = sections.join('\n');
   }
+
+  const readerRegion =
+    entries.length > 0
+      ? `${renderTemplateStore(entries)}
+${renderReaderShell({ catalogueHref: 'index.html' })}
+${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
+      : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -798,6 +825,7 @@ ${body}
 <!-- ${GENERATED_MARK} from the theme READMEs and mockup hooks. Edit the sources, not this file. -->
 <style>
 ${COMPONENTS_CSS}
+${READER_CSS}
 </style>
 </head>
 <body>
@@ -807,6 +835,7 @@ ${filterBar}
 ${emptyRegion}
 ${listing}
 </div>
+${readerRegion}
 ${filterScript}
 </body>
 </html>
