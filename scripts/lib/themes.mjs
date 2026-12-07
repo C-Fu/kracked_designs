@@ -243,6 +243,14 @@ export const MATRIX = Object.freeze([
   Object.freeze({ id: 'focus-on-background', fg: 'accentAlt', bg: 'background', role: 'focus-indicator', minRatio: ROLE_THRESHOLDS['focus-indicator'] }),
 ]);
 
+/**
+ * Named, measured contrast exemptions (D-03): a shrinking budget.
+ * Each `{ theme, pair, reason, ratio }` entry is honoured only on an exact
+ * theme+pair match while the pair still fails at the recorded 2-decimal ratio;
+ * a stale entry (the pair now passes) is itself an error.
+ */
+export const CONTRAST_EXEMPTIONS = Object.freeze([]);
+
 const round2 = (value) => Math.round(value * 100) / 100;
 
 /** Parse a validated 6-digit hex colour into sRGB channels. */
@@ -279,10 +287,12 @@ export function contrastRatio(a, b) {
 
 /**
  * Check one theme's tokens against the contrast matrix.
- * Returns findings in MATRIX order; `[]` means every pair passes.
+ * Returns findings in MATRIX order followed by exemption findings in
+ * exemption order; `[]` means every pair passes or is exactly exempted.
  */
 export function checkContrast(themeKey, tokens, options = {}) {
   const matrix = options.matrix ?? MATRIX;
+  const exemptions = options.exemptions ?? CONTRAST_EXEMPTIONS;
   const findings = [];
   for (const pair of matrix) {
     const ratio = round2(contrastRatio(tokens[pair.fg], tokens[pair.bg]));
@@ -297,6 +307,66 @@ export function checkContrast(themeKey, tokens, options = {}) {
         message: `theme "${themeKey}" pair "${pair.id}" (${pair.role}): ${ratio}:1 is below ${pair.minRatio}:1`,
       });
     }
+  }
+  const byPair = new Map(matrix.map((pair) => [pair.id, pair]));
+  const seen = new Set();
+  for (const exemption of exemptions) {
+    if (exemption.theme !== themeKey) continue;
+    const key = `${exemption.theme}\u0000${exemption.pair}`;
+    if (seen.has(key)) {
+      findings.push({
+        code: 'exemption-duplicate',
+        theme: themeKey,
+        pair: exemption.pair,
+        message: `theme "${themeKey}" pair "${exemption.pair}": duplicate exemption`,
+      });
+      continue;
+    }
+    seen.add(key);
+    const pair = byPair.get(exemption.pair);
+    if (!pair) {
+      findings.push({
+        code: 'exemption-unknown-pair',
+        theme: themeKey,
+        pair: exemption.pair,
+        message: `theme "${themeKey}" pair "${exemption.pair}": exemption for a pair outside the matrix`,
+      });
+      continue;
+    }
+    if (!Number.isFinite(exemption.ratio) || round2(exemption.ratio) !== exemption.ratio) {
+      findings.push({
+        code: 'exemption-invalid',
+        theme: themeKey,
+        pair: exemption.pair,
+        message: `theme "${themeKey}" pair "${exemption.pair}": exemption ratio ${JSON.stringify(exemption.ratio)} is not a finite 2-decimal number`,
+      });
+      continue;
+    }
+    const measured = round2(contrastRatio(tokens[pair.fg], tokens[pair.bg]));
+    if (measured !== exemption.ratio) {
+      findings.push({
+        code: 'exemption-ratio',
+        theme: themeKey,
+        pair: exemption.pair,
+        ratio: measured,
+        minRatio: pair.minRatio,
+        message: `theme "${themeKey}" pair "${exemption.pair}": recorded ratio ${exemption.ratio} does not match measured ${measured}`,
+      });
+      continue;
+    }
+    if (measured >= pair.minRatio) {
+      findings.push({
+        code: 'exemption-stale',
+        theme: themeKey,
+        pair: exemption.pair,
+        ratio: measured,
+        minRatio: pair.minRatio,
+        message: `theme "${themeKey}" pair "${exemption.pair}": exemption is stale, the pair now passes at ${measured}:1`,
+      });
+      continue;
+    }
+    const index = findings.findIndex((f) => f.code === 'contrast-fail' && f.pair === pair.id);
+    if (index !== -1) findings.splice(index, 1);
   }
   return findings;
 }
@@ -368,6 +438,16 @@ export function validateThemeFile(themeFile, manifest) {
     );
   }
   for (const key of liveKeys) validateTheme(key, themeFile.themes[key]);
+  const contrastFindings = [];
+  for (const key of liveKeys) {
+    contrastFindings.push(...checkContrast(key, themeFile.themes[key]));
+  }
+  if (contrastFindings.length > 0) {
+    throw new ThemeError(
+      'theme-contrast',
+      `themes.json: contrast gate failed:\n${contrastFindings.map((f) => `  [${f.code}] ${f.message}`).join('\n')}`,
+    );
+  }
   return true;
 }
 

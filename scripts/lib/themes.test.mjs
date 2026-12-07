@@ -18,6 +18,7 @@ import {
   relativeLuminance,
   contrastRatio,
   checkContrast,
+  CONTRAST_EXEMPTIONS,
   validateThemeShape,
   validateThemeFile,
   loadThemes,
@@ -31,7 +32,7 @@ function tokens(overrides = {}) {
   return {
     background: '#0b0b0f',
     surface: '#16161d',
-    border: '#2a2a33',
+    border: '#6b6b78',
     text: '#f2f2f5',
     textMuted: '#a0a0ab',
     accent: '#ff5c00',
@@ -227,6 +228,108 @@ test('contrast check reports a failing pair with theme, pair, ratio and threshol
   assert.match(finding.message, /text-on-background/);
   assert.match(finding.message, /4\.48/);
   assert.match(finding.message, /4\.5/);
+});
+
+function singlePairMatrix(fg, bg, role) {
+  return [{ id: `${fg}-on-${bg}`, fg, bg, role, minRatio: ROLE_THRESHOLDS[role] }];
+}
+
+test('role thresholds: one pass and one fail case per role', () => {
+  for (const pair of MATRIX) assert.equal(pair.minRatio, ROLE_THRESHOLDS[pair.role]);
+
+  const grey = tokens({ text: '#777777', background: '#ffffff' });
+  assert.equal(checkContrast('demo_ui', grey, { matrix: singlePairMatrix('text', 'background', 'body-text') }).length, 1);
+  assert.equal(checkContrast('demo_ui', grey, { matrix: singlePairMatrix('text', 'background', 'large-text') }).length, 0);
+  assert.equal(checkContrast('demo_ui', grey, { matrix: singlePairMatrix('text', 'background', 'focus-indicator') }).length, 0);
+
+  const uiPass = tokens({ text: '#949494', background: '#ffffff' });
+  assert.equal(checkContrast('demo_ui', uiPass, { matrix: singlePairMatrix('text', 'background', 'ui-component') }).length, 0);
+  const uiFail = tokens({ text: '#999999', background: '#ffffff' });
+  assert.equal(checkContrast('demo_ui', uiFail, { matrix: singlePairMatrix('text', 'background', 'ui-component') }).length, 1);
+  assert.equal(checkContrast('demo_ui', uiFail, { matrix: singlePairMatrix('text', 'background', 'focus-indicator') }).length, 1);
+});
+
+test('exemptions are honoured only on exact measured matches', () => {
+  const matrix = singlePairMatrix('text', 'background', 'body-text');
+  const failing = tokens({ text: '#777777', background: '#ffffff' });
+
+  const honoured = checkContrast('demo_ui', failing, {
+    matrix,
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'brand accent', ratio: 4.48 }],
+  });
+  assert.deepEqual(honoured, []);
+
+  const mismatch = checkContrast('demo_ui', failing, {
+    matrix,
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'x', ratio: 4.5 }],
+  });
+  assert.equal(mismatch.length, 2);
+  assert.ok(mismatch.some((f) => f.code === 'contrast-fail'));
+  assert.ok(mismatch.some((f) => f.code === 'exemption-ratio'));
+
+  const stale = checkContrast('demo_ui', tokens({ text: '#000000', background: '#ffffff' }), {
+    matrix,
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'x', ratio: 21 }],
+  });
+  assert.equal(stale.length, 1);
+  assert.equal(stale[0].code, 'exemption-stale');
+
+  const unknown = checkContrast('demo_ui', failing, {
+    matrix,
+    exemptions: [{ theme: 'demo_ui', pair: 'not-a-pair', reason: 'x', ratio: 4.48 }],
+  });
+  assert.ok(unknown.some((f) => f.code === 'exemption-unknown-pair'));
+
+  const invalid = checkContrast('demo_ui', failing, {
+    matrix,
+    exemptions: [{ theme: 'demo_ui', pair: 'text-on-background', reason: 'x', ratio: 4.567 }],
+  });
+  assert.ok(invalid.some((f) => f.code === 'exemption-invalid'));
+
+  const duplicate = checkContrast('demo_ui', failing, {
+    matrix,
+    exemptions: [
+      { theme: 'demo_ui', pair: 'text-on-background', reason: 'x', ratio: 4.48 },
+      { theme: 'demo_ui', pair: 'text-on-background', reason: 'y', ratio: 4.48 },
+    ],
+  });
+  assert.equal(duplicate.length, 1);
+  assert.equal(duplicate[0].code, 'exemption-duplicate');
+});
+
+test('real exemption entries are well formed', () => {
+  const liveKeys = realManifest.mockups
+    .filter((entry) => entry.status !== 'seed' && entry.pages.length > 0)
+    .map((entry) => entry.folder);
+  const matrixIds = new Set(MATRIX.map((pair) => pair.id));
+  for (const exemption of CONTRAST_EXEMPTIONS) {
+    assert.ok(liveKeys.includes(exemption.theme), exemption.theme);
+    assert.ok(matrixIds.has(exemption.pair), exemption.pair);
+    assert.ok(typeof exemption.reason === 'string' && exemption.reason.length > 0);
+    assert.equal(Math.round(exemption.ratio * 100) / 100, exemption.ratio);
+  }
+});
+
+test('validateThemeFile aggregates contrast findings into one ThemeError', () => {
+  const file = completeThemeFile(realManifest);
+  const key = Object.keys(file.themes)[0];
+  file.themes[key] = tokens({
+    background: '#ffffff',
+    surface: '#ffffff',
+    text: '#777777',
+    textMuted: '#767676',
+    accent: '#000000',
+    accentAlt: '#767676',
+    border: '#767676',
+  });
+  assert.throws(
+    () => validateThemeFile(file, realManifest),
+    (err) =>
+      err instanceof ThemeError &&
+      err.code === 'theme-contrast' &&
+      err.message.includes(key) &&
+      err.message.includes('text-on-background'),
+  );
 });
 
 /** The full live theme map in manifest order, with valid tokens per theme. */
