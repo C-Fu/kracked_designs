@@ -18,6 +18,7 @@ desktop.ini
 # ── GSD local state (per-checkout, not shareable) ────────────────
 .planning/tmp/
 .planning/logs/
+.planning/ui-reviews/
 .planning/debug/current-*
 .planning/*.lock
 .planning/config.local.json
