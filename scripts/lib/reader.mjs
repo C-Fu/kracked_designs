@@ -75,3 +75,52 @@ export function renderReaderShell(options = {}) {
   </div>
 </dialog>`;
 }
+
+const README_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/i;
+
+/**
+ * Ordered inert template store - one <template data-readme> per README.
+ *
+ * The caller's array order is the only order; object iteration is never used.
+ * Every attribute value passes through esc(); `html` is the already-escaped
+ * renderMarkdown() fragment and is inserted verbatim.
+ *
+ * @param {Array<{ key: string, title?: string, html?: string, raw?: string }>} readmes
+ * @returns {string}
+ */
+export function renderTemplateStore(readmes) {
+  if (!Array.isArray(readmes)) {
+    throw new TypeError('renderTemplateStore expects an array of README entries');
+  }
+  const seen = new Set();
+  return readmes
+    .map((entry) => {
+      const key = entry && entry.key;
+      if (typeof key !== 'string' || !README_KEY_RE.test(key)) {
+        throw new TypeError(`renderTemplateStore: invalid README key ${JSON.stringify(key)}`);
+      }
+      if (seen.has(key)) {
+        throw new TypeError(`renderTemplateStore: duplicate README key ${JSON.stringify(key)}`);
+      }
+      seen.add(key);
+      const title = entry.title ?? key;
+      const rawAttr =
+        typeof entry.raw === 'string' && entry.raw !== '' ? ` data-readme-raw="${esc(entry.raw)}"` : '';
+      return `<template data-readme="${esc(key)}" data-readme-title="${esc(title)}"${rawAttr}>${entry.html ?? ''}</template>`;
+    })
+    .join('\n');
+}
+
+/**
+ * Compose exactly one inline classic script from script-body parts.
+ *
+ * @param {...string} parts
+ * @returns {string}
+ */
+export function inlineScript(...parts) {
+  const body = parts
+    .filter((part) => typeof part === 'string' && part !== '')
+    .join('\n')
+    .replace(/<\/script/gi, '<\\/script');
+  return `<script>\n${body}\n</script>`;
+}

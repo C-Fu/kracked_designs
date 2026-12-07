@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READER_CSS, renderReaderShell } from './reader.mjs';
+import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript } from './reader.mjs';
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS } from './markdown.mjs';
 
@@ -110,4 +110,52 @@ test('READER_CSS: entry-only motion gated on reduced motion, accent never used',
   assert.ok(READER_CSS.includes('@starting-style'));
   assert.ok(READER_CSS.includes('translateX(100%)'));
   assert.ok(!READER_CSS.includes('var(--accent)'), '--accent is reserved and unused by the drawer');
+});
+
+test('renderTemplateStore: caller order is preserved and empty input is empty output', () => {
+  const entries = [
+    { key: 'b_theme', title: 'B', html: '<h1 id="b">B</h1>' },
+    { key: 'a_theme', title: 'A', html: '<h1 id="a">A</h1>' },
+  ];
+  const out = renderTemplateStore(entries);
+  assert.ok(out.indexOf('data-readme="b_theme"') < out.indexOf('data-readme="a_theme"'));
+  assert.equal(renderTemplateStore([]), '');
+});
+
+test('renderTemplateStore: attribute values are escaped, raw only when provided', () => {
+  const title = '"><img src=x onerror=alert(1)>';
+  const raw = 'a&b"<c';
+  const out = renderTemplateStore([{ key: 'gundam_ui', title, html: '<p>x</p>', raw }]);
+  assert.ok(out.includes(`data-readme-title="${esc(title)}"`));
+  assert.ok(out.includes(`data-readme-raw="${esc(raw)}"`));
+  assert.ok(!out.includes('"><img'));
+  assert.ok(!renderTemplateStore([{ key: 'gundam_ui', html: '' }]).includes('data-readme-raw'));
+  assert.ok(renderTemplateStore([{ key: 'gundam_ui', html: '' }]).includes('data-readme-title="gundam_ui"'));
+});
+
+test('renderTemplateStore: invalid and duplicate keys throw, output is deterministic', () => {
+  assert.throws(() => renderTemplateStore([{ key: 'bad key', html: '' }]), TypeError);
+  assert.throws(() => renderTemplateStore([{ key: '', html: '' }]), TypeError);
+  assert.throws(() => renderTemplateStore('nope'), TypeError);
+  assert.throws(
+    () => renderTemplateStore([{ key: 'dup', html: '' }, { key: 'dup', html: '' }]),
+    /duplicate README key/,
+  );
+  const entries = [{ key: 'root', title: 'Root', html: '<p>r</p>' }];
+  assert.equal(renderTemplateStore(entries), renderTemplateStore(entries));
+});
+
+test('inlineScript: one classic script, part order kept, empty parts ignored', () => {
+  const out = inlineScript('a', '', 'b');
+  assert.equal((out.match(/<script/g) || []).length, 1);
+  assert.equal((out.match(/<\/script>/g) || []).length, 1);
+  assert.ok(out.indexOf('a') < out.indexOf('b'));
+  assert.ok(!/\ssrc=/.test(out));
+  assert.ok(!/\stype=/.test(out));
+});
+
+test('inlineScript: a hostile payload cannot break out of the script tag', () => {
+  const out = inlineScript('x</script><script>alert(1)</script>');
+  assert.equal((out.match(/<\/script/gi) || []).length, 1);
+  assert.ok(out.includes('x<\\/script>'));
 });
