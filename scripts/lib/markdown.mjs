@@ -45,8 +45,46 @@ export function createSlugger() {
   };
 }
 
-/** Ordered rule map. Plan 12-03 fills it; insertion order is precedence. */
-export const RULE_MAP = [];
+/* ----------------------------------------------------------------------------
+ * Rule map - ordered; insertion order is precedence (D-05).
+ * Rules only ever see inline tokens, never serialized markup (D-04).
+ * ------------------------------------------------------------------------- */
+
+export const RULE_MAP = [
+  {
+    id: 'prompt',
+    kind: 'block',
+    className: 'md-prompt',
+    applies(block, ctx) {
+      return block.type === 'blockquote' && /^(?:original\s+)?prompt$/i.test(ctx.sectionText.trim());
+    },
+  },
+  {
+    id: 'hex',
+    kind: 'inline',
+    className: 'md-hex',
+    contexts: ['text', 'code'],
+    pattern: /#[0-9a-fA-F]{6}\b/,
+    wrap(match) {
+      return {
+        type: 'rule',
+        ruleId: 'hex',
+        className: 'md-hex',
+        attrs: { style: `--c:${match[0]}` },
+        children: [{ type: 'text', value: match[0] }],
+      };
+    },
+  },
+];
+
+/** Minimal framework-free CSS: one selector per rule className plus the cell tint. */
+export const MARKDOWN_CSS = [
+  '.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}',
+  '.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}',
+  '.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}',
+  '.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}',
+].join('\n');
+
 
 /* ----------------------------------------------------------------------------
  * Block tokenizer
@@ -547,6 +585,111 @@ function joinPosix(base, href) {
 }
 
 /* ----------------------------------------------------------------------------
+ * Rule engine
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Scan one text/code token left to right, testing eligible rules in RULE_MAP
+ * order at each position; the first rule whose wrap() returns a token wins.
+ * A rule that declines (null) lets the next rule try the same position.
+ */
+function scanRuleText(value, contextType, ctx, rules) {
+  const out = [];
+  let pending = '';
+  let i = 0;
+  while (i < value.length) {
+    const slice = value.slice(i);
+    let matched = null;
+    for (const rule of rules) {
+      if (rule.kind !== 'inline' || !rule.contexts.includes(contextType)) continue;
+      const m = rule.pattern.exec(slice);
+      if (!m || m.index !== 0 || m[0].length === 0) continue;
+      const token = rule.wrap(m, ctx);
+      if (token) {
+        matched = { token, length: m[0].length };
+        break;
+      }
+    }
+    if (matched) {
+      if (pending) out.push({ type: 'text', value: pending });
+      pending = '';
+      out.push(matched.token);
+      i += matched.length;
+    } else {
+      pending += value[i];
+      i += 1;
+    }
+  }
+  if (pending) out.push({ type: 'text', value: pending });
+  return out;
+}
+
+/** Walk inline tokens recursively, applying rules to text and code leaves. */
+function applyInlineRules(tokens, ctx, rules) {
+  const out = [];
+  for (const token of tokens) {
+    if (token.type === 'text' || token.type === 'code') {
+      const children = scanRuleText(token.value, token.type, ctx, rules);
+      if (token.type === 'code') {
+        out.push({ ...token, children });
+      } else if (children.length === 1 && children[0].type === 'text') {
+        out.push(token);
+      } else {
+        out.push(...children);
+      }
+    } else if (token.children) {
+      out.push({ ...token, children: applyInlineRules(token.children, ctx, rules) });
+    } else {
+      out.push(token);
+    }
+  }
+  return out;
+}
+
+const STATUS_VOCAB = new Set(['matched', 'readme-only', 'html-only', 'ambiguous']);
+
+/** Emit only allowlisted attributes: a validated hex custom property or status. */
+function serializeRuleAttrs(attrs = {}) {
+  let out = '';
+  if (typeof attrs.style === 'string' && /^--(?:c|cell-color):#[0-9a-fA-F]{6}$/.test(attrs.style)) {
+    out += ` style="${esc(attrs.style)}"`;
+  }
+  if (typeof attrs['data-status'] === 'string' && STATUS_VOCAB.has(attrs['data-status'])) {
+    out += ` data-status="${esc(attrs['data-status'])}"`;
+  }
+  return out;
+}
+
+function serializeRule(token) {
+  return `<span class="${esc(token.className)}"${serializeRuleAttrs(token.attrs)}>${serializeInline(token.children)}</span>`;
+}
+
+/** The first block rule that applies to this block, or null. */
+function blockRuleClass(block, ctx, rules) {
+  for (const rule of rules) {
+    if (rule.kind !== 'block') continue;
+    if (rule.applies(block, ctx)) return rule.className;
+  }
+  return null;
+}
+
+/** Inline pipeline: scan -> rules -> serialize. The only path to markup. */
+function renderInline(markdownText, ctx) {
+  return serializeInline(applyInlineRules(scanInline(markdownText, ctx), ctx, ctx.rules || []));
+}
+
+/** Plain text of a token list (used for the table-cell hex tint, never HTML). */
+function tokensText(tokens) {
+  return tokens
+    .map((token) => {
+      if (token.type === 'text' || token.type === 'code') return token.value;
+      if (token.children) return tokensText(token.children);
+      return '';
+    })
+    .join('');
+}
+
+/* ----------------------------------------------------------------------------
  * Serializer
  * ------------------------------------------------------------------------- */
 
@@ -558,7 +701,9 @@ export function serializeInline(tokens) {
         case 'text':
           return esc(token.value);
         case 'code':
-          return `<code>${esc(token.value)}</code>`;
+          return `<code>${token.children ? serializeInline(token.children) : esc(token.value)}</code>`;
+        case 'rule':
+          return serializeRule(token);
         case 'strong':
           return `<strong>${serializeInline(token.children)}</strong>`;
         case 'em':
@@ -583,10 +728,10 @@ function serializeBlock(block, ctx) {
   switch (block.type) {
     case 'heading': {
       const id = ctx.slugger.slug(block.text);
-      return `<h${block.level} id="${esc(id)}">${serializeInline(scanInline(block.text, ctx))}</h${block.level}>`;
+      return `<h${block.level} id="${esc(id)}">${renderInline(block.text, ctx)}</h${block.level}>`;
     }
     case 'paragraph':
-      return `<p>${serializeInline(scanInline(block.text, ctx))}</p>`;
+      return `<p>${renderInline(block.text, ctx)}</p>`;
     case 'fence':
       return `<pre><code>${esc(block.lines.join('\n'))}</code></pre>`;
     case 'table':
@@ -595,7 +740,9 @@ function serializeBlock(block, ctx) {
       const inner = parseBlocks(block.lines)
         .map((innerBlock) => serializeBlock(innerBlock, ctx))
         .join('\n');
-      return `<blockquote>${inner}</blockquote>`;
+      const className = blockRuleClass(block, ctx, ctx.rules || []);
+      const classAttr = className ? ` class="${esc(className)}"` : '';
+      return `<blockquote${classAttr}>${inner}</blockquote>`;
     }
     case 'list':
       return serializeList(block, ctx);
@@ -608,16 +755,25 @@ function serializeBlock(block, ctx) {
 
 function serializeTable(block, ctx) {
   const head = block.header
-    .map((cell, columnIndex) => `<th>${serializeInline(scanInline(cell, ctx))}</th>`)
+    .map((cell) => `<th>${renderInline(cell, ctx)}</th>`)
     .join('');
   const body = block.rows
     .map((row) => {
       const cells = fitRow(row, block.header.length);
       return `<tr>${cells
-        .map(
-          (cell, columnIndex) =>
-            `<td>${serializeInline(scanInline(cell, ctx))}</td>`,
-        )
+        .map((cell, columnIndex) => {
+          const cellCtx = {
+            ...ctx,
+            tableHeader: (block.header[columnIndex] || '').trim(),
+            columnIndex,
+          };
+          const ruled = applyInlineRules(scanInline(cell, cellCtx), cellCtx, ctx.rules || []);
+          const hex = /#[0-9a-fA-F]{6}\b/.exec(tokensText(ruled));
+          const attrs = hex
+            ? ` class="hex-cell" style="--cell-color:${hex[0]}"`
+            : '';
+          return `<td${attrs}>${serializeInline(ruled)}</td>`;
+        })
         .join('')}</tr>`;
     })
     .join('');
@@ -629,7 +785,7 @@ function serializeList(block, ctx) {
   const startAttr = block.ordered && block.start !== 1 ? ` start="${block.start}"` : '';
   const items = block.items
     .map((item) => {
-      const inner = serializeInline(scanInline(item.text, ctx));
+      const inner = renderInline(item.text, ctx);
       const children = item.children.map((child) => serializeBlock(child, ctx)).join('');
       return `<li>${inner}${children}</li>`;
     })

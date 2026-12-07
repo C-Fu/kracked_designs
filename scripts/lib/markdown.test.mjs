@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { renderMarkdown, slugify } from './markdown.mjs';
+import { renderMarkdown, slugify, RULE_MAP, MARKDOWN_CSS } from './markdown.mjs';
 
 test('ATX heading renders with a GitHub id', () => {
   assert.equal(renderMarkdown('# Title'), '<h1 id="title">Title</h1>');
@@ -163,4 +163,47 @@ test('a quote-breaking link label cannot break out of an attribute', () => {
 test('unmatched emphasis openers stay literal text', () => {
   assert.equal(renderMarkdown('**unclosed'), '<p>**unclosed</p>');
   assert.equal(renderMarkdown('a * b'), '<p>a * b</p>');
+});
+
+test('prompt rule wraps the blockquote after ## Original Prompt', () => {
+  const html = renderMarkdown('## Original Prompt\n\n> The exact words');
+  assert.ok(html.includes('<blockquote class="md-prompt">'), html);
+});
+
+test('prompt rule also wraps the blockquote after #### Prompt', () => {
+  const html = renderMarkdown('#### Prompt\n\n> words');
+  assert.ok(html.includes('<blockquote class="md-prompt">'), html);
+});
+
+test('prompt rule never fires after a non-prompt heading', () => {
+  const html = renderMarkdown('## Design Language\n\n> words');
+  assert.ok(!html.includes('md-prompt'), html);
+});
+
+test('hex chip fires in text and in a code span', () => {
+  assert.ok(renderMarkdown('A #ffee00 chip').includes('<span class="md-hex" style="--c:#ffee00">#ffee00</span>'));
+  const coded = renderMarkdown('`#ffee00`');
+  assert.ok(coded.includes('<code><span class="md-hex" style="--c:#ffee00">#ffee00</span></code>'), coded);
+});
+
+test('hex needs exactly six digits: #FF12 and #FF122BFF do not match', () => {
+  const html = renderMarkdown('#FF12 and #FF122BFF');
+  assert.ok(!html.includes('md-hex'), html);
+});
+
+test('hex inside a fence produces no chip', () => {
+  const html = renderMarkdown('```\n#ffee00\n```');
+  assert.ok(!html.includes('md-hex'), html);
+});
+
+test('a hex-bearing table cell gets the chip plus a validated cell tint', () => {
+  const html = renderMarkdown('| Color |\n| --- |\n| #ffee00 |');
+  assert.ok(html.includes('<td class="hex-cell" style="--cell-color:#ffee00">'), html);
+  assert.ok(html.includes('<span class="md-hex"'), html);
+});
+
+test('MARKDOWN_CSS carries a selector for every rule class defined so far', () => {
+  for (const cls of ['md-prompt', 'md-hex', 'hex-cell']) {
+    assert.ok(MARKDOWN_CSS.includes(`.${cls}`), cls);
+  }
 });
