@@ -237,6 +237,7 @@ ${READER_CSS}
     <a href="README.md#the-prompt-formula"${attrs('root', 'the-prompt-formula')}>The prompt formula</a>
     <a href="references/INDEX.md"${attrs('references')}>Seeds &amp; reference index</a>
     <a href="components.html">Component index</a>
+    <a href="theme-preview.html">Theme preview</a>
     <a href="#grid">Browse themes</a>
   </nav>
 </header>

@@ -116,15 +116,17 @@ test('heap payloads are escaped in HTML', () => {
   assert.ok(!quoted.includes('aria-label="Open Bad "Quoted"'), 'no unescaped attribute breakout');
 });
 
-test('hero nav appends Component index then Browse themes after Seeds, with no counts (CATL-19)', () => {
+test('hero nav appends Component index then Theme preview then Browse themes after Seeds, with no counts (CATL-19)', () => {
   const html = renderCatalogue(manifestOf(entry()));
   const seeds = html.indexOf('Seeds &amp; reference index');
   const component = html.indexOf('<a href="components.html">Component index</a>');
+  const preview = html.indexOf('<a href="theme-preview.html">Theme preview</a>');
   const browse = html.indexOf('<a href="#grid">Browse themes</a>');
   assert.ok(seeds >= 0 && component > seeds, 'Component index appended after Seeds & reference index');
-  assert.ok(browse > component, 'Browse themes appended after Component index');
+  assert.ok(preview > component, 'Theme preview appended after Component index');
+  assert.ok(browse > preview, 'Browse themes appended after Theme preview');
   assert.ok(browse < html.indexOf('</nav>', browse), 'both anchors sit inside the hero nav');
-  for (const label of ['Component index', 'Browse themes']) {
+  for (const label of ['Component index', 'Theme preview', 'Browse themes']) {
     assert.ok(!/\d/.test(label), `no count in hero label: ${label}`);
   }
 });
@@ -132,6 +134,7 @@ test('hero nav appends Component index then Browse themes after Seeds, with no c
 test('empty manifest renders both hero links and zero variants anchors (CATL-19, CATL-20)', () => {
   const html = renderCatalogue(manifestOf());
   assert.ok(html.includes('<a href="components.html">Component index</a>'));
+  assert.ok(html.includes('<a href="theme-preview.html">Theme preview</a>'));
   assert.ok(html.includes('<a href="#grid">Browse themes</a>'));
   assert.equal((html.match(/class="variants"/g) ?? []).length, 0);
 });
