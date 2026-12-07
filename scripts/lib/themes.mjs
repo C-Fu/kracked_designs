@@ -424,7 +424,7 @@ function liveThemeMockups(manifest) {
 }
 
 /** Catalogue-visible theme folders in manifest order. */
-function liveThemeFolders(manifest) {
+export function liveThemeFolders(manifest) {
   return liveThemeMockups(manifest).map((entry) => entry.folder);
 }
 

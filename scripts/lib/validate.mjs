@@ -15,6 +15,7 @@ import { join, dirname, extname } from 'node:path';
 import { loadManifest, normalisePath } from './manifest.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { loadComponentCorpus, parseReadmeComponents } from './components.mjs';
+import { loadThemes, liveThemeFolders, validateTheme, checkContrast } from './themes.mjs';
 
 export const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
 
@@ -486,6 +487,98 @@ async function checkComponents(rootDir, manifest, findings) {
 }
 
 /**
+ * Map a loaded themes.json onto the four named theme finding codes (D-01).
+ *
+ * Pure: the engine owns every check (token grammars, the live-theme predicate,
+ * contrast math); this function only classifies engine outcomes into fixed
+ * buckets, appended in the deterministic order shape -> set -> contrast ->
+ * exemptions (D-02). Inside a bucket themes follow manifest order and contrast
+ * pairs follow MATRIX order. Never throws: a theme the engine cannot even
+ * evaluate is a finding, not an exception.
+ *
+ * @param {object} themeFile  loadThemes result
+ * @param {object} manifest   mockups.json manifest
+ * @param {{ matrix?: object[], exemptions?: object[] }} [options]  passed to checkContrast
+ * @returns {{ findings: object[], themesChecked: number }}
+ */
+export function collectThemeFindings(themeFile, manifest, options = {}) {
+  const live = liveThemeFolders(manifest);
+  const liveSet = new Set(live);
+  const actual = Object.keys(themeFile.themes);
+  const actualSet = new Set(actual);
+
+  const bucket01 = [];
+  const bucket02 = [];
+  const bucket03 = [];
+  const bucket04 = [];
+
+  // Set mismatch (THEME-02): missing keys in manifest order, extras sorted,
+  // then the default key. Deterministic regardless of JSON key order.
+  for (const key of live) {
+    if (!actualSet.has(key)) {
+      bucket02.push(finding('error', 'THEME-02-theme-set-mismatch', `themes.json: missing theme "${key}" - a catalogue-visible folder has no token set`, 'themes.json'));
+    }
+  }
+  for (const key of actual.filter((k) => !liveSet.has(k)).sort()) {
+    bucket02.push(finding('error', 'THEME-02-theme-set-mismatch', `themes.json: extra theme "${key}" - not a catalogue-visible folder`, 'themes.json'));
+  }
+  if (!liveSet.has(themeFile.defaultTheme)) {
+    bucket02.push(finding('error', 'THEME-02-theme-set-mismatch', `themes.json: defaultTheme "${themeFile.defaultTheme}" is not a catalogue-visible theme`, 'themes.json'));
+  }
+
+  const present = live.filter((key) => actualSet.has(key));
+
+  // Token shape (THEME-01): the engine message already names theme + token.
+  for (const key of present) {
+    try {
+      validateTheme(key, themeFile.themes[key]);
+    } catch (err) {
+      bucket01.push(finding('error', 'THEME-01-invalid-token', err.message, 'themes.json'));
+    }
+  }
+
+  // Contrast failures (THEME-03) and the exemption family (THEME-04).
+  for (const key of present) {
+    let contrastFindings;
+    try {
+      contrastFindings = checkContrast(key, themeFile.themes[key], options);
+    } catch {
+      continue; // a token failure already reported this theme under THEME-01
+    }
+    for (const hit of contrastFindings) {
+      if (hit.code === 'contrast-fail') {
+        bucket03.push(finding('error', 'THEME-03-contrast-fail', hit.message, 'themes.json'));
+      } else {
+        bucket04.push(finding('error', 'THEME-04-stale-exemption', `[${hit.code}] ${hit.message}`, 'themes.json'));
+      }
+    }
+  }
+
+  const findings = [...bucket01, ...bucket02, ...bucket03, ...bucket04];
+  return { findings, themesChecked: live.length };
+}
+
+/**
+ * THEME-10 disk pass: validate themes.json content when the file exists.
+ * An absent file is skipped (generate's loadThemes owns the required-file
+ * error); any load failure becomes one THEME-01 finding. Returns the number
+ * of live themes checked.
+ */
+async function checkThemes(rootDir, manifest, findings) {
+  if (!(await pathExists(join(rootDir, 'themes.json')))) return 0;
+  let themeFile;
+  try {
+    themeFile = await loadThemes(rootDir);
+  } catch (err) {
+    findings.push(finding('error', 'THEME-01-invalid-token', err.message, 'themes.json'));
+    return 0;
+  }
+  const collected = collectThemeFindings(themeFile, manifest);
+  findings.push(...collected.findings);
+  return collected.themesChecked;
+}
+
+/**
  * Run every check. Returns { findings, summary }.
  * @param {string} rootDir repo root
  */
@@ -495,6 +588,7 @@ export async function collectFindings(rootDir) {
     folders: 0,
     manifestEntries: 0,
     pages: 0,
+    themesChecked: 0,
     looseRootHtml: 0,
     readmeLinksChecked: 0,
     referencePathsChecked: 0,
@@ -519,6 +613,7 @@ export async function collectFindings(rootDir) {
   summary.manifestEntries = manifest.mockups.length;
   summary.folders = await checkFolderNames(rootDir, findings);
   summary.pages = await checkManifestEntries(rootDir, manifest, findings);
+  summary.themesChecked = await checkThemes(rootDir, manifest, findings);
   summary.looseRootHtml = await checkCoverage(rootDir, manifest, findings);
   summary.selfContained = await checkSelfContained(rootDir, manifest, findings);
   summary.readmeLinksChecked = await checkReadmeLinks(rootDir, findings);
