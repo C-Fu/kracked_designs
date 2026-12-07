@@ -78,7 +78,7 @@ Archive: [milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [milestones
 
 **Milestone Goal:** Every catalogue theme becomes a switchable design token set rendered by one small engine, previewable live on a single page.
 
-- [ ] **Phase 16: Theme Engine & Token Contract** - A pure engine owns the 10-token schema, injection-proof value grammars, the contrast matrix and deterministic `--kd-*` CSS
+- [x] **Phase 16: Theme Engine & Token Contract** - A pure engine owns the 10-token schema, injection-proof value grammars, the contrast matrix and deterministic `--kd-*` CSS (completed 2026-12-07)
 - [ ] **Phase 17: The 21 Authored Theme Definitions** - `themes.json` defines all 21 live themes in manifest order, every value passing the engine and the settled contrast gate
 - [ ] **Phase 18: Theme Preview Page & UI Kit** - `generate` emits `theme-preview.html` as a registered artifact: a ten-section token-only kit linked from the hero nav
 - [ ] **Phase 19: Theme Switcher Route & History** - A native `<select>` switches themes live with `#theme/<key>` as the only state, Back-coherent and pre-paint on cold load
@@ -178,7 +178,7 @@ Archive: [milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 16. Theme Engine & Token Contract | 2/3 | In Progress|  |
+| 16. Theme Engine & Token Contract | 3/3 | Complete   | 2026-12-07 |
 | 17. The 21 Authored Theme Definitions | 0/TBD | Not started | - |
 | 18. Theme Preview Page & UI Kit | 0/TBD | Not started | - |
 | 19. Theme Switcher Route & History | 0/TBD | Not started | - |
