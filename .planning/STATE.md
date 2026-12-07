@@ -3,14 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
 status: planning
-stopped_at: Phase 13 context gathered
-last_updated: "2026-12-07T05:21:04.304Z"
+stopped_at: Phase 14 context gathered
+last_updated: "2026-12-07T05:24:41.866Z"
 last_activity: 2026-12-07 — v1.3 roadmap created (Phases 12–15)
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 3
   completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -110,9 +111,9 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 
 ## Session Continuity
 
-**Last session:** 2026-12-07T05:21:04.293Z
-**Stopped at:** Phase 13 context gathered
-**Resume file:** .planning/phases/13-reader-drawer-component/13-CONTEXT.md
+**Last session:** 2026-12-07T05:24:41.855Z
+**Stopped at:** Phase 14 context gathered
+**Resume file:** .planning/phases/14-baked-integration-across-23-pages/14-CONTEXT.md
 
 ### Tooling notes for this machine
 
