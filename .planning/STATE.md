@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
 status: executing
-stopped_at: 15-01 complete; executing 15-02
-last_updated: "2026-12-07T08:35:05.017Z"
-last_activity: 2026-12-07 — 15-01 complete: shared drawer routing
+stopped_at: Phase 15 context gathered
+last_updated: "2026-12-07T08:49:29.022Z"
+last_activity: 2026-12-07 -- Phase 15 execution started
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 9
-  percent: 82
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 14 — baked-integration-across-23-pages
+**Current focus:** Phase 15 — Deep-Link Routing & History
 
 ## Current Position
 
 Phase: 15 (Deep-Link Routing & History) — EXECUTING
-Plan: 15-01 complete (1 of 3)
-Status: Executing
-Last activity: 2026-12-07 — 15-01 complete: shared drawer routing (union parser, one history session)
+Plan: 2 of 3
+Status: Executing Phase 15
+Last activity: 2026-12-07 -- 15-02 complete: root union router and split viewer close
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Last activity: 2026-12-07 — 15-01 complete: shared drawer routing (union parse
 | Phase 14 P02 | 10min | 2 tasks | 3 files |
 | Phase 14 P03 | 15min | 3 tasks | 4 files |
 | Phase 15 P01 | 45min | 3 tasks | 26 files |
+| Phase 15 P02 | 30min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
