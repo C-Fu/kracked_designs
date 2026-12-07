@@ -1,10 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { renderThemePreview, SECTION_ORDER } from './theme-preview.mjs';
+import { renderThemePreview, SECTION_ORDER, KIT_CSS } from './theme-preview.mjs';
 import { TOKEN_KEYS, CSS_VARS, canonicalTokenValue, themeEntries } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { esc } from './html.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Complete valid token set: passes the grammars and every contrast pair. */
 const FIXTURE_TOKENS = Object.freeze({
@@ -256,4 +261,91 @@ test('identical DOM across themes', () => {
       .replace(/ selected/g, '')
       .replace(/<code class="kit-token-value">[^<]*<\/code>/g, '<code class="kit-token-value">X</code>');
   assert.equal(normalise(swapped), normalise(base), 'only theme, default, selection and token values differ');
+});
+
+test('KIT_CSS is token-pure', () => {
+  const css = KIT_CSS;
+  assert.equal((css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).length, 0, 'no hex literal');
+  assert.ok(!/\b(?:rgba?|hsla?)\(/.test(css), 'no rgb/hsl function');
+  assert.equal((css.match(/(?:^|[;{]\s*)--[a-z0-9-]+\s*:/gm) ?? []).length, 0, 'declares no custom properties');
+  for (const m of css.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) assert.ok(m[1].startsWith('--kd-'), m[1]);
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi)) {
+    assert.match(m[1].trim(), /^var\(--kd-font-(sans|mono)\)$/, m[1]);
+  }
+  for (const m of css.matchAll(/border-radius\s*:\s*([^;}]+)/gi)) {
+    assert.match(m[1].trim(), /^(?:var\(--kd-radius\)|calc\([^)]*var\(--kd-radius\)[^)]*\))$/, m[1]);
+  }
+  assert.ok(!/\[data-theme/.test(css), 'no theme selector in the kit stylesheet');
+  assert.ok(!/color-scheme/.test(css), 'color-scheme stays engine-owned');
+  assert.ok(!/@font-face|@import|url\(/.test(css), 'no webfont or external URL');
+  assert.ok(!/(?:box-shadow|filter\s*:|linear-gradient|transition\s*:|animation\s*:)/.test(css), 'no shadow, filter, gradient or motion');
+  for (const m of css.matchAll(/color-mix\(([^)]*)\)/g)) {
+    const vars = [...m[1].matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map((v) => v[1]);
+    assert.ok(vars.length > 0, 'color-mix uses token operands');
+    for (const name of vars) assert.ok(name.startsWith('--kd-'), name);
+  }
+});
+
+test('typography is bounded to four sizes and two weights', () => {
+  const sizes = [...KIT_CSS.matchAll(/font-size\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.ok(sizes.length > 0);
+  for (const size of sizes) assert.ok(['32px', '16px', '14px', '12px'].includes(size), size);
+  const weights = [...KIT_CSS.matchAll(/font-weight\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.ok(weights.length > 0);
+  for (const weight of weights) assert.ok(['400', '600'].includes(weight), weight);
+  const families = [...KIT_CSS.matchAll(/font-family\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.ok(families.length > 0);
+  for (const family of families) {
+    assert.ok(['var(--kd-font-sans)', 'var(--kd-font-mono)'].includes(family), family);
+  }
+});
+
+test('spacing uses the declared 4px scale', () => {
+  const declarations = [...KIT_CSS.matchAll(/(?:margin|padding|gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)].map((m) => m[1]);
+  assert.ok(declarations.length > 0);
+  for (const declaration of declarations) {
+    for (const num of declaration.match(/(\d+)px/g) ?? []) {
+      assert.equal(Number.parseInt(num, 10) % 4, 0, `spacing ${num} in "${declaration}"`);
+    }
+  }
+});
+
+test('every token has exactly one swatch/specimen rule', () => {
+  const rulesFor = (className) =>
+    [...KIT_CSS.matchAll(new RegExp(`\\.${className}\\{([^}]*)\\}`, 'g'))].map((m) => m[1]);
+  let colours = 0;
+  for (const token of TOKEN_KEYS) {
+    if (token === 'radius') {
+      const rules = rulesFor('kit-swatch-radius');
+      assert.equal(rules.length, 1, 'one radius sample rule');
+      assert.ok(rules[0].includes('border-radius:var(--kd-radius)'));
+    } else if (token === 'fontSans' || token === 'fontMono') {
+      const kind = token === 'fontSans' ? 'sans' : 'mono';
+      const rules = rulesFor(`kit-specimen-${kind}`);
+      assert.equal(rules.length, 1, `one ${token} specimen rule`);
+      assert.ok(rules[0].includes(`font-family:var(${CSS_VARS[token]})`));
+    } else {
+      colours += 1;
+      const rules = rulesFor(`kit-swatch-${token}`);
+      assert.equal(rules.length, 1, `one swatch rule for ${token}`);
+      assert.ok(rules[0].includes(`background:var(${CSS_VARS[token]})`), token);
+    }
+  }
+  assert.equal(colours, 7, 'seven colour swatches');
+});
+
+test('real data: 21 options, 21 theme blocks, deterministic bytes', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const html = renderThemePreview(manifest, themeFile);
+  assert.equal([...html.matchAll(/<option value="/g)].length, 21, '21 theme options');
+  for (const entry of themeEntries(manifest, themeFile)) {
+    assert.ok(html.includes(`:root[data-theme="${entry.key}"]`), `CSS block for ${entry.key}`);
+  }
+  for (const token of TOKEN_KEYS) assert.ok(html.includes(CSS_VARS[token]), `token name ${token}`);
+  const reversed = {
+    defaultTheme: themeFile.defaultTheme,
+    themes: Object.fromEntries(Object.entries(themeFile.themes).reverse()),
+  };
+  assert.equal(renderThemePreview(manifest, reversed), html, 'reversed theme key order yields identical bytes');
 });
