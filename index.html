@@ -1477,6 +1477,29 @@ must never be committed.</p>
   if (!dialog || !title || !badge || !closeBtn || !body) return;
   if (typeof dialog.showModal !== "function") return;
 
+  function parseHash(hash, byFolder) {
+  var h = String(hash || "").replace(/^#\/?/, "");
+  if (!h) return { kind: "none" };
+  var parts = h.split("/");
+  function decode(segment) {
+    try {
+      return decodeURIComponent(segment);
+    } catch (e) {
+      return segment;
+    }
+  }
+  if (parts[0] === "readme") {
+    return { kind: "readme", key: decode(parts[1] || ""), section: decode(parts.slice(2).join("/")) };
+  }
+  var entry = byFolder ? byFolder[parts[0]] : null;
+  if (entry) {
+    var pagePath = parts.slice(1).join("/");
+    if (!pagePath) pagePath = entry.pages && entry.pages[0] ? entry.pages[0].path : "index.html";
+    return { kind: "viewer", folder: parts[0], pagePath: pagePath };
+  }
+  return { kind: "none" };
+}
+
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
   for (var i = 0; i < nodes.length; i++) {
@@ -1488,10 +1511,52 @@ must never be committed.</p>
   var savedOverflow = "";
   var savedPadding = "";
   var pointerOnDialog = false;
+  var currentKey = "";
+  var currentSection = "";
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
   function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function routeUrl(key, section) {
+    var url = "#readme/" + encodeURIComponent(key);
+    if (section) url += "/" + encodeURIComponent(section);
+    return url;
+  }
+
+  function entryState(key, section, origin) {
+    return { kd: "readme", key: key, section: section || "", origin: origin };
+  }
+
+  function originOf() {
+    var s = history.state;
+    return s && s.kd === "readme" ? (s.origin || null) : null;
+  }
+
+  function pushEntry(state, url) {
+    history.pushState(state, "", url);
+  }
+
+  function replaceEntry(state, url) {
+    history.replaceState(state, "", url);
+  }
+
+  function writeRoute(mode, key, section) {
+    if (mode === "push") pushEntry(entryState(key, section, "push"), routeUrl(key, section));
+    else if (mode === "seed") replaceEntry(entryState(key, section, "seed"), routeUrl(key, section));
+    else if (mode === "replace") replaceEntry(entryState(key, section, originOf() || "push"), routeUrl(key, section));
+  }
+
+  function dismissReader() {
+    var s = history.state;
+    if (s && s.kd === "readme" && s.origin !== "seed") {
+      dialog.setAttribute("data-closing", "");
+      history.back();
+      return;
+    }
+    replaceEntry({ kd: "base" }, location.pathname + location.search);
+    closeSurface();
+  }
 
   function lockScroll() {
     if (lockCount === 0) {
@@ -1527,19 +1592,18 @@ must never be committed.</p>
     return a;
   }
 
-  function renderMissing(raw) {
-    var href = safeHref(raw);
+  function renderMissing(key) {
     var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
     var frag = document.createDocumentFragment();
     var heading = document.createElement("h2");
     heading.textContent = "README not found";
     var message = document.createElement("p");
-    message.textContent = href
-      ? "No README is available for this entry. Open the raw README or browse the catalogue."
-      : "No README is available for this entry. Browse the catalogue to find it.";
+    message.textContent = "No documentation available for ";
+    var code = document.createElement("code");
+    code.textContent = key;
+    message.appendChild(code);
     frag.appendChild(heading);
     frag.appendChild(message);
-    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
     frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
     body.replaceChildren(frag);
   }
@@ -1559,6 +1623,8 @@ must never be committed.</p>
   }
 
   function revealSection(section) {
+    var previous = body.querySelector(".reader-notice");
+    if (previous && previous.parentNode) previous.parentNode.removeChild(previous);
     var targets = body.querySelectorAll("[id]");
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
@@ -1566,9 +1632,18 @@ must never be committed.</p>
         return;
       }
     }
+    if (!section) return;
+    var notice = document.createElement("p");
+    notice.className = "reader-notice";
+    notice.appendChild(document.createTextNode("Section "));
+    var slug = document.createElement("code");
+    slug.textContent = section;
+    notice.appendChild(slug);
+    notice.appendChild(document.createTextNode(" not found"));
+    body.insertBefore(notice, body.firstChild);
   }
 
-  function openReader(key, section, trigger) {
+  function openReader(key, section, trigger, mode) {
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -1586,7 +1661,7 @@ must never be committed.</p>
     } else {
       state = "missing";
       title.textContent = key;
-      renderMissing(raw);
+      renderMissing(key);
     }
     badge.textContent = key;
     badge.title = key;
@@ -1596,6 +1671,9 @@ must never be committed.</p>
       pushSurface({ id: "reader", close: closeSurface });
       lockScroll();
     }
+    currentKey = key;
+    currentSection = section || "";
+    if (mode) writeRoute(mode, key, section || "");
     closeBtn.focus({ preventScroll: true });
     if (section) revealSection(section);
     document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
@@ -1622,8 +1700,7 @@ must never be committed.</p>
 
   dialog.addEventListener("cancel", function (e) {
     e.preventDefault();
-    var top = topSurface();
-    if (top && top.close) top.close();
+    if (topSurface()) dismissReader();
   });
 
   document.addEventListener("keydown", guardEscape);
@@ -1639,7 +1716,7 @@ must never be committed.</p>
     }
     pointerOnDialog = false;
     if (window.getSelection && String(window.getSelection()) !== "") return;
-    closeSurface();
+    dismissReader();
   });
 
   document.addEventListener("click", function (e) {
@@ -1647,19 +1724,41 @@ must never be committed.</p>
     if (!anchor) return;
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+    openReader(
+      anchor.getAttribute("data-readme"),
+      anchor.getAttribute("data-readme-section") || "",
+      anchor,
+      dialog.open ? "replace" : "push"
+    );
+  });
+
+  body.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var target = parseHash(anchor.getAttribute("href"), null);
+    if (target.kind !== "readme") return;
+    e.preventDefault();
+    if (target.key === currentKey) {
+      replaceEntry(entryState(target.key, target.section, originOf() || "push"), routeUrl(target.key, target.section));
+      currentSection = target.section;
+      revealSection(target.section);
+    } else {
+      openReader(target.key, target.section, null, "replace");
+    }
   });
 
   document.addEventListener("kd:reader-route", function (e) {
     var detail = e.detail || {};
-    openReader(detail.key, detail.section || "", null);
+    openReader(detail.key, detail.section || "", null, detail.cold ? "seed" : "none");
   });
 
   document.addEventListener("kd:reader-route-close", function () {
+    dialog.removeAttribute("data-closing");
     closeSurface();
   });
 
-  closeBtn.addEventListener("click", closeSurface);
+  closeBtn.addEventListener("click", dismissReader);
 })();
 </script>
 

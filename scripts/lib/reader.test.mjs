@@ -10,6 +10,7 @@ import {
   inlineScript,
   READER_CORE_JS,
   README_ROUTE_JS,
+  parseHash,
   loadReadmeCorpus,
   readmeTitle,
   readmeTemplateEntries,
@@ -18,6 +19,8 @@ import {
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS } from './markdown.mjs';
 import { COMPONENTS_FILTER_JS } from './components.mjs';
+
+const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
 /** Every rule selector in a CSS string, comma-separated parts flattened. */
 function ruleSelectors(css) {
@@ -189,9 +192,19 @@ test('READER_CORE_JS: parses and is a guarded IIFE with the native dialog path (
   assert.match(READER_CORE_JS, /e\.button !== 0 \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.shiftKey \|\| e\.altKey/);
 });
 
-test('READER_CORE_JS: no innerHTML family, no history, no globals or storage', () => {
+test('READER_CORE_JS: no innerHTML family, one guarded history writer, no globals or storage', () => {
   assert.doesNotMatch(READER_CORE_JS, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
-  assert.doesNotMatch(READER_CORE_JS, /history\.(pushState|replaceState|back)/);
+  assert.equal(countOf(READER_CORE_JS, 'history.pushState('), 1, 'exactly one push');
+  assert.equal(countOf(READER_CORE_JS, 'history.replaceState('), 1, 'exactly one replace');
+  assert.equal(countOf(READER_CORE_JS, 'history.back('), 1, 'exactly one back');
+  assert.ok(READER_CORE_JS.includes('history.state'), 'the dismiss guard reads history.state');
+  assert.doesNotMatch(READER_CORE_JS, /hashchange|location\.hash\s*=/);
+  const routeHandler = READER_CORE_JS.slice(READER_CORE_JS.indexOf('addEventListener("kd:reader-route"'));
+  const routeBlock = routeHandler.slice(0, routeHandler.indexOf('});') + 3);
+  assert.doesNotMatch(routeBlock, /pushState/, 'never pushes from the route handler');
+  const dismiss = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function dismissReader'));
+  const dismissBlock = dismiss.slice(0, dismiss.indexOf('\n  }') + 4);
+  assert.match(dismissBlock, /history\.back\(\)/, 'back lives in dismissReader');
   assert.doesNotMatch(READER_CORE_JS, /window\.[A-Za-z_$]+\s*=/);
   assert.doesNotMatch(READER_CORE_JS, /localStorage|sessionStorage/);
 });
@@ -253,15 +266,26 @@ test('READER_CORE_JS: three states, DOM-built copy and scheme-checked hrefs (D-0
   assert.ok(!/querySelector\([^)]*decodeURIComponent/.test(READER_CORE_JS));
 });
 
-test('README_ROUTE_JS: readme-only parse, guarded decode, popstate only, no history writes', () => {
+test('README_ROUTE_JS: readme-only union parse, guarded decode, popstate only, no history writes', () => {
   assert.doesNotThrow(() => new Function(README_ROUTE_JS));
   assert.match(README_ROUTE_JS, /^\(function \(\) \{/);
   assert.ok(README_ROUTE_JS.includes('popstate'));
-  assert.ok(README_ROUTE_JS.includes('#readme\\/'));
+  assert.ok(README_ROUTE_JS.includes(parseHash.toString()), 'ships the shared parser source');
   assert.ok(README_ROUTE_JS.includes('decodeURIComponent'));
   assert.ok(README_ROUTE_JS.includes('try {'));
-  assert.doesNotMatch(README_ROUTE_JS, /history\.|pushState|replaceState|hashchange|location\.hash\s*=/);
+  assert.doesNotMatch(README_ROUTE_JS, /history\.|pushState|replaceState|hashchange|location\.hash\s*=(?!=)/);
   assert.doesNotMatch(README_ROUTE_JS, /window\.[A-Za-z_$]+\s*=/);
+  const routeFn = README_ROUTE_JS.slice(README_ROUTE_JS.indexOf('function route'));
+  const routeBody = routeFn.slice(0, routeFn.indexOf('\n  }') + 4);
+  assert.ok(
+    routeBody.indexOf('kind === "readme"') < routeBody.indexOf('kd:reader-route-close'),
+    'the readme branch precedes any close dispatch',
+  );
+  assert.match(
+    routeBody,
+    /location\.hash === "" \|\| location\.hash === "#" \|\| dialog\.hasAttribute\("data-closing"\)/,
+    'a close is reachable only for the base hash or a pending dismiss',
+  );
 });
 
 test('READER_CORE_JS: route events bridge through the DOM and opening announces kd:reader-open', () => {

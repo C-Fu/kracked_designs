@@ -222,8 +222,43 @@ export function readmeAnchorAttrs(key, section, bakedKeys) {
 }
 
 /**
+ * The shared hash grammar - one discriminated union for every page.
+ *
+ * Self-contained ES5 on purpose: its exact source is interpolated into the
+ * browser scripts (`parseHash.toString()`), so the unit table proves the
+ * shipped text. The first segment decides the grammar; `readme` can never be
+ * a folder because folders carry the `_ui` suffix.
+ *
+ * @param {string} hash
+ * @param {Record<string, { pages: Array<{ path: string }> }>|null} byFolder
+ * @returns {{kind:'viewer',folder:string,pagePath:string}|{kind:'readme',key:string,section:string}|{kind:'none'}}
+ */
+export function parseHash(hash, byFolder) {
+  var h = String(hash || "").replace(/^#\/?/, "");
+  if (!h) return { kind: "none" };
+  var parts = h.split("/");
+  function decode(segment) {
+    try {
+      return decodeURIComponent(segment);
+    } catch (e) {
+      return segment;
+    }
+  }
+  if (parts[0] === "readme") {
+    return { kind: "readme", key: decode(parts[1] || ""), section: decode(parts.slice(2).join("/")) };
+  }
+  var entry = byFolder ? byFolder[parts[0]] : null;
+  if (entry) {
+    var pagePath = parts.slice(1).join("/");
+    if (!pagePath) pagePath = entry.pages && entry.pages[0] ? entry.pages[0].path : "index.html";
+    return { kind: "viewer", folder: parts[0], pagePath: pagePath };
+  }
+  return { kind: "none" };
+}
+
+/**
  * Drawer behaviour - one IIFE: trigger delegation, open/close, template clone,
- * header derivation and focus save/restore.
+ * header derivation, the single drawer history writer and focus save/restore.
  */
 export const READER_CORE_JS = String.raw`(function () {
   "use strict";
@@ -234,6 +269,8 @@ export const READER_CORE_JS = String.raw`(function () {
   var body = document.getElementById("reader-body");
   if (!dialog || !title || !badge || !closeBtn || !body) return;
   if (typeof dialog.showModal !== "function") return;
+
+  ${parseHash.toString()}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -246,10 +283,52 @@ export const READER_CORE_JS = String.raw`(function () {
   var savedOverflow = "";
   var savedPadding = "";
   var pointerOnDialog = false;
+  var currentKey = "";
+  var currentSection = "";
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
   function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function routeUrl(key, section) {
+    var url = "#readme/" + encodeURIComponent(key);
+    if (section) url += "/" + encodeURIComponent(section);
+    return url;
+  }
+
+  function entryState(key, section, origin) {
+    return { kd: "readme", key: key, section: section || "", origin: origin };
+  }
+
+  function originOf() {
+    var s = history.state;
+    return s && s.kd === "readme" ? (s.origin || null) : null;
+  }
+
+  function pushEntry(state, url) {
+    history.pushState(state, "", url);
+  }
+
+  function replaceEntry(state, url) {
+    history.replaceState(state, "", url);
+  }
+
+  function writeRoute(mode, key, section) {
+    if (mode === "push") pushEntry(entryState(key, section, "push"), routeUrl(key, section));
+    else if (mode === "seed") replaceEntry(entryState(key, section, "seed"), routeUrl(key, section));
+    else if (mode === "replace") replaceEntry(entryState(key, section, originOf() || "push"), routeUrl(key, section));
+  }
+
+  function dismissReader() {
+    var s = history.state;
+    if (s && s.kd === "readme" && s.origin !== "seed") {
+      dialog.setAttribute("data-closing", "");
+      history.back();
+      return;
+    }
+    replaceEntry({ kd: "base" }, location.pathname + location.search);
+    closeSurface();
+  }
 
   function lockScroll() {
     if (lockCount === 0) {
@@ -285,19 +364,18 @@ export const READER_CORE_JS = String.raw`(function () {
     return a;
   }
 
-  function renderMissing(raw) {
-    var href = safeHref(raw);
+  function renderMissing(key) {
     var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
     var frag = document.createDocumentFragment();
     var heading = document.createElement("h2");
     heading.textContent = "README not found";
     var message = document.createElement("p");
-    message.textContent = href
-      ? "No README is available for this entry. Open the raw README or browse the catalogue."
-      : "No README is available for this entry. Browse the catalogue to find it.";
+    message.textContent = "No documentation available for ";
+    var code = document.createElement("code");
+    code.textContent = key;
+    message.appendChild(code);
     frag.appendChild(heading);
     frag.appendChild(message);
-    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
     frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
     body.replaceChildren(frag);
   }
@@ -317,6 +395,8 @@ export const READER_CORE_JS = String.raw`(function () {
   }
 
   function revealSection(section) {
+    var previous = body.querySelector(".reader-notice");
+    if (previous && previous.parentNode) previous.parentNode.removeChild(previous);
     var targets = body.querySelectorAll("[id]");
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
@@ -324,9 +404,18 @@ export const READER_CORE_JS = String.raw`(function () {
         return;
       }
     }
+    if (!section) return;
+    var notice = document.createElement("p");
+    notice.className = "reader-notice";
+    notice.appendChild(document.createTextNode("Section "));
+    var slug = document.createElement("code");
+    slug.textContent = section;
+    notice.appendChild(slug);
+    notice.appendChild(document.createTextNode(" not found"));
+    body.insertBefore(notice, body.firstChild);
   }
 
-  function openReader(key, section, trigger) {
+  function openReader(key, section, trigger, mode) {
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -344,7 +433,7 @@ export const READER_CORE_JS = String.raw`(function () {
     } else {
       state = "missing";
       title.textContent = key;
-      renderMissing(raw);
+      renderMissing(key);
     }
     badge.textContent = key;
     badge.title = key;
@@ -354,6 +443,9 @@ export const READER_CORE_JS = String.raw`(function () {
       pushSurface({ id: "reader", close: closeSurface });
       lockScroll();
     }
+    currentKey = key;
+    currentSection = section || "";
+    if (mode) writeRoute(mode, key, section || "");
     closeBtn.focus({ preventScroll: true });
     if (section) revealSection(section);
     document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
@@ -380,8 +472,7 @@ export const READER_CORE_JS = String.raw`(function () {
 
   dialog.addEventListener("cancel", function (e) {
     e.preventDefault();
-    var top = topSurface();
-    if (top && top.close) top.close();
+    if (topSurface()) dismissReader();
   });
 
   document.addEventListener("keydown", guardEscape);
@@ -397,7 +488,7 @@ export const READER_CORE_JS = String.raw`(function () {
     }
     pointerOnDialog = false;
     if (window.getSelection && String(window.getSelection()) !== "") return;
-    closeSurface();
+    dismissReader();
   });
 
   document.addEventListener("click", function (e) {
@@ -405,49 +496,67 @@ export const READER_CORE_JS = String.raw`(function () {
     if (!anchor) return;
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+    openReader(
+      anchor.getAttribute("data-readme"),
+      anchor.getAttribute("data-readme-section") || "",
+      anchor,
+      dialog.open ? "replace" : "push"
+    );
+  });
+
+  body.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var target = parseHash(anchor.getAttribute("href"), null);
+    if (target.kind !== "readme") return;
+    e.preventDefault();
+    if (target.key === currentKey) {
+      replaceEntry(entryState(target.key, target.section, originOf() || "push"), routeUrl(target.key, target.section));
+      currentSection = target.section;
+      revealSection(target.section);
+    } else {
+      openReader(target.key, target.section, null, "replace");
+    }
   });
 
   document.addEventListener("kd:reader-route", function (e) {
     var detail = e.detail || {};
-    openReader(detail.key, detail.section || "", null);
+    openReader(detail.key, detail.section || "", null, detail.cold ? "seed" : "none");
   });
 
   document.addEventListener("kd:reader-route-close", function () {
+    dialog.removeAttribute("data-closing");
     closeSurface();
   });
 
-  closeBtn.addEventListener("click", closeSurface);
+  closeBtn.addEventListener("click", dismissReader);
 })();`;
 
 /**
  * Readme-only route glue - one IIFE: parse #readme/<key>[/<section>], bridge to
- * the core over DOM events and listen to popstate only. Writes no history.
+ * the core over DOM events and listen to popstate only. Writes no history:
+ * the drawer core owns every drawer history write.
  */
 export const README_ROUTE_JS = String.raw`(function () {
   "use strict";
   var dialog = document.getElementById("reader");
   if (!dialog) return;
 
-  function parseReaderHash(hash) {
-    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
-    if (!m) return null;
-    try {
-      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
-    } catch (e) {
-      return null;
-    }
-  }
+  ${parseHash.toString()}
 
-  function route() {
-    var target = parseReaderHash(location.hash);
-    if (!target) {
-      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+  function route(cold) {
+    var target = parseHash(location.hash, null);
+    if (target.kind === "readme") {
+      dialog.removeAttribute("data-closing");
+      document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: { key: target.key, section: target.section, cold: !!cold } }));
       return;
     }
-    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+    if (location.hash === "" || location.hash === "#" || dialog.hasAttribute("data-closing")) {
+      document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+    }
   }
 
-  window.addEventListener("popstate", route);
-  route();
+  window.addEventListener("popstate", function () { route(false); });
+  route(true);
 })();`;

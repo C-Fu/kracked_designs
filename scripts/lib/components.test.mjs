@@ -571,7 +571,10 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   assert.ok(!/history\.|pushState|replaceState|location\.hash/.test(COMPONENTS_FILTER_JS), 'no history writes');
   assert.ok(!/fetch\s*\(/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no fetch');
   assert.ok(!/innerHTML/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no innerHTML');
-  assert.ok(!/history\.(pushState|replaceState|back)/.test(READER_CORE_JS + README_ROUTE_JS), 'reader writes no history');
+  assert.ok(!/history\./.test(README_ROUTE_JS), 'route glue writes no history');
+  assert.equal(countOf(READER_CORE_JS, 'history.pushState('), 1, 'one push, in the click path');
+  assert.equal(countOf(READER_CORE_JS, 'history.replaceState('), 1, 'one replace');
+  assert.equal(countOf(READER_CORE_JS, 'history.back('), 1, 'one guarded back');
   assert.equal(countOf(chrome, '<li class="row"'), index.components.length, 'full list intact');
   assert.ok(!/<iframe/i.test(html));
   assert.ok(!/\son[a-zA-Z]+\s*=/i.test(chrome));
