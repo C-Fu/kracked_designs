@@ -66,17 +66,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| THEME-01 | TBD | Pending |
-| THEME-02 | TBD | Pending |
-| THEME-03 | TBD | Pending |
-| THEME-04 | TBD | Pending |
-| THEME-05 | TBD | Pending |
+| THEME-08 | Phase 17 | Pending |
+| THEME-09 | Phase 16 | Pending |
+| THEME-10 | Phase 20 | Pending |
+| THEME-11 | Phase 18 | Pending |
+| THEME-12 | Phase 19 | Pending |
 
 **Coverage:**
 - v1 requirements: 5 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 5 (expected until roadmap)
+- Mapped to phases: 5 (one each to Phases 16–20)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-07*
-*Last updated: 2026-12-07 after v1.4 definition*
+*Last updated: 2026-12-07 after v1.4 roadmap creation*

@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Theme Engine
 status: planning
-last_updated: "2026-12-07T14:22:06.518Z"
+last_updated: "2026-12-07T23:06:33Z"
 last_activity: 2026-12-07
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Milestone v1.3 complete — next milestone not yet defined (`/gsd-new-milestone`).
+**Current focus:** Milestone v1.4 Theme Engine — roadmap created (Phases 16–20); next is planning Phase 16.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 16 of 20 (Theme Engine & Token Contract) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-07 — Milestone v1.4 started
+Status: Roadmap created; ready for planning
+Last activity: 2026-12-07 — v1.4 roadmap created (Phases 16–20)
 
 ## Performance Metrics
 
@@ -56,7 +56,7 @@ Last activity: 2026-12-07 — Milestone v1.4 started
 | 14 Baked Integration Across 23 Pages | 3 | complete (verified 21/21) |
 | 15 Deep-Link Routing & History | 3 | complete (verified 8/8; D-11 UAT matrix green) |
 
-**Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 290 tests (289 pass, 1 host symlink-permission skip).
+**Gate (baseline at v1.4 start):** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 290 tests (289 pass, 1 host symlink-permission skip).
 | Phase 12 P01 | 5min | 2 tasks | 3 files |
 | Phase 12 P02 | 25min | 4 tasks | 3 files |
 | Phase 12 P03 | 20min | 3 tasks | 3 files |
@@ -97,6 +97,7 @@ Last activity: 2026-12-07 — Milestone v1.4 started
 - **v1.3 — reader drawer** (`READ-02`/`READ-03`/`REND-03`): native `<dialog>` + `showModal()`, clone-only templates, three states, refcounted single-owner scroll lock; two overlays with one owner per concern so the viewer resumes cleanly.
 - **v1.3 — baked integration** (`READ-01`/`BAKE-01`/`BAKE-02`): reachable-set baking (root 23, components 21, variants 1) from explicit key arrays; one shared reader script per page, emitted first; `variants.html` gains a script, succeeding its v1.1 script-free pin; page weight accepted as evidence, pinned by `generate --check`.
 - **v1.3 — routing** (`ROUT-01`..`ROUT-03`): `parseHash` discriminated union (`readme`/`viewer`/`none`); one drawer-owned history session (push once, replace within, seed cold, guarded back on dismiss); `popstate` only; unknown keys/sections fail safely in textContent-built states.
+- **v1.4 roadmap** (Phases 16–20, coarse): engine (`THEME-09`) → data (`THEME-08`) → preview (`THEME-11`) → route (`THEME-12`) → gate (`THEME-10`). The contrast matrix is settled in Phase 16 before the 21 themes are authored; routing/history is the highest-risk phase; the preview is standalone (no reader integration), uses a page-private `parseThemeHash` (the shared `parseHash` is never extended), `--kd-*` kit-scoped tokens, local font stacks only, push per switch, a blocking contrast gate with named exemptions, and canonicalises an unknown cold key.
 
 ### Pending Todos
 
@@ -130,7 +131,7 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3 closes (2026-12-07), most rece
 ## Session Continuity
 
 **Last session:** 2026-12-07
-**Stopped at:** Milestone v1.3 completed and archived
+**Stopped at:** v1.4 roadmap created (Phases 16–20); awaiting Phase 16 planning
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -144,5 +145,5 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3 closes (2026-12-07), most rece
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd-new-milestone` (questioning → research → requirements → roadmap).
+- Plan Phase 16 with `/gsd-plan-phase 16` (optionally `/gsd-discuss-phase 16` first).
 - Publishing remains: push `master`, set the GitHub default branch and Pages source, rotate the PAT (see Blockers/Concerns).
