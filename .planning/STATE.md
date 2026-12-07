@@ -1,17 +1,19 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v1.3
 milestone_name: Reader
-status: milestone_complete
-stopped_at: All three Phase 15 plans complete; verification pending
-last_updated: "2026-12-07T08:54:46.445Z"
-last_activity: "2026-12-07 -- 15-03 complete: D-11 browser UAT matrix green"
+status: Awaiting next milestone
+stopped_at: Milestone v1.3 completed and archived
+last_updated: "2026-12-07T13:05:53.550Z"
+last_activity: 2026-12-07
+last_activity_desc: Milestone v1.3 completed and archived
+state_head: 84288ce40e238e9b0f2097644a604f1ad7764ecd
 progress:
   total_phases: 4
-  completed_phases: 5
+  completed_phases: 4
   total_plans: 11
   completed_plans: 11
-  percent: 125
+  percent: 100
 ---
 
 # Project State
@@ -21,21 +23,21 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 15 — Deep-Link Routing & History
+**Current focus:** Milestone v1.3 complete — next milestone not yet defined (`/gsd-new-milestone`).
 
 ## Current Position
 
-Phase: 15
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-07
+Phase: Milestone v1.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-07 — Milestone v1.3 completed and archived
 
 ## Performance Metrics
 
 **Velocity:**
 
 - Total plans completed: 37
-- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11)
+- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11), 3 (P12), 2 (P13), 3 (P14), 3 (P15)
 
 **By Phase:**
 
@@ -52,8 +54,12 @@ Last activity: 2026-12-07
 | 09 Envelope — `componentCount` in `catalogue.json` | 1 | complete (verified 7/7) |
 | 10 Root Discovery — Hero Nav & Per-Card Variants Links | 1 | complete (verified 8/8; S6 deviation accepted) |
 | 11 Components Filter — Live Search on `components.html` | 2 | complete (verified 18/18; UAT-backed) |
+| 12 Markdown Renderer & Rule Map | 3 | complete (verified 13/13; digest stale at close) |
+| 13 Reader Drawer Component | 2 | complete (23/25 human_needed; human items validated "all good"; digest stale at close) |
+| 14 Baked Integration Across 23 Pages | 3 | complete (verified 21/21) |
+| 15 Deep-Link Routing & History | 3 | complete (verified 8/8; D-11 UAT matrix green) |
 
-**Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · 155 tests (154 pass, 1 host symlink-permission skip).
+**Gate:** `validate --strict` 0 errors, 0 warnings · `generate --check` 25 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 290 tests (289 pass, 1 host symlink-permission skip).
 | Phase 12 P01 | 5min | 2 tasks | 3 files |
 | Phase 12 P02 | 25min | 4 tasks | 3 files |
 | Phase 12 P03 | 20min | 3 tasks | 3 files |
@@ -90,6 +96,10 @@ Last activity: 2026-12-07
 - **v1.2 — root discovery** (`CATL-19`/`CATL-20`): plain server-rendered hero anchors plus an unconditional sibling variants anchor on every live card (21 + noscript twins); no new landing artifact; the frozen hash router was proven over real HTTP (S1–S5 exact; S6 back-hash deviation accepted as deterministic `close()` behaviour).
 - **v1.2 — components filter** (`CATL-17`): one guarded inline classic script over generator-emitted `data-*` attributes; toolbar stays `hidden` until the wiring is verified; no `fetch`, `innerHTML`, or history writes; the full list remains with JS off.
 - **v1.3 roadmap** (Phases 12–15, coarse): renderer → drawer component → baked integration → routing. Reachable-set baking (root = linked READMEs + root README + `references/INDEX.md`; components = the 18 record-bearing theme READMEs; variants = its own theme), native `<dialog>` + `showModal()`, push-on-open with a state-guarded `history.back()` dismiss, CMP/hex rules opt into inline code spans while fences stay opaque, `catalogue.json` + `components.json` byte-identical as regression proof, page weight measured at the Phase 14 gate.
+- **v1.3 — renderer & rule map** (`REND-01`/`REND-02`): two-stage pure renderer (block tokenizer → recursive inline scanner) over one shared `esc()` leaf; ordered token-level rule map (prompt → hex → cmp → status → page) that never sees serialized markup; fences opaque; a rule never changes textContent.
+- **v1.3 — reader drawer** (`READ-02`/`READ-03`/`REND-03`): native `<dialog>` + `showModal()`, clone-only templates, three states, refcounted single-owner scroll lock; two overlays with one owner per concern so the viewer resumes cleanly.
+- **v1.3 — baked integration** (`READ-01`/`BAKE-01`/`BAKE-02`): reachable-set baking (root 23, components 21, variants 1) from explicit key arrays; one shared reader script per page, emitted first; `variants.html` gains a script, succeeding its v1.1 script-free pin; page weight accepted as evidence, pinned by `generate --check`.
+- **v1.3 — routing** (`ROUT-01`..`ROUT-03`): `parseHash` discriminated union (`readme`/`viewer`/`none`); one drawer-owned history session (push once, replace within, seed cold, guarded back on dismiss); `popstate` only; unknown keys/sections fail safely in textContent-built states.
 
 ### Pending Todos
 
@@ -106,10 +116,12 @@ Last activity: 2026-12-07
 
 ## Deferred Items
 
-Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent first. Full lists: `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
+Items accepted as tech debt at the v1.1/v1.2/v1.3 closes (2026-12-07), most recent first. Full lists: `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| verification_gaps | 13/13-VERIFICATION.md | human_needed (human items validated "all good"; digest stale at close) | 2026-12-07 | v1.3 |
+| tech_debt | v1.3 accepted debt: Phase 13 UI 20/24 (5 advisories); 16 INFO code-review notes (P12: 5, P13: 5, P14: 4, P15: 2); no `*-SECURITY.md` for Phases 12-15; page weight accepted (root +341 KB, components +328 KB); 15-02 SUMMARY YAML unparseable; STATE bookkeeping (corrected); 1 host symlink skip | accepted into backlog | 2026-12-07 | v1.3 |
 | tech_debt | v1.2 UI-review advisories (Phase 10 23/24; Phase 11 24/24 + 3 observations): defensive empty-state copy not implemented, 36×18 px variants tap target, stale noscript note, wrapped desktop toolbar, duplicate visible-count/live-region string | accepted into backlog | 2026-12-07 | v1.2 |
 | tech_debt | 5 INFO-level code-review notes (Phase 9: 2, Phase 10: 3); no `*-SECURITY.md` for Phases 9-11 (STRIDE mitigations in code/tests); S6 back-hash router deviation accepted as frozen behaviour | accepted into backlog | 2026-12-07 | v1.2 |
 | tech_debt | Housekeeping: stray v1.0-era `.planning/phases/03-04-VERIFICATION.md`; one host symlink-permission test skip | accepted into backlog | 2026-12-07 | v1.2 |
@@ -120,9 +132,9 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 
 ## Session Continuity
 
-**Last session:** 2026-12-07T05:34:30.841Z
-**Stopped at:** Phase 15 context gathered
-**Resume file:** .planning/phases/15-deep-link-routing-history/15-CONTEXT.md
+**Last session:** 2026-12-07
+**Stopped at:** Milestone v1.3 completed and archived
+**Resume file:** None
 
 ### Tooling notes for this machine
 
@@ -135,5 +147,5 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 
 ## Operator Next Steps
 
-- Start Phase 12 with `/gsd-plan-phase 12` (Markdown Renderer & Rule Map).
+- Start the next milestone with `/gsd-new-milestone` (questioning → research → requirements → roadmap).
 - Publishing remains: push `master`, set the GitHub default branch and Pages source, rotate the PAT (see Blockers/Concerns).

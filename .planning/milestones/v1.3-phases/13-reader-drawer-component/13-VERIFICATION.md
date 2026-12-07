@@ -32,6 +32,10 @@ human_verification:
   - test: "Check the long-text backstop with the longest corpus title/key/URL at 320px and desktop"
     expected: "Title and badge ellipsize with full text in the DOM, code wraps, the close label never wraps"
     why_human: "Visual outcome of the ellipsis/wrap declarations"
+audit_acknowledged:
+  milestone: v1.3
+  at: 2026-12-07
+  status: human_needed
 ---
 
 # Phase 13: Reader Drawer Component Verification Report

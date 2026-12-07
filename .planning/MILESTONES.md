@@ -1,5 +1,32 @@
 # Milestones
 
+## v1.3 Reader (Shipped: 2026-12-07)
+
+**Phases completed:** 4 phases, 11 plans, 30 tasks
+
+**Key accomplishments:**
+- esc() extracted verbatim into the leaf html.mjs and re-exported from render.mjs - all 25 generated artifacts byte-identical and the suite grown from 155 to 161 tests.
+- A pure two-stage markdown renderer (block tokenizer + recursive inline scanner) that renders all 23 committed READMEs deterministically with every leaf escaped through one shared esc().
+- An ordered, token-level rule map (prompt, hex, cmp, status, page) with generated collateral proving each rule's contexts, CSS and textContent invariant - fences stay opaque and no rule ever sees serialized markup.
+- Shared reader library with a scoped 720px drawer CSS, an accessible dialog shell, an ordered inert template store and a breakout-safe inline-script composer
+- One native-dialog reader IIFE with stack-owned Esc, refcounted scroll lock, clone-only content, three states and a DOM-event route bridge that never writes history
+- README corpus threaded from the CLI through the artifact map, with one inert README template, a shared reader script and data-readme anchors on every variants page.
+- components.html now bakes all 21 theme READMEs it links, every one of its 214 README anchors opens the shared drawer in place, and the untouched filter script runs beside the reader as a second independent IIFE.
+- The root catalogue now bakes all 23 reachable READMEs, every page-level markdown link opens the drawer in place, the viewer survives underneath with single-owner Esc, and the final gate records the accepted page weight.
+- Union hash parser plus a single drawer-owned history session: push once per drawer session, replace within it, seed on cold load, guarded back on dismiss, section links that replace, and textContent-only failure states across all 23 baked pages.
+- Root now speaks one hash grammar: README routes open the drawer over an untouched viewer, viewer routes close the drawer and reconcile forward, and the viewer close is a guarded history move instead of a hash-less push - Back/Forward replay works again.
+- The D-11 matrix ran green in Chromium over plain HTTP: every route row on root, variants and components observed the expected history state, and the instrumented log recorded zero pushes during popstate.
+
+**Stats:** 4 phases, 11 plans, 30 tasks · 71 commits (`f09fe4c` → `84288ce`) · 97 files changed (+25,190/−1,953, including `.planning/` docs and generated artifacts) · 290 tests at close (289 pass, 1 host skip) · zero npm dependencies, zero mockup-HTML edits
+
+**Audit:** TECH DEBT, no gaps — 11/11 requirements satisfied, 0 gaps ([`.planning/milestones/v1.3-MILESTONE-AUDIT.md`](milestones/v1.3-MILESTONE-AUDIT.md)). Closeout type: override closeout. Known verification overrides: 1 newly acknowledged, 0 carried forward from a prior close (see STATE.md Deferred Items) — Phase 13's VERIFICATION stays `human_needed` (all human items validated "all good" by the user in-session), and Phases 12–13 verification digests were stale at close because later phases legitimately changed shared covered files; the milestone audit re-verified the integrated head at `62ebd6b`.
+
+**Tech debt accepted into backlog** (user decision at close; full list in the audit): Phase 13 UI review 20/24 (5 advisories, no blocker), 16 INFO-level code-review notes (Phase 12: 5, 13: 5, 14: 4, 15: 2), no `*-SECURITY.md` records for Phases 12–15 (STRIDE mitigations in code/tests), the accepted page weight (root +341,145 B, components +327,693 B, ≈5.5×), 15-02-SUMMARY frontmatter not parseable as YAML, STATE.md progress bookkeeping inconsistency (corrected at this close), and one host symlink-permission test skip.
+
+**Known gaps:** none.
+
+---
+
 ## v1.2 Discovery (Shipped: 2026-12-07)
 
 **Phases completed:** 3 phases, 4 plans, 12 tasks
