@@ -81,7 +81,7 @@ Archive: [milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [milestones
 - [x] **Phase 16: Theme Engine & Token Contract** - A pure engine owns the 10-token schema, injection-proof value grammars, the contrast matrix and deterministic `--kd-*` CSS (completed 2026-12-07)
 - [x] **Phase 17: The 21 Authored Theme Definitions** - `themes.json` defines all 21 live themes in manifest order, every value passing the engine and the settled contrast gate (completed 2026-12-07)
 - [x] **Phase 18: Theme Preview Page & UI Kit** - `generate` emits `theme-preview.html` as a registered artifact: a ten-section token-only kit linked from the hero nav (completed 2026-12-07)
-- [ ] **Phase 19: Theme Switcher Route & History** - A native `<select>` switches themes live with `#theme/<key>` as the only state, Back-coherent and pre-paint on cold load
+- [x] **Phase 19: Theme Switcher Route & History** - A native `<select>` switches themes live with `#theme/<key>` as the only state, Back-coherent and pre-paint on cold load (completed 2026-12-07)
 - [ ] **Phase 20: Validation Gate & Acceptance Hardening** - The theme checks block `validate --strict`, and determinism, byte regression and browser UAT accept the milestone
 
 ## Phase Details
@@ -181,5 +181,5 @@ Archive: [milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [milestones
 | 16. Theme Engine & Token Contract | 3/3 | Complete    | 2026-12-07 |
 | 17. The 21 Authored Theme Definitions | 2/2 | Complete    | 2026-12-07 |
 | 18. Theme Preview Page & UI Kit | 2/2 | Complete    | 2026-12-07 |
-| 19. Theme Switcher Route & History | 0/TBD | Not started | - |
+| 19. Theme Switcher Route & History | 2/2 | Complete    | 2026-12-07 |
 | 20. Validation Gate & Acceptance Hardening | 0/TBD | Not started | - |

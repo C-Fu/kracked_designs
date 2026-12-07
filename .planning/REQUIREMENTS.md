@@ -13,7 +13,7 @@ Requirements for milestone v1.4 Theme Engine. Each maps to roadmap phases (numbe
 - [x] **THEME-09**: A pure engine module (`scripts/lib/themes.mjs`) exports the token keys, the validator (exact-set comparison, per-token grammar, and a contrast check computed over the preview kit's actual token-pair usage matrix with named measured exemptions), the ordered theme list, CSS custom-property declaration rendering, and full theme CSS (`:root` fallback followed by one `:root[data-theme="<key>"]` block per theme in manifest order, `--kd-*` names, `color-scheme` derived from background luminance); only its async loader touches disk, and output is deterministic
 - [ ] **THEME-10**: `node scripts/catalog.mjs validate --strict` runs the same theme checks, so an unvalidated token, a theme/manifest set mismatch, or a contrast failure fails validation before `generate` is ever needed
 - [x] **THEME-11**: `generate` emits a committed root `theme-preview.html` as a first-class artifact (registered in the artifact map and the root-generated names, `GENERATED_MARK` within the first 2048 bytes, covered by `generate --check`) linked from the root hero nav; the page shows a representative UI kit (type scale, buttons with states, form controls, cards, badges/tags, data table, header/nav, alert, empty state, prompt-block sample, and a token strip) with constant project-flavoured sample copy, identical DOM across themes and token-only CSS so every colour, radius and font comes from the active theme
-- [ ] **THEME-12**: The preview page has a labelled native `<select>` listing all 21 themes (manifest order) that applies `data-theme` on `<html>` to an already-rendered page; selection state lives only in the URL as `#theme/<key>` (push per change so Back walks visited themes, pre-paint cold-load seeding via `replaceState`, unknown cold-load keys canonicalised to the default, no localStorage, no `hashchange`), using a page-private parser and its own `popstate` listener rather than extending the shared `parseHash`, with guarded history calls so a `file://` history throw can never block the visual switch; with JavaScript disabled the page renders the explicit default theme
+- [x] **THEME-12**: The preview page has a labelled native `<select>` listing all 21 themes (manifest order) that applies `data-theme` on `<html>` to an already-rendered page; selection state lives only in the URL as `#theme/<key>` (push per change so Back walks visited themes, pre-paint cold-load seeding via `replaceState`, unknown cold-load keys canonicalised to the default, no localStorage, no `hashchange`), using a page-private parser and its own `popstate` listener rather than extending the shared `parseHash`, with guarded history calls so a `file://` history throw can never block the visual switch; with JavaScript disabled the page renders the explicit default theme
 
 ## v2 Requirements
 
@@ -70,7 +70,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THEME-09 | Phase 16 | Complete |
 | THEME-10 | Phase 20 | Pending |
 | THEME-11 | Phase 18 | Complete |
-| THEME-12 | Phase 19 | Pending |
+| THEME-12 | Phase 19 | Complete |
 
 **Coverage:**
 - v1 requirements: 5 total
