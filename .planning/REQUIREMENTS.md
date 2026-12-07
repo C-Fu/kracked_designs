@@ -9,7 +9,7 @@ Requirements for milestone v1.3 Reader. Each maps to roadmap phases (numbering c
 
 ### Reader Drawer
 
-- [ ] **READ-01**: Every page-level markdown link on all 23 generated HTML pages (root `index.html`, 21 `<folder>/variants.html`, `components.html`) is a real anchor with `data-readme` that opens the target README in the drawer in place; with JavaScript disabled the same anchor still navigates to the raw markdown file (no dead links, no JS-only affordance)
+- [x] **READ-01**: Every page-level markdown link on all 23 generated HTML pages (root `index.html`, 21 `<folder>/variants.html`, `components.html`) is a real anchor with `data-readme` that opens the target README in the drawer in place; with JavaScript disabled the same anchor still navigates to the raw markdown file (no dead links, no JS-only affordance)
 - [x] **READ-02**: The drawer is a native `<dialog>` opened with `showModal()` and styled as a right-edge drawer (full-width sheet on mobile) with a labelled heading; it dismisses via close button, Esc, and backdrop click, traps focus while open, restores focus to the triggering link on close, and keeps the rendered column readable (tables/code scroll within the drawer, never blow out the page)
 - [x] **READ-03**: Scroll lock and overlay ownership are single-owner and refcounted: if the iframe viewer is open underneath, the drawer owns Esc/focus/scroll-lock while open and the viewer resumes cleanly after; the components filter and the drawer share no mutable globals
 
@@ -21,8 +21,8 @@ Requirements for milestone v1.3 Reader. Each maps to roadmap phases (numbering c
 
 ### Baked Integration
 
-- [ ] **BAKE-01**: Each page bakes exactly the markdown files it links as `<template data-readme="<key>">` fragments (root: all linked READMEs plus root README and `references/INDEX.md`; components: the 18 record-bearing theme READMEs; each variants page: its own theme README), cloned with `cloneNode` only (never `innerHTML`), with manifest ordering and normalised line endings so bytes are deterministic and `generate --check` covers them
-- [ ] **BAKE-02**: One shared reader implementation (CSS, shell, template store, core JS, route JS) is emitted on all 23 pages with exactly one inline classic script per page; `variants.html` deliberately gains this script (reversing its v1.1 script-free decision), and every retired pin (variants no-script, components one-script, global content counts) is replaced by an equally strict successor invariant in the same change; `catalogue.json` and `components.json` stay byte-identical
+- [x] **BAKE-01**: Each page bakes exactly the markdown files it links as `<template data-readme="<key>">` fragments (root: all linked READMEs plus root README and `references/INDEX.md`; components: the 18 record-bearing theme READMEs; each variants page: its own theme README), cloned with `cloneNode` only (never `innerHTML`), with manifest ordering and normalised line endings so bytes are deterministic and `generate --check` covers them
+- [x] **BAKE-02**: One shared reader implementation (CSS, shell, template store, core JS, route JS) is emitted on all 23 pages with exactly one inline classic script per page; `variants.html` deliberately gains this script (reversing its v1.1 script-free decision), and every retired pin (variants no-script, components one-script, global content counts) is replaced by an equally strict successor invariant in the same change; `catalogue.json` and `components.json` stay byte-identical
 
 ### Deep Linking
 
@@ -73,14 +73,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| READ-01 | Phase 14 | Pending |
+| READ-01 | Phase 14 | Complete |
 | READ-02 | Phase 13 | Complete |
 | READ-03 | Phase 13 | Complete |
 | REND-01 | Phase 12 | Complete |
 | REND-02 | Phase 12 | Complete |
 | REND-03 | Phase 13 | Complete |
-| BAKE-01 | Phase 14 | Pending |
-| BAKE-02 | Phase 14 | Pending |
+| BAKE-01 | Phase 14 | Complete |
+| BAKE-02 | Phase 14 | Complete |
 | ROUT-01 | Phase 15 | Pending |
 | ROUT-02 | Phase 15 | Pending |
 | ROUT-03 | Phase 15 | Pending |
