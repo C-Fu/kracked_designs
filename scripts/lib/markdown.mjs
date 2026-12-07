@@ -53,6 +53,12 @@ export const RULE_MAP = [];
  * ------------------------------------------------------------------------- */
 
 const HEADING_RE = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+const FENCE_RE = /^(\s*)(`{3,})\s*([^`]*)$/;
+const FENCE_CLOSE_RE = /^\s*(`{3,})\s*$/;
+const QUOTE_RE = /^\s*>\s?/;
+const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
+const DELIM_CELL_RE = /^\s*:?-{3,}:?\s*$/;
 
 function isBlank(line) {
   return line.trim() === '';
@@ -64,9 +70,144 @@ function matchHeading(line) {
 }
 
 /**
- * Parse lines into block tokens. Precedence per line:
+ * Split a table row on unescaped pipes outside code spans. Empty edge cells
+ * (from the outer pipes) are dropped; every cell is trimmed.
+ */
+function splitTableRow(line) {
+  const cells = [];
+  let cur = '';
+  let i = 0;
+  while (i < line.length) {
+    const ch = line[i];
+    if (ch === '\\' && i + 1 < line.length) {
+      cur += line.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const run = countRun(line, i, '`');
+      const close = findCodeClose(line, i + run, run);
+      if (close !== -1) {
+        cur += line.slice(i, close + run);
+        i = close + run;
+        continue;
+      }
+      cur += line.slice(i, i + run);
+      i += run;
+      continue;
+    }
+    if (ch === '|') {
+      cells.push(cur);
+      cur = '';
+      i += 1;
+      continue;
+    }
+    cur += ch;
+    i += 1;
+  }
+  cells.push(cur);
+  if (cells.length && cells[0].trim() === '') cells.shift();
+  if (cells.length && cells[cells.length - 1].trim() === '') cells.pop();
+  return cells.map((cell) => cell.trim());
+}
+
+/** A delimiter row: pipe-bearing line whose every cell is :?-{3,}:? */
+function isDelimiterRow(line) {
+  if (!line.includes('|')) return false;
+  const cells = splitTableRow(line);
+  return cells.length > 0 && cells.every((cell) => DELIM_CELL_RE.test(cell));
+}
+
+/** Merge overflow cells into the last cell (greedy last-pipe split, D-02). */
+function fitRow(cells, width) {
+  if (width <= 0 || cells.length <= width) return cells;
+  return [...cells.slice(0, width - 1), cells.slice(width - 1).join('|')];
+}
+
+/**
+ * Parse a list starting at lines[start], nested by indent. Returns the list
+ * block and the index of the first line it did not consume.
+ */
+function parseList(lines, start) {
+  const first = LIST_RE.exec(lines[start]);
+  const baseIndent = first[1].length;
+  const ordered = /^\d/.test(first[2]);
+  const root = {
+    type: 'list',
+    ordered,
+    start: ordered ? parseInt(first[2], 10) : 1,
+    items: [],
+  };
+  const stack = [{ indent: baseIndent, list: root }];
+  let lastItem = null;
+  let i = start;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (isBlank(line)) {
+      let j = i + 1;
+      while (j < lines.length && isBlank(lines[j])) j += 1;
+      if (j >= lines.length) return { block: root, next: j };
+      const nextMarker = LIST_RE.exec(lines[j]);
+      const indented = /^\s+/.test(lines[j]);
+      if ((nextMarker && nextMarker[1].length >= baseIndent) || indented) {
+        i = j;
+        continue;
+      }
+      return { block: root, next: i };
+    }
+    const m = LIST_RE.exec(line);
+    if (m) {
+      const indent = m[1].length;
+      while (stack.length > 1 && indent < stack[stack.length - 1].indent) stack.pop();
+      let top = stack[stack.length - 1];
+      if (indent > top.indent) {
+        const childOrdered = /^\d/.test(m[2]);
+        const child = {
+          type: 'list',
+          ordered: childOrdered,
+          start: childOrdered ? parseInt(m[2], 10) : 1,
+          items: [],
+        };
+        const parent = top.list.items[top.list.items.length - 1];
+        if (parent) parent.children.push(child);
+        else top.list.items.push({ text: '', children: [child] });
+        stack.push({ indent, list: child });
+        top = stack[stack.length - 1];
+      } else if (stack.length === 1 && /^\d/.test(m[2]) !== top.list.ordered) {
+        return { block: root, next: i };
+      }
+      lastItem = { text: m[3], children: [] };
+      top.list.items.push(lastItem);
+      i += 1;
+      continue;
+    }
+    // Continuation of the previous item: indented text, or lazy text.
+    if (/^\s+/.test(line) || !startsBlock(lines, i)) {
+      if (lastItem) lastItem.text += `\n${line.trim()}`;
+      i += 1;
+      continue;
+    }
+    return { block: root, next: i };
+  }
+  return { block: root, next: i };
+}
+
+/** True when lines[i] begins a block (used to end paragraphs and lazy quotes). */
+function startsBlock(lines, i) {
+  const line = lines[i];
+  if (isBlank(line)) return true;
+  if (FENCE_RE.test(line)) return true;
+  if (matchHeading(line)) return true;
+  if (line.includes('|') && i + 1 < lines.length && isDelimiterRow(lines[i + 1])) return true;
+  if (QUOTE_RE.test(line)) return true;
+  if (LIST_RE.test(line)) return true;
+  if (HR_RE.test(line)) return true;
+  return false;
+}
+
+/**
+ * Parse lines into block tokens. Fixed precedence per line:
  * fence -> heading -> table lookahead -> blockquote -> list -> hr -> paragraph.
- * In this task only headings and paragraphs exist; later tasks add the rest.
  */
 export function parseBlocks(lines) {
   const blocks = [];
@@ -77,29 +218,95 @@ export function parseBlocks(lines) {
       i += 1;
       continue;
     }
+
+    const fence = FENCE_RE.exec(line);
+    if (fence) {
+      const marker = fence[2];
+      const body = [];
+      i += 1;
+      while (i < lines.length) {
+        const close = FENCE_CLOSE_RE.exec(lines[i]);
+        if (close && close[1].length >= marker.length) {
+          i += 1;
+          break;
+        }
+        body.push(lines[i]);
+        i += 1;
+      }
+      blocks.push({ type: 'fence', info: fence[3].trim(), lines: body });
+      continue;
+    }
+
     const heading = matchHeading(line);
     if (heading) {
       blocks.push({ type: 'heading', level: heading.level, text: heading.text });
       i += 1;
       continue;
     }
+
+    if (line.includes('|') && i + 1 < lines.length && isDelimiterRow(lines[i + 1])) {
+      const header = splitTableRow(line);
+      const align = splitTableRow(lines[i + 1]).map((cell) => {
+        const left = cell.startsWith(':');
+        const right = cell.endsWith(':');
+        if (left && right) return 'center';
+        if (right) return 'right';
+        if (left) return 'left';
+        return null;
+      });
+      i += 2;
+      const rows = [];
+      while (i < lines.length && !isBlank(lines[i]) && lines[i].includes('|') && !startsBlock(lines, i)) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      blocks.push({ type: 'table', header, align, rows });
+      continue;
+    }
+
+    if (QUOTE_RE.test(line)) {
+      const quoted = [];
+      while (i < lines.length) {
+        if (QUOTE_RE.test(lines[i])) {
+          quoted.push(lines[i].replace(QUOTE_RE, ''));
+          i += 1;
+          continue;
+        }
+        // Lazy continuation: non-blank text that starts no other block.
+        if (!isBlank(lines[i]) && !startsBlock(lines, i)) {
+          quoted.push(lines[i]);
+          i += 1;
+          continue;
+        }
+        break;
+      }
+      blocks.push({ type: 'blockquote', lines: quoted });
+      continue;
+    }
+
+    if (LIST_RE.test(line)) {
+      const { block, next } = parseList(lines, i);
+      blocks.push(block);
+      i = next;
+      continue;
+    }
+
+    if (HR_RE.test(line)) {
+      blocks.push({ type: 'hr' });
+      i += 1;
+      continue;
+    }
+
     // Paragraph: collect until a blank line or a line that starts another block.
     const para = [line];
     i += 1;
-    while (i < lines.length && !isBlank(lines[i]) && !startsBlock(lines, i)) {
+    while (i < lines.length && !startsBlock(lines, i)) {
       para.push(lines[i]);
       i += 1;
     }
     blocks.push({ type: 'paragraph', text: para.join('\n') });
   }
   return blocks;
-}
-
-/** True when lines[i] begins a block (used to end paragraphs and lazy quotes). */
-function startsBlock(lines, i) {
-  const line = lines[i];
-  if (isBlank(line)) return true;
-  return matchHeading(line) !== null;
 }
 
 /* ----------------------------------------------------------------------------
@@ -220,9 +427,54 @@ function serializeBlock(block, ctx) {
     }
     case 'paragraph':
       return `<p>${serializeInline(scanInline(block.text))}</p>`;
+    case 'fence':
+      return `<pre><code>${esc(block.lines.join('\n'))}</code></pre>`;
+    case 'table':
+      return serializeTable(block, ctx);
+    case 'blockquote': {
+      const inner = parseBlocks(block.lines)
+        .map((innerBlock) => serializeBlock(innerBlock, ctx))
+        .join('\n');
+      return `<blockquote>${inner}</blockquote>`;
+    }
+    case 'list':
+      return serializeList(block, ctx);
+    case 'hr':
+      return '<hr>';
     default:
       return '';
   }
+}
+
+function serializeTable(block, ctx) {
+  const head = block.header
+    .map((cell, columnIndex) => `<th>${serializeInline(scanInline(cell))}</th>`)
+    .join('');
+  const body = block.rows
+    .map((row) => {
+      const cells = fitRow(row, block.header.length);
+      return `<tr>${cells
+        .map(
+          (cell, columnIndex) =>
+            `<td>${serializeInline(scanInline(cell))}</td>`,
+        )
+        .join('')}</tr>`;
+    })
+    .join('');
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function serializeList(block, ctx) {
+  const tag = block.ordered ? 'ol' : 'ul';
+  const startAttr = block.ordered && block.start !== 1 ? ` start="${block.start}"` : '';
+  const items = block.items
+    .map((item) => {
+      const inner = serializeInline(scanInline(item.text));
+      const children = item.children.map((child) => serializeBlock(child, ctx)).join('');
+      return `<li>${inner}${children}</li>`;
+    })
+    .join('');
+  return `<${tag}${startAttr}>${items}</${tag}>`;
 }
 
 /**

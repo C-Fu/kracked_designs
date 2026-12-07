@@ -40,3 +40,53 @@ test('CRLF and BOM input render identically to LF input', () => {
   assert.equal(renderMarkdown(crlf), renderMarkdown(lf));
   assert.equal(renderMarkdown(bom), renderMarkdown(lf));
 });
+
+test('a fence is opaque: # inside it is never a heading', () => {
+  const html = renderMarkdown('```\n# check the tree\n```');
+  assert.equal(html, '<pre><code># check the tree</code></pre>');
+  assert.ok(!html.includes('<h1'), html);
+});
+
+test('an unclosed fence renders to end of input as code', () => {
+  const html = renderMarkdown('```\n# not a heading\nstill code');
+  assert.equal(html, '<pre><code># not a heading\nstill code</code></pre>');
+});
+
+test('a 3-column table keeps all text from a row with bare pipes', () => {
+  const html = renderMarkdown('| A | B | C |\n| --- | --- | --- |\n| one | two ||| three |');
+  assert.ok(html.includes('<table>'), html);
+  const text = html.replace(/<[^>]*>/g, '');
+  assert.ok(text.includes('two') && text.includes('three'), text);
+  assert.ok(text.includes('||'), 'bare pipes survive inside the merged last cell');
+});
+
+test('a delimiter row with alignment colons is accepted and ignored', () => {
+  const html = renderMarkdown('| A | B |\n| :--- | ---: |\n| 1 | 2 |');
+  assert.ok(html.includes('<th>A</th>'), html);
+  assert.ok(!html.includes('align='), html);
+});
+
+test('a heading containing a pipe is a heading, not a table', () => {
+  const html = renderMarkdown('# HomeLAB.my | Industrial Appliance V8.2');
+  assert.equal(html, '<h1 id="homelabmy--industrial-appliance-v82">HomeLAB.my | Industrial Appliance V8.2</h1>');
+});
+
+test('a multi-line blockquote with a bare > line keeps both paragraphs', () => {
+  const html = renderMarkdown('> first line\n>\n> second line');
+  assert.equal(html, '<blockquote><p>first line</p>\n<p>second line</p></blockquote>');
+});
+
+test('a two-level nested list renders a list inside the li', () => {
+  const html = renderMarkdown('1. parent\n\n   * child\n   * child two');
+  assert.ok(/<ol><li>parent<ul><li>child<\/li><li>child two<\/li><\/ul><\/li><\/ol>/.test(html), html);
+});
+
+test('--- is an hr, never a setext heading', () => {
+  assert.equal(renderMarkdown('---'), '<hr>');
+  assert.equal(renderMarkdown('text\n---').startsWith('<p>'), true);
+});
+
+test('an ordered list honours its start number', () => {
+  const html = renderMarkdown('3. three\n4. four');
+  assert.ok(html.startsWith('<ol start="3">'), html);
+});
