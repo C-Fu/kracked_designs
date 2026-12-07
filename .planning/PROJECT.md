@@ -8,9 +8,18 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone
+## Current Milestone: v1.3 Reader
 
-None active — v1.2 Discovery shipped 2026-12-07 (see Current State below). The next milestone is defined with `/gsd-new-milestone`.
+**Goal:** Every markdown link on the generated catalogue surfaces opens in place — a right-hand sidebar drawer showing the README rendered as styled HTML, deep-linkable, with no server round-trip.
+
+**Target features:**
+- Baked-at-generation markdown rendering (house README subset: headings, paragraphs, tables, blockquotes, fenced/inline code, bold/italic, repo-relative links, ordered/unordered lists, hr; no raw HTML passthrough) into all 23 generated pages (root `index.html`, 21 `variants.html`, `components.html`) — each page stays self-contained under `file://` and Pages
+- Right sidebar drawer with overlay: close button, Esc, click-outside, focus trapped while open, full-width sheet on mobile
+- Hash-routed popout (e.g. `#readme/<folder>`) reusing the existing router pattern so views are shareable and Back works
+- Extensible rule map for special styling: `## Original Prompt` blockquote → prompt box; `#RRGGBB` tokens in tables → color chips; CMP ids, statuses, page paths → their own treatments; one map to extend
+- Links inside rendered markdown stay normal anchors (relative to the README's folder); only page-level markdown links open the drawer
+
+**Key context:** All generated pages flow through the one artifact map (`generate --check` covers them); mockup HTML stays frozen; page weight from baked READMEs is accepted; zero npm dependencies, stock Node only.
 
 ## Requirements
 
@@ -33,7 +42,10 @@ None active — v1.2 Discovery shipped 2026-12-07 (see Current State below). The
 
 ### Active
 
-(No active requirements — v1.2 shipped 2026-12-07. Next milestone requirements are defined by `/gsd-new-milestone`.)
+- [ ] Markdown links on all generated pages open a hash-routed right sidebar drawer with baked-rendered README content (v1.3)
+- [ ] Baked markdown renderer covers the house README subset with no raw HTML passthrough (v1.3)
+- [ ] Extensible special-styling rule map: prompt box, hex color chips, CMP ids, statuses, page paths (v1.3)
+- [ ] Drawer accessibility: Esc/close/click-outside, focus trap, mobile full-width sheet (v1.3)
 
 ### Out of Scope
 
@@ -156,7 +168,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v1.2 Discovery shipped 2026-12-07; the next milestone is not yet defined (`/gsd-new-milestone`). Candidates: the remaining v2 requirements — before/after reference comparisons (CATL-13), a self-hosted asset copy so previews work fully offline (CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), CMP backfill for the CMP-less themes (CATL-18), URL-synced filter state on `components.html` (CATL-22), a prompt-formula helper (WORK-12) — plus the accepted v1.1/v1.2 tech debt (UI-review polish, `*-SECURITY.md` records, publishing steps).
+v1.3 Reader is the current milestone (kicked off 2026-12-07). Remaining candidates after v1.3: the leftover v2 requirements — before/after reference comparisons (CATL-13), a self-hosted asset copy so previews work fully offline (CATL-14), an `llms.txt` pointer for AI crawlers (CATL-16), CMP backfill for the CMP-less themes (CATL-18), URL-synced filter state on `components.html` (CATL-22), a prompt-formula helper (WORK-12) — plus accepted v1.1/v1.2 tech debt (UI-review polish, `*-SECURITY.md` records, publishing steps).
 
 
 ## Evolution
@@ -177,4 +189,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-07 after v1.2 milestone*
+*Last updated: 2026-12-07 after v1.3 milestone kickoff*
