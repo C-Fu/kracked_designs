@@ -204,6 +204,7 @@ test('READER_CORE_JS: no innerHTML family, one guarded history writer, no global
   assert.doesNotMatch(routeBlock, /pushState/, 'never pushes from the route handler');
   const dismiss = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function dismissReader'));
   const dismissBlock = dismiss.slice(0, dismiss.indexOf('\n  }') + 4);
+  assert.match(dismissBlock, /if \(dialog\.hasAttribute\("data-closing"\)\) return;/, 'a pending dismiss cannot back twice');
   assert.match(dismissBlock, /history\.back\(\)/, 'back lives in dismissReader');
   assert.doesNotMatch(READER_CORE_JS, /window\.[A-Za-z_$]+\s*=/);
   assert.doesNotMatch(READER_CORE_JS, /localStorage|sessionStorage/);

@@ -321,6 +321,7 @@ export const READER_CORE_JS = String.raw`(function () {
   }
 
   function dismissReader() {
+    if (dialog.hasAttribute("data-closing")) return;
     var s = history.state;
     if (s && s.kd === "readme" && s.origin !== "seed") {
       dialog.setAttribute("data-closing", "");

@@ -326,6 +326,7 @@ test('catalogue script: viewer session entry, guarded dismiss and base seed (D-0
   assert.ok(js.includes('history.replaceState({ kd: "base" }'));
   const dismiss = js.slice(js.indexOf('function dismissViewer'));
   const dismissBlock = dismiss.slice(0, dismiss.indexOf('\n  }') + 4);
+  assert.match(dismissBlock, /if \(viewer\.hasAttribute\("data-closing"\)\) return;/, 'a pending dismiss cannot back twice');
   assert.match(dismissBlock, /history\.state/);
   assert.match(dismissBlock, /s\.kd === "viewer"/);
   assert.match(dismissBlock, /s\.origin !== "seed"/);

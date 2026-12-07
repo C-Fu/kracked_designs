@@ -485,6 +485,7 @@ const CLIENT_JS = String.raw`(function () {
   }
 
   function dismissViewer() {
+    if (viewer.hasAttribute("data-closing")) return;
     var s = history.state;
     if (s && s.kd === "viewer" && s.origin !== "seed") {
       // Same guard as the drawer: mark the DOM intent, move history, let route()

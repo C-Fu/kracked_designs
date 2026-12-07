@@ -1549,6 +1549,7 @@ must never be committed.</p>
   }
 
   function dismissReader() {
+    if (dialog.hasAttribute("data-closing")) return;
     var s = history.state;
     if (s && s.kd === "readme" && s.origin !== "seed") {
       dialog.setAttribute("data-closing", "");
@@ -1977,6 +1978,7 @@ must never be committed.</p>
   }
 
   function dismissViewer() {
+    if (viewer.hasAttribute("data-closing")) return;
     var s = history.state;
     if (s && s.kd === "viewer" && s.origin !== "seed") {
       // Same guard as the drawer: mark the DOM intent, move history, let route()
