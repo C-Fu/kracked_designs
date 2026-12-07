@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Generate a one page html mockup for an industrial appliance catalogue in the spirit of Dieter Rams, honest grey products with restrained orange accents and lots of negative space, with clear separation between UI components for AI reference.</blockquote>
     <div class="meta">
       <span class="badge">consumer</span>
-      <a href="README.md" aria-label="Open the HomeLAB.my — Industrial Appliance V8.2 README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="appliance_ui" aria-label="Open the HomeLAB.my — Industrial Appliance V8.2 README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,280 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/appliance_ui/index.html" aria-label="Preview Appliance Catalogue — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Appliance Catalogue mockup file">Open</a>
-        <a href="README.md" aria-label="Open the HomeLAB.my — Industrial Appliance V8.2 README">README</a>
+        <a href="README.md" data-readme="appliance_ui" aria-label="Open the HomeLAB.my — Industrial Appliance V8.2 README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="appliance_ui" data-readme-title="HomeLAB.my | Industrial Appliance V8.2" data-readme-raw="README.md"><h1 id="homelabmy--industrial-appliance-v82">HomeLAB.my | Industrial Appliance V8.2</h1>
+<p>A Dieter-Rams-flavoured appliance catalogue re-skinned as a sovereign on-premise infrastructure console, with honest grey chassis panels, one signal orange and a living amortization ledger.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Generate a one page html mockup for an industrial appliance catalogue in the spirit of Dieter Rams, honest grey products with restrained orange accents and lots of negative space, with clear separation between UI components for AI reference.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>The product framing is Braun / Rams; the surface treatment follows the seven &#39;Synthetic Logistics 024&#39; neo-brutalist tiles in <code>references/</code> (concrete, Safety Orange, barcode bands, ISO-terminal micro-type).</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The page borrows the Braun appliance-control tradition: a dark charcoal chassis, matte surfaces, square corners, a single signal orange that only appears on things you can press or must read first, and a mechanical switch or knob wherever a control would normally be a web button. Everything is a physical object, so every control has a top-light / bottom-shadow bevel and every panel is separated by a 1px hairline rather than a shadow gap.</p>
+<p>The governing idea is &#39;honest hardware, honest numbers&#39;: the product story (a 1U appliance that replaces cloud SaaS) is told with the same grammar as the machine&#39;s own telemetry. A sticky spec header carries quorum, power draw and tax status; the left rail is the guest-service rack rendered as a list of mounted containers; the centre column is a real amortization calculator whose stat pillars and ledger update live; the footer is a daisy-chained status ticker. The neo-brutalist reference tiles supply the oversized numerals, the barcode-like mono strings and the orange-on-charcoal bands.</p>
+<p>Density is deliberately consumer-grade in the marketing copy (a two-line hero, generous padding) but enterprise-grade inside the rack and the calculator, where mono type drops to 9-11px and every row is a table line.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Braun Charcoal</td><td class="hex-cell" style="--cell-color:#121315"><code><span class="md-hex" style="--c:#121315">#121315</span></code></td><td>Body background (<code>body</code>) and the main column substrate; the darkest surface in the stack.</td></tr><tr><td>Chassis Slate</td><td class="hex-cell" style="--cell-color:#18191C"><code><span class="md-hex" style="--c:#18191C">#18191C</span></code></td><td><code>.bg-braun-chassis</code> - the sticky header, the left rack, section panels and the hero card.</td></tr><tr><td>Braun Cream / Bone</td><td class="hex-cell" style="--cell-color:#ECE9E2"><code><span class="md-hex" style="--c:#ECE9E2">#ECE9E2</span></code></td><td class="hex-cell" style="--cell-color:#F4F3EF">Body text (<code>bone</code> <span class="md-hex" style="--c:#F4F3EF">#F4F3EF</span> is the raised tint) and the active EXECUTIVE pill; the paper tone of the catalogue.</td></tr><tr><td>Panel Border</td><td class="hex-cell" style="--cell-color:#333740"><code><span class="md-hex" style="--c:#333740">#333740</span></code></td><td>Every <code>border-braun-border</code> hairline separating header, rack rows, stat pillars and footer; also scrollbar thumb.</td></tr><tr><td>Signal Orange</td><td class="hex-cell" style="--cell-color:#FF5400"><code><span class="md-hex" style="--c:#FF5400">#FF5400</span></code></td><td>Brand square in the logo, focus ring on the search input, primary &#39;2-MIN EXECUTIVE BRIEFING&#39; button, active rack row&#39;s left border, negative-figure emphasis.</td></tr><tr><td>ET66 Calculator Yellow</td><td class="hex-cell" style="--cell-color:#F4B400"><code><span class="md-hex" style="--c:#F4B400">#F4B400</span></code></td><td>Breakeven pillar value, the left accent bar on the breakeven callout, section marker dot on the amortization calculator.</td></tr><tr><td>Indicator Green</td><td class="hex-cell" style="--cell-color:#10B981"><code><span class="md-hex" style="--c:#10B981">#10B981</span></code></td><td>Quorum LED (<code>.animate-led</code> pulse), net-recovery figures, 3-year savings bar and the &#39;ALL HYPERVISOR VMS NOMINAL&#39; footer line.</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Two Google families: <code>Plus Jakarta Sans</code> (400-800) for all prose and headings, and <code>Chivo Mono</code> (300-700, italic 400) mapped to Tailwind <code>font-mono</code> for every label, number, spec code and button. The header&#39;s fallback list also names JetBrains Mono and Consolas, but the loaded web font is Chivo Mono.</p>
+<p>The display face is used tight (<code>tracking-tight</code>) and heavy (extrabold) for the hero, and the mono face carries all technical identity: <code>BRAUN INDUSTRIAL SPEC // 1U MULTI-TENANT NODE</code>, <code>APPLIANCE V8.2</code>, <code>TNB DRAW</code>, seat presets. Labels are 9-10px uppercase with wide tracking; figures are 2xl bold mono so they align like a calculator display. Nothing is rounded - <code>rounded-none</code> and <code>rounded-sm</code> (2px) are the only radii.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Surfaces are flat fills with a 1px <code><span class="md-hex" style="--c:#333740">#333740</span></code> border and no blur shadows; depth comes from <code>shadow-braun-btn</code> (<code>inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 <span class="md-hex" style="--c:#0D0E10">#0D0E10</span></code>) on buttons and <code>shadow-braun-pressed</code> on active states, so a press physically moves 1-2px. The body carries a 24px <code>.industrial-grid</code> of 2% white hairlines, standing in for the concrete texture of the reference tiles without an image asset.</p>
+<p>Hardware cues: <code>.speaker-grille</code> is a 6px radial-dot field used as a vent texture beside the rack header; the slider thumb is a 14x20px cream rectangle with a hard 1px black edge and a specular inset highlight; the status LEDs use <code>shadow-[0_0_8px_<span class="md-hex" style="--c:#10B981">#10B981</span>]</code> with a 2.4s opacity pulse (<code>@keyframes led-blink</code>). Scrollbars are 5px with a chassis track.</p>
+<p>Density: the hero and stat band keep wide <code>p-5</code>/<code>p-8</code> breathing room, while rack rows and checkbox rows are <code>p-2.5</code>-<code>p-3</code> with 9-11px type and <code>divide-y</code> hairlines - a deliberately split register between the brochure and the machine.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Braun radio / calculator chassis</strong></td><td>Matte charcoal body, no radii, single orange accent on the one functional control</td><td class="hex-cell" style="--cell-color:#121315"><code>body</code> at <span class="md-hex" style="--c:#121315">#121315</span> with <code>bg-braun-chassis</code> panels, <code>rounded-none</code>/<code>rounded-sm</code> only, and <span class="md-hex" style="--c:#FF5400">#FF5400</span> reserved for the primary briefing button, active preset and selected rack row.</td></tr><tr><td><strong>Rams push-button with tactile travel</strong></td><td>Button body with hard bottom shadow and specular top highlight</td><td class="hex-cell" style="--cell-color:#0D0E10"><code>shadow-braun-btn</code> (<code>inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 <span class="md-hex" style="--c:#0D0E10">#0D0E10</span></code>) plus <code>active:translate-y-0.5</code> on every primary action.</td></tr><tr><td><strong>Appliance ventilation grille</strong></td><td>Densely perforated dot field next to the model name</td><td class="hex-cell" style="--cell-color:#2d313a"><code>.speaker-grille</code> - <code>radial-gradient(circle, <span class="md-hex" style="--c:#2d313a">#2d313a</span> 1.2px, transparent 1.2px)</code> at <code>6px 6px</code>, 12x4 element at 40% opacity in the rack header.</td></tr><tr><td><strong>Physical rocker / toggle switch</strong></td><td>Sliding thumb that fills with signal orange when on</td><td class="hex-cell" style="--cell-color:#FF5400"><code>.rocker-switch</code> markup: checked state fills <code>input + .rocker-track</code> with <span class="md-hex" style="--c:#FF5400">#FF5400</span> and translates <code>.rocker-thumb</code> 18px to a cream thumb.</td></tr><tr><td><strong>Calculator keypad slider (ET66)</strong></td><td>Rectangular knob on a thin track with a black edge</td><td class="hex-cell" style="--cell-color:#ECE9E2"><code>input[type=range]</code> thumb 14x20px <code><span class="md-hex" style="--c:#ECE9E2">#ECE9E2</span></code>, <code>border: 1px solid <span class="md-hex" style="--c:#121315">#121315</span></code>, <code>border-radius: 1px</code>, on a 6px <span class="md-hex" style="--c:#24272D">#24272D</span> track with a <span class="md-hex" style="--c:#333740">#333740</span> border.</td></tr><tr><td><strong>Synthetic Logistics 024 barcode bands</strong></td><td>Dense mono strings and stacked numerals</td><td>Rack rows print <code>MEM: 1024 MB</code> chips and <code>PORT: 8080</code> codes in 9-10px Chivo Mono, and the header bar stacks <code>QUORUM</code>, <code>TNB DRAW</code>, <code>DIGITAL SST</code> readouts as bordered micro-chips.</td></tr><tr><td><strong>Safety Orange hazard band on a black spread</strong></td><td>A saturated band used only for the critical label</td><td>Orange only reaches full saturation on the <code>[ARCHITECTURAL FORMULATION 01]</code> pill (with <code>bg-braun-orangeMuted</code> at 10% and <code>border-braun-orange/30</code>) and the primary CTA.</td></tr><tr><td><strong>Concrete texture of the reference prints</strong></td><td>Grain and grout lines behind the object</td><td><code>.industrial-grid</code> - two 1px linear gradients at <code>rgba(255,255,255,0.02)</code> on a 24px grid, applied to <code>&lt;body&gt;</code>.</td></tr><tr><td><strong>Metered equipment spec plate</strong></td><td>Serial, power draw and voltage engraved in mono</td><td>Sticky header readouts: <code>QUORUM: 23 / 23 OK</code>, <code>TNB DRAW: 65W @ RM 24.10/MO</code>, <code>DIGITAL SST: 0% EXEMPT</code>, with the <code>POWER CYCLE</code> action producing a <code>WARM CYCLING...</code> label for 900ms.</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Hardware Spec Header</strong></td><td>Sticky <code>&lt;header&gt;</code> with the logo square, <code>APPLIANCE V8.2</code> chip, three telemetry chips (<code>#quorum-stat</code>, TNB draw, SST), an EXECUTIVE / SYSADMIN mode toggle (<code>#view-exec-btn</code>, <code>#view-sys-btn</code>) and a <code>POWER CYCLE</code> button wired to <code>rebootSimulation()</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Guest Services Rack</strong></td><td>Left <code>&lt;aside&gt;</code> listing 12 mounted services rendered by <code>renderServicesList()</code> into <code>#service-list-container</code>, each row with an online LED, hook copy, the SaaS it replaces and a memory chip; filtered live by <code>#service-search</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Hero Dispatch</strong></td><td>The <code>THE POWER OF A DATACENTER.</code> headline block with the spec pill, body paragraph and three hardware buttons: two-minute briefing, launch Nextcloud cluster, download PDP-A audit PDF (all routed through <code>triggerAction()</code>).</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Stat Pillars</strong></td><td>Three-column band: live ticking tax saved (<code>#live-tax-saved</code>, +1-3 every 3.8s), sovereign isolation 100.0%, and breakeven <code>#matrix-breakeven-banner</code> with the retained-per-month line, all updated by <code>calculateFinancials()</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Seat Selector</strong></td><td>Headcount module with MICRO / GROWING / MID-MARKET preset buttons (<code>#preset-5</code>, <code>#preset-15</code>, <code>#preset-50</code>), the linear <code>#seat-slider</code> (1-100) and a live <code>#seat-display</code> orange badge.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Cloud Replacement Checklist</strong></td><td>Four <code>.accent-braun-orange</code> checkboxes (<code>#check-office</code>, <code>#check-accounting</code>, <code>#check-storage</code>, <code>#check-auto</code>) that each price a seat- or company-based SaaS bill and call <code>calculateFinancials()</code> on change.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Amortization Ledger</strong></td><td>Right-hand card with gross SaaS incl. 8% SST, homelab OpEx, net monthly recovery, tiered CapEx (<code>#calc-capex-tier</code>), a yellow-barred breakeven callout and the 3-year cumulative bar.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Hardware Runbook Inspector</strong></td><td>Bottom section populated by <code>renderInspector()</code>: service identity, the displaced cloud product, SLA uptime, container port and an <code>OPEN SERVICE CONSOLE</code> button that flashes <code>ROUTING TO ...</code> in the quorum chip.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Status Ticker Footer</strong></td><td>Footer strip with daemon LED, RAM 14.2/32 GB, <code>STORAGE: 4.8 TB ZFS RAID-Z1</code> and the design credit <code>DIETER RAMS 1968 / BRAUN ET66</code>.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<ul><li><code>appliance_ui/references/neo-brutalist-tile-1.webp</code> — Tall orange, black and bone wayfinding bands: a giant &#39;024&#39;, a barcode logistics label, a polymer-50 specification card and an F4 routing-gate ticket on concrete.</li><li><code>appliance_ui/references/neo-brutalist-tile-2.webp</code> — A black-and-orange &#39;SAFETY HAZARD OVERRIDE MODULE&#39; poster: giant 024 numeral, plotted data stream, boarding-pass barcode block.</li><li><code>appliance_ui/references/neo-brutalist-tile-3.webp</code> — An open black data dossier spread titled &#39;DARK NODE&#39; with a white grid and an orange &#39;ISOLATION_PROTOCOL&#39; band.</li><li><code>appliance_ui/references/neo-brutalist-tile-4.webp</code> — A printed &#39;Synthetic Logistics / DESIGN &amp; DATA BIENNALE 024&#39; cargo-receipt ticket with barcode strips and an orange access-control zone.</li><li><code>appliance_ui/references/neo-brutalist-tile-5.webp</code> — A cylindrical concrete wayfinding wrap reading &#39;ZONE F -&gt; / SECTOR G-9&#39; with an orange arrow band and barcodes.</li><li><code>appliance_ui/references/neo-brutalist-tile-6.webp</code> — A black SL24 access card on a lanyard, orange clearance sticker, laid on a tank-tread texture.</li><li><code>appliance_ui/references/neo-brutalist-tile-7.webp</code> — The &#39;Logistics Manifesto&#39; editorial page: 12-column grid plate, embossed SL24, orange hex labels and macro photographs of hardware.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The full single-file appliance console: Tailwind config, industrial CSS utilities, header, rack, calculator, ledger, inspector and the service registry plus financial engine in vanilla JS.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The brand story is Malaysian (TNB tariff, 8% Digital SST, PDPA 2010, MYR), so the padding figures and the <code>RM</code> currency are part of the design, not placeholders.</li><li>The EXECUTIVE / SYSADMIN toggle only restyles the two pill buttons (<code>setViewMode</code>); it does not switch a data view or hide any panel.</li><li><code>DOWNLOAD AUDIT PDF (PDPA-2010)</code> does not generate a PDF - it writes <code>EXPORTING PDF...</code> into the quorum chip for 1.5 seconds.</li><li><code>OPEN SERVICE CONSOLE</code> and <code>POWER CYCLE</code> are both simulations that write a status string into <code>#quorum-stat</code> and restore it on a timer.</li><li>The <code>fontFamily</code> comment mentions Inter/JetBrains Mono but the loaded families are Plus Jakarta Sans and Chivo Mono.</li><li>The <code>references/</code> folder holds only the neo-brutalist art tiles; there are no appliance product photographs.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

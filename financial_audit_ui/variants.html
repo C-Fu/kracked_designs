@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create an interactive HTML mockup for a forensic financial audit ledger that compares perpetual foreign SaaS rental with one-time depreciable on-premise hardware capital. Style it as a strict neo-brutalist printed dossier: pure black borders, zero rounded corners, oversized tabular figures, inverted black-and-white blocks and a printable audit memo, with Malaysian digital tax (SST) and PDPA 2010 framing.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the Forensic Financial Audit Ledger README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="financial_audit_ui" aria-label="Open the Forensic Financial Audit Ledger README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,279 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/financial_audit_ui/index.html" aria-label="Preview Audit Ledger — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Audit Ledger mockup file">Open</a>
-        <a href="README.md" aria-label="Open the Forensic Financial Audit Ledger README">README</a>
+        <a href="README.md" data-readme="financial_audit_ui" aria-label="Open the Forensic Financial Audit Ledger README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="financial_audit_ui" data-readme-title="Forensic Financial Audit Ledger" data-readme-raw="README.md"><h1 id="forensic-financial-audit-ledger">Forensic Financial Audit Ledger</h1>
+<p>A Malaysian software-tax audit statement built as a neo-brutalist paper dossier: zero-radius tables, 2px black rules, tabular ringgit figures, a hard-shadow audit table and a printable memo.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create an interactive HTML mockup for a forensic financial audit ledger that compares perpetual foreign SaaS rental with one-time depreciable on-premise hardware capital. Style it as a strict neo-brutalist printed dossier: pure black borders, zero rounded corners, oversized tabular figures, inverted black-and-white blocks and a printable audit memo, with Malaysian digital tax (SST) and PDPA 2010 framing.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>The reference images are pages from a neo-brutalist brand system (SYNTHETIC LOGISTICS SL24) - type specimen, colour scheme, logotype - filed under <code>references/</code> and used for their black-plus-orange-stamp graphic language rather than for any audit content.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>This page is a printed document that can be operated. The status banner reads [AUDIT-LEGAL] MALAYSIAN PDPA 2010 SOVEREIGNTY REPORT with a reference number and a 23/23 quorum, the headline is FORENSIC BALANCE-SHEET AUDIT in a heavy Syne caps face, and the sections are numbered like exhibits: Table 1.0, Schedule C, Diagram 2.0, Schedule D. Everything is set as if it were going to be stapled, stamped and filed.</p>
+<p>The design language is strict neo-brutalism, and the strictness is enforced in CSS rather than by convention: * { border-radius: 0 !important; } kills every rounding on the page, and borders are 2px or 4px solid of the ink colour only. There are no soft shadows; the only shadow is the 3px hard offset on .btn-brutal, which grows to 4px on hover and collapses to zero while the button translates 2px into the page. Inversion is the key action state: black blocks become white, and the elevation is done with typography, rules and fill blocks rather than depth.</p>
+<p>The page supports a true reverse mode, .dark-monolith, which swaps the entire token set - paper white becomes <span class="md-hex" style="--c:#080808">#080808</span>, ink becomes <span class="md-hex" style="--c:#f4f4f5">#f4f4f5</span>, the accent orange shifts from <span class="md-hex" style="--c:#ff5500">#ff5500</span> to <span class="md-hex" style="--c:#ff6622">#ff6622</span> - so the dossier can be read as a white-on-black audit. Yellow (<span class="md-hex" style="--c:#fff01f">#fff01f</span>) is reserved for the one thing that must be seen first: the live cumulative-savings counter, the net-retained figure and the breakeven milestone.</p>
+<p>The content is a working model: seven SaaS line items with unit costs and seat multipliers, an 8% SST layer, a power opex figure, a one-time capex band that steps with headcount, a breakeven horizon, a 36-month recovery and a seven-node fleet ledger. It is a spreadsheet that refuses to look like one.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Paper</td><td class="hex-cell" style="--cell-color:#f8f9fa"><code><span class="md-hex" style="--c:#f8f9fa">#f8f9fa</span></code></td><td>page background (--bg-color) and the sheet the dossier is printed on</td></tr><tr><td>Panel</td><td class="hex-cell" style="--cell-color:#ffffff"><code><span class="md-hex" style="--c:#ffffff">#ffffff</span></code></td><td>every section card and table cell body (--panel-bg), kept white so the 2px rules do all the separating</td></tr><tr><td>Ink</td><td class="hex-cell" style="--cell-color:#000000"><code><span class="md-hex" style="--c:#000000">#000000</span></code></td><td>all borders, text and the black highlight blocks (--border-color / --highlight-bg); the only structural colour</td></tr><tr><td>Evidence Yellow</td><td class="hex-cell" style="--cell-color:#fff01f"><code><span class="md-hex" style="--c:#fff01f">#fff01f</span></code></td><td>the live savings counter, the net-retained box and the breakeven figure - the marks a reader must find first (--accent-yellow)</td></tr><tr><td>Countdown Orange</td><td class="hex-cell" style="--cell-color:#ff5500"><code><span class="md-hex" style="--c:#ff5500">#ff5500</span></code></td><td>the SST-avoided subtotal and the crossover tag on the accrual plot (--accent-orange)</td></tr><tr><td>Annotation Grey</td><td class="hex-cell" style="--cell-color:#71717a"><code><span class="md-hex" style="--c:#71717a">#71717a</span></code></td><td>secondary captions, footnotes and axis labels (--muted-gray)</td></tr><tr><td>Rule Grey</td><td class="hex-cell" style="--cell-color:#e4e4e7"><code><span class="md-hex" style="--c:#e4e4e7">#e4e4e7</span></code></td><td>thin internal grid rules inside tables where 2px would be too loud (--grid-line)</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Syne (700/800) is the display face and is used only for the headline and the few section headings that need a poster voice - wide, slightly condensed caps that hold up at 3xl to 5xl. Space Grotesk (500/700/900) carries body copy and sub-headings. JetBrains Mono is the document face: every label, table header, figure, footnote and button caption, with font-variant-numeric: tabular-nums (.tabular-numbers) so columns of ringgit values align digit for digit. Uppercase mono labels with wide tracking are what make the page read as an audit rather than a landing page.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is enterprise and fully tabular: a masthead, a headcount calibrator with four presets and a raw slider, a seven-column audit table with a subtotal footer, a four-box ledger with a breakeven banner, a 36-month plot with a verdict box, a seven-row fleet accordion and a footer statement.</p>
+<p>Materials are paper and ink. Fills are flat (<span class="md-hex" style="--c:#ffffff">#ffffff</span>, <span class="md-hex" style="--c:#000000">#000000</span>, <span class="md-hex" style="--c:#fff01f">#fff01f</span>), borders are 2px or 4px solid black with no radius, and the range input is a stark 8px track with a rectangular 24x16 thumb. There is a print stylesheet: @media print forces white paper, black ink, hides .no-print controls and removes every shadow, so RECONCILE / PRINT AUDIT MEMO produces a clean hand-out of the actual numbers.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Statutory audit report</strong></td><td>A filed report has a reference, a quorum and a legal banner</td><td>An inverted status bar with [AUDIT-LEGAL], the PDPA 2010 line, REF: AUD-2026-MYS-KL01 and [QUORUM: 23/23 ONLINE]</td></tr><tr><td><strong>Numbered exhibits</strong></td><td>Audit evidence is tabled and scheduled</td><td>Sections labelled like a filing: Table 1.0, Schedule C (capital recovery), Diagram 2.0 (accrual plot) and Schedule D (appliance fleet)</td></tr><tr><td><strong>Strict neo-brutalism</strong></td><td>No rounding, no gradients, no soft shadows</td><td>* { border-radius: 0 !important; } with 2px/4px black borders and a single hard 3px offset shadow on buttons</td></tr><tr><td><strong>Physical button press</strong></td><td>A stamp or stapler moves the paper</td><td>.btn-brutal translates -1px on hover with a 4px shadow, then +2px on active with the shadow removed</td></tr><tr><td><strong>Inverted evidence blocks</strong></td><td>Key findings are printed white-on-black</td><td>Black highlight bars for table headers and status rows, and a reverse .dark-monolith theme that swaps every token for a black dossier</td></tr><tr><td><strong>Ringgit figures</strong></td><td>Money in an audit is columnar</td><td>.tabular-numbers sets tabular-nums in JetBrains Mono so every deca-decimal value lines up down the table and the ledger</td></tr><tr><td><strong>Live accrual</strong></td><td>Savings keep accumulating while the report is open</td><td>A 3.5s setInterval adds 1 to 3 ringgit to the [CUMULATIVE SOFTWARE TAX RETRACTED] counter, from a starting figure of RM 2,000,034</td></tr><tr><td><strong>36-month accrual plot</strong></td><td>A verdict needs one diagram</td><td>An SVG on a 360px viewBox draws a red cloud-cumulative line, a current-colour homelab amortised line, dashed month calipers and an orange crossing marker with a [BE: Mx] label</td></tr><tr><td><strong>Printable memo</strong></td><td>Audit output is a document you hand over</td><td>window.print() on [REC] PRINT AUDIT MEMO, with a print stylesheet that strips shadows and colour blocks for black-on-white output</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Audit Masthead</strong></td><td>The 4px-bordered header: inverted status banner (PDPA, reference, quorum), the HL.MY monogram, the FORM 10-K SOVEREIGN INFRASTRUCTURE LEDGER kicker and the FORENSIC BALANCE-SHEET AUDIT headline in Syne.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Live Savings Counter</strong></td><td>The bordered panel with [CUMULATIVE SOFTWARE TAX RETRACTED (20+ SMES)] and #live-tax-counter in yellow-orange tabular figures, incremented by the accrual ticker.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Audio &amp; Reverse Controls</strong></td><td>The no-print control pair: #btn-audio toggling the mechanical click SFX label between ON and MUTED, and #btn-contrast flipping the dark-monolith theme.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Headcount Calibrator</strong></td><td>VARIABLE 01: a range slider from 1 to 100 units, a [CURRENT AUDIT SIZE: N SEATS] yellow tag, and four .btn-brutal presets for 05 MICRO / 15 SME / 50 MID-CORP / 100 CAMPUS.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>SaaS Replacement Matrix</strong></td><td>[TABLE 1.0] with seven columns (#, SaaS service and alternative, sovereign on-prem replacement, unit cost, gross monthly, 8% SST, interception status) rendered into #audit-table-body.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Interceptor Toggle Row</strong></td><td>The per-row toggle (toggleSaaSRow) that strikes a service from the audit and immediately recomputes the table footer, ledger and plot.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Table Subtotal Footer</strong></td><td>The [AUDIT FINDING NOTE 04] block beside the three-line subtotal: NET DISPLACED SOFTWARE BILL, + 8% DIGITAL SST AVOIDED in orange, and the underlined GROSS CLOUD TENANCY LEAKAGE.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Capital Recovery Ledger</strong></td><td>SCHEDULE C: four bordered boxes (monthly cloud drain, local electricity opex, the yellow net-retained box, and the one-time capex with its tier label), then the breakeven banner with the 36-month recovery.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Accrual Plot</strong></td><td>[DIAGRAM 2.0] the inline SVG #brutalist-chart with month calipers, a cloud line, a homelab line, a yellow crossing square and the crossover tag, followed by the legend and the [FORENSIC SUMMARY VERDICT].</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Action Row</strong></td><td>The two heavy CTAs: [+] RECONCILE LEDGER (recalculates and alerts the quorum) and [REC] PRINT AUDIT MEMO (calls window.print()).</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Sovereign Fleet Accordion</strong></td><td>[SCHEDULE D] seven node rows; expanding one reveals port binding, memory RSS, PDPA status, an operational runbook and a [LAUNCH APPLICATION SOCKET] button.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Statement Footer</strong></td><td>The closing rule: MALAYSIA SOVEREIGN REPOSITORY, ISO/IEC 27001 AUDIT SPEC, PDPA 2010 100% and the [END OF STATEMENT] NO CLOUD LEAKAGE DETECTED stamp.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<ul><li><code>financial_audit_ui/references/neo-brutalist-dossier-214844.png</code> — 02. OBJECTIVE page: a galvanised kinetic anchor photographed on black, with an orange OBJECT panel and technical readouts; the source of the orange-on-black evidence-block idea.</li><li><code>financial_audit_ui/references/neo-brutalist-dossier-214932.png</code> — 03. LOGOTYPE page: SL24 set in a heavy grotesk with the numeral in orange, plus the three typeface cards; the source of the oversized display type and mono annotation pairing.</li><li><code>financial_audit_ui/references/neo-brutalist-dossier-214959.png</code> — 04. COLOR SCHEME page: three swatch cards for ORANGE, WHITE and GRAPHITE with hex tables; the reference for using a single warm accent against near-black.</li><li><code>financial_audit_ui/references/neo-brutalist-dossier-215020.png</code> — Letterpress block (MASSIVE GLYPH // SL24-MANIFEST) photographed with an orange GLYPH STATUS//OK data panel; the reference for heavy physical type and small mono status grids.</li><li><code>financial_audit_ui/references/neo-brutalist-dossier-215050.png</code> — Type specimen page: a full character set on black with orange page numbers; the reference for tabular, mono-set figures.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The full audit: masthead with live counter, headcount calibrator, seven-row SaaS matrix with toggles, capital recovery ledger, SVG accrual plot with verdict, seven-node fleet accordion, footer and the accounting engine, audio synthesis and print logic.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>Another HomeLAB.my page; it shares the SaaS catalogue and electricity figure with the tape-deck and CAD builds but frames the numbers as a formal audit with SST and PDPA language.</li><li>The .dark-monolith reverse mode satisfies the same role the other pages give a theme toggle, but it is styled by swapping the tokens on a body class rather than by two separate designs.</li><li>The live savings counter is decorative arithmetic: it starts at RM 2,000,034 and adds a random 1 to 3 ringgit every 3.5 seconds regardless of the seat count or the audit table.</li><li>Launching a fleet node and reconciling the ledger both end in a JavaScript alert, so the mockup reports completion through the browser&#39;s native dialog rather than an in-page toast.</li><li>The references are pages of a brand-system presentation, not screenshots of this audit page, so they document the graphic language (black field, orange stamp, graphite and white) rather than the final layout.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

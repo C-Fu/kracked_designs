@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create an interactive HTML mockup for a weather telemetry relay platform (WTRP) styled as a physical desktop instrument. Build it around a Teenage Engineering style product aesthetic: warm off-white plastic, tactile orange keys, a metal dot-matrix grille, milled seams and small status LEDs, with dense monospaced sensor data laid out on a glass display.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the WTRP — Weather Telemetry Relay Platform README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="teenage_engineering_ui" aria-label="Open the WTRP — Weather Telemetry Relay Platform README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,278 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/teenage_engineering_ui/index.html" aria-label="Preview Relay Platform — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Relay Platform mockup file">Open</a>
-        <a href="README.md" aria-label="Open the WTRP — Weather Telemetry Relay Platform README">README</a>
+        <a href="README.md" data-readme="teenage_engineering_ui" aria-label="Open the WTRP — Weather Telemetry Relay Platform README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="teenage_engineering_ui" data-readme-title="WTRP - Weather Telemetry Relay Platform" data-readme-raw="README.md"><h1 id="wtrp---weather-telemetry-relay-platform">WTRP - Weather Telemetry Relay Platform</h1>
+<p>A weather station dashboard built like a Teenage Engineering hardware appliance: a warm off-white chassis, orange keys, a dot-matrix speaker grille and a glass instrument panel.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create an interactive HTML mockup for a weather telemetry relay platform (WTRP) styled as a physical desktop instrument. Build it around a Teenage Engineering style product aesthetic: warm off-white plastic, tactile orange keys, a metal dot-matrix grille, milled seams and small status LEDs, with dense monospaced sensor data laid out on a glass display.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>The reference image is a cut-out product shot of the Teenage Engineering EP-133 K.O. II sampler, filed descriptively as <code>references/teenage-engineering-ep-133-ko-ii.avif</code>.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>This mockup does not draw a dashboard on a background; it draws a device. The whole page is one appliance: a warm off-white chassis (<span class="md-hex" style="--c:#E4E4E2">#E4E4E2</span>) with a recessed inner frame, milled panel seams, four corner screws and a large perforated speaker grille, inside which the actual weather interface is mounted behind glass. The conceit is consistent - the UI has a bezel, keys, knobs, LEDs and a grille, and the data lives on a screen that is part of the machine.</p>
+<p>The visual grammar is industrial product design, not skeuomorphic imitation. Nothing pretends to be a real photograph: edges are 1-2px lines, shadows are short and hard, and controls are drawn as flat shapes with a single highlight. The material hierarchy is carried by tone - chassis (<span class="md-hex" style="--c:#E4E4E2">#E4E4E2</span>) at the top, the inner frame and recessed modules one step darker (<span class="md-hex" style="--c:#DCDCD9">#DCDCD9</span>, <span class="md-hex" style="--c:#D6D6D3">#D6D6D3</span>), and the instrument glass near-black (<span class="md-hex" style="--c:#111214">#111214</span>) so every readout is light-on-dark.</p>
+<p>The accent system is a four-LED palette borrowed from hardware status lights: orange (<span class="md-hex" style="--c:#F24E1E">#F24E1E</span> / <span class="md-hex" style="--c:#FF5500">#FF5500</span>) for the primary action and the active key, green (<span class="md-hex" style="--c:#38C149">#38C149</span>) for OK status, crimson (<span class="md-hex" style="--c:#E11D48">#E11D48</span>) for alerts, cyan (<span class="md-hex" style="--c:#38BDF8">#38BDF8</span>) and amber (<span class="md-hex" style="--c:#F59E0B">#F59E0B</span>) for secondary channels. Orange is the only colour used on large surfaces; the rest appear as dots, bars and 1px rules at small sizes, which is exactly how status LEDs behave on real equipment.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Chassis</td><td class="hex-cell" style="--cell-color:#E4E4E2"><code><span class="md-hex" style="--c:#E4E4E2">#E4E4E2</span></code></td><td>the page and the outer appliance body; the warm off-white of the reference product</td></tr><tr><td>Inner Frame</td><td class="hex-cell" style="--cell-color:#DCDCD9"><code><span class="md-hex" style="--c:#DCDCD9">#DCDCD9</span></code></td><td>the recessed .chassis-inner-frame that holds all modules, plus key faces</td></tr><tr><td>Recessed Well</td><td class="hex-cell" style="--cell-color:#D6D6D3"><code><span class="md-hex" style="--c:#D6D6D3">#D6D6D3</span></code></td><td>the .recessed-module fills, the sensor card bodies and the grille plate</td></tr><tr><td>Instrument Glass</td><td class="hex-cell" style="--cell-color:#111214"><code><span class="md-hex" style="--c:#111214">#111214</span></code></td><td>the display area, speaker grille holes and key legends - the ink of the machine</td></tr><tr><td>Signal Orange</td><td class="hex-cell" style="--cell-color:#F24E1E"><code><span class="md-hex" style="--c:#F24E1E">#F24E1E</span></code></td><td>the active hardware key (.active-orange), primary controls and the rotary knob cap</td></tr><tr><td>Hot Orange</td><td class="hex-cell" style="--cell-color:#FF5500"><code><span class="md-hex" style="--c:#FF5500">#FF5500</span></code></td><td>hover states, the expanding-momentum trace and the live badge</td></tr><tr><td>LED Green</td><td class="hex-cell" style="--cell-color:#38C149"><code><span class="md-hex" style="--c:#38C149">#38C149</span></code></td><td>OK status dots, the telemetry stream&#39;s &#39;system nominal&#39; indicator</td></tr><tr><td>LED Crimson</td><td class="hex-cell" style="--cell-color:#E11D48"><code><span class="md-hex" style="--c:#E11D48">#E11D48</span></code></td><td>alert dots, the over-threshold weather card and negative deltas</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Three faces, each with one job. Space Grotesk (700/800 where used) draws headings, the product&#39;s nameplate and the hardware key legends, giving the wide geometric look of printed equipment labels. Inter carries body copy and card labels for readability at small sizes. JetBrains Mono carries every number, timestamp, station code and log line, and it is what makes the data read as telemetry rather than prose. Labels are uppercase 10-11px with wide tracking, mirroring silkscreen print on a device.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is enterprise: a header with brand, nav and live status; a hero panel with seven sensor cards; a hardware console row of keys, knobs and the grille; a 7-segment style display; a streamed log; and a file modal. Each region is a separate recessed well so the eye can tell which part of the machine it is on.</p>
+<p>Surfaces are drawn, not textured, but they behave like plastic. .panel-seam is a 1px light line above a 1px dark line, which is the cheapest convincing way to imply a milled joint. Hard key shadows are 0 2px 0 with a second dark edge for the key travel. The 160-hole grille is generated by repeating .grille-hole at 6-7px spacing inside a 16-column grid, and the instrument glass adds a faint diagonal sheen so the display reads as a panel behind glass.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Appliance chassis</strong></td><td>A consumer sampler is a solid body with seams, screws and a recessed face</td><td class="hex-cell" style="--cell-color:#E4E4E2">A <span class="md-hex" style="--c:#E4E4E2">#E4E4E2</span> body wrapping a .chassis-inner-frame offset by inset shadows, with .panel-seam hairlines and four .screw-cap discs in the corners</td></tr><tr><td><strong>Speaker grille</strong></td><td>A perforated metal field that reads as &#39;audio&#39; at a glance</td><td class="hex-cell" style="--cell-color:#D6D6D3">A 16-column grid of 160 .grille-hole dots at 6-7px spacing on a <span class="md-hex" style="--c:#D6D6D3">#D6D6D3</span> plate, concentrated behind the brand nameplate</td></tr><tr><td><strong>Hardware keys</strong></td><td>Physical keys with travel and a selected state</td><td>.hw-key with 0 2px 0 shadow travel; .active-orange and .active-dark flip face and legend colour when pressed or selected</td></tr><tr><td><strong>Instrument glass display</strong></td><td>Data lives behind a glass window in the body</td><td class="hex-cell" style="--cell-color:#111214">.instrument-glass gives a near-black <span class="md-hex" style="--c:#111214">#111214</span> field with a soft sheen overlay; all readouts inside are light on dark and set in mono</td></tr><tr><td><strong>Status LEDs</strong></td><td>Small indicator lights on a device front panel</td><td>8px rounded dots in led-green, led-crimson, led-cyan and led-amber, some with a slow pulse animation for live channels</td></tr><tr><td><strong>Rotary encoder</strong></td><td>A knurled knob sets the selected parameter</td><td>.rotary-knob-white and .rotary-knob-orange are drawn as discs with knurl lines; clicking cycles the parameter selection instead of dragging</td></tr><tr><td><strong>Sensor cards</strong></td><td>Each weather channel is a labelled module on the face</td><td>Seven .sensor-card wells (TEMP, HUM, PRESS, WIND, RAIN, SOLAR, UV) in a grid; .selected raises one card and switches the display to it</td></tr><tr><td><strong>Live telemetry stream</strong></td><td>A machine that keeps printing status lines</td><td>A .telemetry-scroll log appends a formatted row every 6 seconds via setInterval, each row carrying a coloured accent bar for its severity</td></tr><tr><td><strong>Seven-segment readout</strong></td><td>A numeric display built from segments</td><td>An inline SVG that lights individual segments for the active parameter, matching the segmented look of hardware displays</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Appliance Chassis</strong></td><td class="hex-cell" style="--cell-color:#E4E4E2">The outer body: <span class="md-hex" style="--c:#E4E4E2">#E4E4E2</span> surface, .chassis-inner-frame inset, .panel-seam joints and four .screw-cap corner fasteners, framed so the page reads as a single object on a light backdrop.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Nameplate Header</strong></td><td>The brand row with the WTRP wordmark, the station/region context strip and the live status badge with its pulsing LED dot.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Mode Nav Bar</strong></td><td>Horizontal nav of instrument modes that highlights the current section and drives the context strip beneath it.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Primary Hardware Key</strong></td><td>The large .hw-key/.active-orange orange key that starts and stops the telemetry stream, with pressed travel and a legend that flips colour.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Telemetry Hero Panel</strong></td><td>The instrument-glass hero: current conditions, a large numeric reading and the range controls for 1H / 24H / 7D / 30D.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Sensor Card Grid (.sensor-card)</strong></td><td>Seven data-channel cards, each with a label, value, unit and delta; the .selected card drives the seven-segment display and the chart.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Seven-Segment Display</strong></td><td>The inline SVG segment readout that redraws for whichever parameter is selected, styled as part of the device face.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Trend Chart</strong></td><td>A line chart for the selected range with a hover crosshair that reports the point value and time at the cursor.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Hardware Console Row</strong></td><td>The row of .hw-key buttons and the two rotary knobs; knob clicks cycle the target parameter while keys toggle modes and overlays.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Speaker Grille Panel</strong></td><td>The #braun-grille 16x16 hole field that anchors the console row and carries the brand engraving.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Telemetry Stream Log</strong></td><td>The .telemetry-scroll panel of time-stamped rows, appended every 6 seconds, each row with a severity accent bar and a monospaced body.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>File Modal</strong></td><td>A .modal-backdrop dialog for opening a record file, closed with the ESC key, with a COPY PAYLOAD button that copies the dialog text via execCommand.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<ul><li><code>teenage_engineering_ui/references/teenage-engineering-ep-133-ko-ii.avif</code> — Product cut-out of the Teenage Engineering EP-133 K.O. II; source of the chassis tone, key colours, grille pattern and seam language.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The full appliance: chassis, header, mode nav, hero, seven sensor cards, console row with keys, knobs and grille, seven-segment display, chart, telemetry log, modal and the script that drives stream, hover and knob behaviour.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The reference file is an AVIF renamed from the original download; the manifest note for this folder records that Phase 2 gave it a descriptive name.</li><li>The PAUSE key stops new log lines from being appended, but the UTC clock in the header keeps ticking - the pause is about the data stream, not the whole device.</li><li>The chart&#39;s x-axis label list has seven entries while the plotted series carries twenty-five points, so labels and samples do not line up one-to-one.</li><li>The seven sensor cards cover one weather channel each but the prompt&#39;s &#39;relay platform&#39; never exposes a second station, so there is no station-switching flow to test.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Now do a Star Wars Empire UI UX html interface mockup for web elements. Take great care in the strong colors, box design, font style, etc</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the First Order UI Component Kit README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="first_order_ui" aria-label="Open the First Order UI Component Kit README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,7 +118,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/first_order_ui/index.html" aria-label="Preview Component Kit — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Component Kit mockup file">Open</a>
-        <a href="README.md" aria-label="Open the First Order UI Component Kit README">README</a>
+        <a href="README.md" data-readme="first_order_ui" aria-label="Open the First Order UI Component Kit README">README</a>
       </div>
     </article>
 <article class="row">
@@ -79,10 +130,294 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/first_order_ui/bridge-console.html" aria-label="Preview Bridge Console — bridge-console in the catalogue viewer">Preview</a>
         <a href="bridge-console.html" aria-label="Open Bridge Console mockup file">Open</a>
-        <a href="README.md" aria-label="Open the First Order UI Component Kit README">README</a>
+        <a href="README.md" data-readme="first_order_ui" aria-label="Open the First Order UI Component Kit README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="first_order_ui" data-readme-title="Star Wars Imperial &amp; First Order Bridge Tactical Consoles" data-readme-raw="README.md"><h1 id="star-wars-imperial--first-order-bridge-tactical-consoles">Star Wars Imperial &amp; First Order Bridge Tactical Consoles</h1>
+<p>This repository contains interactive HTML/CSS/JS mockups and a modular UI component kit inspired by the Galactic Empire (<em>Return of the Jedi</em> / <em>The Empire Strikes Back</em>) and First Order (<em>Star Wars: The Last Jedi</em> — <em>Supremacy</em> Red Alert command pit and <em>Finalizer</em> high-contrast monochrome aesthetics) bridge consoles.</p>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Now do a Star Wars Empire UI UX html interface mockup for web elements. Take great care in the strong colors, box design, font style, etc</p></blockquote>
+<p>Of the four prompts below, this is the one <code>mockups.json</code> records for the theme; the other three are the refinements that produced the bridge console page and the component kit.</p>
+<h2 id="1-prompts--architectural-translations">1. Prompts &amp; Architectural Translations</h2>
+<h3 id="11-galactic-empire-bridge-tactical-console-rotj--esb-spec-77-b">1.1 Galactic Empire Bridge Tactical Console (ROTJ / ESB Spec 77-B)</h3>
+<h4 id="prompt">Prompt</h4>
+<blockquote class="md-prompt"><p>Now do a Star Wars Empire UI UX html interface mockup for web elements. Take great care in the strong colors, box design, font style, etc</p></blockquote>
+<h4 id="key-highlights--features-of-the-star-wars-imperial-bridge-console">Key Highlights &amp; Features of the Star Wars Imperial Bridge Console</h4>
+<ol><li><strong>Asymmetric First Order / ROTJ Housing Design</strong>:<ul><li>Replicates the chamfered geometric bezel (<code>clip-path: polygon(...)</code>) with angled upper-left telemetry wings, recessed panel mounts, authentic imperial bolt fixtures, and status pill arrays (<code>CYAN</code>, <code>CRIMSON</code>, <code>AMBER</code>, <code>WHITE</code>).</li><li>Integrated authentic graphic elements directly from the reference sheet: the <code>▲▼▲▼▲▼</code> alternating chevron status dividers, the <code>▷──○──◁</code> coordinate tracker, and dynamic military telemetry barcode streams.</li></ul></li><li><strong>Imperial Vector Visuals &amp; Color Palette</strong>:<ul><li>High-contrast Imperial Crimson (<code><span class="md-hex" style="--c:#ff1e38">#ff1e38</span></code>), Deep Obsidian (<code><span class="md-hex" style="--c:#08090b">#08090b</span></code>), Console Slate (<code><span class="md-hex" style="--c:#12141a">#12141a</span></code>), Cyan indicators (<code><span class="md-hex" style="--c:#3fe0d0">#3fe0d0</span></code>), and Amber alert accents (<code><span class="md-hex" style="--c:#ff9f1c">#ff9f1c</span></code>).</li><li>Authentic SVG wireframe schematic of an <strong>Imperial-II Star Destroyer / Dreadnought</strong> with a rotating tactical radar beam sweep and concentric targeting reticles.</li></ul></li><li><strong>Interactive Subsystem Targeting</strong>:<ul><li>Clickable tactical hardpoints on the Star Destroyer: <strong>KDM Deflector Domes</strong>, <strong>Command Bridge Tower</strong>, <strong>Ventral Launch Hangar</strong>, <strong>Heavy Turbolasers</strong>, and <strong>Ion Engine Sublight Cluster</strong>, each updating live target telemetry and vulnerability diagnostics.</li></ul></li><li><strong>Tactile Bridge Audio Engine &amp; Modes</strong>:<ul><li>Synthesizer (Web Audio API) generates iconic vintage bridge terminal blips, relay switch clicks, target lock-on hums, and the classic <strong>Red Alert Klaxon</strong> pulse (with audio mute toggle).</li><li>Interactive <strong>Red Alert / Amber / Standard</strong> battle condition states with bridge strobe feedback.</li><li>Interactive 12-key targeting numeric keypad, tactical mode switcher (<code>INTERCEPT</code>, <code>ORBITAL</code>, <code>HYPER</code>, <code>SURVEY</code>), and a toggleable CRT phosphor scanline overlay.</li></ul></li></ol>
+<h3 id="12-first-order-dual-screen-bridge-tactical-console-dark-red--light-white-modes">1.2 First Order Dual-Screen Bridge Tactical Console (Dark Red &amp; Light White Modes)</h3>
+<h4 id="prompt-1">Prompt</h4>
+<blockquote class="md-prompt"><p>Now do the Last Jedi&#39;s html mockup, dark version with the big red borders, and light version with the big white borders.</p></blockquote>
+<h4 id="key-architectural--stylistic-details-matching-the-last-jedi">Key Architectural &amp; Stylistic Details Matching <em>The Last Jedi</em></h4>
+<ol><li><strong>Both Distinct Themes with Instant Toggle</strong>:<ul><li><strong>Dark Red Border Mode</strong>: Recreates the <em>Supremacy</em> bridge command pit under red alert with heavy glowing crimson borders (<code><span class="md-hex" style="--c:#ff122b">#ff122b</span></code>), deep obsidian insets (<code><span class="md-hex" style="--c:#140306">#140306</span></code>), and amber/cyan status pill accents.</li><li><strong>Light White Border Mode</strong>: Recreates the pristine First Order aesthetic featuring thick, stark white chamfered frame borders (<code><span class="md-hex" style="--c:#f0f4f8">#f0f4f8</span></code>), high-contrast dark chassis, and monochrome vector displays.</li></ul></li><li><strong>Dual-Screen Layout &amp; Vector Schematics (Faithful to Film Stills)</strong>:<ul><li><strong>Left Display</strong>: The octagonal radar emitter hub firing an oscillating vector radar cone sweep across polar coordinate gridlines and range rings, complete with authentic <code>[ r00 - r0 ]</code> telemetry tags.</li><li><strong>Right Display</strong>: The dual concentric target lock-on reticles with Aurebesh center glyphs (<code>OK</code>, <code>77</code>), dual satellite sensor rings, horizontal guide tracks, and the complex right-side polygon emitter basket.</li><li><strong>Center Pillar</strong>: Vertical dividing column housing the authentic 8-indicator LED light array (white, cyan, alert red, and amber).</li></ul></li><li><strong>Interactive Control Deck</strong>:<ul><li>Segmented lightbar banks, live barcode telemetry ticker, and interactive controls to cycle target locks, calibrate sensor velocity, manual radar ping targeting, and toggle battle alarm klaxons with Web Audio API sound synthesis.</li></ul></li></ol>
+<h3 id="13-modular-first-order-ui-component-library">1.3 Modular First Order UI Component Library</h3>
+<h4 id="prompt-2">Prompt</h4>
+<blockquote class="md-prompt"><p>From this html mockup that you generated earlier, create another html mockup that splits the elements into typical UI components - buttons, boxes, etc. preserve the component&#39;s interactivity</p></blockquote>
+<h4 id="key-features--material-translations">Key Features &amp; Material Translations</h4>
+<ol><li><strong>Global Design System Header &amp; Category Filter</strong>:<ul><li>Includes the First Order crest, live <code>DARK RED BORDER</code> (<code><span class="md-hex" style="--c:#ff122b">#ff122b</span></code>) / <code>LIGHT WHITE BORDER</code> (<code><span class="md-hex" style="--c:#f0f4f8">#f0f4f8</span></code>) theme switcher, Web Audio API synthesizer toggle, Battle Alarm klaxon, and instant category tabs.</li></ul></li><li><strong>Buttons &amp; Tactile Switches</strong>:<ul><li>Showcases <code>.tlj-btn</code> (<code>1.5px</code> solid theme border, dark slate <code><span class="md-hex" style="--c:#0d0f15">#0d0f15</span></code> substrate, <code>Share Tech Mono</code> 700 weight, full fill inversion on hover), <code>.tlj-btn.active</code>, glyph-suffixed action buttons (<code>CYCLE TARGET [↻]</code>), stateful multi-step toggles (<code>SWEEP FREQ</code>, <code>AUDIO</code>, <code>BATTLE ALARM</code>), and segmented switcher groups.</li></ul></li><li><strong>Boxes, Housings &amp; Frame Containers</strong>:<ul><li>Breaks out <code>.heavy-tlj-housing</code> (<code>4px</code> structural border with deep crimson/obsidian <code><span class="md-hex" style="--c:#140306">#140306</span></code> substrate and dual outer/inset phosphor glow), <code>.outer-bezel-step</code> (<code>2px</code> trim), <code>.thick-cutout-border</code> (<code>3.5px</code> monitor aperture surround with inner white <code>2px</code> corner reticle brackets), recessed <code>SEC_01</code> hardware slots, and an interactive <code>.crt-monitor</code> card with a live <code>3px</code> scanline and <code>6px</code> RGB aperture grille toggle.</li></ul></li><li><strong>Status Indicators, LEDs &amp; Lightbar Banks</strong>:<ul><li>Interactive <code>.lightbar-pill</code> illuminated acrylic bar bulbs (<code>box-shadow: 0 0 8px currentColor</code> + inner specular highlight), <code>BANK_01</code>–<code>BANK_04</code> horizontal modules, and the 8-node vertical dividing pillar with machined slotted hardware fasteners.</li></ul></li><li><strong>Vector Display Widgets &amp; Telemetry</strong>:<ul><li>Standalone interactive <strong>Octagonal Radar Emitter</strong> (click anywhere for manual coordinate pings, pause/resume, or adjust sweep speed) and <strong>Concentric Gyro Target Reticle</strong> (lock/unlock counter-rotating <code>18s</code> CW / <code>12s</code> CCW sunburst rings and cycle core glyph codes), plus bracketed telemetry badges, live target readouts, and an optical barcode stream.</li></ul></li></ol>
+<h3 id="14-unified-design-system-specification-galactic_empire_first_order_bridge_tactical_consoles_design_systemmd">1.4 Unified Design System Specification (<code>galactic_empire_first_order_bridge_tactical_consoles_design_system.md</code>)</h3>
+<h4 id="prompt-3">Prompt</h4>
+<blockquote class="md-prompt"><p>Now generate a complete DESIGN.md design system document for both the Imperial Bridge Tactical Console and First Order Bridge Tactical Console (this one for both light and dark mode)</p></blockquote>
+<h4 id="key-design-system-architecture--material-tokens">Key Design System Architecture &amp; Material Tokens</h4>
+<ul><li><strong>Color Tokens &amp; Substrate Hierarchy</strong>: Formalized CSS custom property architectures (<code>--emp-obsidian-black</code>, <code>--emp-crimson-core</code>, <code>--fo-red-border</code>, <code>--fo-white-border</code>) mapping CRT phosphor dispersion, chassis bevels, and multi-color hardware bulb states.</li><li><strong>Typography &amp; Micro-Copy</strong>: Standardized <code>Orbitron</code> (display headers &amp; registry stamps), <code>Rajdhani</code> (tactical controls), and <code>Share Tech Mono</code> (coordinate streams, bracketed tags <code>[ r00 - r0 ]</code>, procedural pipe barcodes, and directional chevrons <code>▲▼▲▼▲▼</code>).</li><li><strong>Procedural Audio &amp; CRT Shaders</strong>: Documented the Web Audio API synthesizer ADSR envelopes (terminal beeps, relay clicks, radar sweeps, and klaxons) alongside the <code>3px</code>/<code>6px</code> linear-gradient CRT scanline overlay.</li></ul>
+<hr>
+<h2 id="design-language">Design Language</h2>
+<p>Both pages are one console family seen in two lights. Everything is built out of four materials: a nearly black chassis, a structural border that is either crimson or white, phosphor text on a screen, and small solid bulbs. No corner is rounded beyond 2px, no surface has a gradient softer than a bevel, and every control is a bordered rectangle that inverts when you touch it. The result reads as hardware from a film bridge rather than as a web app in a sci-fi costume: labels are bracketed, numbers are fraction-like, and the only animated things are sweeps, strobes and glows.</p>
+<p>The two modes are not a light theme and a dark theme of one palette. They are two physical sets: the <em>Supremacy</em> command pit under red alert (a <code>4px</code> glowing crimson perimeter around burgundy-black plates) and a <em>Finalizer</em> station draped in stark white baffles (the same geometry with the border turned to <code><span class="md-hex" style="--c:#f0f4f8">#f0f4f8</span></code>). The screens stay dark in both modes, so the theme switch changes the frame, never the phosphor.</p>
+<p>The pages define no Tailwind theme extension; every colour below is a literal hex in the page stylesheet, and the TSDS document repeats the same values as named custom properties.</p>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Crimson Core</td><td class="hex-cell" style="--cell-color:#FF122B"><code><span class="md-hex" style="--c:#FF122B">#FF122B</span></code></td><td>The theme border, active fills, alert LEDs and the pressed state of every <code>.tlj-btn</code>.</td></tr><tr><td>Obsidian Plate</td><td class="hex-cell" style="--cell-color:#140306"><code><span class="md-hex" style="--c:#140306">#140306</span></code></td><td>The dark-red chassis and bay ground under the crimson bezel.</td></tr><tr><td>Screen Black</td><td class="hex-cell" style="--cell-color:#07070A"><code><span class="md-hex" style="--c:#07070A">#07070A</span></code></td><td>The interior of both display bays behind the radar and reticle vector art.</td></tr><tr><td>White Baffle</td><td class="hex-cell" style="--cell-color:#F0F4F8"><code><span class="md-hex" style="--c:#F0F4F8">#F0F4F8</span></code></td><td>The light-mode perimeter border in place of crimson.</td></tr><tr><td>Chassis Grey</td><td class="hex-cell" style="--cell-color:#12151B"><code><span class="md-hex" style="--c:#12151B">#12151B</span></code></td><td>The light-mode chassis and the secondary control shelf.</td></tr><tr><td>Cyan Link</td><td class="hex-cell" style="--cell-color:#3FE0D0"><code><span class="md-hex" style="--c:#3FE0D0">#3FE0D0</span></code></td><td>Shield, hyperspace and confirmation indicators; the radar cone&#39;s cooler accents.</td></tr><tr><td>Alert Amber</td><td class="hex-cell" style="--cell-color:#FF9F1C"><code><span class="md-hex" style="--c:#FF9F1C">#FF9F1C</span></code></td><td>Sub-system warnings, reactor heat and the amber pill in every lightbar bank.</td></tr><tr><td>Muted Slate</td><td class="hex-cell" style="--cell-color:#8D97AB"><code><span class="md-hex" style="--c:#8D97AB">#8D97AB</span></code></td><td>Secondary labels, inactive LED sockets and the lighter of the bracket tags.</td></tr></tbody></table>
+<p><strong>Typography.</strong> Orbitron is the display face: wide, geometric, squared, used for headers and registry stamps. Rajdhani carries tactical controls and body copy, and Share Tech Mono carries every coordinate, bracketed tag, barcode and readout. All type is uppercase, and the smallest sizes are tracked out as if they were stencilled on a bezel.</p>
+<p><strong>Density &amp; Materials.</strong> The console is dense and symmetric: a stepped top hood, two display bays divided by an eight-bulb pillar, then a tiered shelf of lightbar banks and buttons. Depth comes from layered box-shadows and inset borders rather than blur or translucency, so each plate looks like a separate machined block bolted to the one behind it. The only texture is the CRT layer: a repeating linear-gradient scanline and a vertical aperture-grille pattern, both at a few pixels, which give the screens their phosphor grain.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Structural border</strong></td><td>A heavy perimeter that frames the whole console</td><td class="hex-cell" style="--cell-color:#ff122b"><code>--theme-border-color</code> as a <code>4px</code> border with a matching outer glow, wired to <code>.heavy-tlj-housing</code> and toggled between <code><span class="md-hex" style="--c:#ff122b">#ff122b</span></code> and <code><span class="md-hex" style="--c:#f0f4f8">#f0f4f8</span></code></td></tr><tr><td><strong>Chamfered plates</strong></td><td>Angled corners on panels and bezels</td><td><code>.heavy-tlj-housing</code>, <code>.outer-bezel-step</code> and <code>.thick-cutout-border</code> stack <code>2px</code> and <code>3.5px</code> trims with clipped corners to form stepped monitor apertures</td></tr><tr><td><strong>Telemetry slots</strong></td><td>Recessed rectangles with small lamps above the screens</td><td>The stepped top hood: two inset slots either side of a centre row of palette pills in cyan, crimson, amber and white</td></tr><tr><td><strong>Octagonal radar hub</strong></td><td>Eight-sided emitter with concentric rings and a sweeping cone</td><td><code>#radarVectorSvg</code> polar grid, range ticks and scan volume, driven by an oscillating cone and clickable pings</td></tr><tr><td><strong>Gyro reticles</strong></td><td>Concentric target rings with a central Aurebesh code</td><td>A pair of counter-rotating rings (<code>18s</code> clockwise, <code>12s</code> counter-clockwise) around a glyph that cycles between codes</td></tr><tr><td><strong>Vertical light pillar</strong></td><td>Eight lamps between the two bays</td><td>An eight-slot LED stack whose alert lamp pulses and whose cyan lamp confirms the data link</td></tr><tr><td><strong>Physical push buttons</strong></td><td>Squared keys that sink and flash when pressed</td><td><code>.tlj-btn</code>: <code>1.5px</code> theme border, dark slate fill, mono label, instant inversion on hover and a <code>0.97</code> scale on press</td></tr><tr><td><strong>Film console barks</strong></td><td>Klaxons and terminal blips</td><td>The Web Audio oscillator engine behind the alarm button, with a mute toggle beside it</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p><code>index.html</code> is the component kit (title <code>First Order UI Component Kit // Design System Showcase</code>) and <code>bridge-console.html</code> is the Last Jedi console (title <code>First Order Bridge Tactical Console // The Last Jedi</code>). The sections below name the classes as they are spelled in the pages.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Theme Header &amp; Mode Switch</strong></td><td>The First Order crest, <code>#btnRedMode</code> and <code>#btnWhiteMode</code>, the <code>#audioLed</code> audio toggle and <code>#klaxonBtn</code> alarm, all present in both pages.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Component Category Filter</strong></td><td>Kit only: tabs that filter the showcase between buttons, boxes, indicators, widgets and telemetry.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Tactile Button Library</strong></td><td><code>.tlj-btn</code> in default, <code>.active</code>, glyph-suffixed, multi-step toggle and segmented group forms; the bridge console ships them as CYCLE TARGET, SWEEP FREQ, CALIBRATE SENSORS and the alarm trigger.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Housing &amp; Bezel Containers</strong></td><td><code>.heavy-tlj-housing</code>, <code>.outer-bezel-step</code>, <code>.thick-cutout-border</code> and <code>.crt-monitor</code>, the four ways the system frames a block of content.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Lightbar Banks &amp; Pill Array</strong></td><td><code>.lightbar-pill</code> bulbs in four banks, the eight-lamp centre pillar, and the stepped top hood of the bridge console.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Octagonal Radar Emitter</strong></td><td>The left bay: polar grid, range ticks, oscillating cone, intercept marker and click-to-ping markers, with pause and sweep-speed controls.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Concentric Gyro Reticles</strong></td><td>The right bay: two guided-ring decks, satellite targets, emitter basket and an animated oscilloscope path, with lock toggle and glyph cycling.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Barcode Telemetry Strip</strong></td><td><code>#barcodeStream</code>, the scrolling procedural pipe-barcode ticker with bracketed range tags.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Command Toast</strong></td><td><code>#toast</code>, a top-layer message that reports the last action instead of using <code>alert()</code>.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>The theme archives no external images. Its only reference artefact is the design-system document that formalises the two consoles:</p>
+<ul><li><code>galactic_empire_first_order_bridge_tactical_consoles_design_system.md</code> in this folder: the Tactical Systems Design System (TSDS), covering typography, both colour palettes, chassis geometry, the component inventory, animation keyframes, the audio engine and a compliance matrix.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code>: the modular UI component kit. A global header with theme, audio and alarm controls, a category filter, then five showcase sections for buttons, boxes, indicators, vector widgets and telemetry.</li><li><code>bridge-console.html</code>: the <em>The Last Jedi</em> bridge console. Stepped hood, dual display bays around the light pillar, tiered control shelf and the procedural audio engine.</li><li><code>galactic_empire_first_order_bridge_tactical_consoles_design_system.md</code>: the TSDS document described under Reference Material.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li><code>mockups.json</code> records only <code>index.html</code> and <code>bridge-console.html</code> for this theme and lists no reference images, which matches the folder.</li><li>The Imperial console described in the first prompt and in section 3 of the TSDS is not shipped as a page here; the Imperial palette survives in the TSDS document and the First Order pages inherit its mono type and glyph language.</li><li>The kit&#39;s cards carry no <code>data-component</code> attributes: the &quot;clear separation&quot; is done with headings, numbered showcase sections and the category filter, not with machine-readable tokens.</li><li>The wording &quot;Automated 12-key targeting numeric keypad&quot; and &quot;clickable tactical hardpoints on a Star Destroyer&quot; in the lists above describe the Imperial console that the TSDS specifies, not elements present in <code>bridge-console.html</code> or <code>index.html</code>; neither page contains a keypad or a ship schematic.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create a interactive html mockup for a personal branding website using Microsoft&#39;s Metro UI styling.</blockquote>
     <div class="meta">
       <span class="badge">consumer</span>
-      <a href="README.md" aria-label="Open the Metro UI Personal Branding Portfolio README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="metro_ui" aria-label="Open the Metro UI Personal Branding Portfolio README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,270 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/metro_ui/index.html" aria-label="Preview Start Screen Portfolio — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Start Screen Portfolio mockup file">Open</a>
-        <a href="README.md" aria-label="Open the Metro UI Personal Branding Portfolio README">README</a>
+        <a href="README.md" data-readme="metro_ui" aria-label="Open the Metro UI Personal Branding Portfolio README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="metro_ui" data-readme-title="Metro UI Personal Branding Portfolio" data-readme-raw="README.md"><h1 id="metro-ui-personal-branding-portfolio">Metro UI Personal Branding Portfolio</h1>
+<p>An interactive, single-file HTML mockup for a personal branding website designed in Microsoft&#39;s authentic <strong>Metro UI (Windows 8 / Windows Phone 8 Modern UI)</strong> design language.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create a interactive html mockup for a personal branding website using Microsoft&#39;s Metro UI styling.</p></blockquote>
+<hr>
+<h2 id="key-features--material-translations">Key Features &amp; Material Translations</h2>
+<ul><li><strong>Authentic Windows 8 / WP8 Modern UI Language:</strong> Sharp <code>0px</code> corners, zero drop shadows, deep obsidian canvas (<code><span class="md-hex" style="--c:#111111">#111111</span></code>), ultra-light <code>Segoe UI</code> typography, and high-contrast solid flat color blocks (<code><span class="md-hex" style="--c:#0078D7">#0078D7</span></code>, <code><span class="md-hex" style="--c:#00ABA9">#00ABA9</span></code>, <code><span class="md-hex" style="--c:#E51400">#E51400</span></code>, <code><span class="md-hex" style="--c:#60A917">#60A917</span></code>, <code><span class="md-hex" style="--c:#F0A30A">#F0A30A</span></code>, <code><span class="md-hex" style="--c:#AA00FF">#AA00FF</span></code>).</li><li><strong>Panoramic Start Screen &amp; Responsive Stacking:</strong> Supports horizontal mouse-wheel scrolling, click-and-drag panning, and bottom hub jump links on desktop, while cleanly stacking vertically on mobile viewports.</li><li><strong>Interactive Live Tiles &amp; 3D Press Tilt:</strong> Small (<code>1×1</code>), Medium (<code>2×2</code>), Wide (<code>4×2</code>), and Large (<code>4×4</code>) tiles arranged into five thematic hubs (<strong>Identity &amp; Telemetry</strong>, <strong>Featured Projects</strong>, <strong>Expertise &amp; Stack</strong>, <strong>Writing &amp; Field Notes</strong>, and <strong>Connect &amp; Actions</strong>) with automatic multi-face vertical cycling, crisp <code>2px</code> semi-transparent hover borders, and 3D perspective press tilt on click or touch.</li><li><strong>Full-Screen Metro App Views:</strong> Clicking any tile slides open a full-screen Metro detail blade with the signature circular <code>←</code> back button (<code>44px</code> diameter, <code>2px</code> white ring) and <code>Esc</code> key dismissal.</li><li><strong>Windows 8 Charm Bar &amp; Live Personalization:</strong> Hovering the right screen edge (or clicking <strong>Charms</strong> in the top-right header) slides out the Charm Bar (<code>Search</code>, <code>Hubs</code>, <code>Start</code>, <code>Share</code>, <code>Settings</code>) for real-time tile filtering, hub navigation, live identity previewing, and instant accent theme switching (Cobalt, Teal, Crimson, Amber, Violet).</li><li><strong>Direct Dispatch &amp; Toast Notifications:</strong> Includes a one-click email copy action, interactive CV/Resume preview with print support, a functional direct message form, and Windows 8 top-right slide-in toast notifications.</li></ul>
+<hr>
+<h2 id="design-language">Design Language</h2>
+<p>The page is a Start screen, not a website. A fixed dark canvas, a single-line product of hubs scrolling horizontally, and one square per item. Every tile is a solid colour field; nothing sits on a card, nothing floats, and nothing is rounded. The only decoration inside a tile is a white glyph or a large thin numeral, and the only depth is the press tilt that briefly gives a tile a third dimension when you touch it. If Windows 8 did not ship that control, it is not on this page.</p>
+<p>The palette is Microsoft&#39;s own: the dark Cobalt, Teal, Lime, Amber, Crimson, Violet and Steel accents are defined once as custom properties and reassigned to <code>--accent-primary</code> when the theme changes in the Charm Bar settings, so the whole screen re-lives in a single variable. The obsidian canvas stays black in every theme because Metro never had a light mode. Typography is Segoe UI with Open Sans as the web fallback: headings are thin at weight 200, hub titles sit at 300, and everything else is regular, because the content is supposed to do the shouting, not the type.</p>
+<p>There is one exception to the square rule and it is deliberate: live tiles, the project view, the charm bar and the app blade use translucency and motion. Everything static stays flat, so the handful of moving things read as the system&#39;s own chrome.</p>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Obsidian Canvas</td><td class="hex-cell" style="--cell-color:#111111"><code><span class="md-hex" style="--c:#111111">#111111</span></code></td><td>The panorama background and the fixed footer bar.</td></tr><tr><td>Surface</td><td class="hex-cell" style="--cell-color:#1D1D1D"><code><span class="md-hex" style="--c:#1D1D1D">#1D1D1D</span></code></td><td>Blade panels and inset surfaces inside full-screen app views.</td></tr><tr><td>Charcoal</td><td class="hex-cell" style="--cell-color:#2D2D30"><code><span class="md-hex" style="--c:#2D2D30">#2D2D30</span></code></td><td>Secondary chrome, dividers and neutral tiles.</td></tr><tr><td>Cobalt</td><td class="hex-cell" style="--cell-color:#0078D7"><code><span class="md-hex" style="--c:#0078D7">#0078D7</span></code></td><td>The default accent: active filter pill, primary action tiles and the rebindable theme colour.</td></tr><tr><td>Teal</td><td class="hex-cell" style="--cell-color:#00ABA9"><code><span class="md-hex" style="--c:#00ABA9">#00ABA9</span></code></td><td>Identity and telemetry hub tiles.</td></tr><tr><td>Lime</td><td class="hex-cell" style="--cell-color:#60A917"><code><span class="md-hex" style="--c:#60A917">#60A917</span></code></td><td>Projects hub accent and success-ish tiles.</td></tr><tr><td>Amber</td><td class="hex-cell" style="--cell-color:#F0A30A"><code><span class="md-hex" style="--c:#F0A30A">#F0A30A</span></code></td><td>Writing hub accent and highlight tiles.</td></tr><tr><td>Crimson</td><td class="hex-cell" style="--cell-color:#E51400"><code><span class="md-hex" style="--c:#E51400">#E51400</span></code></td><td>Connect hub accent and destructive or alert tiles.</td></tr><tr><td>Violet</td><td class="hex-cell" style="--cell-color:#AA00FF"><code><span class="md-hex" style="--c:#AA00FF">#AA00FF</span></code></td><td>Expertise hub accent and the alternative live theme.</td></tr></tbody></table>
+<p><strong>Typography.</strong> Segoe UI first, then Open Sans, then the system sans; never a display face. The hierarchy is purely weight and size (<code>metro-h1</code> at 200, hub titles at 300, body at 400) with slightly negative tracking on the large sizes, which is exactly how the Windows 8 Start screen set &quot;Start&quot; beside a wall of tiles.</p>
+<p><strong>Density.</strong> Dense and gridded. Tiles snap to a <code>--tile-unit</code> of 74px with an 8px gap, and every item is one, two or four units wide, so the screen reads as a mosaic. Information is small inside large tiles: a label, a glyph, and sometimes a single number, rather than paragraphs.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Windows 8 Start screen</strong></td><td>A horizontally panned mosaic of solid tiles under a thin &quot;Start&quot; title</td><td>Five <code>hub-section</code> groups inside a horizontally scrolling <code>#panorama-viewport</code> with click-drag panning and wheel support</td></tr><tr><td><strong>Live tiles</strong></td><td>A square that flips or cycles its face while it is on screen</td><td>Automatic multi-face vertical cycling controlled by <code>#toggle-live-tiles-btn</code>, with a status indicator in the header</td></tr><tr><td><strong>Tile sizing</strong></td><td>Small, medium, wide and large squares</td><td><code>.tile-sm</code> <code>1x1</code>, <code>.tile-md</code> <code>2x2</code> and <code>.tile-lg</code> <code>4x4</code> tiles on the 74px <code>--tile-unit</code> grid with an 8px gap, plus tall and wide variants on the hub grids</td></tr><tr><td><strong>Press feedback</strong></td><td>A tile dips under the finger on touch</td><td>3D perspective press tilt on click or touch, with a crisp 2px semi-transparent hover border</td></tr><tr><td><strong>Charm Bar</strong></td><td>A right-edge strip of five system charms</td><td><code>#metro-charm-bar</code> revealed from the right edge or the header button, with Search, Hubs, Start, Settings panes plus Share (copy the page URL) and a Charms shortcut</td></tr><tr><td><strong>App activation</strong></td><td>A tile expands into a full-screen view with a back arrow</td><td><code>#metro-app-view</code> blade with the 44px circular back button and Escape dismissal</td></tr><tr><td><strong>Personalisation</strong></td><td>An accent-colour chooser in PC Settings</td><td>The Settings charm pane rebinds <code>--accent-primary</code> live across Cobalt, Teal, Crimson, Amber and Violet, and edits the identity name and role</td></tr><tr><td><strong>Start-up notification</strong></td><td>A top-right Windows toast</td><td><code>#metro-toast</code> slide-in notification for copy, send and action confirmations</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>Both references live beside this README:</p>
+<p><a class="md-img" href="references/metro-tiles.webp">Windows 8.1 Start screen</a></p>
+<ul><li><code>metro_ui/references/metro-tiles.webp</code>: the Windows 8.1 Start screen with a mixed mosaic of small, medium, wide and large tiles on a photographic backdrop. It supplies the tile grid, the colour family and the glyph-per-tile convention.</li><li><code>metro_ui/references/metrodrupal-screenshot.jpg</code>: the MetroDrupal theme page, a web page built from Metro tiles. It supplies the header tile bar, the circular numbered steps, the colour-blocked sections and the giant circular arrow back buttons that the app views reuse.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code>: the complete single-file Start screen, panorama, five hubs, live tiles, app blades, Charm Bar with search, hubs, start, share and settings, toast system and inline state script.</li><li><code>references/metro-tiles.webp</code>: the Start screen reference.</li><li><code>references/metrodrupal-screenshot.jpg</code>: the MetroDrupal reference.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

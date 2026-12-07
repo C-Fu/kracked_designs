@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Generate a one page html mockup of an SGI IRIX 6.5 4Dwm workstation desktop, teal-grey Motif chrome with beveled panels and indigo title bars, including a few open application windows for AI reference.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the SGI IRIX 6.5 // 4Dwm Sovereign Workstation README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="irix_ui" aria-label="Open the SGI IRIX 6.5 // 4Dwm Sovereign Workstation README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,280 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/irix_ui/index.html" aria-label="Preview 4Dwm Desktop — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open 4Dwm Desktop mockup file">Open</a>
-        <a href="README.md" aria-label="Open the SGI IRIX 6.5 // 4Dwm Sovereign Workstation README">README</a>
+        <a href="README.md" data-readme="irix_ui" aria-label="Open the SGI IRIX 6.5 // 4Dwm Sovereign Workstation README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="irix_ui" data-readme-title="SGI IRIX 6.5 // 4Dwm Sovereign Workstation // HomeLAB.my" data-readme-raw="README.md"><h1 id="sgi-irix-65--4dwm-sovereign-workstation--homelabmy">SGI IRIX 6.5 // 4Dwm Sovereign Workstation // HomeLAB.my</h1>
+<p>A faithful Silicon Graphics 4Dwm desktop pretending to be an SME&#39;s financial workstation: teal-grey Motif chisels, indigo title bars and two windows, one a file manager and one an ROI ledger.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Generate a one page html mockup of an SGI IRIX 6.5 4Dwm workstation desktop, teal-grey Motif chrome with beveled panels and indigo title bars, including a few open application windows for AI reference.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>No reference images are archived. The reference is the SGI IRIX 6.5 4Dwm desktop itself: a stippled teal root window, a Motif toolchest bar, and square-bevelled windows with indigo title bars.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The page is a simulated operating-system desktop, not a dashboard on a branded background. The <code>&lt;body&gt;</code> carries the classic SGI stipple (a 4px <code>radial-gradient</code> dot field) on <code>--sgi-bg: <span class="md-hex" style="--c:#2d4852">#2d4852</span></code>, a sticky Motif toolchest bar sits on top, and the content is two overlapping-but-side-by-side application windows with title bars, menu strips, sunken wells and status footers. It is believable enough that a user instinctively reaches for the minimize/maximize/close buttons.</p>
+<p>The bevel is the entire design system. <code>.motif-outset</code> (light top-left, dark bottom-right, 2px) raises buttons and frames; <code>.motif-inset</code> inverts it to sink text fields, list wells and display readouts; <code>.motif-inset-deep</code> (black inset with light bottom edge) is used for the big financial panel. Active buttons flip their borders and gain a 2px padding nudge plus a darker <code><span class="md-hex" style="--c:#3b545e">#3b545e</span></code> fill, which is exactly the &#39;pressed&#39; look of Motif widgets.</p>
+<p>The colour story is teal-grey chrome with indigo for the application accent: the file manager title bar is <code><span class="md-hex" style="--c:#153c4d">#153c4d</span></code> (dark teal) while the ROI tool&#39;s title bar is <code>--sgi-indigo <span class="md-hex" style="--c:#5c4382">#5c4382</span></code>, and amber <code><span class="md-hex" style="--c:#f8cf48">#f8cf48</span></code> is the readout ink. Cyan <code><span class="md-hex" style="--c:#3fe0d0">#3fe0d0</span></code> is the terminal/link highlight. Nothing is rounded except the desktop stipple dots; the only radii are circles.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Root Teal</td><td class="hex-cell" style="--cell-color:#2D4852"><code><span class="md-hex" style="--c:#2D4852">#2D4852</span></code></td><td><code>body</code> background (with the 4px stipple overlay) - the SGI desktop root window.</td></tr><tr><td>Motif Panel</td><td class="hex-cell" style="--cell-color:#4A6874"><code><span class="md-hex" style="--c:#4A6874">#4A6874</span></code></td><td><code>--sgi-panel</code>: the base fill of every <code>.motif-outset</code>, <code>.motif-btn</code> and window footer.</td></tr><tr><td>Panel Light</td><td class="hex-cell" style="--cell-color:#5D7E8B"><code><span class="md-hex" style="--c:#5D7E8B">#5D7E8B</span></code></td><td>Highlight strips beneath title bars, hover wash on node icons and the icon grid&#39;s raised state.</td></tr><tr><td>Bevel Light</td><td class="hex-cell" style="--cell-color:#8EA8B3"><code><span class="md-hex" style="--c:#8EA8B3">#8EA8B3</span></code></td><td>Top/left 2px border on every raised control and the right/bottom edge of every sunken well.</td></tr><tr><td>Bevel Dark</td><td class="hex-cell" style="--cell-color:#1B2F36"><code><span class="md-hex" style="--c:#1B2F36">#1B2F36</span></code></td><td>Bottom/right border of raised controls and the top/left edge of sunken wells - the shadow half of the chisel.</td></tr><tr><td>Inset Black</td><td class="hex-cell" style="--cell-color:#060C0E"><code><span class="md-hex" style="--c:#060C0E">#060C0E</span></code></td><td><code>--sgi-bevel-black</code>/well black: the deepest text-well shadow, the graph gutter and the gauge strip background.</td></tr><tr><td>Window Teal</td><td class="hex-cell" style="--cell-color:#153C4D"><code><span class="md-hex" style="--c:#153C4D">#153C4D</span></code></td><td>Active file-manager title bar and the <code>SOVEREIGN-4D</code> workspace pill accent.</td></tr><tr><td>Indigo Title</td><td class="hex-cell" style="--cell-color:#5C4382"><code><span class="md-hex" style="--c:#5C4382">#5C4382</span></code></td><td><code>--sgi-indigo</code>: the ROI tool&#39;s title bar, distinguishing the two windows at a glance.</td></tr><tr><td>Amber Readout</td><td class="hex-cell" style="--cell-color:#F8CF48"><code><span class="md-hex" style="--c:#F8CF48">#F8CF48</span></code></td><td>Seat readout, breakeven value, checked checkbox glyph, active preset label and the key figures in the ROI window.</td></tr><tr><td>Cyan Terminal</td><td class="hex-cell" style="--cell-color:#3FE0D0"><code><span class="md-hex" style="--c:#3FE0D0">#3FE0D0</span></code></td><td>SGI logo cube, workspace dot, ports/paths in the inspector and the <code>WS: SOVEREIGN-4D</code> pill.</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p><code>IBM Plex Sans</code> (400-700) is the Motif UI face and carries all labels and body; <code>Chivo Mono</code> is mapped to <code>.sgi-mono</code> and is used for every readout, port, path, figure and status line. Both are loaded from Google Fonts with a system fallback (<code>-apple-system</code> / monospace).</p>
+<p>The scale is deliberately tight and small: 9-11px for chips and captions, <code>text-xs</code> (12px) for most UI, <code>text-lg</code>/<code>text-xl</code> for the four financial figures. Headings are bold and uppercase rather than large, which matches how Motif balances hierarchy with weight and colour instead of size.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>No images and no blur: every raised surface is four 2-3px borders plus a 1-2px offset shadow (<code>.motif-outset</code> / <code>.motif-outset-deep</code>), every sunken surface is the inverse (<code>.motif-inset</code> / <code>.motif-inset-deep</code>). Each window frame adds Tailwind&#39;s <code>shadow-2xl</code> drop shadow so the two windows sit above the stippled desktop.</p>
+<p>Widget specifics: <code>.sgi-win-btn</code> is an 18x18px square with 1.5px bevels and a <code>_</code> / <code>□</code> / <code>✕</code> glyph; <code>.motif-checkbox</code> is a 16px sunken well that prints a <code>■</code> in amber when checked; the range thumb is a 14x22px raised block with a black margin; the breakeven gauge is 24 flex cells in black-and-colour (<code>.bg-emerald-400</code> / amber / rose) generated by <code>renderGaugeBar()</code>.</p>
+<p>Sound is part of the material language: the workstation is &#39;live&#39; because the toolchest, window buttons and node selection each call <code>playChirp()</code> with a different pitch, and the header&#39;s <code>AUDIO: ON</code> button mutes it. A 1-second <code>startClock()</code> updates <code>#irix-clock</code>.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>IRIX root window</strong></td><td>Stippled teal desktop</td><td class="hex-cell" style="--cell-color:#2d4852"><code>body</code> at <span class="md-hex" style="--c:#2d4852">#2d4852</span> with a <code>radial-gradient(rgba(0,0,0,0.25) 15%, transparent 16%)</code> pattern at <code>4px 4px</code>, and <code>user-select: none</code> so the chrome does not feel like selectable web text.</td></tr><tr><td><strong>Motif toolchest bar</strong></td><td>A row of drop-down buttons on a raised strip</td><td>The sticky <code>&lt;header class=&quot;motif-outset&quot;&gt;</code> with <code>Toolchest ▼ / Desktop ▼ / Selected ▼ / Workspace ▼</code> buttons that chirp on click.</td></tr><tr><td><strong>Window chrome</strong></td><td>Square controls, thick title bar, sunken content well</td><td class="hex-cell" style="--cell-color:#153c4d"><code>.motif-outset-deep</code> frame, an 11px title bar (<code><span class="md-hex" style="--c:#153c4d">#153c4d</span></code> teal or <code><span class="md-hex" style="--c:#5c4382">#5c4382</span></code> indigo), <code>_</code> <code>□</code> <code>✕</code> window buttons, a menu strip and a raised status footer.</td></tr><tr><td><strong>Raised bevel button</strong></td><td>Light top-left, dark bottom-right</td><td class="hex-cell" style="--cell-color:#8ea8b3"><code>.motif-btn</code> with 2px <code><span class="md-hex" style="--c:#8ea8b3">#8ea8b3</span></code> / <code><span class="md-hex" style="--c:#1b2f36">#1b2f36</span></code> borders; <code>:active</code>/<code>.active</code> swaps them and nudges padding 2px for a physical press.</td></tr><tr><td><strong>Sunken text well</strong></td><td>Inverted bevel with dark fill</td><td class="hex-cell" style="--cell-color:#1b2a30"><code>.motif-inset</code> (background <code><span class="md-hex" style="--c:#1b2a30">#1b2a30</span></code>) for every readout, field and list well; <code>.motif-inset-deep</code> (near-black <code><span class="md-hex" style="--c:#0e181c">#0e181c</span></code>) for the big financial panel.</td></tr><tr><td><strong>SGI icon grid file manager</strong></td><td>Icon tiles inside a scroll viewport</td><td><code>#node-grid</code> (<code>grid-cols-2 sm:grid-cols-3 md:grid-cols-4</code>, <code>max-h-[380px] overflow-y-auto</code>) renders seven <code>sovereignNodes</code> as raised <code>motif-outset</code> tiles with an emoji glyph, name and port well.</td></tr><tr><td><strong>Motif checkbox</strong></td><td>Sunken 16px box with a fill glyph</td><td><code>.motif-checkbox</code> draws a <code>■</code> in <code>--sgi-amber</code> via <code>:checked::before</code>; each of the six SaaS rows toggles and recomputes ROI.</td></tr><tr><td><strong>Segmented indicator bar</strong></td><td>Black gutter with coloured cells</td><td><code>#gauge-bar</code> renders 24 flex cells via <code>renderGaugeBar()</code>: emerald for early blocks, amber for 14-18, rose for the last five, representing faster payback as a fuller bar.</td></tr><tr><td><strong>Workstation bell</strong></td><td>A short system chirp on every interaction</td><td><code>playChirp(freq, duration)</code> builds a sine oscillator and gain ramp; pitches rise with window action and node index.</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Toolchest Header</strong></td><td>Sticky raised bar with the SGI cube logo, four toolchest drop-downs, the <code>WS: SOVEREIGN-4D</code> pill, <code>MIPS R12000 @ 400MHz // OCTANE2</code> and <code>ZFS-POOL: 100% SECURE</code> insets, an AUDIO toggle (<code>#btn-audio</code>) and <code>#irix-clock</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>File Manager Window</strong></td><td><code>/usr/people/homelab/appliances</code> window: teal title bar with <code>_</code>/<code>□</code>/<code>✕</code>, a directory strip (<code>/dev/zpool0/sovereign-fleet/</code>, <code>[23 NODES DISCOVERED]</code>), the <code>#node-grid</code> icon view and an <code>IRIX FS: EFS/XFS 64-BIT</code> status footer.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Appliance Icon Tile</strong></td><td>Each node (<code>📁</code>, <code>📖</code>, <code>📑</code>, <code>💼</code>, <code>🖥️</code>, <code>⚡</code>, <code>✏️</code>) is a raised button-style tile with an inset port chip; <code>selectNode(idx)</code> raises it and fills the inspector.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Active Process Inspector</strong></td><td>Below the grid: <code>#inspect-name</code>, <code>#inspect-port</code>, <code>#inspect-replaces</code>, the <code>#inspect-desc</code> well, <code>PROCESS ID / STATE: EXECUTING</code> (<code>#inspect-status</code>) and <code>View Runbook</code> / <code>▶ Execute Binary</code> buttons (<code>triggerNodeAction()</code>).</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>ROI Tool Window</strong></td><td><code>IRIX Tool: SaaS Cost Amortization &amp; ROI Ledger (MYR)</code> with an indigo title bar, a <code>MALAYSIAN 8% DIGITAL SST</code> tax chip and preset buttons <code>Micro (5) / SME (15) / Mid (50)</code> (<code>setSeats()</code>).</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Seat Calibrator</strong></td><td><code>[1] WORKFORCE SEAT HEADCOUNT CALIBRATOR</code> with <code>#seatSlider</code> (1-100) and the amber <code>#seat-readout</code>; <code>handleSeatSlider()</code> recomputes on every input.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>SaaS Replacement Checklist</strong></td><td><code>[2] THIRD-PARTY SAAS REPLACEMENTS</code>, <code>#saas-checklist</code> rendered by <code>renderSaaSChecklist()</code> as six <code>.motif-inset</code> label rows with <code>.motif-checkbox</code>, price in amber and the displaced vendor.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Capital Recovery Audit</strong></td><td><code>.motif-inset-deep</code> panel: <code>#stat-cloud-saas</code> + SST breakdown, local OpEx <code>RM 24.00</code>, <code>#stat-net-monthly</code>, <code>#stat-hardware-capex</code> with <code>#stat-capex-tier</code>, <code>#stat-breakeven-badge</code> and the 24-cell <code>#gauge-bar</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>36-Month Value Strip</strong></td><td>A cyan-bordered callout showing <code>#stat-3yr-cumulative</code> (cloud vs CapEx + OpEx over 36 months) with the explanatory sub-line.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Export Action &amp; Window Footer</strong></td><td><code>[PRINT SGI EXECUTIVE BRIEFING]</code> (<code>triggerExportAudit()</code> -&gt; <code>window.print()</code>), a <code>MATH KERNEL: IEEE-754 DP FLOAT / PDPA AUDITED / SAVINGS: REAL-TIME</code> footer, and the bottom APM dock (<code>uptime: 142 days</code>, <code>23 CLUSTER PROCESSES HEALTHY</code>).</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>Built from the prompt alone; no external reference images are archived for this theme.</p>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The full 4Dwm desktop: Tailwind CDN, a hand-written Motif bevel/stipple/checkbox/slider CSS block, the toolchest header, two windows (file manager and ROI tool), the bottom dock, and the audio engine, node catalog, SaaS checklist and ROI engine in vanilla JS.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The manifest lists <code><span class="md-hex" style="--c:#060C0E">#060C0E</span></code> as a palette token, but in the file it is the <code>--sgi-bevel-black</code> shadow value rather than a visible surface; the visible desktop is <code><span class="md-hex" style="--c:#2D4852">#2D4852</span></code> with <code><span class="md-hex" style="--c:#4A6874">#4A6874</span></code> panels.</li><li><code>playChirp()</code> calls <code>osc.frequency.exponentialRampToTimeConstant?.()</code> and <code>gain.exponentialRampToTimeConstant?.()</code> - those AudioParam methods do not exist, so the optional call is a no-op and the chirp plays at a constant frequency instead of a pitch sweep.</li><li><code>triggerNodeAction(&#39;launch&#39; | &#39;inspect&#39;)</code> uses <code>alert()</code> for both choices; there is no separate runbook view, and no navigation away from the page.</li><li><code>[PRINT SGI EXECUTIVE BRIEFING]</code> calls <code>window.print()</code>; the page has no dedicated print stylesheet, so it prints the dark desktop as-is.</li><li>The file-manager status says <code>7 APPS SHOWN</code> and the directory strip says <code>[23 NODES DISCOVERED]</code>, but the <code>sovereignNodes</code> catalog has seven entries - the 23 is carried-over fleet copy.</li><li>The <code>renderGaugeBar()</code> direction is deliberately inverted (faster payback lights more cells), so a very fast payback fills almost the whole bar in green and a slow one shows only a few red cells.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

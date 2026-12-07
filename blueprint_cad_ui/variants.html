@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create an interactive HTML mockup for a sovereign-cluster amortization and pinout schematic, drawn as a formal CAD / blueprint spec sheet. Use a cyan-blue drafting grid, hairline borders, coordinate rulers, dimension caliper lines, monospaced annotation and an ISO title block with a certification stamp, with a switch to an architectural diazo vellum (whiteprint) variant.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the Sovereign Cluster Blueprint — CAD Spec Sheet README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="blueprint_cad_ui" aria-label="Open the Sovereign Cluster Blueprint — CAD Spec Sheet README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,278 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/blueprint_cad_ui/index.html" aria-label="Preview Spec Sheet — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Spec Sheet mockup file">Open</a>
-        <a href="README.md" aria-label="Open the Sovereign Cluster Blueprint — CAD Spec Sheet README">README</a>
+        <a href="README.md" data-readme="blueprint_cad_ui" aria-label="Open the Sovereign Cluster Blueprint — CAD Spec Sheet README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="blueprint_cad_ui" data-readme-title="Sovereign Cluster Blueprint - CAD Spec Sheet" data-readme-raw="README.md"><h1 id="sovereign-cluster-blueprint---cad-spec-sheet">Sovereign Cluster Blueprint - CAD Spec Sheet</h1>
+<p>A HomeLAB amortisation model drawn as an ISO-style technical drawing: coordinate rulers, dimension calipers, hatch grid, an SVG crossover plot and a certification title block, switchable between cyanotype and diazo vellum.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create an interactive HTML mockup for a sovereign-cluster amortization and pinout schematic, drawn as a formal CAD / blueprint spec sheet. Use a cyan-blue drafting grid, hairline borders, coordinate rulers, dimension caliper lines, monospaced annotation and an ISO title block with a certification stamp, with a switch to an architectural diazo vellum (whiteprint) variant.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>Built from the prompt alone; no drafting scan or reference image is archived for this theme.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The page is a sheet of paper pretending to be engineering. A bordered sheet frame with a coordinate bar on top and a drawing-information bar underneath encloses everything, as if the whole interface were one drawing pulled from a plotter. Inside, the sheet is divided the way a real drawing is: a header with drawing number, revision and confidentiality, then Section A (the parametric amortisation engine), Section B (the system topology and pinout spec) and an ISO title block in the corner with an ORGANISATION / REVISION / CERTIFIED grid.</p>
+<p>Two drawing media are supported and it matters. The default is cyanotype - the classic blue print with pale blue lines on a near-black navy field (<span class="md-hex" style="--c:#070e1c">#070e1c</span>) - and the alternate is diazo vellum, a warm paper (<span class="md-hex" style="--c:#f5f2e9">#f5f2e9</span>) with navy-blue ink. Both are driven entirely by CSS custom properties on :root and overridden by a .diazo-mode class, so the switch repaints the entire sheet, including the SVG plot, without any per-element styling. The build demonstrates a full theme swap through tokens alone, which is a useful pattern to lift.</p>
+<p>The visual grammar comes straight from drafting: a 100px major / 20px minor graph grid behind everything, 1px hairline borders as the only structural line, dimension leader lines made of a bar capped by tick marks, crosshair target marks, dormant measurement labels in uppercase mono, amber for tolerance and warnings, red and green for the two trajectories being compared. There is no depth anywhere: no shadow inside the drawing, no radius inside the sheet, no photography. The single exception is the outer frame, which sits on the page with a backdrop blur.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Cyanotype Navy</td><td class="hex-cell" style="--cell-color:#070e1c"><code><span class="md-hex" style="--c:#070e1c">#070e1c</span></code></td><td>the default sheet background (--cad-bg); also the fill of every inset readout box and the SVG plot bed</td></tr><tr><td>Panel Wash</td><td class="hex-cell" style="--cell-color:#0b172a"><code><span class="md-hex" style="--c:#0b172a">#0b172a</span></code></td><td>the semi-transparent panel tint over the grid (--cad-panel) that keeps text legible while the grid shows through</td></tr><tr><td>Drafting Cyan</td><td class="hex-cell" style="--cell-color:#38bdf8"><code><span class="md-hex" style="--c:#38bdf8">#38bdf8</span></code></td><td>all lines, borders, dimension calipers, node frames and the primary button fill (--cad-line)</td></tr><tr><td>Dim Line</td><td class="hex-cell" style="--cell-color:#1e3a5f"><code><span class="md-hex" style="--c:#1e3a5f">#1e3a5f</span></code></td><td>secondary borders and hairlines that should recede behind the primary cyan (--cad-line-dim)</td></tr><tr><td>Blueprint Ink</td><td class="hex-cell" style="--cell-color:#e0f2fe"><code><span class="md-hex" style="--c:#e0f2fe">#e0f2fe</span></code></td><td>body text and headings on the navy sheet (--cad-text)</td></tr><tr><td>Tolerance Amber</td><td class="hex-cell" style="--cell-color:#f59e0b"><code><span class="md-hex" style="--c:#f59e0b">#f59e0b</span></code></td><td>tolerance warnings, the crossover marker and tag on the trajectory plot, and breakeven figures (--cad-accent)</td></tr><tr><td>Stamped Green</td><td class="hex-cell" style="--cell-color:#34d399"><code><span class="md-hex" style="--c:#34d399">#34d399</span></code></td><td>green trajectory line, grid-locked and signal-lock status, and the CERTIFIED SOVEREIGN stamp (--cad-success)</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Space Grotesk is the sheet&#39;s primary face for headings and prose - geometric, cool, and legible at the large title sizes used for the schematic name. JetBrains Mono (via the .cad-mono class) is the annotation face and carries the drawing number, revision, coordinate readouts, dimension labels, calculation figures and the title block. The rule is strict: anything that describes the drawing is mono and uppercase with wide tracking; only the drawing&#39;s own heading is Grotesk. That split is what makes the page read as a plotted document rather than a website with a blueprint skin.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is enterprise to the point of pastiche: header metadata, a seat caliper, six subsystem rows, six calculation lines, a 36-month vector plot, seven topology nodes with a four-field inspector, general notes and a six-cell title block, all on one sheet.</p>
+<p>The materials are drafting-specific and cheap to build. The grid is four linear-gradients at 100px and 20px with a -1px offset. Hairlines are 1px borders only. Dimension lines are a flex row with pipe-character end caps and a 1px bar between them. The range input is restyled as a drafting slider with a 45-degree rotated square thumb, and the checkbox becomes a .cad-checkbox drawn as a square outline that fills and prints an X when checked. The only glow on the whole page is the slider thumb&#39;s 8px box-shadow.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Drawing sheet</strong></td><td>A technical drawing is a bounded sheet with rulers</td><td>An outer .cad-border frame with a 24px coordinate bar top and bottom (ISO-128-CAD, X/Y coordinates, GRID LOCKED, scale and page number) around the whole interface</td></tr><tr><td><strong>Drafting grid</strong></td><td>Graph paper behind every drawing</td><td>Four fixed linear-gradients at 100px and 20px, offset -1px so the grid sits on resize-safe pixels, tinted by --cad-grid-major and --cad-grid-minor</td></tr><tr><td><strong>Dimension calipers</strong></td><td>Distances are annotated with leader lines and tick ends</td><td>The .dim-line flex row with pipe-character caps and a 1px .dim-line-bar; the seat count is rendered as|&lt;-- 15 USER SEATS --&gt;|in #caliper-display</td></tr><tr><td><strong>Cyanotype and diazo</strong></td><td>Blueprints and whiteprints are two different media</td><td>A .diazo-mode class on the body overrides twenty CSS custom properties at once - background, grid, line, text, accent, danger, success - and re-renders the SVG plot</td></tr><tr><td><strong>Tolerance and stamps</strong></td><td>Drawings carry tolerance notes and approval stamps</td><td>Amber tolerance annotations in the header and the calculation sheet, plus a CERTIFIED SOVEREIGN cell filled with the cyan line colour in the ISO title block</td></tr><tr><td><strong>Drafting slider</strong></td><td>Instrument controls are mechanical, not rounded</td><td>input[type=range] restyled with a 2px track and a square thumb rotated 45 degrees, bordered in cyan with an 8px glow</td></tr><tr><td><strong>Technical checkbox</strong></td><td>Selection marks are hand-drawn crosses</td><td>The .cad-checkbox square fills with the line colour and prints an X when checked, used on each replaceable SaaS subsystem</td></tr><tr><td><strong>Orthographic trajectory plot</strong></td><td>A cost model as two converging lines</td><td>An inline SVG on a 320x110 viewBox draws the cloud-expenditure and sovereign-hardware lines with a dashed crossover marker, a month tag and axis labels at 0 / 18 / 36 months</td></tr><tr><td><strong>Measurement tone</strong></td><td>Caliper instruments click as they are read</td><td>playCaliperTone() synthesizes a 40ms triangle sweep from 880Hz to 1760Hz on every slider move, preset, checkbox toggle and node selection</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Drawing Sheet Frame</strong></td><td>The outer .cad-border container with the top coordinate bar (ISO-128-CAD, REF: REG-MYS-4U, tolerance tag, X 101.424 E / Y 03.158 N, GRID LOCKED) and the bottom bar (20mm x 20mm grid, ISO 5457 FORM A1, PAGE 01 / 01).</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Drawing Header</strong></td><td>DWG NO: HL-2026-MYS-04 with REV 2.4.0-FINAL and SECURITY: CONFIDENTIAL, the schematic name at heading size, and the [SCALE 1:1] annotation.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Media &amp; Tone Controls</strong></td><td>The CYANOTYPE (BLUE) / DIAZO (VELLUM) segmented toggle that calls setCadMode(), and the CALIPER SOUND button that plays the measurement tone.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Seat Capacity Caliper</strong></td><td>DIMENSION 01: a drafting slider from 5 to 100 seats with scale labels (MICRO SME at 05, MID-MARKET at 50, CAMPUS at 100) and the|&lt;-- N USER SEATS --&gt;|caliper readout.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Quick-Select Presets</strong></td><td>SPEC-A: 5 SEATS, SPEC-B: 15 SEATS and SPEC-C: 50 SEATS buttons; the active preset is filled with the cyan line colour.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Subsystem Allocation Matrix</strong></td><td>Six .cad-checkbox rows listing the replaced third-party SaaS and its per-seat or per-company price; toggling a row removes it from the computation.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Parametric Computation Output</strong></td><td>The readout sheet: monthly cloud bill, 65W TNB appliance opex, net capital retained, one-time hardware capex, breakeven crossover in months, and 36-month cumulative recovery.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Amortization Trajectory Vector</strong></td><td>The inline SVG #cadChart on a 0-36 month axis with the red cloud line, green sovereign line, dashed amber crossover, and a legend beneath.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Topology Node Grid</strong></td><td>Seven clickable nodes (#nodesContainer) giving NODE 01 to NODE 07, each with a label and port; the selected node is filled with a cyan tint.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Pinout Inspector</strong></td><td>The #nodeInspector terminal: node title, STATUS SIGNAL LOCK, port binding, memory footprint, displaced cloud SaaS and the node description, repopulated on click.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>ISO Title Block</strong></td><td>The bottom-right stamp grid with ORGANISATION, DRAWING TITLE, REVISION, APPROVED BY, DATE CODE and the filled CERTIFIED SOVEREIGN cell, beside the general technical notes.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Drafting Control Primitives</strong></td><td>The reusable .crosshair-mark target, .dim-line calipers, the drafting range thumb and the .cad-checkbox, which together give the sheet its mechanical feel.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>Built from the prompt alone; no external reference images are archived for this theme.</p>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The complete sheet: frame and rulers, header, seat caliper with presets, subsystem matrix, computation readout, SVG trajectory plot, seven-node topology with inspector, ISO title block and the parametric engine plus caliper tone synthesis.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>Another HomeLAB.my page; the same subscription model as <code>tape_deck_ui</code> is re-drawn as a CAD sheet, with slightly different figures (six subsystems, a 6,000 / 10,000 / 22,000 capex curve and a 24.30 opex against the tape deck&#39;s 6,500 / 10,000 / 18,000 and 24.10).</li><li>The diazo switch is a pure token swap, but the SVG plot has to be re-rendered after the class change because its stroke colours are read from CSS variables at draw time.</li><li>The breakeven tag under the plot reads CROSSOVER: MONTH N once the seat count changes, while the static markup&#39;s initial label reads CROSSOVER: M7 until the first recalculation - a harmless mismatch on first paint.</li><li>The 36-month cumulative recovery subtracts capex and 36 months of opex from the cloud bill but not from a sovereign recurring cost, because the model assumes the only ongoing cost is electricity.</li><li>The coordinate values (X 101.424 E / Y 03.158 N) are Kuala Lumpur degrees and are decorative; nothing in the page tracks a real cursor position.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

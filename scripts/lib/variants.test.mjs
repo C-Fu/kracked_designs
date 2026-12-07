@@ -10,6 +10,7 @@ import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
 import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
 import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
 import { buildComponentIndex } from './components.mjs';
+import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
@@ -163,23 +164,49 @@ test('theme prompt appears exactly once and CSS has no line-clamp (D-04)', () =>
   assert.ok(!VARIANTS_CSS.toLowerCase().includes('line-clamp'));
 });
 
-test('rendered output has no script/iframe elements, handlers, javascript: or external href/src (CATL-10)', () => {
-  const e = entry();
+test('rendered output has exactly one composed reader script and no iframe, handlers or javascript: in chrome (CATL-10, D-05, D-07)', () => {
   const wipeout = realManifest.mockups.find((e2) => e2.folder === 'wipeout_ui');
   const gundam = realManifest.mockups.find((e2) => e2.folder === 'gundam_ui');
+  const corpusFor = (folder) => ({ [folder]: readFileSync(join(root, folder, 'README.md'), 'utf8') });
   const renders = [
-    renderVariantsPage(manifestOf(e), e),
-    renderVariantsPage(realManifest, wipeout),
-    renderVariantsPage(realManifest, gundam),
+    renderVariantsPage(realManifest, wipeout, corpusFor('wipeout_ui')),
+    renderVariantsPage(realManifest, gundam, corpusFor('gundam_ui')),
   ];
   for (const html of renders) {
-    assert.ok(!/<script[\s>]/i.test(html), 'no script element');
-    assert.ok(!/<iframe[\s>]/i.test(html), 'no iframe element');
-    assert.ok(!/javascript:/i.test(html), 'no javascript: URL');
-    assert.ok(!/(?:href|src)\s*=\s*"https?:\/\//i.test(html), 'no http(s) href/src');
-    assert.ok(!/\son\w+\s*=/i.test(html), 'no on* handler attributes');
-    assert.ok(!/<button\b/i.test(html), 'no button elements at all');
+    const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
+    assert.equal(scriptTags.length, 1, 'exactly one script element');
+    assert.ok(!/\ssrc=/i.test(scriptTags[0]), 'script has no src');
+    assert.ok(!/type="module"/i.test(scriptTags[0]), 'script is classic');
+    assert.equal(countOf(html, inlineScript(READER_CORE_JS, README_ROUTE_JS)), 1, 'composed reader once');
+    assert.doesNotThrow(() => new Function(READER_CORE_JS), 'core parses');
+    assert.doesNotThrow(() => new Function(README_ROUTE_JS), 'route parses');
+    for (const id of [
+      'filter-bar',
+      'component-search',
+      'component-theme',
+      'component-status',
+      'filter-clear',
+      'filter-count',
+      'filter-live',
+      'filter-empty',
+      'filter-empty-echo',
+      'filter-empty-clear',
+    ]) {
+      assert.ok(!html.includes(`id="${id}"`), `no filter id ${id}`);
+    }
+    const chrome = html.split('<template data-readme=')[0];
+    assert.ok(!/<iframe[\s>]/i.test(chrome), 'no iframe element');
+    assert.ok(!/javascript:/i.test(chrome), 'no javascript: URL');
+    assert.ok(!/(?:href|src)\s*=\s*"https?:\/\//i.test(chrome), 'no http(s) href/src');
+    assert.ok(!/\son\w+\s*=/i.test(chrome), 'no on* handler attributes');
+    assert.ok(!/<button\b/i.test(chrome), 'no button elements');
   }
+  // The gated branch: no corpus means no template, no dialog and no script.
+  const e = entry();
+  const bare = renderVariantsPage(manifestOf(e), e);
+  assert.ok(!/<script[\s>]/i.test(bare), 'no script without a baked README');
+  assert.ok(!/<template[\s>]/i.test(bare), 'no template without a baked README');
+  assert.ok(!/<dialog[\s>]/i.test(bare), 'no drawer shell without a baked README');
 });
 
 test('link strings are exact: Preview ../index.html#/, Open bare, README, back (D-05..D-07)', () => {

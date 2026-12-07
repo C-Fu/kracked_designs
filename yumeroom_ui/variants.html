@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create an interactive HTML mockup of a Y2K bedroom themed sleep tracker. Make every widget a physically shaped everyday object from a late-90s teen bedroom - flip phone, CRT television, boombox, wall calendar, notebook - sitting on a pastel illustrated room background, and expose each one as an isolated UI component with a data-ui-component attribute and an AI blueprint mode that outlines them.</blockquote>
     <div class="meta">
       <span class="badge">consumer</span>
-      <a href="README.md" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="yumeroom_ui" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,7 +118,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/yumeroom_ui/index.html" aria-label="Preview Isolated Components — components in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Isolated Components mockup file">Open</a>
-        <a href="README.md" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README</a>
+        <a href="README.md" data-readme="yumeroom_ui" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README</a>
       </div>
     </article>
 <article class="row">
@@ -79,10 +130,279 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/yumeroom_ui/full-mockup.html" aria-label="Preview Full Mockup — full-mockup in the catalogue viewer">Preview</a>
         <a href="full-mockup.html" aria-label="Open Full Mockup mockup file">Open</a>
-        <a href="README.md" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README</a>
+        <a href="README.md" data-readme="yumeroom_ui" aria-label="Open the YumeRoom 2000 — Isolated UI Components Sleep Tracker README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="yumeroom_ui" data-readme-title="YumeRoom 2000 - Sleep Tracker Isolated UI Components" data-readme-raw="README.md"><h1 id="yumeroom-2000---sleep-tracker-isolated-ui-components">YumeRoom 2000 - Sleep Tracker Isolated UI Components</h1>
+<p>A Y2K bedroom sleep tracker where every widget is a toy-shaped object - a hologram flip phone, a CRT hypnogram, a boombox, a wall calendar - each one individually addressable as a UI component.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create an interactive HTML mockup of a Y2K bedroom themed sleep tracker. Make every widget a physically shaped everyday object from a late-90s teen bedroom - flip phone, CRT television, boombox, wall calendar, notebook - sitting on a pastel illustrated room background, and expose each one as an isolated UI component with a data-ui-component attribute and an AI blueprint mode that outlines them.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>Two sibling pages: <code>index.html</code> is the component catalogue with the AI Blueprint mode, and <code>full-mockup.html</code> is the complete illustrated bedroom that frames the same widgets in a room scene.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The design premise is &#39;the dashboard is a bedroom&#39;. Instead of cards on a grid, each reading has a house: the sleep score is projected from a holographic flip phone, the night&#39;s hypnogram runs on a CRT television, the soundscape plays from a boombox, the streak lives on a wall calendar, and the journal is a lined notebook on a kotatsu. The pages split that idea deliberately: <code>index.html</code> strips the scenery and mounts the objects on a clean cream (or midnight) studio canvas so each one can be read in isolation, while <code>full-mockup.html</code> puts the same objects back in the illustrated room. The component page is therefore a showroom for the bedroom, not the bedroom itself.</p>
+<p>The visual grammar is Y2K consumer electronics filtered through kawaii stationery. Outlines are ink-dark (<span class="md-hex" style="--c:#231718">#231718</span>) and consistent at 2-3px, which makes every shape read as a sticker or a cartoon object. Fills are flat pastels with a single darker shade per object, no gradients except the holo cards, and a comic-style hard offset shadow (box-shadow with no blur) replaces soft depth. The result is closer to a printed magazine crossword page than to a software product.</p>
+<p>The colour system is warm and limited: cream paper (<span class="md-hex" style="--c:#F6F2EC">#F6F2EC</span> / <span class="md-hex" style="--c:#FDF6E9">#FDF6E9</span>) as the substrate, sakura pink (<span class="md-hex" style="--c:#FF87AB">#FF87AB</span>) and soft pink (<span class="md-hex" style="--c:#FBD0DC">#FBD0DC</span>) for the heroine widgets, and holo cyan (<span class="md-hex" style="--c:#45E3FF">#45E3FF</span>) plus mint (<span class="md-hex" style="--c:#5EEAD4">#5EEAD4</span>) reserved for anything &#39;digital&#39; - the phone screen, the scanlines, the AI blueprint outlines. Neon lime (<span class="md-hex" style="--c:#6BFF6B">#6BFF6B</span>) and butter yellow (<span class="md-hex" style="--c:#FBE266">#FBE266</span>) act as highlight stickers. Crucially, ink and paper are the only near-black and near-white, so the page never reads as a dark UI.</p>
+<p>There is a second, unusual layer: a machine-readable one. Each widget carries a data-ui-component attribute, and a toggle (AI Blueprint Mode) outlines every one of them in dashed cyan and shows a spec badge. The mockup is therefore both an illustration and a labelled component library, which is the stated purpose of this repository.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Canvas Cream</td><td class="hex-cell" style="--cell-color:#F6F2EC"><code><span class="md-hex" style="--c:#F6F2EC">#F6F2EC</span></code></td><td>page substrate behind the illustrated room; paper surfaces and notebook pages</td></tr><tr><td>Ink</td><td class="hex-cell" style="--cell-color:#231718"><code><span class="md-hex" style="--c:#231718">#231718</span></code></td><td>every outline, body text and sticker border; the 2-3px cartoon line weight that unifies the page</td></tr><tr><td>Sakura</td><td class="hex-cell" style="--cell-color:#FF87AB"><code><span class="md-hex" style="--c:#FF87AB">#FF87AB</span></code></td><td>hero pink for the sleep score card, calendar highlights and the flip phone shell</td></tr><tr><td>Soft Pink</td><td class="hex-cell" style="--cell-color:#FBD0DC"><code><span class="md-hex" style="--c:#FBD0DC">#FBD0DC</span></code></td><td>secondary pink fills and the CRT bezel accents; the quieter half of the pink pair</td></tr><tr><td>Holo Cyan</td><td class="hex-cell" style="--cell-color:#45E3FF"><code><span class="md-hex" style="--c:#45E3FF">#45E3FF</span></code></td><td>the flip phone hologram screen, scanline overlays and AI blueprint outlines</td></tr><tr><td>Mint</td><td class="hex-cell" style="--cell-color:#5EEAD4"><code><span class="md-hex" style="--c:#5EEAD4">#5EEAD4</span></code></td><td>digital secondary: environment control readouts and cool status chips</td></tr><tr><td>Butter</td><td class="hex-cell" style="--cell-color:#FBE266"><code><span class="md-hex" style="--c:#FBE266">#FBE266</span></code></td><td>sticker highlights, the boombox grille and attention dots on the calendar</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Three faces with distinct roles. Fredoka (500/600/700) is the rounded geometric display face: anything that should feel like plastic moulding - score numbers, section titles, phone-screen UI. Patrick Hand supplies the hand-sketched voice for the notebook, the calendar annotations and the room labels, which is what sells the &#39;teen&#39;s bedroom&#39; fiction. Space Mono (400/700) handles everything digital: time stamps, hypnogram axes, environment values and the AI spec badges. Rounded display plus handwriting plus mono is the whole Y2K interface vocabulary in three fonts.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is consumer here, not enterprise: a handful of large objects with generous internal padding and a lot of decorative room detail behind them. The decoration carries real information - window light, blinds, lamp warmth and sticker glow are all live CSS variables that the environment controls change, so the scenery is part of the interaction model rather than wallpaper.</p>
+<p>Materials are illustrated, not simulated. Plastic is a flat fill with an ink outline and a hard offset shadow; glass is a cyan-to-transparent gradient plus an animated .holo-scanlines overlay; paper is a lined background on cream; CRT is a dark screen inside a silver bezel with a faint glare band. Small physical gags - a spinning electric-fan animation at low/high/stopped speeds, neon stickers whose glow opacity is slider-driven - do the rest of the work.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Flip phone as score display</strong></td><td>A sleep score on a phone that models its own hologram</td><td>The .holo-phone-card holds the score on a cyan holo screen, the whole card floating with a 3.6s holo-float animation and scanlines running over the display</td></tr><tr><td><strong>CRT television as hypnogram</strong></td><td>The night&#39;s sleep-stage graph is a TV broadcast</td><td>A .crt-monitor-glass screen inside a silver bezel renders the stage bars; hovering a stage highlights it and reports the time range and duration</td></tr><tr><td><strong>Boombox as soundscape player</strong></td><td>Ambient audio is a stereo in the corner</td><td>A boombox widget with track buttons per soundscape; selecting a track starts a WebAudio noise/chime synthesis graph rather than audio files</td></tr><tr><td><strong>Wall calendar as streak</strong></td><td>A habit streak is marked on paper</td><td>A calendar grid drawn as a wall object with butter-yellow dots on kept nights, styled like a physical page rather than a data widget</td></tr><tr><td><strong>Notebook as journal</strong></td><td>Sleep notes are handwritten</td><td>A .lined-notebook surface in Patrick Hand on cream, so entries look written rather than typed</td></tr><tr><td><strong>Sticker sheet as alert system</strong></td><td>Kids stick glossies on their furniture</td><td>Neon stickers with an opacity-driven glow; a slider sets --sticker-glow-opacity between 0 and 1</td></tr><tr><td><strong>Manga panel card</strong></td><td>Speech-bubble panels carry secondary content</td><td>The .manga-card variant with a pink or CRT face and an ink speech-tail outline, used for tips and side notes</td></tr><tr><td><strong>Room lighting as theme</strong></td><td>The room&#39;s mood sets the whole page&#39;s colour temperature</td><td>Desk lamp, blinds and darkness are CSS variables on the document root, driven by toggles and range sliders, and presets re-set all of them at once</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Studio Header Bar</strong></td><td>The data-ui-component=bedroom-header-bar row: navigation, a rabbit wall-clock SVG timepiece, the Clean Paper / Midnight Studio surface switcher, the status text and the AI Blueprint toggle.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Holo Flip Phone (UI-01)</strong></td><td>The sleep-score hologram: a flip-phone shell with a cyan holo screen showing the score, plus the AI spec badge that appears in blueprint mode.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Environment Controls (UI-02)</strong></td><td>The lamp, blinds, sticker-glow and fan controls, including .y2k-slider range inputs that write CSS variables to the document root.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>CRT Sleep Cycles Monitor (UI-03)</strong></td><td>The hypnogram on a CRT screen: stage bars for the selected night, hover crosshair, and stage filter buttons that isolate one sleep stage.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Boombox Soundscape Player (UI-04)</strong></td><td>The stereo with one button per soundscape track; each button starts a WebAudio noise and chime synth and shows the active track.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Weekly Calendar Streak (UI-05)</strong></td><td>The wall calendar with day cells, kept-night dots and the running streak count drawn in notebook hand.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Kotatsu Journal Log (UI-06)</strong></td><td>The lined-notebook journal on the kotatsu with handwritten-style entries and the room&#39;s paper texture.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Sleep Stage Filters</strong></td><td>Stage filter buttons (ALL / REM / DEEP and the remaining stages) above the CRT monitor; highlightSleepStage() re-renders the hypnogram to isolate the chosen stage.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>AI Blueprint Mode</strong></td><td>body.ai-blueprint-active outlines every data-ui-component in 3px dashed cyan and reveals .ai-spec-badge labels, turning the mockup into an annotated component map.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Manga Card &amp; Neon Sticker</strong></td><td>Reusable .manga-card (pink or CRT panel with a speech tail) and .neon-sticker (glow-driven glossy badge) primitives used throughout the room.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Electric Fan</strong></td><td>A desk fan whose blades run at .fan-spinning-low, .fan-spinning-high or .fan-stopped, giving the room a live mechanical element.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Ink Button</strong></td><td>The .ink-btn control: a bordered paper button with a hard 5px 6px offset shadow that presses toward the page on click, matching the .manga-card treatment.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<ul><li><code>yumeroom_ui/references/y2k-bedroom.jpg</code> — Y2K bedroom moodboard used as the room styling reference.</li><li><code>yumeroom_ui/references/y2k-bedroom-source.jpg</code> — Source copy of the bedroom reference kept alongside the moodboard export.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The isolated studio canvas: the header row and the data-ui-component widgets (sleep score hologram, environment controls, CRT monitor, boombox, calendar, journal), the paper/midnight surface switch, AI Blueprint mode, WebAudio tracks and the hypnogram renderer.</li><li><code>full-mockup.html</code> — The full illustrated bedroom: .bedroom-backdrop walls, sunset window and skyline, venetian blinds overlay, desk-lamp glow and room-darkness layers, with the widgets arranged in left/centre/right columns and Sunset Dusk / Midnight room presets.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The folder ships two pages. <code>index.html</code> is the isolatable-component view; <code>full-mockup.html</code> is the complete room, so the component order and some widget markup differ between the two.</li><li>The AI Blueprint toggle is the only mechanism in the repo that exposes component boundaries at runtime; it is a working demonstration of the catalogue&#39;s own contract, not decoration.</li><li>All soundscape audio is synthesised at runtime with WebAudio - there are no audio files in the folder, so a silent page on first load is expected until a track button is pressed.</li><li>The <code>references/</code> pair are near-duplicates of the same source image; they are kept as the moodboard export and its source.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

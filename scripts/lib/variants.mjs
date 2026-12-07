@@ -7,6 +7,16 @@
  */
 
 import { GENERATED_MARK, esc, orderedPages } from './render.mjs';
+import {
+  READER_CSS,
+  renderReaderShell,
+  renderTemplateStore,
+  inlineScript,
+  READER_CORE_JS,
+  README_ROUTE_JS,
+  readmeTemplateEntries,
+  readmeAnchorAttrs,
+} from './reader.mjs';
 
 export const VARIANTS_CSS = `:root{
   --bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6;
@@ -54,11 +64,17 @@ function resolveEntry(manifest, entry) {
   return entry;
 }
 
-export function renderVariantsPage(manifest, entry) {
+export function renderVariantsPage(manifest, entry, readmes = {}) {
   const resolved = resolveEntry(manifest, entry);
   const pages = orderedPages(resolved);
   const title = resolved.title;
   const readmeLabel = `Open the ${title} README`;
+  const entries = readmeTemplateEntries([resolved.folder], readmes, {
+    linkBaseFor: () => '',
+    rawFor: () => 'README.md',
+  });
+  const baked = new Set(entries.map((e) => e.key));
+  const readmeAttrs = readmeAnchorAttrs(resolved.folder, '', baked);
 
   const header = `<header>
     <p><a class="back" href="../index.html"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
@@ -67,7 +83,7 @@ export function renderVariantsPage(manifest, entry) {
     <blockquote class="prompt">${esc(resolved.prompt)}</blockquote>
     <div class="meta">
       <span class="badge">${esc(resolved.density)}</span>
-      <a href="README.md" aria-label="${esc(readmeLabel)}">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md"${readmeAttrs} aria-label="${esc(readmeLabel)}">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>`;
 
@@ -110,13 +126,20 @@ export function renderVariantsPage(manifest, entry) {
       <div class="actions">
         <a href="${previewHref}" aria-label="${esc(previewLabel)}">Preview</a>
         <a href="${esc(page.path)}" aria-label="${esc(openLabel)}">Open</a>
-        <a href="README.md" aria-label="${esc(readmeLabel)}">README</a>
+        <a href="README.md"${readmeAttrs} aria-label="${esc(readmeLabel)}">README</a>
       </div>
     </article>`;
       })
       .join('\n');
     listing = `<main class="rows">\n${rows}\n</main>`;
   }
+
+  const readerRegion =
+    entries.length > 0
+      ? `${renderTemplateStore(entries)}
+${renderReaderShell({ catalogueHref: '../index.html' })}
+${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
+      : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -127,6 +150,7 @@ export function renderVariantsPage(manifest, entry) {
 <!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
 <style>
 ${VARIANTS_CSS}
+${READER_CSS}
 </style>
 </head>
 <body>
@@ -134,6 +158,7 @@ ${VARIANTS_CSS}
 ${header}
 ${listing}
 </div>
+${readerRegion}
 </body>
 </html>
 `;

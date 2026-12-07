@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Create an interactive HTML mockup for a STUDER A800 mastering console that doubles as a home-studio cost calculator. Style it like vintage professional rack equipment: dark brushed metal panels, chrome and champagne accents, VU-style metres, engraved monospaced labels and fine 1px separators, with the SaaS-versus-self-hosted cost model reading as console telemetry rather than as a spreadsheet.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the HomeLAB.my // STUDER A800-MYS Mastering Console README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="tape_deck_ui" aria-label="Open the HomeLAB.my // STUDER A800-MYS Mastering Console README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,278 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/tape_deck_ui/index.html" aria-label="Preview Mastering Console — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Mastering Console mockup file">Open</a>
-        <a href="README.md" aria-label="Open the HomeLAB.my // STUDER A800-MYS Mastering Console README">README</a>
+        <a href="README.md" data-readme="tape_deck_ui" aria-label="Open the HomeLAB.my // STUDER A800-MYS Mastering Console README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="tape_deck_ui" data-readme-title="HomeLAB.my // STUDER A800-MYS Mastering Console" data-readme-raw="README.md"><h1 id="homelabmy--studer-a800-mys-mastering-console">HomeLAB.my // STUDER A800-MYS Mastering Console</h1>
+<p>A Malaysian home-lab cost model dressed as a Studer 2-inch tape machine: spinning reels, needle VU meters, a seat fader, channel strips and a patchbay, all driving one live savings calculation.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Create an interactive HTML mockup for a STUDER A800 mastering console that doubles as a home-studio cost calculator. Style it like vintage professional rack equipment: dark brushed metal panels, chrome and champagne accents, VU-style metres, engraved monospaced labels and fine 1px separators, with the SaaS-versus-self-hosted cost model reading as console telemetry rather than as a spreadsheet.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>Built from the prompt alone; unlike its sibling HOMELAB pages there is no archived reference image for this theme.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The page is a piece of studio hardware that happens to do bookkeeping. It opens with an engraved header carrying a transport jewel lamp, a channel quorum counter, a TNB electricity meter and an 8% digital-SST exemption, then hands over to a full tape deck: two reels labelled SUPPLY: RECURRING SAAS SPEND and TAKE-UP: SOVEREIGN ASSET ACCRUAL, a head block marked REC/PLAY and SOVEREIGN, and PLAY / STOP / 30 IPS BOOST solenoid buttons. The metaphor is literal, not decorative - the left reel is cloud spend, the right reel is what you keep.</p>
+<p>Next to the deck sit two analog needle VU meters, one reading SaaS leakage and the other sovereign equity, both with a real dB scale and a needle whose rotation is recomputed from the cost model. Below them a seat fader with 01 to 100 SEAT scale markings recalibrates the whole console. The lower half turns the same panel language into four hardware-ledger groups (cloud bill, electricity, net monthly recovery, one-time capex), a grid of channel strips you toggle on and off the bus, and a patchbay of seven self-hosted application nodes with an inspector.</p>
+<p>The visual grammar is late-70s professional audio. The chassis is near-black (<span class="md-hex" style="--c:#11151a">#11151a</span>, <span class="md-hex" style="--c:#14171b">#14171b</span>, <span class="md-hex" style="--c:#0e1013">#0e1013</span>), every module is a 2px steel border inside a beveled plate, and the accents are functional: rose for cloud drain, emerald for retained equity, amber for capex and warnings. Champagne gold is reserved for the payback milestone, and cream is the engraved lettering. Nothing on the page is a generic rounded card with a soft drop shadow; it is plates with 2-6px radii, inset wells, round lamps and switch caps.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Chassis Void</td><td class="hex-cell" style="--cell-color:#0e1013"><code><span class="md-hex" style="--c:#0e1013">#0e1013</span></code></td><td>the deepest wells: the patchbay inspector body and inset meter faces</td></tr><tr><td>Deck Plate</td><td class="hex-cell" style="--cell-color:#14171b"><code><span class="md-hex" style="--c:#14171b">#14171b</span></code></td><td>the tape-transport plate, VU meter housings and channel-strip container</td></tr><tr><td>Steel Border</td><td class="hex-cell" style="--cell-color:#2b333d"><code><span class="md-hex" style="--c:#2b333d">#2b333d</span></code></td><td>the 2px module borders, bevel highlights and hairlines between sections</td></tr><tr><td>Champagne Engraving</td><td class="hex-cell" style="--cell-color:#fde68a"><code><span class="md-hex" style="--c:#fde68a">#fde68a</span></code></td><td>the payback milestone panel, capex values and the patchbay header dot - the &#39;premium metal&#39; accent</td></tr><tr><td>Signal Emerald</td><td class="hex-cell" style="--cell-color:#34d399"><code><span class="md-hex" style="--c:#34d399">#34d399</span></code></td><td>retained equity, the lit green transport lamp, the net-recovery ledger figure and status dots</td></tr><tr><td>Overload Rose</td><td class="hex-cell" style="--cell-color:#fb7185"><code><span class="md-hex" style="--c:#fb7185">#fb7185</span></code></td><td>SaaS leakage values, the red side of the VU scale and displaced-cloud compression labels</td></tr><tr><td>Engraved Cream</td><td class="hex-cell" style="--cell-color:#f5f5f4"><code><span class="md-hex" style="--c:#f5f5f4">#f5f5f4</span></code></td><td>primary labels, model numbers and the white fill on pressed switches</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Chivo Mono (300/400/600/800) is the engraved voice and does almost all the work: uppercase 9-12px labels with wide tracking for every module title, ledger caption, unit and readout. Space Grotesk (500/700/800) steps up for the big chassis numbers - the payback headline and section headings - so a figure reads at arm&#39;s length. Playfair Display italic (600/800) appears only where the page wants a badge or certificate feel, such as the RECURRING DRAIN caption inside the VU chamber. The strict separation is the point: one face for silkscreen, one for readout, one for brass plate.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is enterprise and unapologetic: header status chips, a full tape deck, two needle meters, a seat fader, six channel strips, a four-cell ledger, a seven-jack patchbay with inspector, and a spec footer. Each region is a separate bordered plate, and the information density is closer to a mixing console&#39;s channel count than to a dashboard.</p>
+<p>Materials are drawn from gradients rather than textures: reels use a diagonal three-stop gradient flange with a dark brown tape pack and a machined chrome hub with a centre lock, the VU chamber is a pale cream-to-amber gradient behind a black dB scale, .studio-switch buttons get an inset top edge and a pressed state, and the whole frame has a faint vertical brushed striation. The jewel lamp is a small circle with a coloured glow (lit-green, lit-amber, lit-red) tied to tape transport state.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Reel-to-reel transport</strong></td><td>Two reels move money between tape and spool</td><td>Supply reel and take-up reel are drawn from layered circles; PLAY / STOP / 30 IPS BOOST add .spinning-15ips, .spinning-paused and .spinning-30ips and change the speed readout</td></tr><tr><td><strong>Transport solenoid controls</strong></td><td>Buttons that physically clunk when engaged</td><td>.studio-switch buttons with a .pressed state, plus a WebAudio solenoid thud (a short low-frequency burst) on every transport press</td></tr><tr><td><strong>Tape hum</strong></td><td>A running machine is audible</td><td>A WebAudio hum whose gain is raised or muted by transport state (0.015 on play, 0.03 on boost, 0 on stop) and by the MONITOR: ON header switch</td></tr><tr><td><strong>Analog needle VU meters</strong></td><td>Cloud spend and retained equity are signal levels</td><td>.vu-needle elements rotate between -32 and +32 degrees from the computed figures; the chamber carries a real -20 to +3 dB scale and a red zone</td></tr><tr><td><strong>Jewel lamps</strong></td><td>Status is a small coloured bulb on the faceplate</td><td>.jewel-lamp with .lit-green, .lit-amber and .lit-red; the transport lamp tracks play, stop and boost</td></tr><tr><td><strong>Seat fader</strong></td><td>Licence concurrency is a linear fader</td><td>A draggable fader calibrated 01 to 100 SEATS with mouse and touch handlers; it snaps above five seats, updates the readout and plays a pitch-shifted test tone</td></tr><tr><td><strong>Channel strips</strong></td><td>Each subscription is a mixer channel you can mute off the bus</td><td>Six dynamically rendered channel strips from the saasChannels array; toggleChannel() flips the active flag and recalculates the console</td></tr><tr><td><strong>Patchbay</strong></td><td>Self-hosted services are jacks in a patchbay</td><td>Seven jacks rendered from the node list; clicking one rewrites the inspector with its port binding, memory load, displaced SaaS service and description</td></tr><tr><td><strong>Mastering payback plaque</strong></td><td>Break-even is a gold record achievement</td><td>The champagne panel prints months-to-zero-debt (#val-breakeven-banner) and the three-year net (#val-3yr-banner) from capex divided by net monthly recovery</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Engraved Header Chassis</strong></td><td>The top plate with the HomeLAB.my / STUDER wordmark, the transport jewel lamp (#lamp-transport), the 23/23 channel quorum, the TNB 65W at RM 24.10/MO electricity chip and the 0% exempt digital-SST chip.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Monitor Audio Switch</strong></td><td>#btn-deck-audio, labelled MONITOR: ON with a speaker glyph; it lazily creates the AudioContext and mutes or unmutes the synthesized deck.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Tape Transport Deck</strong></td><td>The supply reel, centre head housing (erase / record / playback heads marked REC/PLAY and SOVEREIGN), take-up reel and tension rollers, framed as the Studer 2-inch master transport.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Transport Controls</strong></td><td>#btn-transport-play, #btn-transport-pause (labelled STOP) and #btn-transport-ff (30 IPS BOOST), each with a .pressed state and a solenoid thud; the BIAS: CCIR // HIGH-OUTPUT TAPE note sits alongside.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>VU Meter 01: SaaS Leakage</strong></td><td>A needle chamber scaled -20 to +3 dB with the caption RECURRING DRAIN and the cloud total in #meter-val-saas, needle angle fed by gross cloud spend.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>VU Meter 02: Sovereign Equity</strong></td><td>The right needle chamber for retained equity, with #meter-val-net showing the net monthly recovery; the needle angle comes from net savings.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Seat Fader</strong></td><td>A studio 100mm potentiometer fader (.fader-slot with a .fader-cap and indicator) with 01 / 02 / 05 / 10 / 15 / 50 / 100 SEAT scale markings and a #fader-seat-readout; dragging recalibrates seat-priced line items and retunes the console.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Channel Strip Isolation Grid</strong></td><td>#channelStripGrid with six subscription strips; each shows the service, its cost and a /seat or /flat unit, and toggling removes it from the bus.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Ledger Balance Strip</strong></td><td>Four cells: cloud bill with 8% SST (#ledger-cloud), TNB electricity, net monthly recovery (#ledger-net) and one-time hardware capex (#ledger-capex).</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Sovereign Patchbay</strong></td><td>Seven clickable application jacks in #patchbayJacks, plus the #patchbayInspector showing title, port binding, ECC memory load, displaced cloud service and a PDPA residency note.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Payback Milestone Plaque</strong></td><td>The champagne panel reading MASTER TAPE HARDWARE PAYBACK with the months-to-zero banner and the 36-month revenue yield in dark gold.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Spec Footer</strong></td><td>The engraved footer: MODEL: STUDER-A800-MYS, FREQ RESPONSE 20Hz-20,000Hz, KUALA LUMPUR jurisdiction, and a 100% UNCOMPRESSED SOVEREIGN HARDWARE status line.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>Built from the prompt alone; no external reference images are archived for this theme.</p>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The whole console: header status chips, tape-deck transport with audio synthesis, two needle VU meters, seat fader, channel strips, ledger, patchbay inspector, payback plaque and the script that derives every figure from the saasChannels array.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>One of several HomeLAB.my pages in the repository; the brand and the Malaysian ringgit costs also appear in <code>financial_audit_ui</code>, but this page is set in its own dark studio-rack language rather than neo-brutalist paper.</li><li>The tape deck is a metaphor with real behaviour: reels actually spin at different speeds, the transport lamp changes colour, and a synthesized solenoid thud and tape hum accompany the state. Nothing is recorded or played back.</li><li>Clicking the reels or the head block does nothing on its own - the only transport control is the button row, and the reels&#39; speed is set from there.</li><li>The 8% SST is applied to raw subscription spend only, while the electricity figure (RM 24.10) is subtracted afterwards; the resulting breakeven is capex divided by the net recovery, so a low seat count mostly speeds up payback by lowering capex.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

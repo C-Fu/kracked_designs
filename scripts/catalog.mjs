@@ -20,6 +20,7 @@ import { collectFindings, FOLDER_RE, PENDING_CODES } from './lib/validate.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { checkArtifacts, expectedArtifacts, writeArtifacts } from './lib/artifacts.mjs';
 import { buildComponentIndex, loadComponentCorpus } from './lib/components.mjs';
+import { loadReadmeCorpus } from './lib/reader.mjs';
 import {
   UsageError,
   ValidationError,
@@ -192,7 +193,8 @@ async function main() {
     const manifest = await loadManifest(root);
     const corpus = await loadComponentCorpus(root, manifest);
     const componentsIndex = buildComponentIndex(manifest, corpus);
-    const artifacts = expectedArtifacts(manifest, componentsIndex);
+    const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
+    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes);
 
     if (values.check) {
       const findings = await checkArtifacts(root, artifacts, manifest);

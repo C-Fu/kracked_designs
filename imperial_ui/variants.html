@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Generate a one page html mockup for a Star Wars Imperial bridge tactical console, crimson CRT phosphor and teal vector readouts on a dark gunmetal chassis, packed with switchbanks and telemetry, with clear separation between UI components for AI reference.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the Imperial Bridge Tactical Console README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="imperial_ui" aria-label="Open the Imperial Bridge Tactical Console README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,280 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/imperial_ui/index.html" aria-label="Preview Tactical Console — default in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Tactical Console mockup file">Open</a>
-        <a href="README.md" aria-label="Open the Imperial Bridge Tactical Console README">README</a>
+        <a href="README.md" data-readme="imperial_ui" aria-label="Open the Imperial Bridge Tactical Console README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="imperial_ui" data-readme-title="Imperial Bridge Tactical Console // First Order Command" data-readme-raw="README.md"><h1 id="imperial-bridge-tactical-console--first-order-command">Imperial Bridge Tactical Console // First Order Command</h1>
+<p>A galley-bridge console built as an object: chamfered gunmetal housing, crimson vector readouts on a scanlined CRT, and enough switchbanks, gauges and tickers to fly a Star Destroyer.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Generate a one page html mockup for a Star Wars Imperial bridge tactical console, crimson CRT phosphor and teal vector readouts on a dark gunmetal chassis, packed with switchbanks and telemetry, with clear separation between UI components for AI reference.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>No reference images are archived. The layout echoes the Return-of-the-Jedi / Star Wars tactical-display language: an asymmetric dashboard with a tapered 28-segment power gauge, a wedge-shaped ship schematic, a 3x4 targeting keypad and chevron glyph rails.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>This is not a dashboard that happens to be dark - it is a piece of set dressing treated as a product. The outer <code>.console-chassis</code> is a chamfered polygon with a visible 3px lip, inset specular highlight along its top-left and a deep drop shadow, so the whole console reads as a housing mounted in a bridge. Inside, the surface is near-black gunmetal with a faint RGB-tinted scanline overlay (<code>.crt-overlay::before</code>) that never leaves the frame.</p>
+<p>Colour is treated like phosphor and indicator lamps, not branding. Crimson <code><span class="md-hex" style="--c:#ff1e38">#ff1e38</span></code> is the page&#39;s native ink for vectors, ticks and rules; teal <code><span class="md-hex" style="--c:#3fe0d0">#3fe0d0</span></code> is a secondary indicator (audio, deflectors, navigation); amber <code><span class="md-hex" style="--c:#ff9f1c">#ff9f1c</span></code> is an advisory state; white is reserved for the few labels that must read instantly. Every glowing element uses a double <code>drop-shadow</code> in <code>.vector-glow</code>, which is what gives the lines the slight bloom of an old vector terminal.</p>
+<p>Rhythm comes from a 12-column grid split 3 / 6 / 3: a gauge wing, a centre tactical display, and an auxiliary pod. Each wing is a separate bordered module inside the chassis, so a reader can lift any one of them as a component. Micro-copy is almost all Share Tech Mono at 9-11px with wide tracking - serial numbers, tickers, coordinates - while Orbitron is used only for button faces and short bold labels.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Bridge Void</td><td class="hex-cell" style="--cell-color:#040507"><code><span class="md-hex" style="--c:#040507">#040507</span></code></td><td><code>body</code> background outside the housing; the empty space the console floats in.</td></tr><tr><td>Console Bezel</td><td class="hex-cell" style="--cell-color:#12141A"><code><span class="md-hex" style="--c:#12141A">#12141A</span></code></td><td>Base of every wing and pod, header alert group, keypad block and toast.</td></tr><tr><td>Console Edge</td><td class="hex-cell" style="--cell-color:#222632"><code><span class="md-hex" style="--c:#222632">#222632</span></code></td><td>The 1-2px module borders, radio bezel rails and footer rules.</td></tr><tr><td>Imperial Crimson</td><td class="hex-cell" style="--cell-color:#FF1E38"><code><span class="md-hex" style="--c:#FF1E38">#FF1E38</span></code></td><td>All vector readouts, radar sweeps, tick marks, chevron rails, active <code>.emp-button</code> fill, crest, and the <code>red-alert</code> strobe.</td></tr><tr><td>Indicator Teal</td><td class="hex-cell" style="--cell-color:#3FE0D0"><code><span class="md-hex" style="--c:#3FE0D0">#3FE0D0</span></code></td><td>Secondary instrument colour: deflector tel-emetry, nav reticle, audio dot, ENT key, clearest &#39;good&#39; state.</td></tr><tr><td>Advisory Amber</td><td class="hex-cell" style="--cell-color:#FF9F1C"><code><span class="md-hex" style="--c:#FF9F1C">#FF9F1C</span></code></td><td>Defense-alert button label, CLR key, hangar hardpoint, <code>DEFENSE LEVEL</code> footer figure.</td></tr><tr><td>Gunmetal Muted</td><td class="hex-cell" style="--cell-color:#7D859B"><code><span class="md-hex" style="--c:#7D859B">#7D859B</span></code></td><td>Micro-label text for units, channels, coordinate strings and secondary log lines.</td></tr><tr><td>Imperial White</td><td class="hex-cell" style="--cell-color:#E6EBF0"><code><span class="md-hex" style="--c:#E6EBF0">#E6EBF0</span></code></td><td>Primary labels that must read without glow: device label text, fleet line, command protocol.</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>Three faces, three roles. <code>Orbitron</code> (500-900, mapped to <code>.font-display</code>) is used for compact uppercase button faces and the console&#39;s primary identity - wide, geometric and machine-etched. <code>Rajdhani</code> (500-700) is the body face: a condensed technical sans used for the longer descriptive strings and log lines. <code>Share Tech Mono</code> (<code>.font-mono-tech</code>) carries all numeric telemetry, serial stamps (<code>[DEVICE_ID: 00147.01]</code>), ticker bars, coordinate strings and the log stream.</p>
+<p>Labels are almost always uppercase at 9-11px with 1-2px letter-spacing; they never exceed two words before a colon or a number. Numeric emphasis is done through letter-spacing and glow rather than size, which keeps the console&#39;s overall density intact at 1024px.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>The chassis material is the signature: a 135-degree <code>linear-gradient(<span class="md-hex" style="--c:#181b22">#181b22</span>, <span class="md-hex" style="--c:#0d0f14">#0d0f14</span>, <span class="md-hex" style="--c:#151820">#151820</span>)</code> behind a 3px <code><span class="md-hex" style="--c:#282d3c">#282d3c</span></code> border and a <code>clip-path</code> polygon that cuts 40px off the top-left and 25px off the bottom-right. Two inset shadows (light top-left, black bottom-right) plus a 40px drop shadow fake a heavy metal plate without a single image.</p>
+<p>Instruments are built from primitives rather than icons: <code>.pill-indicator</code> LEDs are small rectangles with an inset specular and a <code>currentColor</code> halo; <code>.hardpoint-node</code> rings expand and brighten on hover; <code>.radar-sweep</code> is an SVG group rotated 360 degrees every 6s around a fixed origin <code>(250,175)</code>. The ship schematic is ~20 hand-authored SVG paths with no external assets.</p>
+<p>Motion is reserved for state changes. <code>.red-alert-active</code> pulses a crimson inset glow at 1.2s and the klaxon loop repeats at 1.3s; the barcode ticker regenerates 28 random <code>|</code>/<code>:</code> glyphs every 380ms; toasts slide up 12px and fade. The audio engine synthesises everything (beep, click, target, klaxon) through a single oscillator, so the console has no sound files.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Bridge console housing</strong></td><td>Chamfered gunmetal plate with light-catching top edge</td><td class="hex-cell" style="--cell-color:#282d3c"><code>.console-chassis</code> with <code>clip-path</code> polygon corners, inset light/dark shadows, a 3px <code><span class="md-hex" style="--c:#282d3c">#282d3c</span></code> lip and the <code><span class="md-hex" style="--c:#040507">#040507</span></code> body margin around it.</td></tr><tr><td><strong>CRT phosphor display</strong></td><td>Faint RGB-tinted scanlines over every screen</td><td><code>.crt-overlay::before</code> - a 3px dark-repeat plus a 6px RGB gradient at 75% opacity, toggled by the <code>CRT PHOSPHOR</code> header button through <code>toggleCRT()</code>.</td></tr><tr><td><strong>Segmented power gauge</strong></td><td>Tapered vertical stack of red blocks</td><td class="hex-cell" style="--cell-color:#321319"><code>#gauge-container</code> is built by <code>buildGauges()</code> as 28 <code>h-1.5</code> rows in a low red <code><span class="md-hex" style="--c:#321319">#321319</span></code>, with lit rows in <code><span class="md-hex" style="--c:#ff1e38">#ff1e38</span> vector-glow</code>; a 450ms <code>setInterval</code> re-lights a random 19-24 rows and rewrites the reactor readout.</td></tr><tr><td><strong>Targeting radar</strong></td><td>Rotating sweep over concentric rings</td><td>A dashed SVG ring set, crosshairs and <code>.radar-sweep</code> group rotating around <code>250,175</code> every 6s; hardpoints are cyan/amber/crimson dots with <code>animate-ping</code> halos.</td></tr><tr><td><strong>Tactical keypad</strong></td><td>3x4 physical numeric block</td><td><code>pressKey()</code> builds a string in <code>#keypad-input</code> (seeded <code>77-01</code>, max 7 chars), with CLR blanking it to <code>----</code> and ENT committing the vector code to the log and toast.</td></tr><tr><td><strong>Imperial chevron borders</strong></td><td>Repeating triangle glyph rails</td><td><code>.chevron-ticker</code> renders <code>▲▼</code> pairs in crimson with a <code>text-shadow</code> glow at the top bezel, below the ship and in the log module.</td></tr><tr><td><strong>Status lamp matrix</strong></td><td>Cluster of small coloured lamps</td><td class="hex-cell" style="--cell-color:#3FE0D0">A row of <code>.pill-indicator</code> bars in <code><span class="md-hex" style="--c:#3FE0D0">#3FE0D0</span></code>, <code><span class="md-hex" style="--c:#FF1E38">#FF1E38</span></code>, white and <code><span class="md-hex" style="--c:#FF9F1C">#FF9F1C</span></code> beside <code>COM7-V / DESTROYER_CLASS</code> - decoration with a specular lip.</td></tr><tr><td><strong>Warning klaxon state</strong></td><td>Whole console strobes when the alert is raised</td><td><code>setAlertLevel(&#39;RED&#39;)</code> adds <code>.red-alert-active</code> to <code>#main-console-housing</code>, plays a sawtooth <code>klaxon</code> and repeats it every 1300ms until the state changes.</td></tr><tr><td><strong>Bridge control banks</strong></td><td>Banks of differently-coloured switches</td><td>A 4-button <code>CYN / CRIM / AMB / WHT</code> switchboard (<code>pressPill()</code>), the 4-way <code>INTRCPT / ORBITAL / HYPER / SURVEY</code> mode bank, and the STANDARD / AMBER / RED alert group.</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Imperial Overview Bar</strong></td><td>Header with the SVG Empire crest, <code>IMPERIAL NAVY // FIRST ORDER BRIDGE COMMAND</code>, a <code>[DEVICE_ID: 00147.01]</code> crimson tag, the three alert buttons via <code>setAlertLevel()</code>, and AUDIO / CRT PHOSPHOR toggles.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Console Bezel Rails</strong></td><td>The top strip of the housing: two recessed bezel screws, the four-colour <code>.pill-indicator</code> cluster, <code>COM7-V / DESTROYER_CLASS</code>, the <code>▲▼▲▼▲▼</code> chevron tickers and <code>SUB-GRID 94-01-A</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Power Flux Gauge</strong></td><td>Left wing <code>#gauge-container</code> (28 tapered segments) with the <code>100% ... 000%</code> axis, the <code>#aux-gauge</code> narrow scale and the <code>#reactor-val</code> hyperdrive readout, all three driven by a 450ms fluctuation interval.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Colour Switchboard</strong></td><td>A single row of four <code>.emp-button</code> cells labelled CYN / CRIM / AMB / WHT; <code>pressPill(colour)</code> writes the selection to the log and toast.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Deflector &amp; Mission Select</strong></td><td>Two sub-panels: a dashed deflector-dome SVG at <code>SHIELD: 97%</code> and the four-mode mission bank (<code>#mode-INTERCEPT</code> etc.) wired to <code>setTacticalMode()</code>, with <code>#active-mode-tag</code> showing the current mode.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Star Destroyer Schematic</strong></td><td>The centre display: concentric dashed radar rings, crosshairs and a <code>.radar-sweep</code> behind a hand-drawn Imperial-II wedge with five <code>.hardpoint-node</code> targets, a <code>TARGET-LOCK: ACTIVE</code> header and a <code>POS:</code> footer.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Hardpoint Callout</strong></td><td><code>#callout-box</code> overlay updated by <code>inspectHardpoint(id)</code> from the <code>hardpointsData</code> table: title, <code>TGT-NN</code> code, description, vulnerability and sector, with a 150ms scale pulse.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Diagnostic Strip</strong></td><td>Barcode ticker rail (28 random glyphs regenerated every 380ms) plus the <code>DIAGNOSTIC SCAN</code> (<code>fireDiagnostic()</code>) and <code>RESET VECTOR</code> (<code>resetTelemetry()</code>) buttons that log a result and re-focus the DEFLECTORS callout.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Nav Reticle Pod</strong></td><td>Right-pod <code>NAV_POINT // DELTA</code>: a circular reticle with the Imperial delta glyph, crosslines and <code>TRG: ENDOR / ORBIT SYNC</code>.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Targeting Keypad</strong></td><td>3x4 <code>pressKey()</code> grid from 1-9, CLR, 0, ENT with the <code>#keypad-input</code> readout, echoing the reference console&#39;s numeric block.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Transmission Buffer</strong></td><td>Live mono log (<code>#log-terminal</code>) seeded with four bridge lines and fed by <code>appendLog()</code>, a blinking <code>LIVE</code> mark and a <code>COM7-V / ENCRYPT</code> footer with chevrons.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Footer Chrome &amp; Toast</strong></td><td>Chassis lip stamp <code>KUAT DRIVE YARDS // ORD-SPEC 9948</code>, <code>COMMAND PROTOCOL: AUTHORITY GRANTED</code>, the fleet footer bar, and the slide-up <code>#toast</code> used by every action.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<p>Built from the prompt alone; no external reference images are archived for this theme.</p>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The complete console: Tailwind via CDN, a large hand-written CSS block for the chassis, CRT overlay, gauges and alerts, the full SVG Star Destroyer schematic, and the audio engine, gauge builder, hardpoint table and log in vanilla JS.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The page header and hero copy say <code>IMPERIAL NAVY // FIRST ORDER BRIDGE COMMAND</code>, and the <code>&lt;title&gt;</code> says &#39;First Order Command&#39;, but the manifest entry describes this folder as the Imperial-era (classic-trilogy) build, separate from <code>first_order_ui</code>. The crest, ROTJ/ESB schematic caption and asset coordinates read as Imperial; the &#39;First Order&#39; wording is a label, not a different design.</li><li><code>setAlertLevel(&#39;RED&#39;)</code> is the only alert that persists: it starts a <code>setInterval</code> klaxon (cleared when you leave red) and strobes the whole housing via <code>.red-alert-active</code>. AMBER only flashes once.</li><li>The gauges and the <code>#reactor-val</code> hyperdrive readout are live: a 450ms interval lights a random 19-24 of 28 segments and rewrites the reactor figure between 88.0% and 91.0%, so the console never settles.</li><li><code>fireDiagnostic()</code> only logs a two-step audit result; <code>resetTelemetry()</code> logs a recentre and re-selects the DEFLECTORS hardpoint. Neither changes gauge data.</li><li>The console ignores <code>prefers-reduced-motion</code>: the radar sweep, <code>animate-ping</code> halos, klaxon loop, <code>animate-pulse</code> and the 450ms gauge jitter all run continuously once RED is active.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

@@ -38,26 +38,31 @@ function catalogueRender(manifest, componentsIndex) {
   return renderCatalogueJson(manifest, componentsIndex.counts.components);
 }
 
-function componentsRender(componentsIndex, kind) {
+function componentsRender(componentsIndex, kind, readmes) {
   if (componentsIndex === undefined) {
     throw new Error('expectedArtifacts requires a components index (buildComponentIndex result)');
   }
-  return kind === 'json' ? renderComponentsJson(componentsIndex) : renderComponentsHtml(componentsIndex);
+  return kind === 'json' ? renderComponentsJson(componentsIndex) : renderComponentsHtml(componentsIndex, readmes);
 }
 
-/** The full expected artifact set for a manifest (D-10, D-13). */
-export function expectedArtifacts(manifest, componentsIndex) {
+/**
+ * The full expected artifact set for a manifest (D-10, D-13).
+ *
+ * `readmes` is the baked README corpus (loadReadmeCorpus result); it reaches
+ * only the three page renderers, never the JSON envelopes.
+ */
+export function expectedArtifacts(manifest, componentsIndex, readmes = {}) {
   const themes = [...manifest.mockups]
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
   return [
-    { path: 'index.html', render: renderCatalogue },
+    { path: 'index.html', render: (m) => renderCatalogue(m, readmes) },
     { path: 'catalogue.json', render: (m) => catalogueRender(m, componentsIndex) },
     { path: 'components.json', render: () => componentsRender(componentsIndex, 'json') },
-    { path: 'components.html', render: () => componentsRender(componentsIndex, 'html') },
+    { path: 'components.html', render: () => componentsRender(componentsIndex, 'html', readmes) },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
-      render: (m) => renderVariantsPage(m, entry),
+      render: (m) => renderVariantsPage(m, entry, readmes),
     })),
   ];
 }

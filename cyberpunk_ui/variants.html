@@ -43,6 +43,57 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
+.reader::backdrop{background:rgba(6,8,10,.66)}
+.reader-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.reader-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.reader-title{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-badge{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.reader-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--radius);font:inherit;font-size:16px;cursor:pointer}
+.reader-close:hover{border-color:var(--line)}
+.reader-close:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 48px}
+@media (max-width:640px){
+  .reader{inset:0;width:100vw;border-left:0}
+  .reader-bar{padding:8px 8px 8px 16px}
+  .reader-body{padding:16px 16px 48px}
+}
+.md-prompt{border-left:3px solid #7c6df2;padding:.25rem .75rem;background:rgba(124,109,242,.08)}
+.md-hex{font-family:ui-monospace,monospace;border-bottom:1px solid currentColor}
+.md-hex::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;background:var(--c)}
+.md-cmp{font-family:ui-monospace,monospace;padding:0 .3em;border:1px solid currentColor;border-radius:3px}
+.md-status{font-variant:small-caps;letter-spacing:.04em}
+.md-page{font-family:ui-monospace,monospace;text-decoration:underline dotted}
+.hex-cell{background:color-mix(in srgb,var(--cell-color) 16%,transparent)}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-size:16px;font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
+}
 </style>
 </head>
 <body>
@@ -54,7 +105,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <blockquote class="prompt">Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.</blockquote>
     <div class="meta">
       <span class="badge">enterprise</span>
-      <a href="README.md" aria-label="Open the Cyberpunk HUD Inventory Interface README">README <span aria-hidden="true">&#8599;</span></a>
+      <a href="README.md" data-readme="cyberpunk_ui" aria-label="Open the Cyberpunk HUD Inventory Interface README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
 <main class="rows">
@@ -67,10 +118,277 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <div class="actions">
         <a href="../index.html#/cyberpunk_ui/index.html" aria-label="Preview Inventory HUD (dark) — dark in the catalogue viewer">Preview</a>
         <a href="index.html" aria-label="Open Inventory HUD (dark) mockup file">Open</a>
-        <a href="README.md" aria-label="Open the Cyberpunk HUD Inventory Interface README">README</a>
+        <a href="README.md" data-readme="cyberpunk_ui" aria-label="Open the Cyberpunk HUD Inventory Interface README">README</a>
       </div>
     </article>
 </main>
 </div>
+<template data-readme="cyberpunk_ui" data-readme-title="Cyberpunk HUD Inventory Interface (Dark Mode)" data-readme-raw="README.md"><h1 id="cyberpunk-hud-inventory-interface-dark-mode">Cyberpunk HUD Inventory Interface (Dark Mode)</h1>
+<p>A neon-on-void loot inventory HUD in three deployable layouts, translating the in-game diegetic pop-up from the archived motion clips into a set of isolatable panels.</p>
+<hr>
+<h2 id="original-prompt">Original Prompt</h2>
+<blockquote class="md-prompt"><p>Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.</p></blockquote>
+<blockquote class="md-prompt"><p>⚠️ <strong>Reconstructed prompt</strong> — written from the mockup&#39;s code and palette. Replace it with the original if you have it.</p></blockquote>
+<p>Built from three short screen-capture clips of a game&#39;s loot HUD, archived under references/. The clips show the HUD arriving on demand rather than sitting in a fixed layout.</p>
+<hr>
+<h2 id="design-language--system">Design Language &amp; System</h2>
+<p>The build borrows the diegetic game HUD tradition: the interface is an object inside the world, not a website chrome around content. Nothing is permanently on screen. The page opens on an empty stage with a single glowing square (the &#39;loot entity node&#39;); clicking it deploys one of three tactical panels with a springy blur-out unfold, and the close button folds it back into the square. That is the governing idea - the inventory is a summoned instrument that collapses to a marker when idle.</p>
+<p>The visual grammar is terminal-pixel cyberpunk rather than glossy sci-fi. Panels are flat slabs of <span class="md-hex" style="--c:#1f1b2b">#1f1b2b</span> with one-pixel <span class="md-hex" style="--c:#332d47">#332d47</span> borders, lit from nowhere by yellow and violet glows, and seeded with a 16px/32px grid of hairlines and a violet radial vignette. Accents are deliberately binary: yellow (<span class="md-hex" style="--c:#ffee00">#ffee00</span>) means &#39;live, selected, confirmable&#39; and violet (<span class="md-hex" style="--c:#b026ff">#b026ff</span>) means &#39;slot, frame, hazardous&#39;. The same two colours carry the whole page, so a single swap of --neon-yellow and --neon-purple would reskin the entire mockup.</p>
+<h3 id="colour-tokens">Colour Tokens</h3>
+<table><thead><tr><th>Token</th><th>Hex</th><th>Used for</th></tr></thead><tbody><tr><td>Void</td><td class="hex-cell" style="--cell-color:#0a0910"><code><span class="md-hex" style="--c:#0a0910">#0a0910</span></code></td><td>body background (--bg-dark) and the inner viewport boxes in variants 2 and 3; the darkest value on the page</td></tr><tr><td>Deployed Surface</td><td class="hex-cell" style="--cell-color:#14121d"><code><span class="md-hex" style="--c:#14121d">#14121d</span></code></td><td>the deployed variant-2 frame, the 24x24 target boxes and the toast body (--bg-surface)</td></tr><tr><td>Panel Slate</td><td class="hex-cell" style="--cell-color:#1f1b2b"><code><span class="md-hex" style="--c:#1f1b2b">#1f1b2b</span></code></td><td>title bars, the ADD/SAVE/SWAP button faces and the sound toggle (--panel-slate)</td></tr><tr><td>Panel Border</td><td class="hex-cell" style="--cell-color:#332d47"><code><span class="md-hex" style="--c:#332d47">#332d47</span></code></td><td>every 1px structural border, plus the header and footer hairlines (--panel-slate-border)</td></tr><tr><td>Neon Yellow</td><td class="hex-cell" style="--cell-color:#ffee00"><code><span class="md-hex" style="--c:#ffee00">#ffee00</span></code></td><td>selected tab, the pulsing core square, tag badges, the barcode ticker, the active footer dot (--neon-yellow)</td></tr><tr><td>Neon Violet</td><td class="hex-cell" style="--cell-color:#b026ff"><code><span class="md-hex" style="--c:#b026ff">#b026ff</span></code></td><td>target frames, connection stepper, the [ULTRAVIOLET_V2] badge, hover-sweep gradient start (--neon-purple)</td></tr><tr><td>Muted Text</td><td class="hex-cell" style="--cell-color:#8b85a1"><code><span class="md-hex" style="--c:#8b85a1">#8b85a1</span></code></td><td>unselected tabs, metadata labels, the disabled audio icon, footer telemetry (--text-muted)</td></tr></tbody></table>
+<h3 id="type">Type</h3>
+<p>JetBrains Mono 400/600/700/800 is the body face, falling back to Space Mono; both are loaded from Google Fonts and nothing else is used. The character is set by extreme weight contrast and tracking rather than by size: labels are 11px with tracking-wider to tracking-widest, item names are font-black, and the footer sits at 11px. Two display tricks carry the identity - the barcode ticker (font-size 11px, font-weight 900, letter-spacing -1px, line-height 0.8) which reads as machine output, and drop-shadow glows on yellow text (drop-shadow-[0_0_6px_rgba(255,238,0,0.4)]) that make the type look emissive rather than inked.</p>
+<h3 id="density--materials">Density &amp; Materials</h3>
+<p>Density is enterprise: three variant layouts pack a target viewport, a two-pixel connection stepper, a title bar, a three-column action grid and an accent glyph into the deployable area, and the header carries three separate control clusters (variant tabs, audio toggle, loot cycle). Negative space exists only in the empty resting stage, and that is the point - the void is where the cube sits.</p>
+<p>The material cues are digital rather than physical: no rounded corners anywhere, no shadows except coloured glow (0 0 14px var(--neon-purple-glow)), and no texture except the procedural background. The tech-bg combines a violet radial gradient, a 32px dot lattice in yellow at 12% and a 16px hairline grid at 2.5% white. Where the interface wants to feel physical it uses a 3x3 grid of 4px squares (the .pixel-glyph), the nearest thing this theme has to a material.</p>
+<hr>
+<h2 id="visual--material-translation">Visual &amp; Material Translation</h2>
+<table><thead><tr><th>Reference Element</th><th>Visual / Material Attribute</th><th>UI System Translation</th></tr></thead><tbody><tr><td><strong>Diegetic HUD marker</strong></td><td>The loot object exists in the world as a small glowing cube with a soft halo</td><td class="hex-cell" style="--cell-color:#ffee00">The resting state is a 16px <span class="md-hex" style="--c:#ffee00">#ffee00</span> square with box-shadow 0 0 12px, inside a 40px .resting-halo border that scales 1.8x and turns yellow on hover</td></tr><tr><td><strong>HUD deployment</strong></td><td>The panel appears from the object rather than sliding in from a screen edge</td><td>toggleDeploy() runs the .unfold-enter keyframes: scale(0.65) translateY(12px) blur(5px) to scale(1.02) then scale(1), in 0.26s with a 1.25 overshoot cubic-bezier</td></tr><tr><td><strong>Target acquisition reticle</strong></td><td>The item slot is framed by corner marks and crosshair lines</td><td class="hex-cell" style="--cell-color:#b026ff">24x24 and 36x36 boxes with border-2 border-[<span class="md-hex" style="--c:#b026ff">#b026ff</span>] and four 8px L-shaped yellow corner ticks; variant 2 adds a full-width and full-height violet hairline plus a .spin-slow 44px square rotating once every 10s</td></tr><tr><td><strong>Sci-fi terminal readout</strong></td><td>Machine output that never stops printing</td><td>The footer of variant 2 holds #barcodeStream, a string of|||and : characters rewritten every 350ms by setInterval from a fixed character set, styled at -1px letter-spacing and 900 weight</td></tr><tr><td><strong>Pixel-art iconography</strong></td><td>Chunky low-resolution sprites used as UI ornaments</td><td>.pixel-glyph is an inline-grid of 3x3 cells at 4px with a 1.5px gap; individual cells can be yellow, .purple or .off, so a single component draws any 3x3 sprite from markup</td></tr><tr><td><strong>Neon tube lighting</strong></td><td>Emissive accent colours bleeding onto the surface</td><td>Accents are always paired with a same-hue box-shadow (0 0 8px var(--neon-yellow)) or text-shadow, and the action buttons gain 0 0 14px violet plus a 6px white inset glow on hover</td></tr><tr><td><strong>Game menu mode switch</strong></td><td>Top-level screens are selected, not navigated to</td><td>Three tabs (VAR 01 HORIZONTAL, VAR 02 MATRIX, VAR 03 VERTICAL) swap sibling containers via .hidden and restyle themselves in JS; switching always resets the chosen variant to its resting cube</td></tr><tr><td><strong>Analog audio feedback</strong></td><td>A HUD that clicks and chirps as it deploys</td><td>playSfx() builds oscillators per event: deploy is a triangle sweep 320Hz to 1750Hz, collapse a sine 1100Hz to 220Hz, hover a 35ms square blip, action a sawtooth sweep 680Hz to 1450Hz</td></tr></tbody></table>
+<hr>
+<h2 id="key-features--isolated-ui-components">Key Features &amp; Isolated UI Components</h2>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Telemetry Header</strong></td><td>The &lt;header&gt; with backdrop-blur: a yellow status square, the CYBER_SYS // DARK_HUD wordmark and a violet [ULTRAVIOLET_V2] badge, then the three variant tabs (#tab-v1 to #tab-v3).</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Audio &amp; Loot Controls</strong></td><td>The right-hand cluster of the header: #soundToggle (toggles soundEnabled and swaps the label between ON and OFF) and the violet CYCLE LOOT [&lt;-&gt;] button that calls cycleItemData().</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Resting Loot Marker</strong></td><td>The .resting-marker cube every variant starts on. Variant 1 uses a violet halo with a yellow core, variant 2 a yellow halo with a violet core, variant 3 a small yellow halo.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Horizontal Dock (VAR 01)</strong></td><td>A 24x24 target box with a [1] tag and crosshairs, a two-block .pixel-glyph connection stepper, an item title bar and a grid-cols-3 ADD / SAVE / SWAP button row.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Matrix HUD (VAR 02)</strong></td><td>A 440px-wide frame around a 12-column grid: two stacked buttons left, a 122px viewport centre with the rotating reticle, two buttons right, and a barcode footer reading SYS_ENC: ACTIVE.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Vertical Item Card (VAR 03)</strong></td><td>A 60-parameter-wide vertical stack: 36x36 target frame with dashed inner square, ITEM_SPEC header, and three full-width buttons that each carry a right-aligned hint (+LINK, .DAT, &lt;&gt;).</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>HUD Action Button (.hud-action-btn)</strong></td><td>The reusable button: a slot-coloured face with a 1px border, a ::before pseudo-element that grows from 0% to 100% width on hover in 0.16s, draining a violet (or .btn-yellow gold) gradient behind the label.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Pixel Glyph (.pixel-glyph)</strong></td><td>The 3x3 4px-cell sprite used as corner ornament in all three variants; cells are toggled by the span classes (plain, .purple, .off).</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Barcode Ticker (#barcodeStream)</strong></td><td>The procedural barcode line in variant 2, regenerated every 350ms from the characters|,||,|||, space, : and ! and set in glowing yellow.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Action Toast (#toastMessage)</strong></td><td>A fixed bottom-centre toast with a 4px yellow left border, a pulsing dot and an opacity/translate-y transition, dismissed after 2400ms; every action, deploy and loot cycle reports through it.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Telemetry Footer</strong></td><td>The sticky footer: LINK: OPTIMAL with a pulsing dot, FREQ: 894.15 GHz, the current item name in #footerItemName, the violet GRID: 0x8F // ULTRAVIOLET readout and CYBER_SYS_2026.</td></tr></tbody></table>
+<hr>
+<h2 id="reference-material">Reference Material</h2>
+<ul><li><code>cyberpunk_ui/references/threadsdownloader.com_4dd462_1.mp4</code> — Motion clip of the HUD being summoned over a game world; source of the horizontal dock layout.</li><li><code>cyberpunk_ui/references/threadsdownloader.com_4dd462 (1)_1.mp4</code> — Motion clip matching the wide matrix variant with the reticle viewport and barcode footer.</li><li><code>cyberpunk_ui/references/threadsdownloader.com_4dd462 (2)_1.mp4</code> — Motion clip matching the compact vertical item card.</li></ul>
+<hr>
+<h2 id="files">Files</h2>
+<ul><li><code>index.html</code> — The full dark HUD: header, one stage holding all three variant containers, toast, footer, and a script block with the oscillator SFX, the four-item inventory array, variant switching and the barcode ticker.</li></ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul><li>The light build of the same HUD lives in <code>cyberpunk_light_ui</code>; it is a separate theme with its own magenta accent, not a toggle inside this page.</li><li>The three reference clips are video, not stills. Viewers that cannot play MP4 in GitHub&#39;s file preview will need to download them.</li><li>The &#39;AUDIO: ON&#39; state is the default but no AudioContext exists until the first hover or click, because browsers block autoplay; the first sound on moving the mouse over any button is expected.</li><li>Sample telemetry (FREQ: 894.15 GHz, GRID: 0x8F) is decorative and frozen; only the item name, code and footer name change on CYCLE LOOT.</li></ul></template>
+<dialog class="reader" id="reader" aria-labelledby="reader-title" data-reader-state="content" data-catalogue="../index.html">
+  <div class="reader-panel">
+    <header class="reader-bar">
+      <h2 class="reader-title" id="reader-title">README</h2>
+      <span class="reader-badge" id="reader-badge"></span>
+      <button class="reader-close" id="reader-close" type="button" autofocus aria-label="Close README" title="Close README (Esc)"><span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  var title = document.getElementById("reader-title");
+  var badge = document.getElementById("reader-badge");
+  var closeBtn = document.getElementById("reader-close");
+  var body = document.getElementById("reader-body");
+  if (!dialog || !title || !badge || !closeBtn || !body) return;
+  if (typeof dialog.showModal !== "function") return;
+
+  var templates = Object.create(null);
+  var nodes = document.querySelectorAll("template[data-readme]");
+  for (var i = 0; i < nodes.length; i++) {
+    templates[nodes[i].getAttribute("data-readme")] = nodes[i];
+  }
+  var lastFocus = null;
+  var stack = [];
+  var lockCount = 0;
+  var savedOverflow = "";
+  var savedPadding = "";
+  var pointerOnDialog = false;
+
+  function pushSurface(entry) { stack.push(entry); }
+  function popSurface() { return stack.pop(); }
+  function topSurface() { return stack.length ? stack[stack.length - 1] : null; }
+
+  function lockScroll() {
+    if (lockCount === 0) {
+      savedOverflow = document.body.style.overflow;
+      savedPadding = document.body.style.paddingRight;
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    }
+    lockCount += 1;
+  }
+
+  function unlockScroll() {
+    if (lockCount === 0) return;
+    lockCount -= 1;
+    if (lockCount === 0) {
+      document.body.style.overflow = savedOverflow;
+      document.body.style.paddingRight = savedPadding;
+    }
+  }
+
+  function safeHref(href) {
+    if (!href) return "";
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (scheme && !/^https?$/i.test(scheme[1])) return "";
+    return href;
+  }
+
+  function stateLink(href, label) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  function renderMissing(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "README not found";
+    var message = document.createElement("p");
+    message.textContent = href
+      ? "No README is available for this entry. Open the raw README or browse the catalogue."
+      : "No README is available for this entry. Browse the catalogue to find it.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    if (href) frag.appendChild(stateLink(href, "Open raw README ↗"));
+    frag.appendChild(stateLink(catalogue, "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function renderEmpty(raw) {
+    var href = safeHref(raw);
+    var catalogue = safeHref(dialog.getAttribute("data-catalogue") || "index.html") || "index.html";
+    var frag = document.createDocumentFragment();
+    var heading = document.createElement("h2");
+    heading.textContent = "Nothing documented yet";
+    var message = document.createElement("p");
+    message.textContent = "This README exists but has no content yet. Open the raw README to check the source file.";
+    frag.appendChild(heading);
+    frag.appendChild(message);
+    frag.appendChild(stateLink(href || catalogue, href ? "Open raw README ↗" : "Browse the catalogue"));
+    body.replaceChildren(frag);
+  }
+
+  function revealSection(section) {
+    var targets = body.querySelectorAll("[id]");
+    for (var j = 0; j < targets.length; j++) {
+      if (targets[j].id === section) {
+        targets[j].scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+  }
+
+  function openReader(key, section, trigger) {
+    if (!dialog.open) lastFocus = trigger || document.activeElement;
+    var tpl = templates[key];
+    var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
+    var state;
+    if (tpl) {
+      body.replaceChildren(tpl.content.cloneNode(true));
+      var h1 = body.querySelector("h1");
+      title.textContent = (h1 && h1.textContent.trim()) || tpl.getAttribute("data-readme-title") || key;
+      if (body.textContent.trim() === "") {
+        state = "empty";
+        renderEmpty(raw);
+      } else {
+        state = "content";
+      }
+    } else {
+      state = "missing";
+      title.textContent = key;
+      renderMissing(raw);
+    }
+    badge.textContent = key;
+    badge.title = key;
+    dialog.setAttribute("data-reader-state", state);
+    if (!dialog.open) {
+      dialog.showModal();
+      pushSurface({ id: "reader", close: closeSurface });
+      lockScroll();
+    }
+    closeBtn.focus({ preventScroll: true });
+    if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
+  }
+
+  function closeSurface() {
+    if (!dialog.open) return;
+    dialog.close();
+    popSurface();
+    unlockScroll();
+    var target = lastFocus;
+    lastFocus = null;
+    if (target && target.isConnected && target.focus && !dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    } else if (dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  function guardEscape(e) {
+    if (e.key !== "Escape" || !dialog.open) return;
+    e.stopImmediatePropagation();
+  }
+
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    var top = topSurface();
+    if (top && top.close) top.close();
+  });
+
+  document.addEventListener("keydown", guardEscape);
+
+  dialog.addEventListener("pointerdown", function (e) {
+    pointerOnDialog = e.target === dialog;
+  });
+
+  dialog.addEventListener("click", function (e) {
+    if (e.target !== dialog || !pointerOnDialog) {
+      pointerOnDialog = false;
+      return;
+    }
+    pointerOnDialog = false;
+    if (window.getSelection && String(window.getSelection()) !== "") return;
+    closeSurface();
+  });
+
+  document.addEventListener("click", function (e) {
+    var anchor = e.target && e.target.closest ? e.target.closest("a[data-readme]") : null;
+    if (!anchor) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
+  });
+
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
+  closeBtn.addEventListener("click", closeSurface);
+})();
+(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript, READER_CORE_JS, README_ROUTE_JS } from './reader.mjs';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  READER_CSS,
+  renderReaderShell,
+  renderTemplateStore,
+  inlineScript,
+  READER_CORE_JS,
+  README_ROUTE_JS,
+  loadReadmeCorpus,
+  readmeTitle,
+  readmeTemplateEntries,
+  readmeAnchorAttrs,
+} from './reader.mjs';
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS } from './markdown.mjs';
 import { COMPONENTS_FILTER_JS } from './components.mjs';
@@ -284,4 +298,89 @@ test('reader and components filter coexist as separate IIFEs with no shared stat
   for (const id of ['reader-title', 'reader-badge', 'reader-close', 'reader-body', 'kd:reader']) {
     assert.ok(!COMPONENTS_FILTER_JS.includes(id), `filter references ${id}`);
   }
+});
+
+test('loadReadmeCorpus: every non-seed slot, normalised text, null on a read error, seed excluded', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kracked-reader-'));
+  try {
+    await writeFile(join(dir, 'README.md'), '\uFEFF# Root\r\nBody\r\n');
+    await mkdir(join(dir, 'references'), { recursive: true });
+    await writeFile(join(dir, 'references', 'INDEX.md'), '# Index\n');
+    await mkdir(join(dir, 'gundam_ui'), { recursive: true });
+    await writeFile(join(dir, 'gundam_ui', 'README.md'), '# Gundam\r\n');
+    const manifest = {
+      mockups: [
+        { folder: 'gundam_ui', status: 'live' },
+        { folder: 'missing_ui', status: 'live' },
+        { folder: 'reused_ui', status: 'live' },
+        { folder: 'seed_ui', status: 'seed' },
+      ],
+    };
+    const corpus = await loadReadmeCorpus(dir, manifest, { reused_ui: '  \r\n# Reused\r\n' });
+    assert.deepEqual(Object.keys(corpus), ['root', 'references', 'gundam_ui', 'missing_ui', 'reused_ui']);
+    assert.equal(corpus.root, '# Root\nBody\n', 'BOM stripped, CRLF normalised');
+    assert.equal(corpus.references, '# Index\n');
+    assert.equal(corpus.gundam_ui, '# Gundam\n');
+    assert.equal(corpus.missing_ui, null, 'a missing README is null, never a throw');
+    assert.equal(corpus.reused_ui, '  \n# Reused\n', 'pre-read theme text is reused and normalised');
+    assert.ok(!('seed_ui' in corpus), 'the seed contributes no key');
+    const nullTheme = await loadReadmeCorpus(dir, manifest, { gundam_ui: null });
+    assert.equal(nullTheme.gundam_ui, null, 'a null corpus text stays null');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('readmeTitle: first ATX h1, else the key; missing text never throws', () => {
+  assert.equal(readmeTitle('# Hello *world* #\n\ntext', 'k'), 'Hello *world*');
+  assert.equal(readmeTitle('## Not h1\n', 'fallback'), 'fallback');
+  assert.equal(readmeTitle(null, 'fallback'), 'fallback');
+  assert.equal(readmeTitle('', 'empty'), 'empty');
+});
+
+test('readmeTemplateEntries: array order, missing dropped, per-key link base and raw applied', () => {
+  const corpus = {
+    b_ui: '# B\n\n[ref](references/a.jpg)\n',
+    a_ui: '# A\n',
+    empty_ui: '',
+    missing_ui: null,
+  };
+  const keys = ['b_ui', 'missing_ui', 'a_ui', 'empty_ui'];
+  const options = { linkBaseFor: (k) => k, rawFor: (k) => `${k}/README.md` };
+  const entries = readmeTemplateEntries(keys, corpus, options);
+  assert.deepEqual(entries.map((e) => e.key), ['b_ui', 'a_ui']);
+  assert.equal(entries[0].title, 'B');
+  assert.equal(entries[0].raw, 'b_ui/README.md');
+  assert.ok(entries[0].html.includes('href="b_ui/references/a.jpg"'), 'link base applied per key');
+  assert.equal(entries[1].raw, 'a_ui/README.md');
+  const reversed = {};
+  for (const k of ['missing_ui', 'empty_ui', 'a_ui', 'b_ui']) reversed[k] = corpus[k];
+  assert.deepEqual(
+    readmeTemplateEntries(keys, reversed, options),
+    entries,
+    'corpus insertion order is irrelevant; the keys array is the only order',
+  );
+});
+
+test('readmeTemplateEntries: a hostile title stays escaped in the rendered store', () => {
+  const entries = readmeTemplateEntries(['evil_ui'], { evil_ui: '# "><img src=x onerror=alert(1)>\n' });
+  const store = renderTemplateStore(entries);
+  assert.ok(!store.includes('"><img'));
+  assert.ok(store.includes('data-readme-title="&quot;&gt;&lt;img'));
+});
+
+test('readmeAnchorAttrs: gated on the baked set, escaped, section only when non-empty', () => {
+  const baked = new Set(['gundam_ui', 'a"b']);
+  assert.equal(readmeAnchorAttrs('gundam_ui', '', baked), ' data-readme="gundam_ui"');
+  assert.equal(
+    readmeAnchorAttrs('gundam_ui', 'original-prompt', baked),
+    ' data-readme="gundam_ui" data-readme-section="original-prompt"',
+  );
+  assert.equal(readmeAnchorAttrs('missing', '', baked), '');
+  assert.equal(
+    readmeAnchorAttrs('a"b', 'x"><script>', baked),
+    ` data-readme="a&quot;b" data-readme-section="x&quot;&gt;&lt;script&gt;"`,
+  );
+  assert.equal(readmeAnchorAttrs('gundam_ui', '', new Set()), '');
+  assert.equal(readmeAnchorAttrs('gundam_ui', '', ['gundam_ui']), '', 'only a Set counts');
 });

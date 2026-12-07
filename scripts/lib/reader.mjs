@@ -6,8 +6,11 @@
  * Pure string builders - no page renderer imports this module yet.
  */
 
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { esc } from './html.mjs';
-import { MARKDOWN_CSS } from './markdown.mjs';
+import { MARKDOWN_CSS, normalize, renderMarkdown } from './markdown.mjs';
 
 /** Root token set shared verbatim with render.mjs, variants.mjs and components.mjs. */
 export const READER_CSS = `:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
@@ -123,6 +126,99 @@ export function inlineScript(...parts) {
     .join('\n')
     .replace(/<\/script/gi, '<\\/script');
   return `<script>\n${body}\n</script>`;
+}
+
+/** Read one file and normalise it; any failure is null, never a throw. */
+async function readNormalised(file) {
+  try {
+    return normalize(await readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load the README corpus once per generate run.
+ *
+ * Returns `{ root, references, <folder>: normalised text | null }` for every
+ * non-seed manifest entry. Theme texts already read by the component corpus
+ * are reused instead of re-read; the seed theme contributes no keys.
+ *
+ * @param {string} rootDir
+ * @param {{ mockups: Array<object> }} manifest
+ * @param {Record<string, string|null>} [themeReadmeTexts]
+ * @returns {Promise<Record<string, string|null>>}
+ */
+export async function loadReadmeCorpus(rootDir, manifest, themeReadmeTexts = {}) {
+  const corpus = {};
+  corpus.root = await readNormalised(join(rootDir, 'README.md'));
+  corpus.references = await readNormalised(join(rootDir, 'references', 'INDEX.md'));
+  const entries = manifest && Array.isArray(manifest.mockups) ? manifest.mockups : [];
+  for (const entry of entries) {
+    if (!entry || entry.status === 'seed') continue;
+    const folder = entry.folder;
+    if (Object.prototype.hasOwnProperty.call(themeReadmeTexts, folder)) {
+      const text = themeReadmeTexts[folder];
+      corpus[folder] = typeof text === 'string' ? normalize(text) : null;
+    } else {
+      corpus[folder] = await readNormalised(join(rootDir, folder, 'README.md'));
+    }
+  }
+  return corpus;
+}
+
+/**
+ * The README's first ATX h1 as a fallback label, else the key.
+ *
+ * @param {string} text
+ * @param {string} key
+ * @returns {string}
+ */
+export function readmeTitle(text, key) {
+  if (typeof text !== 'string') return String(key);
+  const match = /^#\s+(.+?)\s*#*\s*$/m.exec(normalize(text));
+  return match ? match[1] : String(key);
+}
+
+/**
+ * Ordered template entries for one page's baked key list.
+ *
+ * Iterates the caller's `keys` array (never object keys), drops missing or
+ * empty READMEs, and renders each with the page's own link base.
+ *
+ * @param {string[]} keys
+ * @param {Record<string, string|null>} corpus
+ * @param {{ linkBaseFor?: (key: string) => string, rawFor?: (key: string) => string }} [options]
+ * @returns {Array<{ key: string, title: string, html: string, raw: string }>}
+ */
+export function readmeTemplateEntries(keys, corpus, { linkBaseFor = () => '', rawFor = (key) => key } = {}) {
+  const source = corpus ?? {};
+  const entries = [];
+  for (const key of Array.isArray(keys) ? keys : []) {
+    const text = source[key];
+    if (typeof text !== 'string' || text === '') continue;
+    entries.push({
+      key,
+      title: readmeTitle(text, key),
+      html: renderMarkdown(text, { key, linkBase: linkBaseFor(key) }),
+      raw: rawFor(key),
+    });
+  }
+  return entries;
+}
+
+/**
+ * The additive anchor attributes for a baked key, or '' when it is not baked.
+ *
+ * @param {string} key
+ * @param {string} section
+ * @param {Set<string>} bakedKeys
+ * @returns {string}
+ */
+export function readmeAnchorAttrs(key, section, bakedKeys) {
+  if (!(bakedKeys instanceof Set) || !bakedKeys.has(key)) return '';
+  const target = typeof section === 'string' ? section : '';
+  return ` data-readme="${esc(key)}"` + (target !== '' ? ` data-readme-section="${esc(target)}"` : '');
 }
 
 /**
