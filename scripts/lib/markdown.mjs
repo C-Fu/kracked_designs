@@ -314,7 +314,6 @@ export function parseBlocks(lines) {
  * ------------------------------------------------------------------------- */
 
 const ESCAPABLE_RE = /^\\([\\`*_[\]()#+\-.!|<>~])/;
-const SPECIALS = new Set(['\\', '`', '!', '[', '<', '*']);
 
 function countRun(src, i, ch) {
   let n = 0;
@@ -342,7 +341,7 @@ function findCodeClose(src, from, n) {
  * backslash escape -> code span -> image/link/autolink -> strong -> emphasis -> text.
  * `_` is never special.
  */
-export function scanInline(src) {
+export function scanInline(src, ctx = {}) {
   const tokens = [];
   let text = '';
   let i = 0;
@@ -384,18 +383,167 @@ export function scanInline(src) {
       continue;
     }
 
-    if (!SPECIALS.has(ch)) {
-      text += ch;
-      i += 1;
+    if (ch === '!' && src[i + 1] === '[') {
+      const image = parseLinkAt(src, i + 1);
+      if (image) {
+        flush();
+        tokens.push({ type: 'image', href: sanitizeHref(image.href, ctx), alt: image.label });
+        i = image.end;
+        continue;
+      }
+    }
+
+    if (ch === '[') {
+      const link = parseLinkAt(src, i);
+      if (link) {
+        flush();
+        tokens.push({
+          type: 'link',
+          href: sanitizeHref(link.href, ctx),
+          children: scanInline(link.label, ctx),
+        });
+        i = link.end;
+        continue;
+      }
+    }
+
+    if (ch === '<') {
+      const auto = ANGLE_AUTOLINK_RE.exec(src.slice(i));
+      if (auto) {
+        flush();
+        tokens.push({
+          type: 'link',
+          href: sanitizeHref(auto[1], ctx),
+          children: [{ type: 'text', value: auto[1] }],
+        });
+        i += auto[0].length;
+        continue;
+      }
+    }
+
+    if (ch === '*') {
+      const run = countRun(src, i, '*');
+      if (run >= 2) {
+        const close = src.indexOf('**', i + 2);
+        if (close !== -1) {
+          flush();
+          tokens.push({ type: 'strong', children: scanInline(src.slice(i + 2, close), ctx) });
+          i = close + 2;
+          continue;
+        }
+      } else {
+        const close = findEmClose(src, i + 1);
+        if (close !== -1) {
+          flush();
+          tokens.push({ type: 'em', children: scanInline(src.slice(i + 1, close), ctx) });
+          i = close + 1;
+          continue;
+        }
+      }
+      text += src.slice(i, i + run);
+      i += run;
       continue;
     }
 
-    // Unmatched special: literal.
     text += ch;
     i += 1;
   }
   flush();
   return tokens;
+}
+
+const ANGLE_AUTOLINK_RE = /^<((?:https?|mailto):[^\s<>]+)>/;
+
+/** Find the next single `*` (a run of exactly one) at or after `from`. */
+function findEmClose(src, from) {
+  let j = from;
+  while (j < src.length) {
+    if (src[j] === '*') {
+      const run = countRun(src, j, '*');
+      if (run === 1) return j;
+      j += run;
+    } else {
+      j += 1;
+    }
+  }
+  return -1;
+}
+
+/** Parse `[label](href)` beginning at the `[` at index i. Parens balance in href. */
+function parseLinkAt(src, i) {
+  let j = i + 1;
+  let depth = 1;
+  while (j < src.length) {
+    if (src[j] === '\\') {
+      j += 2;
+      continue;
+    }
+    if (src[j] === '[') depth += 1;
+    else if (src[j] === ']') {
+      depth -= 1;
+      if (depth === 0) break;
+    }
+    j += 1;
+  }
+  if (j >= src.length || src[j] !== ']' || src[j + 1] !== '(') return null;
+  const label = src.slice(i + 1, j);
+  let k = j + 2;
+  let parens = 1;
+  while (k < src.length) {
+    if (src[k] === '\\') {
+      k += 2;
+      continue;
+    }
+    if (src[k] === '(') parens += 1;
+    else if (src[k] === ')') {
+      parens -= 1;
+      if (parens === 0) break;
+    }
+    k += 1;
+  }
+  if (k >= src.length) return null;
+  return { label, href: src.slice(j + 2, k).trim(), end: k + 1 };
+}
+
+/**
+ * Scheme allowlist for link destinations:
+ * http/https/mailto kept; '#slug' becomes '#readme/<key>/<slug>'; relative
+ * paths join linkBase (posix, never a leading '/'); anything else -> null.
+ */
+export function sanitizeHref(href, { key = '', linkBase = '' } = {}) {
+  const trimmed = String(href).trim();
+  if (trimmed === '') return null;
+  const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(trimmed);
+  if (scheme) {
+    const name = scheme[1].toLowerCase();
+    if (name === 'http' || name === 'https' || name === 'mailto') return trimmed;
+    return null;
+  }
+  if (trimmed.startsWith('#')) {
+    const fragment = trimmed.slice(1);
+    return key ? `#readme/${key}/${fragment}` : `#${fragment}`;
+  }
+  const ref = trimmed.startsWith('./') ? trimmed.slice(2) : trimmed;
+  const joined = joinPosix(linkBase, ref);
+  return joined === '' ? null : joined;
+}
+
+/** Join two posix-ish paths without node:path; never emits a leading '/'. */
+function joinPosix(base, href) {
+  const trailing = href.endsWith('/');
+  const out = [];
+  for (const part of `${base || ''}/${href}`.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') {
+      if (out.length && out[out.length - 1] !== '..') out.pop();
+      else out.push('..');
+    } else {
+      out.push(part);
+    }
+  }
+  let joined = out.join('/');
+  if (trailing && joined) joined += '/';
+  return joined;
 }
 
 /* ----------------------------------------------------------------------------
@@ -411,6 +559,18 @@ export function serializeInline(tokens) {
           return esc(token.value);
         case 'code':
           return `<code>${esc(token.value)}</code>`;
+        case 'strong':
+          return `<strong>${serializeInline(token.children)}</strong>`;
+        case 'em':
+          return `<em>${serializeInline(token.children)}</em>`;
+        case 'link':
+          return token.href == null
+            ? serializeInline(token.children)
+            : `<a href="${esc(token.href)}">${serializeInline(token.children)}</a>`;
+        case 'image':
+          return token.href == null
+            ? esc(token.alt)
+            : `<a class="md-img" href="${esc(token.href)}">${esc(token.alt)}</a>`;
         default:
           return esc(token.value ?? '');
       }
@@ -423,10 +583,10 @@ function serializeBlock(block, ctx) {
   switch (block.type) {
     case 'heading': {
       const id = ctx.slugger.slug(block.text);
-      return `<h${block.level} id="${esc(id)}">${serializeInline(scanInline(block.text))}</h${block.level}>`;
+      return `<h${block.level} id="${esc(id)}">${serializeInline(scanInline(block.text, ctx))}</h${block.level}>`;
     }
     case 'paragraph':
-      return `<p>${serializeInline(scanInline(block.text))}</p>`;
+      return `<p>${serializeInline(scanInline(block.text, ctx))}</p>`;
     case 'fence':
       return `<pre><code>${esc(block.lines.join('\n'))}</code></pre>`;
     case 'table':
@@ -448,7 +608,7 @@ function serializeBlock(block, ctx) {
 
 function serializeTable(block, ctx) {
   const head = block.header
-    .map((cell, columnIndex) => `<th>${serializeInline(scanInline(cell))}</th>`)
+    .map((cell, columnIndex) => `<th>${serializeInline(scanInline(cell, ctx))}</th>`)
     .join('');
   const body = block.rows
     .map((row) => {
@@ -456,7 +616,7 @@ function serializeTable(block, ctx) {
       return `<tr>${cells
         .map(
           (cell, columnIndex) =>
-            `<td>${serializeInline(scanInline(cell))}</td>`,
+            `<td>${serializeInline(scanInline(cell, ctx))}</td>`,
         )
         .join('')}</tr>`;
     })
@@ -469,7 +629,7 @@ function serializeList(block, ctx) {
   const startAttr = block.ordered && block.start !== 1 ? ` start="${block.start}"` : '';
   const items = block.items
     .map((item) => {
-      const inner = serializeInline(scanInline(item.text));
+      const inner = serializeInline(scanInline(item.text, ctx));
       const children = item.children.map((child) => serializeBlock(child, ctx)).join('');
       return `<li>${inner}${children}</li>`;
     })

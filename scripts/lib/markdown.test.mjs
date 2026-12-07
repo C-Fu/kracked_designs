@@ -90,3 +90,72 @@ test('an ordered list honours its start number', () => {
   const html = renderMarkdown('3. three\n4. four');
   assert.ok(html.startsWith('<ol start="3">'), html);
 });
+
+test('multi-line bold is one strong because blocks join their lines', () => {
+  const html = renderMarkdown('**A curated\ncatalogue of mockups**');
+  assert.equal(html, '<p><strong>A curated\ncatalogue of mockups</strong></p>');
+});
+
+test('code inside link text renders code inside the anchor', () => {
+  assert.equal(
+    renderMarkdown('[run `node` now](x.html)'),
+    '<p><a href="x.html">run <code>node</code> now</a></p>',
+  );
+});
+
+test('underscores in identifiers never become emphasis', () => {
+  const html = renderMarkdown('CYBER_SYS // LIGHT_HUD and ISOLATION_PROTOCOL');
+  assert.ok(!html.includes('<em>'), html);
+});
+
+test('bracketed text without a destination is not a link', () => {
+  const html = renderMarkdown('[SCALE 1:1] and input[type=range]');
+  assert.ok(!html.includes('<a '), html);
+  assert.ok(html.includes('[SCALE 1:1]'), html);
+});
+
+test('javascript: links render their label as text, no anchor', () => {
+  const html = renderMarkdown('[x](javascript:alert(1))');
+  assert.ok(!html.includes('<a'), html);
+  assert.ok(!html.includes('javascript:'), html);
+  assert.ok(html.includes('x'), html);
+});
+
+test('data: links render their label as text, no anchor', () => {
+  const html = renderMarkdown('[x](data:text/html,1)');
+  assert.ok(!html.includes('<a'), html);
+  assert.ok(!html.includes('data:'), html);
+});
+
+test('relative hrefs join linkBase and keep no leading slash', () => {
+  const html = renderMarkdown('[x](evil.html)', { linkBase: '../' });
+  assert.ok(html.includes('href="../evil.html"'), html);
+  assert.ok(!html.includes('href="/'), html);
+});
+
+test('same-document fragments become readme-prefixed when key is set', () => {
+  const html = renderMarkdown('[go](#original-prompt)', { key: 'gundam_ui' });
+  assert.ok(html.includes('href="#readme/gundam_ui/original-prompt"'), html);
+});
+
+test('angle autolinks become anchors', () => {
+  const html = renderMarkdown('<https://example.test/>');
+  assert.equal(html, '<p><a href="https://example.test/">https://example.test/</a></p>');
+});
+
+test('images render as links only, with an escaped alt', () => {
+  const html = renderMarkdown('![alt "q"](img.png)');
+  assert.ok(!html.includes('<img'), html);
+  assert.ok(html.includes('<a class="md-img" href="img.png">alt &quot;q&quot;</a>'), html);
+});
+
+test('backslash escapes render literally', () => {
+  const html = renderMarkdown('\\<subject\\>');
+  assert.ok(html.includes('&lt;subject&gt;'), html);
+});
+
+test('a quote-breaking link label cannot break out of an attribute', () => {
+  const html = renderMarkdown('[" onmouseover="x](y)');
+  assert.ok(!html.includes('onmouseover="x"'), html);
+  assert.ok(html.includes('&quot; onmouseover=&quot;x'), html);
+});
