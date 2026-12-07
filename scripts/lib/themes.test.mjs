@@ -88,3 +88,85 @@ test('token exact set rejects a missing and an extra token together', () => {
       /shadow/.test(err.message),
   );
 });
+
+test('radius grammar boundaries', () => {
+  for (const value of ['0', '0.5px', '1px', '128px', '8rem', '0.5rem', '4.25rem']) {
+    assert.equal(validateTheme('demo_ui', tokens({ radius: value })), true, value);
+  }
+  for (const value of ['0px', '-1px', '4', '4em', '129px', '8.5rem', '1e2px', '04px']) {
+    assert.throws(
+      () => validateTheme('demo_ui', tokens({ radius: value })),
+      (err) =>
+        err instanceof ThemeError &&
+        err.code === 'theme-invalid-radius' &&
+        err.token === 'radius' &&
+        /demo_ui/.test(err.message) &&
+        /radius/.test(err.message),
+      value,
+    );
+  }
+});
+
+test('font stack grammar boundaries', () => {
+  for (const value of [
+    'Inter, sans-serif',
+    '"JetBrains Mono", monospace',
+    'system-ui',
+    'ui-monospace',
+    'Inter, ui-sans-serif',
+  ]) {
+    assert.equal(validateTheme('demo_ui', tokens({ fontSans: value })), true, value);
+  }
+  for (const value of [
+    'Inter',
+    'A',
+    '"Inter", "sans-serif"',
+    'Inter, 123',
+    'a, b, c, d, e, f, g, h, i',
+    'Inter, serif"',
+    `${'x'.repeat(61)}, sans-serif`,
+    `${'x'.repeat(190)}, sans-serif`,
+    '',
+  ]) {
+    assert.throws(
+      () => validateTheme('demo_ui', tokens({ fontSans: value })),
+      (err) =>
+        err instanceof ThemeError &&
+        err.code === 'theme-invalid-font' &&
+        err.token === 'fontSans' &&
+        /demo_ui/.test(err.message),
+      value,
+    );
+  }
+});
+
+test('shared character ban rejects injection before any grammar', () => {
+  const cases = [
+    ['semicolon', 'Inter; } body{display:none}'],
+    ['closing brace', 'Inter}'],
+    ['style close', '</style><script>'],
+    ['url(', 'url(https://example.test/x), sans-serif'],
+    ['var(', 'var(--kd-text), sans-serif'],
+    ['expression(', 'expression(alert(1)), sans-serif'],
+    ['at sign', 'Inter @import, sans-serif'],
+    ['backslash', 'Inter\\, sans-serif'],
+    ['bang', 'Inter !important, sans-serif'],
+    ['newline', 'Inter,\nsans-serif'],
+  ];
+  for (const [label, value] of cases) {
+    assert.throws(
+      () => validateTheme('demo_ui', tokens({ fontSans: value })),
+      (err) =>
+        err instanceof ThemeError &&
+        err.code === 'theme-banned-character' &&
+        err.token === 'fontSans' &&
+        /demo_ui/.test(err.message),
+      label,
+    );
+  }
+  // The ban runs before the colour grammar too.
+  assert.throws(
+    () => validateTheme('demo_ui', tokens({ background: '#ffffff;' })),
+    (err) => err instanceof ThemeError && err.code === 'theme-banned-character',
+  );
+});

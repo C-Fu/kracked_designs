@@ -52,7 +52,31 @@ export const CSS_VARS = Object.freeze({
   fontMono: '--kd-font-mono',
 });
 
+/** Closed set of generic families a font stack may end with. */
+export const GENERIC_FAMILIES = Object.freeze([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'math',
+  'emoji',
+  'fangsong',
+]);
+
 const HEX6_RE = /^#[0-9a-fA-F]{6}$/;
+const RADIUS_RE = /^(?:[1-9][0-9]*(?:\.[0-9]+)?|0\.[0-9]+)(px|rem)$/;
+const RADIUS_CAPS = Object.freeze({ px: 128, rem: 8 });
+const QUOTED_FAMILY_RE = /^"[A-Za-z0-9 _-]+"$/;
+const BARE_FAMILY_RE = /^[A-Za-z][A-Za-z0-9 _-]*$/;
+/** Control characters plus the CSS-structural characters no token may carry. */
+const BANNED_CHAR_RE = /[\u0000-\u001f\u007f;{}<>\\@!]/;
+const BANNED_SEQUENCES = Object.freeze(['url(', 'var(', 'expression(']);
 
 /** Named failure for every theme-contract violation. */
 export class ThemeError extends Error {
@@ -74,25 +98,96 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function validateTokenValue(themeKey, token, raw) {
-  const { kind } = TOKEN_SPEC[token];
-  if (kind === 'color') {
-    if (typeof raw !== 'string' || !HEX6_RE.test(raw.trim())) {
-      throw new ThemeError(
-        'theme-invalid-hex',
-        `theme "${themeKey}" token "${token}": expected a 6-digit hex colour (got ${JSON.stringify(raw)})`,
-        { theme: themeKey, token },
-      );
-    }
-    return;
-  }
-  if (typeof raw !== 'string' || raw.trim() === '') {
+/**
+ * Shared character ban, applied to every string token before its grammar.
+ * Rejects control characters, CSS-structural characters and the sequences
+ * that could express an external fetch or a nested value. Reject, never
+ * sanitise: a value that fails this ban never reaches a grammar check.
+ */
+function assertNotBanned(themeKey, token, raw) {
+  if (typeof raw !== 'string') return; // the per-token grammar reports the type
+  const charMatch = BANNED_CHAR_RE.exec(raw);
+  if (charMatch) {
     throw new ThemeError(
-      'theme-invalid-value',
-      `theme "${themeKey}" token "${token}": expected a non-empty string (got ${JSON.stringify(raw)})`,
+      'theme-banned-character',
+      `theme "${themeKey}" token "${token}": banned character ${JSON.stringify(charMatch[0])}`,
       { theme: themeKey, token },
     );
   }
+  const lower = raw.toLowerCase();
+  for (const seq of BANNED_SEQUENCES) {
+    const index = lower.indexOf(seq);
+    if (index !== -1) {
+      throw new ThemeError(
+        'theme-banned-character',
+        `theme "${themeKey}" token "${token}": banned sequence ${JSON.stringify(raw.slice(index, index + seq.length))}`,
+        { theme: themeKey, token },
+      );
+    }
+  }
+}
+
+function invalidToken(themeKey, token, code, expected, raw) {
+  return new ThemeError(
+    code,
+    `theme "${themeKey}" token "${token}": expected ${expected} (got ${JSON.stringify(raw)})`,
+    { theme: themeKey, token },
+  );
+}
+
+function validateRadius(themeKey, token, raw) {
+  if (typeof raw !== 'string') {
+    throw invalidToken(themeKey, token, 'theme-invalid-radius', '0 or a px/rem length', raw);
+  }
+  const value = raw.trim();
+  if (value === '0') return;
+  const match = RADIUS_RE.exec(value);
+  if (!match) {
+    throw invalidToken(themeKey, token, 'theme-invalid-radius', '0 or a px/rem length', raw);
+  }
+  const unit = match[1];
+  if (Number.parseFloat(value) > RADIUS_CAPS[unit]) {
+    throw invalidToken(themeKey, token, 'theme-invalid-radius', `a length of at most ${RADIUS_CAPS[unit]}${unit}`, raw);
+  }
+}
+
+function validateFont(themeKey, token, raw) {
+  if (typeof raw !== 'string') {
+    throw invalidToken(themeKey, token, 'theme-invalid-font', 'a font stack ending in a generic family', raw);
+  }
+  const value = raw.trim();
+  if (value.length === 0 || value.length > 200) {
+    throw invalidToken(themeKey, token, 'theme-invalid-font', 'a non-empty stack of at most 200 characters', raw);
+  }
+  const families = value.split(',').map((family) => family.trim());
+  if (families.length > 8) {
+    throw invalidToken(themeKey, token, 'theme-invalid-font', 'at most 8 families', raw);
+  }
+  for (const family of families) {
+    if (family.length === 0 || family.length > 60 || (!QUOTED_FAMILY_RE.test(family) && !BARE_FAMILY_RE.test(family))) {
+      throw invalidToken(themeKey, token, 'theme-invalid-font', `a valid family name (got ${JSON.stringify(family)})`, raw);
+    }
+  }
+  const last = families[families.length - 1];
+  if (!GENERIC_FAMILIES.includes(last)) {
+    throw invalidToken(themeKey, token, 'theme-invalid-font', `a final generic family (got ${JSON.stringify(last)})`, raw);
+  }
+}
+
+function validateTokenValue(themeKey, token, raw) {
+  assertNotBanned(themeKey, token, raw);
+  const { kind } = TOKEN_SPEC[token];
+  if (kind === 'color') {
+    if (typeof raw !== 'string' || !HEX6_RE.test(raw.trim())) {
+      throw invalidToken(themeKey, token, 'theme-invalid-hex', 'a 6-digit hex colour', raw);
+    }
+    return;
+  }
+  if (kind === 'length') {
+    validateRadius(themeKey, token, raw);
+    return;
+  }
+  validateFont(themeKey, token, raw);
 }
 
 /**
