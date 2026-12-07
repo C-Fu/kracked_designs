@@ -1,840 +1,861 @@
 # Pitfalls Research
 
-**Domain:** Adding discovery affordances (root nav, per-card theme links, live
-component filtering, and a public-envelope count) to a frozen-ish generated
-static site — stock-Node generators, committed artifacts, no build in CI
+**Domain:** Adding a baked markdown reader, a hash-routed drawer and a rule map
+to an existing deterministic generated static site (stock-Node generators,
+23 committed HTML artifacts, byte gate, zero deps, GitHub Pages root deploy)
 **Researched:** 2026-12-07
-**Confidence:** HIGH for this-system pitfalls (all traced to current renderer /
-test code named below); MEDIUM–HIGH for generic accessibility claims (MDN
-verified)
+**Confidence:** HIGH for this-system pitfalls (traced to current renderer,
+corpus and test code named below); MEDIUM for browser/assistive-tech behaviour
+(MDN-level claims, marked where they matter)
 
-> Scope note: v1.0/v1.1 architecture is **not** re-researched here. Every
-> pitfall below is about *adding* v1.2's four features to the shipped system:
+> Scope note: v1.0–v1.2 architecture is **not** re-researched here. Every
+> pitfall below is about *adding* v1.3's features to the shipped system:
 > `renderCatalogue()` + inline `CLIENT_JS` hash router (`scripts/lib/render.mjs`),
-> script-free `renderComponentsHtml()` (`scripts/lib/components.mjs`),
-> frozen-1.0 `buildCatalogue()` (`scripts/lib/catalogue.mjs`), and the
-> 25-artifact byte gate (`scripts/lib/artifacts.mjs`).
+> `renderVariantsPage()` (`scripts/lib/variants.mjs`), `renderComponentsHtml()`
+> (`scripts/lib/components.mjs`), and the 25-artifact byte gate
+> (`scripts/lib/artifacts.mjs`).
 >
 > Phase labels below are by workstream, not number — map them onto whatever
 > numbers the roadmap assigns:
-> **NAV** = root hero links + per-card variants links ·
-> **FILTER** = `components.html` live filter ·
-> **ENVELOPE** = `catalogue.json` `componentCount` ·
+> **MD** = markdown renderer + rule map ·
+> **ROUTE** = hash routing + drawer shell ·
+> **A11Y** = focus/inert/scroll-lock/keyboard ·
+> **BAKE** = embedding into the 23 pages, duplication and determinism ·
 > **GATE** = cross-cutting verification inside whichever phase touches the file.
+
+## Grounding: what the real corpus actually contains
+
+Scanned all 22 committed READMEs (root + 21 themes, ≈233 KB total) on
+2026-12-07. These facts drive the pitfalls below; re-check them if the corpus
+changes.
+
+| Construct | Reality in this corpus | Why it matters |
+|---|---|---|
+| Size | 7.4–16 KB per README; ≈233 KB total | Baked into 23 pages naively ≈ 8–10 MB of HTML |
+| Tables | 693 table rows; 680 three-column, root README has 2-column tables; delimiter rows use both `|---|` and `| :--- |` | Alignment colons and 2/3-column shapes must both parse |
+| Pipes in table text | **4 rows** contain bare `|` outside code: `blueprint_cad_ui` L55/L74 (`\|<-- 15 USER SEATS -->\|`) and `cyberpunk_ui` L54/L76 (`\|\|\|`, `\|`) | `line.split('|')` produces 5, 6 and 9 cells for 3-column rows |
+| Pipes outside tables | `# HomeLAB.my \| Industrial Appliance V8.2` (H1), `setTab('executive'\|'sysadmin')`, `\|`/`:` glyph prose | A "line with a pipe = table" detector corrupts headings and prose |
+| Fenced code | 4 fences, all in root `README.md` (repository tree, tooling, publishing); one fence body contains `#`-comment lines | Fence-blind heading/list parsing turns `# check the tree` into an `<h1>` |
+| Lists | 256 items; nested `   *` items in `first_order_ui`; wrapped continuation lines; ordered `1.` lists | Flat per-line list parsing breaks nesting and continuation paragraphs |
+| Blockquotes | 44 lines; `harry_potter_moodboard_ui` L9–10 is a multi-line quote with an empty `>` line | Single-line `>` handling loses the quote body |
+| Bold spanning lines | Root `README.md` L3–6 opens `**` on one line and closes four lines later | Per-line inline parsing leaves a literal `**` |
+| Intraword underscores | `CYBER_SYS // LIGHT_HUD`, `ISOLATION_PROTOCOL`, `ITEM_SPEC`, `#barcodeStream` appear outside code spans | Naive `_…_` emphasis italicises `SYS // LIGHT` |
+| Inline code | 727 spans; code inside link text (`[\`appliance_ui\`](appliance_ui/)`) | Link text must be inline-parsed; code wins over emphasis |
+| Bracket text that is not a link | `[SCALE 1:1]`, `input[type=range]`, `[ARCHITECTURAL FORMULATION 01]`, `[1]` (70 occurrences, 13 files) | Shortcut-reference-link support would silently link some of these |
+| Raw HTML in text | `<header>` (cyberpunk_ui L68, cyberpunk_light_ui L69), `<button …>` (wipeout L111), autolink `<https://…>`, escaped `\<subject\>` | The "no passthrough" rule must escape, not strip; autolinks and `\` escapes are separate grammar |
+| Hex tokens | 248 `#RRGGBB` tokens, **220 of them inside code spans** | A chip rule that skips code spans produces almost no chips |
+| Existing entities | none (`&amp;` etc. never appear), but bare `&` is everywhere (`Design Language & System`) | Escape `&` first; never decode entities after escaping |
+| Headings | `## Original Prompt` ×21, `## Files` ×21; `first_order_ui` has the *same heading text at two levels* | Heading ids collide across READMEs and need GitHub-style `-1` dedupe |
+| Line endings | All READMEs LF today, no BOM, no tabs, no `</script>` | Nothing guarantees that on another checkout (`core.autocrlf`) |
 
 ---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Filtering quietly makes `components.html` JS-required (the no-JS break)
+### Pitfall 1: README text reaches the page as live HTML (escaping hole)
 
 **What goes wrong:**
-The filter is implemented the easy way — server-render only a shell and let JS
-build/hide rows, or ship the search controls visible by default, or hide rows
-in CSS that only JS un-hides. With JavaScript disabled (or the inline script
-erroring, or served from `file://` where something differs), users get an
-empty page or a dead search box. This breaks the page's deliberately
-script-free, no-JS-usable contract: today `renderComponentsHtml()` emits the
-full 203-record list as static HTML and a test pins *zero* `<script>` in the
-output (`components.test.mjs`, renderer-contract test).
+The renderer builds HTML by string concatenation and forgets one path:
+paragraph text, a table cell, a blockquote body, link text, alt text, or an
+attribute value. A README line like
+`<img src=x onerror=alert(1)>` or `[x](javascript:alert(1))` then executes on
+every generated page that bakes it. Because READMEs are editable by anyone
+who can add a mockup, a README edit becomes a site-wide script injection.
 
 **Why it happens:**
-"Filter the server-rendered list" is read as a rendering instruction rather
-than an *enhancement* instruction. The natural React-ish pattern (controls +
-list in markup, JS on top) inverts the dependency: markup starts depending on
-JS having run.
+Markdown is "mostly text", so it is tempting to only escape `<` in code spans
+and trust prose. Attribute contexts (`href`, `title`, `alt`, `id`, `style`)
+are forgotten separately from text contexts. Escaping is also applied in the
+wrong order (`<` before `&` turns `&lt;` into `&amp;lt;` and displays
+`&lt;`).
 
 **How to avoid:**
-Progressive enhancement, strictly:
-- The full grouped list (sections, rows, totals line) stays in the generated
-  HTML exactly as now. The script may only *toggle* `hidden` on existing
-  nodes — never create, remove, or re-render rows, and never `innerHTML` the
-  list (see Pitfall 12).
-- Render the filter controls **hidden** (`hidden` attribute on the filter
-  container) and have the script unveil them only after it has verified its
-  own wiring (elements found). JS-off / JS-broken ⇒ no dead control, full
-  list present. This mirrors root `index.html`'s existing split: cards are
-  server-rendered, the `<noscript>` list is the degraded path.
-- Decide the no-JS story for the *controls* explicitly in the plan: a
-  visible-but-inert `<input>` is a broken promise, not a fallback.
-- Keep the script fetch-free (DOM-only), matching the root page's baked-data
-  rationale — `fetch('components.json')` would break `file://` use.
+- One `esc()` used for **every** text and attribute value, escaping `&` first,
+  then `<`, `>`, `"`, `'` (the existing `esc()` in `scripts/lib/render.mjs:15`
+  is exactly this and should be imported, not re-implemented).
+- Escape at serialization time, per token type: text tokens, code-span
+  contents, link text, link `href`, image `src`/`alt`. Never build a token
+  from raw source and paste it.
+- Treat "no raw HTML passthrough" as a security requirement, not a style
+  choice: `<header>` in `cyberpunk_ui/README.md:68` must render as the visible
+  text `<header>`, never as an element and never be dropped.
+- Add injection tests for every context: `<script>`, `" onmouseover=`,
+  `</script><script>`, `[x](javascript:alert(1))`, `![x" onerror="y](z)`.
 
 **Warning signs:**
-- Opening `components.html` with JS disabled shows controls but filtering does
-  nothing, or an empty list.
-- Generated HTML contains fewer than 203 `<li class="row">` (today's count) or
-  rows only inside a JSON/script blob.
-- The old "no script" test was deleted without being replaced by a "exactly
-  one guarded enhancement script, list intact" test.
+A helper named `renderInline()` that returns source substrings unchanged; a
+test that only checks `<script>` in body text; any `+ '<' +` in the renderer.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**MD** (renderer core), re-verified in **GATE**.
 
 ---
 
-### Pitfall 2: `[hidden]` loses to `.row { display:flex }` — invisible rows stay visible *and* focusable
+### Pitfall 2: "No raw HTML passthrough" implemented by stripping tags
 
 **What goes wrong:**
-The filter sets `row.hidden = true`, but `components.html`'s CSS declares
-`.row { display:flex }` (and `.rows { display:flex }`). Author `display`
-overrides the UA's `[hidden] { display:none }`, so "filtered out" rows keep
-rendering. Worse variants: rows hidden via `opacity`/`visibility` hacks remain
-in the tab order and screen-reader tree.
+The renderer strips `<...>` before rendering. README content silently loses
+meaning: `The sticky <header>` becomes `The sticky`, `<button …> tag` becomes
+`tag`, and the autolink `<https://…>` disappears entirely. The page is safe
+but wrong, and the loss is invisible in review because the output is still
+valid HTML.
 
 **Why it happens:**
-`hidden` feels unconditional; it isn't — any author `display` on the element
-beats it. Root `index.html` already learned this: it carries an explicit
-`.card[hidden]{display:none}` rule.
+The requirement "no raw HTML passthrough" is easy to satisfy destructively,
+and stripping feels simpler than escaping plus autolink/backslash handling.
 
 **How to avoid:**
-- Add `.row[hidden]{display:none}` (and check the section-level rule —
-  `.theme` is block-level so `hidden` works there, but the filter container
-  and any flex row wrappers need the same treatment; a scoped
-  `[hidden]{display:none!important}` is acceptable only if the plan says why
-  it can't leak).
-- Verify in the *accessibility tree / tab order*, not just visually: a
-  filtered-out row's links must be neither visible, focusable, nor announced.
+- Escape, never strip. The only `<…>` constructs the house subset recognises
+  are the CommonMark autolink `<scheme:…>` and backslash escapes `\<` `\>`.
+- Pin corpus cases in tests: `cyberpunk_ui` drawer contains the literal text
+  `<header>`; root README `<https://c-fu.github.io/kracked_designs/>` is an
+  anchor; `\<subject\>` renders `<subject>`.
 
 **Warning signs:**
-- Typing a query leaves non-matching rows on screen (display override), or
-  Tab lands on invisible links (opacity hiding).
-- Manual test was visual-only ("looks filtered") with no keyboard pass.
+Diff of rendered output against the README source showing words missing.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**MD**.
 
 ---
 
-### Pitfall 3: Unlabelled search/status controls (placeholder is not a label)
+### Pitfall 3: The rule map runs as regex replacement over rendered HTML
 
 **What goes wrong:**
-The search `<input>` ships with only `placeholder="Filter components…"` and
-the status control (if a `<select>` or toggle buttons) with no label at all.
-Screen-reader users land on an unnamed edit field; sighted users lose the
-hint the moment they type.
+The extensible rule map ("hex tokens → chips", "CMP ids → badges",
+"`## Original Prompt` blockquote → prompt box") is implemented as
+`html.replace(/#[0-9a-f]{6}/gi, chip)` on the final HTML string. It then
+matches inside attributes the renderer itself emitted: `style="--c:#121315"`
+on existing palette swatches, `id="CMP-01"`, `href="#..."`, code content,
+even already-inserted chip markup. Output is corrupted, double-transformed
+(not idempotent), and the chip rule becomes a CSS-injection surface
+(`#fff;background:url(…)`).
 
 **Why it happens:**
-MDN's search-input guidance names this exact failure: omitting the label
-because "search is obvious" confuses screen-reader users, who get no verbal
-indication of what the field is. The root catalogue already has the correct
-pattern — `<label class="visually-hidden" for="q">Search</label>` on
-`#q` — but `components.html`'s CSS has no `.visually-hidden` utility yet, so
-copying "the pattern" from memory produces a placeholder-only field.
+Post-processing HTML strings is the shortest path to "extensible rules", and
+the corpus has 248 hex tokens so the rule visibly "works" on the happy path.
 
 **How to avoid:**
-- `<label for="…">` (visually-hidden is fine) on the search input, phrased by
-  the actual fields searched ("Filter by name, key, theme or status"), plus
-  `type="search"`, `autocomplete="off"` (matching root `#q`).
-- Every additional control gets a real label: `<label>` for a status
-  `<select>`, `role="group"` + `aria-label` for button groups, and
-  `aria-pressed` toggling if status is implemented as toggle buttons (the
-  root density/tag buttons are the in-repo precedent).
-- Don't fake a combobox/listbox (`role="combobox"`, `aria-expanded`,
-  arrow-key handling) for a plain filter — a labelled input + live region
-  (Pitfall 4) is the honest pattern here.
+- Apply rules to the **token stream before serialization** (text/inline-code
+  tokens with a context flag), or to a narrow, generated AST node type.
+  Never regex the serialized document.
+- Give each rule an explicit scope: block type, token type, and whether it may
+  fire inside `<code>` (for hex chips it must: 220/248 live in code spans) or
+  never inside `<pre>`.
+- Validate captured values before interpolating: hex
+  `/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i`; CMP `/^CMP-\d{2,}$/`; page paths only
+  when they came from the manifest, not from README text.
+- Emit only classes from a fixed allowlist (`class="chip chip-color"`), and
+  pass the colour as a validated custom property, not raw CSS text.
+- Require rules to be idempotent (`apply(apply(x)) === apply(x)`) and test
+  unknown/malformed rules are ignored, never throw.
 
 **Warning signs:**
-- An `<input>` with placeholder but no associated `<label>`/`aria-label` in the
-  generated HTML; axe/Lighthouse "label" violation; status control labelled
-  only by its first option.
+A rule function whose input and output are both `html`; chips appearing inside
+`<style>` or `href`; the same token wrapped twice.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**MD**.
 
 ---
 
-### Pitfall 4: Result counts that are silent, spammy, or focus-stealing
+### Pitfall 4: Router grammar collision (`#readme/<folder>` vs `#/<folder>/<page>` vs every other fragment)
 
 **What goes wrong:**
-Three failure modes, all common:
-1. **Silent:** the count ("12 of 203 components") updates visually only; SR
-   users typing in the filter hear nothing about results.
-2. **Spammy:** a live region updates on *every keystroke*, announcing
-   "2… 23… 231… 23 of 203…" while the user is still typing.
-3. **Focus-stealing:** the script moves focus to the results/count, or the
-   count element is `role="alert"` (assertive) and interrupts typing.
+`parseHash()` (`scripts/lib/render.mjs:389`) strips `#/` and treats the first
+segment as a theme folder. `#readme/gundam_ui` parses as folder `readme` →
+`null` → `route()` closes the viewer. If the drawer route is checked *after*
+that, opening `#readme/…` first destroys viewer state (and `close()` pushes a
+new history entry, see Pitfall 5). Symmetrically, arbitrary fragments the
+page already uses (`#grid` from the hero nav) or that README content will
+introduce (`#original-prompt`) hit the same `null` branch and can close
+whatever is open.
 
 **Why it happens:**
-The root catalogue's `#count` (`"shown + ' of ' + cards.length + ' mockups'"`)
-is not a live region at all — copying its mechanism without the equivalent
-announcement design inherits the silence. Adding `aria-live` reflexively
-inherits the spam.
+The v1.0 router was written when the only hash grammar was `#/<folder>/<page>`;
+every non-matching hash was safely "nothing". A second grammar turns that
+assumption into a collision.
 
 **How to avoid:**
-- Use a **separate** count element with `role="status"` (implicit
-  `aria-live="polite"`, `aria-atomic="true"` per MDN) — do **not** mutate the
-  server-rendered totals line ("203 components indexed · 11 matched · …"),
-  which must keep describing the whole index even while filtered.
-- Debounce/coalesce announcements (e.g. announce on the settled value, not
-  per keystroke) and word it completely: "12 of 203 components shown" — and
-  an explicit "No components match" state (see Pitfall 11).
-- Never move focus to the count/results on filter (MDN: status regions must
-  not take focus). The live region element must exist in the server HTML from
-  the start — a region created *by* JS at filter time is frequently not
-  announced.
-- Define what the number counts (rows/components, not sections) and keep it
-  consistent with the empty-state text.
+- Parse routes with an explicit ordered grammar and return a tagged result:
+  `{kind:'readme', folder, anchor}` for `#readme/…` (check **first**),
+  `{kind:'catalogue', folder, page}` for `#/…`, `{kind:'anchor', id}` for any
+  other non-empty fragment, `{kind:'none'}` for empty.
+- `route()` acts only on the matching kind; an unknown/anchor hash must never
+  close an open surface.
+- Reserve `readme` as a first segment forever (folders all end `_ui`, so this
+  is cheap now but must be asserted/tested).
+- Keep one pure `parseRoute(hash)` function, unit-tested against
+  `#readme/gundam_ui`, `#readme/gundam_ui#original-prompt`, `#/gundam_ui/index.html`,
+  `#grid`, `#`, `#readme/`, `#readme/%E0%A4%A` (malformed percent-encoding),
+  and `#READMe/x` (case).
 
 **Warning signs:**
-- SR pass hears nothing after filtering; or hears an announcement per
-  keystroke; or focus jumps out of the search field while typing.
-- The totals line in the header changes number while a filter is active.
+Clicking `#grid` closes the drawer; opening a drawer hash closes the viewer;
+`decodeURIComponent` throwing on a hand-typed hash.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**ROUTE**.
 
 ---
 
-### Pitfall 5: Focus loss when the focused element gets filtered out
+### Pitfall 5: A second history writer makes Back reopen what you closed
 
 **What goes wrong:**
-Focus is on a link inside a row (or a status button) when a filter change
-hides its ancestor. The browser drops focus to `<body>`; keyboard users lose
-their place entirely. The same happens if the script rebuilds the list DOM
-(`innerHTML`) under the user's focus, or if a "clear filter" control hides
-itself on activation.
+`close()` currently pushes a new entry to clear the hash
+(`scripts/lib/render.mjs:452`: `history.pushState(…, location.pathname + location.search)`)
+and `route()` calls `close()` from inside a `popstate` handler. With a drawer
+added, closing via Back triggers a push *during* popstate, which can bounce
+Back straight back into the previous view. Two overlays (viewer + drawer) each
+pushing on close produces a history stack where Back alternates between them.
+Opening the drawer from the viewer's "Prompt" link and closing it with the
+same `close()` path also clears `#/folder/page`, closing the viewer too.
 
 **Why it happens:**
-Filtering is designed around the search *input* (which stays put), so the
-designer never considers the moment focus is elsewhere — e.g. user tabs to a
-result, tabs back to the status `<select>`, changes it, and their focused
-option/button row vanishes.
+Push-on-open plus push-on-close is a simple pattern that looks symmetric; it
+only misbehaves when Back is used or when two surfaces share the writer.
 
 **How to avoid:**
-- The search input and any persistent controls must never be hidden or
-  replaced by the filter (they live outside the filtered list; no re-render).
-- Before hiding a subtree containing `document.activeElement`, move focus
-  deliberately (back to the search input is the least surprising target) —
-  or, at minimum, never hide the subtree that contains focus without a
-  fallback. Test the sequence: focus a row link → change status filter →
-  focus should be somewhere sane, not `<body>`.
-- Toggle-only (`hidden`) updates preserve DOM identity; rebuilding rows
-  destroys it (and focus with it). See Pitfall 12.
+- Define a small state machine first: at most one overlay entry is active;
+  open pushes one entry, user close uses `history.back()` (guarded so the
+  resulting popstate does not re-open), or replaceState when there is nothing
+  to go back to.
+- Separate `close({push})`: user-initiated close may push/back; `route()`-initiated
+  close must never write history.
+- On cold load with a valid hash, open with `replaceState` (the existing seed at
+  `render.mjs:518` must not be duplicated or skipped).
+- Never add a `hashchange` listener next to `popstate` (double-fire; the code
+  comment at `render.mjs:505` records this decision).
+- Test the full matrix: open drawer → Back; open drawer → close → Back;
+  viewer open → open drawer → close → Back; deep link cold start → Back;
+  Forward in each case.
 
 **Warning signs:**
-- Keyboard-only test: after filtering, pressing Tab restarts from the top of
-  the page.
-- Focus outline disappears mid-interaction in manual testing.
+Back "does nothing" once, then jumps two views; the hash reappears after
+close; the viewer and drawer both close on one Back.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**ROUTE** (design), **GATE** (matrix tests).
 
 ---
 
-### Pitfall 6: Copy-pasting the root inline script (or its router) into `components.html`
+### Pitfall 6: Two overlays share one Esc handler, one focus trap and one scroll lock
 
 **What goes wrong:**
-`components.html` gains a script adapted from root `CLIENT_JS` — and inherits
-`document.getElementById("catalogue-data")` (null here → throw → whole filter
-dead), `byFolder` lookups, `revealFirst()` clicking `.card-main` (absent),
-`history.replaceState` seeding, and a `popstate → route()` listener that
-parses `#/<folder>/<page>` hashes. Symmetrically, adding filter code *inside*
-root's single IIFE risks throwing before the terminal
-`history.replaceState(...); apply(); route();` seeding — the viewer/hash
-routing breaks as collateral damage. Sub-variants:
-- **Double history wiring:** adding `hashchange` alongside root's deliberate
-  `popstate`-only listener double-fires `route()` in Chrome (the code
-  comments this exact trap).
-- **History spam:** syncing filter state with `pushState` per keystroke makes
-  Back step through every typed character — root search deliberately touches
-  no history; or syncing via `location.hash` collides with components'
-  theme-section fragment IDs (`<section id="cyberpunk_ui">` — `#wipeout_ui`
-  is a real in-page anchor today) and, on root, with the public
-  `#/<folder>/<page>` deep-link grammar that `catalogue.json` `previewUrl`s
-  and variants-page Preview links depend on.
-- **Fragment collision:** a hero "Themes" link to `#grid`/`#themes` on root
-  fires `popstate → route() → parseHash() === null → close()`, closing an
-  open preview out from under the user.
+The viewer already listens on `document` for Escape and sets
+`document.body.style.overflow = "hidden"` (`render.mjs:495–502`, `436`,
+`447`). The drawer adds its own listener and its own lock. With both open:
+one Esc closes both; closing the top one restores `overflow` while the other
+is still open (background scrolls under the modal); two focus traps
+(`focusin` handlers) fight and focus ping-pongs; the lower dialog's
+`aria-modal` lies to screen readers.
 
 **Why it happens:**
-The root script is the only in-repo example of a generated inline script, so
-it becomes the template — including parts that are viewer-specific, not
-filter-generic.
+Each feature is implemented in isolation against "there is one overlay", an
+assumption that stops being true this milestone.
 
 **How to avoid:**
-- Write the components filter as its own small guarded IIFE (elements checked
-  before use; missing pieces ⇒ leave the static page untouched). No router,
-  no `popstate`, no history writes, no baked-data JSON — the DOM is the data.
-- If root `CLIENT_JS` must change at all for NAV, keep additions after/outside
-  the routing seed sequence and prove viewer, deep-link cold-load, Back/Close,
-  and tag/density/search still work (the `oc-preview:` shim strips
-  `location.hash` — test over a plain HTTP server, per STATE.md tooling notes).
-- Filter state stays in-memory (like root `state.q`). If a shareable filter
-  URL is ever wanted, design it as a separate query-param decision — not a
-  hash grammar squatting on `#/<folder>` or section IDs.
+- One overlay manager: an ordered stack of open surfaces. Esc, focus trap and
+  the scroll lock all consult only the top of the stack.
+- Reference-count the scroll lock (or lock once while the stack is non-empty
+  and restore the saved value exactly once).
+- Prefer the `inert` attribute on page siblings over `aria-hidden`; never set
+  `aria-hidden` on an ancestor of the currently focused element (Chrome
+  blocks it and warns). Remove `inert` on close.
+- If the drawer opens above the viewer, inert the viewer too, and restore its
+  focus state on close; otherwise define them as mutually exclusive (opening
+  one closes the other) and test that choice.
+- One document-level keydown dispatcher with explicit priority
+  (`Escape` → top surface; arrows/`f` → viewer only when it is top).
 
 **Warning signs:**
-- Console errors on `components.html` load; filter dead but page fine.
-- Root deep link `#/gundam_ui/index.html` cold-loads to a closed viewer, or
-  Back from a preview misbehaves after the NAV change.
-- Two `popstate`/`hashchange` listeners on one page.
+One Esc closes two things; page scrolls behind an open drawer; Tab escapes to
+the grid; focus jumps to the viewer close button when the drawer is open.
 
-**Phase to address:** FILTER (script isolation); NAV (root router untouched)
+**Phase to address:**
+**A11Y** + **ROUTE**.
 
 ---
 
-### Pitfall 7: The hero "Themes/Variants" link lands nowhere useful
+### Pitfall 7: Everything baked into one DOM at once → duplicate ids, wrong anchors, eager assets
 
 **What goes wrong:**
-Root hero nav gains a Themes link pointing at:
-- a nonexistent `themes.html` / `variants.html` at repo root → 404 on Pages
-  (there is no such artifact; variants pages are per-folder siblings);
-- one arbitrary theme's `variants.html` (e.g. the first folder) → misleading
-  destination wearing a general label;
-- the seed folder → guaranteed 404 (seed has no `variants.html`; the artifact
-  registry would even flag such a file as *orphaned*);
-- a bare `#themes`/`#grid` fragment → collides with the hash router
-  (Pitfall 6) and lands the user on the mockup grid they can already see,
-  not on theme pages — a "fix" that still dead-ends;
-- an absolute `/components.html`-style path (same family of mistake for the
-  Components link) → breaks under the `/kracked_designs/` subpath and on
-  forks/`file://`.
+Baking all 22 READMEs into hidden `<section hidden>` blocks on a page creates
+21 duplicate `id="original-prompt"`, 21 `id="files"` and 21 `id="cmp-01"` (and
+`first_order_ui` alone already repeats one heading text at two levels). Then:
+`document.getElementById('original-prompt')` picks the first README for every
+deep link; `README.md#original-prompt` opens the wrong document; `<img>`
+tags inside hidden READMEs download immediately (the two README images, plus
+any future giant reference like the 11 MB `shoes_ui` assets); `Ctrl+F`
+finds text that is not visible on open.
 
 **Why it happens:**
-The requirement names the *link*, not the *landing*. There is currently **no
-root themes landing page** — the 21 `<folder>/variants.html` pages are the
-theme surfaces, reachable per-card. An implementer who doesn't decide the
-landing deliberately will invent a target (or a whole new page, see below) by
-accident.
+"Hiding" with `hidden`/`display:none` is the obvious way to swap drawer
+content, but hidden elements are still in the document: ids, images and
+accessibility relationships all apply.
 
 **How to avoid:**
-Decide and record the landing in planning, judged by "one click from root to
-a useful theme surface, one more click to a preview":
-- **Preferred shape:** hero "Themes" scrolls to the catalogue grid (where
-  every card now links its theme page — NAV's core change), labelled honestly
-  ("Browse themes"); per-card links do the precise work. If a fragment target
-  is used, test it with the viewer open/closed and via Back (router
-  interaction, Pitfall 6) — or avoid the fragment entirely.
-- **If** a new root `themes.html` index is chosen instead, it is a new
-  generated artifact: it must join `expectedArtifacts()` **and**
-  `ROOT_GENERATED_NAMES` in `artifacts.mjs`, or `generate --check` won't
-  cover it and it will drift by hand. Artifact count moves 25 → 26 and every
-  "25 artifacts" pin in tests/docs must move deliberately. A hand-written,
-  stale-prone themes page is the worst of both worlds.
-- All new hrefs repo-relative (no leading `/`), resolving to real files —
-  assert with the same on-disk resolution pattern `components.test.mjs`
-  already uses for every href in `components.html`.
-- The Components hero link: `href="components.html"`, visible text matching
-  the destination's own title ("Component index") rather than inventing a
-  third name; do **not** hard-code a count ("Components (203)") in link text
-  unless it is derived from the same component index used for
-  `components.json` in the same generate run (see Pitfall 10 — a typed-in
-  203 rots silently).
+- Keep exactly **one** README in the live DOM: bake each README as an inert
+  `<template data-readme="<folder>">` and on open
+  `drawer.replaceChildren(tpl.content.cloneNode(true))`. Template content has
+  no document ids, no eager image loads, no a11y exposure, and avoids
+  `innerHTML` entirely (preserving the project's no-innerHTML precedent from
+  the components filter).
+- Namespace every generated id with the folder (`readme-gundam_ui-original-prompt`)
+  and rewrite same-README anchor hrefs to the namespaced ids, so even the one
+  live copy cannot collide with page ids (`components.html` already uses
+  `id="cyberpunk_ui"` for its sections).
+- Do not bake ids at all for elements that do not need anchors (CMP badges can
+  be `data-cmp` instead of `id`).
+- Test: count templates vs clones; open every README in turn and assert the
+  live drawer contains exactly one `id="readme-…-original-prompt"`.
 
 **Warning signs:**
-- Hero link 404s on Pages subpath or `file://`; links the seed folder;
-  lands on a random single theme.
-- A new root HTML file exists that `generate --check` never mentions.
-- Link text contains a component/theme count that no test derives.
+Network panel shows README images before any drawer is opened; `getElementById`
+returns a heading from another theme; two elements with the same id in the
+generated HTML (a simple duplicate-id check in tests catches it).
 
-**Phase to address:** NAV
+**Phase to address:**
+**BAKE** (embedding shape) + **A11Y** (template inertness).
 
 ---
 
-### Pitfall 8: Per-card variants links — nested anchors, seed 404s, and "1 pages"
+### Pitfall 8: Relative URLs baked once, then reused on 23 pages at different depths
 
 **What goes wrong:**
-Extending today's badge ("2 pages"/"3 pages", multi-page themes only) to all
-21 live themes goes wrong in system-specific ways:
-- **Nested interactive content:** the new anchor is placed inside
-  `.card-main` (`<a class="card-main">` wraps title/subtitle/prompt). Nested
-  `<a>` is invalid HTML — browsers split the element and the card's click
-  behaviour corrupts. The v1.1 test explicitly pins the badge *outside*
-  `.card-main`, after its close.
-- **Seed leak:** deriving links from *all* manifest entries instead of the
-  card set's filter (`status !== 'seed' && pages.length > 0`, the same filter
-  `expectedArtifacts` uses) emits `abstract_brutalist_ui/variants.html` → 404,
-  contradicting `catalogue.json`'s deliberate `themePage: null` for the seed.
-- **Copy bug:** naive `${pages.length} pages` renders "1 pages" — a string
-  today's tests explicitly forbid for single-page themes.
-- **Indistinguishable links:** 21 identical "Variants" link texts; SR link
-  lists / tabbing give no idea which theme each belongs to.
-- **JS-only reach:** the `<noscript>` list (the no-JS card equivalent) is
-  forgotten, so no-JS users still can't reach any `variants.html` from root.
-- **Click interception surprise:** placement inside `.card-main` or a
-  `[data-copy]`/tag button lands inside handlers that `preventDefault` /
-  `stopPropagation` (`CARD tag` buttons, copy buttons) — the link must live
-  in inert territory (`card-meta`, beside the density badge, is where the
-  current badge already sits safely).
+A README's links and images are relative to the README's folder
+(`references/harry-potter-moodboard.jpg`, `appliance_ui/`, `references/INDEX.md`,
+`index.html`). The baked fragment is pasted into the root page (depth 0),
+`components.html` (depth 0) and 21 `<folder>/variants.html` (depth 1). A link
+baked as `references/INDEX.md` resolves correctly only from the root; on a
+variants page it points at `<folder>/references/INDEX.md`. Images 404 and links
+navigate to the wrong place on 21 of 23 pages.
 
 **Why it happens:**
-"Every card links its variants page" reads as a one-line template change
-(drop the `pages.length > 1` guard in `renderCard`). The guard was load-bearing
-for placement, copy, seed exclusion, and the noscript twin — none of which a
-one-line change re-checks.
+The README's own folder is the natural base, and it happens to equal the page
+directory for a theme's variants page and the repo root for root README links,
+so the bug is invisible in the two most-tested views.
 
 **How to avoid:**
-- Keep the anchor sibling to `.card-main` (in `.card-meta`), reusing its
-  class/CSS; singular/plural copy via a helper ("1 page" / "N pages") —
-  `entryLabel` in `components.mjs` is the in-repo precedent for this exact
-  pattern.
-- Per-theme accessible name, following existing house style
-  (`aria-label="Open the … README"`): e.g. visible text stays short, SR name
-  carries the theme ("Variants — Cyberpunk HUD Inventory Interface").
-- Add the same link to the `<noscript>` rows so the no-JS catalogue is
-  complete (root precedent: noscript links every page + README).
-- Replace — don't weaken — the three pinning tests in `variants.test.mjs`
-  (badge outside `.card-main`; no badge for single-page; exactly-three set):
-  new assertions = exactly 21 live-theme hrefs, each once, seed absent,
-  none inside `.card-main`, hrefs resolve on disk, "1 page"/"N pages" copy.
-  Asserting merely `html.includes('variants.html')` would pass while every
-  invariant above is broken.
+- Decide explicitly: either rewrite every relative URL at generation time with
+  `path.posix.relative(dirname(pagePath), resolveFromReadmeFolder(target))`
+  (23 variants of the same fragment), or keep canonical repo-relative URLs and
+  bake a per-page `data-root` that the drawer JS prepends at open time.
+- Never hard-code a leading `/` (project Pages lives under `/kracked_designs/`).
+- Apply the same resolution to images, page paths, and in-README anchor links.
+- Test one non-root README link and one image from a variants page and from
+  the root page.
 
 **Warning signs:**
-- `grep -c 'variants.html' index.html` ≠ 21 (plus hero link if any), or the
-  seed folder appears.
-- Nested-anchor HTML invalidity; "1 pages" in output; SR links list is 21×
-  "Variants".
-- Hovering a card's variants link highlights/triggers `.card-main` behaviour.
+Works from root, 404 from `gundam_ui/variants.html`; `href` starting with `/`.
 
-**Phase to address:** NAV
+**Phase to address:**
+**BAKE** (decide the base strategy before baking).
 
 ---
 
-### Pitfall 9: `componentCount` silently rewrites the frozen `1.0` public contract
+### Pitfall 9: Link interception erodes the no-JS fallback or hijacks the wrong clicks
 
 **What goes wrong:**
-`catalogue.json` ships a **frozen whitelist envelope**: `schemaVersion`
-(string `"1.0"`), `baseUrl`, `counts {entries, live, seeds, pages}`,
-`componentsUrl`, `entries` — exact key sets *and* key order pinned by tests,
-with the recorded decision that after the first push publishes it, changes
-need a `schemaVersion` bump. Adding a count field without an explicit,
-recorded decision breaks one of two ways:
-- **Additive-but-undeclared:** `counts.componentCount` (or a top-level
-  `componentCount`) lands under `"1.0"` unchanged. Tolerant JSON consumers
-  survive; strict shape-validating consumers (unknown external tooling is the
-  stated audience — "AI/tooling consumption") reject or misread. The repo's
-  own exact-keys tests fail and get rubber-stamped instead of *decided*.
-- **Bump with blast radius:** `PUBLIC_SCHEMA_VERSION` is a **single shared
-  constant** imported by both `catalogue.mjs` and `components.mjs`
-  (`renderComponentsJson`). Bumping it for `catalogue.json` silently bumps
-  `components.json` to the new version too — an unrequested contract change
-  to a second public file, visible only if someone diffs it.
+Interception is implemented by replacing `href` with `#`/`data-readme` (JS-off
+users lose README access, and the link cannot be copied), by intercepting every
+`<a>` (external links, `#grid`, `mailto:`, `references/INDEX.md` open the
+drawer and fail), or by ignoring modifier clicks (`Ctrl`/`Cmd`/`Shift`/middle
+click no longer open a new tab). Components.html alone has **214 README
+links**; one wrong selector affects all of them.
 
 **Why it happens:**
-Both temptations look small: "just add one integer" or "just bump the
-string". The shared-constant coupling and the exact-shape test design are
-invisible until the diff is read closely. There's also a genuine ambiguity to
-resolve, not paper over: the milestone text says "additive-counts vs
-`schemaVersion` bump resolved explicitly in planning" — and STATE.md records
-*nothing has been pushed yet*, i.e. the "two-way door until first push"
-window may still be open. Treating 1.0 as either absolutely frozen *or*
-absolutely free without stating which — and why — is the pitfall.
+`e.preventDefault()` is easy to add globally, and the drawer path is the only
+tested path.
 
 **How to avoid:**
-- Force the decision into the plan as a named choice with rationale:
-  (a) pre-push window ⇒ additive `counts.componentCount`, `"1.0"` retained,
-  decision recorded in PROJECT.md Key Decisions; or
-  (b) treat v1.1 as de-facto published ⇒ bump catalogue to `"1.1"`.
-- If bumping: **split the version constants** (catalogue vs components) or
-  explicitly intend-and-test both files changing. "components.json
-  byte-identical" is the expected diff in every other scenario — if it
-  changes, that's a named, reviewed consequence, never a surprise.
-- Pin the field's *location* (`counts.componentCount` grouped with the other
-  counts is preferable to a new top-level key), exact name (`componentCount`,
-  not the `components.json`-style `counts.components`), and key order — then
-  update the exact-keys/counts tests as the *record* of the decision, with
-  the arithmetic identity added (Pitfall 10).
-- Never let the field land half-documented: `catalogue.json` consumers were
-  promised a stable contract, so the README/PROJECT wording must move in the
-  same change.
+- Keep the real `href` (README.md, folder/README.md, README.md#anchor) exactly
+  as today; enhance with `preventDefault()` only when the drawer successfully
+  opens.
+- Intercept only anchors whose resolved target is a **baked** README, plus
+  the same-page anchor fragments inside a baked README; delegate from one
+  container with `closest('a')`.
+- Skip when `event.defaultPrevented`, `button !== 0`, or
+  `metaKey/ctrlKey/shiftKey/altKey`; respect `target="_blank"` deliberately
+  (decide and test: the viewer's Prompt link has `target="_blank"`).
+- Skips must still navigate: `references/INDEX.md` is not a baked README.
+- On any open failure, fall through to the native navigation (no dead click).
+- Test with the script removed: every README link still resolves.
 
 **Warning signs:**
-- `components.json` bytes change in a catalogue-only change (shared-constant
-  bump leaked).
-- `schemaVersion` still `"1.0"` but counts gained a key with no recorded
-  decision; or version bumped in one file, not the other, unexplained.
-- Exact-shape tests edited to pass without new semantic assertions.
+JS-off page has dead README links; Ctrl-click opens the drawer instead of a tab;
+clicking a theme folder link opens the wrong drawer.
 
-**Phase to address:** ENVELOPE (decision belongs at its start)
+**Phase to address:**
+**ROUTE**.
 
 ---
 
-### Pitfall 10: `componentCount` computed from the wrong source — or a second parse that drifts
+### Pitfall 10: A line-based regex markdown parser breaks on the actual corpus
 
 **What goes wrong:**
-The count is hard-coded (`203`), or summed from the wrong fields
-(`readmeEntries + htmlHooks` double-counts matched records → 213-ish, not
-203), or computed by re-parsing READMEs/hooks inside `catalogue.mjs` —
-inventing a second derivation that can disagree with `components.json`'s
-`counts.components` (the number tooling actually gets from the other file).
-Signature pressure makes this worse: `buildCatalogue(manifest)` /
-`renderCatalogueJson(manifest)` are pure one-argument manifest projections,
-and `artifacts.mjs` invokes every renderer as `render(manifest)`. Bolting a
-count on via a parallel parse, a module-level cache, or an optional second
-argument that existing synthetic-manifest tests call without (yielding
-`undefined`, which `JSON.stringify` silently *drops*) all produce a
-plausible-looking but wrong/absent field.
+Implementing block parsing line-by-line with independent regexes fails on
+constructs that are already committed:
+- root `README.md` L3–6: `**` opens and closes on different lines → literal `**`
+- root `README.md` fences: `# check the tree` inside a fence becomes a heading
+- `first_order_ui`: nested list items and wrapped continuation lines flatten
+- `harry_potter_moodboard_ui` L9–10: multi-line blockquote
+- tables: a delimiter row is required; `# HomeLAB.my | Industrial Appliance V8.2`
+  is a heading, not a table
 
 **Why it happens:**
-The component index is built in the CLI (`catalog.mjs` builds **one**
-`componentsIndex` and hands it to `expectedArtifacts`, whose components
-renderers close over it). `catalogue.json`'s renderer sits outside that
-closure pattern, so the path of least resistance is deriving the number
-again, locally, wrong.
+Line regexes pass on simple paragraphs and fail exactly at the long tail that
+the house format (tables, quotes, nested lists, code) exercises constantly.
 
 **How to avoid:**
-- Single source of truth: in the same generate run, `componentCount` =
-  `componentsIndex.counts.components` — the exact value serialized into
-  `components.json` (`matched + readmeOnly + htmlOnly + ambiguous`, i.e.
-  `index.components.length`; 203 today, 0 on an empty corpus).
-- Plumb the index through explicitly, following the existing
-  `componentsRender` closure precedent in `artifacts.mjs` (or extend the
-  artifact render signature deliberately, updating `checkArtifacts`/
-  `writeArtifacts` and every synthetic caller in lockstep). Fail closed: a
-  missing index is an error, not an absent key — synthetic tests must pass a
-  fixture index.
-- Test the cross-file identity, not just the literal: for the real corpus,
-  `catalogue.counts.componentCount === components.counts.components` and
-  `=== matched + readmeOnly + htmlOnly + ambiguous`; empty-corpus fixture
-  yields `0` (key still present).
+- Parse in two passes: block structure first (fence-aware, list-aware,
+  table-aware, quote-aware), then inline parsing over the *complete text of
+  each block* (never per line).
+- Order matters: fenced code → blockquote/list containers → table → heading
+  → hr → paragraph.
+- Table detection requires a header line **and** a matching delimiter row
+  (`^\s*\|?\s*:?-{3,}` per cell); a lone pipe never starts a table.
+- Keep an explicit supported-subset document and fail `validate` (not silently
+  render) on an unclosed fence or a table with a malformed delimiter.
+- Add corpus-level golden tests: for every committed README, assert no output
+  contains `**`, an unclosed `<code>`, or a heading originating from inside a
+  fence.
 
 **Warning signs:**
-- `203` (or any literal count) in renderer code; a second README/hook parse
-  added to `catalogue.mjs`.
-- Synthetic-manifest catalogue output missing the key entirely; real-corpus
-  count ≠ `components.json` count at any commit.
+Literal asterisks/backticks in the drawer; `<h1>` for `# comment` lines; list
+items merging into one paragraph.
 
-**Phase to address:** ENVELOPE
+**Phase to address:**
+**MD**.
 
 ---
 
-### Pitfall 11: Filter semantics that don't match the spec — empty sections, lying totals, description false-positives
+### Pitfall 11: Emphasis and code-span precedence mangles intraword underscores
 
 **What goes wrong:**
-The filter "works" in a demo but its matching model diverges from the
-requirement (name, key, theme, status):
-- **DOM-text haystack:** searching `row.textContent` also matches the
-  description prose, coverage-adjacent words, and link labels — so a
-  description-only word "matches" though it is none of the four fields;
-  conversely a user typing `readme only` (space) misses status `readme-only`,
-  and `CMP-01` matches every theme's CMP-01 (maybe intended, maybe not —
-  currently undecided-by-accident).
-- **Identity mismatch:** html-only rows display the fallback slug
-  (`record.sourceId`) when `name` is null (`renderRow` logic). A data
-  attribute built from `record.name` alone makes those rows unfindable by
-  their displayed name.
-- **Empty-section litter:** rows hide but theme `<section>`s remain — 22
-  headings + per-theme coverage lines ("11 README entries · 0 matched…")
-  announcing themes with zero visible components, interleaved in the SR
-  heading list; the page reads as "everything filtered out" everywhere.
-- **Crash on list-less sections:** seed and CMP-less themes render
-  `<p class="empty-theme">` with **no `<ul class="rows">`**; code assuming a
-  list per section throws. The whole-corpus-empty branch similarly has no
-  sections at all.
-- **No empty state:** a query matching nothing leaves a blank page with just
-  a count — no "no matches, clear filter" path.
-- **Status vocabulary trap:** record statuses are `matched | readme-only |
-  html-only | ambiguous`, but `components.json` counts keys are
-  `readmeOnly | htmlOnly`. Generating filter options from counts keys
-  produces values that never equal a record's status — filter matches
-  nothing, silently.
+A naive `_([^_]+)_` turns `CYBER_SYS // LIGHT_HUD` into
+`CYBER<em>SYS // LIGHT</em>HUD` and `ISOLATION_PROTOCOL` into fragments.
+`**` inside code spans gets bolded; `` `code` `` inside `**bold**` breaks;
+link text ``[`appliance_ui`](appliance_ui/)`` fails if link parsing runs before
+code-span parsing. Escaped `\*` and `\<` are mishandled.
 
 **Why it happens:**
-"Filter by name/key/theme/status" is implemented against whatever text is
-handiest (the rendered DOM), instead of against the structured record fields
-the index already has. The grouped-by-theme server markup then interacts with
-filtering in ways a flat-list mental model doesn't predict.
+Inline parsing is a precedence puzzle; testing on plain prose hides it.
 
 **How to avoid:**
-- Build the haystack from structured fields, server-side: per-row
-  `data-*` attributes (name **with the null→sourceId fallback mirrored**,
-  key, rawIds, folder + theme title, status), all passed through the existing
-  `esc()` for attribute context. Precompute/normalise once at generation;
-  JS only compares.
-- Normalise both sides identically: lower-case, and collapse `[-_\s]+` to a
-  single space (so `readme-only`, `readme_only`, `readme only` all match),
-  preserving the full `folder#CMP-01` key as a searchable literal too.
-  Decide — and test with fixtures — whether description text is in or out;
-  "out" is the spec-faithful default.
-- Hide a theme section when it has zero visible rows (and restore on clear);
-  guard sections without lists instead of assuming structure. Render filter
-  controls only when `counts.components > 0` (server-side conditional), so
-  the empty-corpus branch gets no dead control.
-- Add the zero-results state (server-rendered, `hidden` until JS shows it):
-  plain-language message + the count text agrees with it ("handled by the
-  same empty-state the variants/components renderers already use").
-- Status options from the literal status vocabulary, in index order — never
-  derived from camelCase counts keys.
+- Code spans first, then backslash escapes, then links/autolinks, then
+  emphasis (or a proper precedence-climbing inline parser).
+- Either implement CommonMark's `_` flanking rules (intraword `_` is not
+  emphasis) or explicitly **do not support `_` emphasis** in the house subset
+  (the corpus uses `**bold**` and `*italic*`); document the choice.
+- Test the exact corpus strings above.
 
 **Warning signs:**
-- Typing a description-only word matches rows; typing `readme only` matches
-  nothing; html-only slugs unfindable; filtering leaves a wall of empty
-  theme headings.
-- Console error when the query matches nothing in a CMP-less/seed section;
-  status filter shows `readmeOnly` as an option.
+`<em>` inside identifiers; `<strong>` inside `<code>`.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**MD**.
 
 ---
 
-### Pitfall 12: Inline-script injection of record text — escaping the wrong context
+### Pitfall 12: Heading slugs don't match GitHub → existing deep links silently break
 
 **What goes wrong:**
-To feed the filter, generated JS/`application/json` embeds component names,
-keys, or descriptions (README-sourced text containing `<header>`, quotes,
-`#soundToggle`, …). Embedded carelessly:
-- a literal `</script>` (or `<!--`) sequence in record text terminates the
-  script block mid-string → broken page / injection;
-- HTML-`esc()` applied to JS string literals (or vice versa) corrupts text
-  containing quotes/apostrophes — records are *filtered by* names that then
-  don't match their displayed forms;
-- rebuilding rows with `innerHTML` from record text reintroduces every
-  README string as markup.
+The viewer's Prompt link is `folder/README.md#original-prompt`
+(`render.mjs:419`) and the hero nav links `README.md#the-prompt-formula`. If
+the drawer generates `id="original_prompt"`, `original-prompt-1` for the second
+README, or drops `&` differently from GitHub (GitHub: lowercase, strip
+punctuation, spaces→`-`; `Design Language & System` → `design-language--system`
+with a double hyphen), these existing links open the drawer at the top or the
+wrong heading. Within one README, duplicate heading text needs the `-1`
+suffix (`first_order_ui` repeats a heading at two levels).
 
 **Why it happens:**
-The codebase already solved this once — root `baked()` embeds JSON with
-`.replace(/</g, '\\u003c')` precisely so data can't close the script tag — but
-that solution lives in `render.mjs` for a different page, and the
-components renderer has never needed it (it emits pure HTML text via `esc()`).
+Slugging looks trivial, so it is implemented ad hoc instead of matched to the
+algorithm the links were authored against.
 
 **How to avoid:**
-- Prefer **no embedded data at all**: the DOM already carries every field;
-  `data-*` attributes (attribute-escaped via existing `esc()`) plus
-  `textContent` reads keep all record text in HTML context where the current
-  escaping is proven. If a baked JSON block is ever introduced, it must use
-  the `\u003c` replacement (copy the *rule*, not just the code) and a fixture
-  test with a record containing `</script>` and quotes.
-- Filter by toggling existing nodes only — `textContent` for any
-  JS-written strings (counts, empty state), never `innerHTML` concatenation.
-- Keep `javascript:` hrefs and inline `on*` handlers out (the existing
-  renderer-contract test bans them; its replacement must keep banning them
-  while allowing the one filter script).
+- Implement GitHub's slugger exactly (lowercase, remove punctuation except
+  `-`/space, spaces → `-`, dedupe with `-1`, `-2`) and unit-test
+  `Design Language & System` → `design-language--system`, `Original Prompt` →
+  `original-prompt`, duplicates → `-1`.
+- Prefix ids per folder at serialization, and rewrite anchor hrefs from the
+  unprefixed slug to the prefixed id.
+- Deep-link test: `#readme/gundam_ui#original-prompt` cold-loads and scrolls
+  to the heading, and `README.md#the-prompt-formula` from the hero opens the
+  root README at that heading.
 
 **Warning signs:**
-- Record text appearing verbatim inside a `<script>` block; names with
-  apostrophes searchable only in mangled form; `innerHTML` in the filter
-  script.
+Drawer opens at the top when the URL has an anchor; `#original-prompt-1` in
+the DOM.
 
-**Phase to address:** FILTER
+**Phase to address:**
+**MD** (slugs) + **ROUTE** (anchor deep links).
 
 ---
 
-### Pitfall 13: Byte-determinism and test churn — relaxing the hash pin too far, or not at all
+### Pitfall 13: Determinism and test churn from large embedded fragments
 
 **What goes wrong:**
-v1.1's discipline was per-phase SHA-256 pins: `index.html` and
-`catalogue.json` byte-identical through phases that shouldn't touch them.
-v1.2 *intentionally* relaxes this for root nav/card links — the failure modes
-are symmetric:
-- **Over-relaxation:** "index.html changes anyway" becomes licence for the
-  whole file to churn — accidental `CLIENT_JS` edits, baked-data reordering,
-  whitespace changes in untouched regions — with `generate --check` happily
-  green because it only compares against the *new* renderer output. The
-  viewer/hash-routing behaviour changes ride along undetected.
-- **Under-relaxation / churn blindness:** regenerating all 25 artifacts for a
-  nav change produces diffs nobody reads; a renderer change in
-  `render.mjs`/`components.mjs` quietly rewrites e.g. the noscript list or
-  CSS locks for all 21 variants pages. On this Windows machine, CRLF clean
-  filters (`git hash-object` without `--no-filters`) add false-positive byte
-  diffs that teach people to ignore real ones (STATE.md blocker).
-- **Determinism leaks in new code:** `localeCompare` sorting of statuses/
-  themes (locale-dependent bytes), `Date`/timestamps in generated counts or
-  "last updated" text, `Object.keys` over an unordered map for filter
-  options, counts derived from filesystem enumeration order — each makes
-  same-input bytes differ by machine/run and `--check` flaky-by-construction.
-- **Test-weakening ratchet:** the suites pin today's behaviour in exactly the
-  places v1.2 changes (script-free components HTML; 3-badge set; exact
-  catalogue keys; components CSS size/weight/accent locks). Deleting/gutting
-  those assertions to get green — instead of replacing them with the *new*
-  invariants (Pitfalls 1, 8, 9) — loses the guardrails the next milestone
-  inherits. Note the CSS locks specifically: filter styling that introduces
-  a new `font-size`, a non-{400,600} weight, or `--accent-2` on a selector
-  not containing `:focus-visible`/`a`/`badge-ambiguous` fails
-  `components.test.mjs` — plan the styles (e.g. `font:inherit` on inputs
-  follows root `#q` precedent) or amend the lock deliberately with rationale.
+- One README typo makes `generate --check` report **all 23** HTML artifacts
+  stale at once, and the commit diff is tens of thousands of lines across 23 files.
+- Platform-dependent inputs leak into the output: CRLF from a Windows checkout
+  (`core.autocrlf`), `readdir` order, `localeCompare`, `Date`, absolute paths,
+  `Map` insertion order. `generate --check` then passes locally and fails on
+  another clone.
+- Existing tests that encoded v1.1/v1.2 invariants break in ways that tempt a
+  quick weakening: `variants.test.mjs:166` asserts variants pages have **no**
+  `<script>`, and `components.test.mjs:534` asserts **exactly one** script.
+  Whole-document string counts (e.g. `href="…/variants.html"`) can now match
+  inside embedded README content.
+- The `git hash-object` clean filter (`*.html text eol=lf`) already produces
+  false byte differences on this machine (STATE.md); large generated fragments
+  make that mistake easier to hit.
 
 **Why it happens:**
-`generate --check` proves output matches the renderer; it cannot prove the
-renderer still implements yesterday's untouched behaviour. That proof was
-the hash pins + narrow hunks, and this milestone trades the pins away.
+The byte gate is strict by design, so any nondeterminism or broad test is
+amplified by 23 copies of ~233 KB of source.
 
 **How to avoid:**
-- Replace byte-pins with **scoped diff discipline**: after `generate`, the
-  `index.html` diff must be confined to hero-nav lines + card-meta/card-actions
-  lines (+ noscript rows if NAV adds them there); `CLIENT_JS` and baked data
-  byte-identical. `catalogue.json` diff confined to the counts block
-  (+ version line iff ENVELOPE chose a bump). `components.json` and all 21
-  `variants.html` byte-identical unless the phase explicitly owns them.
-  Review with `git diff` hunk-by-hunk; use `Get-FileHash` /
-  `hash-object --no-filters` for byte comparisons on Windows.
-- New generated code: fixed vocabulary arrays in index/manifest order, plain
-  codepoint compares (no `localeCompare`), no clocks, no absolute paths,
-  LF-only output (existing tests already assert LF/no-timestamp on
-  `catalogue.json` — extend the same assertions to the filter's generated
-  script and options).
-- Every weakened pin is replaced in the same commit by its successor
-  invariant (counts of hrefs, seed absence, one-script rule, cross-file count
-  identity, CSS locks). A test *count* that drops is a review flag.
+- Thread a loaded README corpus through the artifact render closures (like
+  `componentsIndex` today) instead of reading files inside `render(manifest)`.
+  `checkArtifacts()` calls `artifact.render(manifest)`
+  (`artifacts.mjs:114`); a corpus captured in the closure keeps render pure and
+  avoids CWD-dependent reads.
+- Normalize line endings in the loader (`text.replace(/\r\n/g, '\n')`) and/or add
+  `*.md text eol=lf` to `.gitattributes`; sort folders with `readdir` + explicit
+  sort; never use `localeCompare`; no timestamps.
+- Memoize rendered READMEs per folder once per generate run (do not re-parse
+  233 KB × 23).
+- Update the old invariant tests **deliberately**: variants pages now contain
+  exactly one inline reader script (assert no `src`, no `fetch`, no
+  `innerHTML`), components.html exactly two (or one merged) with the same
+  guarantees. Do not delete the assertions wholesale.
+- Prefer structural assertions (`contains <table>`, heading count, no duplicate
+  ids) over full-page snapshots; keep golden fixtures tiny (2–3 markdown
+  snippets).
+- Keep regression proof elsewhere: `catalogue.json` and `components.json`
+  must stay byte-identical, and mockup HTML hashes must not change.
 
 **Warning signs:**
-- `git diff --stat` after generate touches files/hunks outside the phase's
-  owned surfaces; `generate --check` green but diff unreviewed.
-- `index.html` diff includes script/viewer lines; `components.json` diff in a
-  catalogue-only change.
-- Tests deleted without successor assertions; suite count falls.
+`generate --check` green locally, red on another machine; test diffs dominated
+by embedded README text; a "fix" that deletes an old invariant test.
 
-**Phase to address:** GATE (all phases; enforced at each phase's verification)
+**Phase to address:**
+**BAKE** (loader/determinism) + **GATE** (test strategy).
+
+---
+
+## Moderate Pitfalls
+
+### Pitfall 14: Two README parsers disagree (component index vs reader)
+
+**What goes wrong:**
+`parseReadmeComponents()` (`components.mjs`) already interprets README CMP
+tables (keeping pipes in descriptions to the last pipe). The reader brings a
+second, independent markdown parser. The same CMP table can be indexed one way
+and displayed another (different cell splits, different bold handling), which
+undermines the "components are honest data" promise.
+
+**How to avoid:** Share the block/table scanner at least; where the reader must
+differ (GFM-like cell truncation), document and test the 4 pipe-bearing rows
+listed in the grounding table. Do not "fix" the index parser silently.
+
+**Phase to address:** **MD**.
+
+---
+
+### Pitfall 15: Table cell splitting with bare pipes
+
+**What goes wrong:** `line.split('|')` yields 5, 6 and 9 cells for 3-column rows
+at `blueprint_cad_ui` L55/L74 and `cyberpunk_ui` L54/L76. GFM drops the extra
+cells (losing text); a last-pipe-wins split keeps text but differs from GitHub.
+
+**How to avoid:** Split on unescaped pipes outside code spans; choose explicitly
+between GFM-exact truncation and merging extras into the last cell; pin the 4
+rows in tests. Encouraging README authors to escape `\|` is a docs fix, not a
+parser substitute.
+
+**Phase to address:** **MD**.
+
+---
+
+### Pitfall 16: Setext heading vs horizontal rule
+
+**What goes wrong:** A paragraph line followed by `---` is a setext `<h2>` in
+CommonMark, not an `<hr>`. The corpus uses `---` heavily as a separator; none
+currently sits directly under a paragraph line, but a future README will.
+**How to avoid:** Decide explicitly (support or not), test both, and never let
+`| :--- |` table delimiters reach the hr/setext rule.
+**Phase to address:** **MD**.
+
+---
+
+### Pitfall 17: Unclosed fence swallows the rest of a README silently
+
+**What goes wrong:** One missing closing fence renders everything after it as
+code inside the drawer, with no error.
+**How to avoid:** `validate` (which already checks house-format READMEs) should
+report unbalanced fences per README as an error; the renderer should also be
+tested with an unclosed-fence fixture.
+**Phase to address:** **MD** + **GATE**.
+
+---
+
+### Pitfall 18: Embedding rendered HTML inside a `<script>` JSON payload
+
+**What goes wrong:** If the baked fragment is carried as JSON (for runtime
+`innerHTML`), a README containing `</script>` (none today) or `<` terminates the
+script tag. The existing `baked()` fix (`render.mjs:102`) escapes only `<`.
+**How to avoid:** Prefer `<template>` over script-carried HTML; if JSON is used,
+escape `<` as `\u003c` (and test with `</script>`).
+**Phase to address:** **BAKE**.
+
+---
+
+### Pitfall 19: Giant or missing images in the drawer
+
+**What goes wrong:** `shoes_ui` is 11.1 MB and README image links are relative;
+a future README could embed a huge image that the drawer loads full-size.
+**How to avoid:** Resolve image paths per page (Pitfall 8); consider rendering
+images as links (or `loading="lazy"`, `max-width:100%`) rather than eager `<img>`;
+verify the 2 existing images resolve from a variants page.
+**Phase to address:** **MD** + **BAKE**.
+
+---
+
+### Pitfall 20: Drawer hidden with transform/opacity and still tabbable
+
+**What goes wrong:** A slide-in drawer left in the DOM with
+`transform: translateX(100%)` keeps its links in the tab order and the a11y tree.
+**How to avoid:** Closed state = `hidden`/`display:none` (or `inert`) plus
+`aria-hidden` toggled only when not focused; open state moves focus into the
+drawer (close button or `tabindex="-1"` heading) and restores it to the exact
+trigger on close (components.html has 214 candidates).
+**Phase to address:** **A11Y**.
+
+---
+
+### Pitfall 21: Scroll lock jumps the page and fails on iOS
+
+**What goes wrong:** `body{overflow:hidden}` on iOS Safari does not stop
+rubber-band scrolling; setting `position:fixed` without saving scrollY jumps to
+top on lock and loses position on unlock; hiding the scrollbar shifts layout.
+**How to avoid:** One lock helper that saves/restores scroll position (if using
+fixed body), `overscroll-behavior: contain` on the drawer, `scrollbar-gutter:
+stable` where supported, and a test at mobile width.
+**Phase to address:** **A11Y**.
+
+---
+
+### Pitfall 22: Click-outside fires on drag-selection
+
+**What goes wrong:** User starts selecting text inside the drawer and releases
+over the overlay; the `click` lands on the overlay and closes the drawer.
+**How to avoid:** Track `pointerdown` target: close only when both pointerdown
+and click originate on the overlay; ignore when `getSelection()` is non-empty.
+**Phase to address:** **A11Y**.
+
+---
+
+### Pitfall 23: Mobile sheet and long tables overflow
+
+**What goes wrong:** README tables are wide (3 columns of long prose); a
+full-width sheet on a phone clips them or forces the whole drawer to scroll
+horizontally. `100vh` hides the close button behind the iOS URL bar.
+**How to avoid:** Wrap each table in `overflow-x:auto`; `overflow-wrap:anywhere`
+for long inline code; drawer `height:100dvh` with `env(safe-area-inset-*)`;
+close button always visible (sticky header).
+**Phase to address:** **A11Y**.
+
+---
+
+### Pitfall 24: Generate-time cost and page-weight multiplication
+
+**What goes wrong:** Parsing 233 KB of markdown once per artifact (23×) and
+embedding the full corpus in every page adds seconds to `generate` and ~8–10 MB
+to the repo. `components.html` is already 202 KB.
+**How to avoid:** Parse each README once per run (memoized), bake only the
+reachable set per page (all on root/components; one on each variants page),
+and measure `index.html`/`components.html` size before/after in the phase's
+verification. Page weight is accepted by the milestone, but not unmeasured.
+**Phase to address:** **BAKE**.
+
+---
+
+## Minor Pitfalls
+
+| Pitfall | Detail | Prevention |
+|---|---|---|
+| Emoji/variation selectors | `⚠️`, arrows, box-drawing chars must pass through byte-stable | Never normalize/strip non-ASCII; test a fixture with `⚠️` |
+| Trailing whitespace | None in the corpus today; trailing spaces are CommonMark hard breaks | Decide: strip or honour; test |
+| Ordered-list start | `1.` lists in root README | Preserve `start` attribute or accept 1-based renumbering |
+| Empty blockquote line | `>` alone continues a quote (harry potter L10) | Treat as quote continuation |
+| Link titles | `[x](url "title")` not in corpus yet | Escape title attribute; test |
+| Alt text | 2 images today | Escape `"`/`<`/`&` in alt |
+| README H1 contains `\|` | `# HomeLAB.my \| Industrial Appliance V8.2` | Heading parser must not table-split |
+| `References` folder links | `appliance_ui/references/...` in list items | Resolve per page (Pitfall 8) |
 
 ---
 
 ## Technical Debt Patterns
 
-Shortcuts that seem reasonable but create long-term problems.
-
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Filter controls rendered visible; hide rows from CSS default | Less JS unveiling logic | JS-off users get a dead control / hidden-until-JS list — breaks the page's core contract (Pitfall 1) | Never |
-| Search `row.textContent` instead of structured fields | Zero new markup | Description false-positives; status/key misses; semantics drift from spec and from `components.json` (Pitfall 11) | Never — records already structured server-side |
-| Rebuild filtered list via `innerHTML` from a baked JSON copy | Familiar rendering code | Loses focus/DOM identity, re-escapes everything, duplicates data (Pitfall 12) | Never on this page |
-| Copy root `CLIENT_JS` and trim what's unused | Fast start | Router/`replaceState`/`fetch`-assumptions leak into a script-free page; one throw kills the filter (Pitfall 6) | Never |
-| Hero "Themes" → first theme's `variants.html` to ship the link | Link exists today | Mislabelled destination; users land on an arbitrary theme thinking it's the index (Pitfall 7) | Never |
-| Hand-written root `themes.html` outside the artifact registry | No generator plumbing | Undrift-checked duplicate of the catalogue; `--check` gives false confidence (Pitfall 7) | Never — if wanted, register it properly |
-| Hard-code `203` / "Components (203)" from today's corpus | No plumbing of the index into catalogue/nav renderers | Silent rot on the next README/Mockup change; two truths (Pitfall 10) | Never |
-| Add `componentCount` and bump nothing, decision unrecorded | Smallest diff | Frozen-contract ambiguity exported to unknown consumers; next change can't tell what 1.0 means (Pitfall 9) | Only with the recorded pre-push rationale |
-| Change shared `PUBLIC_SCHEMA_VERSION` to bump catalogue only | One-line version bump | `components.json` version silently changes too (Pitfall 9) | Only if both bumps are intended and tested |
-| Weaken pinning tests to `includes(...)` to get green | Suite passes fast | Seed/404/nesting/count invariants become unenforceable (Pitfalls 8, 13) | Never |
+|---|---|---|---|
+| Runtime markdown parser in the drawer instead of baked HTML | One copy of the source, smaller pages | Contradicts the baked requirement; JS-off loses content; parser shipped 23× anyway | Never for this milestone |
+| All READMEs in every page as hidden sections | Simplest generator | Duplicate ids, eager images, ~10 MB, every README edit stales all pages | Never |
+| Rule map as regex on final HTML | Fast to write, "works" | Corruption, CSS injection, non-idempotent rules | Only if rules are text-node-scoped and validated |
+| Reusing `close()` for the drawer | Less code | Clears the viewer's hash, pushes during popstate | Never without a `{push:false}` split |
+| Embedding the README source and re-rendering client-side | Smaller baked payload | Client parser must mirror server parser; drift | Only if drawer is JS-only by design (it is) *and* size forces it — not now |
+| Weakening the variants no-script test to make the suite green | Unblocks immediately | Loses the invariant that justified script-free variants | Never; replace with an equally strict reader-script contract |
+
+---
 
 ## Integration Gotchas
 
-Common mistakes when connecting to external services — here, the "external"
-systems are the already-shipped surfaces v1.2 must not disturb.
-
 | Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| Root viewer hash grammar `#/<folder>/<page>` (also `catalogue.json` `previewUrl` + variants Preview links) | Reusing `#…` for filter state or a `#grid` hero fragment; adding `hashchange` beside `popstate` | Viewer grammar untouched; filter state in-memory; `popstate` only (Pitfall 6) |
-| `components.json` (public, shared version constant) | Bumping `PUBLIC_SCHEMA_VERSION` for catalogue and unknowingly re-versioning components | Split constants or intend both; cross-file count identity test (Pitfalls 9–10) |
-| Artifact registry (`expectedArtifacts` + orphan scan) | New themes landing page not registered; seed `variants.html` linked/generated | Register any new root artifact in both places; derive link sets from the `status !== 'seed' && pages.length > 0` filter (Pitfalls 7–8) |
-| GitHub Pages subpath `/kracked_designs/` + `file://` | Absolute `/components.html` hrefs; `fetch()`-based filter data | Repo-relative hrefs only; DOM/baked data only — works on Pages, forks, and double-click (Pitfalls 1, 7) |
-| Frozen mockup `<folder>/index.html` files | "Improving" a mockup so its variants/card looks better | Read-only forever; all changes live in generators (project constraint) |
-| Windows checkouts (CRLF clean-filter) | Trusting `git hash-object` / diffs for byte-identity claims | `Get-FileHash` or `hash-object --no-filters`; LF assertions in tests (Pitfall 13) |
+|---|---|---|
+| Artifact registry (`artifacts.mjs`) | Reading README files inside `render(manifest)` | Load the corpus once in the CLI and capture it in the render closures (same shape as `componentsIndex`) |
+| `generate --check` | Assuming only manifest edits stale artifacts | READMEs are now build inputs; document `generate` after any README edit |
+| Existing tests | Deleting the variants "no script" test | Replace with "exactly one inline reader script; no src/fetch/innerHTML" |
+| Existing tests | Whole-document counts that now match embedded content | Scope assertions to slices (`noscript`, drawer template) |
+| `components.html` | Reusing `id="<folder>"` or unprefixed CMP ids in drawer content | Prefix generated ids (`readme-<folder>-…`) |
+| Root viewer | `vcode.href = folder + "/README.md#original-prompt"` (`render.mjs:419`) | Intercept to the drawer and scroll to the prefixed `#original-prompt` id |
+| Hero nav | `#grid` is both an anchor and a would-be route | Explicit route grammar; unknown fragments are left alone |
+| file:// support | Using `fetch()` for README data | Bake it; inline scripts; `<template>`, no fetch |
+| Windows checkout | Assuming LF READMEs | Normalize `\r\n` in the loader and/or `.gitattributes` |
+| `git hash-object` | Comparing generated bytes with the clean filter applied (STATE.md) | Use `Get-FileHash`/`--no-filters` when verifying |
+
+---
 
 ## Performance Traps
 
-Patterns that work at small scale but fail as usage grows. Scale here is tiny
-(203 component rows, 21 cards) — the traps are about *announcement and
-repaint behaviour*, not CPU.
-
 | Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Live-region announcement per keystroke | SR users hear a stuttering count stream; typing lag in announcements | Debounce/coalesce to settled value (Pitfall 4) | Immediately, for SR users — scale-independent |
-| Rebuilding haystack strings per keystroke over full descriptions | Jank on low-end devices as corpus grows | Precompute normalised field strings once at load (Pitfall 11) | Only at ≫10k rows; precompute anyway — it's free |
-| Per-card live iframes to "preview themes" from cards/nav | N×(Tailwind CDN + fonts) loads; bandwidth/RAM blowup on mobile | Keep one-iframe-per-document discipline; `variants.html` stays iframe-free (v1.1 precedent) | At 21 cards it already hurts; never adopt |
-| `innerHTML` list rebuild per keystroke | Focus loss, layout thrash, state loss (Pitfalls 5, 12) | Toggle `hidden` on existing nodes | Immediately (focus), regardless of size |
+|---|---|---|---|
+| Re-parsing READMEs per artifact | `generate` takes seconds longer per page | Parse once per folder per run | Immediately at 23 pages |
+| Full corpus in every page | 8–10 MB repo growth; slow page parse on mobile | Reachable-set baking | As soon as one page gets all 22 |
+| Eager README images | Image requests on page load though drawer closed | `<template>` / lazy images | When a README embeds a large image |
+| Rendering markdown at open time | Drawer jank on low-end phones | Baked HTML, clone only | Large READMEs |
+| Re-running rule map on already-rendered HTML | Repeated work and double markup | Token-level, idempotent rules | As soon as 2 rules overlap |
+
+---
 
 ## Security Mistakes
 
-Domain-specific security issues beyond OWASP basics — here: record text
-escaping and the public-contract surface.
-
 | Mistake | Risk | Prevention |
-|---------|------|------------|
-| Record text (README-sourced) interpolated into inline `<script>` / JSON without `\u003c` escaping | `</script>` breakout breaks the page; crafted README text injects markup | DOM/`data-*` attributes with existing `esc()`; if baking JSON, copy root `baked()`'s `\u003c` rule + fixture test (Pitfall 12) |
-| Rows rebuilt with `innerHTML` from record fields | Every name/description becomes live HTML | Toggle `hidden` only; `textContent` for JS-written strings |
-| `javascript:` hrefs or inline `on*` handlers creeping in with the filter script | Existing renderer test bans these deliberately | Replacement test keeps the bans, allows exactly one guarded script (Pitfall 1) |
-| `catalogue.json` count added by widening the projection to manifest fields | Internal `note`/`order`/`references` leak risk returns with any plumbing change | Count comes from the component index's counts object only; existing no-internal-keys test stays (extend key scan to the new field's neighbours) |
-| Focus-visible/accent styling copied loosely | contrast/focus regressions fail locked CSS tests — or worse, pass after locks are gutted | Style within existing locks or amend locks with rationale (Pitfall 13) |
+|---|---|---|
+| Unescaped README text in HTML | Stored XSS on every generated page | Single `esc()` for text and attributes; injection tests per context |
+| `javascript:`/`data:` link href accepted | Script execution from a README edit | Scheme allowlist (relative, `http:`, `https:`, `mailto:`); reject after trimming/decoding |
+| Hex token injected into `style` unfiltered | CSS injection (`#fff;background:url(…)`) | Strict hex regex; fixed classes; validated custom property |
+| Heading text used as an `id` | Attribute injection / broken anchors | Restrict slugs to `[a-z0-9-]`, prefix with folder |
+| Raw HTML passthrough | Full XSS | Escape everything; autolink/backslash only |
+| Baked HTML in `<script>` JSON | `</script>` breakout | Escape `<` as `\u003c` |
+| `target="_blank"` without `rel="noopener"` | Reverse tabnabbing | Add `rel="noopener"` to generated links |
+| Duplicate ids across baked READMEs | Anchor/`getElementById` confusion (not XSS, but integrity) | One README in DOM; prefixed ids |
+
+---
 
 ## UX Pitfalls
 
-Common user experience mistakes in this domain.
-
 | Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| Hero "Themes/Variants" with no useful landing (404, arbitrary theme, or back-to-same-grid) | Discovery feature that teaches users the nav is unreliable | Decided landing judged by clicks-to-preview; honest label (Pitfall 7) |
-| Visible search box that does nothing without JS | Dead-end control; trust loss on the one page for non-JS users | Controls hidden until JS proves itself; full list always rendered (Pitfall 1) |
-| 21 identical "Variants" link texts | SR/keyboard users can't tell destinations apart without reading surrounding card | Short visible text + per-theme `aria-label`, house style (Pitfall 8) |
-| Filter leaves empty theme headings + wrong per-theme coverage lines | Page looks broken/emptied theme-by-theme; SR heading navigation is noise | Hide zero-result sections; clear restores them (Pitfall 11) |
-| No zero-results state | Blank page, user can't tell "no matches" from "page broken" | Server-rendered empty-state message toggled by JS, count text agrees (Pitfall 11) |
-| Status filter as bare `<select>` with first option acting as label | Unlabelled control; "All statuses" ambiguity | Real `<label>` + explicit "All statuses" option (Pitfall 3) |
-| Per-card variants link for single-page themes labelled identically to multi-page ("N pages") | Users expect multiple pages, land on a 1-row page that's a loop back to the same preview — perceived dead end | "1 page" copy; landing page contributes prompt/palette/tags context (it already does) — don't oversell it as a multi-page index |
-| Card tab order grows by 21 stops with no grouping | Keyboard traversal through catalogue gets longer for every discovery add | Acceptable at 21; keep new stops inside the existing card order (meta before tags/actions), don't prepend |
-| Hero nav grows but link names drift from page titles ("Components" vs "Component index", "Themes" vs "Variants") | Users can't predict the landing; find-in-page/link-matching fails | Visible text ≈ destination `<h1>`; one vocabulary (Themes vs Variants) picked and used in hero + cards |
+|---|---|---|
+| Back reopens the drawer | Feels broken; user fights history | One entry per view; user close uses Back; test matrix |
+| Esc closes drawer + viewer | Loses preview context | Top-of-stack priority |
+| Focus dumped on `<body>` after close | Keyboard users restart from the top | Restore to the exact trigger link |
+| Anchor deep link opens at top | Core "one click to its prompt" promise fails | Scroll to heading after the drawer content is visible |
+| Drawer links navigate away from the catalogue | Loses browsing state | Intercept only baked READMEs; leave the rest normal (documented) |
+| Tables clipped on mobile | README unreadable | Per-table `overflow-x:auto` |
+| No visible close on mobile sheet | Trap | Sticky header with close button; overlay + Esc still work |
+| JS-off dead README links | Regression from today | Keep real hrefs |
+| Background scrolls behind drawer | Disorientation | Correct scroll lock |
+
+---
 
 ## "Looks Done But Isn't" Checklist
 
-Things that appear complete but are missing critical pieces.
+- [ ] **Esc:** closes only the top surface; with both open, one press does not close two.
+- [ ] **Back:** after closing a drawer, Back does not reopen it; deep link cold start → Back returns to grid.
+- [ ] **Route grammar:** `#grid` still scrolls to the grid, `#/folder/page` still previews, `#readme/<folder>` opens the drawer, `#readme/<folder>#anchor` scrolls to the heading.
+- [ ] **Fallback:** with JavaScript disabled, every README link still navigates to the README file.
+- [ ] **Modifier clicks:** Ctrl/Cmd/middle click on a README link still opens a new tab.
+- [ ] **All 214 components.html README links** open the correct theme's drawer.
+- [ ] **Escaping:** a README line with `<header>` shows the text; `<script>alert(1)</script>` in a fixture is inert.
+- [ ] **No stripping:** rendered text still contains every word of the README (compare textContent to a naive strip of markdown).
+- [ ] **Emphasis:** root README L3–6 is one `<strong>`; `CYBER_SYS // LIGHT_HUD` contains no `<em>`.
+- [ ] **Fences:** `# check the tree` inside root README's tooling block is not a heading.
+- [ ] **Tables:** the 4 pipe-bearing rows render all their text; delimiter colons supported; `| HomeLAB.my | …` heading is not a table.
+- [ ] **Brackets:** `[SCALE 1:1]` and `input[type=range]` are not links.
+- [ ] **Ids:** no duplicate id in any generated page; only one README clone lives in the DOM at a time.
+- [ ] **Assets:** README images resolve from both root and a variants page; no README image request before the drawer opens.
+- [ ] **Determinism:** `generate` twice is byte-identical; `generate --check` passes; after editing one README it reports stale (and the suite still passes after regenerate).
+- [ ] **Frozen things:** `catalogue.json`, `components.json` and every mockup HTML byte-identical.
+- [ ] **Latitude:** `file://` open of index.html and a variants page works (no fetch, no CORS).
+- [ ] **A11y:** Tab cycles inside the drawer; Shift+Tab wraps; focus returns to the trigger; `inert` removed on close; page scroll restored.
+- [ ] **Responsive:** 320 px wide, 200% zoom, long table scrolls inside the drawer, close button reachable.
 
-- [ ] **Components filter:** full list present with JS disabled, controls absent (not dead) — verify by disabling JS, not by reading code
-- [ ] **Filtering:** non-matching rows *and* their links are out of tab order + SR tree (`.row[hidden]` rule present) — verify by keyboard, not screenshot
-- [ ] **Result count:** separate `role="status"` region exists in server HTML, announces settled value, server totals line unchanged while filtering
-- [ ] **Labels:** search + status controls have `<label for>`; placeholder is redundant hint only
-- [ ] **Focus:** filtering with focus inside a row doesn't strand focus on `<body>`
-- [ ] **Empty states:** zero-result message appears; zero-count sections hidden; clear-filter restores everything including seed/CMP-less sections without console errors
-- [ ] **Status vocabulary:** `readme only` (space) and `readme-only` both match; options are record statuses, not camelCase counts keys
-- [ ] **Hero links:** Components + Themes resolve on Pages subpath *and* `file://`; Themes landing is useful within ≤1 further click; no router `close()` side-effect
-- [ ] **Card links:** exactly 21 live-theme `variants.html` hrefs, once each, outside `.card-main`, seed absent, "1 page" singular, noscript rows include them
-- [ ] **`componentCount`:** present in `catalogue.json`, equals `components.json` `counts.components` and the matched+… sum; empty-corpus fixture = 0 with key present
-- [ ] **Contract decision:** additive-vs-bump recorded; if bumped, both files' versions are as intended (split constants or deliberate joint bump)
-- [ ] **Byte hygiene:** `generate --check` green *and* diff reviewed — `index.html` hunks confined to nav/card surfaces (+noscript), `CLIENT_JS`/baked data untouched, `components.json` + 21 `variants.html` untouched unless owned
-- [ ] **Tests:** every retired pin (script-free, 3-badge, exact-keys, CSS locks) replaced by its successor invariant in the same phase; suite count does not silently fall
+---
 
 ## Recovery Strategies
 
-When pitfalls occur despite prevention, how to recover.
-
 | Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| No-JS break / hidden-by-default list (1) | LOW | Re-render with controls `hidden` + list intact; the generator change is small and `--check` re-pins bytes. No consumer impact (HTML page). |
-| `[hidden]` overridden (2) | LOW | Add scoped `[hidden]` display rule; one-line CSS + regeneration. |
-| A11y gaps — labels, live region, focus (3–5) | LOW–MED | Markup/script edits in the generator; re-verify with keyboard + SR pass. No data contract involved. |
-| Router/history collisions (6) | MED | Revert filter script to isolated IIFE; restore `popstate`-only wiring; re-test deep links over HTTP. Viewer behaviour is user-visible, so verify Back/Close/cold-load explicitly. |
-| Dead-end hero target (7) | LOW (HTML) | Repoint href once landing is decided; if a stray hand-written `themes.html` was created, either register it properly or delete it (orphan scan will name it). |
-| Card-link defects — nesting, seed, copy (8) | LOW | Fix `renderCard` placement/copy/filter; tests already locate the invariants. |
-| Wrong contract call (additive vs bump) (9) | HIGH if published, LOW if pre-push | If still unpublished: record the corrected decision and amend. If consumers exist: the schemaVersion bump *is* the recovery — never silently mutate a shipped 1.0 meaning; version the correction. |
-| Wrong/drifted count (10) | MED | Recompute from the single index, add cross-file identity test; if the wrong value shipped in `catalogue.json`, treat as a contract correction (see above), not a quiet byte-fix. |
-| Byte-churn accident (13) | LOW | `generate` is deterministic from sources: revert the offending renderer hunk, regenerate, re-diff. Committed artifacts make rollback a normal commit. |
+|---|---|---|
+| XSS escaping hole | HIGH | Re-render all 23 pages after the fix; add injection tests; grep generated HTML for unescaped `<script`; regenerate |
+| Rule map corrupting HTML | MEDIUM | Move rules to token level; re-render; diff; add idempotence test |
+| Router collision / history bounce | MEDIUM | Extract pure `parseRoute`; rewrite route/reconcile; replay Back/Forward matrix |
+| Duplicate ids from multi-README DOM | MEDIUM | Switch to `<template>` + single clone; prefix ids; re-render |
+| Relative URLs wrong on variants pages | LOW–MEDIUM | Fix base strategy; re-render; click-through from a variants page |
+| Parser gaps on corpus | MEDIUM | Add corpus regression test first (fail), then fix parser construct by construct |
+| Determinism failure across machines | MEDIUM | Normalize line endings, sort inputs, remove clocks/locale; reproduce with a CRLF fixture |
+| Old invariant test weakening | LOW | Restore strict assertion in the new form (inline script contract) before merging |
+
+---
 
 ## Pitfall-to-Phase Mapping
 
-How roadmap phases should address these pitfalls. (Workstream labels per the
-scope note; GOVERNANCE row = the ENVELOPE decision gate.)
-
 | Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| 1. JS-required components list | FILTER | JS-disabled load shows full list, no dead controls; row-count assertion in tests |
-| 2. `[hidden]` vs `display:flex` | FILTER | Keyboard/SR-tree check that filtered rows are unreachable; CSS rule present |
-| 3. Unlabelled controls | FILTER | Generated HTML has `<label for>` per control; axe/manual SR pass |
-| 4. Result-count announcements | FILTER | SR pass: one settled polite announcement; totals line immutable under filter |
-| 5. Focus loss on filter | FILTER | Keyboard scenario: focus in row → change filter → focus sane |
-| 6. Script/router copy-paste collisions | FILTER + NAV | Console clean on both pages; cold-load deep link, Back, Close re-tested over HTTP |
-| 7. Themes hero dead end | NAV | Click-through from root (JS on/off, `file://`, subpath) reaches useful landing; hrefs resolve on disk |
-| 8. Card variants link defects | NAV | Exactly-21/once/outside-`.card-main`/seed-absent/singular-copy assertions; noscript rows linked |
-| 9. Frozen-contract semantics | ENVELOPE (decision first) | Recorded additive-vs-bump decision; version constant(s) as intended; `components.json` diff explained or absent |
-| 10. Count source/plumbing | ENVELOPE | Cross-file identity test on real corpus + empty fixture = 0; no literal counts in code |
-| 11. Filter semantics/empty sections | FILTER | Fixture queries: description-only no-match, `readme only` matches, html-only slug matches, zero-result state, list-less sections don't throw |
-| 12. Inline-script escaping | FILTER | `</script>`/quote fixture record renders and filters correctly; no `innerHTML` rebuild |
-| 13. Byte determinism / test churn | GATE (every phase) | Post-generate diff confined to owned surfaces; retired pins replaced, suite count holds; LF/no-timestamp assertions |
+|---|---|---|
+| 1 Escaping hole | MD | Injection fixtures per context; generated HTML has no raw `<script` from README text |
+| 2 Strip-not-escape | MD | `<header>` text present; autolink works; `\<subject\>` renders |
+| 3 Rule map over HTML | MD | Idempotence test; chips only in drawer text/code, never in attributes |
+| 4 Router collision | ROUTE | `parseRoute` unit table incl. `#grid`, malformed `%`, nested anchor |
+| 5 History bounce | ROUTE + GATE | Back/Forward matrix test |
+| 6 Overlay stack | A11Y | Both-open scenario: one Esc closes one surface; scroll lock restored once |
+| 7 Duplicate ids / eager assets | BAKE + A11Y | Duplicate-id scan; template count vs clone count; no image requests before open |
+| 8 Relative URLs | BAKE | Click every drawer link/image from root and a variants page |
+| 9 Interception overreach | ROUTE | JS-off link test; Ctrl-click; non-README link still navigates |
+| 10 Line-based parser | MD | Corpus golden test over all 22 READMEs |
+| 11 Emphasis precedence | MD | Exact corpus strings (`CYBER_SYS // LIGHT_HUD`, multi-line bold) |
+| 12 Slug mismatch | MD + ROUTE | `#original-prompt` and `#the-prompt-formula` deep links |
+| 13 Determinism/churn | BAKE + GATE | Generate twice; CRLF fixture; check old invariants updated not deleted |
+| 14 Two parsers disagree | MD | Same CMP table rendered and indexed consistently |
+| 15 Table pipes | MD | 4 known rows pinned |
+| 16 Setext vs hr | MD | Fixture both ways |
+| 17 Unclosed fence | MD + GATE | `validate` errors on unbalanced fence |
+| 18 `</script>` embedding | BAKE | Fixture with `</script>` |
+| 19 Giant images | MD + BAKE | Image resolves; no eager load |
+| 20 Hidden but tabbable | A11Y | Tab from closed state never enters drawer |
+| 21 Scroll lock | A11Y | Mobile width; scroll position preserved |
+| 22 Drag-select close | A11Y | Pointer-down inside, release outside → stays open |
+| 23 Mobile tables | A11Y | 320 px; table scrolls inside drawer |
+| 24 Generate cost / weight | BAKE | Measure before/after sizes and generate time |
+
+---
 
 ## Sources
 
-- Local system (primary, read 2026-12-07): `.planning/PROJECT.md` (v1.2 target
-  features; frozen-1.0 envelope decision; "additive-counts vs schemaVersion
-  bump resolved explicitly in planning"), `.planning/STATE.md` (25-artifact
-  gate, 151-test suite, hash-routing decisions, Windows CRLF/`oc-preview`
-  tooling notes, "nothing has been pushed yet" blocker)
-- `scripts/lib/render.mjs` — `renderCard` badge guard + placement,
-  `renderNoscript`, `baked()` `\u003c` rule, `CLIENT_JS` (`popstate`-only
-  routing, `replaceState` seed, `#q` labelled-search precedent,
-  `.card[hidden]` rule)
-- `scripts/lib/components.mjs` — `renderComponentsHtml` (script-free today),
-  `renderRow` name→sourceId fallback, `COMPONENTS_CSS` (`.row{display:flex}`),
-  shared `PUBLIC_SCHEMA_VERSION`, counts keys (`readmeOnly`) vs record
-  statuses (`readme-only`), list-less empty-theme sections
-- `scripts/lib/catalogue.mjs` — one-arg pure projection, envelope/count key
-  order, seed `themePage: null`, "changes need a schemaVersion bump" contract
-- `scripts/lib/artifacts.mjs` + `scripts/catalog.mjs` — one `expectedArtifacts`
-  map, `ROOT_GENERATED_NAMES` orphan scan, single `buildComponentIndex` per run
-- `scripts/lib/*.test.mjs` — pins this milestone must consciously replace:
-  script-free components HTML + href resolution + CSS locks
-  (`components.test.mjs`), 3-badge set / no-"1 pages" (`variants.test.mjs`),
-  exact envelope & counts keys (`catalogue.test.mjs`)
-- MDN — ARIA `status` role (implicit polite/atomic live region; never move
-  focus to it): https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role
-- MDN — `<input type="search">` (label requirement; placeholder ≠ label;
-  `<search>`/landmark guidance):
-  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/search
-- MDN — `HTMLElement.hidden` (hidden semantics; author `display` interaction):
-  https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidden
+- Local code (read 2026-12-07): `scripts/lib/render.mjs` (router `parseHash` 389, `close` 445–454, routing 504–520, escaping 15–22), `scripts/lib/variants.mjs`, `scripts/lib/components.mjs` (`parseReadmeComponents`), `scripts/lib/artifacts.mjs` (`checkArtifacts` byte compare 101–122), `scripts/catalog.mjs` (generate pipeline 190–216)
+- Local tests encoding old invariants: `scripts/lib/variants.test.mjs:166` (no script/iframe/handlers on variants pages), `scripts/lib/components.test.mjs:534` (exactly one script on components.html), `scripts/lib/render.test.mjs:86` (embedded JSON cannot close the script tag)
+- Corpus scan of all 22 committed READMEs (this session): 693 table rows, 4 rows with bare pipes, 727 inline-code spans, 44 blockquote lines, 4 fences (root only), 256 list items incl. nested, multi-line bold at root L3–6, intraword underscores, 248 hex tokens (220 in code spans), 21 duplicate `## Original Prompt`, no entities/BOM/tabs/`</script>`, LF endings
+- CommonMark specification (block/inline precedence, setext headings, autolinks, backslash escapes): https://spec.commonmark.org/ — HIGH
+- GitHub Flavored Markdown spec (tables, pipe splitting, extra-cell handling): https://github.github.com/gfm/ — HIGH
+- MDN — `inert` (baseline, 2023): https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inert — MEDIUM
+- MDN — `<template>` (inert content, not in the document): https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/template — HIGH
+- MDN — History API (`pushState`/`popstate`/`replaceState`): https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API — HIGH
+- MDN — `overscroll-behavior`: https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior — MEDIUM
+- OWASP XSS Prevention Cheat Sheet (context-specific escaping, URL schemes): https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html — HIGH
+- Project history: `.planning/PROJECT.md` Key Decisions (frozen hash router, S6 back-hash deviation, artifact byte gate, `.planning` visibility), `.planning/STATE.md` Tooling notes (PowerShell quoting, `git hash-object` clean filter)
 
 ---
-*Pitfalls research for: kracked_designs v1.2 Discovery (adding nav entry
-points, card affordances, live filtering, and a public-envelope count to the
-frozen generated catalogue)*
+
+*Pitfalls research for: v1.3 Reader (baked markdown drawer on a deterministic generated site)*
 *Researched: 2026-12-07*
