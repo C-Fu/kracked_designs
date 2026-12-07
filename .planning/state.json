@@ -1,33 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.1 — Overview",
+  "milestone": "v1.3 — Reader",
   "phases": [
     {
-      "number": "5",
-      "name": "Artifact Registry & Public Catalogue Data",
+      "number": "12",
+      "name": "Markdown Renderer & Rule Map",
       "status": "complete"
     },
     {
-      "number": "6",
-      "name": "Per-Theme Variant Pages",
+      "number": "13",
+      "name": "Reader Drawer Component",
       "status": "complete"
     },
     {
-      "number": "7",
-      "name": "Component Index",
+      "number": "14",
+      "name": "Baked Integration Across 23 Pages",
       "status": "complete"
     },
     {
-      "number": "8",
-      "name": "Authoring Workflow",
-      "status": "complete"
+      "number": "15",
+      "name": "Deep-Link Routing & History",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 4 of 4 · 73% · executing"
   },
-  "updated_at": "2026-12-06T17:43:21.390Z"
+  "updated_at": "2026-12-07T08:19:12.412Z"
 }
