@@ -1,281 +1,312 @@
 # Feature Research
 
-**Domain:** Discovery/navigation on a static generated catalogue — hero-nav entry points, per-card variant links, live filter/search on a static index page, and a machine-readable count (kracked_designs v1.2 Discovery)
+**Domain:** In-place markdown reading on a static, generated catalogue (kracked_designs v1.3 Reader)
 **Researched:** 2026-12-07
-**Confidence:** MEDIUM overall — HIGH for everything grounded in this repo's shipped v1.0/v1.1 artefacts (`scripts/lib/render.mjs`, `scripts/lib/components.mjs`, `scripts/lib/catalogue.mjs`, `components.json`, live `catalogue.json`), MEDIUM for filter/empty-state/navigation conventions verified against NN/g, DWP Design System, and Apple HIG. No user testing exists for this site; behaviour claims are convention-backed, not measured.
+**Confidence:** HIGH for repo facts (22 READMEs and all generated pages surveyed directly), HIGH for standards (W3C APG dialog pattern, MDN `<dialog>`, NN/g modal/nonmodal), MEDIUM for UX conventions that are judgement calls, LOW for how real visitors behave (no user testing or analytics exists for this site).
 
-> Scope note: v1.0/v1.1 features (root card grid, text search, density/tag filters, hash-routed viewer, per-theme `variants.html`, `components.json` + static `components.html`, `--check` drift gate) are **already built and are not re-researched here**. They appear only as (a) precedents the new features must copy for consistency, and (b) surfaces the new features must extend without breaking. This file covers only v1.2's four additions: hero-nav entry points, variants links on all live cards, live filter/search on `components.html`, and `componentCount` in `catalogue.json`.
+> **Scope note.** v1.0–v1.2 features (root card grid/search/filters/hash-routed iframe viewer, 21 script-free `variants.html` pages, `components.html` filter, `catalogue.json`/`components.json`, authoring CLI) are **already built and are not re-researched**. They appear here only as precedents to copy and surfaces the reader must extend without breaking.
+>
+> **v1.3 target:** every page-level markdown link on the 23 generated pages (root `index.html`, 21 `variants.html`, `components.html`) opens a right sidebar drawer with the README rendered from baked HTML, deep-linkable by hash, with an extensible rule map for special treatments.
 
-## How users actually behave on catalogue/index pages (the evidence base)
+## The first decision: drawer vs modal vs new tab
 
-Three findings from the research drive every recommendation below:
+| Option | Keeps catalogue context | Deep-link / Back | Accessibility | Mobile | Verdict |
+|---|---|---|---|---|---|
+| **Right sidebar drawer** (recommended) | Yes — page stays visible behind an overlay; the user can see which theme they are reading about | Hash route + `pushState`/`popstate` reuses the existing router pattern | Requires explicit focus trap + restore (APG modal-dialog contract while open) | Becomes a full-width sheet | **Recommended.** Matches the milestone and the "read in place" goal. |
+| Centered modal | Partly, but blocks the page and hides where you were | Same | Same | Same | **Anti-feature on desktop.** NN/g: modals interrupt, block background content and cause context loss; they are for critical, short interactions, not for reading documentation. |
+| New tab / raw `.md` | No | Native, free | Native | Native | **Fallback only** (no-JS, modifier-click, "open raw"). Not the primary experience. |
+| Inline expand on the page | Yes | Harder (layout shift, multiple open at once) | Moderate | Poor | Not recommended — the README is 10–16 KB of prose; expanding it inside a card destroys the page layout. |
+| `iframe` pointing at the README | Yes | Same as drawer | Poor (nested scroll, no shared styling, no rules) | Poor | **Anti-feature** — content height is unknowable, the rules cannot style inside, and it is a second document per open. |
 
-1. **Users scan, then click by information scent.** On arrival, users read hero text and link labels in seconds and click the label that best predicts their destination — specificity and sincerity of the label decide clicks, not click-count (NN/g "Information Scent", 2020-02-02; NN/g "Better Link Labels: 4 Ss", 2019-03-24 — *specific, sincere, substantial, succinct*). A link is a promise: label must accurately describe the destination, front-load the distinguishing words, and stand alone out of context (screen-reader link lists, browser find). Vague labels ("More", "Explore", format-only labels) are simply ignored.
-2. **Filtering is expected to be instant, simultaneous, and reversible.** Apple HIG: "start search immediately when a person types… searching while someone types makes the search experience feel more responsive." NN/g's filter research: exploratory users (the norm on a browseable catalogue) need interactive filtering with results updating per selection, controls and results visible together. DWP Design System's filter research adds the state contract: at a glance users must see *which filters are applied, what effect they had (count), and how to reset* — in all three states (no filters / results found / no results).
-3. **A filter feels "broken" through specific, avoidable failures, not through slowness.** The recurring killers across sources: blank area with no explanation (is it loading? error? zero results? — NN/g empty-states research, 2021-09-19), a short unexplained list (active filters invisible), no/late result count, no obvious way back to the full list, focus stolen or scrolled away, counts that don't match what is shown, and results that silently re-render/replace working content. On a 203-row static page performance is a non-issue (<10 ms); **all of v1.2's filter risk is feedback risk, not speed risk.**
+NN/g's modal/nonmodal distinction supports the **reading** use case being nonmodal, while the milestone's explicit "focus trapped while open" requirement makes it **modal in behaviour while open**. That is the standard navigation-drawer compromise: visually a side panel that preserves context; semantically a modal dialog (inert background, trapped focus, Esc to close, focus returned on close).
 
-What users look for first, concretely, on this site's two pages:
+## What the corpus actually contains (evidence for the renderer)
 
-- **Root `index.html`:** hero title + one-line promise → hero nav (existing: README / prompt formula / Seeds) → search box + density/tags → card grid. Three arrival tasks: (a) *browse* themes visually (the grid is the destination), (b) *known-item* search ("the Gundam one", "neon HUD"), (c) *tooling* (fetch `catalogue.json`). v1.1's failure was structural: `components.html` had **zero** anchors from root, and 18 of 21 `variants.html` pages had none — correct content, no scent trail to it.
-- **`components.html`:** header totals ("203 components indexed · 11 matched · 182 README-only · 10 HTML-only · 0 ambiguous") → theme sections → rows. Arrival tasks: (a) *known-item* lookup by name or key (`CMP-01`, `gundam_ui#CMP-01`, a slug), (b) *cross-theme pattern* search ("every toast/banner/KPI strip"), (c) *status audit* ("show me html-only gaps"). Today all three require Ctrl+F over 22 sections or reading `components.json` — the filter is the missing primary control, so it sits where the search box sits on the root page: directly under the header, not after it.
+Surveyed all 22 `README.md` files (root + 21 themes; 233,261 bytes total, 7.4–16.1 KB each). `references/INDEX.md` is linked from the root page but is not a README.
 
----
-
-## DISC-01 — Hero-nav entry points (Components, Themes/Variants)
-
-**Expected behaviour in one line:** two more real anchors in the existing hero `<nav>`, styled and placed exactly like the current three, whose labels sincerely predict their destinations — "Component index" → `components.html` in one click, and a Themes/Variants entry that lands on a real themes/variants surface, not a guess.
-
-### The destination problem the label must solve (read first)
-
-`components.html` is a single obvious destination. **There is no root "themes" or "variants" index page** — variants live only as per-theme siblings (`<folder>/variants.html`), and themes live only as the card grid itself. A hero link labelled "Themes/Variants" therefore has no sincere single destination today. Planning must pick one explicitly; the options, judged by promise-vs-deliver:
-
-| Destination for hero "Themes/Variants" | Promise vs deliver | Verdict |
+| Construct | Occurrences | Notes for the renderer |
 |---|---|---|
-| `index.html` grid (`#grid` anchor / scroll to cards) | Label promises a themes listing; grid *is* the themes listing, variants badges included. Sincere but weak — user is already on this page, link just scrolls. | ✅ **Recommended within stated scope** — label it for what it does (see below). |
-| A random/first theme's `variants.html` | Promises all themes/variants; delivers one theme. Insincere; teaches users hero links lie. | ❌ Never. |
-| A new root themes-index page | Perfect scent, but a **new generated artefact** — outside the four stated features, adds `--check` surface. | Deferred — legitimate v1.3 candidate if the grid anchor proves unsatisfying. |
-| No hero link; variants discovered only via card badges (DISC-02) | No false promise; discovery happens at point of need (on the card, in context — strongest scent). But contradicts the milestone's stated hero-nav scope. | Only if planning drops that requirement consciously. |
+| Table rows (`^\|`) | 693 | Tables are the dominant content; 3-column translation tables are wide and long. Readability is the #1 success factor. |
+| Inline code | 727 | Often inside table cells (`#FFFFFF`, `bg-white`, `CMP-01`). |
+| Bold | 480 | Mostly component names and table labels. |
+| Hex colours (`#RRGGBB`) | 248 | Real material for the colour-chip rule. |
+| CMP ids (`CMP-0N`) | 195 | Real material for the CMP rule. |
+| Horizontal rules (`---`) | 147 | Section separators everywhere. |
+| Blockquotes (`> `) | 43 | 21 original prompts + multi-line quotes. |
+| Nested bullets | 37 | **Beyond the stated subset** — must be supported or deliberately flattened. |
+| Ordered lists | 29 | CMP lists (`1. **CMP-01 …**`). |
+| Links (`](…)`) | 25 | **All relative**; 0 external, 0 anchor links today. Must still handle external safely. |
+| Italic (single `*…*`) | 18 | Includes filenames like `*The Last Jedi*`. |
+| H4+ headings | 8 | **Beyond the stated subset** — all 8 are in `first_order_ui` (`#### Prompt`, `#### Key Features…`). |
+| Fenced code | 8 | Only in the root README. |
+| Images (`![…](…)`) | 2 | **Not in PROJECT.md's stated subset**, but present in `harry_potter_moodboard_ui` and `metro_ui`. Dropping them silently loses content. |
+| Raw HTML tags | 0 | "No raw HTML passthrough" costs nothing on today's corpus. |
 
-**Recommendation:** hero entry labelled **"Browse themes"** (or "Themes & variants" only if planning insists on the milestone wording) pointing at the grid. Honest label, honest destination, zero new artefacts. The real variants discovery work is done by DISC-02's uniform card badges, where context (this theme, this card) makes scent strongest. What planning must **not** do is ship the words "Themes/Variants" pointing at an unspecified or arbitrary page — that recreates, in miniature, the exact invisibility bug this milestone exists to fix.
+**Consequences:**
+- The "house subset" in PROJECT.md is a good baseline but **understates the real corpus**: nested lists, h4 headings and markdown images all occur. The renderer must either support them or the plan must state explicitly how they degrade (recommended: support nested lists and h4; render images as a safe `<img>` with escaped `src`/`alt`, or as a link).
+- 21 of 22 READMEs use `## Original Prompt`; `first_order_ui` additionally uses four `#### Prompt` blocks. A rule keyed only to `## Original Prompt` misses those four; decide whether the prompt-box rule matches "any heading containing Prompt followed by a blockquote".
+- Tables, not prose, decide whether the reader feels good. Every wide table must scroll horizontally inside the drawer without pushing the page sideways.
 
-### Table Stakes
+## Feature Landscape
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Both hero entries are real `<a href>` anchors in the existing `.hero nav`, same dotted-underline style, in the same visual row as README / Prompt formula / Seeds | Users scan the hero nav first for "where else can I go"; anchors work with no JS, in new tabs, from keyboard, and are copyable/shareable for free. A JS-only toggle or hover-menu would be invisible to all four. | LOW | `render.mjs` hero block (lines 216–220). No new CSS needed — reuse `.hero nav a`. Order: place the two new entries **first** (they are destinations a visitor came for; README/formula are meta) or grouped after existing three — either is fine, but keep all five in one row that wraps gracefully at 360 px (existing `flex-wrap`). |
-| "Component index" label matches the destination's `<h1>` verbatim | NN/g link-label rule: label must predict destination. Destination H1 and `<title>` are both "Component index"; a label "Components" is close but weaker — matching words exactly removes all doubt for scanning users and screen-reader link lists. Front-load: distinctive word first ("Component…"), not "See the component…". | LOW | `components.html` H1 = "Component index" (rendered by `renderComponentsHtml`). |
-| Components entry lands on `components.html` (relative path, same tab) | One click from root hero to the index is the milestone's core promise ("reach every v1.1 surface in one click"). Relative `components.html` works on Pages, `file://`, and any static server — never root-absolute `/components.html` (project subpath `/kracked_designs/`). | LOW | Same-tab navigation matches the existing hero links (README etc. have no `target`). |
-| Themes/Variants entry has a *named, sincere* destination decided in planning (recommended: grid anchor, label "Browse themes") | An undefined destination is how the v1.1 invisibility happened — pages existed with no trail. The label must say what the click delivers (see options table). | LOW | If grid anchor: give the grid wrapper an `id` and link `#grid`-style **without colliding with the viewer hash grammar** `#/<folder>…` — a non-slash hash (`#themes`) parses to "unknown folder" in `parseHash()` and safely no-ops the viewer. Verify in phase that cold-load with that hash does not open a preview. |
-| Header meta counts stay truthful everywhere the link appears | The components header already prints generated totals; hero link must not introduce a second, hand-typed number that can drift. | LOW | If a count cue is added to the hero label ("Component index · 203"), it must be rendered from the same `componentsIndex.counts` — generated, never hard-coded in the template. See Differentiators. |
+### Table Stakes (Users Expect These)
 
-### Differentiators
+Features users assume exist. Missing these = the reader feels broken.
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Count cue in the Components hero label ("Component index · 203") | Adds scent: tells the user the destination is substantial before clicking, and sets the size expectation the page header then confirms. | LOW | Only as generated text from `counts.components`; must update automatically or not exist at all. Stale-count risk if hand-written — see Anti-Features. |
-| `aria-label` on the Components anchor describing the destination ("Component index — 203 indexed components across themes") | Screen-reader users get the count + scope without visiting. | LOW | Accessible name must *contain* the visible label text (WCAG label-in-name): start with "Component index". Existing hero anchors carry no `aria-label`; acceptable to leave the new one bare too — visible text already suffices. |
+| ID | Feature | Why Expected | Complexity | Notes |
+|---|---|---|---|---|
+| READ-01 | **Page-level markdown links open in place** — delegated click handling, no navigation | This is the milestone's whole promise; a link that still navigates is a bug | LOW | Guard modifiers/middle-click/non-left-click and let the browser handle those (new tab). Root page also has a README link **inside the iframe viewer**. |
+| READ-02 | **Real anchors stay real anchors** — no-JS fallback, copy-link, open-in-new-tab | The catalogue must degrade gracefully offline; a JS-only link is invisible to all of those | LOW | `href="README.md"` is already correct. With JS off the user gets the raw file; acceptable and honest. |
+| READ-03 | **Visible close button + Esc + click-outside** | APG: a visible close control is strongly recommended; keyboard users expect Esc; touch users need both a button and a backdrop tap | LOW | Milestone requires all three. Esc must close **only** the drawer, not the viewer underneath (see dependency notes). |
+| READ-04 | **Focus moves into the drawer, is trapped while open, and returns to the invoking link on close** | APG modal-dialog contract; without it keyboard/screen-reader users tab into the inert page behind the overlay | MEDIUM manual / LOW-MEDIUM with native `<dialog>` | Native `<dialog>` + `showModal()` gives trap + inert background + Esc for free (MDN). Prefer it over a hand-rolled trap. |
+| READ-05 | **Background scroll locked; drawer body scrolls independently; each open starts at the top** | Scroll bleed is the classic drawer bug; reopening at the previous README's scroll offset loses the reader | LOW | Existing viewer already uses `document.body.style.overflow = "hidden"`; the drawer needs a **refcount** so closing it cannot unlock scrolling while the viewer is still open. |
+| READ-06 | **Hash-routed deep link with working Back/Forward and cold-load seed** | Shareable views are core value; Back must close the drawer, not leave the page; a cold load of `#readme/<folder>` must open it without adding a duplicate history entry | MEDIUM | Reuse the root router's proven pattern: `popstate` only, `replaceState` seed on load, one `route()` function. Milestone grammar: `#readme/<folder>`. |
+| READ-07 | **Mobile: full-width sheet** | A 480 px sidebar on a 360 px phone is unusable; the milestone explicitly requires it | LOW | CSS breakpoint + `100dvh`, safe-area padding, close button always reachable. |
+| READ-08 | **Baked renderer covers the real house subset** — headings h1–h4, paragraphs, tables, blockquotes, fenced/inline code, bold/italic, links, ordered/unordered/nested lists, hr; **everything escaped; no raw HTML passthrough** | Any construct that leaks as literal `**bold**` or `| a | b |` makes the reader look unfinished | HIGH | The single riskiest item: a hand-written parser (zero deps) with corpus edge cases, tests per construct, and a fixture built from real READMEs. |
+| READ-09 | **Readable tables and code in a narrow column** | 693 table rows and long hex/class tokens will overflow a 480 px drawer | LOW | Wrap tables in `overflow-x:auto`; `min-width:0` on flex children; `overflow-wrap:anywhere` for paths/URLs; code blocks scroll, never wrap mid-token. |
+| READ-10 | **Links inside rendered markdown stay normal anchors, resolved relative to the README's folder** | PROJECT.md requires it; a `references/x.jpg` link must point at the theme folder, not the catalogue root | LOW | Bake the correct relative prefix per page (root vs `<folder>/variants.html` vs `components.html`); never intercept these links. |
+| READ-11 | **Drawer is titled and labelled** — README H1 or theme title, `aria-labelledby`, semantic headings/tables preserved | A drawer announced as "dialog" with no name is disorienting; tables need real `<th>`/`<td>` to be usable with a screen reader | LOW | APG: `aria-labelledby` pointing at a visible title; omit `aria-describedby` for structured content. |
+| READ-12 | **One shared implementation across all 23 generated pages**, deterministic, covered by `generate --check` | Three renderers (`render.mjs`, `variants.mjs`, `components.mjs`) and one artifact map; per-page bespoke readers would drift | MEDIUM | Shared CSS/JS/HTML fragment module emitted by each renderer; `--check` already byte-compares all 23 artifacts. |
+| READ-13 | **Instant open, no spinner or loading state** | Content is baked; a loading state would be a lie and a flash | LOW | Open should be a synchronous show + focus; no `fetch`, no skeleton. |
+| READ-14 | **Deterministic README identity and safe unknown-slug handling** | `#readme/not-a-theme` or a stale link must not crash or open the wrong README | LOW | Slug → folder map at bake time; unknown slug closes/ignores and leaves a usable page. |
 
-### Anti-Features
+### Differentiators (Competitive Advantage)
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Hero "Themes/Variants" → arbitrary/first `variants.html`, or → nowhere decided | "Just link it somewhere" | Insincere promise — the exact trust erosion NN/g warn about; user gets one theme when promised all. | Grid anchor with honest "Browse themes" label (above), or defer a real themes index to a later milestone. |
-| JS-driven nav (button that injects/fetches the components view into the root page) | "Keep users on one page" | Breaks no-JS, deep-linking, middle-click, and the static generated model; duplicates components rendering on root. | Plain anchor to `components.html`. |
-| Hand-typed "203" (or any count) in hero copy/template | Cheap scent | First component added/removed makes the hero lie while `generate --check` stays green — a silent broken promise. | Generate from `componentsIndex.counts`, or omit the count. |
+Features that set the product apart. Not required for a working reader, but valuable.
 
-**Dependencies:** extends shipped v1.0 hero/`renderCatalogue()`; Components count cue (if adopted) depends on DISC-04's plumbing of `componentsIndex` into renderers.
+| ID | Feature | Value Proposition | Complexity | Notes |
+|---|---|---|---|---|
+| DIFF-01 | **Prompt box for the original prompt, with a Copy button** | The prompt is the teaching artefact's centrepiece; copying it is the reason many visitors open the README | MEDIUM | Rule-map treatment + `navigator.clipboard` with a textarea fallback; must announce "Copied" politely. |
+| DIFF-02 | **Hex colour chips with the hex text always visible** | Turns a wall of `#RRGGBB` into the actual palette, which is the catalogue's visual promise | MEDIUM | Chip swatch + monospace label; contrast-aware text/border; never colour-only information. |
+| DIFF-03 | **CMP id pills linking to the component index** | Closes the loop between a README's component list and `components.html` | LOW-MEDIUM | Relative link per page (`components.html` from root, `../components.html` from a theme folder). |
+| DIFF-04 | **Status treatments** | Makes coverage gaps (`matched`, `readme-only`, `html-only`, `ambiguous`) legible at a glance | MEDIUM | **Spec ambiguity:** the exact status vocabulary that appears inside READMEs is not defined; planning must name the tokens before this can be a rule. |
+| DIFF-05 | **Page-path tokens as links** | A path like `index.html` or `references/foo.jpg` becomes one click from prose | MEDIUM | High false-positive risk (see anti-features); restrict to a known corpus vocabulary or explicit code-span shapes. |
+| DIFF-06 | **In-drawer section navigation / TOC** | Long READMEs (10–16 KB) are hard to scan; a sticky mini-TOC is a real reading aid | MEDIUM | Must not write to `location.hash` (see anti-features); scroll-spy needs care with the drawer's own scroll container. |
+| DIFF-07 | **Section deep links encoded under the reader route** (`#readme/<folder>/<section>`) | Share "the prompt section" without fighting the router | MEDIUM | Optional; only if DIFF-06 or the prompt box proves section links are wanted. |
+| DIFF-08 | **"Open raw" / "View on GitHub" escape hatch in the drawer header** | Trust and utility: lets a reader grab the file or use GitHub's renderer when the house renderer is not enough | LOW | Keep the existing `README.md` URL; a GitHub link needs the repo URL baked in or a relative link that cannot work on Pages — prefer raw. |
+| DIFF-09 | **Remember per-README scroll position within a session** | Makes flipping between two READMEs feel like tabs instead of amnesia | LOW | Session-only; reset on close-all. |
+| DIFF-10 | **Resizable / wide drawer on desktop** | Wide translation tables benefit from more width; power users can read without horizontal scrolling | MEDIUM | Pointer Events drag handle; persist in `localStorage`; always keep a sensible default. |
+| DIFF-11 | **Copy affordances for code blocks and hex values** | Small, cheap, useful for a design-system reference | LOW | Delegated click; polite live-region feedback. |
+| DIFF-12 | **Prev/next README navigation inside the drawer** | Lets a visitor sweep all 21 READMEs without closing and hunting | LOW | Order from the manifest; disabled at ends; must `pushState`, not replace. |
 
----
+### Anti-Features (Commonly Requested, Often Problematic)
 
-## DISC-02 — Variants link on all 21 live theme cards
+Features that seem good but create problems.
 
-**Expected behaviour in one line:** every live theme card (21; seed has no card) carries the same variants affordance in the same meta slot today's 3 multi-page badges occupy — a real anchor to `<folder>/variants.html` whose visible text is the true page count.
+| ID | Anti-Feature | Why Requested | Why Problematic | Alternative |
+|---|---|---|---|---|
+| ANTI-01 | **Runtime markdown parser / npm package** (`marked`, `micromark`, …) | "Just render it in the browser" | Violates the zero-dependency constraint; ships a parser to 23 pages; needs sanitisation; adds runtime error states | Bake at generation with a small house parser in `scripts/lib/` (stock Node). |
+| ANTI-02 | **`fetch()`/read the `.md` at runtime** | Keeps the page small | Breaks under `file://` (the project's explicit self-contained constraint), adds loading/error/offline states, and content is invisible to crawlers | Bake rendered HTML into each generated page. |
+| ANTI-03 | **Raw HTML passthrough** | "Markdown allows HTML; GitHub renders it" | XSS in the site's own origin from authored/public content; non-deterministic output; breaks the subset promise | Escape everything; render only the whitelisted markdown subset. |
+| ANTI-04 | **Full CommonMark/GFM compliance** (footnotes, task lists, autolinks, tables extensions, raw HTML) | "Properly" supporting markdown | Enormous test surface and plugin decisions for a corpus that uses none of it; every extension becomes a rule-map conflict | House subset + explicit "unsupported syntax" tests. |
+| ANTI-05 | **Centered modal instead of a drawer on desktop** | Familiar dialog look | Blocks the page, hides which theme you are reading, interrupts (NN/g) | Right drawer with overlay; modal semantics only while open. |
+| ANTI-06 | **New tab as the primary interaction** | Zero code | Loses context, shows raw `.md`, no styling/rules | Drawer; keep new tab for modifier-click/no-JS. |
+| ANTI-07 | **`iframe` for the README** | Isolation | Unknown height, nested scrolling, no rule styling, poor a11y, second document | Baked HTML in the drawer. |
+| ANTI-08 | **Auto-open on hover or focus** | "Feels fast" | Surprising, steals focus, inaccessible, opens random READMEs while tabbing | Open on click/Enter only. |
+| ANTI-09 | **Nested drawer-on-drawer** (open a README link from inside the drawer) | "Everything should open in place" | Two focus traps, ambiguous Back order, Esc precedence bugs | One drawer layer; links inside the drawer navigate normally (PROJECT.md rule). |
+| ANTI-10 | **In-drawer heading anchors that write to `location.hash`** | GitHub READMEs have heading anchors | The hash **is** the router here; a heading anchor would be parsed as a route, close/reopen the drawer or the viewer, and pollute history | Scroll within the drawer without changing the hash, or encode sections under `#readme/<folder>/<section>`. |
+| ANTI-11 | **Scroll hijacking / full-screen overlay on desktop** | "Immersive reading" | Hides the catalogue the reader came from; feels like a navigation, not a peek | Side drawer that leaves the page visible. |
+| ANTI-12 | **JS-rendered content with nothing baked** | Simpler template | No-JS users, crawlers and the iframe viewer would see nothing; violates the graceful-degradation constraint | Bake HTML; JS only opens/closes. |
+| ANTI-13 | **`pushState` on both open and close** | "Keep the URL honest" | Back reopens the drawer after closing it (history loop) | `pushState` on open; `replaceState`/`history.back()` discipline on close; seed initial entry. |
+| ANTI-14 | **Rule styling applied globally** (every hex anywhere, inside code spans/fences) | "More magic" | Styling inside code examples corrupts exactly the snippets people copy; noise in prose | Rules scoped as specified (hex only in table cells), never inside code, one ordered map. |
+| ANTI-15 | **Colour-only chips** | Prettier | Unreadable for colour-blind users, unhelpful for copying | Swatch + always-visible hex label. |
+| ANTI-16 | **Root-absolute links** (`/components.html`) | Looks clean | Breaks on the project Pages subpath `/kracked_designs/` and under `file://` | Relative paths baked per page location. |
+| ANTI-17 | **Search / edit / save inside the drawer** | "It's a document, make it an editor" | Scope creep; editing a generated artefact is meaningless; search duplicates Ctrl+F | Read-only reader; Ctrl+F works. |
+| ANTI-18 | **Per-page bespoke reader implementations** | Faster to hack each renderer | Drift across 23 pages, triple the tests, inconsistent behaviour | One shared module, three renderers only emit it. |
+| ANTI-19 | **Absolute GitHub links for in-README relative links** | "GitHub renders them" | Turns local assets into network dependencies and breaks `file://` | Keep links relative to the README's folder. |
 
-### Table Stakes
+## Expected behaviour: open / read / close
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Uniform badge-link on **all 21** live cards, in the existing `.card-meta` slot between density badge and folder code | Inconsistent affordance is the bug that triggered this milestone: today the badge appears only when `pages.length > 1` (`render.mjs` lines 46–49), teaching users "no badge = no variants page" for 18 themes that have one. Uniformity beats per-card judgement — users learn one pattern and stop checking. | LOW | Change is one condition in `renderCard()`: render for every entry the catalogue cards (status ≠ seed, pages > 0). Seed excluded automatically (no card, no `variants.html` — existing orphan rules in `artifacts.mjs` already enforce this). |
-| Badge text is the **count**, not the word "Variants": `1 page` / `2 pages` / `3 pages` → `<folder>/variants.html` | Promise-vs-deliver: for 18 single-page themes the destination lists exactly **one** variant (verified: `gundam_ui/variants.html` renders one row, "Household Inventory — default"). The word "Variants" promises multiplicity the page doesn't deliver; "1 page" is perfectly sincere and still tells the user a theme page exists. For multi-page themes the existing "N pages" text already works — keep one vocabulary. | LOW | Existing 3 badges already say "2 pages"/"3 pages" — extending the pattern verbatim is the lowest-scent-risk option. Count comes from `pages.length`, already computed. |
-| Badge is a sibling anchor in `.card-meta`, **never nested** inside `.card-main` | Interactive-inside-interactive is invalid and breaks clicks: the card-main anchor intercepts, and current tests already assert the badge is not nested (`variants.test.mjs` line 341). Users must be able to click "1 page" without opening the preview. | LOW | Keep badge outside `<a class="card-main">`, exactly as today. Plain same-tab navigation (no `target`), matching existing badge behaviour. |
-| `aria-label` naming the destination theme, e.g. `View variants for Gundam… — 1 page` | Out of context, a link list reads "1 page, 1 page, 2 pages…" — meaningless. SR users navigating by links need the theme in the name. | LOW | Accessible name must contain visible text ("1 page") per label-in-name; put visible text at the end or keep it verbatim inside. Apply uniformly to all 21 (today's 3 badges have no `aria-label` — fix all at once in the same render change). |
-| Link target exists for every card: `<folder>/variants.html` for all 21 live themes | A badge pointing at a 404 is worse than no badge. All 21 pages already generate (v1.1) and are `--check`-covered; this feature adds links, not pages. | LOW | Relative path `${folder}/variants.html` (existing form). No new artefacts; `generate` re-renders `index.html` only (plus any DISC-01/04 changes), drift gate covers it. |
+The contract a good in-place reader should meet. This is the checklist UAT can test directly.
 
-### Differentiators
+| Moment | Expected behaviour | Failure it prevents |
+|---|---|---|
+| Click a page-level README link | Drawer opens from the right, content already rendered, URL becomes `#readme/<folder>`, focus lands in the drawer title/close region | Navigation away or a blank flash |
+| Modifier/middle click | Browser default (new tab with `README.md`) | Hijacking the user's intent |
+| Open a second README while one is open | Content replaces, scroll resets to top, route updates, no second drawer instance | Stacked drawers / stale scroll |
+| Read long content | Drawer body scrolls; page behind does not; tables scroll horizontally inside the drawer | Scroll bleed and page-wide horizontal scroll |
+| Click a link inside the README | Normal navigation (same tab), resolved against the README's folder | Broken relative links or a drawer-in-drawer |
+| Press Esc | Drawer closes; if it was opened from the iframe viewer, the viewer stays open | Closing two layers at once |
+| Click the overlay | Drawer closes | Trap with no mouse exit |
+| Click the close button | Drawer closes | Touch users stranded |
+| Press Back | Drawer closes and the catalogue state is restored; a second Back does not reopen it | History loop / losing the page |
+| Press Forward | The same README reopens | Broken router |
+| Cold load `#readme/<folder>` | Page loads with the drawer open and no extra history entry; closing leaves the page clean | Back immediately leaving the site |
+| Unknown slug | Drawer does not open; the page remains usable | Crash / wrong README |
+| Mobile | Full-width sheet, close reachable, safe-area respected, body locked | Sidebar unusable on a phone |
+| Keyboard | Tab cycles only inside the drawer; focus returns to the link on close | Focus escaping behind the overlay |
+| Screen reader | Announced as a named dialog; headings and tables navigate normally | "Dialog" with no name or a flat text blob |
+| JS disabled | Link navigates to the raw `README.md` | Dead links |
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Visually strengthen multi-page badges (e.g. accent colour) while single-page badges stay muted | At-a-glance scent: "this theme has more to see" without reading. The count text already carries the information; colour is redundant coding, not new information. | LOW | Optional polish; must not make single-page badges look disabled/broken. Text remains the carrier. |
+## What makes it feel broken
 
-### Anti-Features
+Ranked by how often a reader would hit it and how bad it looks. Each is a concrete test case.
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Link only when `pages.length > 1` (status quo) | "Only real variant pages deserve a link" | This conditional *is* the v1.2 trigger bug: 18 orphaned pages, users conclude absent badge = absent page. | Uniform link on all live cards (table stakes). |
-| Badge labelled "Variants" on single-page themes | Matches milestone wording | Overpromise: destination lists one default variant row; user feels baited, trust in all card affordances drops. | Count label ("1 page") — sincere at every N. |
-| Variants link for the seed theme | Uniformity | Seed has no `variants.html` by design (zero pages to list; tests assert exclusion) → guaranteed 404, and contradicts shipped seed rules. | Seeds stay card-less and link-less; seed note already exists on root. |
-| Badge inside the card-main click target / whole-card link | Bigger click area | Nested anchors break keyboard/AT semantics and the viewer-open handler; clicking "variants" would preview instead of navigate. | Sibling anchor in `.card-meta` (existing structure). |
-| `target="_blank"` on the badge | "Keep catalogue open" | Inconsistent with existing badge + hero links; users lose Back-button return to their filtered grid position. | Same-tab, like today's 3 badges. |
+1. **Back doesn't close the drawer (or closes the whole page).** Router loop or one-way hash handling. Fix: `popstate`-only router, seed with `replaceState`, close on route removal.
+2. **Focus stays behind the overlay.** Tab goes to cards under the drawer; screen reader reads the page, not the README. Fix: native `<dialog>`/`showModal()` or a tested trap, restore on close.
+3. **Scroll bleed on iOS / body stays locked after close.** Fix: refcounted scroll lock shared with the viewer.
+4. **Wide tables push the drawer or the page sideways.** 3-column README tables with long cells. Fix: `overflow-x:auto` wrapper, `min-width:0`, wrapped long tokens.
+5. **Esc closes the viewer underneath as well.** The viewer's document-level keydown handler also sees Esc. Fix: one owner of Esc per top-most layer.
+6. **Raw markdown leaks** (`**bold**`, `| a | b |`, fence markers, `####`). Fix: corpus fixture tests.
+7. **Broken relative links inside the drawer** (`references/x.jpg` resolved against the catalogue root instead of the theme folder). Fix: per-page base prefix at bake time.
+8. **Reopening a README keeps the old scroll offset** or opens scrolled to the middle. Fix: reset scroll on every open.
+9. **No visible close on mobile** (only Esc/backdrop). Fix: always-visible close button.
+10. **Chips unreadable** (white text on a pale colour, or colour alone). Fix: contrast-aware label + hex text.
+11. **Drawer covers the whole screen on desktop** so the reader loses which theme they were on. Fix: side drawer, not full-screen.
+12. **Duplicate history entries**: open pushes, close pushes, Back reopens. Fix: push on open, replace/back on close.
+13. **Deep link opens the raw markdown** instead of the drawer (route not recognised on cold load). Fix: route on `DOMContentLoaded` before user interaction.
+14. **Two overlays, one scroll lock**: opening the drawer from the viewer then closing the drawer unlocks the page while the viewer is still open. Fix: shared lock counter.
+15. **In-drawer anchor click closes the drawer** (hash interpreted as route). Fix: never write section anchors to the hash.
+16. **Stale route after close**: URL keeps `#readme/...` so refresh reopens a README the user thought they closed. Fix: route is the single source of truth, close updates it.
+17. **Layout shift / flash** when the drawer opens because content is injected after show. Fix: content baked, show synchronously.
+18. **The same README link inside the viewer opens a drawer behind the viewer** (z-index/top-layer mistake). Fix: explicit stacking decision; `<dialog>` top layer sits above the custom viewer overlay.
 
-**Dependencies:** requires shipped v1.1 `variants.html` for all 21 live themes (done) and `renderCard()` (v1.0). Independent of DISC-01/DISC-03/DISC-04 — can land in any order, cheapest win in the milestone.
+## Rule map: treatments ranked
 
----
+The rule map is one ordered map of `{ match, render }` applied to the renderer's output (never to raw markdown blindly). It is table stakes that the **mechanism** is single, documented, testable and extensible; the individual treatments rank as follows.
 
-## DISC-03 — Live filter/search on `components.html`
+### Rule map table stakes
 
-**Expected behaviour in one line:** a small inline script filters the already server-rendered 203 rows **in place, per keystroke, AND-combining** a text query (name / key / theme / status / description), a theme selector, and a status selector — with a always-visible result count, an explicit empty state with a one-click reset, and the full unfiltered list intact when JavaScript is absent.
+| Rule need | Why expected | Complexity | Notes |
+|---|---|---|---|
+| Rules never fire inside fenced/inline code | Code examples are exactly where hex/`CMP-`/paths are meant to be literal | LOW | Apply rules on parsed text nodes outside `code`, or per construct (hex only in table cells). |
+| Everything escaped before styling | The repo is public and content is authored elsewhere; a malformed README must never inject markup | LOW | Reuse `esc()`; attributes escaped too. |
+| One ordered map, one place to add a rule | PROJECT.md's explicit ask; multiple ad-hoc regex passes drift | LOW | Array of `{ id, where, pattern, render }`; tests per rule. |
+| Unknown/unsupported syntax degrades to text, never throws | One bad README must not fail generation | LOW | Renderer returns escaped text for anything unmatched. |
+| Deterministic output (stable ordering, no timestamps) | `generate --check` byte-compares all 23 pages | LOW | Same input → same bytes. |
 
-This is the milestone's only genuinely interactive piece, and the one where "feels instant vs feels broken" is decided entirely by feedback design (see evidence base §3). The root catalogue already ships the house pattern to copy: `input` event → `apply()` → toggle `hidden` → update `"N of M mockups"` count (`render.mjs` lines 289–307). Components filtering should be recognisably the same idiom, extended with theme/status facets and the empty/clear states the root page lacks.
+### Rule map differentiators
 
-### What the data actually looks like (constraints the filter must respect)
+| Rule | Value | Complexity | Notes |
+|---|---|---|---|
+| `## Original Prompt` blockquote → prompt box | The prompt is the product's centrepiece | MEDIUM | 21/22 READMEs match; `first_order_ui` also has four `#### Prompt` blocks — decide whether to match them. |
+| `#RRGGBB` in table cells → colour chip | 248 occurrences, immediately useful | MEDIUM | Only in table cells (milestone), label always visible. |
+| `CMP-0N` → pill linking to `components.html` | 195 occurrences; connects the two surfaces | LOW-MEDIUM | Relative link per page. |
+| Statuses → badges | Makes coverage gaps legible | MEDIUM | Vocabulary must be defined first; do not invent statuses not in the data. |
+| Page paths → links | One-click from prose to file | MEDIUM | False-positive risk high; restrict to a known list or code-span shapes. |
 
-Local evidence (`components.json`, `renderComponentsHtml` in `scripts/lib/components.mjs` lines 526–617):
+### Rule map anti-features
 
-- **203 records**: 11 `matched`, 182 `readme-only`, 10 `html-only`, 0 `ambiguous`. Status is a *data* axis, not a quality grade — filtering by it is an audit task.
-- **10 html-only records have `name: null` and `description: null`**; their rendered identity falls back to `sourceId` (the hook slug, e.g. `bedroom-header-bar`). A name-only search makes these unfindable — the haystack must include key + rawIds.
-- **22 theme sections render, only 18 contain components** (3 CMP-less live themes + the seed render an "empty-theme" paragraph). A theme facet derived blindly from catalogue themes (21) or sections (22) offers guaranteed-empty choices.
-- Rows are `<li class="row">` inside `<ul class="rows">` per `<section class="theme" id="<folder>">`, with `.row{display:flex}` in CSS — note **`[hidden]` loses to author `display:flex`** unless an explicit `.row[hidden]{display:none}` rule is added (the root page already carries this lesson: `.card[hidden]{display:none}`, render.mjs line 42).
-- Section headers carry per-theme coverage lines ("7 README entries · 7 HTML hooks · 0 matched…") that describe the *unfiltered* theme. Filtering rows out from under a header while the header still claims full counts is one of the "broken" tells — filtered-out sections must hide entirely (below).
-
-### Table Stakes
-
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Filter the server-rendered DOM in place on the `input` event (per keystroke, synchronous); no fetch, no re-render from `components.json` | Instant-on-type is the platform expectation (Apple HIG; NN/g interactive filtering for exploratory intent), and 203 rows filter in milliseconds locally — no debounce needed for performance, and debouncing only adds perceived lag. Filtering rendered nodes preserves the no-JS full list, `file://` use, and one-render-path truth with `components.json`. | MEDIUM | Mirror root `apply()` idiom. Debounce, if used at all, applies only to the *announcement* (below), never to the visual update. |
-| Text query matches **name (or sourceId fallback), key, theme folder+title, status, rawIds, and description** — case-insensitive substring; whitespace-split tokens AND-combined | Users type what they remember: a name fragment ("toast"), a key (`CMP-01`, `gundam_ui#CMP-01`), a theme word ("yumeroom"), a status ("html-only"), or description vocabulary ("barcode ticker"). Every-token-must-match makes "gundam header" work. Key/rawId coverage is what keeps the 10 name-less html-only records findable. | MEDIUM | Haystack assembled per-row at render time into `data-search` (lowercased) or read from row text — prefer explicit `data-*` attributes emitted by `renderRow()` (name/sourceId, key, folder, status) + description text. Explicit attributes survive future markup changes; scraping `textContent` couples filtering to presentation. Tokens: `query.trim().toLowerCase().split(/\s+/)`, every token `includes` in haystack. |
-| Placeholder/label text **states the search scope honestly** ("Search names, keys, themes, statuses, descriptions…") | Placeholder is the only in-context teaching the control gets; DWP/NN/g both stress labelling filters in users' terms. If description is in the haystack, say so; if it isn't, don't imply it. | LOW | Visible `<label>` (or visually-hidden label matching root's `.visually-hidden` pattern) + placeholder carrying scope. Scope bar principles (Apple HIG): default broad, refine by facets. |
-| Theme facet: single-select `<select>` ("All themes" default) offering only themes that **have components** (18), labelled by theme title | 21/22 options where 3–4 guarantee "0 results" trains distrust and wastes the control. Options generated server-side from the rendered sections *that contain rows* — the facet mirrors the page's real structure. Single-select matches "pick a theme" intent; users wanting cross-theme results use "All themes" + text (the common pattern-search task). | MEDIUM | Option values = folder slugs; text = theme titles (+ folder code if space allows). Derive from `coverage.themes` filtered to ≥1 component — same source that renders sections, so facet and page cannot drift. The 3 CMP-less themes remain honestly visible in the *unfiltered* list (their empty-theme paragraphs); they are simply not offered as filters. |
-| Status facet: pressed-button group **All · Matched · README-only · HTML-only · Ambiguous** (root density-button idiom, `aria-pressed`), default All | Mirrors the shipped root density control (All/Consumer/Enterprise) — one filter vocabulary across the site. Single-select with an explicit "All" is *clearable* by construction; radios without an All option are a known trap (DWP). Status values are mutually exclusive per record, so multi-select adds nothing. | MEDIUM | Buttons, not checkboxes: none-checked≡all ambiguity avoided. `role="group"` + `aria-label="Status"` like root's density group. |
-| Facet counts on status buttons (and result count always visible): "Matched · 11", "Ambiguous · 0" — generated from the same index | Counts are scent at the control: "Ambiguous · 0" tells the user clicking it yields the empty state *by design* (honest data), instead of reading as breakage. DWP: result count always displayed; stale/wrong counts worse than none — these are generated, so always right. | LOW–MED | Counts are *global* facet counts (of 203), not live-recomputed per query — label semantics must be obvious; recomputing intersection counts per keystroke is possible (203 rows) but not required for v1.2 honesty. Result count (below) is the live number. |
-| **Result count line, always visible, updated synchronously**: "203 components" unfiltered → "12 of 203 components" filtered — inside an `aria-live="polite"` / `role="status"` region | The count is the feedback loop: it proves the filter ran, quantifies narrowing, and is the first sign of zero-results. Root precedent: "N of M mockups" (`countEl`). Announce on change; if SR verbosity is a concern, debouncing the *announcement* ~300 ms after last keystroke is acceptable — the visual count updates instantly regardless. | MEDIUM | `role="status"` element present in static HTML (so AT binds to it from first paint). Update text only when the number changes. |
-| **Empty state**: when count = 0, a message in the results area naming the active query/filters ("No components match “xyz” in theme … with status …") **plus a Clear filters button** | NN/g empty-states + DWP no-results state + Algolia clear-refinements: a blank list reads as loading/error/broken. The message must prove the system worked (echo the constraints) and offer the direct pathway out in the same place. | MEDIUM | One empty-state element, toggled by the same `apply()` that sets the count. Never leave 22 orphaned section headings as the "empty" experience (next row). |
-| Theme sections with **zero visible rows are hidden** (`hidden` on `<section>`), restored when filters clear | Orphaned headings + coverage lines claiming unfiltered counts over an empty list is the single most "broken-looking" outcome available here. Section visibility is derived in `apply()`: section shown iff ≥1 visible row *under current filters* (unfiltered: empty-theme sections show their honest paragraphs — preserve that default state exactly). | MEDIUM | Edge: selecting a theme facet only lists themes with components, so chosen-theme ⇒ its section always has rows; zero-state then occurs only via text/status combos — handled by the empty-state row above. |
-| **Clear/reset**: a "Clear filters" button, visible whenever any filter differs from default, restoring query + theme + status to defaults and the full list; individual facets clearable independently (delete text / "All themes" / "All" button) | DWP anatomy of filter state: applied filters + reset affordance near results. Pinch point: users who typed a dead-end query must escape in one action without hunting each control. Button appears next to the count (state summary location spec'd by DWP). | MEDIUM | Clearing returns focus sensibly (keep focus on the button if it remains, else move to search input — never strand focus on a removed element, WCAG 2.4.3). Clear also re-shows empty-theme sections (full default state). |
-| **Keyboard/AT correctness**: native controls with real labels; filtering never moves focus or scrolls; hidden rows/sections use `hidden` (removed from tab order + accessibility tree); focus-visible styles on inputs/buttons | WCAG: on-input changes must be predictable (no context change, no focus theft — SC 3.2.2); filter groups programmatically labelled (fieldset/legend or labelled group, SC 1.3.1); removing a control must not strand focus (2.4.3). Root precedent: visually-hidden labels, `aria-pressed` groups, `a:focus-visible` (components CSS already has link focus style — extend to controls). | MEDIUM | Tab order = DOM order: search → theme → status group → clear → result links. `Esc` inside the search input clears the query (native expectation for `type="search"`, and stock Chrome's clear-x doesn't exist everywhere) — recommended, tested in phase. **Do not** copy root's tag-filter `revealFirst()` auto-open behaviour here: filtering components must never navigate or open anything. |
-| **No-JS degradation**: with scripting off, the page is exactly today's static list; filter controls must not present as functional-but-dead | PROJECT.md hard constraint: "the full list remains usable with JavaScript disabled." A visible search box that does nothing is a broken promise worse than no box. | LOW | Standard progressive enhancement: controls container starts `hidden`, the inline script unhides it on init (one line). No-JS users get today's page byte-for-byte in behaviour. Script must also `preventDefault` any form submit if a `<form>` wraps controls — or use a plain `<div>`/`<search>` with `type="button"`s and no submit path at all (preferred; nothing to reload). |
-| Drift-gated generation: `renderComponentsHtml` emits the new controls + per-row `data-*` from the same parse; `generate` writes it, `generate --check` byte-compares | Every generated artefact in this repo lives under the `--check` contract; a hand-patched `components.html` would rot on the next README edit. Rows' data attributes emitted from record fields — no second source of truth, no hand-maintained search index. | LOW–MED | Extends the v1.1 contract; existing 151-test suite gains filter-markup assertions (controls present, data attrs per row, counts rendered). |
-
-### Differentiators
-
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Shareable filter state in the URL (`?q=…&theme=…&status=…` via `history.replaceState`, read on load) | "Show me all html-only gaps" becomes a link the author can send/save/bookmark; reload-safe. Aligns with the site's existing deep-link ethos (root viewer hashes). | MEDIUM | **Not** root-catalogue precedent (root search state is in-memory only) — hence differentiator, not table stake. If adopted, `replaceState` (not `pushState` per keystroke) to avoid history spam; parse defensively (unknown theme/status ignored). |
-| Matched-term highlighting (`<mark>` on name/key in visible rows) | Shows *why* each row matched — scent per result, especially for description matches. | MEDIUM | Requires text-node surgery on render or a light DOM walk; risky with existing escaped markup. Defer unless description-matching proves confusing in use. |
-| Live intersection counts on facet controls (status/theme counts recomputed against current text query) | Prevents dead-end selections entirely (count 0 disables/annotates the option before clicking). | MEDIUM | 203 rows make recompute trivial computationally; complexity is UI-state bookkeeping. Global counts (table stakes) already make the one known zero (Ambiguous) honest. |
-| Card → filtered components deep link (e.g. root card "N components" → `components.html?theme=<folder>`) | Point-of-need discovery: on the theme card, straight to its components. Depends on URL-state differentiator above. | MEDIUM | Also a DISC-02-adjacent scent gain. Only after URL state exists; otherwise set the theme facet via in-page state is impossible cross-page. |
-
-### Anti-Features
-
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Fetch `components.json` + JS re-render of rows | "Single source of truth in JSON" | Breaks `file://` (fetch CORS), breaks no-JS list (hard constraint), duplicates `renderRow()` logic in client JS (two renderers drift apart), and adds a load-failure mode where today there is none. | Filter server-rendered DOM in place (table stakes). JSON remains the machine artefact; HTML remains the human one. |
-| Fuzzy/typo-tolerant matching (Fuse.js etc.) or a search library | "Forgiving search" | New dependency (violates zero-dep constraint); fuzzy scoring on IDs surfaces wrong neighbours (`CMP-01`≈`CMP-02`) and unpredictable result sets on a 203-row exact-key dataset where users mostly paste exact keys. | Case-insensitive substring + token AND (above). Exactness is a feature for keys. |
-| Autocomplete/combobox dropdown with arrow-key virtual cursor | "Modern search feel" | Highest-complexity pattern (aria-activedescendant, focus management) for a page whose results are *already visible in place*; partial ARIA implementations are worse than none (multiple sources warn explicitly). | Filter-in-place list; Tab reaches real links in rows. |
-| Apply/Search button (batch filtering) or filtering on `change` instead of `input` | "Avoid list jumping while typing" | Violates the instant expectation and root-page precedent; batch mode desyncs controls from results (DWP/NN/g: exploratory users need per-selection feedback). The list jumping *is* the feedback. | Live `input`-event filtering; the count line makes each step legible. |
-| Auto-opening/highlighting the first match, or scrolling to results on filter | "Get me to the answer fast" | Focus theft + context change on input (WCAG 3.2.2 failure); root's `revealFirst()` exists for the viewer idiom and must not be ported here. | Leave focus and scroll untouched; user Tabs/Enter from the visible list. |
-| Relevance ranking / reordering rows by match score | "Best first" | Destroys the grouped-by-theme structure users scan by; on exact-key lookups ranking is noise. Order stays manifest/theme order, always. | Stable grouped order; narrowing is the relevance mechanism at n=203. |
-| Pagination or virtual scrolling | "203 rows is long" | The unfiltered page is already a long scroll by design (grouped sections); filtering is the length remedy. Pagination hides the "of 203" denominator and complicates counts/deep links. | Full list + filters (table stakes). |
-| Searching only `name` | "Simplest haystack" | 10 html-only components have no name → permanently unfindable by their only identifier (slug/key); recreates an invisibility bug inside the fix. | Haystack includes key + rawIds + sourceId fallback (table stakes). |
-
-**Dependencies:** requires shipped v1.1 `components.html`/`components.json` and `renderRow()`/`renderComponentsHtml()` (extend in place); copies root `render.mjs` `apply()`/count idiom (v1.0). No dependency on DISC-01/02/04. URL-state differentiator, if adopted, becomes a dependency for any future card→components deep link.
-
----
-
-## DISC-04 — `componentCount` in `catalogue.json` (CATL-17 remainder)
-
-**Expected behaviour in one line:** the public `catalogue.json` gains an additive, generated **`componentCount`** (today: 203) so tooling can size the component index from the catalogue alone, without fetching `components.json` — byte-deterministic under the existing `--check` gate.
-
-### Table Stakes
-
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| `componentCount` present in `catalogue.json`, equal to `components.json`'s `counts.components` (203), derived from the **same parse in the same `generate` run** | The field's entire promise is "index size without a second fetch" — that promise is only kept if the number cannot drift from `components.json`. One parse (`buildComponentIndex`) feeds both artefacts in `expectedArtifacts()` (which already receives `componentsIndex`). | LOW–MED | Plumbing: `renderCatalogueJson(manifest, componentsIndex)` (signature change mirroring `componentsRender`), envelope gains the field. Pure-function determinism preserved. |
-| Placement in the existing `counts` envelope: `counts.componentCount` | Consumers already read `counts.{entries,live,seeds,pages}`; numbers live there. A new top-level key or per-entry fields would scatter the "size at a glance" contract. Exact name `componentCount` per CATL-17. | LOW | Shape: `"counts": { "entries": 22, "live": 21, "seeds": 1, "pages": 25, "componentCount": 203 }`. Additive — see schemaVersion row. |
-| Deterministic bytes, no timestamp/hash fields; covered by `generate --check` | The frozen-envelope contract (v1.1): same inputs → byte-identical file, `--check` fails on any drift. A derived count is naturally deterministic; nothing time-based may sneak in. | LOW | Existing serializer (`JSON.stringify(…, null, 2)` + LF) unchanged. |
-| **`schemaVersion` decision resolved explicitly in planning** (additive field ⇒ stay `1.0`, or bump — decided, not defaulted) | PROJECT.md flags this exact fork. Precedent from v1.1: envelope frozen at `1.0` with additive-fields-free evolution ("additive fields are free" in v1.1 FEATURES; reversal after push needs a bump). Nothing has been pushed yet (STATE.md), so the two-way-door argument cuts toward whichever planning chooses consciously. | LOW | Research recommendation: **stay `1.0`** — pure addition breaks no consumer. Whichever way planning decides, record it; do not let the field land undecided. |
-| A test asserting `catalogue.json` count ≡ `components.json` count | Cross-artefact equality is the feature's correctness condition; a golden-file test alone would pass with both wrong-in-agreement only if generated from same parse — equality test pins the semantic contract. | LOW | Sits beside existing catalogue/components tests; runs in the stock-Node suite, no new deps. |
-
-### Differentiators
-
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Per-entry `componentCount` (`entries[].componentCount`, incl. 0 for CMP-less/seed) | Ranking/filtering consumers can prefer component-rich themes from the catalogue alone (the v1.1 research already floated this as a P2). | LOW | 22 small integers from the same parse (`coverage.themes[folder]`). Additive like the envelope count. Adopt only if a consumer need appears; the milestone asks for index *size*, which the envelope field delivers. |
-
-### Anti-Features
-
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Hand-maintained count in the template/manifest | "Simpler than plumbing the parse through" | Guaranteed silent drift from `components.json` the first time a README gains a CMP row; `--check` stays green because the wrong number is stably rendered. | Derived from `componentsIndex.counts` in the same run (table stakes). |
-| `generatedAt`/freshness fields alongside the count | "Signal freshness" | Breaks byte-determinism and trains authors to ignore drift failures (v1.1 ruling, unchanged). | Freshness = git history; count equality test = correctness. |
-| Count via fetching/parsing `components.json` at generate time from disk | "Reuse the file" | Couples generation to a previously generated artefact's freshness (stale-file trap) instead of the in-memory parse both renders share. | Thread `componentsIndex` into both renderers (already the `expectedArtifacts` shape). |
-
-**Dependencies:** requires the v1.1 component parse (`buildComponentIndex`, shipped) and the frozen `1.0` envelope conventions (`catalogue.mjs`). The `componentsIndex` threading mirrors existing `componentsRender` — no new architecture. Independent of DISC-01/02/03 except that DISC-01's optional hero count cue would reuse the same number.
-
----
+| Anti-rule | Why problematic | Instead |
+|---|---|---|
+| Global regex restyling of every hex/word | Corrupts code samples and prose | Scope by construct and position; skip code. |
+| Chaining rules so one rule's output is re-scanned by another | Unpredictable nesting, double-wrapping | Single pass over the map; rules operate on text tokens, not generated HTML. |
+| Rules that emit links with root-absolute paths | Breaks Pages subpath and `file://` | Bake a per-page relative prefix. |
+| A plugin/registration system for rules | Over-engineering for 5 rules | Plain array in one module; add an entry, add a test. |
+| Rule output containing raw HTML from the README | XSS | Rules generate a fixed whitelist of elements with escaped content. |
+| Styling statuses that are not data-backed | Lies about coverage | Derive only from `components.json`/manifest vocabulary. |
 
 ## Feature Dependencies
 
 ```
-<v1.0 root catalogue: renderCatalogue(), CLIENT_JS apply()/countEl idiom> ── copied by ──> DISC-03 filter
-<v1.1 components parse + renderComponentsHtml()/renderRow()>            ── extended by ──> DISC-03 (data-* attrs, controls, count, empty state)
-<v1.1 variants.html ×21 + artifacts registry/--check>                    ── required by ──> DISC-02 (targets exist), DISC-01 (honest labels)
-<v1.1 componentsIndex threaded through expectedArtifacts()>              ── extended by ──> DISC-04 (componentCount), DISC-01 count cue (optional)
+Baked README HTML
+    └──requires──> House markdown renderer
+                        └──requires──> README corpus read at generation time
+                                            └──requires──> Artifact map / generate --check (existing)
 
-DISC-02 badges ──independent──> DISC-01, DISC-03, DISC-04        (cheapest; land any time)
-DISC-03 filter ──independent──> DISC-01, DISC-02, DISC-04        (largest piece; no cross-deps)
-DISC-04 count  ──enhances──>    DISC-01 hero count cue (optional differentiator only)
-DISC-03 URL-state (diff.) ──enables──> future card→components deep link (not in v1.2 scope)
+Rule map ──enhances──> Baked README HTML
+    └──requires──> Renderer token/construct output
+    └──requires──> Per-page relative base path
+
+Right drawer UI
+    └──requires──> Baked README HTML
+    └──requires──> Focus management (native <dialog> or trap)
+    └──requires──> Refcounted scroll lock
+    └──requires──> Hash router
+
+Hash router (#readme/<folder>)
+    └──requires──> Drawer UI
+    └──conflicts──> In-drawer heading anchors (same hash namespace)
+    └──coexists with──> Root iframe viewer router (#/<folder>/<page>)
+    └──coexists with──> components.html filter script (no history writes there today)
+
+No-JS fallback ──conflicts──> JS-only drawer; resolved by leaving links as real anchors
 ```
 
-### Dependency Notes
+### Dependency notes
 
-- **DISC-03 is renderer-bound, not parser-bound.** The parse already exists and is trusted; the work is `renderComponentsHtml` emitting controls + per-row data attributes, one inline script, and CSS (`[hidden]` fixes, control styles). Reuse root's `apply()` shape deliberately — two pages, one filter idiom.
-- **DISC-02 depends on nothing new.** All 21 targets generate today; the change is a condition removal in `renderCard()` plus `aria-label` uniformity. Existing tests asserting "badge only when multi-page" invert — expect test updates, not test loss.
-- **DISC-04's plumbing pattern already exists** (`componentsRender(componentsIndex, kind)` throws if the index is missing). `renderCatalogueJson` gains the same second parameter; `buildCatalogue` stays pure.
-- **DISC-01 is the only feature with an unresolved product decision** (Themes/Variants destination). It blocks on a planning choice, not on code. Components half is unblocked and trivial.
-- **Everything extends through `generate --check`** (index.html, components.html, catalogue.json) — no new artefacts, so the 25-artefact count is unchanged unless planning chooses a new themes-index page under DISC-01 (flagged there as out-of-scope-unless-decided).
+- **The root page already has a router.** `scripts/lib/render.mjs`'s `parseHash()` treats `#readme/gundam_ui` as folder `readme`, returns `null`, and `route()` then **closes the viewer**. If the drawer is opened from the viewer's README link, the current router would close the viewer underneath it. The readme route must be recognised before the viewer route on every page that has both.
+- **Two overlays on the root page.** The viewer is a custom `#viewer[open]` overlay with `body.style.overflow = "hidden"`, a document-level Esc handler and focus-to-close. A `<dialog>`-based drawer stacks above it in the top layer, but Esc will hit both handlers unless one is guarded, and the scroll lock must be refcounted or shared.
+- **`variants.html` pages are deliberately script-free today** (v1.1 decision). READ-01/04/06 add script to all 21. Tests or docs asserting "no script on variants pages" must be updated; the no-JS fallback (READ-02) is what preserves the original promise.
+- **`components.html` already has an inline filter script.** The reader script must coexist without shared globals, duplicate ids, or history writes (the filter deliberately has none).
+- **README links are everywhere on the 23 pages:** root cards (21), root viewer (`README.md#original-prompt`), root hero (`README.md`, `references/INDEX.md`), each variants page header + row (2 × 21 = 42), and components.html per theme + per CMP source (many). The delegated handler must work identically in all of them.
+- **Generation currently takes a manifest, not README text.** `expectedArtifacts(manifest, componentsIndex)` renders from the manifest; baking READMEs means reading files during generation and passing the content through (or pre-reading into a map). `generate --check` still byte-compares all 23 artifacts, so determinism is enforced.
+- **Artifact scope decision:** how much README content is baked into each page determines page weight and which deep links resolve. Raw corpus is 233 KB; rendered HTML is larger. Baking all READMEs into all 23 pages multiplies that by 23. Recommended: bake exactly the READMEs a page links to (variants: 1; components: 21 theme READMEs; root: 21 theme READMEs + root README + references INDEX), and define what `#readme/<folder>` does on a page that did not bake that folder (recommended: ignore or open the raw link, and document it).
 
-## MVP Definition (v1.2 — all four features are milestone scope; MVP = their table stakes)
+## MVP Definition
 
-### Launch With (v1.2 core)
+### Launch With (v1.3 first phase)
 
-- [ ] DISC-01: hero anchors — "Component index" → `components.html`; Themes entry → grid with planning-chosen honest label ("Browse themes")
-- [ ] DISC-02: count-labelled variants badge-link on all 21 live cards, sibling of card-main, theme-named `aria-label`, seed excluded
-- [ ] DISC-03: in-place live filter on `components.html` — text (name/key/theme/status/rawIds/description, token-AND) + theme select (18 component-bearing themes) + status button group with generated counts; always-visible live count (`role="status"`); zero-hit empty state with Clear; section auto-hide; no-JS = today's static page
-- [ ] DISC-04: `counts.componentCount` in `catalogue.json` from the same parse, `schemaVersion` decision recorded, cross-artefact equality test
+- [ ] House markdown renderer with corpus fixtures — READ-08 (highest risk, build first)
+- [ ] Baked README data plumbed through the shared artifact renderers for all 23 pages — READ-12
+- [ ] Drawer shell: open/close/Esc/backdrop, `<dialog>`-based focus trap and restore, refcounted scroll lock, mobile sheet — READ-03/04/05/07/11
+- [ ] Link interception with modifier/no-JS fallback preserved — READ-01/02/10
+- [ ] Hash route `#readme/<folder>` with `popstate`, cold-load seed, Back/Forward, unknown-slug safety — READ-06/14
+- [ ] Rule map mechanism + prompt box + hex chips — the two rules with the most corpus material
 
-### Add After Validation (within v1.2 if capacity allows)
+### Add After Validation (v1.3.x)
 
-- [ ] DISC-03: URL-synced filter state (`replaceState`) — shareable filtered views
-- [ ] DISC-01: generated count cue in hero Component-index label; DISC-04: per-entry `componentCount`
+- [ ] CMP pills, status treatments, path links once the status/path vocabularies are defined — DIFF-03/04/05
+- [ ] Copy prompt button — DIFF-01
+- [ ] "Open raw" escape hatch in the drawer header — DIFF-08
+- [ ] Section TOC and encoded section deep links if readers ask for them — DIFF-06/07
+- [ ] Per-README scroll memory, copy code/hex, prev/next — DIFF-09/11/12
 
-### Future Consideration (v2+ — do not pull into v1.2)
+### Future Consideration (v2+)
 
-- [ ] Root themes-index page (only if the hero grid anchor proves to be a broken promise in real use)
-- [ ] Card→filtered-components deep links ("N components" on theme cards) — needs URL state first
-- [ ] Matched-term highlighting; live intersection facet counts
+- [ ] Resizable/wide drawer with persisted width — DIFF-10
+- [ ] URL-synced filter state on `components.html` (existing backlog CATL-22) interacting with the reader route
+- [ ] Search inside READMEs (only if the corpus grows much larger)
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| DISC-02 variants badge on all 21 cards | HIGH | LOW | P1 — the trigger bug's cheapest half; one condition + labels |
-| DISC-01 hero Components anchor | HIGH | LOW | P1 — one anchor; closes the zero-link gap |
-| DISC-01 hero Themes entry | MEDIUM | LOW (code) / decision needed | P1 with planning decision — destination must be chosen honestly, not defaulted |
-| DISC-03 live filter/search (table stakes incl. empty state, count, clear, no-JS) | HIGH | MEDIUM | P1 — the milestone's substance; all risk is feedback design, enumerated above |
-| DISC-04 `componentCount` | MEDIUM | LOW | P1 — small plumbing, closes CATL-17; schemaVersion call recorded in planning |
-| DISC-03 URL state; per-entry counts; hero count cue | MEDIUM | LOW–MED | P2 — differentiators behind the same plumbing |
-| Themes-index page; card→components links; highlighting | LOW (now) | MEDIUM | P3 — revisit on observed behaviour |
+|---|---|---|---|
+| Baked house renderer + corpus tests | HIGH | HIGH | P1 |
+| Drawer shell + focus + scroll lock + mobile | HIGH | MEDIUM | P1 |
+| Hash route + Back/Forward + cold load | HIGH | MEDIUM | P1 |
+| Link interception + no-JS fallback | HIGH | LOW | P1 |
+| Shared module across 23 pages + `--check` | HIGH | MEDIUM | P1 |
+| Rule map mechanism | HIGH | LOW-MEDIUM | P1 |
+| Prompt box + copy | HIGH | MEDIUM | P1/P2 |
+| Hex colour chips | HIGH | MEDIUM | P1/P2 |
+| CMP pills | MEDIUM | LOW-MEDIUM | P2 |
+| Status badges | MEDIUM | MEDIUM | P2 (define vocabulary first) |
+| Path links | LOW-MEDIUM | MEDIUM | P3 |
+| Section TOC / deep links | MEDIUM | MEDIUM | P3 |
+| Open-raw escape hatch | MEDIUM | LOW | P2 |
+| Prev/next, scroll memory, copy code | LOW-MEDIUM | LOW | P3 |
+| Resizable drawer | LOW | MEDIUM | P3 |
 
-**Suggested phase shape implied by dependencies:** (1) DISC-02 + DISC-01 + DISC-04 — three small render-side changes, each independently shippable and testable; (2) DISC-03 — the one MEDIUM piece, absorbing the full filter-state contract (count/empty/clear/keyboard/no-JS). DISC-03 could equally go first if the planner prefers risk-early; nothing in (1) depends on it.
+**Priority key:** P1 must ship in v1.3; P2 should ship in v1.3 if the phase budget allows; P3 defer.
 
-## Competitor / Analogue Analysis
+## Open Questions Planning Must Resolve
 
-| Capability | Analogues | Our approach |
-|---|---|---|
-| Hero/primary nav entry points | NN/g information-scent + 4 Ss link labels; docs-site anchors for persistent top-level destinations | Plain anchors in existing hero nav; destination-matched labels ("Component index" = H1); honest grid anchor for themes |
-| Per-card section link | Pattern-library collection pages; uniform card affordances (Storybook-style indexes) | One template, one slot, count-labelled badge on every live card — uniformity as the lesson of the trigger bug |
-| Instant static search/filter | Apple HIG search fields (immediate, scoped, clearable); Algolia InstantSearch no-results + ClearRefinements; DWP filter-state anatomy (count + applied + clear, three states) | In-place DOM filtering of server-rendered rows; root catalogue's own `input`→`apply()`→count idiom extended with facets, empty state, and clear |
-| Empty/no-results state | NN/g empty-state guidelines (status message + pathway, never blank); DWP no-results state | Echo-the-constraints message + Clear button in the results area; auto-hidden empty sections |
-| Machine-readable size/count | Static-catalogue JSON envelopes (`counts` blocks, schema-store style) | `counts.componentCount` inside the frozen `1.0` envelope, same-parse derived, equality-tested |
+1. **Baking scope and deep-link contract** per page (all READMEs everywhere vs only linked ones). This determines page weight, route behaviour and tests.
+2. **Overlay stacking on the root page**: drawer above viewer (recommended, `<dialog>` is top layer) vs viewer closes when the drawer opens. Decide the Esc owner and scroll-lock ownership.
+3. **Images**: render safely, render as a link, or explicitly drop (2 occurrences; not in the stated subset).
+4. **`#### Prompt`**: does the prompt-box rule match only `## Original Prompt` or any prompt heading followed by a blockquote? `first_order_ui` has four extra prompt blocks.
+5. **Status vocabulary**: which exact tokens appear in READMEs and where the status data comes from. Without this, DIFF-04 cannot be specified.
+6. **Path rule scope**: known-path list vs code-span shape vs regex. False positives are the risk.
+7. **Native `<dialog>` vs custom drawer**: `<dialog>` is recommended (focus trap, inert, Esc, top layer are browser-provided); confirm it can be styled as a right sidebar with `closedby`/backdrop click and that `cancel`/`close` events sync the hash.
+8. **`variants.html` becomes scripted**: record the decision reversal and update any "script-free" assertions.
+9. **Route grammar edge cases**: `#readme/<folder>` vs `#/<folder>/<page>` precedence, trailing slashes, unknown folders, and what happens to the hash when the drawer closes (replace vs back).
+10. **No-JS fallback target**: raw `README.md` (current href) vs GitHub-rendered URL. Raw keeps it local and honest; GitHub is prettier but a network dependency.
+11. **Page weight acceptance**: how large may a generated page become before the approach is reconsidered?
 
 ## Sources
 
-- Local (HIGH): `.planning/PROJECT.md` (v1.2 target features; constraints), `.planning/STATE.md` (v1.1 shipped state, 203 records, gate), `scripts/lib/render.mjs` (hero nav, card badge condition lines 46–49, CLIENT_JS `apply()`/count/input lines 289–307, `.card[hidden]`), `scripts/lib/components.mjs` (`renderRow`/`renderComponentsHtml` lines 526–617, null-name fallback, grouped sections), `scripts/lib/catalogue.mjs` (frozen envelope, `counts`, pure projection), `scripts/lib/artifacts.mjs` (`componentsIndex` threading, 25-artefact `--check`), `components.json` (status distribution 11/182/10/0; 18 component-bearing of 22 sections; 10 name-less html-only records), `catalogue.json` (current `counts` shape, `schemaVersion "1.0"`), `gundam_ui/variants.html` (single-page theme listing = one default row — the DISC-02 label evidence), `index.html`/`components.html` (current shipped surfaces).
-- Web (MEDIUM–HIGH, fetched primary pages): NN/g "Information Scent: How Users Decide Where to Go Next" (2020-02-02) — https://www.nngroup.com/articles/information-scent/ ; NN/g "Better Link Labels: 4Ss" (2019-03-24) — https://www.nngroup.com/articles/better-link-labels ; NN/g "Designing Empty States" (2021-09-19) — https://www.nngroup.com/articles/empty-state-interface-design ; NN/g "User Intent Affects Filter Design" (2016-02-07) — https://www.nngroup.com/articles/applying-filters ; Apple HIG "Search fields" (immediate search, scope, clear button) — https://developer.apple.com/design/human-interface-guidelines/search-fields ; DWP Design System "Designing a filter component" (state anatomy: count + applied filters + clear; three states; radio-with-All rule; updated 2026-01-30) — https://design-system.dwp.gov.uk/contribute/filters/design-notes ; Algolia InstantSearch conditional-display docs (no-results message + clear refinements) — https://www.algolia.com/doc/guides/building-search-ui/going-further/conditional-display/react
-- Web (LOW, corroboration only): UI Coach / Pencil & Paper / Interface Lab filter-UX write-ups on visible active filters, clear-all, zero-result prevention (consistent with DWP/NN/g; no claim rests solely on these).
-
-## Confidence Assessment
-
-| Area | Confidence | Notes |
-|------|------------|-------|
-| DISC-02 badge uniformity + count label | HIGH | Fully determined by shipped markup + verified single-page variants content |
-| DISC-01 Components anchor | HIGH | One anchor to a shipped page; label-match rule is well-established |
-| DISC-01 Themes destination | MEDIUM | Options analysed; recommendation (grid anchor, honest label) needs a planning decision — product call, not research gap |
-| DISC-03 filter behaviour (instant, count, empty, clear, keyboard, no-JS) | MEDIUM–HIGH | Behaviour contract well-corroborated (NN/g, DWP, Apple); exact widget choices (select vs buttons, tokenisation) are judgement fitted to local data, flagged as such |
-| DISC-04 placement/shape | HIGH (local), schemaVersion fork explicitly deferred to planning | Additive-in-`counts` follows the shipped envelope contract |
-| Differentiators (URL state, highlighting, per-entry counts) | MEDIUM | Sound but scope-optional by design |
+- W3C WAI-ARIA Authoring Practices Guide, **Dialog (Modal) Pattern** (focus enters dialog, Tab containment, Esc closes, focus returns to invoker, `aria-modal`, `aria-labelledby`, omit `aria-describedby` for structured content): https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ — HIGH
+- MDN, **`<dialog>` HTML dialog element** (`showModal()` gives modal semantics, inert background, Esc; `closedby` light dismiss; `::backdrop`; `cancel`/`close` events; `autofocus` guidance; `inert`): https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog — HIGH
+- NN/g, **Modal & Nonmodal Dialogs: When (& When Not) to Use Them** (modals interrupt, block context, cause forgetting; nonmodal for non-critical reading/context switching): https://www.nngroup.com/articles/modal-nonmodal-dialog/ — HIGH for the distinction, MEDIUM for applying it to this site (no user testing)
+- Repository corpus survey, 2026-12-07: 22 READMEs, 233,261 bytes; 693 table rows, 727 inline code, 480 bold, 248 hex colours, 195 CMP ids, 147 hr, 43 blockquotes, 37 nested bullets, 29 ordered lists, 25 relative links (0 external, 0 anchors), 18 italics, 8 h4+, 8 fenced code blocks, 2 images, 0 raw HTML tags; 21 `## Original Prompt` headings + 4 `#### Prompt` in `first_order_ui` — HIGH
+- Existing generated surfaces: root `index.html` (21 card README links + hero README/references links + viewer `README.md#original-prompt`), 21 `variants.html` (2 README links each), `components.html` (per-theme README links and per-CMP source links) — HIGH
+- `scripts/lib/render.mjs` router (lines 385–521): `parseHash()` on `#/<folder>/<page>`, `pushState` on open, `popstate`-only routing, `replaceState` seed, `body.style.overflow` lock, document-level Esc/arrow handler, focus-to-close and last-focus restore — HIGH
+- `scripts/lib/artifacts.mjs`: one artifact map for all 23 generated pages, byte-compared by `generate --check` — HIGH
+- PROJECT.md v1.3 target features and constraints (house subset, no raw HTML passthrough, rule map, drawer accessibility, page weight accepted, zero npm deps) — HIGH
+- No user testing, analytics or search-index data exists for this site; all behavioural expectations above are convention-backed (APG/MDN/NN/g + GitHub README norms), not measured. Web search was unavailable during this research; claims were grounded in fetched official docs and direct corpus inspection.
 
 ---
-*Feature research for: kracked_designs v1.2 Discovery (hero-nav entry points, all-card variants links, components.html live filter/search, catalogue.json componentCount)*
+
+*Feature research for: kracked_designs v1.3 Reader (in-place markdown drawer)*
 *Researched: 2026-12-07*
