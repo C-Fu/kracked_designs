@@ -10,6 +10,9 @@
  * the single function that touches disk.
  */
 
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 /** The fixed token contract, in canonical iteration order. */
 export const TOKEN_KEYS = Object.freeze([
   'background',
@@ -214,4 +217,96 @@ export function validateTheme(themeKey, tokens) {
   }
   for (const token of TOKEN_KEYS) validateTokenValue(themeKey, token, tokens[token]);
   return true;
+}
+
+/** Catalogue-visible theme folders in manifest order (total order, never locale). */
+function liveThemeFolders(manifest) {
+  return [...manifest.mockups]
+    .filter((entry) => entry.status !== 'seed' && Array.isArray(entry.pages) && entry.pages.length > 0)
+    .sort((a, b) => a.order - b.order || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0))
+    .map((entry) => entry.folder);
+}
+
+const THEME_FILE_KEYS = Object.freeze(['defaultTheme', 'themes']);
+
+/**
+ * Validate the themes.json envelope shape: exactly `defaultTheme` and `themes`,
+ * a non-empty theme map and a non-empty default key. Never touches disk.
+ */
+export function validateThemeShape(themeFile) {
+  if (!isPlainObject(themeFile)) {
+    throw new ThemeError('theme-schema', 'themes.json: expected a JSON object at the top level');
+  }
+  const missing = THEME_FILE_KEYS.filter((k) => !Object.prototype.hasOwnProperty.call(themeFile, k));
+  const extra = Object.keys(themeFile)
+    .filter((k) => !THEME_FILE_KEYS.includes(k))
+    .sort();
+  if (missing.length > 0 || extra.length > 0) {
+    throw new ThemeError(
+      'theme-schema',
+      `themes.json: missing [${missing.join(', ')}] extra [${extra.join(', ')}]`,
+    );
+  }
+  if (!isPlainObject(themeFile.themes) || Object.keys(themeFile.themes).length === 0) {
+    throw new ThemeError('theme-schema', 'themes.json: "themes" must be a non-empty object');
+  }
+  if (typeof themeFile.defaultTheme !== 'string' || themeFile.defaultTheme.trim() === '') {
+    throw new ThemeError('theme-default', 'themes.json: "defaultTheme" must be a non-empty string');
+  }
+  return true;
+}
+
+/**
+ * Validate themes.json against the manifest: exact coverage of the
+ * catalogue-visible set, a live defaultTheme, then every theme's tokens in
+ * manifest order.
+ */
+export function validateThemeFile(themeFile, manifest) {
+  validateThemeShape(themeFile);
+  if (!isPlainObject(manifest) || !Array.isArray(manifest.mockups)) {
+    throw new ThemeError('theme-coverage', 'themes.json: expected a mockups.json manifest');
+  }
+  const liveKeys = liveThemeFolders(manifest);
+  const liveSet = new Set(liveKeys);
+  const actualKeys = Object.keys(themeFile.themes);
+  const actualSet = new Set(actualKeys);
+  const missing = liveKeys.filter((key) => !actualSet.has(key));
+  const extra = actualKeys.filter((key) => !liveSet.has(key)).sort();
+  if (missing.length > 0 || extra.length > 0) {
+    throw new ThemeError(
+      'theme-coverage',
+      `themes.json: missing [${missing.join(', ')}] extra [${extra.join(', ')}]`,
+    );
+  }
+  if (!liveSet.has(themeFile.defaultTheme)) {
+    throw new ThemeError(
+      'theme-default',
+      `themes.json: defaultTheme "${themeFile.defaultTheme}" is not a catalogue-visible theme`,
+      { theme: themeFile.defaultTheme },
+    );
+  }
+  for (const key of liveKeys) validateTheme(key, themeFile.themes[key]);
+  return true;
+}
+
+/**
+ * Read, parse and shape-validate `<rootDir>/themes.json`.
+ * The module's only disk access.
+ */
+export async function loadThemes(rootDir) {
+  const file = join(rootDir, 'themes.json');
+  let raw;
+  try {
+    raw = await readFile(file, 'utf8');
+  } catch (err) {
+    throw new ThemeError('theme-load', `themes.json: cannot read ${file}: ${err.message}`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new ThemeError('theme-load', `themes.json: ${file} is not valid JSON: ${err.message}`);
+  }
+  validateThemeShape(parsed);
+  return parsed;
 }

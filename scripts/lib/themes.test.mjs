@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   TOKEN_KEYS,
@@ -7,7 +12,13 @@ import {
   CSS_VARS,
   ThemeError,
   validateTheme,
+  validateThemeShape,
+  validateThemeFile,
+  loadThemes,
 } from './themes.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
 
 /** Complete valid token set, overridable per case. */
 function tokens(overrides = {}) {
@@ -169,4 +180,98 @@ test('shared character ban rejects injection before any grammar', () => {
     () => validateTheme('demo_ui', tokens({ background: '#ffffff;' })),
     (err) => err instanceof ThemeError && err.code === 'theme-banned-character',
   );
+});
+
+/** The full live theme map in manifest order, with valid tokens per theme. */
+function completeThemeFile(manifest) {
+  const live = [...manifest.mockups]
+    .filter((entry) => entry.status !== 'seed' && entry.pages.length > 0)
+    .sort((a, b) => a.order - b.order || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0));
+  return {
+    defaultTheme: live[0].folder,
+    themes: Object.fromEntries(live.map((entry) => [entry.folder, tokens()])),
+  };
+}
+
+test('theme file coverage is exact against the real manifest', () => {
+  const file = completeThemeFile(realManifest);
+  assert.equal(validateThemeFile(file, realManifest), true);
+  assert.equal(Object.keys(file.themes).length, 21);
+  assert.ok(!('abstract_brutalist_ui' in file.themes));
+});
+
+test('theme file coverage names missing and extra keys', () => {
+  const missingFile = completeThemeFile(realManifest);
+  const missingKey = Object.keys(missingFile.themes)[3];
+  delete missingFile.themes[missingKey];
+  assert.throws(
+    () => validateThemeFile(missingFile, realManifest),
+    (err) => err instanceof ThemeError && err.code === 'theme-coverage' && err.message.includes(missingKey),
+  );
+
+  const extraFile = completeThemeFile(realManifest);
+  extraFile.themes.abstract_brutalist_ui = tokens();
+  assert.throws(
+    () => validateThemeFile(extraFile, realManifest),
+    (err) =>
+      err instanceof ThemeError &&
+      err.code === 'theme-coverage' &&
+      err.message.includes('abstract_brutalist_ui'),
+  );
+});
+
+test('defaultTheme must be a catalogue-visible theme', () => {
+  const file = completeThemeFile(realManifest);
+  file.defaultTheme = 'abstract_brutalist_ui';
+  assert.throws(
+    () => validateThemeFile(file, realManifest),
+    (err) => err instanceof ThemeError && err.code === 'theme-default',
+  );
+});
+
+test('theme file shape rejects missing and extra top-level keys', () => {
+  assert.throws(
+    () => validateThemeShape({ defaultTheme: 'demo_ui' }),
+    (err) => err instanceof ThemeError && err.code === 'theme-schema' && /themes/.test(err.message),
+  );
+  assert.throws(
+    () => validateThemeShape({ defaultTheme: 'demo_ui', themes: { demo_ui: tokens() }, extra: 1 }),
+    (err) => err instanceof ThemeError && err.code === 'theme-schema' && /extra/.test(err.message),
+  );
+  assert.throws(
+    () => validateThemeShape({ defaultTheme: '', themes: { demo_ui: tokens() } }),
+    (err) => err instanceof ThemeError && err.code === 'theme-default',
+  );
+  assert.throws(
+    () => validateThemeShape({ defaultTheme: 'demo_ui', themes: {} }),
+    (err) => err instanceof ThemeError && err.code === 'theme-schema',
+  );
+});
+
+test('loadThemes round-trips a themes.json file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kd-themes-'));
+  try {
+    const file = completeThemeFile(realManifest);
+    await writeFile(join(dir, 'themes.json'), JSON.stringify(file), 'utf8');
+    assert.deepEqual(await loadThemes(dir), file);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('loadThemes names unreadable and invalid files', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kd-themes-'));
+  try {
+    await assert.rejects(
+      loadThemes(dir),
+      (err) => err instanceof ThemeError && err.code === 'theme-load' && /themes\.json/.test(err.message),
+    );
+    await writeFile(join(dir, 'themes.json'), '{ not json', 'utf8');
+    await assert.rejects(
+      loadThemes(dir),
+      (err) => err instanceof ThemeError && err.code === 'theme-load' && /not valid JSON/.test(err.message),
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
