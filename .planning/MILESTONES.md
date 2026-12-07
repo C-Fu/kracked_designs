@@ -1,5 +1,32 @@
 # Milestones
 
+## v1.4 Theme Engine (Shipped: 2026-12-08)
+
+**Phases completed:** 5 phases, 12 plans, 35 tasks
+
+**Key accomplishments:**
+- Injection-proof 10-token theme contract with named-failure validation, exact manifest coverage and a single async loader
+- Eight-pair contrast matrix with role-derived WCAG thresholds, a shrinking measured exemption budget and a bidirectional kit contract
+- themes.json authored: 21 token sets keyed by live manifest folder, every one passing the Phase 16 grammar + 8-pair contrast matrix with zero exemptions, and an explicit dark defaultTheme (imperial_ui).
+- Executable acceptance for the authored theme data: real-manifest validation, frozen D-04 spread minima with named failures, zero-exemption contrast, five corruption drills that must fail by name, and canonical byte determinism.
+- A pure theme-preview composer that renders the 14-section token-only UI kit, the 21-option theme select and the 10-row token strip from engine data alone, pinned by 13 tests
+- theme-preview.html registered as the 26th artifact and published from the hero nav, with every pinned count moved to 26 artifacts / 24 pages and the full 340-test suite green
+- The theme-preview select is now a live URL-backed switcher: sticky token-only bar, render-blocking pre-paint apply, page-private #theme/<key> route with null-prototype allowlist and guarded history, pinned by a 21-test script-text invariant suite.
+- theme-preview.html regenerated with the live switcher, the full phase gate green (26 artifacts, strict validation, only theme-preview.html changed), and all 10 D-08 UAT rows observed passing in Chromium 158 over HTTP, file:// and a JS-disabled context.
+- validate now loads themes.json and blocks on four named error codes - THEME-01-invalid-token, THEME-02-theme-set-mismatch, THEME-03-contrast-fail, THEME-04-stale-exemption - mapped from the engine's own checks in a fixed deterministic order, with `themes 21 checked` in the report.
+- A committed SHA-256 fixture proves all 24 pre-existing artifacts are still the v1.3 bytes (index.html differs only by its one hero line, reconstructed back to the verified baseline hash), successor pins hold at 26 artifacts / 24 pages, and the full 26-artifact set renders identically twice and under fully reversed themes.json key order with LF-only output.
+- All ten UAT rows re-observed passing against the final 40,795-byte artifact, the first-paint filmstrip shows every sampled frame already in the target theme for imperial_ui, gundam_ui and blueprint_cad_ui (with a control proving the sampler can see the default), all 21 themes' token swatches follow, and the five ROADMAP criteria are accepted on evidence.
+
+**Stats:** 5 phases, 12 plans, 35 tasks · 87 commits (`v1.3` → `b9a2e4f`) · 88 files changed (+14,823/−1,975, including `.planning/` docs and generated artifacts) · 362 tests at close (360 pass, 2 expected skips) · zero npm dependencies, zero mockup-HTML edits
+
+**Audit:** TECH DEBT, no gaps — 5/5 requirements satisfied, 0 gaps ([`.planning/milestones/v1.4-MILESTONE-AUDIT.md`](milestones/v1.4-MILESTONE-AUDIT.md)). Closeout type: override closeout. Known verification overrides: 0 newly acknowledged, 1 carried forward from a prior close (see STATE.md Deferred Items) — Phase 18's verification digest was stale at close because later phases changed shared covered files; the milestone audit re-verified the integrated head at `46f0b3a`.
+
+**Tech debt accepted into backlog** (user decision at close; full list in the audit): 13 INFO-level code-review notes across Phases 16–20, Phase 19 UI review 22/24 and the late Phase 18 UI review 20/24 (no blockers), no `*-SECURITY.md` records for Phases 16–20 (STRIDE mitigations in code/tests), stale STATE bookkeeping (corrected at this close), one host symlink-permission skip and one guarded baseline-recorder skip.
+
+**Known gaps:** none.
+
+---
+
 ## v1.3 Reader (Shipped: 2026-12-07)
 
 **Phases completed:** 4 phases, 11 plans, 30 tasks

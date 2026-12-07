@@ -1,26 +1,31 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.3 — Reader",
+  "milestone": "v1.4 — Theme Engine",
   "phases": [
     {
-      "number": "12",
-      "name": "Markdown Renderer & Rule Map",
+      "number": "16",
+      "name": "Theme Engine & Token Contract",
       "status": "complete"
     },
     {
-      "number": "13",
-      "name": "Reader Drawer Component",
+      "number": "17",
+      "name": "The 21 Authored Theme Definitions",
       "status": "complete"
     },
     {
-      "number": "14",
-      "name": "Baked Integration Across 23 Pages",
+      "number": "18",
+      "name": "Theme Preview Page & UI Kit",
       "status": "complete"
     },
     {
-      "number": "15",
-      "name": "Deep-Link Routing & History",
+      "number": "19",
+      "name": "Theme Switcher Route & History",
+      "status": "complete"
+    },
+    {
+      "number": "20",
+      "name": "Validation Gate & Acceptance Hardening",
       "status": "complete"
     }
   ],
@@ -29,5 +34,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-07T13:05:53.649Z"
+  "updated_at": "2026-12-07T20:40:18.300Z"
 }
