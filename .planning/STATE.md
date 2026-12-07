@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
 status: executing
-stopped_at: Phase 14 context gathered
-last_updated: "2026-12-07T05:26:53.724Z"
+stopped_at: Phase 15 context gathered
+last_updated: "2026-12-07T05:34:30.853Z"
 last_activity: 2026-12-07 -- Phase 12 planning complete
 progress:
   total_phases: 4
@@ -111,9 +111,9 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 
 ## Session Continuity
 
-**Last session:** 2026-12-07T05:24:41.855Z
-**Stopped at:** Phase 14 context gathered
-**Resume file:** .planning/phases/14-baked-integration-across-23-pages/14-CONTEXT.md
+**Last session:** 2026-12-07T05:34:30.841Z
+**Stopped at:** Phase 15 context gathered
+**Resume file:** .planning/phases/15-deep-link-routing-history/15-CONTEXT.md
 
 ### Tooling notes for this machine
 
