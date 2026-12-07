@@ -1,159 +1,227 @@
 # Project Research Summary
 
-**Project:** kracked_designs — v1.2 Discovery
-**Domain:** Discovery/navigation on a shipped static generated catalogue (GitHub Pages, zero-dependency stock-Node generators, committed artifacts, no build in CI)
+**Project:** kracked_designs
+**Domain:** Static generated-catalogue site (zero-dependency Node generators → committed HTML artifacts → GitHub Pages branch deploy), adding an in-place markdown reader
+**Milestone:** v1.3 Reader
 **Researched:** 2026-12-07
-**Confidence:** HIGH overall (MEDIUM–HIGH on filter UX behaviour — convention-backed, no user testing exists for this site)
+**Confidence:** HIGH for the approach and pipeline integration; MEDIUM for client-history edge cases, rendered page weight and assistive-tech behaviour
 
 ## Executive Summary
 
-v1.2 is not a new system — it is a *linking* milestone on a shipped one. The v1.0/v1.1 pipeline (manifest + read-only corpus → pure render modules → one 25-artifact map → committed files served as-is by Pages branch deploy) already generates every target surface the milestone needs: `components.html`, 21× `<folder>/variants.html`, and the component index behind `catalogue.json`. The author's own visit exposed the gap: correct pages, no scent trail to them — zero root anchors to `components.html` and variants badges on only 3 of 21 live cards. All four v1.2 features therefore attach *inside existing pure modules* (`render.mjs`, `components.mjs`, `catalogue.mjs`, `artifacts.mjs`), add **no new files, modules, artifacts, or npm dependencies**, and change the bytes of exactly three artifacts (`index.html`, `components.html`, `catalogue.json`). `components.json` and all 21 `variants.html` must stay byte-identical — that is the regression proof, not a hope.
+kracked_designs v1.3 adds an in-place README reader to a site that is already fully static and generated: 23 HTML pages are produced by pure Node renderers from a manifest, byte-checked by `generate --check`, and served by GitHub Pages with no build step. All four research streams converge on one shape. Render the house markdown subset at generation time, bake each fragment into an inert `<template data-readme="<key>">`, and open a native `<dialog>` drawer that clones the template on demand. Extend the existing `#/` grammar to `#readme/<key>[/<section>]` with `popstate` as the only listener. No npm package, framework, bundler or build step is added at any point; the new code is three pure modules (`html.mjs`, `markdown.mjs`, `reader.mjs`) plus platform APIs.
 
-The recommended approach is copy-the-house-idiom everywhere. Hero nav and per-card variants links are plain server-rendered anchors in already-styled slots (inert to the root hash router). The `components.html` filter is the root page's proven `input` → `apply()` → toggle `hidden` → update count idiom transplanted onto the already server-rendered 203 rows, filtering in place via generator-emitted `data-*` attributes — never `fetch`, never baked-JSON re-render, never `innerHTML`. `componentCount` is one integer already computed (`componentsIndex.counts.components`) threaded as a primitive through the artifact map into the existing `counts` block. The only genuinely new interactive surface is the filter, and all four researchers agree its risk is *feedback* risk, not performance: a dead control with JS off, rows that stay visible because author `display:flex` beats `[hidden]`, a silent or per-keystroke-spammy count, orphaned empty theme sections, or lost focus will make it feel broken at any speed.
+The main risk is not library choice. It is the long tail of the real README corpus and the interaction between two overlays that share one history stack, one Esc key and one scroll lock. Corpus evidence says the renderer must handle 693+ table rows, multi-line bold, fenced code, nested lists, bare pipes in tables, intraword underscores, and links that resolve differently on the root page than on a per-theme page. The rule map must run on tokens before serialization, never as regex replacement over rendered HTML. The drawer should take the platform's modal semantics (`showModal()`) instead of hand-rolling a focus trap, and the root viewer's `close()` must be split so route-driven closes never write history.
 
-The two decisions planning must record explicitly (full consensus in § Open Planning Decisions below): (1) the hero Themes/Variants destination — resolved to the `#grid` anchor with an honest "Browse themes" label, or conscious omission; never an arbitrary theme's page and never a new artifact in v1.2; (2) `componentCount` stays additive inside the frozen `"1.0"` envelope because nothing has been published yet — bumping the shared `PUBLIC_SCHEMA_VERSION` constant would silently re-version `components.json` too. Everything else the researchers disagreed on (badge copy, haystack contents, control widgets, count key spelling, no-JS control hiding, announcement debounce, URL state) is resolved in § Cross-Research Contradictions — Resolved with an opinionated default for each, so the roadmapper/planner inherits decisions, not options.
+Recommended build order: escape leaf → markdown renderer and rule map → reader module → variants integration → components integration → root integration (router union and viewer coexistence) → gate. The decisions requirements must settle before planning are baking scope, code-span rule contexts, `<dialog>` vs custom drawer, dismiss history semantics, whether the root README and `references/INDEX.md` join the reader corpus, and whether the status rule ships with zero matches today.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**No stack additions.** Zero new npm dependencies, frameworks, files, or artifacts for any v1.2 feature. The inherited stack is unchanged: GitHub Pages branch deploy `master`/`(root)` + `.nojekyll`; stock Node.js ESM built-ins only (floor ≥18.11, v26.13.1 verified on this machine); vanilla HTML/CSS/JS generated pages. The "additions" are browser platform APIs already proven on the root page (`input`/`change` events, `hidden` property, `data-*`/`dataset`, `aria-live="polite"`), each MDN-verified — see STACK.md.
+**No stack addition in the dependency sense: zero new npm packages, zero new Node built-ins.** The only new technologies are browser platform APIs that are Baseline widely available, plus roughly 300 lines of hand-written Node ESM. Node's standard library has no markdown parser (verified on v26.13.1: no built-in matches `/mark|md/i`), so the renderer is hand-written.
 
-**Core technologies (v1.2 delta only):**
-- Server-rendered DOM filtering (`hidden` toggles on existing rows, one inline classic `<script>`, no modules, no `fetch`): the `components.html` filter — full list intact with JS off, no data duplication, no second renderer, focus-stable, works from `file://`. Baked-JSON re-render is rejected by all four researchers.
-- `node:fs`/`node:path`/`node:util.parseArgs` idiom unchanged; `node:test` + `new Function(script)` parse-check for the inline filter script — zero-dep substitute for jsdom/DOM-simulator testing.
-- Additive `counts.componentCount` inside `catalogue.json`'s existing `"1.0"` envelope (spelling resolved below), plumbed fail-fast through `artifacts.mjs` from the single source `componentsIndex.counts.components` — never recounted, never hard-coded, never `undefined`-dropped.
+- **Hand-rolled markdown pipeline** (`scripts/lib/markdown.mjs`) — line-based block tokenizer (fence → heading → table lookahead → blockquote → list → hr → paragraph) plus a recursive inline scanner (code span → link/autolink → strong → emphasis → escape → plain run). Rejects vendored parsers, regex-replace pipelines and full CommonMark.
+- **`<template>` + `cloneNode(true)`** — transports baked README fragments inertly: no live ids, no focusables, no eager assets, no `innerHTML`.
+- **`<dialog>` + `showModal()` + `::backdrop`** — drawer element, overlay and modality. The platform supplies top-layer stacking, background inertness, focus containment, Esc dismissal and initial focus. No focus-trap library, no polyfill.
+- **History API** (`pushState`, `replaceState`, `popstate`, `history.state`) — deep-linkable drawer state extending the existing hash router.
+- **Stock Node ESM built-ins only** (`node:fs/promises`, `node:path` with `posix` for URLs, `node:test`, `node:assert/strict`) and `new Function(scriptText)` as the no-DOM inline-script parse check.
+
+Existing stack (unchanged and not re-researched): GitHub Pages branch deploy from `master` / `(root)` with `.nojekyll`, vanilla HTML/CSS/JS inline per page, pure render modules in `scripts/lib/*.mjs`, one artifact map driving 25 artifacts, byte gate via `generate --check`.
 
 ### Expected Features
 
+The corpus survey covered 22 READMEs (root + 21 themes, 233,261 B) and the root hero's `references/INDEX.md` link. Table rows dominate (693), followed by inline code (727), bold (480), hex colours (248), CMP ids (195), horizontal rules (147), blockquotes (43), nested bullets (37), ordered lists (29), links (25, all relative), italics (18), h4 headings (8, all in `first_order_ui`), fenced code (4 blocks, root only), images (2) and zero raw HTML tags. The stated house subset understates the real corpus: nested lists, h4 and images all occur.
+
 **Must have (table stakes):**
-- **DISC-02 — Variants link on all 21 live cards:** uniform sibling anchor in `.card-meta` (never nested in `.card-main`), seed excluded by construction, target exists for every card; resolved copy is the sincere count label `1 page`/`N pages` + per-theme `aria-label` (see Contradictions). Cheapest win in the milestone.
-- **DISC-01 — Hero entry points:** real anchors in the existing `.hero nav` — "Component index" → `components.html` (label verbatim-matches destination `<h1>`), plus Themes entry per the resolved `#grid` decision below. Repo-relative hrefs only (Pages subpath-safe).
-- **DISC-03 — Live filter on `components.html`:** per-keystroke in-place filtering, text query (token-AND, case-insensitive) + theme facet + status facet, always-visible result count in a polite live region, zero-hit empty state naming the active filters + one-click Clear, zero-row theme sections auto-hidden, correct labels/focus/tab-order, and the full unfiltered list byte-for-byte usable with JavaScript disabled (see resolved defaults for widgets/haystack under Contradictions).
-- **DISC-04 — `componentCount` in `catalogue.json`:** present, equal to `components.json`'s `counts.components` (203 today, 0 on empty corpus with key present), derived from the same parse in the same `generate` run, deterministic bytes under `--check`, guarded by a cross-artifact equality test — plus the schema decision recorded, not defaulted.
+- Page-level markdown links open in place, delegated, with modifiers/middle-click passed through to the browser (READ-01)
+- Real anchors stay real anchors: no-JS fallback, copy-link, open-in-new-tab (READ-02)
+- Visible close button + Esc + click-outside (READ-03)
+- Focus enters the drawer, is trapped while open, returns to the invoking link (READ-04)
+- Background scroll locked; drawer body scrolls independently; each open starts at the top; lock refcounted with the viewer (READ-05)
+- Hash-routed deep link with working Back/Forward and a cold-load seed that adds no duplicate entry (READ-06)
+- Mobile full-width sheet with a reachable close control and safe-area handling (READ-07)
+- Baked renderer covers the real house subset, everything escaped, no raw HTML passthrough (READ-08)
+- Readable tables and code in a narrow column (horizontal scroll inside the drawer) (READ-09)
+- Links inside rendered markdown stay normal anchors resolved against the README's folder (READ-10)
+- Drawer titled/labelled with semantic headings and tables (READ-11)
+- One shared implementation across all 23 pages, deterministic, covered by `generate --check` (READ-12)
+- Instant open with no spinner or loading state (READ-13)
+- Deterministic README identity and safe unknown-slug handling (READ-14)
 
-**Should have (differentiators — P2, behind the same plumbing):**
-- Generated count cue in the hero Components label (`Component index · 203`) — only as generated text from `componentsIndex.counts`, never typed; note this needs the index plumbed into `renderCatalogue` (today manifest-only), so it is genuinely extra work, not free.
-- Per-entry `componentCount` in `catalogue.json`; URL-synced filter state via `replaceState`; live intersection facet counts; matched-term highlighting. All explicitly *not* v1.2 table stakes.
+**Should have (differentiators):**
+- Prompt box for the original prompt, with a Copy button (DIFF-01)
+- Hex colour chips with the hex text always visible (DIFF-02)
+- CMP id pills linking to the component index (DIFF-03)
+- Status treatments once the vocabulary is defined (DIFF-04)
+- Page-path tokens as links, restricted to a known vocabulary (DIFF-05)
+- In-drawer section navigation/TOC and encoded section deep links (DIFF-06/07)
+- "Open raw" escape hatch in the drawer header (DIFF-08)
+- Session scroll memory, copy code/hex, prev/next README navigation (DIFF-09/11/12)
+- Resizable/wide drawer with persisted width (DIFF-10)
 
-**Defer (v2+):**
-- A root themes-index page (26th artifact) — legitimate only if the `#grid` hero entry proves a broken promise in real use; if ever built it must join `expectedArtifacts()` **and** `ROOT_GENERATED_NAMES`.
-- Card → filtered-`components.html` deep links (needs URL state first); fuzzy/typo-tolerant search, autocomplete combobox, relevance ranking, pagination — all rejected for this corpus (exact keys reward exactness; grouped order is the scan structure).
+**Defer (v1.3.x / v2+):**
+- Status badges until a real status vocabulary exists in READMEs (today: 0 tokens)
+- Path links until a known-path list or code-span shape is agreed
+- Section TOC, deep links, scroll memory, prev/next, copy affordances
+- Resizable drawer, URL-synced filter state, search inside READMEs
 
 ### Architecture Approach
 
-**No new layer, no new edge — with one.** The generate flow is byte-for-byte the v1.1 flow; only the contents of three renderers change, plus one value threaded through the existing composition seam. The single qualitative change: `catalogue.json` stops being a manifest-only projection for its new count field. Filter state is transient DOM (`hidden` + control values) — no URL, no `localStorage`, no history writes; root's hash router (`#/<folder>/<page>`) is untouched and must stay untouched by NAV changes.
+v1.3 adds no new artifact and no new CLI command. It changes the inputs and contents of the existing renderers. `expectedArtifacts(manifest, componentsIndex, readmes)` gains a second corpus input threaded exactly like `componentsIndex`; the CLI loads the README corpus once and captures it in the render closures so `render(manifest)` stays pure. The 25-artifact count, orphan scan and `catalogue.json`/`components.json` bytes must not change.
 
 **Major components:**
-1. `scripts/lib/render.mjs` — hero `<nav>` anchors + unconditional card variants link + its `<noscript>` twin. Template strings only; `baked()`/`CLIENT_JS` unchanged.
-2. `scripts/lib/components.mjs` (renderer only) — `renderRow` gains `data-*` attributes; header gains controls; `COMPONENTS_CSS` gains control + mandatory `.row[hidden],.theme[hidden]{display:none}` rules; one exported inline filter-script constant. `buildComponentIndex` untouched ⇒ `components.json` bytes unchanged.
-3. `scripts/lib/catalogue.mjs` + `scripts/lib/artifacts.mjs` — `buildCatalogue(manifest, componentCount)` (required non-negative integer, throw otherwise), `counts` appends the key last (key order is the file format), `catalogue.json` artifact-map entry becomes a closure extracting `componentsIndex.counts.components`. `catalog.mjs` CLI needs **zero changes** (it already builds the index before `expectedArtifacts`).
+1. **`scripts/lib/html.mjs`** (new leaf) — `esc()` moved out of `render.mjs` and re-exported there, so `markdown.mjs` and `reader.mjs` can escape without creating an import cycle. Zero byte diff when extracted.
+2. **`scripts/lib/markdown.mjs`** (new pure module) — block parser, inline scanner, GitHub-compatible slugger, per-page link rewriting (`path.posix.relative`), and the ordered `RULE_MAP` with a single-pass scanner contract. Imports only `html.mjs`.
+3. **`scripts/lib/reader.mjs`** (new shared UI module) — `READER_CSS`, `renderReaderShell()`, `renderReadmeStore()`, `READER_CORE_JS` (open/close, dialog behaviour, template clone, focus, scroll lock, `kd:reader-open` event), `README_ROUTE_JS` (minimal readme-only router), and `inlineScript(...parts)`.
+4. **`scripts/lib/render.mjs`** (modified) — root page: 22 templates (`root` + 21 themes + `references` recommended), drawer shell, `data-readme` triggers on hero/card/viewer links, `parseHash()` becomes a discriminated union, `route()` dispatches viewer vs readme, and `close()` splits into DOM teardown and history mutation.
+5. **`scripts/lib/variants.mjs`** (modified) — one template per theme, `data-readme` links, one composed script; retires the script-free property deliberately.
+6. **`scripts/lib/components.mjs`** (modified renderer only) — 21 templates, `data-readme` links, script composed as `inlineScript(READER_CORE_JS, README_ROUTE_JS, COMPONENTS_FILTER_JS)`; `buildComponentIndex` and `components.json` bytes untouched.
+7. **`scripts/lib/artifacts.mjs` + `scripts/catalog.mjs`** (modified) — thread the corpus; byte gate and write paths unchanged.
+
+Router grammar is unambiguous by construction: `FOLDER_RE` requires every theme folder to end in `_ui`, so no folder can literally be `readme`; `#grid` and components section anchors never start with `readme/`. One router per page, `popstate` only, canonical `#readme/<key>[/<section>]`.
 
 ### Critical Pitfalls
 
-1. **Filter quietly makes `components.html` JS-required** — shell-only rendering, visible-but-dead controls, or fetch-based rows break the script-free contract and `file://` use. Avoid: full server-rendered list always; controls hidden until the script unveils them after verifying its wiring; script only toggles `hidden`, never creates/re-renders/`innerHTML`s rows. (PITFALLS P1/P12)
-2. **`.row{display:flex}` defeats `[hidden]`** — filtered-out rows stay visible *and* focusable; the filter "works" in review and not in the browser. Avoid: `.row[hidden],.theme[hidden]{display:none}` (root's `.card[hidden]` precedent), verified by keyboard/tab-order, not screenshot. (P2 — the single easiest way to ship a broken-looking filter)
-3. **Anchors in the wrong slot / `#grid` router collision** — nesting the variants anchor inside `.card-main` opens the preview instead of navigating (and is invalid HTML); naive `${pages.length} pages` renders "1 pages"; including the seed 404s. Avoid: sibling in `.card-meta`, singular/plural helper, derive the link set from the same `status !== 'seed' && pages.length > 0` predicate that generates the targets (lock with a set-equality test), extend the `<noscript>` twin. (P8, P6)
-4. **Frozen-contract drift on `componentCount`** — landing the field undecided, bumping the *shared* `PUBLIC_SCHEMA_VERSION` (silently re-versioning `components.json`), defaulting the plumbing argument (`JSON.stringify` drops `undefined`), or hard-coding `203` (rots on the next README edit while `--check` stays green). Avoid: recorded additive-in-`"1.0"` decision; required-integer parameter that throws; single-source threading; cross-file identity test. (P9/P10)
-5. **Byte-determinism / test-weakening ratchet** — v1.2 intentionally breaks today's pins (script-free page, 3-badge set, exact envelope keys, CSS locks); deleting them "to get green" loses the guardrails, and unreviewed full regeneration hides collateral churn. Avoid: scoped-diff discipline per step (exactly one named artifact changes; `CLIENT_JS`/baked data, `components.json`, 21×`variants.html` byte-identical), every retired pin replaced by its successor invariant in the same commit, suite count must not fall. (P13)
+Top risks pulled from the 24 documented pitfalls (full list in PITFALLS.md):
 
-## Cross-Research Contradictions — Resolved
+1. **README text reaches the page as live HTML** (escaping hole) — one `esc()` for every text and attribute context, escaping `&` first; injection fixtures for `<script>`, quotes, `javascript:` links, `</script>`; never strip tags (escape, don't strip).
+2. **The rule map runs as regex replacement over rendered HTML** — apply rules to tokens before serialization, give each rule an explicit scope and validated capture, fixed class allowlist, idempotence test. Hex/CMP must be allowed inside code spans per corpus evidence (see contradictions below), but never inside `<pre>`/fences.
+3. **Router collision and history bounce** — `#readme/...` currently parses as folder `readme` and closes the viewer; `close()` pushes history during `popstate`. Parse with an ordered tagged grammar (`readme` first), split `close({push})`, never add `hashchange` next to `popstate`, test the full Back/Forward matrix.
+4. **Two overlays share one Esc handler, one focus trap and one scroll lock** — one overlay manager consulting only the top of the stack; refcount the scroll lock; `showModal()` supplies inertness and focus containment; decide explicitly whether the viewer stays open under the drawer or closes (see open decisions).
+5. **Everything baked into one DOM at once** — hidden `<section>` stores create duplicate ids, eager image loads and wrong anchors. Use one `<template>` per README, clone one at a time, namespace generated ids with the folder, and never bake ids that don't need anchors.
 
-The four files agree on the spine (no deps/artifacts; DOM filtering; additive count; `#grid`-or-omit hero; envelope-first risk order) and disagree on seven details. Each resolution below is the synthesis position the roadmap should inherit; dissenting file noted so planning can overturn consciously.
+Additional high-value watch-outs: relative URLs baked once and reused at different page depths (rewrite per page); interception eroding the no-JS fallback or hijacking modifier clicks (intercept only baked `a[data-readme]`); a line-based parser breaking on the real corpus (multi-line bold, fences, nested lists, multi-line quotes, tables requiring delimiter lookahead); emphasis/underscore precedence; slug mismatch with existing deep links (`#original-prompt`, `#the-prompt-formula`); determinism/test churn (normalize CRLF/BOM, memoize, update old invariants deliberately rather than deleting them).
 
-1. **Single-page card copy: `Variants` (STACK, ARCHITECTURE) vs `1 page`/`N pages` (FEATURES, PITFALLS). → Count label wins.** FEATURES verified the destination: a single-page theme's `variants.html` lists exactly one default row, so "Variants" overpromises multiplicity and 21 identical link texts are meaningless in SR link lists (PITFALLS P8). Multi-page badges already use the count, so a uniform count vocabulary is *zero* new copy, not churn. Resolved: visible text `1 page` / `N pages` via a singular/plural helper; per-theme `aria-label` containing the visible text (label-in-name), applied to all 21 at once. This requires updating the one locked substring at `variants.test.mjs:342` — accepted.
-2. **Count key spelling: `counts.components` (STACK) vs `counts.componentCount` (FEATURES/ARCHITECTURE/PITFALLS). → `counts.componentCount` wins** (3–1): it is CATL-17's literal requirement name, it matches the milestone text, and PITFALLS P9 explicitly pins `componentCount`, *not* the `components.json`-style `counts.components`. STACK's symmetry argument is real but traceability to CATL-17 outweighs it. The placement (`counts`, appended last) and value are undisputed; only the spelling was at stake — settle it here so tests assert one spelling.
-3. **Plumbing signature: primitive count (STACK+ARCHITECTURE) vs index object (FEATURES). → Primitive wins.** `buildCatalogue(manifest, componentCount)` with a fail-fast integer check keeps `catalogue.mjs` a leaf (it is imported *by* `components.mjs`; the reverse would cycle) and lets synthetic tests pass literals — the count is corpus-derived and a synthetic manifest cannot imply its own count. Threading happens in `artifacts.mjs`'s existing closure seam; CLI unchanged.
-4. **Filter haystack: `textContent` scrape (STACK) / description-inclusive (FEATURES) vs structured `data-search` composite excluding description (ARCHITECTURE+PITFALLS P11). → Structured composite wins.** `renderRow` emits precomputed, `esc()`'d attributes from the record's structured fields (`data-folder`, `data-status`, `data-search` = identity-with-null→`sourceId` fallback + key + sourceId + folder + theme title + status), mirroring the one fallback definition — never scraping rendered text (description false-positives, presentation coupling). Normalise both sides by collapsing `[-_\s]+` to a single space so `readme only` matches `readme-only` (PITFALLS fixture requirement; STACK's plain substring would miss it). **Description matching is the one sub-decision left to planning**: default OUT (spec-faithful per PROJECT.md's "name, key, theme, status"); if planning puts it IN, it goes into the generated `data-search` composite and the placeholder/label must say so honestly (FEATURES' scope-honesty rule). Either way it is a one-line generator change, still with no client data restructure — and the 10 name-less html-only records must be findable by key/sourceId slug regardless (all four agree).
-5. **Control widgets: status button-group with facet counts (FEATURES) vs status `<select>` (STACK+ARCHITECTURE); theme options all `coverage.themes` (STACK) vs 18 component-bearing only (FEATURES). → `<select>`s win; 18-only theme options win.** Status `<select>` (All + the four literal statuses `matched|readme-only|html-only|ambiguous` — never the camelCase counts keys, PITFALLS P11) is the STACK+ARCHITECTURE consensus, native-keyboard-free, and fits the components CSS locks; FEATURES' button group remains a valid UI-spec alternative if planning wants root-density consistency, at the cost of `aria-pressed` state JS. Facet scent is preserved by generating counts into option text (`Matched (11)`), satisfying FEATURES' honesty goal without buttons. Theme `<select>` offers **only themes with ≥1 component** (FEATURES) — STACK's blind `coverage.themes` keys would offer 3–4 guaranteed-empty choices that train distrust; CMP-less sections still render honestly in the unfiltered list and auto-hide while filtering. Empty-corpus branch emits no controls and no script at all (ARCHITECTURE).
-6. **No-JS hiding, announcements, focus, URL state.** (a) *Hiding:* PITFALLS' mechanism (toolbar container starts `hidden`, script unveils after wiring check) beats STACK's `<noscript><style>` because it also covers JS-on-but-script-errored; outcome identical, mechanism PITFALLS. (b) *Announcements:* FEATURES+PITFALLS beat STACK's no-debounce — visible count updates synchronously per keystroke, but the `aria-live="polite"`/`role="status"` announcement (on the count element only, never the list, never the immutable server totals line) is coalesced to the settled value; per-keystroke SR stutter is broken at any corpus size. (c) *Focus:* "never move focus on apply" (FEATURES/STACK) reconciled with PITFALLS P5 — never steal focus while typing in the search input, but if `activeElement` is inside a row becoming hidden, move focus deliberately to the search input rather than stranding it on `<body>`; Clear explicitly returns focus to search (the one sanctioned exception). (d) *URL state:* deferred out of v1.2 core (STACK+ARCHITECTURE+PITFALLS vs FEATURES' differentiator) — in-memory only, no `pushState`/`replaceState`/`location.hash` per keystroke; revisit as a deliberate query-param design if shareable filtered views are ever wanted. FEATURES itself classifies URL state as a differentiator (P2), so this demotes nothing from table stakes.
-7. **Phase order: FEATURES (small changes first, filter last-or-first) vs ARCHITECTURE (envelope → root → filter → gate). → ARCHITECTURE's order wins** (it *contains* FEATURES' grouping: DISC-01+02 are one file/one artifact/one commit; DISC-04 is step 1). Envelope-first is a risk order, not a dependency — steps are file-disjoint and 1↔3 may swap at no architectural cost if planning prefers user-visible-first, but the default below keeps each `--check` failure set to exactly one artifact, which is worth more than the parallelism.
+### Cross-Research Contradictions Resolved
 
-Also absorbed: PITFALLS P8's `<noscript>`-twin requirement (extend `renderNoscript` rows with the variants link) is adopted as a table stake even though STACK/ARCHITECTURE's "plain anchors work with JS disabled" only holds for the card path until the twin is updated; and FEATURES' hero count cue is demoted to P2 because `renderCatalogue` is manifest-only today — the cue needs index plumbing into `render.mjs` that no other v1.2 feature needs.
-
-## Open Planning Decisions — Research Consensus
-
-### Decision 1: Hero Themes/Variants destination → `#grid` with honest label, or conscious omission (consensus: HIGH)
-
-There is no themes/variants landing page and none should be invented for a nav link. **Consensus across all four files:** either (a) `href="#grid"` — `main#grid` already exists, the grid *is* the themes listing, per-card links carry the variants substance — labelled for what it does (**"Browse themes"**, FEATURES' recommendation; "Themes & variants" only if planning insists on milestone wording), or (b) omit the hero Themes link entirely and let DISC-02's card badges do discovery at point of need. **Unanimously rejected:** pointing at an arbitrary/first theme's `variants.html` (insincere promise — recreates the v1.1 invisibility bug in miniature), the seed folder (guaranteed 404), a `#/<folder>` hash (hijacked by the viewer router), root-absolute paths (break the `/kracked_designs/` subpath), and a new themes-index artifact in v1.2 (26th artifact = scope creation; legitimate v1.3 candidate only). Router-safety note: STACK/ARCHITECTURE show `#grid` is safe — `parseHash()` returns `null` for non-folder hashes and the hero is unreachable while the viewer covers it — while PITFALLS P6/P7 warn a fragment fires `popstate → route() → close()`. Resolution: adopt `#grid`, but carry PITFALLS' verification as a phase test (cold-load with the hash, Back, viewer open/closed — over a plain HTTP server, since the preview shim strips `location.hash`). This is a product/label call for planning to record, not a research gap; the Components half (`components.html`, label "Component index") is unblocked and unanimous.
-
-### Decision 2: `componentCount` additive under `"1.0"` vs `schemaVersion` bump → additive under `"1.0"`, no bump (consensus: HIGH, unanimous)
-
-**All four researchers recommend: append `counts.componentCount` (last key) inside the existing `"1.0"` envelope; do not bump.** Rationale, converging from four angles: (1) the envelope has never been published — `catalogue.mjs`'s own freeze comment draws the line at "the first push," STATE.md records nothing pushed yet and Pages settings still pending, so this addition *defines* what `1.0` contains rather than breaking it (STACK, FEATURES, PITFALLS P9 option (a)); (2) the change is purely additive — nothing removed, renamed, retyped, or re-semantised; the SemVer analogue is a backward-compatible minor, and `counts` is the envelope's designated extensible size block (STACK, ARCHITECTURE); (3) bumping the shared `PUBLIC_SCHEMA_VERSION` to signal a catalogue-only addition would silently re-version `components.json`, whose shape is unchanged — a lie bought with machinery (STACK, ARCHITECTURE AP5, PITFALLS P9). **Codified forward policy** (update the `catalogue.mjs` header comment in the same change): additive *optional* fields → no bump; removing/renaming/retyping or changing semantics → bump (minor `"1.1"` additive-but-required after publication, major `"2.0"` breaking). **Escape hatch, only if the publish-state check at plan time finds `catalogue.json` already pushed:** split `PUBLIC_SCHEMA_VERSION` into per-file constants and bump only catalogue's to `"1.1"`, leaving `components.json` at `"1.0"` — field placement identical either way, only the version string differs (STACK; PITFALLS P9 option (b)). Planner confirms publish state; expected state is *unpublished*, so the no-bump path is the plan. Whichever way planning records it, the decision must be recorded in PROJECT.md Key Decisions — landing the field undecided is itself the pitfall.
+| Contradiction | Positions | Resolution |
+|---|---|---|
+| Token rules inside code spans | ARCHITECTURE and FEATURES say rules never run inside code; STACK and PITFALLS measure 266/342 hex and 196/196 CMP tokens inside backticks | **Per-rule `contexts` opt-in.** Structural markdown (emphasis, links) stays outside code; hex/CMP/page rules may opt into inline code spans; fenced blocks stay opaque. A text-only design makes CMP styling match 0 tokens. Requirements confirms. |
+| Drawer dismissal history | STACK prefers guarded `history.back()`; ARCHITECTURE recommends `replaceState` for the new drawer; FEATURES/PITFALLS demand never pushing on close | Both agree on push-on-open and no push-on-close. Pick one: guarded back preserves the pre-drawer view; `replaceState` is simpler and loses it. Requirements decides. |
+| Viewer under drawer | STACK keeps the viewer open underneath; ARCHITECTURE closes it via `kd:reader-open`; FEATURES wants the drawer above the viewer with one Esc owner | Unresolved. Either keep both open (refcounted lock, Esc scoped to the top layer) or make them mutually exclusive (close viewer without a history write). Must be decided before root integration. |
+| Section grammar | STACK/ARCHITECTURE: `#readme/<key>/<section>`; PITFALLS' test list shows `#readme/gundam_ui#original-prompt` | Slash form is canonical (matches the existing `#/<folder>/<page>` grammar). The nested-anchor form is only a parser edge case to tolerate or reject explicitly. |
+| Images in README | STACK: link-only; FEATURES: support a safe `<img>` or a link; PITFALLS: consider link or lazy `<img>` | Link-only is recommended (2 occurrences; references are 100 MB+). Requirements confirms. |
+| Hex rule scope | FEATURES: table cells only; STACK: all text + code contexts | Evidence favours broader scope (most hex is in table cells *and* code). Table-only would still cover 216, but misses prose hex. Requirements decides. |
+| `references/INDEX.md` in the corpus | STACK recommends including it as key `references`; PITFALLS treats it as "not a baked README" that must still navigate | Open. Including it satisfies "every markdown link"; excluding it keeps the corpus to READMEs but leaves one link navigating raw. Requirements decides. |
+| Corpus counts differ across streams | STACK: 701 table rows, 342 hex, 196 CMP; FEATURES/PITFALLS: 693, 248, 195 | Not substantive: STACK's 23-file corpus includes `references/INDEX.md`; the others scanned 22 READMEs. The qualitative conclusions are identical. |
 
 ## Implications for Roadmap
 
-Based on research, suggested phase structure (numbering relative — map onto the roadmap's next phase numbers):
+Suggested phase structure, derived from the architecture build order and the pitfall-to-phase mapping:
 
-### Phase 1: Envelope — `componentCount` in `catalogue.json`
-**Rationale:** The milestone's only contract/schema decision; settling it first (with publish-state check) while it cannot hide behind filter work, and proving the `artifacts.mjs` closure-threading seam (`catalog.mjs` already supplies the index — zero CLI change). Smallest diff, fully mechanical test updates.
-**Delivers:** `counts.componentCount` (resolved spelling) appended last under `"1.0"`; `buildCatalogue`/`renderCatalogueJson` fail-fast signature; `catalogue.mjs` header documents corpus-derived count + additive-vs-bump policy; cross-artifact equality test (`catalogue.counts.componentCount === components.counts.components` ≡ status sum; empty-corpus fixture = 0, key present).
-**Addresses:** DISC-04 (CATL-17 remainder)
-**Avoids:** PITFALLS P9/P10 (no shared-constant bump leak, no second parse, no silent `undefined` drop, no hard-coded 203)
+### Phase 1: Markdown Renderer and Rule Map
+**Rationale:** The renderer is pure, independently testable with strings, and the highest-risk item; every later phase consumes its contract. It has no page dependency, so it can land with zero artifact changes.
+**Delivers:** `html.mjs` escape leaf (zero byte diff), `markdown.mjs` block parser + inline scanner + slugger + link rewriting + ordered `RULE_MAP`, corpus golden fixtures, injection fixtures.
+**Addresses:** READ-08, rule map mechanism, prompt box, hex/CMP rules.
+**Avoids:** Pitfalls 1, 2, 3, 10, 11, 12 (slugs), 14, 15, 16, 17.
 
-### Phase 2: Root Discovery — Hero Nav + Per-Card Variants Links
-**Rationale:** Two changes, one file (`render.mjs` template strings), one artifact (`index.html`), one commit — splitting them regenerates/re-tests the same artifact twice for no isolation gain. `baked()`/`CLIENT_JS`/hash router untouched, so the diff is auditable hunk-by-hunk. Lands before the filter so manual QA of the Components hero link already works against the v1.1 page. Gated on recording Decision 1 above.
-**Delivers:** Hero anchors ("Component index" → `components.html`; Themes per Decision 1); unconditional variants anchor on all 21 live cards (`1 page`/`N pages` + per-theme `aria-label`, sibling in `.card-meta`), seed excluded; `<noscript>` twin extended; inverted/added assertions (exactly-21 hrefs set-equal to generated targets, none inside `.card-main`, seed absent, `#grid` cold-load/Back safety).
-**Addresses:** DISC-01, DISC-02
-**Avoids:** PITFALLS P7 (dead/arbitrary hero landing), P8 (nesting, seed 404, "1 pages"), P6 (router untouched — prove viewer/deep-link/Back still work)
+### Phase 2: Reader Module
+**Rationale:** One implementation of the drawer before three integrations; tests cover dialog semantics, route glue and escaping as text plus parseability.
+**Delivers:** `reader.mjs` with `READER_CSS`, shell, template store, `READER_CORE_JS`, `README_ROUTE_JS`, `inlineScript`, `reader.test.mjs`.
+**Uses:** Native `<dialog>` + `showModal()`, `<template>` + `cloneNode`, History API.
+**Implements:** The shared drawer component from ARCHITECTURE.md.
+**Avoids:** Pitfalls 6, 20, 21, 22, 23.
 
-### Phase 3: Components Filter — Live Search on `components.html`
-**Rationale:** Largest and only genuinely interactive piece; isolated last so its deliberate invariant inversions (script-free page D-08 retired for this page only, CSS locks) are reviewed against an already-green envelope/root baseline. File-disjoint from Phases 1–2, so it could equally go first — but last contains the test-churn review best.
-**Delivers:** `data-folder`/`data-status`/`data-search` on all 203 rows (structured composite, `esc()`'d, `[-_\s]+`-normalised); server-rendered toolbar (search + theme `<select>` over 18 component-bearing themes + status `<select>` with generated counts + Clear), real `<label for>` on every control, toolbar hidden until script unveils it, `<noscript>`/script-error = today's full list; always-visible count (`role="status"`, coalesced announcement, totals line immutable); zero-hit empty state echoing active filters; zero-row section auto-hide/restore; `.row[hidden],.theme[hidden]{display:none}`; one guarded inline script (no `fetch`/`innerHTML`/history/`on*`/`javascript:`), syntax-parsed in tests via `new Function`. `variants.html` pages stay script-free — untouched.
-**Addresses:** DISC-03 (all table stakes)
-**Avoids:** PITFALLS P1–P5, P11, P12 (no-JS break, `[hidden]` defeat, unlabelled controls, count spam/silence, focus loss, haystack semantics — `readme only` matches, html-only slugs findable, list-less sections don't throw — script-context escaping)
+### Phase 3: Variants Integration
+**Rationale:** Simplest page: one template, no pre-existing script or router. Proves corpus threading through `expectedArtifacts` and the deliberate script-free test inversion on the smallest surface.
+**Delivers:** `readmes` threaded through `artifacts.mjs` and `catalog.mjs`; 21 regenerated `variants.html`; updated variants/artifacts tests.
+**Addresses:** READ-01/02/06/10/12 on the smallest surface.
+**Avoids:** Pitfalls 8, 13, 18, 24.
 
-### Phase 4 (gate, woven through every phase — not a standalone build phase): Byte-Gate Verification
-**Rationale:** `generate --check` proves output matches the renderer; it cannot prove untouched behaviour survived. Each phase ends with `generate` + scoped-diff review so the stale set is exactly one artifact; any fourth artifact changing bytes (especially `components.json` or a `variants.html`) = stop and investigate.
-**Delivers:** Per-phase: `node --test` green with retired pins replaced by successor invariants (suite count holds), `validate --strict` green, `generate --check` clean, `git diff` confined to owned surfaces (`index.html`: nav/card/noscript hunks only, `CLIENT_JS`/baked data identical; `catalogue.json`: counts block only; `components.html`: attrs/controls/script only), LF/no-timestamp assertions extended, Windows byte checks via `Get-FileHash`/`hash-object --no-filters`. Final milestone gate re-runs all of it plus PITFALLS' "Looks Done But Isn't" checklist with JS disabled and keyboard-only passes (layout/focus/SR behaviour is not observable from `node:test`).
+### Phase 4: Components Integration
+**Rationale:** Second-simplest: no router, but an existing filter script whose one-script contract and whole-document count assertions must be preserved or scoped.
+**Delivers:** 21 templates, `data-readme` on per-theme and per-source links, composed script, scoped assertions.
+**Addresses:** READ-01 across 214 README links, READ-12.
+**Avoids:** Pitfalls 7, 9, 13.
+
+### Phase 5: Root Integration
+**Rationale:** Riskiest page: two hash grammars, an iframe viewer, a frozen router, and the close/history conflation. Land last against an already-green drawer.
+**Delivers:** 22+ templates including `root` (and `references` if approved), drawer shell, `data-readme` on hero/card/viewer links, `parseHash()` union, `route()` dispatch, `closeViewer({push, restoreFocus})`, `render.test.mjs` updates.
+**Addresses:** READ-06, router coexistence, cold-load seed, unknown-slug safety.
+**Avoids:** Pitfalls 4, 5, 6, 9, 12.
+
+### Phase 6: Gate and UAT
+**Rationale:** Cross-cutting verification after all 23 pages regenerate; the byte gate and the Back/Forward matrix cannot be judged per-page.
+**Delivers:** `node --test`, `validate --strict`, `generate --check`, `git diff --stat` review (only 23 HTML pages + generators/tests), `catalogue.json`/`components.json` byte-identity proof, measured page sizes, manual browser QA from `file://` and a local server (open/close/Back/Esc/focus trap/mobile/no-JS), and the "looks done but isn't" checklist.
+**Avoids:** Pitfalls 5, 13, and the whole UX checklist.
 
 ### Phase Ordering Rationale
 
-- **Contract before UI:** the envelope decision (Decision 2) is the only irreversible-feeling choice; recording it in Phase 1 scopes every later test edit. ARCHITECTURE's order is adopted over FEATURES' grouping because they coincide on substance (DISC-01+02 together, DISC-04 small, DISC-03 the MEDIUM piece) while ARCHITECTURE adds the one-artifact-per-step blast-radius discipline.
-- **One file, one artifact, one step:** Phases 1–3 are file-disjoint except shared test files, so sequential landing keeps each `--check` failure set to exactly one named artifact — worth more than parallel branches (ARCHITECTURE's parallel-safety note). No step hard-depends on another's output; all targets exist since v1.1.
-- **Risk-early where it counts:** the filter's CSS-lock negotiation and D-08 retirement are reviewed against green baselines; if planning prefers user-visible-first, swapping Phases 1↔3 costs nothing architecturally — say so in the plan rather than implying a dependency.
+- Pure modules before page integrations: the rule-map and router contracts are settled before any generated artifact changes.
+- Each step ends with `generate`, `node --test` and a commit of generator + regenerated artifact together, so `--check` stays green between phases.
+- Steps 3–5 touch disjoint artifacts and could be parallel branches, but they share the `expectedArtifacts` signature and test helpers; sequential landing keeps each step's `--check` failure set to exactly its own artifacts.
+- Root lands last because it is the only page with two overlays and two hash grammars.
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
-- **Phase 3 (Components filter):** needs a UI-spec pass (`/gsd-ui-phase`) — control set/copy (placeholder scope honesty, description-in/out sub-decision, select-vs-button-group alternative), styles within the existing components CSS locks (font sizes/weights/accent confinement) or a deliberate lock amendment with rationale, and a browser-level UAT plan (keyboard focus sequences, tab-order/SR-tree checks, hash stripping requires a plain HTTP server) that `node:test` cannot cover. The data-placement decision itself is settled (HIGH); this is presentation/verification research, not architecture research.
-- **Phase 2 (Root discovery):** needs a recorded product decision only (Decision 1: hero destination + label; single-page copy now resolved above) — a `/gsd-discuss-phase` call, not `/gsd-research-phase`. Carry PITFALLS' `#grid` router-interaction test cases into planning.
+Phases likely needing a deeper planning pass (not necessarily new external research):
+- **Phase 5:** the Back/Forward matrix, cold-load seed, dismiss semantics and viewer coexistence must be specified as a contract before coding; this is the one area with genuine ambiguity across the research streams.
+- **Phase 2:** the drawer's visual contract (title, close copy, mobile sheet height, transition, focus-restoration fallback) is UI-spec territory and should be settled via a UI phase or explicit spec.
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Envelope):** unanimous four-file consensus, one guarded signature change, established in-repo closure precedent. Standard.
-- **Phase 4 (Gate):** the shipped `--check`/determinism machinery unchanged; only the successor-invariant test replacements are new, all enumerated per-pattern in ARCHITECTURE Pattern 5. Standard.
+- **Phase 1:** the parser design is fully specified by STACK.md and the corpus fixtures; implementation risk is in tests, not unknowns.
+- **Phase 3 and 4:** mechanical integration of an already-specified component; the existing test suite defines the constraints.
+- **Phase 6:** verification checklist is fully enumerated across PITFALLS and the milestone constraints.
+
+## Open Decisions for Requirements
+
+| Decision | Options | Recommendation | Why it matters |
+|---|---|---|---|
+| **Baking scope** | All READMEs on every page vs reachable set per page | Reachable set: root = `root` + `references` + 21 themes (23); components = 21 themes; variants = its theme (1) | Determines page weight, deep-link behaviour and tests. Full corpus in every page is ~8–10 MB and is rejected. |
+| **Code-span rule-map contexts** | Never inside code vs per-rule opt-in | Per-rule `contexts: ['text','code']` for hex/CMP/page; structural markdown outside code; fenced blocks always opaque | 100% of CMP ids and ~78% of hex tokens are backticked; a text-only rule is nearly a no-op. |
+| **Dialog vs custom drawer** | Native `<dialog>` + `showModal()` vs `div[role=dialog]` + hand-rolled trap | Native `<dialog>` | Platform supplies focus trap, inertness, Esc and top layer; a hand-rolled trap is 80+ lines with many edge cases. |
+| **Dismiss history** | Guarded `history.back()` vs `replaceState(base)` | Guarded `history.back()` when `history.state.kdReader`, else `replaceState`; route-driven closes never write history | Back must not reopen the drawer, and a cold deep link must not leave the site. The simpler `replaceState` is an acceptable fallback. |
+| **Reader corpus** | `root` README + `references/INDEX.md` + theme READMEs vs theme READMEs only | Include `root` and `references`; keys `root`, `references`, `<folder>` | The root hero links both; excluding them leaves markdown links unhandled. Key spelling must be fixed before routing tests. |
+| **Status rule** | Ship hook + fixture now vs defer | Ship the rule hook with a fixture OR defer to v1.3.x | The corpus has 0 status tokens today; a status badge rule matches nothing. The vocabulary must be defined before it can be meaningful. |
+| Hex rule scope | Table cells only vs all text+code | All text+code, per STACK | Table-only covers 216 of 342 tokens but misses prose hex. |
+| Images | Link-only vs safe `<img>` | Link-only | 2 occurrences; reference assets are 100 MB+ and must not load in the drawer. |
+| Prompt box matching | Only `## Original Prompt` vs any prompt heading followed by a blockquote | Any heading containing "Prompt" followed by a blockquote | `first_order_ui` has four additional `#### Prompt` blocks that a strict match misses. |
+| Viewer coexistence | Keep viewer open under drawer vs mutually exclusive | Keep open under drawer, refcount lock, one Esc owner; closing the viewer is the fallback | Both are defensible; the contract must be explicit and tested. |
+| Viewer Prompt link | Intercept into the drawer vs leave as new-tab link | Intercept with `kd:reader-open` coordination, or leave it alone deliberately | It currently has `target="_blank"`; intercepting it changes behaviour and touches the frozen viewer. |
+| Section grammar | `#readme/<key>/<section>` vs `#readme/<key>#anchor` | Slash form | Matches the existing `#/<folder>/<page>` grammar; do not mix forms. |
+| No-JS fallback target | Raw `README.md` vs GitHub-rendered URL | Raw README | Local, honest, no network dependency; GitHub is prettier but external. |
+| `variants.html` script-free reversal | Keep script-free vs add reader script | Add exactly one inline reader script and record the decision reversal | READ-01/04/06 require it on all 21 variants pages; the no-JS fallback preserves the original promise. |
+| Page-weight acceptance | Measure threshold | Measure at the gate; revisit per-theme drawer artifacts if root exceeds ~1 MB | The milestone accepts weight, but not unmeasured weight. |
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Zero-addition delta; MDN-verified platform APIs; repo-inspected seams (hero/card lines, closure pattern, shared version constant); Node v26.13.1 executed |
-| Features | MEDIUM (HIGH local / MEDIUM conventions) | DISC-01/02/04 HIGH (grounded in shipped v1.0/v1.1 artifacts); DISC-03 behaviour contract MEDIUM–HIGH — well-corroborated by NN/g, DWP, Apple HIG, but no user testing exists for this site; widget choices are judgement fitted to local data |
-| Architecture | HIGH | All integration seams read directly from `scripts/` with line refs; MEDIUM only on filter control copy (UI-spec territory) |
-| Pitfalls | HIGH (local) / MEDIUM–HIGH (generic a11y) | Every critical pitfall traced to current renderer/test code; MDN-verified accessibility claims |
-| **Overall** | **HIGH** | Four independent files converge on the spine; disagreements were detail-level and are resolved above with dissent recorded |
+| Stack | HIGH | Zero-dependency facts, MDN platform behaviour and corpus measurements verified directly; MEDIUM only for client-history edge cases and page-weight inflation estimates. |
+| Features | HIGH for repo facts and standards (APG, MDN, NN/g); LOW for visitor behaviour | No user testing or analytics exists for this site; behavioural expectations are convention-backed, not measured. |
+| Architecture | HIGH for pipeline facts and integration seams (read from `scripts/`); MEDIUM for script composition details and page weight | Rendered-HTML inflation (1.5–2.2×) is an estimate to be measured at the gate. |
+| Pitfalls | HIGH for this-system pitfalls traced to real code/corpus; MEDIUM for browser/assistive-tech behaviour | MDN-level claims for `inert`, scroll behaviour, dialog semantics; no AT testing yet. |
+
+**Overall confidence:** HIGH that the recommended approach is correct and feasible; MEDIUM on the exact client-history semantics, page weight and AT experience until implemented and tested.
 
 ### Gaps to Address
 
-- **Publish state of `catalogue.json`** (Decision 2 escape-hatch trigger): expected unpublished per STATE.md, but planner must confirm at plan time; if published, execute the split-constant `"1.1"` path instead — budget it in Phase 1 either way (one-line check, divergent cost).
-- **Hero Themes destination + label** (Decision 1): product call (`#grid`/"Browse themes" vs omission), plus the `parseHash`-null safety test over HTTP. Blocks only Phase 2's hero half; Components anchor and card links are unblocked.
-- **Description in the filter haystack?** Default OUT per spec; if IN, generated `data-search` + honest placeholder + fixture test. Decide in Phase 3 UI-spec; data placement unchanged either way.
-- **Status widget: `<select>` (resolved default) vs FEATURES' pressed-button group** with facet counts — either is compliant if labelled; pick in UI-spec and record. Also: `<noscript>` vs hidden-attr toolbars is resolved (hidden-attr), but CSS-lock compliance for control styles must be checked against `components.test.mjs` locks during planning, not discovered in execution.
-- **No user testing / no browser-verified filter behaviour:** all focus live-region, and `[hidden]`-vs-flex claims are convention+MDN-backed; Phase 3 must include JS-disabled, keyboard-only, and HTTP-server passes in UAT (PITFALLS "Looks Done But Isn't" checklist is the acceptance list).
+- **Page weight:** rendered README inflation is estimated, not measured. Measure `index.html` and `components.html` sizes at the gate; if root exceeds ~1 MB, revisit a per-theme drawer artifact split in a later milestone.
+- **Status vocabulary:** no status tokens exist in READMEs today. Define the vocabulary or defer the rule; do not invent statuses.
+- **Client-history semantics:** the Back/Forward matrix (open → Back, open → close → Back, viewer + drawer, cold deep link) must be written down before Phase 5 and tested at the gate.
+- **Viewer coexistence:** decide whether the viewer stays open under the drawer; whichever choice, one Esc owner and a refcounted scroll lock are mandatory.
+- **Focus restoration:** `showModal()` documents initial focus but not restoration; add a `lastFocus.focus()` fallback if UAT shows otherwise.
+- **Assistive-tech behaviour:** dialog announcement, focus trapping and table navigation have not been tested with a screen reader; include a manual pass at the gate.
+- **Section anchors:** the two existing fragments (`README.md#the-prompt-formula`, `folder/README.md#original-prompt`) must resolve; an optional `validate` check could enforce that every `data-readme-section` has a matching heading slug.
+- **Two parsers disagree:** the component index's `parseReadmeComponents()` and the reader's markdown parser interpret the same CMP tables; share the block/table scanner at least, and pin the four pipe-bearing rows in tests.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Repo inspection (all four files, 2026-12-07): `scripts/lib/render.mjs` (hero nav, conditional badge, `CLIENT_JS` apply/hash router, `.card[hidden]`), `components.mjs` (`renderRow` fallback, sections, CSS locks, counts), `catalogue.mjs` (frozen `"1.0"` envelope, shared `PUBLIC_SCHEMA_VERSION`, freeze-until-first-push comment), `artifacts.mjs` (25-artifact map, closure guard, byte-compare), `catalog.mjs` (index-before-artifacts seam); tests pinning current behaviour; `.planning/PROJECT.md` (v1.2 targets, CATL-17) + `.planning/STATE.md` (nothing pushed yet, 203 records, 151-test suite); shipped `catalogue.json`/`components.json`/`components.html`/`gundam_ui/variants.html`; `node --version` → v26.13.1
-- MDN — `HTMLElement.hidden`, `input` event, `aria-live`/`status` role, `<input type="search">`, `<iframe>`/`requestFullscreen`/History API (v1.0 background), `setTimeout` (debounce comparison): https://developer.mozilla.org — HIGH
-- GitHub Docs — Pages limits/publishing/Jekyll (inherited stack, unchanged); Semantic Versioning 2.0.0 (additive-field analogue): https://docs.github.com , https://semver.org — HIGH
+- MDN — `<dialog>`, `showModal()`, `close()`, `<template>`, History API, `inert`, `overscroll-behavior`: platform semantics, inertness, Esc/cancel/close, `::backdrop`, `@starting-style`
+- W3C WAI-ARIA APG — Dialog (Modal) Pattern: focus enters, Tab containment, Esc closes, focus returns to invoker, `aria-labelledby`
+- NN/g — Modal & Nonmodal Dialogs: when to use each (HIGH for the distinction, MEDIUM for applying it here)
+- CommonMark and GitHub Flavored Markdown specs: block/inline precedence, tables, pipe splitting, autolinks, backslash escapes
+- Repository evidence: `scripts/lib/render.mjs`, `variants.mjs`, `components.mjs`, `artifacts.mjs`, `catalog.mjs`, `validate.mjs`, the test suite, and a direct scan of all 22 committed READMEs (2026-12-07)
+- Local Node check (v26.13.1): no built-in markdown module
 
 ### Secondary (MEDIUM confidence)
-- NN/g — Information Scent (2020), Better Link Labels / 4 Ss (2019), Designing Empty States (2021), User Intent Affects Filter Design (2016); Apple HIG — Search fields; DWP Design System — filter component design notes (count/applied/clear anatomy, three states); Algolia InstantSearch conditional-display docs: https://www.nngroup.com , https://developer.apple.com , https://design-system.dwp.gov.uk — MEDIUM–HIGH (primary pages fetched; behaviour conventional, not measured on this site)
+- Browser/AT behaviour around `inert`, scroll locking on iOS, `@starting-style`/`allow-discrete` support, `closedby` support (not assumed)
+- Page-weight inflation estimate 1.5–2.2× from raw README bytes (to be measured)
 
 ### Tertiary (LOW confidence)
-- UI Coach / Pencil & Paper / Interface Lab filter-UX write-ups — corroboration only; no claim rests solely on these
+- How real visitors behave: no analytics, no user testing, no search-index data exists for this site; all UX expectations are convention-backed inference.
 
 ---
 *Research completed: 2026-12-07*
-*Ready for roadmap: yes — pending recording of Decisions 1–2 in planning (consensus positions above)*
+*Ready for roadmap: yes*
