@@ -209,6 +209,71 @@ test('rendered output has exactly one composed reader script and no iframe, hand
   assert.ok(!/<dialog[\s>]/i.test(bare), 'no drawer shell without a baked README');
 });
 
+test('real variants page: one manifest-ordered template, anchor/template set equality, scoped chrome counts (D-03, D-04, D-07)', () => {
+  for (const folder of ['gundam_ui', 'wipeout_ui']) {
+    const theme = realManifest.mockups.find((m) => m.folder === folder);
+    const readme = readFileSync(join(root, folder, 'README.md'), 'utf8');
+    const html = renderVariantsPage(realManifest, theme, { [folder]: readme });
+
+    const templates = [...html.matchAll(/<template data-readme="([^"]+)"/g)];
+    assert.equal(templates.length, 1, 'exactly one template');
+    assert.equal(templates[0][1], folder, 'template key is the folder');
+    assert.ok(html.includes('data-readme-raw="README.md"'));
+
+    const storeStart = html.indexOf('<template data-readme=');
+    const storeEnd = html.indexOf('</template>') + '</template>'.length;
+    const dialogStart = html.indexOf('<dialog');
+    assert.ok(storeStart > html.lastIndexOf('</div>', storeStart), 'store sits after the page content');
+    assert.equal(html.slice(storeEnd, dialogStart), '\n', 'templates are separated from the shell by whitespace only');
+    assert.ok(dialogStart < html.indexOf('<script'), 'shell precedes the script');
+
+    const anchorKeys = new Set([...html.matchAll(/[ ]data-readme="([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual([...anchorKeys], [folder], 'anchor set equals the template key set');
+    const anchorTags = [...html.matchAll(/<a [^>]*data-readme="[^"]+"[^>]*>/g)].map((m) => m[0]);
+    assert.equal(anchorTags.length, 1 + theme.pages.length, 'header link plus one per row');
+    for (const tag of anchorTags) assert.ok(/\shref="README\.md"/.test(tag), 'every anchor keeps its raw href');
+
+    const chrome = html.slice(0, storeStart);
+    assert.equal(matchesOf(chrome, /<h1\b/g).length, 1, 'chrome has exactly one h1');
+    assert.equal(countOf(chrome, esc(theme.prompt)), 1, 'theme prompt once in chrome (templates legitimately repeat it)');
+  }
+});
+
+test('variants link base is the page depth: README links render unprefixed inside the folder (PITFALLS 5)', () => {
+  const e = entry();
+  const readme = '# Demo\n\n[ref](references/a.jpg)\n\n![img](references/b.jpg)\n';
+  const html = renderVariantsPage(manifestOf(e), e, { demo_ui: readme });
+  const store = html.slice(html.indexOf('<template data-readme='), html.indexOf('</template>'));
+  assert.ok(store.includes('href="references/a.jpg"'), 'relative link stays page-relative');
+  assert.ok(store.includes('class="md-img" href="references/b.jpg"'), 'image link stays page-relative');
+  assert.ok(!store.includes('demo_ui/references/'), 'never re-prefixed from inside the folder');
+});
+
+test('variants determinism and escape: stable bytes, order-independent corpus, no template breakout (D-04)', () => {
+  const gundam = realManifest.mockups.find((m) => m.folder === 'gundam_ui');
+  const wipeout = realManifest.mockups.find((m) => m.folder === 'wipeout_ui');
+  const gundamText = readFileSync(join(root, 'gundam_ui', 'README.md'), 'utf8');
+  const wipeoutText = readFileSync(join(root, 'wipeout_ui', 'README.md'), 'utf8');
+  const first = renderVariantsPage(realManifest, gundam, { gundam_ui: gundamText, wipeout_ui: wipeoutText });
+  assert.equal(
+    renderVariantsPage(realManifest, gundam, { gundam_ui: gundamText, wipeout_ui: wipeoutText }),
+    first,
+    'two renders are byte-identical',
+  );
+  assert.equal(
+    renderVariantsPage(realManifest, gundam, { wipeout_ui: wipeoutText, gundam_ui: gundamText }),
+    first,
+    'corpus insertion order does not change bytes',
+  );
+
+  const hostile = '# Evil\n\n</template><script>alert(1)</script>\n';
+  const e = entry();
+  const html = renderVariantsPage(manifestOf(e), e, { demo_ui: hostile });
+  const store = html.slice(html.indexOf('<template data-readme='), html.indexOf('</template>') + 11);
+  assert.equal(countOf(store, '</template>'), 1, 'exactly one closing template tag');
+  assert.ok(!/<script/i.test(store), 'no raw script inside the store');
+});
+
 test('link strings are exact: Preview ../index.html#/, Open bare, README, back (D-05..D-07)', () => {
   const e = entry({
     pages: [

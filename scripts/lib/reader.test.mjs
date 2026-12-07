@@ -384,3 +384,15 @@ test('readmeAnchorAttrs: gated on the baked set, escaped, section only when non-
   assert.equal(readmeAnchorAttrs('gundam_ui', '', new Set()), '');
   assert.equal(readmeAnchorAttrs('gundam_ui', '', ['gundam_ui']), '', 'only a Set counts');
 });
+
+test('readmeTemplateEntries: never mutates its inputs and two calls are deep-equal', () => {
+  const keys = ['b_ui', 'a_ui'];
+  const corpus = { a_ui: '# A\n', b_ui: '# B\n' };
+  const keysCopy = [...keys];
+  const corpusCopy = { ...corpus };
+  const first = readmeTemplateEntries(keys, corpus);
+  const second = readmeTemplateEntries(keys, corpus);
+  assert.deepEqual(first, second);
+  assert.deepEqual(keys, keysCopy, 'keys array untouched');
+  assert.deepEqual(corpus, corpusCopy, 'corpus object untouched');
+});

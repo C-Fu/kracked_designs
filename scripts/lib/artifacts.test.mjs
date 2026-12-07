@@ -127,6 +127,27 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   }
 });
 
+test('the readme corpus reaches the variants render closure and leaves both JSON envelopes deep-equal (D-07)', () => {
+  const manifest = { schemaVersion: 1, mockups: [entry()] };
+  const fixtureIndex = buildComponentIndex(manifest, { readmeTexts: {}, pageTexts: {} });
+  const readmes = { demo_ui: '# Demo\n\n## Original Prompt\n\n> prompt text\n' };
+  const before = expectedArtifacts(manifest, fixtureIndex);
+  const after = expectedArtifacts(manifest, fixtureIndex, readmes);
+  assert.deepEqual(after.map((a) => a.path), before.map((a) => a.path));
+
+  const variants = after.find((a) => a.path === 'demo_ui/variants.html').render(manifest);
+  assert.ok(variants.includes('<template data-readme="demo_ui"'), 'variants bakes its theme README');
+  assert.ok(variants.includes('id="original-prompt"'), 'template carries rendered heading ids');
+
+  for (const path of ['catalogue.json', 'components.json']) {
+    assert.equal(
+      after.find((a) => a.path === path).render(manifest),
+      before.find((a) => a.path === path).render(manifest),
+      `${path} is untouched by the README corpus`,
+    );
+  }
+});
+
 test('clean expected set yields zero findings', async () => {
   const root = await tempRoot();
   await writeFakeExpected(root);
