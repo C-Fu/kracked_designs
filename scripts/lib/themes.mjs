@@ -251,6 +251,51 @@ export const MATRIX = Object.freeze([
  */
 export const CONTRAST_EXEMPTIONS = Object.freeze([]);
 
+/** The ten preview-kit sections (Phase 18 roadmap): the kit side of the contract. */
+export const KIT_SECTIONS = Object.freeze([
+  'type-scale',
+  'buttons',
+  'form-controls',
+  'cards',
+  'badges-tags',
+  'data-table',
+  'header-nav',
+  'alert',
+  'empty-state',
+  'prompt-block',
+]);
+
+/**
+ * Token-pair usage per kit section: the bridge between the Phase 18 kit and
+ * MATRIX until the kit CSS exists. Every MATRIX pair appears at least once and
+ * every section uses at least one pair; the bidirectional test enforces both.
+ */
+export const KIT_USAGE = Object.freeze([
+  Object.freeze({ section: 'type-scale', pair: 'text-on-background' }),
+  Object.freeze({ section: 'type-scale', pair: 'muted-on-background' }),
+  Object.freeze({ section: 'buttons', pair: 'label-on-accent' }),
+  Object.freeze({ section: 'buttons', pair: 'focus-on-background' }),
+  Object.freeze({ section: 'form-controls', pair: 'text-on-surface' }),
+  Object.freeze({ section: 'form-controls', pair: 'border-on-background' }),
+  Object.freeze({ section: 'form-controls', pair: 'focus-on-background' }),
+  Object.freeze({ section: 'cards', pair: 'text-on-surface' }),
+  Object.freeze({ section: 'cards', pair: 'muted-on-surface' }),
+  Object.freeze({ section: 'cards', pair: 'border-on-background' }),
+  Object.freeze({ section: 'badges-tags', pair: 'accent-on-background' }),
+  Object.freeze({ section: 'badges-tags', pair: 'label-on-accent' }),
+  Object.freeze({ section: 'data-table', pair: 'text-on-surface' }),
+  Object.freeze({ section: 'data-table', pair: 'muted-on-surface' }),
+  Object.freeze({ section: 'data-table', pair: 'border-on-background' }),
+  Object.freeze({ section: 'header-nav', pair: 'text-on-background' }),
+  Object.freeze({ section: 'header-nav', pair: 'accent-on-background' }),
+  Object.freeze({ section: 'alert', pair: 'accent-on-background' }),
+  Object.freeze({ section: 'alert', pair: 'label-on-accent' }),
+  Object.freeze({ section: 'empty-state', pair: 'muted-on-background' }),
+  Object.freeze({ section: 'empty-state', pair: 'text-on-background' }),
+  Object.freeze({ section: 'prompt-block', pair: 'text-on-surface' }),
+  Object.freeze({ section: 'prompt-block', pair: 'border-on-background' }),
+]);
+
 const round2 = (value) => Math.round(value * 100) / 100;
 
 /** Parse a validated 6-digit hex colour into sRGB channels. */

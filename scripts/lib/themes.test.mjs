@@ -19,6 +19,8 @@ import {
   contrastRatio,
   checkContrast,
   CONTRAST_EXEMPTIONS,
+  KIT_SECTIONS,
+  KIT_USAGE,
   validateThemeShape,
   validateThemeFile,
   loadThemes,
@@ -308,6 +310,32 @@ test('real exemption entries are well formed', () => {
     assert.ok(typeof exemption.reason === 'string' && exemption.reason.length > 0);
     assert.equal(Math.round(exemption.ratio * 100) / 100, exemption.ratio);
   }
+});
+
+test('kit matrix is bidirectional', () => {
+  const matrixIds = MATRIX.map((pair) => pair.id);
+  const usagePairs = new Set(KIT_USAGE.map((usage) => usage.pair));
+  for (const id of matrixIds) assert.ok(usagePairs.has(id), `matrix pair ${id} has no kit usage`);
+  for (const usage of KIT_USAGE) assert.ok(matrixIds.includes(usage.pair), `kit pair ${usage.pair} is not in MATRIX`);
+  assert.deepEqual([...usagePairs].sort(), [...matrixIds].sort(), 'MATRIX ids and kit pair ids must be the same set');
+
+  const sectionPairs = KIT_USAGE.map((usage) => `${usage.section}\u0000${usage.pair}`);
+  assert.equal(new Set(sectionPairs).size, sectionPairs.length, 'duplicate section+pair record');
+
+  const sections = new Set(KIT_USAGE.map((usage) => usage.section));
+  for (const section of KIT_SECTIONS) assert.ok(sections.has(section), `section ${section} has no usage`);
+  for (const section of sections) assert.ok(KIT_SECTIONS.includes(section), `unknown section ${section}`);
+
+  const tokenUnion = new Set(MATRIX.flatMap((pair) => [pair.fg, pair.bg]));
+  assert.deepEqual([...tokenUnion].sort(), [
+    'accent',
+    'accentAlt',
+    'background',
+    'border',
+    'surface',
+    'text',
+    'textMuted',
+  ]);
 });
 
 test('validateThemeFile aggregates contrast findings into one ThemeError', () => {
