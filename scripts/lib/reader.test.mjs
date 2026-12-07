@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript, READER_CORE_JS } from './reader.mjs';
+import { READER_CSS, renderReaderShell, renderTemplateStore, inlineScript, READER_CORE_JS, README_ROUTE_JS } from './reader.mjs';
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS } from './markdown.mjs';
+import { COMPONENTS_FILTER_JS } from './components.mjs';
 
 /** Every rule selector in a CSS string, comma-separated parts flattened. */
 function ruleSelectors(css) {
@@ -236,4 +237,51 @@ test('READER_CORE_JS: three states, DOM-built copy and scheme-checked hrefs (D-0
   assert.ok(READER_CORE_JS.includes('/^https?$/i'));
   assert.ok(READER_CORE_JS.includes('querySelectorAll("[id]")'));
   assert.ok(!/querySelector\([^)]*decodeURIComponent/.test(READER_CORE_JS));
+});
+
+test('README_ROUTE_JS: readme-only parse, guarded decode, popstate only, no history writes', () => {
+  assert.doesNotThrow(() => new Function(README_ROUTE_JS));
+  assert.match(README_ROUTE_JS, /^\(function \(\) \{/);
+  assert.ok(README_ROUTE_JS.includes('popstate'));
+  assert.ok(README_ROUTE_JS.includes('#readme\\/'));
+  assert.ok(README_ROUTE_JS.includes('decodeURIComponent'));
+  assert.ok(README_ROUTE_JS.includes('try {'));
+  assert.doesNotMatch(README_ROUTE_JS, /history\.|pushState|replaceState|hashchange|location\.hash\s*=/);
+  assert.doesNotMatch(README_ROUTE_JS, /window\.[A-Za-z_$]+\s*=/);
+});
+
+test('READER_CORE_JS: route events bridge through the DOM and opening announces kd:reader-open', () => {
+  assert.ok(READER_CORE_JS.includes('addEventListener("kd:reader-route"'));
+  assert.ok(READER_CORE_JS.includes('addEventListener("kd:reader-route-close"'));
+  assert.ok(READER_CORE_JS.includes('new CustomEvent("kd:reader-open"'));
+});
+
+test('inlineScript: core composes before the route glue into exactly one script', () => {
+  const out = inlineScript(READER_CORE_JS, README_ROUTE_JS);
+  assert.equal((out.match(/<script/g) || []).length, 1);
+  assert.equal((out.match(/<\/script>/g) || []).length, 1);
+  assert.ok(out.indexOf(READER_CORE_JS) < out.indexOf(README_ROUTE_JS));
+});
+
+test('reader and components filter coexist as separate IIFEs with no shared state (D-07)', () => {
+  for (const script of [READER_CORE_JS, README_ROUTE_JS, COMPONENTS_FILTER_JS]) {
+    assert.doesNotMatch(script, /window\.[A-Za-z_$]+\s*=/);
+  }
+  for (const id of [
+    'filter-bar',
+    'component-search',
+    'component-theme',
+    'component-status',
+    'filter-clear',
+    'filter-count',
+    'filter-live',
+    'filter-empty',
+    'filter-empty-echo',
+    'filter-empty-clear',
+  ]) {
+    assert.ok(!READER_CORE_JS.includes(id), `reader core references ${id}`);
+  }
+  for (const id of ['reader-title', 'reader-badge', 'reader-close', 'reader-body', 'kd:reader']) {
+    assert.ok(!COMPONENTS_FILTER_JS.includes(id), `filter references ${id}`);
+  }
 });

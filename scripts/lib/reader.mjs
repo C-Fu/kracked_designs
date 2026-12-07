@@ -260,6 +260,7 @@ export const READER_CORE_JS = String.raw`(function () {
     }
     closeBtn.focus({ preventScroll: true });
     if (section) revealSection(section);
+    document.dispatchEvent(new CustomEvent("kd:reader-open", { detail: { key: key } }));
   }
 
   function closeSurface() {
@@ -311,5 +312,46 @@ export const READER_CORE_JS = String.raw`(function () {
     openReader(anchor.getAttribute("data-readme"), anchor.getAttribute("data-readme-section") || "", anchor);
   });
 
+  document.addEventListener("kd:reader-route", function (e) {
+    var detail = e.detail || {};
+    openReader(detail.key, detail.section || "", null);
+  });
+
+  document.addEventListener("kd:reader-route-close", function () {
+    closeSurface();
+  });
+
   closeBtn.addEventListener("click", closeSurface);
+})();`;
+
+/**
+ * Readme-only route glue - one IIFE: parse #readme/<key>[/<section>], bridge to
+ * the core over DOM events and listen to popstate only. Writes no history.
+ */
+export const README_ROUTE_JS = String.raw`(function () {
+  "use strict";
+  var dialog = document.getElementById("reader");
+  if (!dialog) return;
+
+  function parseReaderHash(hash) {
+    var m = /^#readme\/([^/]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    try {
+      return { key: decodeURIComponent(m[1]), section: m[2] ? decodeURIComponent(m[2]) : "" };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function route() {
+    var target = parseReaderHash(location.hash);
+    if (!target) {
+      if (dialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: target }));
+  }
+
+  window.addEventListener("popstate", route);
+  route();
 })();`;
