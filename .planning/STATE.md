@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
 status: planning
-last_updated: "2026-12-07T01:59:09.945Z"
+last_updated: "2026-12-07T10:45:51.305Z"
 last_activity: 2026-12-07
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Milestone v1.2 complete — next milestone not yet defined (`/gsd-new-milestone`).
+**Current focus:** Milestone v1.3 Reader — Phase 12 ready to plan.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-07 — Milestone v1.3 started
+Phase: 12 (1 of 4 in v1.3) — Markdown Renderer & Rule Map
+Plan: 0 of 0 (not yet planned)
+Status: Ready to plan
+Last activity: 2026-12-07 — v1.3 roadmap created (Phases 12–15)
 
 ## Performance Metrics
 
@@ -79,6 +79,7 @@ Last activity: 2026-12-07 — Milestone v1.3 started
 - **v1.2 — catalogue-only schema 1.1** (`CATL-21`): `catalogue.json` proved already published at 1.0, so `componentCount` shipped under split per-file constants (`CATALOGUE_SCHEMA_VERSION` 1.1, `PUBLIC_SCHEMA_VERSION` never bumped); threaded fail-fast from the single components parse; `components.json` stays 1.0 and byte-identical.
 - **v1.2 — root discovery** (`CATL-19`/`CATL-20`): plain server-rendered hero anchors plus an unconditional sibling variants anchor on every live card (21 + noscript twins); no new landing artifact; the frozen hash router was proven over real HTTP (S1–S5 exact; S6 back-hash deviation accepted as deterministic `close()` behaviour).
 - **v1.2 — components filter** (`CATL-17`): one guarded inline classic script over generator-emitted `data-*` attributes; toolbar stays `hidden` until the wiring is verified; no `fetch`, `innerHTML`, or history writes; the full list remains with JS off.
+- **v1.3 roadmap** (Phases 12–15, coarse): renderer → drawer component → baked integration → routing. Reachable-set baking (root = linked READMEs + root README + `references/INDEX.md`; components = the 18 record-bearing theme READMEs; variants = its own theme), native `<dialog>` + `showModal()`, push-on-open with a state-guarded `history.back()` dismiss, CMP/hex rules opt into inline code spans while fences stay opaque, `catalogue.json` + `components.json` byte-identical as regression proof, page weight measured at the Phase 14 gate.
 
 ### Pending Todos
 
@@ -110,7 +111,7 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 ## Session Continuity
 
 **Last session:** 2026-12-07
-**Stopped at:** Milestone v1.2 completed and archived
+**Stopped at:** v1.3 roadmap created (Phases 12–15)
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -124,5 +125,5 @@ Items accepted as tech debt at the v1.1/v1.2 closes (2026-12-07), most recent fi
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd-new-milestone` (questioning → research → requirements → roadmap).
+- Start Phase 12 with `/gsd-plan-phase 12` (Markdown Renderer & Rule Map).
 - Publishing remains: push `master`, set the GitHub default branch and Pages source, rotate the PAT (see Blockers/Concerns).

@@ -73,23 +73,23 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| READ-01 | TBD | Pending |
-| READ-02 | TBD | Pending |
-| READ-03 | TBD | Pending |
-| REND-01 | TBD | Pending |
-| REND-02 | TBD | Pending |
-| REND-03 | TBD | Pending |
-| BAKE-01 | TBD | Pending |
-| BAKE-02 | TBD | Pending |
-| ROUT-01 | TBD | Pending |
-| ROUT-02 | TBD | Pending |
-| ROUT-03 | TBD | Pending |
+| READ-01 | Phase 14 | Pending |
+| READ-02 | Phase 13 | Pending |
+| READ-03 | Phase 13 | Pending |
+| REND-01 | Phase 12 | Pending |
+| REND-02 | Phase 12 | Pending |
+| REND-03 | Phase 13 | Pending |
+| BAKE-01 | Phase 14 | Pending |
+| BAKE-02 | Phase 14 | Pending |
+| ROUT-01 | Phase 15 | Pending |
+| ROUT-02 | Phase 15 | Pending |
+| ROUT-03 | Phase 15 | Pending |
 
 **Coverage:**
 - v1 requirements: 11 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 11 (expected until roadmap)
+- Mapped to phases: 11
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-07*
-*Last updated: 2026-12-07 after v1.3 definition*
+*Last updated: 2026-12-07 after v1.3 roadmap (Phases 12–15)*
