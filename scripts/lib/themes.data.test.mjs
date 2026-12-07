@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import {
   TOKEN_KEYS,
   TOKEN_SPEC,
+  ThemeError,
   loadThemes,
   validateThemeFile,
   themeEntries,
@@ -103,4 +104,71 @@ test('no two themes are token-identical', () => {
     TOKEN_KEYS.map((token) => tokens[token]).join('\u0000'),
   );
   assert.equal(new Set(signatures).size, signatures.length);
+});
+
+test('a broken copy fails with a named finding', () => {
+  const rows = [
+    {
+      name: 'token removed',
+      mutate: (copy) => {
+        delete copy.themes.gundam_ui.radius;
+      },
+      patterns: [/gundam_ui/, /radius/],
+    },
+    {
+      name: 'token added',
+      mutate: (copy) => {
+        copy.themes.gundam_ui.shadow = '#000000';
+      },
+      patterns: [/gundam_ui/, /shadow/],
+    },
+    {
+      name: 'value corrupted',
+      mutate: (copy) => {
+        copy.themes.gundam_ui.background = '#fff';
+      },
+      patterns: [/gundam_ui/, /background/],
+    },
+    {
+      name: 'theme missing',
+      mutate: (copy) => {
+        delete copy.themes.gundam_ui;
+      },
+      patterns: [/gundam_ui/],
+    },
+    {
+      name: 'seed theme added',
+      mutate: (copy) => {
+        copy.themes.abstract_brutalist_ui = structuredClone(copy.themes.imperial_ui);
+      },
+      patterns: [/abstract_brutalist_ui/],
+    },
+  ];
+  for (const row of rows) {
+    const copy = structuredClone(themesFile);
+    row.mutate(copy);
+    assert.throws(
+      () => validateThemeFile(copy, manifest),
+      (err) => err instanceof ThemeError && row.patterns.every((pattern) => pattern.test(err.message)),
+      row.name,
+    );
+  }
+});
+
+test('themes.json is canonical deterministic bytes', async () => {
+  const raw = await readFile(join(root, 'themes.json'), 'utf8');
+  assert.ok(!raw.includes('\r'), 'no CR');
+  assert.ok(!raw.startsWith('\uFEFF'), 'no BOM');
+  assert.equal(JSON.stringify(JSON.parse(raw), null, 2) + '\n', raw);
+  const parsed = JSON.parse(raw);
+  assert.deepEqual(Object.keys(parsed), ['defaultTheme', 'themes']);
+  assert.deepEqual(Object.keys(parsed.themes), themeEntries(manifest, parsed).map((entry) => entry.key));
+  for (const [key, tokens] of Object.entries(parsed.themes)) {
+    assert.deepEqual(Object.keys(tokens), [...TOKEN_KEYS], key);
+    for (const token of TOKEN_KEYS) {
+      if (TOKEN_SPEC[token].kind === 'color') {
+        assert.equal(tokens[token], tokens[token].toLowerCase(), `${key}.${token}`);
+      }
+    }
+  }
 });
