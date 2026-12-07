@@ -64,7 +64,7 @@ Archive: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md) · [milestones
 **Milestone Goal:** Every markdown link on the generated catalogue surfaces opens in place — a right-hand sidebar drawer showing the README rendered as styled HTML, deep-linkable, with no server round-trip.
 
 - [x] **Phase 12: Markdown Renderer & Rule Map** - One pure renderer turns every house README into fully escaped HTML and applies the special-styling rule map without corrupting markup (completed 2026-12-07)
-- [ ] **Phase 13: Reader Drawer Component** - A shared right-edge `<dialog>` drawer shows baked READMEs accessibly, with single-owner refcounted scroll lock, focus and Esc
+- [x] **Phase 13: Reader Drawer Component** - A shared right-edge `<dialog>` drawer shows baked READMEs accessibly, with single-owner refcounted scroll lock, focus and Esc (completed 2026-12-07)
 - [ ] **Phase 14: Baked Integration Across 23 Pages** - Every generated page bakes its reachable READMEs and ships the one shared reader, so every markdown link opens in place with a no-JS fallback
 - [ ] **Phase 15: Deep-Link Routing & History** - Reader views become shareable routes with coherent Back/Forward, cold-load seeding and safe fallbacks
 
@@ -155,7 +155,7 @@ Archive: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 12. Markdown Renderer & Rule Map | 3/3 | Complete    | 2026-12-07 |
-| 13. Reader Drawer Component | TBD | Not started | - |
+| 13. Reader Drawer Component | 2/2 | Complete    | 2026-12-07 |
 | 14. Baked Integration Across 23 Pages | TBD | Not started | - |
 | 15. Deep-Link Routing & History | TBD | Not started | - |
 

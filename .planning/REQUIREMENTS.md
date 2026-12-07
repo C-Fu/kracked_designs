@@ -10,14 +10,14 @@ Requirements for milestone v1.3 Reader. Each maps to roadmap phases (numbering c
 ### Reader Drawer
 
 - [ ] **READ-01**: Every page-level markdown link on all 23 generated HTML pages (root `index.html`, 21 `<folder>/variants.html`, `components.html`) is a real anchor with `data-readme` that opens the target README in the drawer in place; with JavaScript disabled the same anchor still navigates to the raw markdown file (no dead links, no JS-only affordance)
-- [ ] **READ-02**: The drawer is a native `<dialog>` opened with `showModal()` and styled as a right-edge drawer (full-width sheet on mobile) with a labelled heading; it dismisses via close button, Esc, and backdrop click, traps focus while open, restores focus to the triggering link on close, and keeps the rendered column readable (tables/code scroll within the drawer, never blow out the page)
-- [ ] **READ-03**: Scroll lock and overlay ownership are single-owner and refcounted: if the iframe viewer is open underneath, the drawer owns Esc/focus/scroll-lock while open and the viewer resumes cleanly after; the components filter and the drawer share no mutable globals
+- [x] **READ-02**: The drawer is a native `<dialog>` opened with `showModal()` and styled as a right-edge drawer (full-width sheet on mobile) with a labelled heading; it dismisses via close button, Esc, and backdrop click, traps focus while open, restores focus to the triggering link on close, and keeps the rendered column readable (tables/code scroll within the drawer, never blow out the page)
+- [x] **READ-03**: Scroll lock and overlay ownership are single-owner and refcounted: if the iframe viewer is open underneath, the drawer owns Esc/focus/scroll-lock while open and the viewer resumes cleanly after; the components filter and the drawer share no mutable globals
 
 ### Markdown Rendering
 
 - [x] **REND-01**: One pure renderer produces the house README subset (headings, paragraphs, tables, blockquotes, fenced/inline code, bold/italic, ordered/unordered lists, hr, links, link-only images) with every text and attribute context fully escaped, no raw HTML passthrough, deterministic output, and CRLF/BOM-normalised input
 - [x] **REND-02**: An extensible ordered rule map applies special treatments after escaping and never corrupts markup: the prompt box styles every prompt heading (`## Original Prompt` and `first_order_ui`'s `#### Prompt` blocks), hex `#RRGGBB` tokens become color chips anywhere in text or inline code (table cells additionally tinted), CMP ids become pills, and status/page-path rules ship as hooks with fixtures; fenced code blocks are always opaque; a rule never changes a record's textContent
-- [ ] **REND-03**: Rendered READMEs are typographically readable inside the narrow drawer: table and code overflow scrolls locally, long unbroken strings wrap, heading hierarchy is visually distinct within the drawer without leaking global page styles
+- [x] **REND-03**: Rendered READMEs are typographically readable inside the narrow drawer: table and code overflow scrolls locally, long unbroken strings wrap, heading hierarchy is visually distinct within the drawer without leaking global page styles
 
 ### Baked Integration
 
@@ -74,11 +74,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | READ-01 | Phase 14 | Pending |
-| READ-02 | Phase 13 | Pending |
-| READ-03 | Phase 13 | Pending |
+| READ-02 | Phase 13 | Complete |
+| READ-03 | Phase 13 | Complete |
 | REND-01 | Phase 12 | Complete |
 | REND-02 | Phase 12 | Complete |
-| REND-03 | Phase 13 | Pending |
+| REND-03 | Phase 13 | Complete |
 | BAKE-01 | Phase 14 | Pending |
 | BAKE-02 | Phase 14 | Pending |
 | ROUT-01 | Phase 15 | Pending |
