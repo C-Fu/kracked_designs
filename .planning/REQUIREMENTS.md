@@ -15,8 +15,8 @@ Requirements for milestone v1.3 Reader. Each maps to roadmap phases (numbering c
 
 ### Markdown Rendering
 
-- [ ] **REND-01**: One pure renderer produces the house README subset (headings, paragraphs, tables, blockquotes, fenced/inline code, bold/italic, ordered/unordered lists, hr, links, link-only images) with every text and attribute context fully escaped, no raw HTML passthrough, deterministic output, and CRLF/BOM-normalised input
-- [ ] **REND-02**: An extensible ordered rule map applies special treatments after escaping and never corrupts markup: the prompt box styles every prompt heading (`## Original Prompt` and `first_order_ui`'s `#### Prompt` blocks), hex `#RRGGBB` tokens become color chips anywhere in text or inline code (table cells additionally tinted), CMP ids become pills, and status/page-path rules ship as hooks with fixtures; fenced code blocks are always opaque; a rule never changes a record's textContent
+- [x] **REND-01**: One pure renderer produces the house README subset (headings, paragraphs, tables, blockquotes, fenced/inline code, bold/italic, ordered/unordered lists, hr, links, link-only images) with every text and attribute context fully escaped, no raw HTML passthrough, deterministic output, and CRLF/BOM-normalised input
+- [x] **REND-02**: An extensible ordered rule map applies special treatments after escaping and never corrupts markup: the prompt box styles every prompt heading (`## Original Prompt` and `first_order_ui`'s `#### Prompt` blocks), hex `#RRGGBB` tokens become color chips anywhere in text or inline code (table cells additionally tinted), CMP ids become pills, and status/page-path rules ship as hooks with fixtures; fenced code blocks are always opaque; a rule never changes a record's textContent
 - [ ] **REND-03**: Rendered READMEs are typographically readable inside the narrow drawer: table and code overflow scrolls locally, long unbroken strings wrap, heading hierarchy is visually distinct within the drawer without leaking global page styles
 
 ### Baked Integration
@@ -76,8 +76,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | READ-01 | Phase 14 | Pending |
 | READ-02 | Phase 13 | Pending |
 | READ-03 | Phase 13 | Pending |
-| REND-01 | Phase 12 | Pending |
-| REND-02 | Phase 12 | Pending |
+| REND-01 | Phase 12 | Complete |
+| REND-02 | Phase 12 | Complete |
 | REND-03 | Phase 13 | Pending |
 | BAKE-01 | Phase 14 | Pending |
 | BAKE-02 | Phase 14 | Pending |
