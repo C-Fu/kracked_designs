@@ -219,6 +219,88 @@ export function validateTheme(themeKey, tokens) {
   return true;
 }
 
+/** WCAG 2.2 contrast thresholds by usage role (D-02). */
+export const ROLE_THRESHOLDS = Object.freeze({
+  'body-text': 4.5,
+  'large-text': 3,
+  'ui-component': 3,
+  'focus-indicator': 3,
+});
+
+/**
+ * The preview kit's token-pair usage matrix (D-01): exactly the pairs the kit
+ * renders, each with its usage role. `minRatio` is the role threshold, so the
+ * threshold is data rather than a guess.
+ */
+export const MATRIX = Object.freeze([
+  Object.freeze({ id: 'text-on-background', fg: 'text', bg: 'background', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'text-on-surface', fg: 'text', bg: 'surface', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'muted-on-background', fg: 'textMuted', bg: 'background', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'muted-on-surface', fg: 'textMuted', bg: 'surface', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'accent-on-background', fg: 'accent', bg: 'background', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'label-on-accent', fg: 'background', bg: 'accent', role: 'body-text', minRatio: ROLE_THRESHOLDS['body-text'] }),
+  Object.freeze({ id: 'border-on-background', fg: 'border', bg: 'background', role: 'ui-component', minRatio: ROLE_THRESHOLDS['ui-component'] }),
+  Object.freeze({ id: 'focus-on-background', fg: 'accentAlt', bg: 'background', role: 'focus-indicator', minRatio: ROLE_THRESHOLDS['focus-indicator'] }),
+]);
+
+const round2 = (value) => Math.round(value * 100) / 100;
+
+/** Parse a validated 6-digit hex colour into sRGB channels. */
+export function hexToRgb(hex) {
+  if (typeof hex !== 'string' || !HEX6_RE.test(hex.trim())) {
+    throw new ThemeError('theme-invalid-hex', `expected a 6-digit hex colour (got ${JSON.stringify(hex)})`);
+  }
+  const value = hex.trim().slice(1);
+  return {
+    r: Number.parseInt(value.slice(0, 2), 16),
+    g: Number.parseInt(value.slice(2, 4), 16),
+    b: Number.parseInt(value.slice(4, 6), 16),
+  };
+}
+
+const channelLuminance = (channel) => {
+  const s = channel / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+
+/** WCAG relative luminance of a 6-digit hex colour. */
+export function relativeLuminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+}
+
+/** WCAG contrast ratio between two 6-digit hex colours (>= 1, order-free). */
+export function contrastRatio(a, b) {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Check one theme's tokens against the contrast matrix.
+ * Returns findings in MATRIX order; `[]` means every pair passes.
+ */
+export function checkContrast(themeKey, tokens, options = {}) {
+  const matrix = options.matrix ?? MATRIX;
+  const findings = [];
+  for (const pair of matrix) {
+    const ratio = round2(contrastRatio(tokens[pair.fg], tokens[pair.bg]));
+    if (ratio < pair.minRatio) {
+      findings.push({
+        code: 'contrast-fail',
+        theme: themeKey,
+        pair: pair.id,
+        role: pair.role,
+        ratio,
+        minRatio: pair.minRatio,
+        message: `theme "${themeKey}" pair "${pair.id}" (${pair.role}): ${ratio}:1 is below ${pair.minRatio}:1`,
+      });
+    }
+  }
+  return findings;
+}
+
 /** Catalogue-visible theme folders in manifest order (total order, never locale). */
 function liveThemeFolders(manifest) {
   return [...manifest.mockups]

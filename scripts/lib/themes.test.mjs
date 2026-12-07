@@ -12,6 +12,12 @@ import {
   CSS_VARS,
   ThemeError,
   validateTheme,
+  ROLE_THRESHOLDS,
+  MATRIX,
+  hexToRgb,
+  relativeLuminance,
+  contrastRatio,
+  checkContrast,
   validateThemeShape,
   validateThemeFile,
   loadThemes,
@@ -180,6 +186,47 @@ test('shared character ban rejects injection before any grammar', () => {
     () => validateTheme('demo_ui', tokens({ background: '#ffffff;' })),
     (err) => err instanceof ThemeError && err.code === 'theme-banned-character',
   );
+});
+
+test('contrast math', () => {
+  assert.equal(relativeLuminance('#ffffff'), 1);
+  assert.equal(relativeLuminance('#000000'), 0);
+  assert.equal(contrastRatio('#000000', '#ffffff'), 21);
+  assert.equal(contrastRatio('#123456', '#abcdef'), contrastRatio('#abcdef', '#123456'));
+  assert.equal(Math.round(contrastRatio('#777777', '#ffffff') * 100) / 100, 4.48);
+  assert.deepEqual(hexToRgb('#102030'), { r: 16, g: 32, b: 48 });
+  assert.throws(() => hexToRgb('red'), (err) => err instanceof ThemeError && err.code === 'theme-invalid-hex');
+});
+
+/** Token set where every MATRIX pair passes, overridable per case. */
+function passingContrastTokens(overrides = {}) {
+  return tokens({
+    background: '#ffffff',
+    surface: '#ffffff',
+    text: '#000000',
+    textMuted: '#767676',
+    accent: '#000000',
+    accentAlt: '#767676',
+    border: '#767676',
+    ...overrides,
+  });
+}
+
+test('contrast check reports a failing pair with theme, pair, ratio and threshold', () => {
+  assert.deepEqual(checkContrast('demo_ui', passingContrastTokens()), []);
+
+  const findings = checkContrast('demo_ui', passingContrastTokens({ text: '#777777', surface: '#000000' }));
+  assert.equal(findings.length, 1);
+  const [finding] = findings;
+  assert.equal(finding.code, 'contrast-fail');
+  assert.equal(finding.pair, 'text-on-background');
+  assert.equal(finding.role, 'body-text');
+  assert.equal(finding.ratio, 4.48);
+  assert.equal(finding.minRatio, 4.5);
+  assert.match(finding.message, /demo_ui/);
+  assert.match(finding.message, /text-on-background/);
+  assert.match(finding.message, /4\.48/);
+  assert.match(finding.message, /4\.5/);
 });
 
 /** The full live theme map in manifest order, with valid tokens per theme. */
