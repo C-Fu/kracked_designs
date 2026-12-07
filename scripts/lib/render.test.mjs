@@ -5,9 +5,17 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { renderCatalogue, GENERATED_MARK } from './render.mjs';
+import { parseHash } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+
+/** The catalogue script body - the last classic inline script on the page. */
+function catalogueScript(html) {
+  const bodies = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.ok(bodies.length >= 1, 'at least one classic script');
+  return bodies[bodies.length - 1];
+}
 
 function entry(over = {}) {
   return {
@@ -271,4 +279,63 @@ test('empty corpus: no template, no dialog and exactly one classic script', () =
   assert.ok(!html.includes('<template'));
   assert.ok(!html.includes('<dialog'));
   assert.equal([...html.matchAll(/<script>/g)].length, 1, 'the catalogue script only');
+});
+
+/* --------------------------------------------------------------------------
+ * Root router contract (Phase 15, D-01/D-04/D-05/D-07/D-09).
+ * ------------------------------------------------------------------------ */
+
+test('catalogue script: the shared union parser ships verbatim (D-01)', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  assert.ok(js.includes(parseHash.toString()), 'parseHash source is embedded');
+  assert.ok(js.includes('parseHash(location.hash, byFolder)'), 'call sites pass the folder map');
+  assert.ok(!js.includes('function parseHash(hash, byFolder) {\n  function parseHash'), 'never nested twice');
+  assert.equal(countOf(js, 'function parseHash(hash, byFolder)'), 1, 'one parser only');
+});
+
+test('catalogue script: one popstate listener, no hashchange, no hash assignment (ROUT-02)', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  assert.equal(countOf(js, 'addEventListener("popstate"'), 1);
+  assert.doesNotMatch(js, /addEventListener\("hashchange"/);
+  assert.doesNotMatch(js, /location\.hash\s*=(?!=)/);
+});
+
+test('catalogue script: route never pushes and delegates the DOM close (D-04, D-07)', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  const routeFn = js.slice(js.indexOf('function route()'));
+  const routeBody = routeFn.slice(0, routeFn.indexOf('\n  }') + 4);
+  assert.doesNotMatch(routeBody, /pushState\(/, 'never push during popstate');
+  assert.ok(routeBody.includes('closeViewerDom'), 'route performs the DOM teardown');
+  assert.ok(!routeBody.includes('dismissViewer'), 'route never moves history');
+  const readmeAt = routeBody.indexOf('target.kind === "readme"');
+  const readmeBranch = routeBody.slice(readmeAt, routeBody.indexOf('} else if', readmeAt));
+  assert.ok(readmeBranch.includes('kd:reader-route'));
+  assert.ok(!readmeBranch.includes('closeViewerDom'), 'the viewer stays underneath the drawer');
+  assert.ok(
+    routeBody.indexOf('target.kind === "viewer"') < routeBody.indexOf('target.kind === "readme"'),
+    'the viewer branch precedes the readme branch (a README route never closes the viewer)',
+  );
+  assert.ok(
+    routeBody.includes('viewer.hasAttribute("data-closing")'),
+    'a dismiss-back onto a foreign hash still closes the viewer',
+  );
+});
+
+test('catalogue script: viewer session entry, guarded dismiss and base seed (D-05, D-07)', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  assert.ok(js.includes('history.replaceState({ kd: "base" }'));
+  const dismiss = js.slice(js.indexOf('function dismissViewer'));
+  const dismissBlock = dismiss.slice(0, dismiss.indexOf('\n  }') + 4);
+  assert.match(dismissBlock, /history\.state/);
+  assert.match(dismissBlock, /s\.kd === "viewer"/);
+  assert.match(dismissBlock, /s\.origin !== "seed"/);
+  assert.match(dismissBlock, /history\.back\(\)/);
+  assert.match(dismissBlock, /history\.replaceState\(\{ kd: "base" \}/);
+  assert.match(js, /vclose\.addEventListener\("click", dismissViewer\)/);
+  assert.match(js, /e\.target === viewer\) dismissViewer\(\)/);
+  assert.match(js, /else dismissViewer\(\)/, 'Esc closes the viewer through the guarded dismiss');
+  // One entry per viewer session: stepping replaces, opening from closed pushes.
+  assert.match(js, /if \(wasOpen\) history\.replaceState\(history\.state, "", url\);/);
+  assert.match(js, /else history\.pushState\(\{ kd: "viewer", origin: "push" \}, "", url\);/);
+  assert.ok(js.indexOf('if (opts.push)') < js.indexOf('vclose.focus'), 'the write happens before focus moves');
 });
