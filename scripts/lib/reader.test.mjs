@@ -180,3 +180,60 @@ test('READER_CORE_JS: no innerHTML family, no history, no globals or storage', (
   assert.doesNotMatch(READER_CORE_JS, /window\.[A-Za-z_$]+\s*=/);
   assert.doesNotMatch(READER_CORE_JS, /localStorage|sessionStorage/);
 });
+
+test('READER_CORE_JS: one overlay stack owns Esc, routed through the cancel event (D-04)', () => {
+  assert.ok(READER_CORE_JS.includes('function pushSurface('));
+  assert.ok(READER_CORE_JS.includes('function popSurface('));
+  assert.ok(READER_CORE_JS.includes('function topSurface('));
+  assert.match(
+    READER_CORE_JS,
+    /if \(!dialog\.open\) \{\s*dialog\.showModal\(\);\s*pushSurface\(\{ id: "reader", close: closeSurface \}\);\s*lockScroll\(\);/,
+  );
+  const cancel = READER_CORE_JS.slice(READER_CORE_JS.indexOf('addEventListener("cancel"'));
+  const cancelBlock = cancel.slice(0, cancel.indexOf('});') + 3);
+  assert.match(cancelBlock, /preventDefault\(\)/);
+  assert.match(cancelBlock, /topSurface\(\)/);
+  const guard = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function guardEscape'));
+  const guardBlock = guard.slice(0, guard.indexOf('\n  }') + 4);
+  assert.match(guardBlock, /stopImmediatePropagation\(\)/);
+  assert.doesNotMatch(guardBlock, /preventDefault/);
+});
+
+test('READER_CORE_JS: scroll lock is refcounted and restores the exact inline values (D-06)', () => {
+  for (const needle of [
+    'lockCount',
+    'savedOverflow',
+    'savedPadding',
+    'document.documentElement.clientWidth',
+    'overflow = "hidden"',
+    'paddingRight',
+  ]) {
+    assert.ok(READER_CORE_JS.includes(needle), `missing ${needle}`);
+  }
+  assert.match(READER_CORE_JS, /lockCount \+= 1/);
+  assert.match(READER_CORE_JS, /lockCount -= 1/);
+  assert.match(
+    READER_CORE_JS,
+    /if \(lockCount === 0\) \{\s*document\.body\.style\.overflow = savedOverflow;\s*document\.body\.style\.paddingRight = savedPadding;/,
+  );
+});
+
+test('READER_CORE_JS: backdrop closes only on dialog pointerdown + click with no selection (PITFALLS 22)', () => {
+  assert.ok(READER_CORE_JS.includes('pointerdown'));
+  assert.ok(READER_CORE_JS.includes('getSelection'));
+  assert.ok(READER_CORE_JS.includes('e.target === dialog'));
+  assert.ok(READER_CORE_JS.includes('pointerOnDialog'));
+});
+
+test('READER_CORE_JS: three states, DOM-built copy and scheme-checked hrefs (D-08)', () => {
+  for (const state of ['"content"', '"missing"', '"empty"']) {
+    assert.ok(READER_CORE_JS.includes(state), `missing state ${state}`);
+  }
+  assert.ok(READER_CORE_JS.includes('createElement'));
+  assert.ok(READER_CORE_JS.includes('textContent'));
+  assert.ok(!READER_CORE_JS.includes('innerHTML'));
+  assert.ok(READER_CORE_JS.includes('/^([a-z][a-z0-9+.-]*):/i'));
+  assert.ok(READER_CORE_JS.includes('/^https?$/i'));
+  assert.ok(READER_CORE_JS.includes('querySelectorAll("[id]")'));
+  assert.ok(!/querySelector\([^)]*decodeURIComponent/.test(READER_CORE_JS));
+});
