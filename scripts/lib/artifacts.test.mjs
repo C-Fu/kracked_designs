@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 import { expectedArtifacts, checkArtifacts, writeArtifacts } from './artifacts.mjs';
-import { buildComponentIndex } from './components.mjs';
+import { buildComponentIndex, loadComponentCorpus } from './components.mjs';
+import { loadManifest } from './manifest.mjs';
+import { loadReadmeCorpus } from './reader.mjs';
 
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -297,4 +299,44 @@ test('CLI names missing and orphaned; plain generate leaves orphans in place (A3
   const stillOrphaned = await runCheck(root);
   assert.equal(stillOrphaned.code, 1);
   assert.ok(stillOrphaned.out.includes('orphaned') && stillOrphaned.out.includes('seed_ui/variants.html'));
+});
+
+test('cross-page invariant: all 23 pages bake their reachable set and both JSON envelopes equal the committed bytes', async () => {
+  const repoRoot = join(here, '..', '..');
+  const manifest = await loadManifest(repoRoot);
+  const corpus = await loadComponentCorpus(repoRoot, manifest);
+  const componentsIndex = buildComponentIndex(manifest, corpus);
+  const readmes = await loadReadmeCorpus(repoRoot, manifest, corpus.readmeTexts);
+  const artifacts = expectedArtifacts(manifest, componentsIndex, readmes);
+
+  const pages = artifacts.filter((a) => a.path.endsWith('.html'));
+  assert.equal(pages.length, 23, 'root + components + 21 variants pages');
+
+  for (const artifact of pages) {
+    const html = artifact.render(manifest);
+    const classicScripts = [...html.matchAll(/<script>/g)].length;
+    const templateKeys = [...html.matchAll(/<template data-readme="([^"]+)"/g)].map((m) => m[1]);
+    const anchorKeys = new Set([...html.matchAll(/<a [^>]*data-readme="([^"]+)"/g)].map((m) => m[1]));
+    if (artifact.path === 'index.html') {
+      assert.equal(classicScripts, 2, 'root: reader + catalogue');
+      assert.equal(templateKeys.length, 23, 'root bakes 23 READMEs');
+    } else if (artifact.path === 'components.html') {
+      assert.equal(classicScripts, 2, 'components: reader + filter');
+      assert.equal(templateKeys.length, 21, 'components bakes 21 READMEs');
+    } else {
+      assert.equal(classicScripts, 1, `${artifact.path}: reader only`);
+      assert.equal(templateKeys.length, 1, `${artifact.path} bakes its theme README`);
+    }
+    assert.deepEqual(
+      [...anchorKeys].sort(),
+      [...templateKeys].sort(),
+      `${artifact.path}: data-readme anchors are exactly the baked templates`,
+    );
+  }
+
+  for (const path of ['catalogue.json', 'components.json']) {
+    const rendered = artifacts.find((a) => a.path === path).render(manifest);
+    const committed = await readFile(join(repoRoot, path), 'utf8');
+    assert.equal(rendered, committed, `${path} rendered bytes equal the committed file`);
+  }
 });

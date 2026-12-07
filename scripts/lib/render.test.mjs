@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { renderCatalogue, GENERATED_MARK } from './render.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
 function entry(over = {}) {
   return {
@@ -120,4 +126,149 @@ test('empty manifest renders both hero links and zero variants anchors (CATL-19,
   assert.ok(html.includes('<a href="components.html">Component index</a>'));
   assert.ok(html.includes('<a href="#grid">Browse themes</a>'));
   assert.equal((html.match(/class="variants"/g) ?? []).length, 0);
+});
+
+/* --------------------------------------------------------------------------
+ * Real-corpus root contract (Phase 14). Every README is read once from disk.
+ * ------------------------------------------------------------------------ */
+
+function realReadmeCorpus() {
+  const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const corpus = {
+    root: readFileSync(join(root, 'README.md'), 'utf8'),
+    references: readFileSync(join(root, 'references', 'INDEX.md'), 'utf8'),
+  };
+  for (const theme of manifest.mockups) {
+    if (theme.status === 'seed') continue;
+    corpus[theme.folder] = readFileSync(join(root, theme.folder, 'README.md'), 'utf8');
+  }
+  return { manifest, corpus };
+}
+
+function expectedRootKeys(manifest) {
+  const themes = manifest.mockups
+    .filter((e) => e.status !== 'seed' && e.pages.length > 0)
+    .sort((a, b) => a.order - b.order)
+    .map((e) => e.folder);
+  return ['root', 'references', ...themes];
+}
+
+function templateSlices(html) {
+  const starts = [...html.matchAll(/<template data-readme="([^"]+)"/g)];
+  return starts.map((m, i) => ({
+    key: m[1],
+    start: m.index,
+    html: html.slice(m.index, html.indexOf('</template>', m.index) + '</template>'.length),
+    next: i + 1 < starts.length ? starts[i + 1].index : html.indexOf('<dialog'),
+  }));
+}
+
+test('real corpus: 23 manifest-ordered templates with page-relative raw paths, after the viewer, before the first script (D-03, D-04)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  const keys = expectedRootKeys(manifest);
+  assert.equal(keys.length, 23);
+
+  const tags = [...html.matchAll(/<template data-readme="([^"]+)" data-readme-title="[^"]*" data-readme-raw="([^"]*)">/g)];
+  assert.deepEqual(tags.map((m) => m[1]), keys, 'manifest order: root, references, themes by order');
+  const rawFor = (k) => (k === 'root' ? 'README.md' : k === 'references' ? 'references/INDEX.md' : `${k}/README.md`);
+  tags.forEach((m, i) => assert.equal(m[2], rawFor(keys[i]), `raw path for ${keys[i]}`));
+
+  const storeStart = html.indexOf('<template data-readme=');
+  assert.ok(html.indexOf('id="viewer"') < storeStart, 'store sits after the viewer');
+  assert.ok(storeStart < html.indexOf('<script'), 'store sits before the first script');
+  for (const slice of templateSlices(html)) {
+    assert.match(html.slice(slice.start + slice.html.length, slice.next), /^\s*$/, 'templates separated by whitespace only');
+  }
+});
+
+test('real corpus: anchor/template set equality, markdown hrefs, dynamic Prompt wiring (D-01, D-02)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  const templateKeys = templateSlices(html).map((s) => s.key);
+  const anchorTags = [...html.matchAll(/<a [^>]*data-readme="([^"]+)"[^>]*>/g)];
+  assert.equal(anchorTags.length, 46, 'every static markdown link is enhanced');
+  const anchorKeys = new Set(anchorTags.map((m) => m[1]));
+  assert.deepEqual([...anchorKeys].sort(), [...templateKeys].sort());
+  for (const m of anchorTags) {
+    const href = /href="([^"]*)"/.exec(m[0])[1];
+    assert.match(href, /\.md(?:#.*)?$/, `anchor ${m[1]} keeps a markdown href: ${href}`);
+  }
+
+  const vcode = /<a id="vcode"[^>]*>/.exec(html)[0];
+  assert.ok(!vcode.includes('data-readme'), 'the Prompt anchor is wired dynamically, not statically');
+  assert.ok(html.includes('vcode.setAttribute("data-readme", folder)'));
+  assert.ok(html.includes('vcode.setAttribute("data-readme-section", "original-prompt")'));
+});
+
+test('real corpus: reader script before the catalogue script, JSON data between, viewer guarded (D-05)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  assert.equal([...html.matchAll(/<script>/g)].length, 2, 'two classic inline scripts');
+  assert.equal([...html.matchAll(/<script\b/g)].length, 3, 'plus the JSON data script');
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].trim());
+  assert.deepEqual(scriptTags.filter((t) => t !== ''), ['type="application/json" id="catalogue-data"']);
+  const reader = html.indexOf('showModal');
+  const json = html.indexOf('JSON.parse(document.getElementById("catalogue-data")');
+  const data = html.indexOf('id="catalogue-data"');
+  assert.ok(reader >= 0 && data >= 0 && json >= 0);
+  assert.ok(reader < data && data < json, 'reader first, then JSON data, then catalogue');
+  assert.ok(html.includes('reader && reader.open'), 'viewer shortcuts are suppressed behind the drawer');
+});
+
+test('real corpus: counts and duplicate ids are scoped to the chrome slice; per-template ids are inert (D-07)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  const chrome = html.slice(0, html.indexOf('<template data-readme='));
+  const ids = [...chrome.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicate id in the chrome');
+  assert.equal(countOf(chrome, '<h1'), 1, 'one chrome h1');
+
+  const slices = templateSlices(html).filter((s) => !['root', 'references'].includes(s.key));
+  assert.equal(slices.length, 21);
+  for (const slice of slices) {
+    assert.equal(countOf(slice.html, 'id="original-prompt"'), 1, `${slice.key} has one original-prompt heading`);
+  }
+  const firstOrder = slices.find((s) => s.key === 'first_order_ui');
+  assert.ok(firstOrder.html.includes('id="prompt-1"'), 'duplicate prompt headings get the -1 suffix, legally');
+});
+
+test('real corpus: per-depth link bases - root unprefixed, theme prefixed, references present (PITFALLS 5, 8)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  const sliceFor = (key) => templateSlices(html).find((s) => s.key === key).html;
+
+  assert.ok(sliceFor('root').includes('href="appliance_ui/"'), 'root README links stay unprefixed');
+  assert.ok(
+    sliceFor('harry_potter_moodboard_ui').includes('href="harry_potter_moodboard_ui/references/harry-potter-moodboard.jpg"'),
+    'theme README relative links are prefixed with the folder',
+  );
+  const references = /<template data-readme="references"[^>]*>/.exec(html)[0];
+  assert.ok(references.includes('data-readme-raw="references/INDEX.md"'));
+  for (const slice of templateSlices(html)) {
+    assert.ok(!/href="\//.test(slice.html), `no leading-slash href in ${slice.key}`);
+    assert.ok(!/href="\\\\/.test(slice.html), `no backslash href in ${slice.key}`);
+  }
+});
+
+test('real corpus: deterministic bytes, order-independent corpus, hostile README cannot break out (D-04)', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const first = renderCatalogue(manifest, corpus);
+  assert.equal(renderCatalogue(manifest, corpus), first, 'two renders are byte-identical');
+  const reversed = {};
+  for (const key of Object.keys(corpus).reverse()) reversed[key] = corpus[key];
+  assert.equal(renderCatalogue(manifest, reversed), first, 'corpus insertion order does not change bytes');
+
+  const hostile = '# Evil\n\n</template><script>alert(1)</script>\n';
+  const html = renderCatalogue(manifestOf(entry()), { demo_ui: hostile });
+  const store = html.slice(html.indexOf('<template data-readme='), html.indexOf('</template>') + 11);
+  assert.equal(countOf(store, '</template>'), 1, 'exactly one closing template tag');
+  assert.ok(!/<script/i.test(store), 'no raw script inside the store');
+});
+
+test('empty corpus: no template, no dialog and exactly one classic script', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  assert.ok(!html.includes('<template'));
+  assert.ok(!html.includes('<dialog'));
+  assert.equal([...html.matchAll(/<script>/g)].length, 1, 'the catalogue script only');
 });
