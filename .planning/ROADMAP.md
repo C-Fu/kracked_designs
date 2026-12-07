@@ -178,7 +178,7 @@ Archive: [milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 16. Theme Engine & Token Contract | 0/TBD | Not started | - |
+| 16. Theme Engine & Token Contract | 1/3 | In Progress|  |
 | 17. The 21 Authored Theme Definitions | 0/TBD | Not started | - |
 | 18. Theme Preview Page & UI Kit | 0/TBD | Not started | - |
 | 19. Theme Switcher Route & History | 0/TBD | Not started | - |
