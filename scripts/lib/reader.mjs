@@ -7,6 +7,7 @@
  */
 
 import { esc } from './html.mjs';
+import { MARKDOWN_CSS } from './markdown.mjs';
 
 /** Root token set shared verbatim with render.mjs, variants.mjs and components.mjs. */
 export const READER_CSS = `:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
@@ -24,6 +25,35 @@ export const READER_CSS = `:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; 
   .reader{inset:0;width:100vw;border-left:0}
   .reader-bar{padding:8px 8px 8px 16px}
   .reader-body{padding:16px 16px 48px}
+}
+${MARKDOWN_CSS}
+.reader-body{overflow-wrap:break-word}
+.reader-body > :first-child{margin-top:0}
+.reader-body h1,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body code{overflow-wrap:anywhere}
+.reader-body h1{font-size:32px;font-weight:600;line-height:1.2;margin:0 0 16px}
+.reader-body h2{font-size:16px;font-weight:600;line-height:1.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.reader-body h3{font-size:16px;font-weight:600;line-height:1.3;margin:24px 0 8px}
+.reader-body h4{font-size:14px;font-weight:600;line-height:1.3;margin:16px 0 8px;color:var(--dim)}
+.reader-body p,.reader-body li,.reader-body blockquote{font-size:16px;font-weight:400;line-height:1.5}
+.reader-body p{margin:0 0 16px}
+.reader-body ul,.reader-body ol{margin:0 0 16px;padding-left:24px}
+.reader-body li{margin:0 0 8px}
+.reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
+.reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
+.reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
+.reader-body th{font-weight:600}
+.reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
+.reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
+.reader-body a{color:var(--accent-2)}
+.reader-body a:hover,.reader-body a:focus-visible{text-decoration:underline}
+.reader-body hr{margin:32px 0;border:0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: no-preference){
+  .reader-panel{transition:transform 200ms ease-out}
+  .reader[open] .reader-panel{transform:translateX(0)}
+  @starting-style{
+    .reader[open] .reader-panel{transform:translateX(100%)}
+  }
 }`;
 
 /**
