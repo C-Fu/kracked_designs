@@ -45,7 +45,7 @@ async function context() {
     const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
     const themeFile = await loadThemes(root);
     const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile);
-    cached = { manifest, artifacts };
+    cached = { manifest, artifacts, componentsIndex, readmes, themeFile };
   }
   return cached;
 }
@@ -111,6 +111,33 @@ test('the 24 pre-existing artifacts are byte-identical to the v1.3 baseline', as
     const rendered = artifacts.find((artifact) => artifact.path === path).render(manifest);
     assert.equal(rendered, committed.toString('utf8'), `${path}: rendered bytes equal the committed file`);
   }
+});
+
+test('determinism: double render, shuffled key order and LF-only output', async () => {
+  const { manifest, artifacts, componentsIndex, readmes, themeFile } = await context();
+
+  const baseline = new Map(artifacts.map((artifact) => [artifact.path, artifact.render(manifest)]));
+  for (const artifact of artifacts) {
+    assert.equal(artifact.render(manifest), baseline.get(artifact.path), `${artifact.path}: double render`);
+  }
+
+  // Fully reversed input key order: top-level envelope, theme map and every
+  // token object. The renderers iterate schema order, never input order.
+  const shuffledThemeFile = {
+    themes: Object.fromEntries(
+      Object.entries(themeFile.themes)
+        .reverse()
+        .map(([key, tokens]) => [key, Object.fromEntries(Object.entries(tokens).reverse())]),
+    ),
+    defaultTheme: themeFile.defaultTheme,
+  };
+  const shuffled = expectedArtifacts(manifest, componentsIndex, readmes, shuffledThemeFile);
+  assert.deepEqual(shuffled.map((artifact) => artifact.path), artifacts.map((artifact) => artifact.path));
+  for (const artifact of shuffled) {
+    assert.equal(artifact.render(manifest), baseline.get(artifact.path), `${artifact.path}: shuffled key order`);
+  }
+
+  for (const [path, text] of baseline) assert.ok(!text.includes('\r'), `${path}: no carriage return`);
 });
 
 test('index.html differs only by the hero hunk', async () => {
