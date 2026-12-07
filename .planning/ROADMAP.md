@@ -156,7 +156,7 @@ Archive: [milestones/v1.2-ROADMAP.md](milestones/v1.2-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 12. Markdown Renderer & Rule Map | 3/3 | Complete    | 2026-12-07 |
 | 13. Reader Drawer Component | 2/2 | Complete    | 2026-12-07 |
-| 14. Baked Integration Across 23 Pages | 1/3 | In Progress|  |
+| 14. Baked Integration Across 23 Pages | 2/3 | In Progress|  |
 | 15. Deep-Link Routing & History | TBD | Not started | - |
 
 ---
