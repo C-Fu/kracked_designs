@@ -27,8 +27,8 @@ See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 Phase: 15 (Deep-Link Routing & History) — EXECUTING
 Plan: 3 of 3
-Status: All plans complete, awaiting verification
-Last activity: 2026-12-07 -- 15-03 complete: D-11 browser UAT matrix green
+Status: Verified (passed) — transition skipped (--no-transition)
+Last activity: 2026-12-07 -- 15-VERIFICATION.md: passed, 8/8 must-haves
 
 ## Performance Metrics
 

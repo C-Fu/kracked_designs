@@ -575,6 +575,7 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   assert.equal(countOf(READER_CORE_JS, 'history.pushState('), 1, 'one push, in the click path');
   assert.equal(countOf(READER_CORE_JS, 'history.replaceState('), 1, 'one replace');
   assert.equal(countOf(READER_CORE_JS, 'history.back('), 1, 'one guarded back');
+  assert.ok(READER_CORE_JS.includes('data-closing'), 'the dismiss marker is DOM-only state');
   assert.equal(countOf(chrome, '<li class="row"'), index.components.length, 'full list intact');
   assert.ok(!/<iframe/i.test(html));
   assert.ok(!/\son[a-zA-Z]+\s*=/i.test(chrome));

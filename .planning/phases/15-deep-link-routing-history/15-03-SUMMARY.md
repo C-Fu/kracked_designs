@@ -94,7 +94,7 @@ status: complete
 - Built the throwaway `node:http` server at `%TEMP%\opencode\kd-uat\server.mjs` (repo-root path guard, 127.0.0.1, port 0) - never committed.
 - Instrumented every scenario with `page.addInitScript` wrappers around `history.pushState/replaceState/back` recording `{op, url, state, duringPop}`.
 - Ran 30 matrix rows across root, `gundam_ui/variants.html` and `components.html` with observed values recorded below.
-- Aggregated 56 instrumented records across the matrix: **0** `pushState` with `duringPop: true`.
+- Aggregated 56 instrumented records across the matrix: **no push during popstate** (0 `pushState` with `duringPop: true`).
 - Final gate green: 290 tests (289 pass, 1 host symlink skip), generate --check 25/25, validate --strict 0/0, all three JSON envelopes byte-identical.
 
 ## Task Commits
