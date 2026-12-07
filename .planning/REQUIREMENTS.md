@@ -26,9 +26,9 @@ Requirements for milestone v1.3 Reader. Each maps to roadmap phases (numbering c
 
 ### Deep Linking
 
-- [ ] **ROUT-01**: The hash grammar extends to `#readme/<key>[/<section>]` as a discriminated union that never collides with `#/<folder>/<page>`, `#grid`, or components' `#<folder>` anchors; the root viewer stays open underneath when a README opens, and `popstate` remains the only hash listener
-- [ ] **ROUT-02**: Opening pushes a history entry and dismissing uses a state-guarded `history.back()` (never a push during `popstate`, never push-on-close); Back/Forward replay open/close coherently, and a cold load of `#readme/<key>[/<section>]` seeds state and opens the drawer directly
-- [ ] **ROUT-03**: Unknown keys or missing section slugs render safely (no crash, no blank drawer, a clear message), and section anchors inside rendered markdown are themselves linkable within the drawer (`#readme/<key>/<section>` updates the hash without breaking Back)
+- [x] **ROUT-01**: The hash grammar extends to `#readme/<key>[/<section>]` as a discriminated union that never collides with `#/<folder>/<page>`, `#grid`, or components' `#<folder>` anchors; the root viewer stays open underneath when a README opens, and `popstate` remains the only hash listener
+- [x] **ROUT-02**: Opening pushes a history entry and dismissing uses a state-guarded `history.back()` (never a push during `popstate`, never push-on-close); Back/Forward replay open/close coherently, and a cold load of `#readme/<key>[/<section>]` seeds state and opens the drawer directly
+- [x] **ROUT-03**: Unknown keys or missing section slugs render safely (no crash, no blank drawer, a clear message), and section anchors inside rendered markdown are themselves linkable within the drawer (`#readme/<key>/<section>` updates the hash without breaking Back)
 
 ## v2 Requirements
 
@@ -81,9 +81,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REND-03 | Phase 13 | Complete |
 | BAKE-01 | Phase 14 | Complete |
 | BAKE-02 | Phase 14 | Complete |
-| ROUT-01 | Phase 15 | Pending |
-| ROUT-02 | Phase 15 | Pending |
-| ROUT-03 | Phase 15 | Pending |
+| ROUT-01 | Phase 15 | Complete |
+| ROUT-02 | Phase 15 | Complete |
+| ROUT-03 | Phase 15 | Complete |
 
 **Coverage:**
 - v1 requirements: 11 total
