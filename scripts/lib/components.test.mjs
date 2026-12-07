@@ -21,6 +21,7 @@ import { expectedArtifacts } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
 import { collectFindings } from './validate.mjs';
 import { GENERATED_MARK } from './render.mjs';
+import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -500,9 +501,23 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   const manifest = await loadManifest(root);
   const corpus = await loadComponentCorpus(root, manifest);
   const index = buildComponentIndex(manifest, corpus);
-  const html = renderComponentsHtml(index);
+  const readmes = {};
+  for (const theme of manifest.mockups) {
+    if (theme.status === 'seed') continue;
+    try {
+      readmes[theme.folder] = readSync(join(root, theme.folder, 'README.md'), 'utf8');
+    } catch {
+      readmes[theme.folder] = null;
+    }
+  }
+  const html = renderComponentsHtml(index, readmes);
+  /** Everything before the inert template store - the page chrome. */
+  const chromeOf = (doc) => doc.slice(0, doc.indexOf('<template data-readme='));
+  const chrome = chromeOf(html);
+  assert.ok(chrome.length > 0 && chrome.length < html.length, 'template store exists and splits the document');
+  const store = html.slice(chrome.length);
 
-  assert.equal(countOf(html, '<h1>'), 1);
+  assert.equal(countOf(chrome, '<h1>'), 1);
   const sectionIds = [...html.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
   const manifestOrder = [...manifest.mockups]
     .sort((a, b) => a.order - b.order)
@@ -517,7 +532,7 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
       `No components are indexed for ${seedTitle} (abstract_brutalist_ui/): no README CMP entries and no HTML hooks were found.`,
     ),
   );
-  assert.ok(!html.includes('abstract_brutalist_ui/README.md'));
+  assert.ok(!chrome.includes('abstract_brutalist_ui/README.md'), 'seed has no README link and no template');
 
   assert.equal(countOf(sectionSlice(html, 'wipeout_ui'), '>html-only</span>'), 7);
 
@@ -528,25 +543,66 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     ambiguous: index.counts.ambiguous,
   };
   for (const [status, expected] of Object.entries(statusCounts)) {
-    assert.equal(countOf(html, `>${status}</span>`), expected, `badge count for ${status}`);
+    assert.equal(countOf(chrome, `>${status}</span>`), expected, `badge count for ${status}`);
   }
 
   const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
-  assert.equal(scriptTags.length, 1, 'exactly one script');
-  assert.ok(!/\ssrc=/i.test(scriptTags[0]), 'script has no src');
-  assert.ok(!/type="module"/i.test(scriptTags[0]), 'script is classic');
+  assert.equal(scriptTags.length, 2, 'exactly two scripts');
+  for (const tag of scriptTags) {
+    assert.ok(!/\ssrc=/i.test(tag), 'script has no src');
+    assert.ok(!/type="module"/i.test(tag), 'script is classic');
+  }
   const lastSectionEnd = html.lastIndexOf('</section>');
   const scriptStart = html.search(/<script\b/i);
-  assert.ok(scriptStart > lastSectionEnd, 'script starts after the last section');
-  assert.ok(html.indexOf('</script>') < html.indexOf('</body>'), 'script ends before </body>');
+  assert.ok(scriptStart > lastSectionEnd, 'scripts start after the last section');
+  assert.ok(html.indexOf('</script>') < html.indexOf('</body>'), 'scripts end before </body>');
+  const scriptBodies = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(scriptBodies.length, 2);
+  const readerBody = [READER_CORE_JS, README_ROUTE_JS].join('\n');
+  assert.equal(scriptBodies[0].trim(), readerBody.trim());
+  assert.ok(scriptBodies[0].includes(READER_CORE_JS));
+  assert.ok(scriptBodies[0].includes(README_ROUTE_JS));
+  assert.equal(scriptBodies[1].trim(), COMPONENTS_FILTER_JS.trim());
+  assert.doesNotThrow(() => new Function(READER_CORE_JS));
+  assert.doesNotThrow(() => new Function(README_ROUTE_JS));
   assert.doesNotThrow(() => new Function(COMPONENTS_FILTER_JS));
   assert.ok(!/fetch\s*\(/.test(COMPONENTS_FILTER_JS), 'no fetch');
   assert.ok(!/innerHTML/.test(COMPONENTS_FILTER_JS), 'no innerHTML');
   assert.ok(!/history\.|pushState|replaceState|location\.hash/.test(COMPONENTS_FILTER_JS), 'no history writes');
-  assert.equal(countOf(html, '<li class="row"'), index.components.length, 'full list intact');
+  assert.ok(!/fetch\s*\(/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no fetch');
+  assert.ok(!/innerHTML/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no innerHTML');
+  assert.ok(!/history\.(pushState|replaceState|back)/.test(READER_CORE_JS + README_ROUTE_JS), 'reader writes no history');
+  assert.equal(countOf(chrome, '<li class="row"'), index.components.length, 'full list intact');
   assert.ok(!/<iframe/i.test(html));
-  assert.ok(!/\son[a-zA-Z]+\s*=/i.test(html));
-  assert.ok(!/javascript:/i.test(html));
+  assert.ok(!/\son[a-zA-Z]+\s*=/i.test(chrome));
+  assert.ok(!/href="javascript:/i.test(html), 'no javascript: href anywhere');
+
+  // Template / anchor contract: the baked set is exactly the linked README set.
+  const templateKeys = [...html.matchAll(/<template data-readme="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(templateKeys.length, 21);
+  const expectedKeys = Object.keys(index.coverage.themes).filter((folder) => index.readmePresent[folder]);
+  assert.deepEqual(templateKeys, expectedKeys, 'manifest order, exactly the README-bearing live themes');
+  const anchorTags = [...html.matchAll(/<a [^>]*data-readme="([^"]+)"[^>]*>/g)];
+  assert.equal(anchorTags.length, 214, 'every README link is enhanced');
+  const anchorKeys = new Set(anchorTags.map((m) => m[1]));
+  assert.deepEqual([...anchorKeys].sort(), [...templateKeys].sort(), 'anchor set equals template set');
+  for (const m of anchorTags) assert.ok(m[0].includes(`href="${m[1]}/README.md"`), `anchor ${m[1]} keeps its raw href`);
+  const recordBearing = expectedKeys.filter((folder) => index.components.some((r) => r.folder === folder));
+  assert.equal(recordBearing.length, 18);
+  assert.ok(recordBearing.every((folder) => templateKeys.includes(folder)), 'the 18 record-bearing folders are a subset');
+  // Header-only (zero-record) but still linked themes: harry_potter_moodboard_ui, metro_ui, shoes_ui.
+  assert.deepEqual(
+    expectedKeys.filter((folder) => !recordBearing.includes(folder)),
+    ['harry_potter_moodboard_ui', 'metro_ui', 'shoes_ui'],
+  );
+  for (const m of store.matchAll(/href="([^"]*)"/g)) {
+    const href = m[1];
+    const allowlisted =
+      /^(https?:|mailto:)/.test(href) ||
+      href.startsWith('#readme/') ||
+      (!href.startsWith('/') && !href.includes('\\') && !/^[a-z][a-z0-9+.-]*:/i.test(href));
+    assert.ok(allowlisted, `template href is relative, #readme/ or http(s)/mailto: ${href}`);
+  }
 
   const rowTags = [
     ...html.matchAll(/<li class="row" data-folder="([^"]*)" data-status="([^"]*)" data-search="([^"]*)">/g),
@@ -583,7 +639,11 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     'filter-empty-echo',
     'filter-empty-clear',
   ]) {
-    assert.equal(countOf(html, `id="${id}"`), 1, `id ${id} appears once`);
+    assert.equal(countOf(chrome, `id="${id}"`), 1, `id ${id} appears once`);
+  }
+  const shell = html.slice(html.indexOf('</template>') + '</template>'.length);
+  for (const id of ['reader', 'reader-title', 'reader-badge', 'reader-close', 'reader-body']) {
+    assert.equal(countOf(shell, `id="${id}"`), 1, `reader id ${id} appears once in the shell`);
   }
   assert.ok(/<label class="visually-hidden" for="component-search">/.test(html));
   const initialCount = `${index.counts.components} of ${index.counts.components} ${index.counts.components === 1 ? 'component' : 'components'} shown`;
@@ -643,7 +703,7 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     assert.ok(COMPONENTS_CSS.includes(rule), `CSS carries ${rule}`);
   }
 
-  const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  const hrefs = [...chrome.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(hrefs.length > 0);
   for (const href of hrefs) {
     assert.ok(!/^https?:\/\//i.test(href), `href is repo-relative: ${href}`);
@@ -707,6 +767,7 @@ test('renderer synthetic branches: whole-page empty, single row, html-only ident
   assert.ok(emptyHtml.includes('href="index.html"'));
   assert.equal(countOf(emptyHtml, '<section id="'), 0);
   assert.ok(!/<script/i.test(emptyHtml));
+  assert.ok(!/<template data-readme/.test(emptyHtml), 'empty branch bakes nothing');
   assert.ok(!emptyHtml.includes('id="filter-bar"'));
   assert.ok(!emptyHtml.includes('id="filter-empty"'));
   assert.ok(!emptyHtml.includes('id="component-search"'));
@@ -714,12 +775,32 @@ test('renderer synthetic branches: whole-page empty, single row, html-only ident
   const single = demoIndex({
     readme: TABLE_HEADER + '| `CMP-01` | **Alpha Widget** | Alpha desc. |\n',
   });
-  const singleHtml = renderComponentsHtml(single);
+  const singleHtml = renderComponentsHtml(single, { demo_ui: '# Demo\n\nA paragraph.\n' });
   assert.equal(countOf(singleHtml, '<li class="row"'), 1);
+  assert.equal(countOf(singleHtml, '<template data-readme="demo_ui"'), 1);
+  assert.equal([...singleHtml.matchAll(/<script\b/g)].length, 2, 'reader + filter');
   assert.ok(singleHtml.includes('1 of 1 component shown'));
   assert.ok(singleHtml.includes('All themes (1)'));
   assert.ok(singleHtml.includes('Demo Theme (1)'));
   assert.ok(singleHtml.includes('README-only (1)'));
+
+  const hostile = '# Evil\n\n</template><script>alert(1)</script>\n';
+  const hostileHtml = renderComponentsHtml(single, { demo_ui: hostile });
+  const hostileStore = hostileHtml.slice(
+    hostileHtml.indexOf('<template data-readme='),
+    hostileHtml.indexOf('</template>') + 11,
+  );
+  assert.equal(countOf(hostileStore, '</template>'), 1, 'exactly one closing template tag');
+  assert.ok(!/<script/i.test(hostileStore), 'no raw script inside the store');
+
+  const linkBaseReadme = '# Demo\n\n[ref](references/a.jpg)\n';
+  const linkBaseHtml = renderComponentsHtml(single, { demo_ui: linkBaseReadme });
+  assert.ok(linkBaseHtml.includes('href="demo_ui/references/a.jpg"'), 'linkBase=<folder> on this page');
+  assert.equal(
+    renderComponentsHtml(single, { demo_ui: linkBaseReadme }),
+    linkBaseHtml,
+    'two renders are byte-identical',
+  );
 
   const htmlOnly = demoIndex({
     pages: { index: '<div data-ui-component="some-slug"></div>\n' },
