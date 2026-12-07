@@ -152,6 +152,60 @@
 
 ---
 
+## Milestone: v1.4 — Theme Engine
+
+**Shipped:** 2026-12-08
+**Phases:** 5 (16–20) | **Plans:** 12
+
+### What Was Built
+
+- A pure `scripts/lib/themes.mjs` engine owning the fixed 10-token contract: exact-set validation, injection-proof per-token grammars behind a shared character ban, an 8-pair contrast matrix with role-derived WCAG thresholds, manifest-ordered theme listing and deterministic `--kd-*` CSS with `color-scheme` derived from background luminance.
+- `themes.json`: all 21 live themes authored by eye (10 tokens each) plus an explicit `defaultTheme` (`imperial_ui`), every value passing the engine with zero contrast exemptions and frozen spread minima.
+- `theme-preview.html` as the 26th registered artifact: a 14-section token-only UI kit with identical DOM and constant project-flavoured copy under every theme, linked from the hero nav and covered by `generate --check`.
+- A labelled native `<select>` switcher whose only state is `#theme/<key>`: push per committed change, render-blocking pre-paint cold load, unknown keys canonicalised with `replaceState`, a page-private `parseThemeHash` with a null-prototype allowlist, guarded history calls and no localStorage.
+- A blocking gate: `validate --strict` runs the same theme checks (`THEME-01`..`THEME-04`) in a fixed order, a committed SHA-256 baseline proves the 24 pre-existing artifacts are still the v1.3 bytes, determinism holds under double render and reversed key order, and 10 browser UAT rows plus a first-paint filmstrip accept the milestone on evidence.
+
+### What Worked
+
+- Contract-first sequencing: the engine and contrast matrix were settled before any theme was authored, so the data phase had an executable target and landed with zero exemptions on the first pass.
+- The byte-identity baseline carried through every phase: `theme-preview.html` is the only new artifact and `index.html` differs by exactly one hero hunk, reconstructed back to the v1.3 blob hash.
+- Successor pins (25 → 26 artifacts, 23 → 24 pages) moved deliberately in one commit together with the artifact registration and hero link.
+- Runtime UAT over a throwaway `node:http` server for the routing phase, with the filmstrip sampling every rAF frame and a no-hash control proving the sampler is non-vacuous.
+- Testing the shipped script text (interpolated from the source) rather than a re-implementation: 21 router invariants pinned the exact bytes that ship.
+
+### What Was Inefficient
+
+- STATE bookkeeping was inconsistent again (6/5 phases, 120%) and `milestone.lock` still named an old phase; corrected at close. Third milestone in a row with this drift.
+- No `*-SECURITY.md` records for any v1.4 phase, the fifth milestone running; STRIDE mitigations exist only in code and tests.
+- Phase 18's UI review was missed during the phase and ran late, retroactively, at 20/24 with three fixes still open (accent used outside its reserved roles, 36px select at 360px, two `h3` line-heights); Phase 19's UI review landed 22/24 with two warnings (scroll-padding undershoot, arrow-key history fan-out).
+- Verification digests went stale at close again by construction (Phase 18's covered files changed later), so the close needed an override and the milestone audit carried the integrated re-verification.
+- 13 INFO-level code-review notes accumulated across the five phases.
+
+### Patterns Established
+
+- Token-only CSS is a self-proving contract: purity assertions run against the exported stylesheet, never the rendered document (which legitimately carries every theme's hex values).
+- Reject, never sanitise: a shared character ban runs before every per-token grammar, and each failure is named (theme + token).
+- Contrast is a measured usage matrix with a shrinking, named exemption budget; zero exemptions is the goal state, not an aspiration.
+- Page-private route parsers for new surfaces; a frozen shared parser is never extended.
+- A render-blocking head script applies the theme before first paint with no history writes; the body route owns history.
+- Filmstrip sampling via `addInitScript` + rAF: assert every frame, and include a control that proves the sampler can see a difference.
+
+### Key Lessons
+
+1. Settle the token/contrast matrix before authoring the data; zero exemptions was achievable because the thresholds existed first.
+2. A stale verification digest is structural in sequential milestones that share covered files; budget the milestone audit's integrated re-verification instead of chasing per-phase freshness.
+3. UI review belongs inside its phase: a late retroactive review still finds real issues, but they land as debt instead of being fixed.
+4. STATE/milestone bookkeeping drifts every milestone; either automate the correction or treat it as a routine close step.
+5. Test the shipped source text, not a copy of the logic, when one script is composed into many pages.
+
+### Cost Observations
+
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 12 plans across 5 phases in two calendar days (2026-12-07 → 2026-12-08), zero npm dependencies added, zero mockup-HTML edits, suite 290 → 362 tests.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -162,6 +216,7 @@
 | v1.1 | — | 4 | One artifact registry for all generated files; public data contract (`catalogue.json`) frozen; authoring CLI added |
 | v1.2 | — | 3 | Every v1.1 surface linked from root; guarded inline filter with progressive enhancement; per-file schema versions |
 | v1.3 | — | 4 | Baked markdown reader shared across 23 pages; token-level rule map; one history writer per surface; overlay ownership refcounted |
+| v1.4 | — | 5 | Theme engine + authored token data; token-only preview kit as a registered artifact; URL-backed switcher with a page-private route; contrast gate and byte baseline as acceptance |
 
 ### Cumulative Quality
 
@@ -171,6 +226,7 @@
 | v1.1 | 151 (150 pass, 1 host skip) | — | 0 |
 | v1.2 | 155 (154 pass, 1 host skip) | — | 0 |
 | v1.3 | 290 (289 pass, 1 host skip) | — | 0 |
+| v1.4 | 362 (360 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
