@@ -51,3 +51,56 @@ test('defaultTheme is an explicit existing key', () => {
   assert.ok(themesFile.defaultTheme.trim().length > 0);
   assert.ok(Object.keys(themesFile.themes).includes(themesFile.defaultTheme));
 });
+
+/** The D-04 spread minima, as data: a collapse toward near-duplicates fails by name. */
+const SPREAD_MINIMA = Object.freeze({
+  lightThemes: 1,
+  darkThemes: 2,
+  radiusValues: 3,
+  fontSansFamilies: 3,
+  fontMonoFamilies: 2,
+});
+
+/** First comma-separated family, trimmed, unquoted, lowercased. */
+function leadFamily(stack) {
+  return stack
+    .split(',')[0]
+    .trim()
+    .replace(/^"|"$/g, '')
+    .toLowerCase();
+}
+
+test('spread gate meets every minimum', () => {
+  const all = Object.values(themesFile.themes);
+  const schemes = all.map((tokens) => colorSchemeFor(tokens.background));
+  const measured = {
+    lightThemes: schemes.filter((scheme) => scheme === 'light').length,
+    darkThemes: schemes.filter((scheme) => scheme === 'dark').length,
+    radiusValues: new Set(all.map((tokens) => tokens.radius)).size,
+    fontSansFamilies: new Set(all.map((tokens) => leadFamily(tokens.fontSans))).size,
+    fontMonoFamilies: new Set(all.map((tokens) => leadFamily(tokens.fontMono))).size,
+  };
+  for (const [criterion, minimum] of Object.entries(SPREAD_MINIMA)) {
+    assert.ok(
+      measured[criterion] >= minimum,
+      `spread gate: ${criterion} ${measured[criterion]} < ${minimum}`,
+    );
+  }
+});
+
+test('default theme is a dark, legible pick', () => {
+  assert.equal(colorSchemeFor(themesFile.themes[themesFile.defaultTheme].background), 'dark');
+});
+
+test('no theme relies on a contrast exemption', () => {
+  for (const [key, tokens] of Object.entries(themesFile.themes)) {
+    assert.deepEqual(checkContrast(key, tokens, { exemptions: [] }), [], key);
+  }
+});
+
+test('no two themes are token-identical', () => {
+  const signatures = Object.values(themesFile.themes).map((tokens) =>
+    TOKEN_KEYS.map((token) => tokens[token]).join('\u0000'),
+  );
+  assert.equal(new Set(signatures).size, signatures.length);
+});
