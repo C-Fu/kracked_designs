@@ -1,0 +1,15 @@
+{
+  "phase": "15",
+  "phase_name": "Deep-Link Routing & History",
+  "timestamp": "2026-12-07T00:00:00Z",
+  "areas_completed": ["Grammar & parsing"],
+  "areas_remaining": ["History mechanics", "Non-root routing", "Failures & verification"],
+  "decisions": {
+    "Grammar & parsing": [
+      {"question": "parseHash discrimination?", "answer": "Discriminated union {viewer|readme|none}; first segment decides; 'readme' unshadowable since folders end _ui; section = remaining segments joined", "options_presented": ["Discriminated union, first segment decides (Recommended)", "Folder-first with fallback", "Different prefix #md/"]},
+      {"question": "Key/section validation?", "answer": "Validated against baked template set; unknown key -> missing state (message + catalogue link); unknown section -> opens at top with quiet notice", "options_presented": ["Validate against baked set (Recommended)", "Fail at open time", "No validation"]}
+    ]
+  },
+  "deferred_ideas": [],
+  "canonical_refs": [".planning/ROADMAP.md", ".planning/REQUIREMENTS.md", ".planning/research/SUMMARY.md", ".planning/research/ARCHITECTURE.md", ".planning/research/PITFALLS.md"]
+}
