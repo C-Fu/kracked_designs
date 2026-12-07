@@ -1,21 +1,17 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
-current_phase: 15
-current_phase_name: Deep-Link Routing & History
 status: executing
-stopped_at: Phase 15 context gathered
-last_updated: "2026-12-07T08:19:12.271Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 15 planning complete
-state_head: bf5ed04da8fed3cb82029fbe45d93646dd4c2b55
+stopped_at: 15-01 complete; executing 15-02
+last_updated: "2026-12-07T08:35:05.017Z"
+last_activity: 2026-12-07 — 15-01 complete: shared drawer routing
 progress:
   total_phases: 4
-  completed_phases: 4
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 8
-  percent: 73
+  completed_plans: 9
+  percent: 82
 ---
 
 # Project State
@@ -29,10 +25,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 ## Current Position
 
-Phase: 15 (Deep-Link Routing & History) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-07 — Phase 15 planning complete
+Phase: 15 (Deep-Link Routing & History) — EXECUTING
+Plan: 15-01 complete (1 of 3)
+Status: Executing
+Last activity: 2026-12-07 — 15-01 complete: shared drawer routing (union parser, one history session)
 
 ## Performance Metrics
 
@@ -64,6 +60,7 @@ Last activity: 2026-12-07 — Phase 15 planning complete
 | Phase 14 P01 | 12min | 2 tasks | 28 files |
 | Phase 14 P02 | 10min | 2 tasks | 3 files |
 | Phase 14 P03 | 15min | 3 tasks | 4 files |
+| Phase 15 P01 | 45min | 3 tasks | 26 files |
 
 ## Accumulated Context
 
