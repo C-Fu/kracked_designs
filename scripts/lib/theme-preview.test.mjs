@@ -394,11 +394,69 @@ test('real data: 21 options, 21 theme blocks, deterministic bytes', () => {
     assert.ok(html.includes(`:root[data-theme="${entry.key}"]`), `CSS block for ${entry.key}`);
   }
   for (const token of TOKEN_KEYS) assert.ok(html.includes(CSS_VARS[token]), `token name ${token}`);
+  const optionValues = [...html.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  const headKeys = JSON.parse(/var keys = (\[[^\]]*\]);/.exec(pageScripts(html)[0])[1]);
+  assert.deepEqual(headKeys, optionValues, 'head allowlist equals the baked option values');
+  assert.equal(countOf(html, 'addEventListener("popstate"'), 1, 'one popstate registration');
   const reversed = {
     defaultTheme: themeFile.defaultTheme,
     themes: Object.fromEntries(Object.entries(themeFile.themes).reverse()),
   };
   assert.equal(renderThemePreview(manifest, reversed), html, 'reversed theme key order yields identical bytes');
+});
+
+test('D-09 script-text invariants', () => {
+  const html = render();
+  const [head, body] = pageScripts(html);
+  const apply = functionSource(body, 'apply');
+
+  assert.equal(countOf(html, 'addEventListener("popstate"'), 1, 'one popstate registration');
+  assert.equal(countOf(html, 'hashchange'), 0, 'no hashchange');
+  assert.equal(countOf(html, 'localStorage'), 0, 'no localStorage');
+  assert.equal(countOf(html, 'sessionStorage'), 0, 'no sessionStorage');
+  assert.equal(countOf(html, 'innerHTML'), 0, 'no innerHTML');
+
+  for (const line of body.split('\n')) {
+    if (line.includes('querySelector')) assert.ok(!line.includes('hash'), `hash never near a selector: ${line}`);
+  }
+
+  assert.equal(countOf(body, 'function parseThemeHash'), 1, 'parseThemeHash defined once');
+  assert.equal(countOf(html, 'parseHash('), 0, 'shared parseHash never appears');
+
+  assert.equal(countOf(head, 'setAttribute("data-theme"'), 1, 'one head attribute write');
+  assert.equal(countOf(apply, 'setAttribute("data-theme"'), 1, 'one apply attribute write');
+  assert.equal(countOf(apply, 'addEventListener'), 0, 'apply registers nothing');
+  assert.equal(countOf(apply, 'dispatchEvent'), 0, 'apply dispatches nothing');
+  assert.equal(countOf(apply, 'focus('), 0, 'apply never moves focus');
+  assert.equal(countOf(apply, 'scrollTo'), 0, 'apply never scrolls');
+});
+
+test('head allowlist equals the baked option values and the default is baked once', () => {
+  const html = render();
+  const optionValues = [...html.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(optionValues, themeEntries(fixtureManifest, fixtureThemeFile).map((e) => e.key));
+  const headKeys = JSON.parse(/var keys = (\[[^\]]*\]);/.exec(pageScripts(html)[0])[1]);
+  assert.deepEqual(headKeys, optionValues, 'head allowlist deep-equals option values');
+  const selected = [...html.matchAll(/<option value="([^"]+)" selected>/g)];
+  assert.equal(selected.length, 1, 'exactly one selected option');
+  const dataDefault = /<select id="theme-select" data-default="([^"]+)">/.exec(html)[1];
+  assert.equal(selected[0][1], dataDefault, 'selected option is data-default');
+  assert.ok(html.includes(`<html lang="en" data-theme="${dataDefault}">`), 'baked html theme is data-default');
+});
+
+test('bar CSS is fluid and wraps; the old header slot is gone', () => {
+  for (const declaration of [
+    'flex-wrap:wrap',
+    'max-width:100%',
+    'min-width:0',
+    'overflow-wrap:anywhere',
+    'position:sticky;top:0',
+  ]) {
+    assert.ok(KIT_CSS.includes(declaration), declaration);
+  }
+  assert.ok(KIT_CSS.includes('.theme-control:not([hidden]){display:flex}'), 'only display owner');
+  assert.ok(!KIT_CSS.includes('.kit-theme-slot'), 'old header slot rules removed');
+  assert.ok(KIT_CSS.includes('html{scroll-padding-top:64px}'), 'anchored sections clear the bar');
 });
 
 test('parseThemeHash grammar table', () => {
