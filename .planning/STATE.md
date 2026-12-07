@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Discovery
 status: completed
-stopped_at: Completed 11-02-PLAN.md (runtime UAT)
+stopped_at: Milestone v1.2 completed and archived
 last_updated: "2026-12-07T01:38:00.662Z"
 last_activity: 2026-12-07
 progress:
