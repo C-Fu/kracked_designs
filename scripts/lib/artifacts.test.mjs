@@ -364,7 +364,7 @@ test('cross-page invariant: all 24 pages bake their reachable set and both JSON 
       assert.equal(classicScripts, 2, 'components: reader + filter');
       assert.equal(templateKeys.length, 21, 'components bakes 21 READMEs');
     } else if (artifact.path === 'theme-preview.html') {
-      assert.equal(classicScripts, 0, 'theme-preview: no script');
+      assert.equal(classicScripts, 2, 'theme-preview: pre-paint head + route');
       assert.equal(templateKeys.length, 0, 'theme-preview bakes no READMEs');
     } else {
       assert.equal(classicScripts, 1, `${artifact.path}: reader only`);

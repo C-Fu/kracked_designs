@@ -7,11 +7,12 @@
  * renderThemeCss for the theme blocks, canonicalTokenValue for displayed
  * values - so this module owns only page structure, constant copy and KIT_CSS.
  *
- * No disk, no clock, no DOM, no script: deterministic bytes for the artifact
- * gate.
+ * No disk, no clock, no DOM: the two page scripts are deterministic text
+ * composed with inlineScript, so the artifact gate still gets stable bytes.
  */
 
 import { TOKEN_KEYS, CSS_VARS, themeEntries, renderThemeCss, canonicalTokenValue } from './themes.mjs';
+import { inlineScript } from './reader.mjs';
 import { esc } from './html.mjs';
 import { GENERATED_MARK } from './render.mjs';
 
@@ -91,9 +92,6 @@ h1,h2,h3,p{margin:0}
 .kit-sub{margin-top:8px;color:var(--kd-text-muted);font-size:16px;max-width:70ch}
 .kit-chrome{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:32px;padding-bottom:16px;border-bottom:1px solid var(--kd-border)}
 .kit-back{font-size:14px}
-.kit-theme-slot{display:flex;gap:8px;align-items:center;font-size:14px;max-width:100%}
-.kit-theme-slot label{color:var(--kd-text-muted)}
-.kit-theme-slot select{max-width:100%;min-width:0;padding:8px 12px;border:1px solid var(--kd-border);border-radius:var(--kd-radius);background:var(--kd-surface);color:var(--kd-text);font-family:var(--kd-font-sans);font-size:14px}
 .kit-main{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
 .kit-section{margin-top:32px}
 .kit-section > h2{margin:0 0 8px;padding-bottom:8px;font-size:16px;font-weight:600;line-height:1.3;border-bottom:1px solid var(--kd-border)}
@@ -208,11 +206,27 @@ h1,h2,h3,p{margin:0}
 .kit-swatch-radius{border-radius:var(--kd-radius)}
 .kit-specimen-sans{font-family:var(--kd-font-sans)}
 .kit-specimen-mono{font-family:var(--kd-font-mono)}
+html{scroll-padding-top:64px}
+.theme-bar{position:sticky;top:0;z-index:10;
+  background:var(--kd-background);border-bottom:1px solid var(--kd-border);
+  font-family:var(--kd-font-sans);color:var(--kd-text)}
+.theme-bar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
+  width:100%;max-width:1100px;margin-inline:auto;padding:8px 16px}
+.theme-control{flex:1 1 auto;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.theme-control:not([hidden]){display:flex}
+.theme-label{flex:none;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--kd-text-muted)}
+#theme-select{flex:0 1 auto;min-width:0;max-width:100%;height:48px;padding:0 16px;
+  font-family:var(--kd-font-sans);font-size:14px;font-weight:400;line-height:1.5;
+  color:var(--kd-text);background-color:var(--kd-surface);
+  border:1px solid var(--kd-border);border-radius:var(--kd-radius);cursor:pointer}
+#theme-select:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.theme-noscript{margin:0;max-width:100%;font-size:14px;font-weight:400;line-height:1.5;
+  color:var(--kd-text-muted);overflow-wrap:anywhere}
 @media (max-width:640px){
 .kit-head{padding:32px 16px 0}
 .kit-main{padding:24px 16px 48px}
 .kit-chrome{flex-direction:column;align-items:stretch}
-.kit-theme-slot{flex-direction:column;align-items:stretch}
 .kit-cards,.kit-grid-2{grid-template-columns:1fr}
 .kit-btn,.kit-field input[type=text],.kit-field select,.kit-field textarea{min-height:48px}
 .kit-empty{padding:24px}
@@ -403,6 +417,129 @@ ${demo}
 }
 
 /**
+ * The render-blocking pre-paint head script (D-01): reads the hash, accepts
+ * exactly `#theme/<one segment>`, validates the decoded key against the baked
+ * allowlist and sets `data-theme` on <html> only. No history, no storage, no
+ * document.write; the whole body is guarded so the baked default survives any
+ * failure.
+ * @param {string[]} keys  theme keys, in manifest order
+ */
+function renderThemeHeadScript(keys) {
+  return inlineScript(String.raw`var keys = ${JSON.stringify(keys)};
+try {
+  var hash = location.hash;
+  if (hash.slice(0, 7) === "#theme/") {
+    var parts = hash.slice(7).split("/");
+    if (parts.length === 1 && parts[0] !== "") {
+      var key = null;
+      try {
+        key = decodeURIComponent(parts[0]);
+      } catch (e) {
+        key = null;
+      }
+      if (key !== null && keys.indexOf(key) !== -1) {
+        document.documentElement.setAttribute("data-theme", key);
+      }
+    }
+  }
+} catch (e) {}`);
+}
+
+/**
+ * The body route (D-03..D-07): reveals the control only after the wiring
+ * check, builds a null-prototype allowlist from the baked option values,
+ * applies a theme by attribute write, pushes one entry per committed switch,
+ * follows Back/Forward via popstate, and canonicalises only an invalid
+ * explicit cold hash - every write through safeHistory.
+ */
+const THEME_ROUTE_JS = String.raw`(function () {
+  "use strict";
+  var select = document.getElementById("theme-select");
+  var control = select ? select.parentElement : null;
+  var label = control ? control.querySelector("label") : null;
+  var def = select ? select.getAttribute("data-default") : null;
+
+  var wired = !!(select && control && label && def && select.options.length > 0);
+  if (wired) {
+    var hasDefault = false;
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].value === def) {
+        hasDefault = true;
+      }
+    }
+    wired = hasDefault;
+  }
+  if (!wired) {
+    return;
+  }
+  control.hidden = false;
+
+  var allowed = Object.create(null);
+  for (var j = 0; j < select.options.length; j++) {
+    allowed[select.options[j].value] = true;
+  }
+
+  function parseThemeHash(hash) {
+    if (typeof hash !== "string" || hash.slice(0, 7) !== "#theme/") {
+      return null;
+    }
+    var parts = hash.slice(7).split("/");
+    if (parts.length !== 1 || parts[0] === "") {
+      return null;
+    }
+    try {
+      return decodeURIComponent(parts[0]);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function apply(key) {
+    var next = allowed[key] ? key : def;
+    document.documentElement.setAttribute("data-theme", next);
+    if (select.value !== next) {
+      select.value = next;
+    }
+  }
+
+  function safeHistory(fn) {
+    try {
+      fn();
+    } catch (e) {}
+  }
+
+  function isExplicitThemeHash(hash) {
+    return hash === "#theme" || hash.slice(0, 7) === "#theme/";
+  }
+
+  var coldKey = parseThemeHash(location.hash);
+  if (coldKey !== null && allowed[coldKey]) {
+    apply(coldKey);
+  } else if (isExplicitThemeHash(location.hash)) {
+    apply(def);
+    safeHistory(function () { history.replaceState({ kd: "theme" }, "", location.pathname + location.search); });
+  }
+
+  select.addEventListener("change", function () {
+    var key = select.value;
+    apply(key);
+    var target = "#theme/" + encodeURIComponent(key);
+    if (location.hash !== target) {
+      safeHistory(function () { history.pushState({ kd: "theme", key: key }, "", target); });
+    }
+  });
+
+  window.addEventListener("popstate", function () {
+    var key = parseThemeHash(location.hash);
+    if (key !== null) {
+      apply(key);
+    } else if (location.hash === "" || location.hash === "#" || isExplicitThemeHash(location.hash)) {
+      apply(def);
+    }
+  });
+})();`;
+
+/**
  * Render the complete theme preview page.
  * @param {object} manifest  mockups.json manifest
  * @param {{ defaultTheme: string, themes: Record<string, object> }} themeFile  loadThemes result
@@ -415,6 +552,7 @@ export function renderThemePreview(manifest, themeFile) {
   const entries = themeEntries(manifest, themeFile);
   const defaultTokens = themeFile.themes[themeFile.defaultTheme];
   const css = `${renderThemeCss(manifest, themeFile)}\n${KIT_CSS}`;
+  const headScript = renderThemeHeadScript(entries.map((entry) => entry.key));
   const options = entries
     .map(
       (entry) =>
@@ -431,6 +569,7 @@ export function renderThemePreview(manifest, themeFile) {
 <title>://kracked_designs \u2014 Theme preview</title>
 <meta name="description" content="A token-only UI kit rendered from the active theme's design tokens.">
 <!-- ${GENERATED_MARK} from themes.json. Edit the theme data, not this file. -->
+${headScript}
 <style>
 ${css}
 </style>
@@ -442,17 +581,25 @@ ${css}
   <p class="kit-sub">${esc(SUBTITLE)}</p>
   <div class="kit-chrome">
     <a class="kit-back" href="index.html">\u2190 Back to the catalogue</a>
-    <div class="kit-theme-slot">
-      <label for="theme-select">Theme</label>
-      <select id="theme-select" data-default="${esc(themeFile.defaultTheme)}">
-${options}
-      </select>
-    </div>
   </div>
 </header>
+<div class="theme-bar">
+<div class="theme-bar-inner">
+  <div class="theme-control" hidden>
+    <label class="theme-label" for="theme-select">Theme</label>
+    <select id="theme-select" data-default="${esc(themeFile.defaultTheme)}">
+${options}
+    </select>
+  </div>
+  <noscript>
+    <p class="theme-noscript">Theme switching needs JavaScript. The default theme is shown.</p>
+  </noscript>
+</div>
+</div>
 <main id="kit" class="kit-main">
 ${sections}
 </main>
+${inlineScript(THEME_ROUTE_JS)}
 </body>
 </html>
 `;

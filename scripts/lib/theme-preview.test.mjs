@@ -104,6 +104,31 @@ test('renders a complete deterministic document', () => {
   assert.ok(html.slice(0, 2048).includes(GENERATED_MARK), 'marker inside the head prefix');
 });
 
+test('two classic inline scripts: pre-paint head and body route', () => {
+  const html = render();
+  const matches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(matches.length, 2, 'exactly two script elements');
+  assert.ok(!/<script\b[^>]*\bsrc=/.test(html), 'both are classic inline (no src)');
+  assert.ok(matches[0].index < html.indexOf('<style>'), 'head script precedes the stylesheet');
+  assert.ok(matches[1].index > html.indexOf('</main>'), 'route script follows </main>');
+  const [headScript, bodyScript] = matches.map((m) => m[1]);
+  assert.equal(countOf(headScript, 'setAttribute("data-theme"'), 1, 'head writes the attribute once');
+  assert.equal(countOf(headScript, 'history.'), 0, 'head performs no history calls');
+  assert.equal(countOf(headScript, 'localStorage'), 0);
+  assert.equal(countOf(headScript, 'hashchange'), 0);
+  assert.equal(countOf(headScript, 'document.write'), 0);
+  assert.equal(countOf(bodyScript, 'addEventListener("popstate"'), 1, 'one popstate registration');
+  assert.equal(countOf(bodyScript, 'hashchange'), 0, 'no hashchange registration');
+  const bar = html.indexOf('<div class="theme-bar">');
+  assert.ok(bar > html.indexOf('</header>'), 'bar follows the header');
+  assert.ok(bar < html.indexOf('<main'), 'bar precedes main');
+  assert.match(html, /<div class="theme-control" hidden>/);
+  assert.ok(
+    html.includes('<p class="theme-noscript">Theme switching needs JavaScript. The default theme is shown.</p>'),
+    'exact noscript copy',
+  );
+});
+
 test('bakes the default theme and one CSS block per theme', () => {
   const html = render();
   assert.ok(html.includes('<html lang="en" data-theme="demo_ui">'), 'default theme baked on <html>');
@@ -167,8 +192,8 @@ test('accessibility locks hold', () => {
   const html = render();
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1, 'exactly one h1');
   assert.equal([...html.matchAll(/<h2\b/g)].length, SECTION_ORDER.length, 'one h2 per section');
-  assert.ok(!html.includes('<script'), 'no script element');
-  assert.ok(!html.includes('<noscript'), 'no noscript element');
+  assert.equal([...html.matchAll(/<script\b/g)].length, 2, 'two classic inline scripts (head + body)');
+  assert.ok(html.includes('<noscript>'), 'noscript note present');
   assert.ok(!html.includes('href="#"'), 'no empty hash link');
   for (const m of html.matchAll(/<button\b([^>]*)>/g)) {
     assert.ok(m[1].includes('type="button"'), `button has type=button: ${m[0]}`);
