@@ -16,6 +16,7 @@ import {
   renderTemplateStore,
   inlineScript,
   READER_CORE_JS,
+  parseHash,
   readmeTemplateEntries,
   readmeAnchorAttrs,
 } from './reader.mjs';
@@ -407,17 +408,9 @@ const CLIENT_JS = String.raw`(function () {
     return "#/" + folder + (pagePath && pagePath !== "index.html" ? "/" + pagePath : "");
   }
 
-  function parseHash() {
-    var h = location.hash.replace(/^#\/?/, "");
-    if (!h) return null;
-    var parts = h.split("/");
-    var folder = parts[0];
-    if (!byFolder[folder]) return null;
-    var pagePath = parts.slice(1).join("/") || byFolder[folder].pages[0].path;
-    return { folder: folder, pagePath: pagePath };
-  }
+  ${parseHash.toString()}
 
-  function liveUrl() { return parseHash(); }
+  function liveUrl() { return parseHash(location.hash, byFolder).kind !== "none"; }
 
   function revealFirst() {
     var v = visibleCards();
@@ -453,27 +446,56 @@ const CLIENT_JS = String.raw`(function () {
     slowTimer = setTimeout(function () { slow.setAttribute("data-on", ""); }, 9000);
     frame.onload = function () { clearTimeout(slowTimer); slow.removeAttribute("data-on"); };
 
-    if (!viewer.hasAttribute("open")) {
+    var wasOpen = viewer.hasAttribute("open");
+    if (!wasOpen) {
       lastFocus = document.activeElement;
       viewer.setAttribute("open", "");
       document.body.style.overflow = "hidden";
     }
     if (opts.push) {
       var url = urlFor(folder, page.path);
-      if (location.hash !== url) history.pushState({ catalogue: true }, "", url);
+      if (location.hash !== url) {
+        if (wasOpen) history.replaceState(history.state, "", url);
+        else history.pushState({ kd: "viewer", origin: "push" }, "", url);
+      }
     }
     vclose.focus({ preventScroll: true });
   }
 
-  function close() {
+  function closeViewerDom() {
+    if (!viewer.hasAttribute("open")) return;
     viewer.removeAttribute("open");
+    viewer.removeAttribute("data-closing");
     document.body.style.overflow = "";
     if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
-    frame.removeAttribute("src"); // stop the mockup's timers and audio
+    // Swap the iframe out instead of clearing its src: removing src navigates the
+    // frame, and that child navigation truncates the joint session history's
+    // forward entries - killing Back/Forward replay. Replacing the element still
+    // destroys the browsing context (timers and audio stop).
+    var blank = document.createElement("iframe");
+    blank.id = "frame";
+    blank.title = "Mockup preview";
+    blank.setAttribute("loading", "lazy");
+    blank.setAttribute("allow", "fullscreen; autoplay");
+    frame.replaceWith(blank);
+    frame = blank;
     clearTimeout(slowTimer);
     current = null;
-    if (location.hash) history.pushState({ catalogue: true }, "", location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function dismissViewer() {
+    var s = history.state;
+    if (s && s.kd === "viewer" && s.origin !== "seed") {
+      // Same guard as the drawer: mark the DOM intent, move history, let route()
+      // reconcile. Without the marker a dismiss-back onto a foreign hash (#grid)
+      // would be ignored by the router and leave the viewer open.
+      viewer.setAttribute("data-closing", "");
+      history.back();
+      return;
+    }
+    history.replaceState({ kd: "base" }, "", location.pathname + location.search);
+    closeViewerDom();
   }
 
   function step(delta) {
@@ -488,8 +510,8 @@ const CLIENT_JS = String.raw`(function () {
 
   vprev.addEventListener("click", function () { step(-1); });
   vnext.addEventListener("click", function () { step(1); });
-  vclose.addEventListener("click", close);
-  viewer.addEventListener("click", function (e) { if (e.target === viewer) close(); });
+  vclose.addEventListener("click", dismissViewer);
+  viewer.addEventListener("click", function (e) { if (e.target === viewer) dismissViewer(); });
 
   vfull.addEventListener("click", function () {
     // Fullscreen the wrapper, not the iframe: the chrome must stay reachable.
@@ -520,7 +542,7 @@ const CLIENT_JS = String.raw`(function () {
     var reader = document.getElementById("reader");
     if (reader && reader.open) return;
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if (e.key === "Escape") { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else close(); e.preventDefault(); }
+    if (e.key === "Escape") { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else dismissViewer(); e.preventDefault(); }
     else if (!typing && e.key === "ArrowLeft") { step(-1); }
     else if (!typing && e.key === "ArrowRight") { step(1); }
     else if (!typing && (e.key === "f" || e.key === "F")) { vfull.click(); }
@@ -529,18 +551,25 @@ const CLIENT_JS = String.raw`(function () {
   // --- Routing -----------------------------------------------------------
   // "popstate" alone: it fires for hash changes and for pushState, and
   // listening to hashchange too would double-fire in Chrome.
+  var readmeDialog = document.getElementById("reader");
+  var coldRoute = true;
   function route() {
-    var target = parseHash();
-    if (!target) {
-      if (viewer.hasAttribute("open")) close();
-      return;
+    var target = parseHash(location.hash, byFolder);
+    if (target.kind === "viewer") {
+      if (readmeDialog && readmeDialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      open(target.folder, target.pagePath, { push: false });
+    } else if (target.kind === "readme") {
+      document.dispatchEvent(new CustomEvent("kd:reader-route", { detail: { key: target.key, section: target.section, cold: coldRoute } }));
+    } else if (!location.hash || location.hash === "#" || (readmeDialog && readmeDialog.hasAttribute("data-closing")) || viewer.hasAttribute("data-closing")) {
+      if (readmeDialog && readmeDialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
+      if (viewer.hasAttribute("open")) closeViewerDom();
     }
-    open(target.folder, target.pagePath, { push: false });
+    coldRoute = false;
   }
   window.addEventListener("popstate", route);
 
   // Seed the initial entry so Back from the first preview returns to the grid.
-  history.replaceState({ catalogue: true }, "", location.href);
+  history.replaceState({ kd: "base" }, "", location.href);
   apply();
   route();
 })();`;
