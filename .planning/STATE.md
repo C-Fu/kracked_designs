@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Reader
-status: executing
+status: milestone_complete
 stopped_at: All three Phase 15 plans complete; verification pending
 last_updated: "2026-12-07T08:54:46.445Z"
 last_activity: "2026-12-07 -- 15-03 complete: D-11 browser UAT matrix green"
 progress:
   total_phases: 4
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 11
   completed_plans: 11
-  percent: 100
+  percent: 125
 ---
 
 # Project State
@@ -25,16 +25,16 @@ See: `.planning/PROJECT.md` (updated 2026-12-07)
 
 ## Current Position
 
-Phase: 15 (Deep-Link Routing & History) — EXECUTING
-Plan: 3 of 3
-Status: Verified (passed) — transition skipped (--no-transition)
-Last activity: 2026-12-07 -- 15-VERIFICATION.md: passed, 8/8 must-haves
+Phase: 15
+Plan: Not started
+Status: Milestone complete
+Last activity: 2026-12-07
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 34
+- Total plans completed: 37
 - Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11)
 
 **By Phase:**
