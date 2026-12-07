@@ -52,6 +52,54 @@
 
 ---
 
+## Milestone: v1.2 — Discovery
+
+**Shipped:** 2026-12-07
+**Phases:** 3 (9–11) | **Plans:** 4
+
+### What Was Built
+
+- `catalogue.json` envelope gained `counts.componentCount` (203) appended last under a catalogue-only schema 1.1, threaded fail-fast from the single components parse; `components.json` stayed byte-identical at 1.0.
+- Root hero nav now links `components.html` ("Component index") and `#grid` ("Browse themes"), and all 21 live cards carry sibling variants anchors with count labels and aria-labels, mirrored in `<noscript>`.
+- `components.html`'s 203 server-rendered rows gained structured `data-*` search attributes and one guarded inline filter script (token-AND search, theme/status facets, settled live count, empty state with Clear, section auto-hide, focus discipline).
+- Ten browser UAT scenarios over 127.0.0.1 HTTP (Playwright Chromium) proved JS-off completeness, keyboard behaviour, layout at six widths, and a clean console; two layout defects were fixed under Rule 1 (`9965a6e`).
+
+### What Worked
+
+- File-disjoint phases with an explicit byte gate per step: each phase changed exactly one artifact while `components.json` and the 21 `variants.html` files stayed byte-identical (SHA-256 proven).
+- Reversibility checkpoints before schema changes: Phase 9's Task 0 re-verified the live publish state and took the recorded split-constant escape hatch.
+- Runtime proofs over a throwaway `node:http` server instead of the hash-stripping `oc-preview:` shim; Playwright UAT with a JS-disabled context and real keyboard events.
+- Successor invariants (P13) replacing retired pins in the same change, so test counts never fell (153 → 155) and no guarantee was dropped silently.
+
+### What Was Inefficient
+
+- STATE.md progress bookkeeping lagged again (percent 133, phases 9–11 listed as not started) and had to be corrected at close.
+- No `*-SECURITY.md` records for any v1.2 phase despite the active verify:post security hook; STRIDE mitigations live only in code and tests.
+- Phase 10's UI review surfaced small polish items (empty-state copy not implemented, 36×18 px tap target, stale noscript note) that were carried as debt rather than fixed.
+- The `milestone complete` "dry run" in this runtime is not side-effect free (it already moved files and touched MILESTONES/STATE), so a pre-archive cleanup was needed after the preview.
+
+### Patterns Established
+
+- Per-file public schema versions: a catalogue-only change bumps only `CATALOGUE_SCHEMA_VERSION`; the shared `PUBLIC_SCHEMA_VERSION` is never bumped for one file.
+- Derived envelope fields thread the primitive from the producing parse (fail-fast `TypeError`, never defaulted).
+- Progressive enhancement is one guarded IIFE over generator-emitted attributes: verify every node first, unveil the toolbar last (fail-closed), and never `fetch`/`innerHTML`/write history.
+- Per-region HTML slicing in tests (card slice vs noscript slice) to defeat double-counting.
+
+### Key Lessons
+
+1. Byte-identity gates turn "exactly one artifact changed" from a claim into evidence; keep them in every sequential milestone.
+2. A published contract makes additive schema fields a minor bump by default; split constants so a single artifact can version alone.
+3. Fix shared UI polish centrally while a renderer is fresh; carried advisories accumulate into audit debt.
+4. Runtime UAT finds layout defects that unit tests cannot (S9 overflow) — budget it in any interactive phase.
+
+### Cost Observations
+
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 4 plans across 3 phases in two calendar days (2026-12-06 → 2026-12-07), zero npm dependencies added, zero mockup-HTML edits, 155-test suite at close.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -60,6 +108,7 @@
 |-----------|----------|--------|------------|
 | v1.0 | — | 4 | Manifest + generated catalogue established; `generate --check` drift gate introduced |
 | v1.1 | — | 4 | One artifact registry for all generated files; public data contract (`catalogue.json`) frozen; authoring CLI added |
+| v1.2 | — | 3 | Every v1.1 surface linked from root; guarded inline filter with progressive enhancement; per-file schema versions |
 
 ### Cumulative Quality
 
@@ -67,8 +116,10 @@
 |-----------|-------|----------|-------------------|
 | v1.0 | 56-suite (per v1.0 archive) | — | 0 |
 | v1.1 | 151 (150 pass, 1 host skip) | — | 0 |
+| v1.2 | 155 (154 pass, 1 host skip) | — | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
 1. Generated-and-committed artifacts plus a local `--check` gate replace CI builds without losing drift protection (v1.0 catalogue → v1.1 25-artifact registry).
 2. Frozen mockup HTML is a feature, not a constraint to work around: every milestone since v1.0 has added value around the mockups without editing them.
+3. Byte-identity gates plus successor invariants (P13) keep regressions and silently dropped guarantees visible while artifacts are regenerated one at a time (v1.2).
