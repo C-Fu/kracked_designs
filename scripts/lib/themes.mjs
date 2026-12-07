@@ -416,12 +416,16 @@ export function checkContrast(themeKey, tokens, options = {}) {
   return findings;
 }
 
-/** Catalogue-visible theme folders in manifest order (total order, never locale). */
-function liveThemeFolders(manifest) {
+/** Catalogue-visible mockups in manifest order (total order, never locale). */
+function liveThemeMockups(manifest) {
   return [...manifest.mockups]
     .filter((entry) => entry.status !== 'seed' && Array.isArray(entry.pages) && entry.pages.length > 0)
-    .sort((a, b) => a.order - b.order || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0))
-    .map((entry) => entry.folder);
+    .sort((a, b) => a.order - b.order || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0));
+}
+
+/** Catalogue-visible theme folders in manifest order. */
+function liveThemeFolders(manifest) {
+  return liveThemeMockups(manifest).map((entry) => entry.folder);
 }
 
 const THEME_FILE_KEYS = Object.freeze(['defaultTheme', 'themes']);
@@ -516,4 +520,21 @@ export async function loadThemes(rootDir) {
   }
   validateThemeShape(parsed);
   return parsed;
+}
+
+/**
+ * The catalogue-visible themes in manifest order as `{ key, title, tokens }`.
+ * Never mutates the manifest; throws `theme-missing` when a live folder has no
+ * theme entry.
+ */
+export function themeEntries(manifest, themeFile) {
+  const themes = themeFile && isPlainObject(themeFile.themes) ? themeFile.themes : {};
+  return liveThemeMockups(manifest).map((entry) => {
+    if (!Object.prototype.hasOwnProperty.call(themes, entry.folder)) {
+      throw new ThemeError('theme-missing', `themes.json: no theme entry for "${entry.folder}"`, {
+        theme: entry.folder,
+      });
+    }
+    return { key: entry.folder, title: entry.title, tokens: themes[entry.folder] };
+  });
 }

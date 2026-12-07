@@ -24,6 +24,7 @@ import {
   validateThemeShape,
   validateThemeFile,
   loadThemes,
+  themeEntries,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -452,4 +453,62 @@ test('loadThemes names unreadable and invalid files', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+function fakeEntry(folder, order, overrides = {}) {
+  return {
+    folder,
+    title: folder.replace(/_ui$/, ''),
+    order,
+    status: 'live',
+    pages: [{ path: 'index.html' }],
+    ...overrides,
+  };
+}
+
+test('theme entries are manifest ordered and predicate exact', () => {
+  const file = completeThemeFile(realManifest);
+  const entries = themeEntries(realManifest, file);
+  assert.equal(entries.length, 21);
+  assert.ok(!entries.some((entry) => entry.key === 'abstract_brutalist_ui'));
+  const expectedKeys = [...realManifest.mockups]
+    .filter((entry) => entry.status !== 'seed' && entry.pages.length > 0)
+    .sort((a, b) => a.order - b.order)
+    .map((entry) => entry.folder);
+  assert.deepEqual(entries.map((entry) => entry.key), expectedKeys);
+  assert.equal(entries[0].title, realManifest.mockups.find((entry) => entry.folder === expectedKeys[0]).title);
+  assert.deepEqual(entries[0].tokens, file.themes[expectedKeys[0]]);
+});
+
+test('theme entries re-order a reversed fake manifest without mutating it', () => {
+  const manifest = {
+    schemaVersion: 1,
+    mockups: [fakeEntry('b_ui', 2), fakeEntry('a_ui', 1)],
+  };
+  const before = structuredClone(manifest);
+  const entries = themeEntries(manifest, {
+    defaultTheme: 'a_ui',
+    themes: { a_ui: tokens(), b_ui: tokens() },
+  });
+  assert.deepEqual(entries.map((entry) => entry.key), ['a_ui', 'b_ui']);
+  assert.deepEqual(manifest, before);
+});
+
+test('theme entries tie-break equal orders bytewise by folder', () => {
+  const manifest = { mockups: [fakeEntry('z_ui', 1), fakeEntry('a_ui', 1)] };
+  const entries = themeEntries(manifest, {
+    defaultTheme: 'a_ui',
+    themes: { a_ui: tokens(), z_ui: tokens() },
+  });
+  assert.deepEqual(entries.map((entry) => entry.key), ['a_ui', 'z_ui']);
+});
+
+test('theme entries throw on a missing theme with the key in the message', () => {
+  const file = completeThemeFile(realManifest);
+  const key = Object.keys(file.themes)[0];
+  delete file.themes[key];
+  assert.throws(
+    () => themeEntries(realManifest, file),
+    (err) => err instanceof ThemeError && err.code === 'theme-missing' && err.message.includes(key),
+  );
 });
