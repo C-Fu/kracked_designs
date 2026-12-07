@@ -622,16 +622,37 @@ test('determinism: repeat and shuffled key order render byte-identically', () =>
   }
 });
 
-test('determinism: CRLF and LF themes.json parse to the same object', async () => {
+test('determinism: LF, CRLF and BOM+CRLF themes.json load and render identically', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'kd-themes-'));
   try {
     const file = completeThemeFile(realManifest);
     const lf = JSON.stringify(file, null, 2);
-    await writeFile(join(dir, 'themes.json'), lf, 'utf8');
-    const fromLf = await loadThemes(dir);
-    await writeFile(join(dir, 'themes.json'), lf.replace(/\n/g, '\r\n'), 'utf8');
-    const fromCrlf = await loadThemes(dir);
-    assert.deepEqual(fromCrlf, fromLf);
+    const renderers = {
+      lf,
+      crlf: lf.replace(/\n/g, '\r\n'),
+      'bom-crlf': `\uFEFF${lf.replace(/\n/g, '\r\n')}`,
+    };
+    const loaded = {};
+    for (const [label, text] of Object.entries(renderers)) {
+      await writeFile(join(dir, 'themes.json'), text, 'utf8');
+      loaded[label] = await loadThemes(dir);
+      assert.deepEqual(loaded[label], loaded.lf, label);
+    }
+    const baseline = renderThemeCss(realManifest, loaded.lf);
+    assert.equal(renderThemeCss(realManifest, loaded.crlf), baseline);
+    assert.equal(renderThemeCss(realManifest, loaded['bom-crlf']), baseline);
+
+    // Only the file-leading BOM is normalised: an interior U+FEFF still fails.
+    const interior = completeThemeFile(realManifest);
+    interior.themes[Object.keys(interior.themes)[0]] = tokens({
+      background: '#ff\uFEFFff',
+    });
+    await writeFile(join(dir, 'themes.json'), JSON.stringify(interior), 'utf8');
+    const fromInterior = await loadThemes(dir);
+    assert.throws(
+      () => validateTheme(Object.keys(interior.themes)[0], fromInterior.themes[Object.keys(interior.themes)[0]]),
+      (err) => err instanceof ThemeError && err.code === 'theme-invalid-hex',
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

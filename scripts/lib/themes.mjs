@@ -512,9 +512,12 @@ export async function loadThemes(rootDir) {
   } catch (err) {
     throw new ThemeError('theme-load', `themes.json: cannot read ${file}: ${err.message}`);
   }
+  // Only the file-leading BOM is normalised (the markdown.mjs convention);
+  // an interior U+FEFF stays and is rejected by the token grammars.
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
   let parsed;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(text);
   } catch (err) {
     throw new ThemeError('theme-load', `themes.json: ${file} is not valid JSON: ${err.message}`);
   }
