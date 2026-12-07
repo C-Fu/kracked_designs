@@ -41,7 +41,7 @@ ${MARKDOWN_CSS}
 .reader-body blockquote{margin:0 0 16px;padding:0 16px;border-left:3px solid var(--line);color:var(--dim)}
 .reader-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:0 0 16px}
 .reader-body th,.reader-body td{border:1px solid var(--line);padding:8px 16px;font-size:14px;font-weight:400;line-height:1.5;text-align:left;vertical-align:top}
-.reader-body th{font-weight:600}
+.reader-body th{font-size:16px;font-weight:600}
 .reader-body pre{overflow-x:auto;margin:0 0 16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
 .reader-body pre code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0}
 .reader-body code{font-family:var(--mono);font-size:14px;font-weight:400;line-height:1.5;padding:0 4px}
