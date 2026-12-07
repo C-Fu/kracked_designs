@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "a837cda",
+  "algorithm": "sha256",
+  "recordedFrom": "The Phase 20 working tree, byte-identical to the v1.3 archive commit a837cda for every path in artifacts (git diff --name-only a837cda HEAD over those paths is empty).",
+  "refresh": "KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.",
+  "artifacts": {
+    "catalogue.json": "b385e885d6ff6fe2f9a30c5eda24234964521113b77d6ae7076c492fe069ae14",
+    "components.json": "21c105815c35862b85baa79ef5f0f3c3a8c2a06f694488e2cc2c773e427cbb66",
+    "components.html": "e84c37375f31e189f4bbb0c7597aed77c0ecb76634b3df58560be95a5ff3e397",
+    "cyberpunk_ui/variants.html": "02e196fecc35b634b27891b712d6ed5a709e4912791e0288880186b897d48e0e",
+    "first_order_ui/variants.html": "b35c1fdea27cbbe62db79883aa2673a9d96e6f61d29adb44ce7792ffa5f5d6ce",
+    "gundam_ui/variants.html": "bbdf27dceaea0b642532954e51430403d582b76bd4e2374cfee1ef8237c387c9",
+    "harry_potter_moodboard_ui/variants.html": "77c2a3182d5c0efe20c009bf86971643f64185b324ed035196c28bef342849f9",
+    "metro_ui/variants.html": "3352bed498470ca6f8e42acc58aae8702306d47a834abecb910c11346d79a915",
+    "shoes_ui/variants.html": "9e2c75876c4f0c491553343a10deaff229daaf27d5aaedc8163887bb98b39bb5",
+    "teenage_engineering_ui/variants.html": "9f8b3f794f816d53885e242832e93efca087be982e5090ca3c8f5caaf5c5e0c9",
+    "yumeroom_ui/variants.html": "a5b3f4faa95af13eb63a867719dd95b9c25320b21e54b27794851fce4468604d",
+    "tape_deck_ui/variants.html": "73fb6073a11e16df665d78f8d689d7643a09f52a2e65d71b748361b501bfd8cd",
+    "blueprint_cad_ui/variants.html": "10aa24f4427f914216c07a72eb7524a57098b2d72b027d9fed7f811ed6050837",
+    "financial_audit_ui/variants.html": "e3ade32bf1f5c0921401c2602df7f7e5bcef74a5536557a1aae490b420eb5e8d",
+    "appliance_ui/variants.html": "3a701cdf4a2a3349618ca757cbc9ec62435a236e375572bec550e39b7d6cbd20",
+    "executive_briefing_ui/variants.html": "efe8dc43ef07fa71e572d857ded13486572ed6b23ab3c30d0b82632cceda0c02",
+    "imperial_ui/variants.html": "bf106f27c482e9bd45d4da363103528d950f0d4ea8754be0861fc21726700067",
+    "telemetry_rack_ui/variants.html": "f28b407c5c97aa9cdb361c01249016bacff3916388a7ae510821da84f2383679",
+    "irix_ui/variants.html": "a30965c771c5bc3657c1800aeb3921a53fb75f3aaa7213d19db8e3368411b798",
+    "plc_hmi_ui/variants.html": "8123400458d8e0b5b3bb8a39c38447dd4d052783431000ae729b6add20331856",
+    "stratcom_ui/variants.html": "28802740bd15ad01d5deadb1441762b2aa931e5a50fd55eb32c5152567be0867",
+    "rackmount_ui/variants.html": "99fe4da0025c87ddfbf3c1d7a9caf4729614d6ba4e24875f064a331f17de1fbe",
+    "wipeout_ui/variants.html": "97a9f4fdde922466355dc002099301c9f6fa1ab58c6154196e6a58674bb23ef2",
+    "cyberpunk_light_ui/variants.html": "9e1ab0891f924c64f669195bc4cfbb01688473792ab5cd069ba2b7a6dd0c1ff2"
+  },
+  "indexHtml": {
+    "path": "index.html",
+    "exceptionHunk": "    <a href=\"theme-preview.html\">Theme preview</a>\n",
+    "baselineSha256": "1c47e3836d6f4bdcb622bb18866de764f76a8cd4f6bc08fd12bd82b644e5ed7c"
+  },
+  "newArtifacts": [
+    "theme-preview.html"
+  ]
+}
