@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { renderThemePreview } from './theme-preview.mjs';
+import { renderThemePreview, SECTION_ORDER } from './theme-preview.mjs';
 import { TOKEN_KEYS, CSS_VARS, canonicalTokenValue, themeEntries } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { esc } from './html.mjs';
@@ -49,8 +49,46 @@ const fixtureThemeFile = {
   themes: { demo_ui: FIXTURE_TOKENS, second_ui: FIXTURE_TOKENS },
 };
 
+/** A second full token set (light, serif) that also passes the contrast matrix. */
+const SECOND_TOKENS = Object.freeze({
+  background: '#ffffff',
+  surface: '#f4f6f8',
+  border: '#111318',
+  text: '#111318',
+  textMuted: '#4a5058',
+  accent: '#1d5fa8',
+  accentAlt: '#b8282a',
+  radius: '2px',
+  fontSans: '"Segoe UI", system-ui, sans-serif',
+  fontMono: '"Cascadia Code", Consolas, monospace',
+});
+
+const swappedThemeFile = {
+  defaultTheme: 'second_ui',
+  themes: { demo_ui: FIXTURE_TOKENS, second_ui: SECOND_TOKENS },
+};
+
 const render = (themeFile = fixtureThemeFile) => renderThemePreview(fixtureManifest, themeFile);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+
+const SECTION_HEADINGS = {
+  'type-scale': 'Type scale',
+  buttons: 'Buttons',
+  forms: 'Form controls',
+  cards: 'Cards',
+  badges: 'Badges &amp; tags',
+  table: 'Data table',
+  'header-nav': 'Header &amp; nav',
+  alert: 'Alert',
+  'empty-state': 'Empty state',
+  'prompt-block': 'Prompt block',
+  tooltip: 'Tooltip',
+  progress: 'Progress',
+  breadcrumb: 'Breadcrumb',
+  tokens: 'Tokens',
+};
+
+const sectionIds = (html) => [...html.matchAll(/<section class="kit-section" id="([^"]+)"/g)].map((m) => m[1]);
 
 test('renders a complete deterministic document', () => {
   const html = render();
@@ -103,4 +141,119 @@ test('token strip renders 10 rows in schema order', () => {
     );
   }
   assert.ok(!tokensSection.includes('<button'), 'no copy button in the token strip');
+});
+
+test('fourteen sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {
+  const html = render();
+  const sections = [
+    ...html.matchAll(
+      /<section class="kit-section" id="([^"]+)" data-component="kit-([^"]+)" aria-labelledby="([^"]+)-title">/g,
+    ),
+  ];
+  assert.deepEqual(sections.map((m) => m[1]), [...SECTION_ORDER]);
+  for (const m of sections) {
+    assert.equal(m[2], m[1], 'data-component mirrors the section id');
+    assert.equal(m[3], m[1], 'aria-labelledby points at the section title');
+    assert.ok(html.includes(`<h2 id="${m[1]}-title">${SECTION_HEADINGS[m[1]]}</h2>`), `heading for ${m[1]}`);
+  }
+});
+
+test('accessibility locks hold', () => {
+  const html = render();
+  assert.equal([...html.matchAll(/<h1\b/g)].length, 1, 'exactly one h1');
+  assert.equal([...html.matchAll(/<h2\b/g)].length, SECTION_ORDER.length, 'one h2 per section');
+  assert.ok(!html.includes('<script'), 'no script element');
+  assert.ok(!html.includes('<noscript'), 'no noscript element');
+  assert.ok(!html.includes('href="#"'), 'no empty hash link');
+  for (const m of html.matchAll(/<button\b([^>]*)>/g)) {
+    assert.ok(m[1].includes('type="button"'), `button has type=button: ${m[0]}`);
+  }
+  const body = html.slice(html.indexOf('<body>'));
+  assert.ok(body.match(/<a\b[^>]*>/)[0].includes('class="kit-skip"'), 'skip link is the first anchor in body');
+
+  const tableSlice = html.slice(html.indexOf('<table>'), html.indexOf('</table>'));
+  assert.ok(tableSlice.includes('<caption>'), 'table has a caption');
+  for (const m of tableSlice.matchAll(/<th\b([^>]*)>/g)) {
+    assert.ok(m[1].includes('scope="col"'), 'every th is scoped');
+  }
+
+  const invalid = /<input\b[^>]*aria-invalid="true"[^>]*>/.exec(html)[0];
+  const describedIds = /aria-describedby="([^"]+)"/.exec(invalid)[1].split(/\s+/);
+  for (const id of describedIds) assert.ok(html.includes(`id="${id}"`), `aria-describedby ${id} resolves`);
+
+  assert.match(html, /role="progressbar"[^>]*aria-valuenow="64"[^>]*aria-valuemin="0"[^>]*aria-valuemax="100"/);
+
+  const tipTrigger = /<button\b[^>]*aria-describedby="kit-tip"[^>]*>/.exec(html)[0];
+  assert.ok(tipTrigger);
+  assert.match(html, /role="tooltip"/);
+  assert.ok(html.indexOf('id="kit-tip"') !== -1, 'tooltip id resolves');
+
+  const crumbs = html.slice(html.indexOf('aria-label="Breadcrumb"'), html.indexOf('</nav>', html.indexOf('aria-label="Breadcrumb"')));
+  const crumbLinks = [...crumbs.matchAll(/<a\b[^>]*>/g)];
+  assert.ok(crumbLinks.length >= 2);
+  assert.ok(crumbLinks[crumbLinks.length - 1][0].includes('aria-current="page"'), 'last crumb is the current page');
+  for (const m of html.matchAll(/<nav\b([^>]*)>/g)) {
+    assert.ok(m[1].includes('aria-label='), 'every nav is labelled');
+  }
+});
+
+test('copy is constant and project-flavoured', () => {
+  const html = render();
+  const subtitle =
+    "One UI kit, twenty-one themes. Every colour, radius and font on this page comes from the active theme's tokens.";
+  assert.ok(html.includes(esc(subtitle)), 'subtitle');
+  for (const note of [
+    'The four sizes and two weights the kit is allowed to use.',
+    'Real buttons: hover, active, focus-visible and disabled.',
+    'Real inputs with labels, help text and one invalid state.',
+    'Surface, border and radius doing the work.',
+    'Status, counts, tags and a keycap.',
+    'A caption, scoped headers and a local scroll container.',
+    'A sample app bar that wraps at 360px.',
+    'One honest severity; the ten tokens have no semantic red.',
+    'What \u201cno components indexed\u201d looks like.',
+    'The house prompt language in monospace.',
+    'CSS-only: hover or focus the trigger.',
+    '64% indexed.',
+    'Where the preview sits.',
+    'All ten tokens, in schema order.',
+  ]) {
+    assert.ok(html.includes(esc(note)), `section note: ${note}`);
+  }
+  assert.ok(html.includes('<h3>No components indexed</h3>'));
+  assert.ok(
+    html.includes('This theme has no component records yet. The component index shows what every other theme ships.'),
+  );
+  assert.ok(html.includes('<h3>Mockups stay frozen</h3>'));
+  assert.ok(
+    html.includes(
+      "Themes are authored from each mockup's palette and type stack. No mockup file is edited to fit a theme.",
+    ),
+  );
+  assert.ok(html.includes('Showing 5 of 203 component records.'));
+  assert.ok(html.includes('<caption>Theme records at a glance</caption>'));
+  assert.ok(
+    html.includes(
+      esc(
+        'Create a single-file HTML interface for a household inventory HUD. Dark graphite canvas, one signal green, a mono data face, dense tables and squared corners.',
+      ),
+    ),
+  );
+});
+
+test('identical DOM across themes', () => {
+  const base = render();
+  const swapped = render(swappedThemeFile);
+  const stripStyle = (html) => html.replace(/<style>[\s\S]*?<\/style>/, '');
+  assert.equal(countOf(stripStyle(base), 'data-theme='), 1, 'one data-theme in markup');
+  assert.equal(countOf(stripStyle(swapped), 'data-theme='), 1);
+  assert.deepEqual(sectionIds(swapped), sectionIds(base), 'section ids unchanged');
+  assert.equal(sectionIds(base).length, SECTION_ORDER.length);
+  const normalise = (html) =>
+    stripStyle(html)
+      .replace(/data-theme="[^"]*"/g, 'data-theme="X"')
+      .replace(/data-default="[^"]*"/g, 'data-default="X"')
+      .replace(/ selected/g, '')
+      .replace(/<code class="kit-token-value">[^<]*<\/code>/g, '<code class="kit-token-value">X</code>');
+  assert.equal(normalise(swapped), normalise(base), 'only theme, default, selection and token values differ');
 });

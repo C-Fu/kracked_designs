@@ -144,42 +144,106 @@ ${rows}
 <p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>`;
 }
 
-/** Representative demo markup per section; task 2 fills every sample in. */
+/** The kit's sample markup per section: constant copy, identical DOM per theme. */
 const SECTION_SAMPLES = Object.freeze({
-  'type-scale': () => `<p class="kit-display">Display 32/600</p>
-<p class="kit-heading">Heading 16/600</p>
-<p class="kit-body">Body 16/400 - the kit's default reading size.</p>
-<p class="kit-label">Label 14/400</p>
-<p class="kit-caption">Caption 12/400</p>
+  'type-scale': () => `<p class="kit-display">Display 32/600 - Theme preview</p>
+<p class="kit-heading">Heading 16/600 - Section title</p>
+<p class="kit-body">Body 16/400 - the kit's default reading size, used for paragraphs and specimens.</p>
+<p class="kit-label">Label 14/400 - controls, buttons, table cells</p>
+<p class="kit-caption">Caption 12/400 - notes, help text and token values</p>
 <p class="kit-mono">const tokens = TOKEN_KEYS; // ten values, one vocabulary</p>
-<p class="kit-body"><a href="index.html">Browse the catalogue</a> or read <code>renderThemeCss()</code>.</p>
+<p class="kit-body">Inline <a href="index.html">link to the catalogue</a> and inline <code>renderThemeCss()</code> code.</p>
 <p class="kit-long-word">a_very_long_theme_folder_name_without_any_break_opportunity_at_all_ui</p>`,
   buttons: () => `<div class="kit-row">
   <button type="button" class="kit-btn kit-btn-primary">Index components</button>
+  <button type="button" class="kit-btn kit-btn-secondary">Open the component index</button>
+  <button type="button" class="kit-btn kit-btn-ghost">Ghost action</button>
+</div>
+<div class="kit-row">
+  <button type="button" class="kit-btn kit-btn-primary kit-btn-sm">Small</button>
+  <button type="button" class="kit-btn kit-btn-primary">Medium</button>
+  <button type="button" class="kit-btn kit-btn-primary kit-btn-lg">Large</button>
+</div>
+<div class="kit-row">
+  <button type="button" class="kit-btn kit-btn-secondary"><span aria-hidden="true">+</span> New record</button>
+  <button type="button" class="kit-btn kit-btn-primary" disabled>Index components</button>
 </div>`,
-  forms: () => `<div class="kit-field">
-  <label for="kit-text">Theme title</label>
-  <input id="kit-text" type="text" value="Imperial Console">
-  <p class="kit-help">The display name used in the catalogue.</p>
+  forms: () => `<div class="kit-grid-2">
+  <div class="kit-field">
+    <label for="kit-text">Theme title</label>
+    <input id="kit-text" type="text" value="Imperial Console">
+    <p class="kit-help">The display name used in the catalogue.</p>
+  </div>
+  <div class="kit-field">
+    <label for="kit-select">Density</label>
+    <select id="kit-select">
+      <option>consumer</option>
+      <option>enterprise</option>
+    </select>
+    <p class="kit-help">How dense the card grid reads.</p>
+  </div>
+</div>
+<div class="kit-field">
+  <label for="kit-textarea">Notes</label>
+  <textarea id="kit-textarea" rows="3">Dense tables, squared corners, one accent.</textarea>
+  <p class="kit-help">Free text, never rendered as markdown.</p>
+</div>
+<div class="kit-field">
+  <label for="kit-invalid">Theme key</label>
+  <input id="kit-invalid" type="text" value="Not A Key" aria-invalid="true" aria-describedby="kit-invalid-help kit-invalid-error">
+  <p class="kit-help" id="kit-invalid-help">Used in #theme/&lt;key&gt; links.</p>
+  <p class="kit-error" id="kit-invalid-error">Enter a kebab-case key, like gundam_ui.</p>
+</div>
+<fieldset class="kit-fieldset">
+  <legend>Palette mode</legend>
+  <label class="kit-check"><input type="radio" name="kit-mode" checked> Dark</label>
+  <label class="kit-check"><input type="radio" name="kit-mode"> Light</label>
+</fieldset>
+<div class="kit-checks">
+  <label class="kit-check"><input type="checkbox" checked> Remember this theme</label>
+  <label class="kit-check"><input type="checkbox" disabled> Disabled checkbox</label>
+  <label class="kit-check"><input type="checkbox" role="switch" class="kit-switch"> Live switching</label>
+</div>
+<div class="kit-field">
+  <label for="kit-disabled">Disabled input</label>
+  <input id="kit-disabled" type="text" value="Read only sample" disabled>
 </div>`,
-  cards: () => `<article class="kit-card">
-  <h3>Theme card</h3>
-  <p>Surface, border and radius carry the whole card.</p>
-</article>`,
-  badges: () => `<div class="kit-badges"><span class="kit-badge kit-badge-status">live</span></div>`,
-  table: () => `<div class="kit-table-wrap" role="region" tabindex="0" aria-label="Component records table">
+  cards: () => `<div class="kit-cards">
+  <article class="kit-card">
+    <h3>Imperial console</h3>
+    <p>Dense briefing tables, a cold blue accent and squared corners. One theme, ten tokens.</p>
+    <footer><a href="imperial_ui/">Open the theme</a></footer>
+  </article>
+  <article class="kit-card kit-stat">
+    <p class="kit-stat-number">203</p>
+    <p class="kit-caption">component records</p>
+  </article>
+</div>`,
+  badges: () => `<div class="kit-badges">
+  <span class="kit-badge kit-badge-status">live</span>
+  <span class="kit-badge kit-badge-count">21</span>
+  <span class="kit-tag">consumer</span>
+  <span class="kit-tag">dark</span>
+  <span class="kit-tag">dense</span>
+  <kbd class="kit-kbd">Ctrl</kbd>
+  <span class="kit-chip">CMP-04</span>
+</div>`,
+  table: () => `<div class="kit-table-wrap" role="region" tabindex="0" aria-label="Theme records table">
   <table>
     <caption>Theme records at a glance</caption>
-    <thead><tr><th scope="col">Theme</th><th scope="col" class="kit-num">Records</th></tr></thead>
+    <thead>
+      <tr><th scope="col">Theme</th><th scope="col">Status</th><th scope="col">Density</th><th scope="col" class="kit-num">Records</th></tr>
+    </thead>
     <tbody>
-      <tr><td>imperial_ui</td><td class="kit-num">48</td></tr>
-      <tr><td>gundam_ui</td><td class="kit-num">31</td></tr>
-      <tr><td>metro_ui</td><td class="kit-num">27</td></tr>
-      <tr><td>wipeout_ui</td><td class="kit-num">19</td></tr>
-      <tr><td>irix_ui</td><td class="kit-num">12</td></tr>
+      <tr><td>imperial_ui</td><td><span class="kit-badge kit-badge-status">live</span></td><td>enterprise</td><td class="kit-num">48</td></tr>
+      <tr><td>gundam_ui</td><td><span class="kit-badge kit-badge-status">live</span></td><td>consumer</td><td class="kit-num">31</td></tr>
+      <tr><td>metro_ui</td><td><span class="kit-badge kit-badge-status">live</span></td><td>enterprise</td><td class="kit-num">27</td></tr>
+      <tr><td>wipeout_ui</td><td><span class="kit-badge kit-badge-status">live</span></td><td>consumer</td><td class="kit-num">19</td></tr>
+      <tr><td>irix_ui</td><td><span class="kit-badge kit-badge-status">live</span></td><td>enterprise</td><td class="kit-num">12</td></tr>
     </tbody>
   </table>
-</div>`,
+</div>
+<p class="kit-footnote">Showing 5 of 203 component records. <a href="components.html">Open the component index</a></p>`,
   'header-nav': () => `<div class="kit-appbar">
   <span class="kit-brand"><span aria-hidden="true">://</span>kracked_designs</span>
   <nav aria-label="Sample navigation">
