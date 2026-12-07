@@ -100,6 +100,58 @@
 
 ---
 
+## Milestone: v1.3 — Reader
+
+**Shipped:** 2026-12-07
+**Phases:** 4 (12–15) | **Plans:** 11
+
+### What Was Built
+
+- A pure two-stage markdown renderer (`esc()` leaf in `html.mjs`, block tokenizer + recursive inline scanner) covering the house README subset, plus an ordered token-level rule map (prompt box, hex chips + table tint, CMP pills, status/page hooks) that never touches serialized markup.
+- One shared reader implementation in `reader.mjs`: scoped drawer CSS, an accessible native `<dialog>` shell, an ordered inert template store, a breakout-safe inline-script composer, route glue, and a refcounted single-owner scroll lock.
+- All 23 generated pages bake exactly their reachable READMEs as `<template data-readme>` fragments and emit one reader script; every page-level markdown link is a `data-readme` anchor that opens in place and still navigates to the raw markdown without JS.
+- `#readme/<key>[/<section>]` joined the hash grammar as a discriminated union with one drawer-owned history session (push once, replace within, seed cold, guarded back), proven by a 30-row D-11 browser UAT matrix.
+
+### What Worked
+
+- Tracer-first plans per phase (shell → core → route), each followed by contract tests, kept every phase gate green in one pass (237 → 262 → 280 → 290 tests).
+- Byte-identity gates on `catalogue.json` and `components.json` plus `generate --check` made "only the intended artifacts changed" evidence, not a claim.
+- Interpolating the shipped source (`Function.prototype.toString()`) into unit tests proved the exact script text that ships, not a re-implementation.
+- Runtime browser UAT over a plain `node:http` server (Playwright Chromium) exposed history/back-forward defects that unit tests could not (two Rule-1 repairs in 15-02).
+- The viewer/drawer single-owner rule (reader owns Esc while open, viewer otherwise) avoided double-handling and kept the refcounted lock honest.
+
+### What Was Inefficient
+
+- Verification digests for Phases 12–13 went stale at close by construction again (shared covered files changed later), so the close needed an override and the milestone audit carried the re-verification.
+- STATE.md progress bookkeeping was internally inconsistent again (5/4 phases, 125%) and needed correction at close.
+- No `*-SECURITY.md` records for any v1.3 phase despite the active verify:post security hook; STRIDE mitigations exist only in code and tests.
+- Phase 13's UI review landed at 20/24 with five small advisories (focus ring, glued state links, chip font size, empty-state copy, bare `#`) carried as debt rather than fixed centrally.
+- 15-02-SUMMARY's frontmatter was unparseable YAML (unquoted `: ` in a list item), breaking machine extraction at audit time.
+
+### Patterns Established
+
+- Rules run on tokens before serialization; never regex-replace rendered HTML.
+- Reachable-set baking with explicit key arrays (never object iteration) and `cloneNode`-only content.
+- One shared reader composition per page via `inlineScript`, emitted first so its Esc guard registers before other handlers.
+- One history writer per surface: route handlers reconcile the DOM only; close marks intent and lets `popstate` do the DOM work.
+- `origin` markers in `history.state` (`push`/`seed`) instead of session variables.
+
+### Key Lessons
+
+1. A cold-loaded route needs an origin marker: seeding state without one makes dismiss indistinguishable from a real push.
+2. Test the shipped source text, not a copy of the logic, when a script is interpolated into 23 pages.
+3. Sequence overlays by ownership (one owner per concern) and refcount the shared lock; otherwise Esc and scroll restoration fight.
+4. Browser history bugs hide from unit tests: a back-forward matrix over real HTTP belongs in any routing phase.
+5. Keep summary frontmatter machine-parseable (quote any value containing `: `); audit and close tooling depend on it.
+
+### Cost Observations
+
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 11 plans across 4 phases, zero npm dependencies added, zero mockup-HTML edits, suite 155 → 290 tests.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -109,6 +161,7 @@
 | v1.0 | — | 4 | Manifest + generated catalogue established; `generate --check` drift gate introduced |
 | v1.1 | — | 4 | One artifact registry for all generated files; public data contract (`catalogue.json`) frozen; authoring CLI added |
 | v1.2 | — | 3 | Every v1.1 surface linked from root; guarded inline filter with progressive enhancement; per-file schema versions |
+| v1.3 | — | 4 | Baked markdown reader shared across 23 pages; token-level rule map; one history writer per surface; overlay ownership refcounted |
 
 ### Cumulative Quality
 
@@ -117,6 +170,7 @@
 | v1.0 | 56-suite (per v1.0 archive) | — | 0 |
 | v1.1 | 151 (150 pass, 1 host skip) | — | 0 |
 | v1.2 | 155 (154 pass, 1 host skip) | — | 0 |
+| v1.3 | 290 (289 pass, 1 host skip) | — | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
