@@ -324,6 +324,91 @@ test('reader and components filter coexist as separate IIFEs with no shared stat
   }
 });
 
+test('parseHash: the shared union table never collides and never throws (D-01)', () => {
+  const byFolder = { gundam_ui: { pages: [{ path: 'index.html' }, { path: 'dark.html' }] } };
+  const rows = [
+    ['', { kind: 'none' }],
+    ['#', { kind: 'none' }],
+    ['#grid', { kind: 'none' }],
+    ['#READMe/x', { kind: 'none' }],
+    ['#/gundam_ui/index.html', { kind: 'viewer', folder: 'gundam_ui', pagePath: 'index.html' }],
+    ['#/gundam_ui', { kind: 'viewer', folder: 'gundam_ui', pagePath: 'index.html' }],
+    ['#/gundam_ui/dark.html', { kind: 'viewer', folder: 'gundam_ui', pagePath: 'dark.html' }],
+    ['#readme/gundam_ui', { kind: 'readme', key: 'gundam_ui', section: '' }],
+    ['#readme/gundam_ui/original-prompt', { kind: 'readme', key: 'gundam_ui', section: 'original-prompt' }],
+    ['#readme/gundam_ui/a/b', { kind: 'readme', key: 'gundam_ui', section: 'a/b' }],
+    ['#readme', { kind: 'readme', key: '', section: '' }],
+    ['#readme/', { kind: 'readme', key: '', section: '' }],
+    ['#readme/gundam_ui#original-prompt', { kind: 'readme', key: 'gundam_ui#original-prompt', section: '' }],
+    ['#readme/%E0%A4%A', { kind: 'readme', key: '%E0%A4%A', section: '' }],
+    ['#readme/gundam_ui%2Fdark', { kind: 'readme', key: 'gundam_ui/dark', section: '' }],
+  ];
+  for (const [hash, expected] of rows) {
+    assert.deepEqual(parseHash(hash, byFolder), expected, `hash ${JSON.stringify(hash)}`);
+  }
+  assert.deepEqual(
+    parseHash('#readme/gundam_ui%2Fdark', null),
+    { kind: 'readme', key: 'gundam_ui/dark', section: '' },
+    'the readme grammar needs no folder map',
+  );
+  assert.equal(parseHash('#/gundam_ui', null).kind, 'none', 'the viewer grammar requires the folder map');
+  assert.equal(parseHash('#gundam_ui', null).kind, 'none', "components' folder anchor is foreign, not a route");
+  assert.deepEqual(
+    parseHash('#gundam_ui', byFolder),
+    { kind: 'viewer', folder: 'gundam_ui', pagePath: 'index.html' },
+    'on root the same fragment is the folder default-page viewer route',
+  );
+  assert.doesNotThrow(() => parseHash('%', null));
+  assert.doesNotThrow(() => parseHash(undefined, null));
+});
+
+test('parseHash: its exact source ships in the drawer core and the route glue', () => {
+  assert.ok(READER_CORE_JS.includes(parseHash.toString()));
+  assert.ok(README_ROUTE_JS.includes(parseHash.toString()));
+});
+
+test('READER_CORE_JS: one writer - push from closed, seed on cold, replace within (D-03, D-05)', () => {
+  assert.match(READER_CORE_JS, /if \(mode === "push"\) pushEntry\(entryState\(key, section, "push"\)/);
+  assert.match(READER_CORE_JS, /mode === "seed"[^\n]*replaceEntry\(entryState\(key, section, "seed"\)/);
+  assert.match(READER_CORE_JS, /mode === "replace"[^\n]*originOf\(\) \|\| "push"/);
+  assert.match(READER_CORE_JS, /dialog\.open \? "replace" : "push"/);
+  assert.match(READER_CORE_JS, /detail\.cold \? "seed" : "none"/);
+});
+
+test('READER_CORE_JS: dismiss is a guarded back, seed replaces to base (D-04, D-05)', () => {
+  const dismiss = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function dismissReader'));
+  const block = dismiss.slice(0, dismiss.indexOf('\n  }') + 4);
+  assert.match(block, /history\.state/);
+  assert.match(block, /s\.kd === "readme"/);
+  assert.match(block, /s\.origin !== "seed"/);
+  assert.match(block, /dialog\.setAttribute\("data-closing", ""\)/);
+  assert.match(block, /history\.back\(\)/);
+  assert.match(block, /replaceEntry\(\{ kd: "base" \}, location\.pathname \+ location\.search\)/);
+  assert.match(READER_CORE_JS, /pushSurface\(\{ id: "reader", close: closeSurface \}\)/, 'the surface keeps closeSurface');
+  assert.match(READER_CORE_JS, /closeBtn\.addEventListener\("click", dismissReader\)/);
+});
+
+test('READER_CORE_JS: body section links replace the entry and never push (D-06)', () => {
+  const handler = READER_CORE_JS.slice(READER_CORE_JS.indexOf('body.addEventListener("click"'));
+  const block = handler.slice(0, handler.indexOf('\n  });') + 5);
+  assert.match(block, /parseHash\(anchor\.getAttribute\("href"\), null\)/);
+  assert.match(block, /replaceEntry\(/);
+  assert.doesNotMatch(block, /pushEntry|pushState/);
+  assert.match(block, /target\.key === currentKey/);
+  assert.match(block, /openReader\(target\.key, target\.section, null, "replace"\)/);
+});
+
+test('READER_CORE_JS: failure copy is textContent-built with the D-10 strings and the notice style', () => {
+  assert.ok(READER_CORE_JS.includes('No documentation available for '));
+  assert.ok(READER_CORE_JS.includes('"Nothing documented yet"'));
+  assert.ok(READER_CORE_JS.includes('"Section "'));
+  assert.ok(READER_CORE_JS.includes('" not found"'));
+  assert.ok(READER_CORE_JS.includes('notice.className = "reader-notice"'));
+  assert.doesNotMatch(READER_CORE_JS, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.ok(READER_CSS.includes('.reader-notice{'));
+  assert.match(READER_CSS, /\.reader-notice\{[^}]*font-size:14px/);
+});
+
 test('loadReadmeCorpus: every non-seed slot, normalised text, null on a read error, seed excluded', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'kracked-reader-'));
   try {
