@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Theme Engine
 status: planning
-last_updated: "2026-12-07T23:06:33Z"
-last_activity: 2026-12-07
+stopped_at: Phase 16 context gathered
+last_updated: "2026-12-07T15:24:07.878Z"
+last_activity: 2026-12-07 — v1.4 roadmap created (Phases 16–20)
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State
@@ -130,9 +130,9 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3 closes (2026-12-07), most rece
 
 ## Session Continuity
 
-**Last session:** 2026-12-07
-**Stopped at:** v1.4 roadmap created (Phases 16–20); awaiting Phase 16 planning
-**Resume file:** None
+**Last session:** 2026-12-07T15:24:07.833Z
+**Stopped at:** Phase 16 context gathered
+**Resume file:** .planning/phases/16-theme-engine-token-contract/16-CONTEXT.md
 
 ### Tooling notes for this machine
 
