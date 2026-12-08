@@ -11,7 +11,7 @@
     {
       "number": "22",
       "name": "Component Extras",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "23",
@@ -57,7 +57,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 2 of 10 · 0% · executing"
+    "reason": "Phase 7 of 10 · 0% · executing"
   },
-  "updated_at": "2026-12-08T02:39:12.602Z"
+  "updated_at": "2026-12-08T02:48:06.727Z"
 }

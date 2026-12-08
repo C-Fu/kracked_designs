@@ -27,7 +27,7 @@ Requirements for milestone v2.0 Completion. Each maps to roadmap phases (numberi
 ### Theme Extras
 
 - [ ] **THEME-14**: A live token editor on the preview page
-- [ ] **THEME-15**: Contrast badges (per-pair ratios shown as UI, beyond the blocking gate)
+- [x] **THEME-15**: Contrast badges (per-pair ratios shown as UI, beyond the blocking gate)
 
 ## v2 Requirements
 
@@ -63,7 +63,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REND-04 | Phase 25 | Pending |
 | WORK-12 | Phase 27 | Pending |
 | THEME-14 | Phase 24 | Pending |
-| THEME-15 | Phase 22 | Pending |
+| THEME-15 | Phase 22 | Complete |
 
 **Coverage:**
 - v1 requirements: 10 total
