@@ -1,38 +1,63 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.4 — Theme Engine",
+  "milestone": "v2.0 — Completion",
   "phases": [
     {
-      "number": "16",
-      "name": "Theme Engine & Token Contract",
-      "status": "complete"
+      "number": "21",
+      "name": "Reference Comparison & CMP Backfill",
+      "status": "pending"
     },
     {
-      "number": "17",
-      "name": "The 21 Authored Theme Definitions",
-      "status": "complete"
+      "number": "22",
+      "name": "Component Extras",
+      "status": "pending"
     },
     {
-      "number": "18",
-      "name": "Theme Preview Page & UI Kit",
-      "status": "complete"
+      "number": "23",
+      "name": "Reader TOC & In-README Search",
+      "status": "pending"
     },
     {
-      "number": "19",
-      "name": "Theme Switcher Route & History",
-      "status": "complete"
+      "number": "24",
+      "name": "Live Token Editor",
+      "status": "pending"
     },
     {
-      "number": "20",
-      "name": "Validation Gate & Acceptance Hardening",
-      "status": "complete"
+      "number": "25",
+      "name": "Broader CommonMark",
+      "status": "pending"
+    },
+    {
+      "number": "26",
+      "name": "URL-Synced Components Filter",
+      "status": "pending"
+    },
+    {
+      "number": "27",
+      "name": "Prompt-Formula Helper",
+      "status": "pending"
+    },
+    {
+      "number": "28",
+      "name": "Root Forward Link",
+      "status": "pending"
+    },
+    {
+      "number": "29",
+      "name": "Shared Back-Link & Tap-Target Polish",
+      "status": "pending"
+    },
+    {
+      "number": "30",
+      "name": "v2.0 Acceptance",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 2 of 10 · 0% · executing"
   },
-  "updated_at": "2026-12-07T20:40:18.300Z"
+  "updated_at": "2026-12-08T02:39:12.602Z"
 }
