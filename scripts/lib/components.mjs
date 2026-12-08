@@ -532,6 +532,73 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   .filter-count{margin-left:0;flex-basis:100%}
 }`;
 
+/** The one q cap: the search input's maxlength and the parser's limit. */
+export const FILTER_QUERY_MAX = 200;
+
+/**
+ * Canonical filter query string (D-01): fixed q, theme, status order,
+ * empty values omitted, every value encodeURIComponent-encoded.
+ *
+ * Self-contained ES5 on purpose: its exact source is interpolated into
+ * COMPONENTS_FILTER_JS (`serialiseFilterSearch.toString()`), so the unit
+ * table proves the shipped text. No backtick or template opener.
+ */
+export function serialiseFilterSearch(state) {
+  var s = state || {};
+  var q = String(s.q == null ? '' : s.q).trim().replace(/\s+/g, ' ');
+  var parts = [];
+  if (q) parts.push('q=' + encodeURIComponent(q));
+  if (s.theme) parts.push('theme=' + encodeURIComponent(String(s.theme)));
+  if (s.status) parts.push('status=' + encodeURIComponent(String(s.status)));
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+/**
+ * Validated filter state from a query string (D-01, D-02).
+ *
+ * Splits on & and each pair at its first = BEFORE decoding; + maps to a
+ * space before a guarded decodeURIComponent; the first occurrence of a
+ * known name wins; unknown names and empty pairs are ignored. q is kept
+ * only when non-empty after trim/collapse and within FILTER_QUERY_MAX;
+ * theme/status only when they are members of the supplied allowlists.
+ *
+ * Self-contained ES5 on purpose: its exact source is interpolated into
+ * COMPONENTS_FILTER_JS (`parseFilterSearch.toString()`), so the unit table
+ * proves the shipped text. No backtick or template opener.
+ */
+export function parseFilterSearch(search, themeValues, statusValues) {
+  var out = { q: '', theme: '', status: '' };
+  var text = String(search == null ? '' : search);
+  if (text.charAt(0) === '?') text = text.slice(1);
+  var pairs = text.split('&');
+  var seen = {};
+  for (var i = 0; i < pairs.length; i++) {
+    var pair = pairs[i];
+    if (!pair) continue;
+    var eq = pair.indexOf('=');
+    if (eq === -1) continue;
+    var name = pair.slice(0, eq);
+    if (name !== 'q' && name !== 'theme' && name !== 'status') continue;
+    if (seen[name]) continue;
+    seen[name] = true;
+    var value;
+    try {
+      value = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' '));
+    } catch (e) {
+      continue;
+    }
+    if (name === 'q') {
+      var q = value.trim().replace(/\s+/g, ' ');
+      if (q && q.length <= FILTER_QUERY_MAX) out.q = q;
+    } else if (name === 'theme') {
+      if (themeValues.indexOf(value) !== -1) out.theme = value;
+    } else if (statusValues.indexOf(value) !== -1) {
+      out.status = value;
+    }
+  }
+  return out;
+}
+
 export const COMPONENTS_FILTER_JS = String.raw`(function () {
   "use strict";
   var bar = document.getElementById("filter-bar");
@@ -555,7 +622,8 @@ export const COMPONENTS_FILTER_JS = String.raw`(function () {
 
   var total = rows.length;
   var noun = total === 1 ? "component" : "components";
-  var timer = null;
+  var announceTimer = null;
+  var FILTER_QUERY_MAX = ${FILTER_QUERY_MAX};
   var statusWords = {
     matched: "Matched",
     "readme-only": "README-only",
@@ -567,7 +635,46 @@ export const COMPONENTS_FILTER_JS = String.raw`(function () {
     return String(value).toLowerCase().replace(/[-_\s]+/g, " ").trim();
   }
 
-  function apply() {
+  ${serialiseFilterSearch.toString()}
+
+  ${parseFilterSearch.toString()}
+
+  function allowlist(select) {
+    var values = [];
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].value !== "") values.push(select.options[i].value);
+    }
+    return values;
+  }
+
+  function currentState() {
+    return {
+      q: search.value.trim().replace(/\s+/g, " "),
+      theme: theme.value,
+      status: status.value
+    };
+  }
+
+  function writeUrl(mode) {
+    var canonical = serialiseFilterSearch(currentState());
+    if (canonical === location.search) return;
+    try {
+      var merged = Object.assign({}, history.state, { kdFilter: currentState() });
+      var url = location.pathname + canonical + location.hash;
+      if (mode === "push") history.pushState(merged, "", url);
+      else history.replaceState(merged, "", url);
+    } catch (e) {}
+  }
+
+  function restore(announce) {
+    var parsed = parseFilterSearch(location.search, allowlist(theme), allowlist(status));
+    search.value = parsed.q;
+    theme.value = parsed.theme;
+    status.value = parsed.status;
+    apply(announce);
+  }
+
+  function apply(announce) {
     var folded = fold(search.value).split(" ");
     var tokens = [];
     var t;
@@ -614,8 +721,9 @@ export const COMPONENTS_FILTER_JS = String.raw`(function () {
       var holder = focused.closest(".row, .theme");
       if (holder && holder.hidden) search.focus();
     }
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(function () {
+    if (announce === false) return;
+    if (announceTimer !== null) clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () {
       if (count.textContent !== live.textContent) live.textContent = count.textContent;
     }, 500);
   }
@@ -627,6 +735,9 @@ export const COMPONENTS_FILTER_JS = String.raw`(function () {
     apply();
     search.focus();
   }
+
+  restore(false);
+  if (location.search !== serialiseFilterSearch(currentState())) writeUrl("replace");
 
   search.addEventListener("input", apply);
   theme.addEventListener("change", apply);
@@ -765,7 +876,7 @@ export function renderComponentsHtml(index, readmes = {}) {
     filterBar = `<div class="filter-bar" id="filter-bar" hidden>
   <div class="filter-search">
     <label class="visually-hidden" for="component-search">Search components by name, key, raw id, theme or status (press / to jump to search, Esc clears)</label>
-    <input id="component-search" type="search" autocomplete="off" placeholder="Search name, key, theme or status\u2026" title="Press / to focus search \u00b7 Esc clears the search text">
+    <input id="component-search" type="search" autocomplete="off" maxlength="${FILTER_QUERY_MAX}" placeholder="Search name, key, theme or status\u2026" title="Press / to focus search \u00b7 Esc clears the search text">
   </div>
   <div class="filter-field">
     <label for="component-theme">Theme</label>

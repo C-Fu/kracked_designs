@@ -16,6 +16,9 @@ import {
   renderComponentsHtml,
   COMPONENTS_CSS,
   COMPONENTS_FILTER_JS,
+  FILTER_QUERY_MAX,
+  serialiseFilterSearch,
+  parseFilterSearch,
 } from './components.mjs';
 import { expectedArtifacts } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
@@ -53,6 +56,33 @@ function entry(overrides = {}) {
 const manifestOf = (...mockups) => ({ schemaVersion: 1, mockups });
 const recordByKey = (index, key) => index.components.find((c) => c.key === key);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+
+/** One two-space-indented function body from an inline script string. */
+function functionBlock(source, name) {
+  const start = source.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, `${name} exists`);
+  const end = source.indexOf('\n  }', start);
+  assert.ok(end >= 0, `${name} closes at the two-space indent`);
+  return source.slice(start, end + 4);
+}
+
+/**
+ * Phase 26 pins (successor of the Phase 11 "no history use" pin): the filter
+ * owns exactly one popstate listener, never hashchange, and every history
+ * call lives inside the try/catch-guarded writeUrl helper.
+ */
+function assertFilterUrlPins(script) {
+  assert.ok(!/localStorage|sessionStorage/.test(script), 'no storage');
+  assert.ok(!/location\.(hash|search|href)\s*=/.test(script), 'no navigation writes');
+  assert.ok(!/location\.reload/.test(script), 'no reload');
+  const writeUrl = functionBlock(script, 'writeUrl');
+  assert.ok(!/history\./.test(script.replace(writeUrl, '')), 'all history use lives in writeUrl');
+  assert.ok(writeUrl.includes('Object.assign({}, history.state'), 'writer merges history.state');
+  assert.ok(writeUrl.includes('history.pushState('), 'writer pushes');
+  assert.ok(writeUrl.includes('history.replaceState('), 'writer replaces');
+  assert.ok(writeUrl.includes('try {') && writeUrl.includes('} catch'), 'writer is guarded');
+}
+
 const unescapeAttr = (s) =>
   String(s)
     .replace(/&#39;/g, "'")
@@ -563,7 +593,7 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   assert.doesNotThrow(() => new Function(COMPONENTS_FILTER_JS));
   assert.ok(!/fetch\s*\(/.test(COMPONENTS_FILTER_JS), 'no fetch');
   assert.ok(!/innerHTML/.test(COMPONENTS_FILTER_JS), 'no innerHTML');
-  assert.ok(!/history\.|pushState|replaceState|location\.hash/.test(COMPONENTS_FILTER_JS), 'no history writes');
+  assertFilterUrlPins(COMPONENTS_FILTER_JS);
   assert.ok(!/fetch\s*\(/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no fetch');
   assert.ok(!/innerHTML/.test(READER_CORE_JS + README_ROUTE_JS), 'reader has no innerHTML');
   assert.ok(!/history\./.test(README_ROUTE_JS), 'route glue writes no history');
@@ -752,6 +782,66 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
       `--accent-2 confined, saw ${rule.selector}`,
     );
   }
+});
+
+test('Phase 26 grammar: serialiseFilterSearch emits the fixed order, omits empties, encodes (D-01)', () => {
+  assert.equal(
+    serialiseFilterSearch({ q: 'read me', theme: 'gundam_ui', status: 'matched' }),
+    '?q=read%20me&theme=gundam_ui&status=matched',
+  );
+  assert.equal(serialiseFilterSearch({ q: 'a+b' }), '?q=a%2Bb');
+  assert.equal(serialiseFilterSearch({ q: '  a   b\tc  ' }), '?q=a%20b%20c');
+  assert.equal(serialiseFilterSearch({ q: '   ', theme: '', status: '' }), '');
+  assert.equal(serialiseFilterSearch({}), '');
+  assert.equal(
+    serialiseFilterSearch({ status: 'matched', theme: 'x_ui', q: 'q' }),
+    '?q=q&theme=x_ui&status=matched',
+    'order is q, theme, status regardless of object key order',
+  );
+});
+
+test('Phase 26 grammar: parseFilterSearch splits before decoding, first-wins, guarded (D-01, D-02)', () => {
+  const themes = ['gundam_ui', 'metro_ui'];
+  const statuses = ['matched', 'readme-only', 'html-only', 'ambiguous'];
+  const roundTrip = serialiseFilterSearch({ q: 'read me & x=1', theme: 'gundam_ui', status: 'matched' });
+  assert.deepEqual(parseFilterSearch(roundTrip, themes, statuses), {
+    q: 'read me & x=1',
+    theme: 'gundam_ui',
+    status: 'matched',
+  });
+  assert.deepEqual(parseFilterSearch('?q=read+me', themes, statuses), { q: 'read me', theme: '', status: '' });
+  assert.deepEqual(parseFilterSearch('?q=a&q=b', themes, statuses), { q: 'a', theme: '', status: '' }, 'first occurrence wins');
+  assert.deepEqual(
+    parseFilterSearch('?utm=x&q=a&&=b', themes, statuses),
+    { q: 'a', theme: '', status: '' },
+    'unknown names and empty pairs ignored',
+  );
+  assert.deepEqual(
+    parseFilterSearch('?q=%E0%A4%A&status=matched', themes, statuses),
+    { q: '', theme: '', status: 'matched' },
+    'a malformed pair is dropped, the rest applies',
+  );
+  assert.deepEqual(
+    parseFilterSearch('?theme=NOPE&status=Matched', themes, statuses),
+    { q: '', theme: '', status: '' },
+    'allowlist rejects',
+  );
+  assert.equal(parseFilterSearch(`?q=${'a'.repeat(201)}`, themes, statuses).q, '', '201 chars dropped, never truncated');
+  assert.equal(parseFilterSearch(`?q=${'a'.repeat(200)}`, themes, statuses).q.length, 200);
+  assert.deepEqual(parseFilterSearch('', themes, statuses), { q: '', theme: '', status: '' });
+  assert.deepEqual(parseFilterSearch(undefined, themes, statuses), { q: '', theme: '', status: '' });
+});
+
+test('Phase 26 script: cap, helper sources, restore-before-unveil, maxlength (D-01, D-02, D-06)', () => {
+  assert.equal(FILTER_QUERY_MAX, 200);
+  const index = demoIndex({ readme: TABLE_HEADER + '| `CMP-01` | **Alpha Widget** | Alpha. |\n' });
+  const html = renderComponentsHtml(index);
+  assert.ok(html.includes('id="component-search" type="search" autocomplete="off" maxlength="200"'));
+  assert.ok(COMPONENTS_FILTER_JS.includes('var FILTER_QUERY_MAX = 200;'));
+  assert.ok(COMPONENTS_FILTER_JS.includes(serialiseFilterSearch.toString()));
+  assert.ok(COMPONENTS_FILTER_JS.includes(parseFilterSearch.toString()));
+  assert.ok(COMPONENTS_FILTER_JS.indexOf('restore(false)') < COMPONENTS_FILTER_JS.indexOf('bar.hidden = false'));
+  assert.ok(functionBlock(COMPONENTS_FILTER_JS, 'writeUrl').includes('location.pathname + canonical + location.hash'));
 });
 
 test('renderer synthetic branches: whole-page empty, single row, html-only identity, singular labels', () => {
