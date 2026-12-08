@@ -314,6 +314,80 @@ try {
   color-scheme: light;
 }
 
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, var(--kdfx-scanline-color) 3px 4px);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  background-image: radial-gradient(ellipse at 50% 30%, var(--kdfx-bloom-color), transparent 70%);
+  animation-name: var(--kdfx-motion-name);
+  animation-duration: var(--kdfx-motion-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  background-image:
+    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),
+    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),
+    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),
+    radial-gradient(ellipse at center, transparent 55%, var(--kdfx-vignette-color) 100%);
+  background-size: 4px 4px, 6px 6px, 8px 8px, 100% 100%;
+}
+@keyframes kdfx-flicker {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 1; }
+  48% { opacity: calc(1 - var(--kdfx-motion-swing)); }
+  52% { opacity: 1; }
+  71% { opacity: 1; }
+  73% { opacity: calc(1 - var(--kdfx-motion-swing)); }
+  77% { opacity: 1; }
+}
+@keyframes kdfx-roll {
+  0% { opacity: 1; }
+  50% { opacity: calc(1 - var(--kdfx-motion-swing)); }
+  100% { opacity: 1; }
+}
+@keyframes kdfx-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: calc(1 - var(--kdfx-motion-swing)); }
+}
+:where(h1, h2, h3, code, .kit-mono, .kit-token-name, .kit-effect-name, .kit-effect-var) {
+  text-shadow: 0 0 var(--kdfx-glow-blur) var(--kdfx-glow-color);
+}
+:where(.kit-card, .kit-table-wrap, .kit-prompt, .kit-alert, .kit-empty, .kit-appbar, .kit-btn, button, input, select, textarea, .kit-badge, .kit-tag, .kit-kbd, .kit-chip, .kit-fx-box, .kit-fx-crt, .kit-fx-grain) {
+  box-shadow:
+    4px 4px 0 0 color-mix(in srgb, var(--kdfx-border) calc(60% * var(--kdfx-box-style-hard)), transparent),
+    0 2px 8px 0 color-mix(in srgb, var(--kdfx-border) calc(40% * var(--kdfx-box-style-soft)), transparent),
+    inset 2px 2px 0 0 color-mix(in srgb, var(--kdfx-text) calc(30% * var(--kdfx-box-style-bevel)), transparent),
+    inset -2px -2px 0 0 color-mix(in srgb, var(--kdfx-border) calc(30% * var(--kdfx-box-style-bevel)), transparent);
+  border-radius: calc(var(--kdfx-radius) * var(--kdfx-box-corner-rounded));
+}
+@media print {
+  html::before, body::before, body::after { display: none; }
+}
+@media (forced-colors: active) {
+  html::before, body::before, body::after { display: none; }
+}
+:root[data-reduce-effects="true"] body::before {
+  animation: none;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);font-size:16px;font-weight:400;line-height:1.5}
 a{color:var(--kd-accent)}
@@ -490,6 +564,41 @@ html{scroll-padding-top:64px}
 .back,.kit-back{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;font-size:14px;font-weight:400;line-height:1.5;text-decoration:none}
 .page > header > p:first-child{margin:0}
 .meta a,.sources a,.theme-readme a,.actions a,.variants,.hero nav a,.card-actions a,.ns-list a,.kit-appbar nav a,.kit-breadcrumb a,.kit-card footer a,.kit-alert a,.kit-empty a{display:inline-flex;align-items:center;min-height:24px}
+.kit-effects-wrap{display:grid;gap:8px;margin-top:16px;min-width:0}
+.kit-effects-title{margin:0;font-size:14px;font-weight:600;line-height:1.5}
+.kit-effects{display:grid;gap:0;margin:0}
+.kit-effect{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--kd-border);min-width:0}
+.kit-effect dt{display:flex;align-items:center;gap:8px;min-width:0}
+.kit-effect dd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 0 auto;min-width:0}
+.kit-effect-name{font-size:12px;overflow-wrap:anywhere}
+.kit-effect-value{font-size:14px;font-family:var(--kd-font-mono);overflow-wrap:anywhere}
+.kit-effect-cap{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-effect-var{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-fx-boxes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));min-width:0}
+.kit-fx-box{position:relative;isolation:isolate;z-index:2;display:flex;align-items:flex-end;min-height:64px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius);min-width:0}
+.kit-fx-box-hard{box-shadow:4px 4px 0 0 var(--kd-border);border-radius:0}
+.kit-fx-box-soft{box-shadow:0 2px 8px color-mix(in srgb,var(--kd-border) 60%,transparent)}
+.kit-fx-box-bevel{box-shadow:inset 2px 2px 0 0 color-mix(in srgb,var(--kd-text) 40%,transparent),inset -2px -2px 0 0 color-mix(in srgb,var(--kd-border) 60%,transparent)}
+.kit-fx-box-corner{border-radius:calc(var(--kd-radius) * var(--kdfx-box-corner-rounded))}
+.kit-fx-caption{font-size:12px;color:var(--kd-text-muted)}
+.kit-fx-crt{position:relative;isolation:isolate;z-index:2;overflow:hidden;min-height:96px;padding:16px;background:var(--kd-background);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-crt::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0 3px,var(--kdfx-scanline-color) 3px 4px)}
+.kit-fx-crt::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 50% 30%,var(--kdfx-bloom-color),transparent 70%)}
+.kit-fx-crt-text{position:relative;margin:0;font-size:14px;text-shadow:0 0 var(--kdfx-glow-blur) var(--kdfx-glow-color)}
+.kit-fx-grain{position:relative;isolation:isolate;z-index:2;overflow:hidden;min-height:96px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-grain::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px);background-size:4px 4px,6px 6px,8px 8px}
+.kit-fx-grain::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at center,transparent 55%,var(--kdfx-vignette-color) 100%)}
+.kit-fx-grain-text{position:relative;margin:0;font-size:14px}
+.kit-fx-motion{position:relative;isolation:isolate;z-index:2;display:grid;gap:16px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-motion-band{display:block;height:16px;background:var(--kd-accent);border-radius:var(--kd-radius);animation-name:var(--kdfx-motion-name);animation-duration:var(--kdfx-motion-duration);animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.kit-fx-readout{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:12px;color:var(--kd-text-muted);min-width:0}
+.kit-fx-readout-item{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.kit-fx-readout code{font-size:12px;font-family:var(--kd-font-mono)}
+@media (max-width:640px){
+.kit-effect{flex-direction:column;align-items:flex-start}
+.kit-effect dd{margin-left:0;width:100%}
+.kit-fx-boxes{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -755,6 +864,63 @@ html{scroll-padding-top:64px}
 </nav>
   </div>
 </section>
+<section class="kit-section" id="effects-box" data-component="kit-effects-box" aria-labelledby="effects-box-title">
+  <h2 id="effects-box-title">Box effects</h2>
+  <p class="kit-note">Hard, soft and bevel treatments, plus the corner sample, in the active theme.</p>
+  <div class="kit-demo">
+<div class="kit-fx-boxes">
+  <div class="kit-fx-box kit-fx-box-hard"><span class="kit-fx-caption">hard</span></div>
+  <div class="kit-fx-box kit-fx-box-soft"><span class="kit-fx-caption">soft</span></div>
+  <div class="kit-fx-box kit-fx-box-bevel"><span class="kit-fx-caption">bevel</span></div>
+  <div class="kit-fx-box kit-fx-box-corner"><span class="kit-fx-caption">corner</span></div>
+</div>
+<p class="kit-fx-readout">
+  <span class="kit-fx-readout-item">style <code data-effect-value="box.style">soft</code></span>
+  <span class="kit-fx-readout-item">corner <code data-effect-value="box.corner">sharp</code></span>
+</p>
+  </div>
+</section>
+<section class="kit-section" id="effects-crt" data-component="kit-effects-crt" aria-labelledby="effects-crt-title">
+  <h2 id="effects-crt-title">CRT effects</h2>
+  <p class="kit-note">Scanlines, phosphor glow and bloom over one text panel.</p>
+  <div class="kit-demo">
+<div class="kit-fx-crt">
+  <p class="kit-fx-crt-text">Phosphor text under scanlines. Glow and bloom ride the same caps.</p>
+</div>
+<p class="kit-fx-readout">
+  <span class="kit-fx-readout-item">scanlines <code data-effect-value="crt.scanlines">0</code></span>
+  <span class="kit-fx-readout-item">glow <code data-effect-value="crt.glow">0</code></span>
+  <span class="kit-fx-readout-item">bloom <code data-effect-value="crt.bloom">0</code></span>
+</p>
+  </div>
+</section>
+<section class="kit-section" id="effects-grain" data-component="kit-effects-grain" aria-labelledby="effects-grain-title">
+  <h2 id="effects-grain-title">Grain effects</h2>
+  <p class="kit-note">Noise and vignette on one card.</p>
+  <div class="kit-demo">
+<div class="kit-fx-grain">
+  <p class="kit-fx-grain-text">Noise and vignette inside one card.</p>
+</div>
+<p class="kit-fx-readout">
+  <span class="kit-fx-readout-item">noise <code data-effect-value="grain.noise">0</code></span>
+  <span class="kit-fx-readout-item">vignette <code data-effect-value="grain.vignette">0</code></span>
+</p>
+  </div>
+</section>
+<section class="kit-section" id="effects-motion" data-component="kit-effects-motion" aria-labelledby="effects-motion-title">
+  <h2 id="effects-motion-title">Motion effects</h2>
+  <p class="kit-note">One sample animated at the theme&#39;s kind, duration and swing.</p>
+  <div class="kit-demo">
+<div class="kit-fx-motion">
+  <span class="kit-fx-motion-band" aria-hidden="true"></span>
+  <p class="kit-fx-caption">Opacity-only motion at the theme's kind.</p>
+</div>
+<p class="kit-fx-readout">
+  <span class="kit-fx-readout-item">kind <code data-effect-value="motion.kind">pulse</code></span>
+  <span class="kit-fx-readout-item">intensity <code data-effect-value="motion.intensity">0</code></span>
+</p>
+  </div>
+</section>
 <section class="kit-section" id="tokens" data-component="kit-tokens" aria-labelledby="tokens-title">
   <h2 id="tokens-title">Tokens</h2>
   <p class="kit-note">All ten tokens, in schema order.</p>
@@ -812,6 +978,84 @@ html{scroll-padding-top:64px}
 </div>
 </dl>
 <p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>
+<div class="kit-effects-wrap">
+  <h3 class="kit-effects-title" id="effects-strip-title">Effect parameters</h3>
+  <p class="kit-note" id="effects-strip-note">Resolved value, applied cap and emitted variable per path. Values follow the active theme.</p>
+  <dl class="kit-effects" aria-labelledby="effects-strip-title" aria-describedby="effects-strip-note">
+<div class="kit-effect" data-effect="box.style">
+  <dt><code class="kit-effect-name">box.style</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="box.style">soft</code>
+    <span class="kit-effect-cap">hard|soft|bevel</span>
+    <code class="kit-effect-var">--kdfx-box-style</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="box.corner">
+  <dt><code class="kit-effect-name">box.corner</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="box.corner">sharp</code>
+    <span class="kit-effect-cap">sharp|rounded</span>
+    <code class="kit-effect-var">--kdfx-box-corner</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="crt.scanlines">
+  <dt><code class="kit-effect-name">crt.scanlines</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="crt.scanlines">0</code>
+    <span class="kit-effect-cap">≤ 0.15</span>
+    <code class="kit-effect-var">--kdfx-crt-scanlines</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="crt.glow">
+  <dt><code class="kit-effect-name">crt.glow</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="crt.glow">0</code>
+    <span class="kit-effect-cap">≤ 10px</span>
+    <code class="kit-effect-var">--kdfx-crt-glow</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="crt.bloom">
+  <dt><code class="kit-effect-name">crt.bloom</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="crt.bloom">0</code>
+    <span class="kit-effect-cap">≤ 0.1</span>
+    <code class="kit-effect-var">--kdfx-crt-bloom</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="grain.noise">
+  <dt><code class="kit-effect-name">grain.noise</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="grain.noise">0</code>
+    <span class="kit-effect-cap">≤ 0.08</span>
+    <code class="kit-effect-var">--kdfx-grain-noise</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="grain.vignette">
+  <dt><code class="kit-effect-name">grain.vignette</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="grain.vignette">0</code>
+    <span class="kit-effect-cap">≤ 0.25</span>
+    <code class="kit-effect-var">--kdfx-grain-vignette</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="motion.kind">
+  <dt><code class="kit-effect-name">motion.kind</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="motion.kind">pulse</code>
+    <span class="kit-effect-cap">flicker|roll|pulse</span>
+    <code class="kit-effect-var">--kdfx-motion-kind</code>
+  </dd>
+</div>
+<div class="kit-effect" data-effect="motion.intensity">
+  <dt><code class="kit-effect-name">motion.intensity</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="motion.intensity">0</code>
+    <span class="kit-effect-cap">≤ 0.05 swing · 0.5 Hz</span>
+    <code class="kit-effect-var">--kdfx-motion-intensity</code>
+  </dd>
+</div>
+  </dl>
+</div>
   </div>
 </section>
 <section class="kit-section" id="editor" data-component="kit-editor" aria-labelledby="editor-title" hidden>
@@ -974,6 +1218,7 @@ html{scroll-padding-top:64px}
 (function () {
   "use strict";
 var KD_THEMES = {"cyberpunk_ui":{"background":"#0a0910","surface":"#14121d","border":"#7a6f99","text":"#ede9fe","textMuted":"#8b85a1","accent":"#ffee00","accentAlt":"#b026ff","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"first_order_ui":{"background":"#07080b","surface":"#12151b","border":"#5c6675","text":"#f0f4f8","textMuted":"#8d97ab","accent":"#ff122b","accentAlt":"#3fe0d0","radius":"2px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"gundam_ui":{"background":"#ffffff","surface":"#f4f6f8","border":"#111318","text":"#111318","textMuted":"#4a5058","accent":"#1d5fa8","accentAlt":"#b8282a","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"harry_potter_moodboard_ui":{"background":"#f3e8d2","surface":"#e6d4b3","border":"#6f4f16","text":"#1d1610","textMuted":"#4a3a24","accent":"#7a1419","accentAlt":"#8a6420","radius":"2px","fontSans":"Georgia, \"Palatino Linotype\", serif","fontMono":"\"Courier New\", monospace"},"metro_ui":{"background":"#111111","surface":"#1d1d1d","border":"#6e6e6e","text":"#ffffff","textMuted":"#a6a6a6","accent":"#2b8fe0","accentAlt":"#00aba9","radius":"0","fontSans":"\"Segoe UI\", \"Open Sans\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"shoes_ui":{"background":"#090b0a","surface":"#171a18","border":"#588f22","text":"#edf4ee","textMuted":"#929e98","accent":"#b8ff66","accentAlt":"#d6e2be","radius":"4px","fontSans":"\"Trebuchet MS\", \"Segoe UI\", sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"teenage_engineering_ui":{"background":"#e4e4e2","surface":"#d6d6d3","border":"#56585c","text":"#111214","textMuted":"#585a5e","accent":"#b03800","accentAlt":"#1f7a36","radius":"8px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"yumeroom_ui":{"background":"#f6f2ec","surface":"#fdf6e9","border":"#8a7c78","text":"#231718","textMuted":"#6b5a5c","accent":"#c2185b","accentAlt":"#0e7490","radius":"16px","fontSans":"\"Trebuchet MS\", \"Comic Sans MS\", sans-serif","fontMono":"\"Lucida Console\", Monaco, monospace"},"tape_deck_ui":{"background":"#0e1013","surface":"#14171b","border":"#5a6572","text":"#f5f5f4","textMuted":"#a8a29e","accent":"#fde68a","accentAlt":"#34d399","radius":"4px","fontSans":"\"Trebuchet MS\", \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"blueprint_cad_ui":{"background":"#070e1c","surface":"#0b172a","border":"#3b82f6","text":"#e0f2fe","textMuted":"#93c5fd","accent":"#38bdf8","accentAlt":"#f59e0b","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"financial_audit_ui":{"background":"#f8f9fa","surface":"#ffffff","border":"#000000","text":"#000000","textMuted":"#71717a","accent":"#000000","accentAlt":"#ff5500","radius":"0","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"appliance_ui":{"background":"#121315","surface":"#18191c","border":"#5f6573","text":"#ece9e2","textMuted":"#9aa0ab","accent":"#ff5400","accentAlt":"#10b981","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"executive_briefing_ui":{"background":"#0d1317","surface":"#12191f","border":"#556573","text":"#f5f2eb","textMuted":"#8e968f","accent":"#d97736","accentAlt":"#45b18a","radius":"2px","fontSans":"Georgia, \"Palatino Linotype\", serif","fontMono":"Consolas, \"Courier New\", monospace"},"imperial_ui":{"background":"#040507","surface":"#12141a","border":"#5a6275","text":"#e6ebf0","textMuted":"#8b93a8","accent":"#ff1e38","accentAlt":"#3fe0d0","radius":"2px","fontSans":"\"Arial Narrow\", Bahnschrift, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"telemetry_rack_ui":{"background":"#050806","surface":"#111713","border":"#5a7f66","text":"#00ff66","textMuted":"#7fae8c","accent":"#ffb000","accentAlt":"#ff3344","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"irix_ui":{"background":"#2d4852","surface":"#4a6874","border":"#8ea8b3","text":"#ffffff","textMuted":"#dde9ef","accent":"#f8cf48","accentAlt":"#3fe0d0","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"plc_hmi_ui":{"background":"#121417","surface":"#0b0f13","border":"#586672","text":"#e8edf2","textMuted":"#7a889b","accent":"#ffcc00","accentAlt":"#00e5ff","radius":"6px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"stratcom_ui":{"background":"#06080a","surface":"#11171f","border":"#4d6680","text":"#d3e2ee","textMuted":"#7a90a5","accent":"#ffaa00","accentAlt":"#00e5ff","radius":"0","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"rackmount_ui":{"background":"#08090a","surface":"#14171a","border":"#5a636e","text":"#c9d1d9","textMuted":"#8b949e","accent":"#00ff66","accentAlt":"#ffaa00","radius":"2px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"wipeout_ui":{"background":"#f7f9fb","surface":"#ffffff","border":"#0b0c10","text":"#0b0c10","textMuted":"#4a5568","accent":"#d1001a","accentAlt":"#002244","radius":"0","fontSans":"\"Arial Narrow\", Bahnschrift, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"cyberpunk_light_ui":{"background":"#cbced4","surface":"#b9bcc4","border":"#626770","text":"#0f1013","textMuted":"#2b2e34","accent":"#a30040","accentAlt":"#0f1013","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"}};
+var KD_EFFECTS = {"cyberpunk_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"first_order_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"gundam_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"harry_potter_moodboard_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"metro_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"shoes_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"teenage_engineering_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"yumeroom_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"tape_deck_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"blueprint_cad_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"financial_audit_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"appliance_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"executive_briefing_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"imperial_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"telemetry_rack_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"irix_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"plc_hmi_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"stratcom_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"rackmount_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"wipeout_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"},"cyberpunk_light_ui":{"box.style":"soft","box.corner":"sharp","crt.scanlines":"0","crt.glow":"0","crt.bloom":"0","grain.noise":"0","grain.vignette":"0","motion.kind":"pulse","motion.intensity":"0"}};
 var KD_TOKEN_KEYS = ["background","surface","border","text","textMuted","accent","accentAlt","radius","fontSans","fontMono"];
 var KD_CSS_VARS = {"background":"--kd-background","surface":"--kd-surface","border":"--kd-border","text":"--kd-text","textMuted":"--kd-text-muted","accent":"--kd-accent","accentAlt":"--kd-accent-alt","radius":"--kd-radius","fontSans":"--kd-font-sans","fontMono":"--kd-font-mono"};
 var KD_KINDS = {"background":"color","surface":"color","border":"color","text":"color","textMuted":"color","accent":"color","accentAlt":"color","radius":"length","fontSans":"font","fontMono":"font"};
@@ -1172,6 +1417,7 @@ var select = document.getElementById("theme-select");
   control.hidden = false;
 
   var rows = document.querySelectorAll(".kit-contrast-row");
+  var effectValues = document.querySelectorAll("[data-effect-value]");
   var kit = document.getElementById("kit");
   var editorSection = document.getElementById("editor");
   var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
@@ -1244,6 +1490,24 @@ var select = document.getElementById("theme-select");
       badge.classList.toggle("kit-contrast-pass", pass);
       badge.classList.toggle("kit-contrast-fail", !pass);
       badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
+  function updateEffects(key) {
+    if (effectValues.length === 0) {
+      return;
+    }
+    var current = KD_EFFECTS[key] || null;
+    var fallback = KD_EFFECTS[def] || null;
+    for (var e = 0; e < effectValues.length; e++) {
+      var path = effectValues[e].getAttribute("data-effect-value");
+      var value = current ? current[path] : undefined;
+      if (value === undefined && fallback) {
+        value = fallback[path];
+      }
+      if (typeof value === "string") {
+        effectValues[e].textContent = value;
+      }
     }
   }
 
@@ -1397,6 +1661,7 @@ var select = document.getElementById("theme-select");
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
+    updateEffects(next);
     syncEditor(next);
     if (select.value !== next) {
       select.value = next;
