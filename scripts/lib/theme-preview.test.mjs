@@ -135,6 +135,10 @@ const SECTION_HEADINGS = {
   tooltip: 'Tooltip',
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
+  'effects-box': 'Box effects',
+  'effects-crt': 'CRT effects',
+  'effects-grain': 'Grain effects',
+  'effects-motion': 'Motion effects',
   tokens: 'Tokens',
   editor: 'Token editor',
   contrast: 'Contrast matrix',
@@ -341,7 +345,107 @@ test('effects strip: nine data-effect rows in engine order with engine-derived t
   assert.ok(updater.includes('getAttribute("data-effect-value")'), 'reads the path attribute');
 });
 
-test('sixteen sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {
+test('effect sections: readout coverage equals EFFECT_PATHS, each path in its family section', () => {
+  const html = render(effectFixtureThemeFile);
+  const covered = [];
+  for (const family of ['box', 'crt', 'grain', 'motion']) {
+    const start = html.indexOf(`<section class="kit-section" id="effects-${family}"`);
+    assert.ok(start !== -1, family);
+    const slice = html.slice(start, html.indexOf('</section>', start));
+    const paths = [...slice.matchAll(/data-effect-value="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(paths, EFFECT_PATHS.filter((path) => path.split('.')[0] === family), family);
+    assert.equal([...slice.matchAll(/<h2\b/g)].length, 1, `${family}: one h2`);
+    assert.equal([...slice.matchAll(/<p class="kit-note">/g)].length, 1, `${family}: one note`);
+    covered.push(...paths);
+  }
+  assert.equal(covered.length, EFFECT_PATHS.length, 'no path appears twice across sections');
+  assert.deepEqual([...covered].sort(), [...EFFECT_PATHS].sort());
+  const order = [...SECTION_ORDER];
+  assert.ok(order.indexOf('breadcrumb') < order.indexOf('effects-box'), 'sections follow the breadcrumb');
+  assert.ok(order.indexOf('effects-motion') < order.indexOf('tokens'), 'sections precede the token strip');
+});
+
+test('effect sections: copy is constant and the specimens are decorative', () => {
+  const html = render();
+  for (const copy of [
+    'Box effects',
+    'CRT effects',
+    'Grain effects',
+    'Motion effects',
+    'Hard, soft and bevel treatments, plus the corner sample, in the active theme.',
+    'Scanlines, phosphor glow and bloom over one text panel.',
+    'Noise and vignette on one card.',
+    "One sample animated at the theme's kind, duration and swing.",
+    'Phosphor text under scanlines. Glow and bloom ride the same caps.',
+    'Noise and vignette inside one card.',
+    "Opacity-only motion at the theme's kind.",
+  ]) {
+    assert.ok(html.includes(copy) || html.includes(esc(copy)), copy);
+  }
+  for (const caption of ['hard', 'soft', 'bevel', 'corner']) {
+    assert.ok(html.includes(`<span class="kit-fx-caption">${caption}</span>`), caption);
+  }
+  const band = /<span class="kit-fx-motion-band"([^>]*)>/.exec(html);
+  assert.ok(band, 'motion band renders');
+  assert.ok(band[1].includes('aria-hidden="true"'), 'the motion band is decorative');
+});
+
+test('EFFECT_DEMO_CSS is token-pure, bounded and separate from KIT_CSS', () => {
+  const css = EFFECT_DEMO_CSS;
+  for (const m of css.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
+    assert.ok(m[1].startsWith('--kd-') || m[1].startsWith('--kdfx-'), m[1]);
+  }
+  assert.equal((css.match(/(?:^|[;{]\s*)--[a-z0-9-]+\s*:/gm) ?? []).length, 0, 'declares no custom properties');
+  assert.equal((css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).length, 0, 'no hex literal');
+  assert.ok(!/\b(?:rgba?|hsla?)\(/.test(css), 'no rgb/hsl function');
+  for (const m of css.matchAll(/color-mix\(([^)]*)\)/g)) {
+    const vars = [...m[1].matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map((v) => v[1]);
+    assert.ok(vars.length > 0, 'color-mix uses token operands');
+    for (const name of vars) assert.ok(name.startsWith('--kd-') || name.startsWith('--kdfx-'), name);
+  }
+  for (const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi)) {
+    assert.match(m[1].trim(), /^var\(--kd-font-(sans|mono)\)$/, m[1]);
+  }
+  assert.ok(!/@font-face|@import|url\(/.test(css), 'no webfont or external URL');
+  assert.ok(!/@keyframes/.test(css), 'no keyframes of its own');
+  assert.ok(!/\[data-theme/.test(css), 'no theme selector');
+  assert.ok(!/\b(filter|backdrop-filter|transform|will-change)\s*:/.test(css), 'no containing-block maker');
+  assert.equal((css.match(/@media \(max-width:640px\)/g) ?? []).length, 1, 'one responsive breakpoint');
+  const sizes = [...css.matchAll(/font-size\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.ok(sizes.length > 0);
+  for (const size of sizes) assert.ok(['32px', '16px', '14px', '12px'].includes(size), size);
+  const weights = [...css.matchAll(/font-weight\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  for (const weight of weights) assert.ok(['400', '600'].includes(weight), weight);
+  for (const m of css.matchAll(/(?:margin|padding|gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)) {
+    for (const num of m[1].match(/(\d+)px/g) ?? []) {
+      assert.equal(Number.parseInt(num, 10) % 4, 0, `spacing ${num} in "${m[1]}"`);
+    }
+  }
+  for (const cls of ['kit-fx-box', 'kit-fx-crt', 'kit-fx-grain', 'kit-fx-motion']) {
+    const rule = new RegExp(`\\.${cls}\\{([^}]*)\\}`).exec(css);
+    assert.ok(rule, cls);
+    for (const declaration of ['position:relative', 'isolation:isolate', 'z-index:2']) {
+      assert.ok(rule[1].includes(declaration), `${cls} ${declaration}`);
+    }
+  }
+  assert.ok(!KIT_CSS.includes('.kit-fx-'), 'KIT_CSS carries no effect specimen rules');
+  assert.ok(!KIT_CSS.includes('.kit-effect'), 'KIT_CSS carries no effect strip rules');
+});
+
+test('style block composes engine, base layer, kit and demo CSS in order', () => {
+  const html = render();
+  const style = /<style>\n([\s\S]*?)\n<\/style>/.exec(html)[1];
+  const positions = [
+    style.indexOf(':root {'),
+    style.indexOf('html::before {'),
+    style.indexOf('*{box-sizing:border-box}'),
+    style.indexOf('.kit-effects-wrap{'),
+  ];
+  assert.ok(positions.every((index) => index !== -1), 'all four chunks present');
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'engine, EFFECTS_CSS, KIT_CSS, EFFECT_DEMO_CSS');
+});
+
+test('twenty sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {
   const html = render();
   const sections = [
     ...html.matchAll(

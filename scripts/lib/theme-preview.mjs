@@ -35,7 +35,7 @@ import { inlineScript, SHARED_LINK_CSS } from './reader.mjs';
 import { esc } from './html.mjs';
 import { GENERATED_MARK } from './render.mjs';
 
-/** The sixteen kit sections, in the fixed UI-SPEC order (contrast matrix last). */
+/** The twenty kit sections, in the fixed UI-SPEC order (contrast matrix last). */
 export const SECTION_ORDER = Object.freeze([
   'type-scale',
   'buttons',
@@ -50,6 +50,10 @@ export const SECTION_ORDER = Object.freeze([
   'tooltip',
   'progress',
   'breadcrumb',
+  'effects-box',
+  'effects-crt',
+  'effects-grain',
+  'effects-motion',
   'tokens',
   'editor',
   'contrast',
@@ -69,6 +73,10 @@ const SECTION_HEADINGS = Object.freeze({
   tooltip: 'Tooltip',
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
+  'effects-box': 'Box effects',
+  'effects-crt': 'CRT effects',
+  'effects-grain': 'Grain effects',
+  'effects-motion': 'Motion effects',
   tokens: 'Tokens',
   editor: 'Token editor',
   contrast: 'Contrast matrix',
@@ -88,6 +96,10 @@ const SECTION_NOTES = Object.freeze({
   tooltip: 'CSS-only: hover or focus the trigger.',
   progress: '64% indexed.',
   breadcrumb: 'Where the preview sits.',
+  'effects-box': 'Hard, soft and bevel treatments, plus the corner sample, in the active theme.',
+  'effects-crt': 'Scanlines, phosphor glow and bloom over one text panel.',
+  'effects-grain': 'Noise and vignette on one card.',
+  'effects-motion': "One sample animated at the theme's kind, duration and swing.",
   tokens: 'All ten tokens, in schema order.',
   editor:
     'Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them.',
@@ -309,12 +321,30 @@ export const EFFECT_DEMO_CSS = `.kit-effects-wrap{display:grid;gap:8px;margin-to
 .kit-effect-value{font-size:14px;font-family:var(--kd-font-mono);overflow-wrap:anywhere}
 .kit-effect-cap{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
 .kit-effect-var{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-fx-boxes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));min-width:0}
+.kit-fx-box{position:relative;isolation:isolate;z-index:2;display:flex;align-items:flex-end;min-height:64px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius);min-width:0}
+.kit-fx-box-hard{box-shadow:4px 4px 0 0 var(--kd-border);border-radius:0}
+.kit-fx-box-soft{box-shadow:0 2px 8px color-mix(in srgb,var(--kd-border) 60%,transparent)}
+.kit-fx-box-bevel{box-shadow:inset 2px 2px 0 0 color-mix(in srgb,var(--kd-text) 40%,transparent),inset -2px -2px 0 0 color-mix(in srgb,var(--kd-border) 60%,transparent)}
+.kit-fx-box-corner{border-radius:calc(var(--kd-radius) * var(--kdfx-box-corner-rounded))}
+.kit-fx-caption{font-size:12px;color:var(--kd-text-muted)}
+.kit-fx-crt{position:relative;isolation:isolate;z-index:2;overflow:hidden;min-height:96px;padding:16px;background:var(--kd-background);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-crt::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0 3px,var(--kdfx-scanline-color) 3px 4px)}
+.kit-fx-crt::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 50% 30%,var(--kdfx-bloom-color),transparent 70%)}
+.kit-fx-crt-text{position:relative;margin:0;font-size:14px;text-shadow:0 0 var(--kdfx-glow-blur) var(--kdfx-glow-color)}
+.kit-fx-grain{position:relative;isolation:isolate;z-index:2;overflow:hidden;min-height:96px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-grain::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px);background-size:4px 4px,6px 6px,8px 8px}
+.kit-fx-grain::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at center,transparent 55%,var(--kdfx-vignette-color) 100%)}
+.kit-fx-grain-text{position:relative;margin:0;font-size:14px}
+.kit-fx-motion{position:relative;isolation:isolate;z-index:2;display:grid;gap:16px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
+.kit-fx-motion-band{display:block;height:16px;background:var(--kd-accent);border-radius:var(--kd-radius);animation-name:var(--kdfx-motion-name);animation-duration:var(--kdfx-motion-duration);animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 .kit-fx-readout{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:12px;color:var(--kd-text-muted);min-width:0}
 .kit-fx-readout-item{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0;overflow-wrap:anywhere}
 .kit-fx-readout code{font-size:12px;font-family:var(--kd-font-mono)}
 @media (max-width:640px){
 .kit-effect{flex-direction:column;align-items:flex-start}
 .kit-effect dd{margin-left:0;width:100%}
+.kit-fx-boxes{grid-template-columns:1fr}
 }`;
 
 /** The canonical display form of one resolved effect value (engine kind decides). */
@@ -550,6 +580,38 @@ const SECTION_SAMPLES = Object.freeze({
 </nav>`,
 });
 
+/** Family specimens for the four effect demo sections (D-01). */
+const EFFECT_DEMO_SAMPLES = Object.freeze({
+  box: () => `<div class="kit-fx-boxes">
+  <div class="kit-fx-box kit-fx-box-hard"><span class="kit-fx-caption">hard</span></div>
+  <div class="kit-fx-box kit-fx-box-soft"><span class="kit-fx-caption">soft</span></div>
+  <div class="kit-fx-box kit-fx-box-bevel"><span class="kit-fx-caption">bevel</span></div>
+  <div class="kit-fx-box kit-fx-box-corner"><span class="kit-fx-caption">corner</span></div>
+</div>`,
+  crt: () => `<div class="kit-fx-crt">
+  <p class="kit-fx-crt-text">Phosphor text under scanlines. Glow and bloom ride the same caps.</p>
+</div>`,
+  grain: () => `<div class="kit-fx-grain">
+  <p class="kit-fx-grain-text">Noise and vignette inside one card.</p>
+</div>`,
+  motion: () => `<div class="kit-fx-motion">
+  <span class="kit-fx-motion-band" aria-hidden="true"></span>
+  <p class="kit-fx-caption">Opacity-only motion at the theme's kind.</p>
+</div>`,
+});
+
+/** The readout line for one family: every path it owns, derived from EFFECT_PATHS. */
+function renderEffectReadout(family, defaultEffects) {
+  const items = EFFECT_PATHS.filter((path) => path.split('.')[0] === family).map((path) => {
+    const [, field] = path.split('.');
+    const value = esc(formatEffectValue(path, defaultEffects[family][field]));
+    return `<span class="kit-fx-readout-item">${esc(field)} <code data-effect-value="${esc(path)}">${value}</code></span>`;
+  });
+  return `<p class="kit-fx-readout">
+  ${items.join('\n  ')}
+</p>`;
+}
+
 /**
  * The Token editor (D-01): 10 engine-ordered fields, one reset action and the
  * export disclosure. Hidden in the artifact; the route reveals it only after
@@ -585,14 +647,19 @@ ${fields}
 }
 
 function renderSection(id, defaultTokens, defaultEffects, contrastDemo) {
-  const demo =
-    id === 'tokens'
-      ? renderTokenStrip(defaultTokens, defaultEffects)
-      : id === 'editor'
-        ? renderEditorSection(defaultTokens)
-        : id === 'contrast'
-          ? contrastDemo
-          : SECTION_SAMPLES[id]();
+  let demo;
+  if (id === 'tokens') {
+    demo = renderTokenStrip(defaultTokens, defaultEffects);
+  } else if (id === 'editor') {
+    demo = renderEditorSection(defaultTokens);
+  } else if (id === 'contrast') {
+    demo = contrastDemo;
+  } else if (id.startsWith('effects-')) {
+    const family = id.slice('effects-'.length);
+    demo = `${EFFECT_DEMO_SAMPLES[family]()}\n${renderEffectReadout(family, defaultEffects)}`;
+  } else {
+    demo = SECTION_SAMPLES[id]();
+  }
   const hidden = id === 'editor' ? ' hidden' : '';
   return `<section class="kit-section" id="${id}" data-component="kit-${id}" aria-labelledby="${id}-title"${hidden}>
   <h2 id="${id}-title">${esc(SECTION_HEADINGS[id])}</h2>
