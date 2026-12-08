@@ -1,11 +1,12 @@
 /**
  * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07;
- * re-pinned for v2.0 in Phase 21).
+ * re-pinned for v2.0 in Phase 21, re-pinned again after the Phase 23 reader
+ * TOC/search regeneration).
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
- * SHA-256 of every pre-existing generated artifact as measured in the Phase 21
- * working tree (v2.0), plus the single deliberate index.html exception. It is
- * written only when KD_RECORD_BASELINE=1; a normal run never touches it.
+ * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
+ * single deliberate index.html exception. It is written only when
+ * KD_RECORD_BASELINE=1; a normal run never touches it.
  *
  * Bytes are hashed exactly as read from disk (readFile), never through
  * `git hash-object`, whose clean filter would normalise line endings and turn
@@ -31,7 +32,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const FIXTURE = join(root, 'scripts', 'lib', 'fixtures', 'artifact-baseline.json');
 
-/** The one hero-nav line index.html gained after v1.3. */
+/** The one hero-nav hunk index.html gained after the recorded baseline. */
 const INDEX_HUNK = '    <a href="theme-preview.html">Theme preview</a>\n';
 
 function sha256(value) {
@@ -54,7 +55,7 @@ async function context() {
   return cached;
 }
 
-test('record the v2.0 baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
+test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
   const { artifacts } = await context();
   const paths = artifacts.map((artifact) => artifact.path);
   // Every pre-existing generated artifact: the 24 paths that must stay
@@ -70,7 +71,7 @@ test('record the v2.0 baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 21 working tree after the deliberate reference-comparison section (CATL-13) and CMP backfill (CATL-18); every changed artifact is reviewed in 21-02-SUMMARY.md and 21-03-SUMMARY.md.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
@@ -109,13 +110,13 @@ test('successor pins: 26 artifacts, 24 HTML pages, theme-preview is the only new
   assert.deepEqual(fixture.newArtifacts, ['theme-preview.html']);
 });
 
-test('the 24 pre-existing artifacts are byte-identical to the v2.0 baseline', async () => {
+test('the 24 pre-existing artifacts are byte-identical to the recorded baseline', async () => {
   const { manifest, artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
   for (const [path, hash] of Object.entries(fixture.artifacts)) {
     const committed = await readFile(join(root, path));
-    assert.equal(sha256(committed), hash, `${path} drifted from the v2.0 baseline`);
+    assert.equal(sha256(committed), hash, `${path} drifted from the recorded baseline`);
     const rendered = artifacts.find((artifact) => artifact.path === path).render(manifest);
     assert.equal(rendered, committed.toString('utf8'), `${path}: rendered bytes equal the committed file`);
   }
