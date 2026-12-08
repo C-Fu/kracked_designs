@@ -1303,7 +1303,7 @@ test('effect css motion: name maps through the frozen table and duration is the 
       const expectedDuration =
         intensity === 0
           ? '0s'
-          : `${round2(Math.max(2, 1 / (intensity * EFFECT_CAPS['motion.intensity'].maxHz)))}s`;
+          : `${round2(Math.max(1 / EFFECT_CAPS['motion.intensity'].maxHz, 1 / (intensity * EFFECT_CAPS['motion.intensity'].maxHz)))}s`;
       assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), expectedDuration, `${kind} ${intensity}`);
     }
   }

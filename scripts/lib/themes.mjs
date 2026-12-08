@@ -673,6 +673,7 @@ export function renderEffectDeclarations(themeKey, effects, tokens) {
     lines.push(`  ${name}: ${canonicalTokenValue(token, tokens[token])};`);
   }
   const swingCap = EFFECT_CAPS['motion.intensity'];
+  const minDuration = 1 / swingCap.maxHz; // the period at the cap - the clamp is the cap itself
   lines.push(`  --kdfx-glow-color: ${paint('text', crt.glow * 0.35)};`);
   lines.push(`  --kdfx-glow-blur: ${round2(crt.glow * EFFECT_CAPS['crt.glow'].blurPx)}px;`);
   lines.push(`  --kdfx-bloom-color: ${paint('accent', crt.bloom * EFFECT_CAPS['crt.bloom'].alpha)};`);
@@ -681,7 +682,7 @@ export function renderEffectDeclarations(themeKey, effects, tokens) {
   lines.push(`  --kdfx-motion-swing: ${round2(motion.intensity * swingCap.opacitySwing)};`);
   lines.push(
     `  --kdfx-motion-duration: ${
-      motion.intensity === 0 ? '0s' : `${round2(Math.max(2, 1 / (motion.intensity * swingCap.maxHz)))}s`
+      motion.intensity === 0 ? '0s' : `${round2(Math.max(minDuration, 1 / (motion.intensity * swingCap.maxHz)))}s`
     };`,
   );
   lines.push(`  --kdfx-motion-name: ${motion.intensity === 0 ? 'none' : EFFECT_MOTION_NAMES[motion.kind]};`);
