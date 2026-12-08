@@ -15,7 +15,7 @@ import { join, dirname, extname } from 'node:path';
 import { loadManifest, normalisePath } from './manifest.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { loadComponentCorpus, parseReadmeComponents } from './components.mjs';
-import { loadThemes, liveThemeFolders, validateTheme, checkContrast } from './themes.mjs';
+import { loadThemes, liveThemeFolders, validateTheme, checkContrast, ThemeError, EFFECT_ERROR_CODE } from './themes.mjs';
 
 export const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
 
@@ -490,14 +490,15 @@ async function checkComponents(rootDir, manifest, findings) {
 }
 
 /**
- * Map a loaded themes.json onto the four named theme finding codes (D-01).
+ * Map a loaded themes.json onto the five named theme finding codes (D-01).
  *
- * Pure: the engine owns every check (token grammars, the live-theme predicate,
- * contrast math); this function only classifies engine outcomes into fixed
- * buckets, appended in the deterministic order shape -> set -> contrast ->
- * exemptions (D-02). Inside a bucket themes follow manifest order and contrast
- * pairs follow MATRIX order. Never throws: a theme the engine cannot even
- * evaluate is a finding, not an exception.
+ * Pure: the engine owns every check (token grammars, the effect contract, the
+ * live-theme predicate, contrast math); this function only classifies engine
+ * outcomes into fixed buckets, appended in the deterministic order shape ->
+ * set -> contrast -> exemptions -> effects (D-02). Classification is by engine
+ * code, never by message text. Inside a bucket themes follow manifest order and
+ * contrast pairs follow MATRIX order. Never throws: a theme the engine cannot
+ * even evaluate is a finding, not an exception.
  *
  * @param {object} themeFile  loadThemes result
  * @param {object} manifest   mockups.json manifest
@@ -514,6 +515,7 @@ export function collectThemeFindings(themeFile, manifest, options = {}) {
   const bucket02 = [];
   const bucket03 = [];
   const bucket04 = [];
+  const bucket05 = [];
 
   // Set mismatch (THEME-02): missing keys in manifest order, extras sorted,
   // then the default key. Deterministic regardless of JSON key order.
@@ -531,12 +533,17 @@ export function collectThemeFindings(themeFile, manifest, options = {}) {
 
   const present = live.filter((key) => actualSet.has(key));
 
-  // Token shape (THEME-01): the engine message already names theme + token.
+  // Token shape (THEME-01) and effect contract (THEME-05): the engine message
+  // already names theme + token/path. Classification is by engine code.
   for (const key of present) {
     try {
       validateTheme(key, themeFile.themes[key]);
     } catch (err) {
-      bucket01.push(finding('error', 'THEME-01-invalid-token', err.message, 'themes.json'));
+      if (err instanceof ThemeError && err.code === EFFECT_ERROR_CODE) {
+        bucket05.push(finding('error', 'THEME-05-invalid-effect', err.message, 'themes.json'));
+      } else {
+        bucket01.push(finding('error', 'THEME-01-invalid-token', err.message, 'themes.json'));
+      }
     }
   }
 
@@ -557,7 +564,7 @@ export function collectThemeFindings(themeFile, manifest, options = {}) {
     }
   }
 
-  const findings = [...bucket01, ...bucket02, ...bucket03, ...bucket04];
+  const findings = [...bucket01, ...bucket02, ...bucket03, ...bucket04, ...bucket05];
   return { findings, themesChecked: live.length };
 }
 

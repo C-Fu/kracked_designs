@@ -477,11 +477,12 @@ test('THEME-04 carries the exemption family with the engine sub-code', () => {
   assert.match(mismatchHits[0].message, /exemption-ratio/);
 });
 
-test('theme findings are ordered shape, set, contrast, exemptions in one call', () => {
-  const manifestObj = manifest(['alpha_ui', 'beta_ui']);
-  const file = themeFileFor(['alpha_ui', 'beta_ui'], {
+test('theme findings are ordered shape, set, contrast, exemptions, effects in one call', () => {
+  const manifestObj = manifest(['alpha_ui', 'beta_ui', 'gamma_ui']);
+  const file = themeFileFor(['alpha_ui', 'beta_ui', 'gamma_ui'], {
     alpha_ui: { radius: '10' }, // THEME-01
     beta_ui: { text: '#ffffff' }, // THEME-03 (white on white)
+    gamma_ui: { effects: { crt: { scanlines: 1.5 } } }, // THEME-05
   });
   file.themes.zzz_ui = { ...FIXTURE_TOKENS }; // THEME-02
   const { findings } = collectThemeFindings(file, manifestObj, {
@@ -496,12 +497,34 @@ test('theme findings are ordered shape, set, contrast, exemptions in one call', 
     'THEME-02-theme-set-mismatch',
     'THEME-03-contrast-fail',
     'THEME-04-stale-exemption',
+    'THEME-05-invalid-effect',
   ]) {
     assert.notEqual(first(code), -1, `${code} missing from ${JSON.stringify(codes)}`);
   }
   assert.ok(last('THEME-01-invalid-token') < first('THEME-02-theme-set-mismatch'));
   assert.ok(last('THEME-02-theme-set-mismatch') < first('THEME-03-contrast-fail'));
   assert.ok(last('THEME-03-contrast-fail') < first('THEME-04-stale-exemption'));
+  assert.ok(last('THEME-04-stale-exemption') < first('THEME-05-invalid-effect'));
+
+  const effectHits = findings.filter((f) => f.code === 'THEME-05-invalid-effect');
+  assert.equal(effectHits.length, 1, JSON.stringify(findings));
+  assert.match(effectHits[0].message, /gamma_ui/);
+  assert.match(effectHits[0].message, /effects\.crt\.scanlines/);
+  assert.equal(
+    findings.filter((f) => f.code === 'THEME-01-invalid-token').length,
+    1,
+    'the effect error is never reported as THEME-01',
+  );
+});
+
+test('a malformed effects value is one THEME-05 finding, never a throw', () => {
+  const manifestObj = manifest(['demo_ui']);
+  const file = themeFileFor(['demo_ui'], { demo_ui: { effects: [] } });
+  const { findings } = collectThemeFindings(file, manifestObj);
+  const hits = findings.filter((f) => f.code === 'THEME-05-invalid-effect');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /demo_ui/);
+  assert.match(hits[0].message, /effects/);
 });
 
 test('a malformed themes.json is one THEME-01 finding, never a throw', async () => {
