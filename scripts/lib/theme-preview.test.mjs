@@ -937,6 +937,7 @@ test('reset and sync share one discard path over #kit', () => {
   assert.equal(countOf(reset, 'clearOverrides()'), 1);
   for (const wanted of [
     'KD_THEMES[select.value]',
+    'input.parentElement.getAttribute("data-token")',
     'removeAttribute("aria-invalid")',
     'resetButton.disabled = true',
     'refreshBadges(',
@@ -958,6 +959,7 @@ test('reset and sync share one discard path over #kit', () => {
 test('editor input runs the embedded grammar and no hand-written regex', () => {
   const script = routeScript();
   const input = functionSource(script, 'onEditorInput');
+  assert.ok(input.includes('row.getAttribute("data-token")'), 'the row owns data-token');
   assert.ok(input.includes('KD_GRAMMAR.check(token, input.value)'));
   assert.ok(input.includes('kit.style.setProperty('));
   assert.ok(input.includes('input.setAttribute("aria-invalid", "true")'));

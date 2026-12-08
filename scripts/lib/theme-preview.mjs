@@ -756,7 +756,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
     edits = Object.create(null);
     for (var i = 0; i < editorInputs.length; i++) {
       var input = editorInputs[i];
-      var token = input.getAttribute("data-token");
+      var token = input.parentElement.getAttribute("data-token");
       input.value = KD_THEMES[select.value][token];
       input.removeAttribute("aria-invalid");
       var errorLine = document.getElementById("editor-" + token + "-error");
@@ -781,7 +781,8 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
 
   function onEditorInput(event) {
     var input = event.target;
-    var token = input ? input.getAttribute("data-token") : null;
+    var row = input ? input.parentElement : null;
+    var token = row ? row.getAttribute("data-token") : null;
     if (!token) {
       return;
     }
@@ -819,7 +820,8 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
     if (!input || input.getAttribute("aria-invalid") === "true") {
       return;
     }
-    var token = input.getAttribute("data-token");
+    var row = input.parentElement;
+    var token = row ? row.getAttribute("data-token") : null;
     if (!token) {
       return;
     }
