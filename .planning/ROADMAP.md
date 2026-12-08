@@ -103,7 +103,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 - [x] **Phase 27: Prompt-Formula Helper** - Assemble a mockup prompt from the root README's phrase table (completed 2026-12-08)
 - [x] **Phase 28: Root Forward Link** - A visible forward path from the root to `components.html`/`components.json`, closing the v1.1 warning (completed 2026-12-08)
 - [x] **Phase 29: Shared Back-Link & Tap-Target Polish** - One margin spec and AA tap targets for the shared small links (completed 2026-12-08)
-- [ ] **Phase 30: v2.0 Acceptance** - Full gate, browser UAT and an audit-ready close
+- [x] **Phase 30: v2.0 Acceptance** - Full gate, browser UAT and an audit-ready close (completed 2026-12-08)
 
 ## Phase Details
 
@@ -273,4 +273,4 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 | 27. Prompt-Formula Helper | 1/1 | Complete    | 2026-12-08 |
 | 28. Root Forward Link | 1/1 | Complete    | 2026-12-08 |
 | 29. Shared Back-Link & Tap-Target Polish | 2/2 | Complete    | 2026-12-08 |
-| 30. v2.0 Acceptance | 0/TBD | Not started | - |
+| 30. v2.0 Acceptance | 3/3 | Complete    | 2026-12-08 |
