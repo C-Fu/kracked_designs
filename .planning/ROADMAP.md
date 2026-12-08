@@ -96,7 +96,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 
 - [x] **Phase 21: Reference Comparison & CMP Backfill** - Before/after reference views with honest resolution and attribution, plus CMP sections in the 3 CMP-less themes (completed 2026-12-08)
 - [x] **Phase 22: Component Extras** - A root `llms.txt` pointer for AI crawlers and per-pair contrast badges on the theme preview (completed 2026-12-08)
-- [ ] **Phase 23: Reader TOC & In-README Search** - Drawer section nav for long READMEs and search within the open README
+- [x] **Phase 23: Reader TOC & In-README Search** - Drawer section nav for long READMEs and search within the open README (completed 2026-12-08)
 - [ ] **Phase 24: Live Token Editor** - Edit any of the 10 tokens live on the preview, with contrast feedback and an export action
 - [ ] **Phase 25: Broader CommonMark** - Nested emphasis, reference links and HTML blocks in the baked renderer, with no raw-HTML passthrough
 - [ ] **Phase 26: URL-Synced Components Filter** - Shareable filtered views on `components.html`, Back/Forward-coherent and reader-safe
@@ -264,7 +264,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 21. Reference Comparison & CMP Backfill | 3/3 | Complete    | 2026-12-08 |
 | 22. Component Extras | 2/2 | Complete    | 2026-12-08 |
-| 23. Reader TOC & In-README Search | 0/TBD | Not started | - |
+| 23. Reader TOC & In-README Search | 1/1 | Complete    | 2026-12-08 |
 | 24. Live Token Editor | 0/TBD | Not started | - |
 | 25. Broader CommonMark | 0/TBD | Not started | - |
 | 26. URL-Synced Components Filter | 0/TBD | Not started | - |

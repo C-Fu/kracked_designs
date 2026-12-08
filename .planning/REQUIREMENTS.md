@@ -16,8 +16,8 @@ Requirements for milestone v2.0 Completion. Each maps to roadmap phases (numberi
 
 ### Reader & Rendering Extras
 
-- [ ] **READ-04**: A table-of-contents nav inside the drawer for long READMEs
-- [ ] **READ-05**: Search within the opened README
+- [x] **READ-04**: A table-of-contents nav inside the drawer for long READMEs
+- [x] **READ-05**: Search within the opened README
 - [ ] **REND-04**: Broader CommonMark coverage (nested emphasis, reference links, HTML blocks) beyond the house subset
 
 ### Authoring Workflow
@@ -58,8 +58,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CATL-16 | Phase 22 | Complete |
 | CATL-18 | Phase 21 | Complete |
 | CATL-22 | Phase 26 | Pending |
-| READ-04 | Phase 23 | Pending |
-| READ-05 | Phase 23 | Pending |
+| READ-04 | Phase 23 | Complete |
+| READ-05 | Phase 23 | Complete |
 | REND-04 | Phase 25 | Pending |
 | WORK-12 | Phase 27 | Pending |
 | THEME-14 | Phase 24 | Pending |
