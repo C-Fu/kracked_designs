@@ -222,9 +222,9 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
   2. At 320 px width every interactive link target meets WCAG 2.2 AA (24×24 CSS px), the primary back links meet 44×44, and the flagged 36×18 px variants target and text-height links are measured fixed
   3. No layout shift, overflow or content change: the polish is visual-only, `generate --check` is green, and only the deliberate artifacts differ
   4. The relevant UI-review checklist is re-run and the carry-over advisories are recorded as resolved with measurements
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 - [x] 29-01-PLAN.md
-- [ ] 29-02-PLAN.md
+- [x] 29-02-PLAN.md
 **UI hint**: yes
 
 ### Phase 30: v2.0 Acceptance
@@ -272,5 +272,5 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 | 26. URL-Synced Components Filter | 1/1 | Complete    | 2026-12-08 |
 | 27. Prompt-Formula Helper | 1/1 | Complete    | 2026-12-08 |
 | 28. Root Forward Link | 1/1 | Complete    | 2026-12-08 |
-| 29. Shared Back-Link & Tap-Target Polish | 1/2 | In Progress | - |
+| 29. Shared Back-Link & Tap-Target Polish | 2/2 | In Progress | - |
 | 30. v2.0 Acceptance | 0/TBD | Not started | - |
