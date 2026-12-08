@@ -41,11 +41,13 @@ function catalogueRender(manifest, componentsIndex) {
   return renderCatalogueJson(manifest, componentsIndex.counts.components);
 }
 
-function componentsRender(componentsIndex, kind, readmes) {
+function componentsRender(componentsIndex, kind, readmes, themeFile) {
   if (componentsIndex === undefined) {
     throw new Error('expectedArtifacts requires a components index (buildComponentIndex result)');
   }
-  return kind === 'json' ? renderComponentsJson(componentsIndex) : renderComponentsHtml(componentsIndex, readmes);
+  return kind === 'json'
+    ? renderComponentsJson(componentsIndex)
+    : renderComponentsHtml(componentsIndex, readmes, themeFile);
 }
 
 /**
@@ -61,14 +63,14 @@ export function expectedArtifacts(manifest, componentsIndex, readmes = {}, theme
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
   return [
-    { path: 'index.html', render: (m) => renderCatalogue(m, readmes) },
+    { path: 'index.html', render: (m) => renderCatalogue(m, readmes, themeFile) },
     { path: 'catalogue.json', render: (m) => catalogueRender(m, componentsIndex) },
     { path: 'components.json', render: () => componentsRender(componentsIndex, 'json') },
-    { path: 'components.html', render: () => componentsRender(componentsIndex, 'html', readmes) },
+    { path: 'components.html', render: () => componentsRender(componentsIndex, 'html', readmes, themeFile) },
     { path: 'theme-preview.html', render: (m) => renderThemePreview(m, themeFile) },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
-      render: (m) => renderVariantsPage(m, entry, readmes, referenceAssets),
+      render: (m) => renderVariantsPage(m, entry, readmes, referenceAssets, themeFile),
     })),
   ];
 }

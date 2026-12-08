@@ -10,6 +10,7 @@
  */
 
 import { esc } from './html.mjs';
+import { renderPageEffectCss } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -105,7 +106,8 @@ function baked(entries) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-export function renderCatalogue(manifest, readmes = {}) {
+export function renderCatalogue(manifest, readmes = {}, themeFile = undefined) {
+  const effectCss = renderPageEffectCss(themeFile);
   const entries = manifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
@@ -236,7 +238,7 @@ code{font-family:var(--mono);font-size:.9em}
   .viewer-wrap{border-radius:0;border:0}
   .viewer-bar .vtitle{width:100%;margin-right:0}
 }
-${READER_CSS}
+${effectCss ? `${effectCss}\n` : ''}${READER_CSS}
 </style>
 </head>
 <body>

@@ -8,6 +8,7 @@
 
 import { GENERATED_MARK, esc, orderedPages } from './render.mjs';
 import { renderReferenceSection } from './references.mjs';
+import { pageTheme, renderPageEffectCss } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -88,8 +89,12 @@ function resolveEntry(manifest, entry) {
   return entry;
 }
 
-export function renderVariantsPage(manifest, entry, readmes = {}, referenceAssets = {}) {
+export function renderVariantsPage(manifest, entry, readmes = {}, referenceAssets = {}, themeFile = undefined) {
   const resolved = resolveEntry(manifest, entry);
+  const effectCss = renderPageEffectCss(themeFile, resolved.folder);
+  const themeAttr = effectCss
+    ? ` data-theme="${esc(pageTheme(themeFile, resolved.folder))}"`
+    : '';
   const pages = orderedPages(resolved);
   const title = resolved.title;
   const readmeLabel = `Open the ${title} README`;
@@ -170,7 +175,7 @@ ${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
       : '';
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${themeAttr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,7 +183,7 @@ ${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
 <!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
 <style>
 ${pageCss}
-${READER_CSS}
+${effectCss ? `${effectCss}\n` : ''}${READER_CSS}
 </style>
 </head>
 <body>
