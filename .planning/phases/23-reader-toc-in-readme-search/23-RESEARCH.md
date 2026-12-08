@@ -150,7 +150,7 @@ Planned helpers (all self-contained, no outer references):
 | `readerTocOpen(count)` | `count >= 1 && count <= 10` |
 | `readerMatchRanges(text, query)` | `[{ start, end }]` - trim + lowercase the query once, non-overlapping left-to-right `indexOf`; `[]` for an empty query or no match |
 | `readerMatchLabel(query, count)` | `""` when the trimmed query is empty; `"No matches"` at 0; `"1 match"`; `"{N} matches"` |
-| `stepIndex(index, count, delta)` | Wrapping index `((index + delta) % count + count) % count`; `-1` when count is 0 |
+| `readerStepIndex(index, count, delta)` | Wrapping index `((index + delta) % count + count) % count`; `-1` when count is 0 |
 
 **Hard constraint on helper source:** `READER_CORE_JS` is a `String.raw` template literal, so a
 helper's source is pasted into it. Helpers must contain **no backticks and no `${`** (no template
@@ -199,7 +199,7 @@ State: `marks` (array), `matchIndex`.
   `readerMatchLabel`, enable steppers when non-empty, activate the first match.
 - `activateMatch(index)`: remove `data-reader-match-active` from the previous mark, set it on the
   wrapped index, `scrollIntoView({ block: "center" })`.
-- `cycle(delta)`: `activateMatch(stepIndex(matchIndex, marks.length, delta))`.
+- `cycle(delta)`: `activateMatch(readerStepIndex(matchIndex, marks.length, delta))`.
 - Listeners: input `input` -> `runSearch`; input `keydown` -> Escape (only when
   `searchInput.value !== ""`: `preventDefault()` + `stopPropagation()`, `resetSearch()`, keep
   focus) and Enter/Shift+Enter -> cycle; stepper clicks -> cycle.
