@@ -14,6 +14,9 @@ import {
   readerTocEntries,
   readerTocNest,
   readerTocOpen,
+  readerMatchRanges,
+  readerMatchLabel,
+  readerStepIndex,
   loadReadmeCorpus,
   readmeTitle,
   readmeTemplateEntries,
@@ -131,7 +134,7 @@ test('READER_CSS: entry-only motion gated on reduced motion, accent allowlisted 
   assert.ok(READER_CSS.includes('@starting-style'));
   assert.ok(READER_CSS.includes('translateX(100%)'));
 
-  const ACCENT_ALLOWED = ['.reader-toc-link[aria-current="location"]'];
+  const ACCENT_ALLOWED = ['.reader-toc-link[aria-current="location"]', '.reader-body mark[data-reader-match]'];
   const accentSelectors = [];
   for (const match of READER_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!/var\(--accent\)/.test(match[2])) continue;
@@ -486,6 +489,140 @@ test('READER_CORE_JS: one IO per session with the locked options, disconnected i
   assert.match(READER_CORE_JS, /teardownReaderUi\(\);\s*\n\s*if \(!dialog\.open\) l?/, 'torn down before every open');
   assert.match(READER_CORE_JS, /dialog\.close\(\);\s*\n\s*teardownReaderUi\(\)/, 'torn down on close');
 });
+
+test('renderReaderShell: the search row hooks, real label and disabled steppers (D-03)', () => {
+  const shell = renderReaderShell();
+  for (const needle of [
+    'id="reader-search"',
+    'role="search"',
+    'for="reader-search-input"',
+    'id="reader-search-input"',
+    'type="search"',
+    'inputmode="search"',
+    'enterkeyhint="search"',
+    'autocomplete="off"',
+    'spellcheck="false"',
+    'placeholder="Search this README"',
+    'id="reader-search-count"',
+    'role="status"',
+    'aria-live="polite"',
+    'aria-atomic="true"',
+    'id="reader-search-prev"',
+    'id="reader-search-next"',
+    'aria-label="Previous match"',
+    'aria-label="Next match"',
+    'title="Previous match (Shift+Enter)"',
+    'title="Next match (Enter)"',
+  ]) {
+    assert.ok(shell.includes(needle), `missing ${needle}`);
+  }
+  assert.ok(shell.indexOf('class="reader-bar"') < shell.indexOf('id="reader-search"'), 'search follows the header');
+  assert.ok(shell.indexOf('id="reader-search"') < shell.indexOf('id="reader-body"'), 'search precedes the body');
+  assert.equal(countOf(shell, 'disabled'), 2, 'both steppers start disabled');
+});
+
+test('READER_CSS: the search strip is pinned and hidden overrides its flex display (D-03)', () => {
+  assert.match(READER_CSS, /\.reader-search\{[^}]*flex:none/);
+  assert.ok(READER_CSS.includes('.reader-search[hidden]{display:none}'));
+  assert.match(READER_CSS, /\.reader-body\{[^}]*flex:1 1 auto/);
+});
+
+test('READER_CSS: mark rules add no type and the 4-size/2-weight scale still holds (D-04)', () => {
+  let seen = 0;
+  for (const match of READER_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!match[1].includes('mark[data-reader-match]')) continue;
+    seen += 1;
+    assert.doesNotMatch(match[2], /font-size|font-weight/, `mark rule declares type: ${match[1].trim()}`);
+  }
+  assert.ok(seen >= 3, 'every mark rule is checked');
+});
+
+test('readerMatchRanges: case-insensitive, non-overlapping, left to right, trimmed query (D-03)', () => {
+  assert.deepEqual(readerMatchRanges('Hello hello', 'hello'), [
+    { start: 0, end: 5 },
+    { start: 6, end: 11 },
+  ]);
+  assert.deepEqual(readerMatchRanges('aaa', 'aa'), [{ start: 0, end: 2 }], 'non-overlapping');
+  assert.deepEqual(readerMatchRanges('a b', ' a '), [{ start: 0, end: 1 }], 'the query is trimmed');
+  assert.deepEqual(readerMatchRanges('abc', ''), []);
+  assert.deepEqual(readerMatchRanges('abc', '   '), []);
+  assert.deepEqual(readerMatchRanges('abc', 'z'), []);
+});
+
+test('readerMatchLabel: idle, none, one, many - the query is never echoed (D-03)', () => {
+  assert.equal(readerMatchLabel('', 0), '');
+  assert.equal(readerMatchLabel('   ', 3), '');
+  assert.equal(readerMatchLabel('q', 0), 'No matches');
+  assert.equal(readerMatchLabel('q', 1), '1 match');
+  assert.equal(readerMatchLabel('q', 2), '2 matches');
+  assert.ok(!readerMatchLabel('secret', 2).includes('secret'));
+});
+
+test('readerStepIndex: wraps both ways, stays put on one, -1 when empty (D-03)', () => {
+  assert.equal(readerStepIndex(0, 1, 1), 0);
+  assert.equal(readerStepIndex(4, 5, 1), 0, 'next from last wraps');
+  assert.equal(readerStepIndex(0, 5, -1), 4, 'previous from first wraps');
+  assert.equal(readerStepIndex(2, 0, 1), -1);
+});
+
+test('READER_CORE_JS: ships the search helper sources', () => {
+  for (const helper of [readerMatchRanges, readerMatchLabel, readerStepIndex]) {
+    assert.ok(READER_CORE_JS.includes(helper.toString()), `${helper.name} source missing`);
+  }
+});
+
+test('READER_CORE_JS: search walks text nodes only, skipping the TOC and existing marks (D-04)', () => {
+  assert.ok(READER_CORE_JS.includes('NodeFilter.SHOW_TEXT'));
+  assert.ok(READER_CORE_JS.includes('createTreeWalker(body'));
+  assert.ok(READER_CORE_JS.includes('.reader-toc, mark[data-reader-match]'));
+});
+
+test('READER_CORE_JS: marks are DOM-built, cleared back to text and normalized (D-04)', () => {
+  assert.ok(READER_CORE_JS.includes('createElement("mark")'));
+  assert.ok(READER_CORE_JS.includes('setAttribute("data-reader-match"'));
+  assert.ok(READER_CORE_JS.includes('replaceChild(frag, node)'));
+  assert.ok(READER_CORE_JS.includes('body.normalize()'));
+  assert.doesNotMatch(READER_CORE_JS, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+});
+
+test('READER_CORE_JS: resetSearch clears the input, count and both steppers (D-06)', () => {
+  const reset = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function resetSearch'));
+  const block = reset.slice(0, reset.indexOf('\n  }') + 4);
+  assert.match(block, /clearMarks\(\)/);
+  assert.match(block, /searchInput\.value = ""/);
+  assert.match(block, /countEl\.textContent = ""/);
+  assert.match(block, /prevBtn\.disabled = true/);
+  assert.match(block, /nextBtn\.disabled = true/);
+});
+
+test('READER_CORE_JS: Esc clears a non-empty search before the drawer guard (D-05)', () => {
+  const handler = READER_CORE_JS.slice(READER_CORE_JS.indexOf('searchInput.addEventListener("keydown"'));
+  const escapeBlock = handler.slice(0, handler.indexOf('if (e.key === "Enter")'));
+  assert.match(escapeBlock, /e\.key === "Escape"/);
+  assert.match(escapeBlock, /if \(searchInput\.value !== ""\) \{/);
+  assert.match(escapeBlock, /e\.preventDefault\(\);/);
+  assert.match(escapeBlock, /e\.stopPropagation\(\);/);
+  assert.match(escapeBlock, /resetSearch\(\);/);
+  assert.equal(countOf(escapeBlock, 'preventDefault'), 1, 'only the non-empty branch prevents the default');
+  assert.equal(countOf(escapeBlock, 'stopPropagation'), 1);
+  const guard = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function guardEscape'));
+  const guardBlock = guard.slice(0, guard.indexOf('\n  }') + 4);
+  assert.doesNotMatch(guardBlock, /preventDefault/);
+});
+
+test('READER_CORE_JS: search writes no history and touches no route state (D-02)', () => {
+  for (const name of ['collectTextNodes', 'markTextNode', 'clearMarks', 'resetSearch', 'runSearch', 'activateMatch', 'cycleMatch']) {
+    const at = READER_CORE_JS.indexOf(`function ${name}`);
+    assert.ok(at >= 0, `${name} exists`);
+    const block = READER_CORE_JS.slice(at, READER_CORE_JS.indexOf('\n  }', at) + 4);
+    assert.doesNotMatch(block, /pushState|replaceState|history\.|location\.hash/, `${name} writes history`);
+  }
+});
+
+test('READER_CORE_JS: the search row is hidden outside the content state (D-06)', () => {
+  assert.ok(READER_CORE_JS.includes('searchRow.hidden = state !== "content"'));
+});
+
 
 
 test('READER_CORE_JS: failure copy is textContent-built with the D-10 strings and the notice style', () => {
