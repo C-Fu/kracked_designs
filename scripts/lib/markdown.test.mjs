@@ -350,6 +350,84 @@ test('a hostile reference destination stays escaped in the href', () => {
   assert.ok(html.includes('&lt;script&gt;'), html);
 });
 
+/* --- HTML blocks: escaped literal text, never raw passthrough (D-04) ------ */
+
+test('block-level HTML groups into one escaped pre', () => {
+  assert.equal(
+    renderMarkdown('<div>\nhello\n</div>'),
+    '<pre class="md-html-block">&lt;div&gt;\nhello\n&lt;/div&gt;</pre>',
+  );
+});
+
+test('script and style blocks are inert escaped text', () => {
+  for (const source of ['<script>alert(1)</script>', '<style>body{color:red}</style>']) {
+    const html = renderMarkdown(source);
+    assert.ok(!html.includes('<script'), html);
+    assert.ok(!html.includes('<style'), html);
+    assert.ok(html.includes('<pre class="md-html-block">'), html);
+  }
+  assert.ok(renderMarkdown('<script>alert(1)</script>').includes('&lt;script&gt;'));
+});
+
+test('a multi-line script block ends at its closing tag', () => {
+  assert.equal(
+    renderMarkdown('<script>\nalert(1)\n</script>\n\ntext'),
+    '<pre class="md-html-block">&lt;script&gt;\nalert(1)\n&lt;/script&gt;</pre>\n<p>text</p>',
+  );
+});
+
+test('a comment block groups and escapes', () => {
+  assert.equal(renderMarkdown('<!-- hidden -->'), '<pre class="md-html-block">&lt;!-- hidden --&gt;</pre>');
+});
+
+test('an html block ends at a blank line', () => {
+  assert.equal(
+    renderMarkdown('<div>\nx\n</div>\n\n**bold**'),
+    '<pre class="md-html-block">&lt;div&gt;\nx\n&lt;/div&gt;</pre>\n<p><strong>bold</strong></p>',
+  );
+});
+
+test('inline HTML mid-line stays escaped paragraph text', () => {
+  assert.equal(renderMarkdown('a <span>b</span> c'), '<p>a &lt;span&gt;b&lt;/span&gt; c</p>');
+});
+
+test('fences stay opaque: a fenced <div> is code', () => {
+  assert.equal(renderMarkdown('```\n<div>\n```'), '<pre><code>&lt;div&gt;</code></pre>');
+});
+
+test('an autolink line is a paragraph, not an html block', () => {
+  assert.equal(renderMarkdown('<https://e.test/>'), '<p><a href="https://e.test/">https://e.test/</a></p>');
+});
+
+test('an html block inside a blockquote serializes inside it', () => {
+  assert.equal(
+    renderMarkdown('> <div>x</div>'),
+    '<blockquote><pre class="md-html-block">&lt;div&gt;x&lt;/div&gt;</pre></blockquote>',
+  );
+});
+
+test('the rule map never sees html-block content', () => {
+  const html = renderMarkdown('<div>#ffee00</div>');
+  assert.ok(html.includes('<pre class="md-html-block">'), html);
+  assert.ok(!html.includes('md-hex'), html);
+});
+
+test('a definition-like line inside an html block is not collected', () => {
+  const html = renderMarkdown('<div>\n[r]: https://e.test\n</div>\n\n[r]');
+  assert.ok(html.includes('&lt;div&gt;\n[r]: https://e.test\n&lt;/div&gt;'), html);
+  assert.ok(!html.includes('<a '), html);
+});
+
+test('a 4-space indented tag is not an html block', () => {
+  const html = renderMarkdown('    <div>');
+  assert.ok(!html.includes('md-html-block'), html);
+});
+
+test('a complete tag alone on its line starts a type-7 block', () => {
+  const html = renderMarkdown('<span>');
+  assert.ok(html.includes('<pre class="md-html-block">&lt;span&gt;</pre>'), html);
+});
+
 /* --- Generated per-rule collateral (D-10) ---------------------------------- */
 
 function textOf(html) {

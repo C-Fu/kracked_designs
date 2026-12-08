@@ -210,6 +210,59 @@ function matchHeading(line) {
 }
 
 /**
+ * Standard block-level HTML tag names for the type-6 start condition.
+ * One source of truth: the tokenizer reads this set; tests derive from behaviour.
+ */
+const HTML_BLOCK_TAGS = new Set([
+  'address', 'article', 'aside', 'base', 'basefont', 'blockquote', 'body', 'caption',
+  'center', 'col', 'colgroup', 'dd', 'details', 'dialog', 'dir', 'div', 'dl', 'dt',
+  'fieldset', 'figcaption', 'figure', 'footer', 'form', 'frame', 'frameset', 'h1',
+  'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'header', 'hr', 'html', 'iframe', 'legend',
+  'li', 'link', 'main', 'menu', 'menuitem', 'nav', 'noframes', 'ol', 'optgroup',
+  'option', 'p', 'param', 'search', 'section', 'summary', 'table', 'tbody', 'td',
+  'tfoot', 'th', 'thead', 'title', 'tr', 'track', 'ul',
+]);
+
+/**
+ * Block-level HTML start condition for a line with up to 3 spaces indent:
+ * 1 script/pre/style/textarea, 2 comment, 3 processing instruction,
+ * 4 declaration, 5 CDATA, 6 standard block tag, 7 a complete tag alone on the
+ * line. Returns the kind (1-7) or null.
+ */
+function htmlBlockStart(line) {
+  const m = /^ {0,3}(<[\s\S]*)$/.exec(line);
+  if (!m) return null;
+  const rest = m[1];
+  if (/^<(?:script|pre|style|textarea)(?:\s|>|$)/i.test(rest)) return 1;
+  if (rest.startsWith('<!--')) return 2;
+  if (rest.startsWith('<?')) return 3;
+  if (rest.startsWith('<![CDATA[')) return 5;
+  if (/^<![A-Za-z]/.test(rest)) return 4;
+  const tag = /^<\/?([A-Za-z][A-Za-z0-9-]*)(?:\s|\/?>|$)/.exec(rest);
+  if (tag && HTML_BLOCK_TAGS.has(tag[1].toLowerCase())) return 6;
+  if (/^<\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*)?\/?>\s*$/.test(rest)) return 7;
+  return null;
+}
+
+/** End condition for an html block line (kinds 1-5; 6-7 end at a blank line). */
+function htmlBlockEnds(kind, line) {
+  switch (kind) {
+    case 1:
+      return /<\/(?:script|pre|style|textarea)>/i.test(line);
+    case 2:
+      return line.includes('-->');
+    case 3:
+      return line.includes('?>');
+    case 4:
+      return line.includes('>');
+    case 5:
+      return line.includes(']]>');
+    default:
+      return false;
+  }
+}
+
+/**
  * Split a table row on unescaped pipes outside code spans. Empty edge cells
  * (from the outer pipes) are dropped; every cell is trimmed.
  */
@@ -338,6 +391,7 @@ function startsBlock(lines, i) {
   if (isBlank(line)) return true;
   if (FENCE_RE.test(line)) return true;
   if (matchHeading(line)) return true;
+  if (htmlBlockStart(line)) return true;
   if (line.includes('|') && i + 1 < lines.length && isDelimiterRow(lines[i + 1])) return true;
   if (QUOTE_RE.test(line)) return true;
   if (LIST_RE.test(line)) return true;
@@ -383,6 +437,27 @@ export function parseBlocks(lines, defs = new Map()) {
     if (heading) {
       blocks.push({ type: 'heading', level: heading.level, text: heading.text });
       i += 1;
+      continue;
+    }
+
+    const htmlKind = htmlBlockStart(line);
+    if (htmlKind) {
+      const htmlLines = [line];
+      i += 1;
+      if (htmlKind <= 5) {
+        let done = htmlBlockEnds(htmlKind, line);
+        while (!done && i < lines.length) {
+          htmlLines.push(lines[i]);
+          done = htmlBlockEnds(htmlKind, lines[i]);
+          i += 1;
+        }
+      } else {
+        while (i < lines.length && !isBlank(lines[i])) {
+          htmlLines.push(lines[i]);
+          i += 1;
+        }
+      }
+      blocks.push({ type: 'html-block', lines: htmlLines });
       continue;
     }
 
@@ -974,6 +1049,9 @@ function serializeBlock(block, ctx) {
       return `<p>${renderInline(block.text, ctx)}</p>`;
     case 'fence':
       return `<pre><code>${esc(block.lines.join('\n'))}</code></pre>`;
+    case 'html-block':
+      // The only output path: escaped literal text, no inline scan, no rules.
+      return `<pre class="md-html-block">${esc(block.lines.join('\n'))}</pre>`;
     case 'table':
       return serializeTable(block, ctx);
     case 'blockquote': {
