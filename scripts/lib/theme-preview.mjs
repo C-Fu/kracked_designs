@@ -555,7 +555,12 @@ const THEME_ROUTE_JS = String.raw`(function () {
       if (!badge || !ratioEl) {
         continue;
       }
-      var segments = row.getAttribute("data-ratios").split(",");
+      var data = row.getAttribute("data-ratios");
+      var threshold = row.getAttribute("data-threshold");
+      if (!data || threshold === null) {
+        continue;
+      }
+      var segments = data.split(",");
       var fallback = null;
       var chosen = null;
       for (var s = 0; s < segments.length; s++) {
@@ -577,7 +582,7 @@ const THEME_ROUTE_JS = String.raw`(function () {
         continue;
       }
       ratioEl.textContent = value + ":1";
-      var pass = Number(value) >= Number(row.getAttribute("data-threshold"));
+      var pass = Number(value) >= Number(threshold);
       badge.classList.toggle("kit-contrast-pass", pass);
       badge.classList.toggle("kit-contrast-fail", !pass);
       badge.textContent = pass ? "PASS" : "FAIL";

@@ -683,6 +683,15 @@ test('updateBadges reads baked segments and falls back to the default theme', ()
 
   run('unknown_ui');
   assert.equal(fake.ratio.textContent, '12.00:1', 'falls back to the default theme segment');
+
+  const build = (rows, def) => new Function('rows', 'def', `return (${source});`)(rows, def);
+  const noRatios = makeRow(null, '4.5');
+  build([noRatios.row], 'demo_ui')('demo_ui');
+  assert.equal(noRatios.ratio.textContent, '', 'a row without baked data keeps its server-rendered text');
+
+  const noThreshold = makeRow('demo_ui:12.00', null);
+  build([noThreshold.row], 'demo_ui')('demo_ui');
+  assert.equal(noThreshold.ratio.textContent, '', 'a row without a threshold is never judged');
 });
 
 test('badge treatments stay legible', () => {
