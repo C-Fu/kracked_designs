@@ -98,7 +98,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 - [x] **Phase 22: Component Extras** - A root `llms.txt` pointer for AI crawlers and per-pair contrast badges on the theme preview (completed 2026-12-08)
 - [x] **Phase 23: Reader TOC & In-README Search** - Drawer section nav for long READMEs and search within the open README (completed 2026-12-08)
 - [ ] **Phase 24: Live Token Editor** - Edit any of the 10 tokens live on the preview, with contrast feedback and an export action
-- [ ] **Phase 25: Broader CommonMark** - Nested emphasis, reference links and HTML blocks in the baked renderer, with no raw-HTML passthrough
+- [x] **Phase 25: Broader CommonMark** - Nested emphasis, reference links and HTML blocks in the baked renderer, with no raw-HTML passthrough (completed 2026-12-08)
 - [ ] **Phase 26: URL-Synced Components Filter** - Shareable filtered views on `components.html`, Back/Forward-coherent and reader-safe
 - [ ] **Phase 27: Prompt-Formula Helper** - Assemble a mockup prompt from the root README's phrase table
 - [ ] **Phase 28: Root Forward Link** - A visible forward path from the root to `components.html`/`components.json`, closing the v1.1 warning
@@ -266,7 +266,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 | 22. Component Extras | 2/2 | Complete    | 2026-12-08 |
 | 23. Reader TOC & In-README Search | 1/1 | Complete    | 2026-12-08 |
 | 24. Live Token Editor | 0/TBD | Not started | - |
-| 25. Broader CommonMark | 0/TBD | Not started | - |
+| 25. Broader CommonMark | 2/2 | Complete    | 2026-12-08 |
 | 26. URL-Synced Components Filter | 0/TBD | Not started | - |
 | 27. Prompt-Formula Helper | 0/TBD | Not started | - |
 | 28. Root Forward Link | 0/TBD | Not started | - |
