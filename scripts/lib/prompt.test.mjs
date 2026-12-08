@@ -25,7 +25,10 @@ const GOLDEN_DEFAULT =
 /** Run the CLI and capture exit code/streams without throwing on non-zero. */
 async function runCli(args) {
   try {
-    const { stdout, stderr } = await execFileAsync(process.execPath, [CLI, ...args], { cwd: ROOT });
+    const { stdout, stderr } = await execFileAsync(process.execPath, [CLI, ...args], {
+      cwd: ROOT,
+      timeout: 10_000,
+    });
     return { code: 0, stdout, stderr };
   } catch (err) {
     return { code: err.code ?? 1, stdout: err.stdout ?? '', stderr: err.stderr ?? '' };
@@ -177,6 +180,13 @@ test('cli: unknown flag exits 2', async () => {
 test('cli: invalid density exits 2', async () => {
   const { code } = await runCli(['--subject', 'x', '--density', 'weird']);
   assert.equal(code, 2);
+});
+
+// (18b) CLI: empty subject is a usage error, not a stack trace
+test('cli: empty subject exits 2 as a usage error', async () => {
+  const { code, stderr } = await runCli(['--subject', '']);
+  assert.equal(code, 2);
+  assert.ok(stderr.includes('subject'));
 });
 
 // (19) CLI: help

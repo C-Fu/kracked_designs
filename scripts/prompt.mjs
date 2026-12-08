@@ -12,15 +12,19 @@
 
 import { UsageError, parsePromptArgs, assemblePrompt, USAGE } from './lib/prompt.mjs';
 
+function failUsage(err) {
+  console.error(`error: ${err.message}\n`);
+  console.error(USAGE);
+  process.exitCode = 2;
+}
+
 async function main() {
   let parsed;
   try {
     parsed = parsePromptArgs(process.argv.slice(2));
   } catch (err) {
     if (err instanceof UsageError) {
-      console.error(`error: ${err.message}\n`);
-      console.error(USAGE);
-      process.exitCode = 2;
+      failUsage(err);
       return;
     }
     throw err;
@@ -31,7 +35,15 @@ async function main() {
     return;
   }
 
-  console.log(assemblePrompt(parsed.options));
+  try {
+    console.log(assemblePrompt(parsed.options));
+  } catch (err) {
+    if (err instanceof UsageError) {
+      failUsage(err);
+      return;
+    }
+    throw err;
+  }
 }
 
 main().catch((err) => {
