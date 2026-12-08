@@ -28,6 +28,7 @@ import {
   EFFECT_VARS,
   EFFECT_CAPS,
   EFFECT_SPEC,
+  EFFECT_DEFAULTS,
   EFFECTS_CSS,
   resolveEffects,
 } from './themes.mjs';
@@ -102,7 +103,7 @@ const SECTION_NOTES = Object.freeze({
   'effects-motion': "One sample animated at the theme's kind, duration and swing.",
   tokens: 'All ten tokens, in schema order.',
   editor:
-    'Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them.',
+    'Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them. Effects follow the selected theme, not these edits. The export covers tokens only.',
   contrast: 'The same engine that gates generation measures every pair, in every theme.',
 });
 
@@ -353,6 +354,91 @@ export function formatEffectValue(path, value) {
   return EFFECT_SPEC[family][field].kind === 'enum' ? value : String(round2(value));
 }
 
+/**
+ * The one signature derivation, shared by the server render and the page.
+ * Family order is each family's first appearance in `paths`; a family's
+ * strength is the maximum of its numeric paths (0 for enum-only); a family is
+ * active when any strength is > 0 or any enum differs from its default; the
+ * signature is the active family with the strictly greatest positive strength,
+ * else the first active family, else 'none'. Returns { signature, active }.
+ * ES5-only body: its source text is serialized into the page verbatim.
+ */
+export function effectSignature(effectsByPath, paths, defaults) {
+  var order = [];
+  for (var i = 0; i < paths.length; i++) {
+    var family = paths[i].split('.')[0];
+    if (order.indexOf(family) === -1) {
+      order.push(family);
+    }
+  }
+  var strengths = {};
+  for (var f = 0; f < order.length; f++) {
+    strengths[order[f]] = 0;
+  }
+  for (var p = 0; p < paths.length; p++) {
+    var path = paths[p];
+    var owner = path.split('.')[0];
+    var field = path.split('.')[1];
+    var spec = defaults[owner] ? defaults[owner][field] : undefined;
+    if (typeof spec !== 'number') {
+      continue;
+    }
+    var value = effectsByPath ? Number(effectsByPath[path]) : 0;
+    if (value > strengths[owner]) {
+      strengths[owner] = value;
+    }
+  }
+  var active = [];
+  for (var a = 0; a < order.length; a++) {
+    var name = order[a];
+    var isActive = strengths[name] > 0;
+    if (!isActive) {
+      for (var q = 0; q < paths.length && !isActive; q++) {
+        var candidate = paths[q];
+        if (candidate.split('.')[0] !== name) {
+          continue;
+        }
+        var authored = effectsByPath ? effectsByPath[candidate] : undefined;
+        var neutral = defaults[name] ? defaults[name][candidate.split('.')[1]] : undefined;
+        if (authored !== undefined && typeof neutral !== 'number' && String(authored) !== String(neutral)) {
+          isActive = true;
+        }
+      }
+    }
+    if (isActive) {
+      active.push(name);
+    }
+  }
+  var signature = 'none';
+  if (active.length > 0) {
+    signature = active[0];
+    var best = 0;
+    for (var b = 0; b < active.length; b++) {
+      if (strengths[active[b]] > best) {
+        best = strengths[active[b]];
+        signature = active[b];
+      }
+    }
+  }
+  return { signature: signature, active: active };
+}
+
+/**
+ * The caption copy for one derivation result - the exact UI-SPEC strings.
+ * ES5-only body with its own label map: serialized into the page verbatim.
+ */
+export function signatureText(signature, active) {
+  var labels = { box: 'Box', crt: 'CRT', grain: 'Grain', motion: 'Motion' };
+  if (signature === 'none' || active.length === 0) {
+    return 'Signature: none \u00b7 flat by design';
+  }
+  var names = [];
+  for (var i = 0; i < active.length; i++) {
+    names.push(labels[active[i]]);
+  }
+  return 'Signature: ' + labels[signature] + ' \u00b7 active: ' + names.join(', ');
+}
+
 /** The applied cap text for one path, derived from EFFECT_SPEC/EFFECT_CAPS only. */
 function capLabel(path) {
   const [family, field] = path.split('.');
@@ -393,6 +479,13 @@ function renderTokenStrip(defaultTokens, defaultEffects) {
   </dd>
 </div>`;
   }).join('\n');
+  const defaultDisplay = Object.fromEntries(
+    EFFECT_PATHS.map((path) => {
+      const [family, field] = path.split('.');
+      return [path, formatEffectValue(path, defaultEffects[family][field])];
+    }),
+  );
+  const derived = effectSignature(defaultDisplay, EFFECT_PATHS, EFFECT_DEFAULTS);
   return `<dl class="kit-tokens">
 ${rows}
 </dl>
@@ -403,6 +496,7 @@ ${rows}
   <dl class="kit-effects" aria-labelledby="effects-strip-title" aria-describedby="effects-strip-note">
 ${effectRows}
   </dl>
+  <p class="kit-note" id="effects-signature" data-signature="${esc(derived.signature)}" data-active="${esc(derived.active.join(', '))}">${esc(signatureText(derived.signature, derived.active))}</p>
 </div>`;
 }
 
@@ -772,6 +866,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
 
   var rows = document.querySelectorAll(".kit-contrast-row");
   var effectValues = document.querySelectorAll("[data-effect-value]");
+  var signatureEl = document.getElementById("effects-signature");
   var kit = document.getElementById("kit");
   var editorSection = document.getElementById("editor");
   var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
@@ -863,6 +958,17 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
         effectValues[e].textContent = value;
       }
     }
+  }
+
+  function updateSignature(key) {
+    if (!signatureEl) {
+      return;
+    }
+    var current = KD_EFFECTS[key] || KD_EFFECTS[def] || null;
+    var derived = effectSignature(current, KD_EFFECT_PATHS, KD_EFFECT_DEFAULTS);
+    signatureEl.textContent = signatureText(derived.signature, derived.active);
+    signatureEl.setAttribute("data-signature", derived.signature);
+    signatureEl.setAttribute("data-active", derived.active.join(", "));
   }
 
   function refreshBadges(tokens) {
@@ -1016,6 +1122,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
     updateEffects(next);
+    updateSignature(next);
     syncEditor(next);
     if (select.value !== next) {
       select.value = next;
@@ -1085,6 +1192,9 @@ function renderThemeRouteScript(entries) {
   const data = [
     `var KD_THEMES = ${JSON.stringify(themes)};`,
     `var KD_EFFECTS = ${JSON.stringify(effects)};`,
+    `var KD_EFFECT_PATHS = ${JSON.stringify(EFFECT_PATHS)};`,
+    `var KD_EFFECT_DEFAULTS = ${JSON.stringify(EFFECT_DEFAULTS)};`,
+    `var KD_EFFECT_VARS = ${JSON.stringify(EFFECT_VARS)};`,
     `var KD_TOKEN_KEYS = ${JSON.stringify(TOKEN_KEYS)};`,
     `var KD_CSS_VARS = ${JSON.stringify(CSS_VARS)};`,
     `var KD_KINDS = ${JSON.stringify(kinds)};`,
@@ -1092,7 +1202,9 @@ function renderThemeRouteScript(entries) {
     `var KD_GRAMMAR = ${THEME_GRAMMAR_JS};`,
     `var KD_CONTRAST = ${THEME_CONTRAST_JS};`,
   ].join('\n');
-  const helpers = [effectiveTokens, exportJsonEntry, exportCssBlock].map((fn) => fn.toString()).join('\n\n');
+  const helpers = [effectiveTokens, exportJsonEntry, exportCssBlock, effectSignature, signatureText]
+    .map((fn) => fn.toString())
+    .join('\n\n');
   return `(function () {\n  "use strict";\n${data}\n\n${helpers}\n\n${THEME_ROUTE_BODY}`;
 }
 

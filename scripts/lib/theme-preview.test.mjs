@@ -10,6 +10,8 @@ import {
   KIT_CSS,
   EFFECT_DEMO_CSS,
   formatEffectValue,
+  effectSignature,
+  signatureText,
   effectiveTokens,
   exportJsonEntry,
   exportCssBlock,
@@ -343,6 +345,38 @@ test('effects strip: nine data-effect rows in engine order with engine-derived t
   }
   assert.ok(updater.includes('textContent'), 'writes text through textContent');
   assert.ok(updater.includes('getAttribute("data-effect-value")'), 'reads the path attribute');
+});
+
+test('signature caption: one constant line after the effect rows, derived from the baked KD_EFFECTS', () => {
+  const html = render(effectFixtureThemeFile);
+  const start = html.indexOf('id="effects-strip-title"');
+  const strip = html.slice(start, html.indexOf('</section>', start));
+  const captions = [
+    ...strip.matchAll(
+      /<p class="kit-note" id="effects-signature" data-signature="([^"]*)" data-active="([^"]*)">([^<]*)<\/p>/g,
+    ),
+  ];
+  assert.equal(captions.length, 1, 'exactly one caption');
+  const lastRow = strip.lastIndexOf('<div class="kit-effect"');
+  const between = strip.slice(strip.indexOf('</dl>', lastRow) + '</dl>'.length, strip.indexOf(captions[0][0]));
+  assert.equal(between, '\n  ', 'the caption directly follows the effect rows');
+
+  const script = routeScript(html);
+  const baked = JSON.parse(scriptLine(script, 'var KD_EFFECTS = ').slice('var KD_EFFECTS = '.length, -1));
+  const paths = JSON.parse(scriptLine(script, 'var KD_EFFECT_PATHS = ').slice('var KD_EFFECT_PATHS = '.length, -1));
+  const defaults = JSON.parse(scriptLine(script, 'var KD_EFFECT_DEFAULTS = ').slice('var KD_EFFECT_DEFAULTS = '.length, -1));
+  assert.deepEqual(paths, [...EFFECT_PATHS], 'the baked path list is the engine order');
+  const derived = effectSignature(baked[effectFixtureThemeFile.defaultTheme], paths, defaults);
+  assert.equal(captions[0][1], derived.signature, 'data-signature');
+  assert.equal(captions[0][2], derived.active.join(', '), 'data-active');
+  assert.equal(captions[0][3], esc(signatureText(derived.signature, derived.active)), 'caption copy');
+
+  const flat = /<p class="kit-note" id="effects-signature" data-signature="([^"]*)" data-active="([^"]*)">([^<]*)<\/p>/.exec(
+    render(),
+  );
+  assert.equal(flat[1], 'none');
+  assert.equal(flat[2], '');
+  assert.equal(flat[3], 'Signature: none \u00b7 flat by design', 'neutral theme yields the flat copy');
 });
 
 test('effect sections: readout coverage equals EFFECT_PATHS, each path in its family section', () => {
