@@ -1182,3 +1182,50 @@ test('effect css: neutral file emits nothing, one themed theme completes every b
   assert.ok(EFFECTS_CSS.includes('var(--kdfx-scanline-color)'));
   assert.ok(!EFFECTS_CSS.includes('--kd-'), 'EFFECTS_CSS never references the kit tokens');
 });
+
+/** One declaration value from a rendered effect block. */
+function effectDeclaration(css, name) {
+  const line = css.split('\n').find((entry) => entry.startsWith(`  ${name}: `));
+  assert.ok(line, name);
+  return line.slice(`  ${name}: `.length, -1);
+}
+
+/** The alpha component of a rendered rgba() paint string. */
+function paintAlpha(value) {
+  const match = /^rgba\(\d+,\d+,\d+,([0-9.]+)\)$/.exec(value);
+  assert.ok(match, value);
+  return Number(match[1]);
+}
+
+test('effect css: at full strength every magnitude equals its exported cap', () => {
+  const full = {
+    crt: { scanlines: 1, glow: 1, bloom: 1 },
+    grain: { noise: 1, vignette: 1 },
+    motion: { intensity: 1 },
+  };
+  const css = renderEffectDeclarations('demo_ui', full, tokens());
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-scanline-color')), EFFECT_CAPS['crt.scanlines'].alpha);
+  assert.equal(effectDeclaration(css, '--kdfx-glow-blur'), `${EFFECT_CAPS['crt.glow'].blurPx}px`);
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-bloom-color')), EFFECT_CAPS['crt.bloom'].alpha);
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-grain-color')), EFFECT_CAPS['grain.noise'].alpha);
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-vignette-color')), EFFECT_CAPS['grain.vignette'].alpha);
+  assert.equal(Number(effectDeclaration(css, '--kdfx-motion-swing')), EFFECT_CAPS['motion.intensity'].opacitySwing);
+  assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), '2s');
+});
+
+test('effect css: zero strengths are honest - zero-alpha paints and inert motion', () => {
+  const css = renderEffectDeclarations('demo_ui', {}, tokens());
+  for (const name of [
+    '--kdfx-scanline-color',
+    '--kdfx-glow-color',
+    '--kdfx-bloom-color',
+    '--kdfx-grain-color',
+    '--kdfx-vignette-color',
+  ]) {
+    assert.equal(paintAlpha(effectDeclaration(css, name)), 0, name);
+  }
+  assert.equal(effectDeclaration(css, '--kdfx-glow-blur'), '0px');
+  assert.equal(effectDeclaration(css, '--kdfx-motion-swing'), '0');
+  assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), '0s');
+  assert.equal(effectDeclaration(css, '--kdfx-motion-name'), 'none');
+});

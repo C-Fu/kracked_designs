@@ -631,6 +631,16 @@ export const EFFECT_MOTION_NAMES = deepFreeze({
   pulse: 'kdfx-pulse',
 });
 
+/** The theme tokens the base layer consumes, rebaked under the effect namespace. */
+const EFFECT_REBAKED_TOKENS = Object.freeze([
+  'background',
+  'border',
+  'text',
+  'accent',
+  'accentAlt',
+  'radius',
+]);
+
 /**
  * Render one theme's `--kdfx-*` declarations, in EFFECT_PATHS order.
  * Pure over its parameters: values come from resolveEffects and the frozen
@@ -638,32 +648,122 @@ export const EFFECT_MOTION_NAMES = deepFreeze({
  */
 export function renderEffectDeclarations(themeKey, effects, tokens) {
   const resolved = resolveEffects(themeKey, effects);
+  const { crt, grain, motion } = resolved;
   const lines = EFFECT_PATHS.map((path) => {
     const [family, field] = path.split('.');
     const value = resolved[family][field];
     const rendered = EFFECT_SPEC[family][field].kind === 'enum' ? value : String(round2(value));
     return `  ${EFFECT_VARS[path]}: ${rendered};`;
   });
-  const { r, g, b } = hexToRgb(tokens.background);
-  const scanlineAlpha = round2(resolved.crt.scanlines * EFFECT_CAPS['crt.scanlines'].alpha);
-  lines.push(`  --kdfx-scanline-color: rgba(${r},${g},${b},${scanlineAlpha});`);
+  const paint = (token, alpha) => {
+    const { r, g, b } = hexToRgb(tokens[token]);
+    return `rgba(${r},${g},${b},${round2(alpha)})`;
+  };
+  lines.push(`  --kdfx-scanline-color: ${paint('background', crt.scanlines * EFFECT_CAPS['crt.scanlines'].alpha)};`);
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    const spec = EFFECT_SPEC[family][field];
+    if (spec.kind !== 'enum') continue;
+    for (const value of spec.values) {
+      lines.push(`  ${EFFECT_FLAG_VARS[path][value]}: ${resolved[family][field] === value ? 1 : 0};`);
+    }
+  }
+  for (const token of EFFECT_REBAKED_TOKENS) {
+    const name = CSS_VARS[token].replace(/^--kd-/, '--kdfx-');
+    lines.push(`  ${name}: ${canonicalTokenValue(token, tokens[token])};`);
+  }
+  const swingCap = EFFECT_CAPS['motion.intensity'];
+  lines.push(`  --kdfx-glow-color: ${paint('text', crt.glow * 0.35)};`);
+  lines.push(`  --kdfx-glow-blur: ${round2(crt.glow * EFFECT_CAPS['crt.glow'].blurPx)}px;`);
+  lines.push(`  --kdfx-bloom-color: ${paint('accent', crt.bloom * EFFECT_CAPS['crt.bloom'].alpha)};`);
+  lines.push(`  --kdfx-grain-color: ${paint('text', grain.noise * EFFECT_CAPS['grain.noise'].alpha)};`);
+  lines.push(`  --kdfx-vignette-color: ${paint('background', grain.vignette * EFFECT_CAPS['grain.vignette'].alpha)};`);
+  lines.push(`  --kdfx-motion-swing: ${round2(motion.intensity * swingCap.opacitySwing)};`);
+  lines.push(
+    `  --kdfx-motion-duration: ${
+      motion.intensity === 0 ? '0s' : `${round2(Math.max(2, 1 / (motion.intensity * swingCap.maxHz)))}s`
+    };`,
+  );
+  lines.push(`  --kdfx-motion-name: ${motion.intensity === 0 ? 'none' : EFFECT_MOTION_NAMES[motion.kind]};`);
   return lines.join('\n');
 }
 
-/**
- * The static base layer: three fixed pointer-events:none atmosphere overlays
- * that consume only `--kdfx-*` variables. Declares no custom property, uses no
- * colour literal, asset, filter/transform/will-change or blend mode.
- */
-export const EFFECTS_CSS = [
-  'html::before {',
+/** The shared overlay declarations every atmosphere pseudo-element carries. */
+const OVERLAY_DECLARATIONS = [
   '  content: "";',
   '  position: fixed;',
   '  inset: 0;',
   '  z-index: 1;',
   '  pointer-events: none;',
   '  user-select: none;',
+].join('\n');
+
+/**
+ * The static base layer: three fixed pointer-events:none atmosphere overlays
+ * that consume only `--kdfx-*` variables, three shared opacity-only keyframes,
+ * bounded leaf treatments and the inert pause hook. Declares no custom
+ * property, uses no colour literal, asset, filter/transform/will-change or
+ * blend mode, and never references `--kd-*`.
+ */
+export const EFFECTS_CSS = [
+  'html::before {',
+  OVERLAY_DECLARATIONS,
   '  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, var(--kdfx-scanline-color) 3px 4px);',
+  '}',
+  'body::before {',
+  OVERLAY_DECLARATIONS,
+  '  background-image: radial-gradient(ellipse at 50% 30%, var(--kdfx-bloom-color), transparent 70%);',
+  '  animation-name: var(--kdfx-motion-name);',
+  '  animation-duration: var(--kdfx-motion-duration);',
+  '  animation-timing-function: ease-in-out;',
+  '  animation-iteration-count: infinite;',
+  '}',
+  'body::after {',
+  OVERLAY_DECLARATIONS,
+  '  background-image:',
+  '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
+  '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
+  '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
+  '    radial-gradient(ellipse at center, transparent 55%, var(--kdfx-vignette-color) 100%);',
+  '  background-size: 4px 4px, 6px 6px, 8px 8px, 100% 100%;',
+  '}',
+  '@keyframes kdfx-flicker {',
+  '  0%, 100% { opacity: 1; }',
+  '  46% { opacity: 1; }',
+  '  48% { opacity: calc(1 - var(--kdfx-motion-swing)); }',
+  '  52% { opacity: 1; }',
+  '  71% { opacity: 1; }',
+  '  73% { opacity: calc(1 - var(--kdfx-motion-swing)); }',
+  '  77% { opacity: 1; }',
+  '}',
+  '@keyframes kdfx-roll {',
+  '  0% { opacity: 1; }',
+  '  50% { opacity: calc(1 - var(--kdfx-motion-swing)); }',
+  '  100% { opacity: 1; }',
+  '}',
+  '@keyframes kdfx-pulse {',
+  '  0%, 100% { opacity: 1; }',
+  '  50% { opacity: calc(1 - var(--kdfx-motion-swing)); }',
+  '}',
+  ':where(h1, h2, h3, code, .kit-mono, .kit-token-name, .kit-effect-name, .kit-effect-var) {',
+  '  text-shadow: 0 0 var(--kdfx-glow-blur) var(--kdfx-glow-color);',
+  '}',
+  ':where(.kit-card, .kit-table-wrap, .kit-prompt, .kit-alert, .kit-empty, .kit-appbar, .kit-btn, button, input, select, textarea, .kit-badge, .kit-tag, .kit-kbd, .kit-chip, .kit-fx-box, .kit-fx-crt, .kit-fx-grain) {',
+  '  box-shadow:',
+  '    4px 4px 0 0 color-mix(in srgb, var(--kdfx-border) calc(60% * var(--kdfx-box-style-hard)), transparent),',
+  '    0 2px 8px 0 color-mix(in srgb, var(--kdfx-border) calc(40% * var(--kdfx-box-style-soft)), transparent),',
+  '    inset 2px 2px 0 0 color-mix(in srgb, var(--kdfx-text) calc(30% * var(--kdfx-box-style-bevel)), transparent),',
+  '    inset -2px -2px 0 0 color-mix(in srgb, var(--kdfx-border) calc(30% * var(--kdfx-box-style-bevel)), transparent);',
+  '  border-radius: calc(var(--kdfx-radius) * var(--kdfx-box-corner-rounded));',
+  '}',
+  '@media print {',
+  '  html::before, body::before, body::after { display: none; }',
+  '}',
+  '@media (forced-colors: active) {',
+  '  html::before, body::before, body::after { display: none; }',
+  '}',
+  `${REDUCE_EFFECTS_SELECTOR} body::before {`,
+  '  animation: none;',
   '}',
 ].join('\n');
 
