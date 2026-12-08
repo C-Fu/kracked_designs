@@ -72,7 +72,7 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
