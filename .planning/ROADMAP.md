@@ -100,7 +100,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 - [x] **Phase 24: Live Token Editor** - Edit any of the 10 tokens live on the preview, with contrast feedback and an export action (completed 2026-12-08)
 - [x] **Phase 25: Broader CommonMark** - Nested emphasis, reference links and HTML blocks in the baked renderer, with no raw-HTML passthrough (completed 2026-12-08)
 - [x] **Phase 26: URL-Synced Components Filter** - Shareable filtered views on `components.html`, Back/Forward-coherent and reader-safe (completed 2026-12-08)
-- [ ] **Phase 27: Prompt-Formula Helper** - Assemble a mockup prompt from the root README's phrase table
+- [x] **Phase 27: Prompt-Formula Helper** - Assemble a mockup prompt from the root README's phrase table (completed 2026-12-08)
 - [ ] **Phase 28: Root Forward Link** - A visible forward path from the root to `components.html`/`components.json`, closing the v1.1 warning
 - [ ] **Phase 29: Shared Back-Link & Tap-Target Polish** - One margin spec and AA tap targets for the shared small links
 - [ ] **Phase 30: v2.0 Acceptance** - Full gate, browser UAT and an audit-ready close
@@ -268,7 +268,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 | 24. Live Token Editor | 2/2 | Complete    | 2026-12-08 |
 | 25. Broader CommonMark | 2/2 | Complete    | 2026-12-08 |
 | 26. URL-Synced Components Filter | 1/1 | Complete    | 2026-12-08 |
-| 27. Prompt-Formula Helper | 0/TBD | Not started | - |
+| 27. Prompt-Formula Helper | 1/1 | Complete    | 2026-12-08 |
 | 28. Root Forward Link | 0/TBD | Not started | - |
 | 29. Shared Back-Link & Tap-Target Polish | 0/TBD | Not started | - |
 | 30. v2.0 Acceptance | 0/TBD | Not started | - |

@@ -22,7 +22,7 @@ Requirements for milestone v2.0 Completion. Each maps to roadmap phases (numberi
 
 ### Authoring Workflow
 
-- [ ] **WORK-12**: A prompt-formula helper that assembles a prompt from the root README's phrase table
+- [x] **WORK-12**: A prompt-formula helper that assembles a prompt from the root README's phrase table
 
 ### Theme Extras
 
@@ -61,7 +61,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | READ-04 | Phase 23 | Complete |
 | READ-05 | Phase 23 | Complete |
 | REND-04 | Phase 25 | Complete |
-| WORK-12 | Phase 27 | Pending |
+| WORK-12 | Phase 27 | Complete |
 | THEME-14 | Phase 24 | Complete |
 | THEME-15 | Phase 22 | Complete |
 
