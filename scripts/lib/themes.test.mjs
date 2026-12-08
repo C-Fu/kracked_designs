@@ -35,7 +35,9 @@ import {
   RADIUS_CAPS,
   GENERIC_FAMILIES,
   round2,
+  EFFECT_SPEC,
   EFFECT_PATHS,
+  validateEffects,
   resolveEffects,
 } from './themes.mjs';
 
@@ -856,4 +858,91 @@ test('effect contract: partial effects validate and resolve to the complete neut
     () => validateTheme('demo_ui', { ...missing, effects: {} }),
     (err) => err instanceof ThemeError && err.code === 'theme-token-set' && /radius/.test(err.message),
   );
+});
+/** Assert one effect failure: named error with the exact path and a structural reason. */
+function assertEffectFailure(effects, expectedPath) {
+  assert.throws(
+    () => validateEffects('demo_ui', effects),
+    (err) => {
+      assert.ok(err instanceof ThemeError, String(err));
+      assert.equal(err.code, 'theme-invalid-effect', err.message);
+      assert.equal(err.path, expectedPath, err.message);
+      assert.ok(typeof err.reason === 'string' && err.reason.length > 0, err.message);
+      assert.match(err.message, /demo_ui/);
+      assert.ok(err.message.includes(expectedPath), err.message);
+      assert.ok(err.message.includes(err.reason), err.message);
+      return true;
+    },
+  );
+}
+
+test('effect grammar: every enum value and canonical strength is accepted', () => {
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    const spec = EFFECT_SPEC[family][field];
+    const values = spec.kind === 'enum' ? spec.values : [0, 1, 0.5, 0.01, 0.99];
+    for (const value of values) {
+      assert.equal(
+        validateTheme('demo_ui', { ...tokens(), effects: { [family]: { [field]: value } } }),
+        true,
+        `${path}=${JSON.stringify(value)}`,
+      );
+    }
+  }
+});
+
+const INVALID_EFFECT_VALUES = [-1, 1.01, 2, NaN, Infinity, -Infinity, '0.5', true, null, [0.5], {}, 0.555, 0.30000000000000004, -0, 1e-7];
+
+test('effect grammar: every invalid type, range, precision and -0 is rejected per path', () => {
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    for (const raw of INVALID_EFFECT_VALUES) {
+      assertEffectFailure({ [family]: { [field]: raw } }, `effects.${path}`);
+    }
+    if (EFFECT_SPEC[family][field].kind === 'enum') {
+      assertEffectFailure({ [family]: { [field]: 'not-a-value' } }, `effects.${path}`);
+      const wrongCase = EFFECT_SPEC[family][field].values[0].toUpperCase();
+      assertEffectFailure({ [family]: { [field]: wrongCase } }, `effects.${path}`);
+    }
+  }
+});
+
+test('effect grammar: injection canaries are rejected on every field', () => {
+  const canaries = ['</style>', ';', '}', 'url(', '"', "'", '\\'];
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    for (const canary of canaries) assertEffectFailure({ [family]: { [field]: canary } }, `effects.${path}`);
+  }
+});
+
+test('effect grammar: shape, unknown names and prototype keys fail by name', () => {
+  for (const bad of [null, [], 'x', 1, true, undefined]) assertEffectFailure(bad, 'effects');
+  assertEffectFailure({ shadow: {} }, 'effects.shadow');
+  assertEffectFailure({ zeta: {}, alpha: {} }, 'effects.alpha');
+  assertEffectFailure({ crt: [] }, 'effects.crt');
+  assertEffectFailure({ crt: { fringe: 0.5, aura: 0.5 } }, 'effects.crt.aura');
+  for (const key of ['__proto__', 'constructor', 'prototype']) {
+    assertEffectFailure(JSON.parse(`{"${key}": {}}`), `effects.${key}`);
+    assertEffectFailure(JSON.parse(`{"crt": {"${key}": 0.5}}`), `effects.crt.${key}`);
+  }
+});
+
+test('effect grammar: the first error is identical under shuffled key order', () => {
+  const firstMessage = (effects) => {
+    try {
+      validateEffects('demo_ui', effects);
+      return null;
+    } catch (err) {
+      return err.message;
+    }
+  };
+  const familyForward = { zeta: {}, alpha: {} };
+  const familyReversed = { alpha: {}, zeta: {} };
+  assert.equal(firstMessage(familyForward), firstMessage(familyReversed));
+  assert.match(firstMessage(familyForward), /effects\.alpha/);
+
+  const fieldForward = { crt: { zeta: 1, aura: 2 } };
+  const fieldReversed = { crt: { aura: 2, zeta: 1 } };
+  assert.equal(firstMessage(fieldForward), firstMessage(fieldReversed));
+  assert.match(firstMessage(fieldForward), /effects\.crt\.aura/);
 });

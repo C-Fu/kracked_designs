@@ -481,11 +481,45 @@ function cloneEffectValue(value) {
   return value;
 }
 
+/** Honest rendering of an authored value inside an error reason. */
+function describeValue(raw) {
+  if (typeof raw === 'string') return JSON.stringify(raw);
+  if (typeof raw === 'number') return String(raw);
+  if (raw === undefined) return 'undefined';
+  try {
+    const json = JSON.stringify(raw);
+    return json === undefined ? String(raw) : json;
+  } catch {
+    return String(raw);
+  }
+}
+
+/**
+ * Check one raw strength against the effect contract: a finite number in
+ * [0,1] that is exactly its own 2-decimal form. Returns a verdict; never a
+ * rewritten value - invalid input is rejected, never rounded or clamped.
+ */
+function checkStrength(raw) {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return { ok: false, reason: `expected a number in [0,1], got ${describeValue(raw)}` };
+  }
+  if (Object.is(raw, -0)) {
+    return { ok: false, reason: 'expected a canonical number in [0,1], got -0' };
+  }
+  if (raw < 0 || raw > 1) {
+    return { ok: false, reason: `expected a number in [0,1], got ${describeValue(raw)}` };
+  }
+  if (raw !== round2(raw)) {
+    return { ok: false, reason: `expected at most 2 decimals, got ${describeValue(raw)}` };
+  }
+  return { ok: true, value: round2(raw) };
+}
+
 /**
  * Validate one theme's `effects` object against the closed effect schema.
- * Shape first (plain object, known families, known fields), each level in
- * EFFECT_SPEC order and unknown names sorted, so the first error is independent
- * of the input's key order. Throws ThemeError on the first failure.
+ * Shape first (plain object, known families, known fields), then each family's
+ * values in EFFECT_SPEC order; unknown names are sorted so the first error is
+ * independent of the input's key order. Throws ThemeError on the first failure.
  */
 export function validateEffects(themeKey, effects) {
   if (!isPlainObject(effects)) {
@@ -516,6 +550,24 @@ export function validateEffects(themeKey, effects) {
         `effects.${family}.${unknownField}`,
         `unknown field, expected one of ${Object.keys(EFFECT_SPEC[family]).join(', ')}`,
       );
+    }
+    for (const field of Object.keys(EFFECT_SPEC[family])) {
+      if (!Object.prototype.hasOwnProperty.call(fields, field)) continue;
+      const spec = EFFECT_SPEC[family][field];
+      const raw = fields[field];
+      const path = `effects.${family}.${field}`;
+      if (spec.kind === 'enum') {
+        if (typeof raw !== 'string' || !spec.values.includes(raw)) {
+          throw effectError(
+            themeKey,
+            path,
+            `expected one of ${spec.values.map((value) => JSON.stringify(value)).join(', ')}, got ${describeValue(raw)}`,
+          );
+        }
+      } else {
+        const verdict = checkStrength(raw);
+        if (!verdict.ok) throw effectError(themeKey, path, verdict.reason);
+      }
     }
   }
   return true;
