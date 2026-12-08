@@ -12,7 +12,7 @@ Requirements for milestone v2.0 Completion. Each maps to roadmap phases (numberi
 - [x] **CATL-13**: Before/after comparison between a reference image and the resulting mockup
 - [x] **CATL-16**: An `llms.txt` (or equivalent) pointer file for AI crawlers
 - [x] **CATL-18**: CMP backfill for the CMP-less themes (`harry_potter_moodboard_ui`, `metro_ui`, `shoes_ui`) as author content
-- [ ] **CATL-22**: URL-synced filter state on `components.html` (shareable filtered views)
+- [x] **CATL-22**: URL-synced filter state on `components.html` (shareable filtered views)
 
 ### Reader & Rendering Extras
 
@@ -57,7 +57,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CATL-13 | Phase 21 | Complete |
 | CATL-16 | Phase 22 | Complete |
 | CATL-18 | Phase 21 | Complete |
-| CATL-22 | Phase 26 | Pending |
+| CATL-22 | Phase 26 | Complete |
 | READ-04 | Phase 23 | Complete |
 | READ-05 | Phase 23 | Complete |
 | REND-04 | Phase 25 | Complete |
