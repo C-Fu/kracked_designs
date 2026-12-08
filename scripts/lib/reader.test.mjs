@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   READER_CSS,
+  SHARED_LINK_CSS,
   renderReaderShell,
   renderTemplateStore,
   inlineScript,
@@ -775,4 +777,75 @@ test('absorbing broader markdown: html-block text stays searchable (skip selecto
 test('absorbing broader markdown: MARKDOWN_CSS is unchanged and carries no md-html-block selector', () => {
   assert.ok(READER_CSS.includes(MARKDOWN_CSS));
   assert.ok(!MARKDOWN_CSS.includes('md-html-block'), MARKDOWN_CSS);
+});
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+test('SHARED_LINK_CSS: one source carries Rule A and Rule B (D-01, D-02)', () => {
+  assert.ok(READER_CSS.includes(SHARED_LINK_CSS));
+  assert.equal(countOf(READER_CSS, 'min-height:44px'), 1);
+  assert.equal(countOf(READER_CSS, 'min-height:24px'), 1);
+
+  const ruleA = /([^{}]+)\{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;[^}]*\}/.exec(
+    SHARED_LINK_CSS,
+  );
+  assert.ok(ruleA, 'Rule A is present');
+  assert.deepEqual(ruleA[1].split(',').map((s) => s.trim()), ['.back', '.kit-back']);
+  assert.ok(SHARED_LINK_CSS.includes('.page > header > p:first-child{margin:0}'));
+
+  const ruleB = /([^{}]+)\{display:inline-flex;align-items:center;min-height:24px\}/.exec(SHARED_LINK_CSS);
+  assert.ok(ruleB, 'Rule B is present');
+  assert.deepEqual(ruleB[1].split(',').map((s) => s.trim()), [
+    '.meta a',
+    '.sources a',
+    '.theme-readme a',
+    '.actions a',
+    '.variants',
+    '.hero nav a',
+    '.card-actions a',
+    '.ns-list a',
+    '.kit-appbar nav a',
+    '.kit-breadcrumb a',
+    '.kit-card footer a',
+    '.kit-alert a',
+    '.kit-empty a',
+  ]);
+
+  for (const exempt of [
+    '.reader-body a',
+    '.kit-body a',
+    '.seed-note a',
+    '.slow a',
+    '.kit-footnote a',
+    '.tag',
+    '.filter-tag',
+    '.card-actions button',
+  ]) {
+    assert.ok(!SHARED_LINK_CSS.includes(exempt), `inline link or non-link stays out: ${exempt}`);
+  }
+});
+
+test('the 44px target is declared exactly once in the source tree (D-01)', async () => {
+  const files = (await readdir(here)).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'));
+  let total = 0;
+  for (const file of files) {
+    total += countOf(await readFile(join(here, file), 'utf8'), 'min-height:44px');
+  }
+  assert.equal(total, 1);
+});
+
+test('every generated HTML artifact carries the shared rule exactly once (D-01, D-02)', async () => {
+  const rootDir = join(here, '..', '..');
+  const files = ['index.html', 'components.html', 'theme-preview.html'];
+  for (const entry of await readdir(rootDir)) {
+    if (!entry.endsWith('_ui')) continue;
+    const inner = await readdir(join(rootDir, entry));
+    if (inner.includes('variants.html')) files.push(`${entry}/variants.html`);
+  }
+  assert.equal(files.length, 24);
+  for (const file of files) {
+    const text = await readFile(join(rootDir, file), 'utf8');
+    assert.equal(countOf(text, SHARED_LINK_CSS), 1, `${file} carries the shared rule once`);
+    assert.equal(countOf(text, 'min-height:44px'), 1, `${file} declares the 44px target once`);
+  }
 });

@@ -28,6 +28,7 @@ import {
   THEME_CONTRAST_JS,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
+import { SHARED_LINK_CSS } from './reader.mjs';
 import { esc } from './html.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1019,4 +1020,18 @@ test('editor applies only canonical values and refreshes export through textCont
   assert.ok(exportRefresh.includes('exportJson.textContent = exportJsonEntry('));
   assert.ok(exportRefresh.includes('exportCss.textContent = exportCssBlock('));
   assert.ok(!exportRefresh.includes('innerHTML'));
+});
+
+test('KIT_CSS consumes the one shared link rule (D-01, D-02)', () => {
+  assert.ok(KIT_CSS.includes(SHARED_LINK_CSS));
+  assert.equal((KIT_CSS.match(/min-height:44px/g) ?? []).length, 1);
+
+  const backRules = [...KIT_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) =>
+    m[1]
+      .split(',')
+      .map((s) => s.trim())
+      .includes('.kit-back'),
+  );
+  assert.equal(backRules.length, 1, 'exactly one rule selects .kit-back');
+  assert.deepEqual(backRules[0][1].split(',').map((s) => s.trim()), ['.back', '.kit-back']);
 });

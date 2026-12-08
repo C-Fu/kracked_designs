@@ -631,3 +631,7 @@ test('reference data never leaks into the catalogue: no basename, no references 
   const grid = html.slice(html.indexOf('<main class="grid" id="grid">'), html.indexOf('</main>'));
   assert.equal([...grid.matchAll(/href="[^"]*\/variants\.html"/g)].length, 21, '21 card variants anchors');
 });
+
+test('the back link is owned by the shared rule, not VARIANTS_CSS (Phase 29)', () => {
+  assert.ok(!VARIANTS_CSS.includes('.back{'));
+});

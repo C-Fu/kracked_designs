@@ -1105,3 +1105,7 @@ test('escaping: heap payloads in corpus text are escaped in the HTML render (T-0
   assert.ok(html.includes('Alpha &quot;Quoted&quot; Widget'));
   assert.equal(countOf(html, 'data-search="'), countOf(html, '<li class="row"'));
 });
+
+test('the back link is owned by the shared rule, not COMPONENTS_CSS (Phase 29)', () => {
+  assert.ok(!COMPONENTS_CSS.includes('.back{'));
+});
