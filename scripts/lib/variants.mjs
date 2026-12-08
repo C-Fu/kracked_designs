@@ -7,6 +7,7 @@
  */
 
 import { GENERATED_MARK, esc, orderedPages } from './render.mjs';
+import { renderReferenceSection } from './references.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -18,7 +19,7 @@ import {
   readmeAnchorAttrs,
 } from './reader.mjs';
 
-export const VARIANTS_CSS = `:root{
+const BASE_CSS = `:root{
   --bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6;
   --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
@@ -56,6 +57,30 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   .page{padding:16px 16px 48px}
 }`;
 
+const REFS_CSS = `.refs{margin:0 0 32px}
+.refs-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin:0 0 16px}
+.refs-head h2{margin:0}
+.refs-preview{font-size:14px;font-weight:400;line-height:1.5}
+.ref-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ref{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;padding:16px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.ref-open{display:block;flex:0 1 auto;min-width:0;max-width:100%;border-radius:4px}
+.ref-img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ref-meta{display:flex;flex-direction:column;gap:8px;flex:1 1 240px;min-width:0}
+.ref-name{font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.ref-type{font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px;white-space:nowrap}
+.ref-source{flex:1 1 240px;min-width:0;margin:0;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:break-word}
+.ref-clip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px;text-decoration:none}
+.ref-clip .ref-name{text-decoration:underline dotted;text-underline-offset:2px}
+.ref-play{font-size:12px;line-height:1.5;color:var(--dim)}
+.ref-open:hover .ref-img{border-color:var(--accent-2)}
+@media (max-width:640px){
+  .ref-meta,.ref-source{flex-basis:100%}
+}`;
+
+/** The full variants stylesheet: page rules plus the reference section. */
+export const VARIANTS_CSS = `${BASE_CSS}
+${REFS_CSS}`;
+
 function resolveEntry(manifest, entry) {
   if (manifest && Array.isArray(manifest.mockups)) {
     const found = manifest.mockups.find((e) => e && e.folder === entry.folder);
@@ -64,7 +89,7 @@ function resolveEntry(manifest, entry) {
   return entry;
 }
 
-export function renderVariantsPage(manifest, entry, readmes = {}) {
+export function renderVariantsPage(manifest, entry, readmes = {}, referenceAssets = {}) {
   const resolved = resolveEntry(manifest, entry);
   const pages = orderedPages(resolved);
   const title = resolved.title;
@@ -75,6 +100,10 @@ export function renderVariantsPage(manifest, entry, readmes = {}) {
   });
   const baked = new Set(entries.map((e) => e.key));
   const readmeAttrs = readmeAnchorAttrs(resolved.folder, '', baked);
+  const referenceSection = renderReferenceSection(resolved, referenceAssets);
+  // A reference-less theme keeps its pre-phase bytes: the shared stylesheet is
+  // emitted without the .refs block when there is nothing for it to style.
+  const pageCss = referenceSection ? VARIANTS_CSS : BASE_CSS;
 
   const header = `<header>
     <p><a class="back" href="../index.html"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
@@ -149,14 +178,14 @@ ${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
 <title>${esc(title)} variants \u2014 kracked_designs</title>
 <!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
 <style>
-${VARIANTS_CSS}
+${pageCss}
 ${READER_CSS}
 </style>
 </head>
 <body>
 <div class="page">
 ${header}
-${listing}
+${referenceSection ? `${referenceSection}\n` : ''}${listing}
 </div>
 ${readerRegion}
 </body>

@@ -56,7 +56,7 @@ function componentsRender(componentsIndex, kind, readmes) {
  * loadThemes result; the theme-preview render closure reads it lazily so the
  * path list survives a missing file, exactly like `componentsIndex`.
  */
-export function expectedArtifacts(manifest, componentsIndex, readmes = {}, themeFile) {
+export function expectedArtifacts(manifest, componentsIndex, readmes = {}, themeFile, referenceAssets = {}) {
   const themes = [...manifest.mockups]
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
@@ -68,7 +68,7 @@ export function expectedArtifacts(manifest, componentsIndex, readmes = {}, theme
     { path: 'theme-preview.html', render: (m) => renderThemePreview(m, themeFile) },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
-      render: (m) => renderVariantsPage(m, entry, readmes),
+      render: (m) => renderVariantsPage(m, entry, readmes, referenceAssets),
     })),
   ];
 }

@@ -43,6 +43,25 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 @media (max-width:640px){
   .page{padding:16px 16px 48px}
 }
+.refs{margin:0 0 32px}
+.refs-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin:0 0 16px}
+.refs-head h2{margin:0}
+.refs-preview{font-size:14px;font-weight:400;line-height:1.5}
+.ref-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ref{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;padding:16px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.ref-open{display:block;flex:0 1 auto;min-width:0;max-width:100%;border-radius:4px}
+.ref-img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ref-meta{display:flex;flex-direction:column;gap:8px;flex:1 1 240px;min-width:0}
+.ref-name{font-family:var(--mono);font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.ref-type{font-size:12px;font-weight:400;line-height:1.5;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:4px 8px;white-space:nowrap}
+.ref-source{flex:1 1 240px;min-width:0;margin:0;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);overflow-wrap:break-word}
+.ref-clip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px;text-decoration:none}
+.ref-clip .ref-name{text-decoration:underline dotted;text-underline-offset:2px}
+.ref-play{font-size:12px;line-height:1.5;color:var(--dim)}
+.ref-open:hover .ref-img{border-color:var(--accent-2)}
+@media (max-width:640px){
+  .ref-meta,.ref-source{flex-basis:100%}
+}
 :root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
 .reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
 .reader::backdrop{background:rgba(6,8,10,.66)}
@@ -109,6 +128,35 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       <a href="README.md" data-readme="cyberpunk_ui" aria-label="Open the Cyberpunk HUD Inventory Interface README">README <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
+<section class="refs" aria-labelledby="refs-heading">
+  <div class="refs-head">
+    <h2 id="refs-heading">Reference vs mockup</h2>
+    <a class="refs-preview" href="../index.html#/cyberpunk_ui/index.html">Preview the mockup</a>
+  </div>
+  <ul class="ref-list">
+    <li class="ref">
+      <a class="ref-open ref-clip" href="references/threadsdownloader.com_4dd462_1.mp4" aria-label="Open threadsdownloader.com_4dd462_1.mp4 reference clip (MP4 video)">
+        <span class="ref-play" aria-hidden="true">&#9654;</span>
+        <span class="ref-name">threadsdownloader.com_4dd462_1.mp4</span>
+        <span class="ref-type">MP4 video</span>
+      </a>
+    </li>
+    <li class="ref">
+      <a class="ref-open ref-clip" href="references/threadsdownloader.com_4dd462%20%281%29_1.mp4" aria-label="Open threadsdownloader.com_4dd462 (1)_1.mp4 reference clip (MP4 video)">
+        <span class="ref-play" aria-hidden="true">&#9654;</span>
+        <span class="ref-name">threadsdownloader.com_4dd462 (1)_1.mp4</span>
+        <span class="ref-type">MP4 video</span>
+      </a>
+    </li>
+    <li class="ref">
+      <a class="ref-open ref-clip" href="references/threadsdownloader.com_4dd462%20%282%29_1.mp4" aria-label="Open threadsdownloader.com_4dd462 (2)_1.mp4 reference clip (MP4 video)">
+        <span class="ref-play" aria-hidden="true">&#9654;</span>
+        <span class="ref-name">threadsdownloader.com_4dd462 (2)_1.mp4</span>
+        <span class="ref-type">MP4 video</span>
+      </a>
+    </li>
+  </ul>
+</section>
 <main class="rows">
 <article class="row">
       <div class="row-identity">
