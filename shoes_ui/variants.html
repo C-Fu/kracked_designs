@@ -114,6 +114,16 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     .reader[open] .reader-panel{transform:translateX(100%)}
   }
 }
+.reader-toc{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.reader-toc-summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--text);cursor:pointer}
+.reader-toc-summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-nav{padding:0 0 8px}
+.reader-toc-list{margin:0;padding:0;list-style:none}
+.reader-toc-list .reader-toc-list{padding-left:16px}
+.reader-toc-link{display:block;padding:4px 16px;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);text-decoration:none;border-left:2px solid transparent}
+.reader-toc-link:hover{color:var(--text);text-decoration:underline}
+.reader-toc-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-link[aria-current="location"]{color:var(--text);border-left-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -201,6 +211,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <hr>
 <h2 id="key-features--material-translations">Key Features &amp; Material Translations</h2>
 <ol><li><strong>Material-Inspired Color &amp; Texture System</strong>:<ul><li><strong>Translucent Outsole Rubber (<code><span class="md-hex" style="--c:#D6E2BE">#D6E2BE</span></code> / <code><span class="md-hex" style="--c:#B9CA99">#B9CA99</span></code>)</strong>: Used for raised interactive buttons, the vinyl pressing, and the full-bleed hero herringbone visualizer.</li><li><strong>Technical Knit Mesh &amp; Fused Overlays (<code><span class="md-hex" style="--c:#B4BAB8">#B4BAB8</span></code> / <code><span class="md-hex" style="--c:#8D9391">#8D9391</span></code>)</strong>: Procedural CSS micro-perforated mesh and diagonal TPU-ribbed panels frame the hero and EP deck.</li><li><strong>Woven Carbon-Fiber Shank Plate (<code><span class="md-hex" style="--c:#121514">#121514</span></code> / <code><span class="md-hex" style="--c:#1C201E">#1C201E</span></code>)</strong>: 3K diagonal twill carbon panels anchor the synthesizer chassis, tour spec headers, and VIP dispatch console.</li></ul></li><li><strong>Studio Daylight vs. UV Phosphor Mode Toggle</strong>:<ul><li>Switch between crisp daylight studio materials and bioluminescent <strong>532nm UV Phosphor Glow (<code><span class="md-hex" style="--c:#B8FF66">#B8FF66</span></code>)</strong> in the top navigation bar.</li></ul></li><li><strong>Interactive Herringbone Sound-Wave Canvas</strong>:<ul><li>Move your cursor or touch across the hero canvas to warp and illuminate the molded herringbone tread grooves in real time.</li></ul></li><li><strong>Live Web Audio API Synthesizer &amp; 4-Track EP Player</strong>:<ul><li>Synthesizes real sub-bass kicks, metallic percussion, and resonant saw/square basslines directly in your browser across 4 tracks (<em>Herringbone</em>, <em>Carbon Shank</em>, <em>Phosphor Glow</em>, <em>Synthetic Weave</em>) with live EQ bars and a real-time lowpass filter slider.</li></ul></li><li><strong>Sneaker Spec-Label Tour Dates &amp; Pass Generator</strong>:<ul><li>Interactive tour cards open a boarding pass reservation modal with tier selection, ticket quantity controls, and serial barcode generation.</li></ul></li></ol>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Sticky Telemetry Header</strong></td><td>The sticky header: brand mark, chevron SVG, desktop nav and the phosphor-toggle slot.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>UV Phosphor Toggle Switch</strong></td><td>#phosphorToggle/#phosphorIndicator/#phosphorLabel/#phosphorBadge.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Herringbone Hero Canvas</strong></td><td>#hero canvas warped and lit by the pointer with the #cursorTelemetry readout.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Hero Centerpiece CTA</strong></td><td>The centrepiece title block and #heroPlayTrigger with #heroPlayIcon/#heroPlayText.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Synth Deck Chassis</strong></td><td>#audio-lab carbon/mesh deck with #activeTrackTitle/#activeTrackSpec/#audioStatusBadge.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Tread-Groove EQ Bars</strong></td><td>The JS-generated bars in #eqContainer.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Transport Controls &amp; Scrubber</strong></td><td>#prevTrackBtn/#playPauseBtn/#nextTrackBtn, #trackScrubber and #timeElapsed/#timeTotal.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Filter Cutoff Slider</strong></td><td>#filterSlider with #filterValueLabel.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>EP Tracklist Rows</strong></td><td>#trackListContainer rows.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Tour Spec Cards</strong></td><td>#tourGrid cards that open the reservation pass.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Tread-Spec Merch Showcase</strong></td><td>The vinyl LP, mesh tour shell and carbon lyric monolith merchandising blocks.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>VIP Spec-Tag Form &amp; Badge</strong></td><td>The #vipForm fields and #vipBadgeOutput/#vipBadgeTitle/#vipBadgeSub.</td></tr><tr><td><code><span class="md-cmp">CMP-13</span></code></td><td><strong>Ticket Reservation Modal</strong></td><td>#ticketModal: tier buttons, #ticketQty, #ticketTotalPrice, #modalSerial barcode, #confirmTicketBtn and #closeModalBtn.</td></tr><tr><td><code><span class="md-cmp">CMP-14</span></code></td><td><strong>Spec Toast Notification</strong></td><td>#specToast with #specToastMessage.</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The page is a materials board that learned to play music. The canvas is cool grey, the type is industrial and tightly set, and every section is a &quot;spec label&quot;: a bordered plate with a technical heading, a monospace measurement and a rubber or mesh texture. Nothing is soft. Buttons are raised like molded outsole, panels are seamed like fused overlays, and the only moving art is the hero canvas, where a herringbone tread pattern responds to the cursor and a full-bleed visualiser pumps in time with the synth. The footwear vocabulary is not referenced, it is used: herringbone tread becomes an EQ, a carbon shank becomes a synthesizer chassis, and a translucent outsole becomes a vinyl record.</p>
@@ -261,6 +274,34 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   }
   return { kind: "none" };
 }
+  function readerTocEntries(headings) {
+  var entries = [];
+  for (var i = 0; i < headings.length; i++) {
+    var heading = headings[i];
+    var tag = heading.tagName || "";
+    if (tag !== "H2" && tag !== "H3" && tag !== "H4") continue;
+    var id = heading.id || "";
+    if (!id) continue;
+    var text = (heading.textContent || "").trim() || id;
+    entries.push({ level: Number(tag.charAt(1)), id: id, text: text });
+  }
+  return entries;
+}
+  function readerTocNest(entries) {
+  var roots = [];
+  var stack = [];
+  for (var i = 0; i < entries.length; i++) {
+    var node = { entry: entries[i], children: [] };
+    while (stack.length && stack[stack.length - 1].entry.level >= entries[i].level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+  function readerTocOpen(count) {
+  return count >= 1 && count <= 10;
+}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -275,6 +316,10 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   var pointerOnDialog = false;
   var currentKey = "";
   var currentSection = "";
+  var tocEl = null;
+  var tocLinks = [];
+  var tocHeadings = [];
+  var tocObserver = null;
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
@@ -392,6 +437,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
         targets[j].scrollIntoView({ block: "start" });
+        activateTocForSection(section);
         return;
       }
     }
@@ -406,7 +452,99 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     body.insertBefore(notice, body.firstChild);
   }
 
+  function buildToc(key) {
+    var headings = body.querySelectorAll("h2, h3, h4");
+    var entries = readerTocEntries(headings);
+    if (entries.length === 0) return;
+    var headingById = Object.create(null);
+    for (var h = 0; h < headings.length; h++) {
+      if (headings[h].id) headingById[headings[h].id] = headings[h];
+    }
+    var details = document.createElement("details");
+    details.className = "reader-toc";
+    details.open = readerTocOpen(entries.length);
+    var summary = document.createElement("summary");
+    summary.className = "reader-toc-summary";
+    summary.textContent = "Contents (" + entries.length + ")";
+    details.appendChild(summary);
+    var nav = document.createElement("nav");
+    nav.className = "reader-toc-nav";
+    nav.setAttribute("aria-label", "README sections");
+    details.appendChild(nav);
+
+    function renderList(items, parent) {
+      var list = document.createElement("ul");
+      list.className = "reader-toc-list";
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.className = "reader-toc-link";
+        link.setAttribute("href", routeUrl(key, items[i].entry.id));
+        link.textContent = items[i].entry.text;
+        item.appendChild(link);
+        tocLinks.push(link);
+        tocHeadings.push(headingById[items[i].entry.id]);
+        if (items[i].children.length) renderList(items[i].children, item);
+        list.appendChild(item);
+      }
+      parent.appendChild(list);
+    }
+
+    renderList(readerTocNest(entries), nav);
+    body.insertBefore(details, body.firstChild);
+    tocEl = details;
+  }
+
+  function activateToc(index) {
+    for (var i = 0; i < tocLinks.length; i++) tocLinks[i].removeAttribute("aria-current");
+    if (index >= 0 && tocLinks[index]) tocLinks[index].setAttribute("aria-current", "location");
+  }
+
+  function observeToc() {
+    if (typeof IntersectionObserver !== "function" || tocHeadings.length === 0) return;
+    tocObserver = new IntersectionObserver(function () {
+      if (!tocObserver) return;
+      var rootTop = body.getBoundingClientRect().top;
+      var band = body.clientHeight * 0.3;
+      var first = -1;
+      var above = -1;
+      for (var i = 0; i < tocHeadings.length; i++) {
+        if (!tocHeadings[i]) continue;
+        var rect = tocHeadings[i].getBoundingClientRect();
+        var relTop = rect.top - rootTop;
+        if (rect.bottom - rootTop > 0 && relTop < band && first < 0) first = i;
+        if (relTop <= 0) above = i;
+      }
+      activateToc(first >= 0 ? first : above);
+    }, { root: body, rootMargin: "0px 0px -70% 0px", threshold: 0 });
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i]) tocObserver.observe(tocHeadings[i]);
+    }
+  }
+
+  function activateTocForSection(section) {
+    if (!tocObserver) return;
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i] && tocHeadings[i].id === section) {
+        activateToc(i);
+        return;
+      }
+    }
+  }
+
+  function teardownReaderUi() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocEl && tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    tocLinks = [];
+    tocHeadings = [];
+  }
+
   function openReader(key, section, trigger, mode) {
+    teardownReaderUi();
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -420,6 +558,8 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
         renderEmpty(raw);
       } else {
         state = "content";
+        buildToc(key);
+        observeToc();
       }
     } else {
       state = "missing";
@@ -445,6 +585,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   function closeSurface() {
     if (!dialog.open) return;
     dialog.close();
+    teardownReaderUi();
     popSurface();
     unlockScroll();
     var target = lastFocus;

@@ -1,10 +1,11 @@
 /**
- * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07).
+ * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07;
+ * re-pinned for v2.0 in Phase 21).
  *
- * The committed fixture `fixtures/v13-artifact-baseline.json` records the
- * SHA-256 of every pre-existing generated artifact as measured at the v1.3
- * close, plus the single deliberate index.html exception. It is written only
- * when KD_RECORD_BASELINE=1; a normal run never touches it.
+ * The committed fixture `fixtures/artifact-baseline.json` records the
+ * SHA-256 of every pre-existing generated artifact as measured in the Phase 21
+ * working tree (v2.0), plus the single deliberate index.html exception. It is
+ * written only when KD_RECORD_BASELINE=1; a normal run never touches it.
  *
  * Bytes are hashed exactly as read from disk (readFile), never through
  * `git hash-object`, whose clean filter would normalise line endings and turn
@@ -13,6 +14,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -23,10 +25,11 @@ import { buildComponentIndex, loadComponentCorpus } from './components.mjs';
 import { loadManifest } from './manifest.mjs';
 import { loadReadmeCorpus } from './reader.mjs';
 import { loadThemes } from './themes.mjs';
+import { loadReferenceAssets } from './references.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const FIXTURE = join(root, 'scripts', 'lib', 'fixtures', 'v13-artifact-baseline.json');
+const FIXTURE = join(root, 'scripts', 'lib', 'fixtures', 'artifact-baseline.json');
 
 /** The one hero-nav line index.html gained after v1.3. */
 const INDEX_HUNK = '    <a href="theme-preview.html">Theme preview</a>\n';
@@ -44,13 +47,14 @@ async function context() {
     const componentsIndex = buildComponentIndex(manifest, corpus);
     const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
     const themeFile = await loadThemes(root);
-    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile);
-    cached = { manifest, artifacts, componentsIndex, readmes, themeFile };
+    const referenceAssets = await loadReferenceAssets(root, manifest);
+    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile, referenceAssets);
+    cached = { manifest, artifacts, componentsIndex, readmes, themeFile, referenceAssets };
   }
   return cached;
 }
 
-test('record the v1.3 baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
+test('record the v2.0 baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
   const { artifacts } = await context();
   const paths = artifacts.map((artifact) => artifact.path);
   // Every pre-existing generated artifact: the 24 paths that must stay
@@ -58,11 +62,15 @@ test('record the v1.3 baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env
   const baselinePaths = paths.filter((path) => path !== 'index.html' && path !== 'theme-preview.html');
   assert.equal(baselinePaths.length, 24);
 
+  const sourceCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
   const fixture = {
-    sourceCommit: 'a837cda',
+    sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 20 working tree, byte-identical to the v1.3 archive commit a837cda for every path in artifacts (git diff --name-only a837cda HEAD over those paths is empty).',
+      'The Phase 21 working tree after the deliberate reference-comparison section (CATL-13) and CMP backfill (CATL-18); every changed artifact is reviewed in 21-02-SUMMARY.md and 21-03-SUMMARY.md.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
@@ -101,20 +109,20 @@ test('successor pins: 26 artifacts, 24 HTML pages, theme-preview is the only new
   assert.deepEqual(fixture.newArtifacts, ['theme-preview.html']);
 });
 
-test('the 24 pre-existing artifacts are byte-identical to the v1.3 baseline', async () => {
+test('the 24 pre-existing artifacts are byte-identical to the v2.0 baseline', async () => {
   const { manifest, artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
   for (const [path, hash] of Object.entries(fixture.artifacts)) {
     const committed = await readFile(join(root, path));
-    assert.equal(sha256(committed), hash, `${path} drifted from the v1.3 baseline`);
+    assert.equal(sha256(committed), hash, `${path} drifted from the v2.0 baseline`);
     const rendered = artifacts.find((artifact) => artifact.path === path).render(manifest);
     assert.equal(rendered, committed.toString('utf8'), `${path}: rendered bytes equal the committed file`);
   }
 });
 
 test('determinism: double render, shuffled key order and LF-only output', async () => {
-  const { manifest, artifacts, componentsIndex, readmes, themeFile } = await context();
+  const { manifest, artifacts, componentsIndex, readmes, themeFile, referenceAssets } = await context();
 
   const baseline = new Map(artifacts.map((artifact) => [artifact.path, artifact.render(manifest)]));
   for (const artifact of artifacts) {
@@ -131,7 +139,7 @@ test('determinism: double render, shuffled key order and LF-only output', async 
     ),
     defaultTheme: themeFile.defaultTheme,
   };
-  const shuffled = expectedArtifacts(manifest, componentsIndex, readmes, shuffledThemeFile);
+  const shuffled = expectedArtifacts(manifest, componentsIndex, readmes, shuffledThemeFile, referenceAssets);
   assert.deepEqual(shuffled.map((artifact) => artifact.path), artifacts.map((artifact) => artifact.path));
   for (const artifact of shuffled) {
     assert.equal(artifact.render(manifest), baseline.get(artifact.path), `${artifact.path}: shuffled key order`);
@@ -146,6 +154,6 @@ test('index.html differs only by the hero hunk', async () => {
   const index = await readFile(join(root, 'index.html'), 'utf8');
 
   assert.equal(index.split(hunk).length - 1, 1, 'exactly one occurrence of the hero hunk');
-  assert.equal(sha256(index.replace(hunk, '')), fixture.indexHtml.baselineSha256, 'v1.3 index bytes reconstructed');
-  assert.notEqual(sha256(index), fixture.indexHtml.baselineSha256, 'index.html really differs from v1.3');
+  assert.equal(sha256(index.replace(hunk, '')), fixture.indexHtml.baselineSha256, 'baseline index bytes reconstructed');
+  assert.notEqual(sha256(index), fixture.indexHtml.baselineSha256, 'index.html really differs from its baseline');
 });

@@ -114,6 +114,16 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     .reader[open] .reader-panel{transform:translateX(100%)}
   }
 }
+.reader-toc{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.reader-toc-summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--text);cursor:pointer}
+.reader-toc-summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-nav{padding:0 0 8px}
+.reader-toc-list{margin:0;padding:0;list-style:none}
+.reader-toc-list .reader-toc-list{padding-left:16px}
+.reader-toc-link{display:block;padding:4px 16px;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);text-decoration:none;border-left:2px solid transparent}
+.reader-toc-link:hover{color:var(--text);text-decoration:underline}
+.reader-toc-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-link[aria-current="location"]{color:var(--text);border-left-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -178,6 +188,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <ul><li><strong>Aged Parchment (<code><span class="md-hex" style="--c:#f3e8d2">#f3e8d2</span></code> to <code><span class="md-hex" style="--c:#cbb389">#cbb389</span></code>):</strong> Layered radial and linear gradients create the tactile warmth of weathered vellum.</li><li><strong>Castle Stone (<code><span class="md-hex" style="--c:#120e0b">#120e0b</span></code>):</strong> Deep, moody backdrop framing the central manuscript sheet.</li><li><strong>Crimson Wax (<code><span class="md-hex" style="--c:#7a1419">#7a1419</span></code>) &amp; Antique Brass (<code><span class="md-hex" style="--c:#b88a2e">#b88a2e</span></code>):</strong> Used for primary seals, borders, rules, and interactive hover accents.</li></ul>
 <h3 id="3-moodboard-motifs-translated-into-resume-ui">3. Moodboard Motifs Translated into Resume UI</h3>
 <ul><li><strong>Broadsheet &amp; Marauder&#39;s Map Structure:</strong> Framed with double-line borders, horizontal section rules, an archival top navigation index, and Roman numeral section markers (<code>I</code>–<code>V</code>).</li><li><strong>Crimson Wax Seal:</strong> Custom CSS circular wax stamp with embossed monogram initials positioned alongside the personal chronicle.</li><li><strong>Hogwarts Express / Ticket Badges:</strong> Portfolio project cards styled like vintage transit tickets with category badges, tech stack tags, and inspection links.</li><li><strong>Standard Resume Architecture:</strong> Includes a hero masthead with call-to-action buttons, executive summary, chronological experience timeline, selected portfolio grid, categorized skills &amp; education columns, and a correspondence footer.</li><li><strong>Print-Ready Stylesheet:</strong> Built-in <code>@media print</code> rules ensure clicking <strong>Print Parchment</strong> outputs a clean, border-framed physical resume.</li></ul>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Archival Navigation Index</strong></td><td>nav.archival-nav with its five Roman-numeral anchors and .nav-divider glyphs.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Gothic Masthead</strong></td><td>header.masthead: .edition-tag, the UnifrakturMaguntia h1, .subtitle, .motto-banner and .hero-actions (dispatch anchor plus the Print Parchment window.print() button).</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Wax Seal Crest</strong></td><td>.wax-seal-container: the layered-gradient .wax-seal monogram disc and .seal-caption.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Section Header Rule</strong></td><td>The repeated .section-header: .section-numeral chip, blackletter h2 and gradient .section-rule.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Illuminated Drop Cap</strong></td><td>.drop-cap-text with its crimson blackletter ::first-letter initial.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Chronicle Timeline</strong></td><td>.chronicle-list/.chronicle-item: the crimson rail with marker glyphs, .role-title/.role-date/.role-org line and task bullets.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Folio Ticket Card</strong></td><td>.folio-card: .folio-ticket-badge, h3, summary, .folio-tags chips and .folio-link footer.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Apothecary Skill Pills</strong></td><td>The skills .apothecary-box: .skill-group-title plus .skill-pills/.skill-pill chips.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Academy Ledger</strong></td><td>The education .apothecary-box: .edu-entry pairs of .edu-degree/.edu-school separated by dashed rules.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Correspondence Dispatch Box</strong></td><td>footer.correspondence-box#dispatch: centred heading, availability copy, .contact-links row and .colophon.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Print Parchment Stylesheet</strong></td><td>The @media print block that drops the stone backdrop, frames the sheet and hides .hero-actions/.archival-nav.</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The template is a single manuscript sheet floating on a dark stone page. One <code>main.manuscript</code> container holds everything: an archival index row of Roman-numeral links, a masthead with a folio edition number, then five numbered sections separated by engraved horizontal rules. Every element is drawn with double lines, hairline borders and small-caps tracking, so the page reads as letterpress rather than as an app. Nothing is flat: parchment is a layered radial and linear gradient, the wax seal uses inset and outset shadows to look embossed, and the navigation chips sit on brass borders.</p>
@@ -240,6 +253,34 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   }
   return { kind: "none" };
 }
+  function readerTocEntries(headings) {
+  var entries = [];
+  for (var i = 0; i < headings.length; i++) {
+    var heading = headings[i];
+    var tag = heading.tagName || "";
+    if (tag !== "H2" && tag !== "H3" && tag !== "H4") continue;
+    var id = heading.id || "";
+    if (!id) continue;
+    var text = (heading.textContent || "").trim() || id;
+    entries.push({ level: Number(tag.charAt(1)), id: id, text: text });
+  }
+  return entries;
+}
+  function readerTocNest(entries) {
+  var roots = [];
+  var stack = [];
+  for (var i = 0; i < entries.length; i++) {
+    var node = { entry: entries[i], children: [] };
+    while (stack.length && stack[stack.length - 1].entry.level >= entries[i].level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+  function readerTocOpen(count) {
+  return count >= 1 && count <= 10;
+}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -254,6 +295,10 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   var pointerOnDialog = false;
   var currentKey = "";
   var currentSection = "";
+  var tocEl = null;
+  var tocLinks = [];
+  var tocHeadings = [];
+  var tocObserver = null;
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
@@ -371,6 +416,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
         targets[j].scrollIntoView({ block: "start" });
+        activateTocForSection(section);
         return;
       }
     }
@@ -385,7 +431,99 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     body.insertBefore(notice, body.firstChild);
   }
 
+  function buildToc(key) {
+    var headings = body.querySelectorAll("h2, h3, h4");
+    var entries = readerTocEntries(headings);
+    if (entries.length === 0) return;
+    var headingById = Object.create(null);
+    for (var h = 0; h < headings.length; h++) {
+      if (headings[h].id) headingById[headings[h].id] = headings[h];
+    }
+    var details = document.createElement("details");
+    details.className = "reader-toc";
+    details.open = readerTocOpen(entries.length);
+    var summary = document.createElement("summary");
+    summary.className = "reader-toc-summary";
+    summary.textContent = "Contents (" + entries.length + ")";
+    details.appendChild(summary);
+    var nav = document.createElement("nav");
+    nav.className = "reader-toc-nav";
+    nav.setAttribute("aria-label", "README sections");
+    details.appendChild(nav);
+
+    function renderList(items, parent) {
+      var list = document.createElement("ul");
+      list.className = "reader-toc-list";
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.className = "reader-toc-link";
+        link.setAttribute("href", routeUrl(key, items[i].entry.id));
+        link.textContent = items[i].entry.text;
+        item.appendChild(link);
+        tocLinks.push(link);
+        tocHeadings.push(headingById[items[i].entry.id]);
+        if (items[i].children.length) renderList(items[i].children, item);
+        list.appendChild(item);
+      }
+      parent.appendChild(list);
+    }
+
+    renderList(readerTocNest(entries), nav);
+    body.insertBefore(details, body.firstChild);
+    tocEl = details;
+  }
+
+  function activateToc(index) {
+    for (var i = 0; i < tocLinks.length; i++) tocLinks[i].removeAttribute("aria-current");
+    if (index >= 0 && tocLinks[index]) tocLinks[index].setAttribute("aria-current", "location");
+  }
+
+  function observeToc() {
+    if (typeof IntersectionObserver !== "function" || tocHeadings.length === 0) return;
+    tocObserver = new IntersectionObserver(function () {
+      if (!tocObserver) return;
+      var rootTop = body.getBoundingClientRect().top;
+      var band = body.clientHeight * 0.3;
+      var first = -1;
+      var above = -1;
+      for (var i = 0; i < tocHeadings.length; i++) {
+        if (!tocHeadings[i]) continue;
+        var rect = tocHeadings[i].getBoundingClientRect();
+        var relTop = rect.top - rootTop;
+        if (rect.bottom - rootTop > 0 && relTop < band && first < 0) first = i;
+        if (relTop <= 0) above = i;
+      }
+      activateToc(first >= 0 ? first : above);
+    }, { root: body, rootMargin: "0px 0px -70% 0px", threshold: 0 });
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i]) tocObserver.observe(tocHeadings[i]);
+    }
+  }
+
+  function activateTocForSection(section) {
+    if (!tocObserver) return;
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i] && tocHeadings[i].id === section) {
+        activateToc(i);
+        return;
+      }
+    }
+  }
+
+  function teardownReaderUi() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocEl && tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    tocLinks = [];
+    tocHeadings = [];
+  }
+
   function openReader(key, section, trigger, mode) {
+    teardownReaderUi();
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -399,6 +537,8 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
         renderEmpty(raw);
       } else {
         state = "content";
+        buildToc(key);
+        observeToc();
       }
     } else {
       state = "missing";
@@ -424,6 +564,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   function closeSurface() {
     if (!dialog.open) return;
     dialog.close();
+    teardownReaderUi();
     popSurface();
     unlockScroll();
     var target = lastFocus;

@@ -114,6 +114,16 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     .reader[open] .reader-panel{transform:translateX(100%)}
   }
 }
+.reader-toc{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.reader-toc-summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--text);cursor:pointer}
+.reader-toc-summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-nav{padding:0 0 8px}
+.reader-toc-list{margin:0;padding:0;list-style:none}
+.reader-toc-list .reader-toc-list{padding-left:16px}
+.reader-toc-link{display:block;padding:4px 16px;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);text-decoration:none;border-left:2px solid transparent}
+.reader-toc-link:hover{color:var(--text);text-decoration:underline}
+.reader-toc-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-link[aria-current="location"]{color:var(--text);border-left-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -171,6 +181,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <hr>
 <h2 id="key-features--material-translations">Key Features &amp; Material Translations</h2>
 <ul><li><strong>Authentic Windows 8 / WP8 Modern UI Language:</strong> Sharp <code>0px</code> corners, zero drop shadows, deep obsidian canvas (<code><span class="md-hex" style="--c:#111111">#111111</span></code>), ultra-light <code>Segoe UI</code> typography, and high-contrast solid flat color blocks (<code><span class="md-hex" style="--c:#0078D7">#0078D7</span></code>, <code><span class="md-hex" style="--c:#00ABA9">#00ABA9</span></code>, <code><span class="md-hex" style="--c:#E51400">#E51400</span></code>, <code><span class="md-hex" style="--c:#60A917">#60A917</span></code>, <code><span class="md-hex" style="--c:#F0A30A">#F0A30A</span></code>, <code><span class="md-hex" style="--c:#AA00FF">#AA00FF</span></code>).</li><li><strong>Panoramic Start Screen &amp; Responsive Stacking:</strong> Supports horizontal mouse-wheel scrolling, click-and-drag panning, and bottom hub jump links on desktop, while cleanly stacking vertically on mobile viewports.</li><li><strong>Interactive Live Tiles &amp; 3D Press Tilt:</strong> Small (<code>1×1</code>), Medium (<code>2×2</code>), Wide (<code>4×2</code>), and Large (<code>4×4</code>) tiles arranged into five thematic hubs (<strong>Identity &amp; Telemetry</strong>, <strong>Featured Projects</strong>, <strong>Expertise &amp; Stack</strong>, <strong>Writing &amp; Field Notes</strong>, and <strong>Connect &amp; Actions</strong>) with automatic multi-face vertical cycling, crisp <code>2px</code> semi-transparent hover borders, and 3D perspective press tilt on click or touch.</li><li><strong>Full-Screen Metro App Views:</strong> Clicking any tile slides open a full-screen Metro detail blade with the signature circular <code>←</code> back button (<code>44px</code> diameter, <code>2px</code> white ring) and <code>Esc</code> key dismissal.</li><li><strong>Windows 8 Charm Bar &amp; Live Personalization:</strong> Hovering the right screen edge (or clicking <strong>Charms</strong> in the top-right header) slides out the Charm Bar (<code>Search</code>, <code>Hubs</code>, <code>Start</code>, <code>Share</code>, <code>Settings</code>) for real-time tile filtering, hub navigation, live identity previewing, and instant accent theme switching (Cobalt, Teal, Crimson, Amber, Violet).</li><li><strong>Direct Dispatch &amp; Toast Notifications:</strong> Includes a one-click email copy action, interactive CV/Resume preview with print support, a functional direct message form, and Windows 8 top-right slide-in toast notifications.</li></ul>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Start Header Bar</strong></td><td>Identity badge, monogram avatar, #header-user-name/#header-user-role, #toggle-charms-btn and the live clock/date displays.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Panorama Viewport</strong></td><td>main#panorama-viewport, the horizontally panned Start screen with wheel and drag support.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Hub Sections</strong></td><td>The five section.hub-section groups with their h2 titles.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Live Tile Grid</strong></td><td>The tile mosaic on the 74px --tile-unit grid with .tile-sm/.tile-md/.tile-lg and 8px gaps.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Multi-Face Live Tiles</strong></td><td>Automatic tile-face cycling toggled by #toggle-live-tiles-btn with #live-tiles-status.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Press Tilt Feedback</strong></td><td>The 3D perspective press transform and 2px hover border.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Metro App Blade</strong></td><td>#metro-app-view with the 44px circular back button, #app-view-category/#app-view-title/#app-view-body and Esc dismissal.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Charm Bar</strong></td><td>#metro-charm-bar, the right-edge flyout with Search, Hubs and Settings panes plus the Share copy action.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Charm Search</strong></td><td>#charm-pane-search and #tile-search-input filtering the tiles live.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Accent Theme Switchboard</strong></td><td>#charm-pane-settings accent swatches rebinding --accent-primary with #current-accent-label.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Identity Personalization Fields</strong></td><td>#custom-name-input/#custom-role-input writing the header identity.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Hub Jump Bar</strong></td><td>The fixed bottom bar linking every hub.</td></tr><tr><td><code><span class="md-cmp">CMP-13</span></code></td><td><strong>Metro Toast</strong></td><td>#metro-toast with #toast-title/#toast-body.</td></tr><tr><td><code><span class="md-cmp">CMP-14</span></code></td><td><strong>Direct Message Form</strong></td><td>#msg-name/#msg-email/#msg-subject/#msg-body compose fields.</td></tr><tr><td><code><span class="md-cmp">CMP-15</span></code></td><td><strong>Resume App View</strong></td><td>The resume-view blade opened from the CV tile, with print support.</td></tr><tr><td><code><span class="md-cmp">CMP-16</span></code></td><td><strong>One-Click Copy Actions</strong></td><td>The Copy Email tile (copyEmailAddress()) and the Share charm (copyPortfolioUrl()).</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The page is a Start screen, not a website. A fixed dark canvas, a single-line product of hubs scrolling horizontally, and one square per item. Every tile is a solid colour field; nothing sits on a card, nothing floats, and nothing is rounded. The only decoration inside a tile is a white glyph or a large thin numeral, and the only depth is the press tilt that briefly gives a tile a third dimension when you touch it. If Windows 8 did not ship that control, it is not on this page.</p>
@@ -233,6 +246,34 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   }
   return { kind: "none" };
 }
+  function readerTocEntries(headings) {
+  var entries = [];
+  for (var i = 0; i < headings.length; i++) {
+    var heading = headings[i];
+    var tag = heading.tagName || "";
+    if (tag !== "H2" && tag !== "H3" && tag !== "H4") continue;
+    var id = heading.id || "";
+    if (!id) continue;
+    var text = (heading.textContent || "").trim() || id;
+    entries.push({ level: Number(tag.charAt(1)), id: id, text: text });
+  }
+  return entries;
+}
+  function readerTocNest(entries) {
+  var roots = [];
+  var stack = [];
+  for (var i = 0; i < entries.length; i++) {
+    var node = { entry: entries[i], children: [] };
+    while (stack.length && stack[stack.length - 1].entry.level >= entries[i].level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+  function readerTocOpen(count) {
+  return count >= 1 && count <= 10;
+}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -247,6 +288,10 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   var pointerOnDialog = false;
   var currentKey = "";
   var currentSection = "";
+  var tocEl = null;
+  var tocLinks = [];
+  var tocHeadings = [];
+  var tocObserver = null;
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
@@ -364,6 +409,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
         targets[j].scrollIntoView({ block: "start" });
+        activateTocForSection(section);
         return;
       }
     }
@@ -378,7 +424,99 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     body.insertBefore(notice, body.firstChild);
   }
 
+  function buildToc(key) {
+    var headings = body.querySelectorAll("h2, h3, h4");
+    var entries = readerTocEntries(headings);
+    if (entries.length === 0) return;
+    var headingById = Object.create(null);
+    for (var h = 0; h < headings.length; h++) {
+      if (headings[h].id) headingById[headings[h].id] = headings[h];
+    }
+    var details = document.createElement("details");
+    details.className = "reader-toc";
+    details.open = readerTocOpen(entries.length);
+    var summary = document.createElement("summary");
+    summary.className = "reader-toc-summary";
+    summary.textContent = "Contents (" + entries.length + ")";
+    details.appendChild(summary);
+    var nav = document.createElement("nav");
+    nav.className = "reader-toc-nav";
+    nav.setAttribute("aria-label", "README sections");
+    details.appendChild(nav);
+
+    function renderList(items, parent) {
+      var list = document.createElement("ul");
+      list.className = "reader-toc-list";
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.className = "reader-toc-link";
+        link.setAttribute("href", routeUrl(key, items[i].entry.id));
+        link.textContent = items[i].entry.text;
+        item.appendChild(link);
+        tocLinks.push(link);
+        tocHeadings.push(headingById[items[i].entry.id]);
+        if (items[i].children.length) renderList(items[i].children, item);
+        list.appendChild(item);
+      }
+      parent.appendChild(list);
+    }
+
+    renderList(readerTocNest(entries), nav);
+    body.insertBefore(details, body.firstChild);
+    tocEl = details;
+  }
+
+  function activateToc(index) {
+    for (var i = 0; i < tocLinks.length; i++) tocLinks[i].removeAttribute("aria-current");
+    if (index >= 0 && tocLinks[index]) tocLinks[index].setAttribute("aria-current", "location");
+  }
+
+  function observeToc() {
+    if (typeof IntersectionObserver !== "function" || tocHeadings.length === 0) return;
+    tocObserver = new IntersectionObserver(function () {
+      if (!tocObserver) return;
+      var rootTop = body.getBoundingClientRect().top;
+      var band = body.clientHeight * 0.3;
+      var first = -1;
+      var above = -1;
+      for (var i = 0; i < tocHeadings.length; i++) {
+        if (!tocHeadings[i]) continue;
+        var rect = tocHeadings[i].getBoundingClientRect();
+        var relTop = rect.top - rootTop;
+        if (rect.bottom - rootTop > 0 && relTop < band && first < 0) first = i;
+        if (relTop <= 0) above = i;
+      }
+      activateToc(first >= 0 ? first : above);
+    }, { root: body, rootMargin: "0px 0px -70% 0px", threshold: 0 });
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i]) tocObserver.observe(tocHeadings[i]);
+    }
+  }
+
+  function activateTocForSection(section) {
+    if (!tocObserver) return;
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i] && tocHeadings[i].id === section) {
+        activateToc(i);
+        return;
+      }
+    }
+  }
+
+  function teardownReaderUi() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocEl && tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    tocLinks = [];
+    tocHeadings = [];
+  }
+
   function openReader(key, section, trigger, mode) {
+    teardownReaderUi();
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -392,6 +530,8 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
         renderEmpty(raw);
       } else {
         state = "content";
+        buildToc(key);
+        observeToc();
       }
     } else {
       state = "missing";
@@ -417,6 +557,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   function closeSurface() {
     if (!dialog.open) return;
     dialog.close();
+    teardownReaderUi();
     popSurface();
     unlockScroll();
     var target = lastFocus;

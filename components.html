@@ -116,6 +116,16 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     .reader[open] .reader-panel{transform:translateX(100%)}
   }
 }
+.reader-toc{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.reader-toc-summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--text);cursor:pointer}
+.reader-toc-summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-nav{padding:0 0 8px}
+.reader-toc-list{margin:0;padding:0;list-style:none}
+.reader-toc-list .reader-toc-list{padding-left:16px}
+.reader-toc-link{display:block;padding:4px 16px;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);text-decoration:none;border-left:2px solid transparent}
+.reader-toc-link:hover{color:var(--text);text-decoration:underline}
+.reader-toc-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-link[aria-current="location"]{color:var(--text);border-left-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -124,7 +134,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     <p><a class="back" href="index.html" aria-label="Back to the kracked_designs catalogue"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
     <h1>Component index</h1>
     <p class="subtitle">Every documented UI component across all themes, mirrored from components.json — README entries and mockup hooks reconciled as found, with gaps shown as data.</p>
-    <div class="meta"><span class="totals">203 components indexed · 11 matched · 182 README-only · 10 HTML-only · 0 ambiguous</span> <a href="components.json" aria-label="Open components.json, the machine-readable component index for this page">components.json <span aria-hidden="true">&#8599;</span></a></div>
+    <div class="meta"><span class="totals">244 components indexed · 11 matched · 223 README-only · 10 HTML-only · 0 ambiguous</span> <a href="components.json" aria-label="Open components.json, the machine-readable component index for this page">components.json <span aria-hidden="true">&#8599;</span></a></div>
   </header>
 <div class="filter-bar" id="filter-bar" hidden>
   <div class="filter-search">
@@ -133,14 +143,14 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   </div>
   <div class="filter-field">
     <label for="component-theme">Theme</label>
-    <select id="component-theme"><option value="">All themes (18)</option><option value="cyberpunk_ui" data-title="Cyberpunk HUD Inventory Interface">Cyberpunk HUD Inventory Interface (11)</option><option value="first_order_ui" data-title="First Order UI Component Kit">First Order UI Component Kit (9)</option><option value="gundam_ui" data-title="HOME-SPEC // Personal Household Inventory UI System">HOME-SPEC // Personal Household Inventory UI System (7)</option><option value="teenage_engineering_ui" data-title="WTRP — Weather Telemetry Relay Platform">WTRP — Weather Telemetry Relay Platform (12)</option><option value="yumeroom_ui" data-title="YumeRoom 2000 — Isolated UI Components Sleep Tracker">YumeRoom 2000 — Isolated UI Components Sleep Tracker (15)</option><option value="tape_deck_ui" data-title="HomeLAB.my // STUDER A800-MYS Mastering Console">HomeLAB.my // STUDER A800-MYS Mastering Console (12)</option><option value="blueprint_cad_ui" data-title="Sovereign Cluster Blueprint — CAD Spec Sheet">Sovereign Cluster Blueprint — CAD Spec Sheet (12)</option><option value="financial_audit_ui" data-title="Forensic Financial Audit Ledger">Forensic Financial Audit Ledger (12)</option><option value="appliance_ui" data-title="HomeLAB.my — Industrial Appliance V8.2">HomeLAB.my — Industrial Appliance V8.2 (9)</option><option value="executive_briefing_ui" data-title="Executive Briefing — Sovereign SME Infrastructure Audit">Executive Briefing — Sovereign SME Infrastructure Audit (11)</option><option value="imperial_ui" data-title="Imperial Bridge Tactical Console">Imperial Bridge Tactical Console (12)</option><option value="telemetry_rack_ui" data-title="Industrial Telemetry Console v2.4">Industrial Telemetry Console v2.4 (11)</option><option value="irix_ui" data-title="SGI IRIX 6.5 // 4Dwm Sovereign Workstation">SGI IRIX 6.5 // 4Dwm Sovereign Workstation (10)</option><option value="plc_hmi_ui" data-title="OMRON Sysmac NJ501-MY Factory HMI">OMRON Sysmac NJ501-MY Factory HMI (10)</option><option value="stratcom_ui" data-title="STRATCOM — Sovereign Defense Command">STRATCOM — Sovereign Defense Command (10)</option><option value="rackmount_ui" data-title="HomeLAB.my // APPLIANCE-RACK-4U">HomeLAB.my // APPLIANCE-RACK-4U (9)</option><option value="wipeout_ui" data-title="WipEout Enterprise Telemetry Console">WipEout Enterprise Telemetry Console (19)</option><option value="cyberpunk_light_ui" data-title="Cyberpunk Minimalist HUD Inventory Interface">Cyberpunk Minimalist HUD Inventory Interface (12)</option></select>
+    <select id="component-theme"><option value="">All themes (21)</option><option value="cyberpunk_ui" data-title="Cyberpunk HUD Inventory Interface">Cyberpunk HUD Inventory Interface (11)</option><option value="first_order_ui" data-title="First Order UI Component Kit">First Order UI Component Kit (9)</option><option value="gundam_ui" data-title="HOME-SPEC // Personal Household Inventory UI System">HOME-SPEC // Personal Household Inventory UI System (7)</option><option value="harry_potter_moodboard_ui" data-title="Gothic Old English Resume &amp; Portfolio Template">Gothic Old English Resume &amp; Portfolio Template (11)</option><option value="metro_ui" data-title="Metro UI Personal Branding Portfolio">Metro UI Personal Branding Portfolio (16)</option><option value="shoes_ui" data-title="VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026">VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 (14)</option><option value="teenage_engineering_ui" data-title="WTRP — Weather Telemetry Relay Platform">WTRP — Weather Telemetry Relay Platform (12)</option><option value="yumeroom_ui" data-title="YumeRoom 2000 — Isolated UI Components Sleep Tracker">YumeRoom 2000 — Isolated UI Components Sleep Tracker (15)</option><option value="tape_deck_ui" data-title="HomeLAB.my // STUDER A800-MYS Mastering Console">HomeLAB.my // STUDER A800-MYS Mastering Console (12)</option><option value="blueprint_cad_ui" data-title="Sovereign Cluster Blueprint — CAD Spec Sheet">Sovereign Cluster Blueprint — CAD Spec Sheet (12)</option><option value="financial_audit_ui" data-title="Forensic Financial Audit Ledger">Forensic Financial Audit Ledger (12)</option><option value="appliance_ui" data-title="HomeLAB.my — Industrial Appliance V8.2">HomeLAB.my — Industrial Appliance V8.2 (9)</option><option value="executive_briefing_ui" data-title="Executive Briefing — Sovereign SME Infrastructure Audit">Executive Briefing — Sovereign SME Infrastructure Audit (11)</option><option value="imperial_ui" data-title="Imperial Bridge Tactical Console">Imperial Bridge Tactical Console (12)</option><option value="telemetry_rack_ui" data-title="Industrial Telemetry Console v2.4">Industrial Telemetry Console v2.4 (11)</option><option value="irix_ui" data-title="SGI IRIX 6.5 // 4Dwm Sovereign Workstation">SGI IRIX 6.5 // 4Dwm Sovereign Workstation (10)</option><option value="plc_hmi_ui" data-title="OMRON Sysmac NJ501-MY Factory HMI">OMRON Sysmac NJ501-MY Factory HMI (10)</option><option value="stratcom_ui" data-title="STRATCOM — Sovereign Defense Command">STRATCOM — Sovereign Defense Command (10)</option><option value="rackmount_ui" data-title="HomeLAB.my // APPLIANCE-RACK-4U">HomeLAB.my // APPLIANCE-RACK-4U (9)</option><option value="wipeout_ui" data-title="WipEout Enterprise Telemetry Console">WipEout Enterprise Telemetry Console (19)</option><option value="cyberpunk_light_ui" data-title="Cyberpunk Minimalist HUD Inventory Interface">Cyberpunk Minimalist HUD Inventory Interface (12)</option></select>
   </div>
   <div class="filter-field">
     <label for="component-status">Status</label>
-    <select id="component-status"><option value="">All statuses (203)</option><option value="matched">Matched (11)</option><option value="readme-only">README-only (182)</option><option value="html-only">HTML-only (10)</option><option value="ambiguous">Ambiguous (0)</option></select>
+    <select id="component-status"><option value="">All statuses (244)</option><option value="matched">Matched (11)</option><option value="readme-only">README-only (223)</option><option value="html-only">HTML-only (10)</option><option value="ambiguous">Ambiguous (0)</option></select>
   </div>
   <button id="filter-clear" type="button" hidden>Clear filters</button>
-  <span class="filter-count" id="filter-count">203 of 203 components shown</span>
+  <span class="filter-count" id="filter-count">244 of 244 components shown</span>
   <span class="visually-hidden" role="status" id="filter-live"></span>
 </div>
 <div class="filter-empty" id="filter-empty" hidden>
@@ -367,21 +377,311 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   </section>
 <section id="harry_potter_moodboard_ui" class="theme">
     <h2>Gothic Old English Resume &amp; Portfolio Template <span class="folder-code">harry_potter_moodboard_ui/</span></h2>
-    <p class="coverage">0 README entries · 0 HTML hooks · 0 matched · 0 README-only · 0 HTML-only · 0 ambiguous</p>
+    <p class="coverage">11 README entries · 0 HTML hooks · 0 matched · 11 README-only · 0 HTML-only · 0 ambiguous</p>
     <p class="theme-readme"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the Gothic Old English Resume &amp; Portfolio Template README">README <span aria-hidden="true">&#8599;</span></a></p>
-    <p class="empty-theme">No components are indexed for Gothic Old English Resume &amp; Portfolio Template (harry_potter_moodboard_ui/): no README CMP entries and no HTML hooks were found.</p>
+    <ul class="rows">
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Archival Navigation Index harry_potter_moodboard_ui#CMP-01 CMP-01 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Archival Navigation Index</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-01</div>
+        <div class="rawid">README id: CMP-01</div>
+        <p class="description">nav.archival-nav with its five Roman-numeral anchors and .nav-divider glyphs.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-01">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Gothic Masthead harry_potter_moodboard_ui#CMP-02 CMP-02 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Gothic Masthead</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-02</div>
+        <div class="rawid">README id: CMP-02</div>
+        <p class="description">header.masthead: .edition-tag, the UnifrakturMaguntia h1, .subtitle, .motto-banner and .hero-actions (dispatch anchor plus the Print Parchment window.print() button).</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-02">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Wax Seal Crest harry_potter_moodboard_ui#CMP-03 CMP-03 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Wax Seal Crest</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-03</div>
+        <div class="rawid">README id: CMP-03</div>
+        <p class="description">.wax-seal-container: the layered-gradient .wax-seal monogram disc and .seal-caption.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-03">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Section Header Rule harry_potter_moodboard_ui#CMP-04 CMP-04 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Section Header Rule</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-04</div>
+        <div class="rawid">README id: CMP-04</div>
+        <p class="description">The repeated .section-header: .section-numeral chip, blackletter h2 and gradient .section-rule.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-04">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Illuminated Drop Cap harry_potter_moodboard_ui#CMP-05 CMP-05 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Illuminated Drop Cap</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-05</div>
+        <div class="rawid">README id: CMP-05</div>
+        <p class="description">.drop-cap-text with its crimson blackletter ::first-letter initial.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-05">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Chronicle Timeline harry_potter_moodboard_ui#CMP-06 CMP-06 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Chronicle Timeline</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-06</div>
+        <div class="rawid">README id: CMP-06</div>
+        <p class="description">.chronicle-list/.chronicle-item: the crimson rail with marker glyphs, .role-title/.role-date/.role-org line and task bullets.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-06">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Folio Ticket Card harry_potter_moodboard_ui#CMP-07 CMP-07 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Folio Ticket Card</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-07</div>
+        <div class="rawid">README id: CMP-07</div>
+        <p class="description">.folio-card: .folio-ticket-badge, h3, summary, .folio-tags chips and .folio-link footer.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-07">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Apothecary Skill Pills harry_potter_moodboard_ui#CMP-08 CMP-08 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Apothecary Skill Pills</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-08</div>
+        <div class="rawid">README id: CMP-08</div>
+        <p class="description">The skills .apothecary-box: .skill-group-title plus .skill-pills/.skill-pill chips.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-08">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Academy Ledger harry_potter_moodboard_ui#CMP-09 CMP-09 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Academy Ledger</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-09</div>
+        <div class="rawid">README id: CMP-09</div>
+        <p class="description">The education .apothecary-box: .edu-entry pairs of .edu-degree/.edu-school separated by dashed rules.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-09">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Correspondence Dispatch Box harry_potter_moodboard_ui#CMP-10 CMP-10 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Correspondence Dispatch Box</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-10</div>
+        <div class="rawid">README id: CMP-10</div>
+        <p class="description">footer.correspondence-box#dispatch: centred heading, availability copy, .contact-links row and .colophon.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-10">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="harry_potter_moodboard_ui" data-status="readme-only" data-search="Print Parchment Stylesheet harry_potter_moodboard_ui#CMP-11 CMP-11 harry_potter_moodboard_ui Gothic Old English Resume &amp; Portfolio Template readme-only">
+        <div class="identity"><span>Print Parchment Stylesheet</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">harry_potter_moodboard_ui#CMP-11</div>
+        <div class="rawid">README id: CMP-11</div>
+        <p class="description">The @media print block that drops the stone backdrop, frames the sheet and hides .hero-actions/.archival-nav.</p>
+        <div class="sources"><a href="harry_potter_moodboard_ui/README.md" data-readme="harry_potter_moodboard_ui" aria-label="Open the harry_potter_moodboard_ui README — source for harry_potter_moodboard_ui#CMP-11">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+    </ul>
   </section>
 <section id="metro_ui" class="theme">
     <h2>Metro UI Personal Branding Portfolio <span class="folder-code">metro_ui/</span></h2>
-    <p class="coverage">0 README entries · 0 HTML hooks · 0 matched · 0 README-only · 0 HTML-only · 0 ambiguous</p>
+    <p class="coverage">16 README entries · 0 HTML hooks · 0 matched · 16 README-only · 0 HTML-only · 0 ambiguous</p>
     <p class="theme-readme"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the Metro UI Personal Branding Portfolio README">README <span aria-hidden="true">&#8599;</span></a></p>
-    <p class="empty-theme">No components are indexed for Metro UI Personal Branding Portfolio (metro_ui/): no README CMP entries and no HTML hooks were found.</p>
+    <ul class="rows">
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Start Header Bar metro_ui#CMP-01 CMP-01 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Start Header Bar</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-01</div>
+        <div class="rawid">README id: CMP-01</div>
+        <p class="description">Identity badge, monogram avatar, #header-user-name/#header-user-role, #toggle-charms-btn and the live clock/date displays.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-01">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Panorama Viewport metro_ui#CMP-02 CMP-02 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Panorama Viewport</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-02</div>
+        <div class="rawid">README id: CMP-02</div>
+        <p class="description">main#panorama-viewport, the horizontally panned Start screen with wheel and drag support.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-02">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Hub Sections metro_ui#CMP-03 CMP-03 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Hub Sections</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-03</div>
+        <div class="rawid">README id: CMP-03</div>
+        <p class="description">The five section.hub-section groups with their h2 titles.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-03">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Live Tile Grid metro_ui#CMP-04 CMP-04 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Live Tile Grid</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-04</div>
+        <div class="rawid">README id: CMP-04</div>
+        <p class="description">The tile mosaic on the 74px --tile-unit grid with .tile-sm/.tile-md/.tile-lg and 8px gaps.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-04">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Multi-Face Live Tiles metro_ui#CMP-05 CMP-05 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Multi-Face Live Tiles</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-05</div>
+        <div class="rawid">README id: CMP-05</div>
+        <p class="description">Automatic tile-face cycling toggled by #toggle-live-tiles-btn with #live-tiles-status.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-05">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Press Tilt Feedback metro_ui#CMP-06 CMP-06 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Press Tilt Feedback</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-06</div>
+        <div class="rawid">README id: CMP-06</div>
+        <p class="description">The 3D perspective press transform and 2px hover border.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-06">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Metro App Blade metro_ui#CMP-07 CMP-07 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Metro App Blade</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-07</div>
+        <div class="rawid">README id: CMP-07</div>
+        <p class="description">#metro-app-view with the 44px circular back button, #app-view-category/#app-view-title/#app-view-body and Esc dismissal.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-07">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Charm Bar metro_ui#CMP-08 CMP-08 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Charm Bar</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-08</div>
+        <div class="rawid">README id: CMP-08</div>
+        <p class="description">#metro-charm-bar, the right-edge flyout with Search, Hubs and Settings panes plus the Share copy action.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-08">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Charm Search metro_ui#CMP-09 CMP-09 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Charm Search</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-09</div>
+        <div class="rawid">README id: CMP-09</div>
+        <p class="description">#charm-pane-search and #tile-search-input filtering the tiles live.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-09">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Accent Theme Switchboard metro_ui#CMP-10 CMP-10 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Accent Theme Switchboard</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-10</div>
+        <div class="rawid">README id: CMP-10</div>
+        <p class="description">#charm-pane-settings accent swatches rebinding --accent-primary with #current-accent-label.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-10">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Identity Personalization Fields metro_ui#CMP-11 CMP-11 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Identity Personalization Fields</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-11</div>
+        <div class="rawid">README id: CMP-11</div>
+        <p class="description">#custom-name-input/#custom-role-input writing the header identity.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-11">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Hub Jump Bar metro_ui#CMP-12 CMP-12 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Hub Jump Bar</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-12</div>
+        <div class="rawid">README id: CMP-12</div>
+        <p class="description">The fixed bottom bar linking every hub.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-12">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Metro Toast metro_ui#CMP-13 CMP-13 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Metro Toast</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-13</div>
+        <div class="rawid">README id: CMP-13</div>
+        <p class="description">#metro-toast with #toast-title/#toast-body.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-13">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Direct Message Form metro_ui#CMP-14 CMP-14 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Direct Message Form</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-14</div>
+        <div class="rawid">README id: CMP-14</div>
+        <p class="description">#msg-name/#msg-email/#msg-subject/#msg-body compose fields.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-14">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="Resume App View metro_ui#CMP-15 CMP-15 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>Resume App View</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-15</div>
+        <div class="rawid">README id: CMP-15</div>
+        <p class="description">The resume-view blade opened from the CV tile, with print support.</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-15">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="metro_ui" data-status="readme-only" data-search="One-Click Copy Actions metro_ui#CMP-16 CMP-16 metro_ui Metro UI Personal Branding Portfolio readme-only">
+        <div class="identity"><span>One-Click Copy Actions</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">metro_ui#CMP-16</div>
+        <div class="rawid">README id: CMP-16</div>
+        <p class="description">The Copy Email tile (copyEmailAddress()) and the Share charm (copyPortfolioUrl()).</p>
+        <div class="sources"><a href="metro_ui/README.md" data-readme="metro_ui" aria-label="Open the metro_ui README — source for metro_ui#CMP-16">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+    </ul>
   </section>
 <section id="shoes_ui" class="theme">
     <h2>VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 <span class="folder-code">shoes_ui/</span></h2>
-    <p class="coverage">0 README entries · 0 HTML hooks · 0 matched · 0 README-only · 0 HTML-only · 0 ambiguous</p>
+    <p class="coverage">14 README entries · 0 HTML hooks · 0 matched · 14 README-only · 0 HTML-only · 0 ambiguous</p>
     <p class="theme-readme"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 README">README <span aria-hidden="true">&#8599;</span></a></p>
-    <p class="empty-theme">No components are indexed for VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 (shoes_ui/): no README CMP entries and no HTML hooks were found.</p>
+    <ul class="rows">
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Sticky Telemetry Header shoes_ui#CMP-01 CMP-01 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Sticky Telemetry Header</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-01</div>
+        <div class="rawid">README id: CMP-01</div>
+        <p class="description">The sticky header: brand mark, chevron SVG, desktop nav and the phosphor-toggle slot.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-01">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="UV Phosphor Toggle Switch shoes_ui#CMP-02 CMP-02 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>UV Phosphor Toggle Switch</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-02</div>
+        <div class="rawid">README id: CMP-02</div>
+        <p class="description">#phosphorToggle/#phosphorIndicator/#phosphorLabel/#phosphorBadge.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-02">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Herringbone Hero Canvas shoes_ui#CMP-03 CMP-03 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Herringbone Hero Canvas</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-03</div>
+        <div class="rawid">README id: CMP-03</div>
+        <p class="description">#hero canvas warped and lit by the pointer with the #cursorTelemetry readout.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-03">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Hero Centerpiece CTA shoes_ui#CMP-04 CMP-04 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Hero Centerpiece CTA</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-04</div>
+        <div class="rawid">README id: CMP-04</div>
+        <p class="description">The centrepiece title block and #heroPlayTrigger with #heroPlayIcon/#heroPlayText.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-04">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Synth Deck Chassis shoes_ui#CMP-05 CMP-05 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Synth Deck Chassis</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-05</div>
+        <div class="rawid">README id: CMP-05</div>
+        <p class="description">#audio-lab carbon/mesh deck with #activeTrackTitle/#activeTrackSpec/#audioStatusBadge.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-05">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Tread-Groove EQ Bars shoes_ui#CMP-06 CMP-06 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Tread-Groove EQ Bars</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-06</div>
+        <div class="rawid">README id: CMP-06</div>
+        <p class="description">The JS-generated bars in #eqContainer.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-06">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Transport Controls &amp; Scrubber shoes_ui#CMP-07 CMP-07 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Transport Controls &amp; Scrubber</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-07</div>
+        <div class="rawid">README id: CMP-07</div>
+        <p class="description">#prevTrackBtn/#playPauseBtn/#nextTrackBtn, #trackScrubber and #timeElapsed/#timeTotal.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-07">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Filter Cutoff Slider shoes_ui#CMP-08 CMP-08 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Filter Cutoff Slider</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-08</div>
+        <div class="rawid">README id: CMP-08</div>
+        <p class="description">#filterSlider with #filterValueLabel.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-08">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="EP Tracklist Rows shoes_ui#CMP-09 CMP-09 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>EP Tracklist Rows</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-09</div>
+        <div class="rawid">README id: CMP-09</div>
+        <p class="description">#trackListContainer rows.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-09">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Tour Spec Cards shoes_ui#CMP-10 CMP-10 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Tour Spec Cards</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-10</div>
+        <div class="rawid">README id: CMP-10</div>
+        <p class="description">#tourGrid cards that open the reservation pass.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-10">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Tread-Spec Merch Showcase shoes_ui#CMP-11 CMP-11 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Tread-Spec Merch Showcase</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-11</div>
+        <div class="rawid">README id: CMP-11</div>
+        <p class="description">The vinyl LP, mesh tour shell and carbon lyric monolith merchandising blocks.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-11">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="VIP Spec-Tag Form &amp; Badge shoes_ui#CMP-12 CMP-12 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>VIP Spec-Tag Form &amp; Badge</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-12</div>
+        <div class="rawid">README id: CMP-12</div>
+        <p class="description">The #vipForm fields and #vipBadgeOutput/#vipBadgeTitle/#vipBadgeSub.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-12">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Ticket Reservation Modal shoes_ui#CMP-13 CMP-13 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Ticket Reservation Modal</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-13</div>
+        <div class="rawid">README id: CMP-13</div>
+        <p class="description">#ticketModal: tier buttons, #ticketQty, #ticketTotalPrice, #modalSerial barcode, #confirmTicketBtn and #closeModalBtn.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-13">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+      <li class="row" data-folder="shoes_ui" data-status="readme-only" data-search="Spec Toast Notification shoes_ui#CMP-14 CMP-14 shoes_ui VECTRA // TREAD — CARBON &amp; PHOSPHOR 2026 readme-only">
+        <div class="identity"><span>Spec Toast Notification</span> <span class="badge badge-readme-only">readme-only</span></div>
+        <div class="keyline">shoes_ui#CMP-14</div>
+        <div class="rawid">README id: CMP-14</div>
+        <p class="description">#specToast with #specToastMessage.</p>
+        <div class="sources"><a href="shoes_ui/README.md" data-readme="shoes_ui" aria-label="Open the shoes_ui README — source for shoes_ui#CMP-14">README <span aria-hidden="true">&#8599;</span></a></div>
+      </li>
+    </ul>
   </section>
 <section id="teenage_engineering_ui" class="theme">
     <h2>WTRP — Weather Telemetry Relay Platform <span class="folder-code">teenage_engineering_ui/</span></h2>
@@ -1846,6 +2146,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <ul><li><strong>Aged Parchment (<code><span class="md-hex" style="--c:#f3e8d2">#f3e8d2</span></code> to <code><span class="md-hex" style="--c:#cbb389">#cbb389</span></code>):</strong> Layered radial and linear gradients create the tactile warmth of weathered vellum.</li><li><strong>Castle Stone (<code><span class="md-hex" style="--c:#120e0b">#120e0b</span></code>):</strong> Deep, moody backdrop framing the central manuscript sheet.</li><li><strong>Crimson Wax (<code><span class="md-hex" style="--c:#7a1419">#7a1419</span></code>) &amp; Antique Brass (<code><span class="md-hex" style="--c:#b88a2e">#b88a2e</span></code>):</strong> Used for primary seals, borders, rules, and interactive hover accents.</li></ul>
 <h3 id="3-moodboard-motifs-translated-into-resume-ui">3. Moodboard Motifs Translated into Resume UI</h3>
 <ul><li><strong>Broadsheet &amp; Marauder&#39;s Map Structure:</strong> Framed with double-line borders, horizontal section rules, an archival top navigation index, and Roman numeral section markers (<code>I</code>–<code>V</code>).</li><li><strong>Crimson Wax Seal:</strong> Custom CSS circular wax stamp with embossed monogram initials positioned alongside the personal chronicle.</li><li><strong>Hogwarts Express / Ticket Badges:</strong> Portfolio project cards styled like vintage transit tickets with category badges, tech stack tags, and inspection links.</li><li><strong>Standard Resume Architecture:</strong> Includes a hero masthead with call-to-action buttons, executive summary, chronological experience timeline, selected portfolio grid, categorized skills &amp; education columns, and a correspondence footer.</li><li><strong>Print-Ready Stylesheet:</strong> Built-in <code>@media print</code> rules ensure clicking <strong>Print Parchment</strong> outputs a clean, border-framed physical resume.</li></ul>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Archival Navigation Index</strong></td><td>nav.archival-nav with its five Roman-numeral anchors and .nav-divider glyphs.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Gothic Masthead</strong></td><td>header.masthead: .edition-tag, the UnifrakturMaguntia h1, .subtitle, .motto-banner and .hero-actions (dispatch anchor plus the Print Parchment window.print() button).</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Wax Seal Crest</strong></td><td>.wax-seal-container: the layered-gradient .wax-seal monogram disc and .seal-caption.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Section Header Rule</strong></td><td>The repeated .section-header: .section-numeral chip, blackletter h2 and gradient .section-rule.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Illuminated Drop Cap</strong></td><td>.drop-cap-text with its crimson blackletter ::first-letter initial.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Chronicle Timeline</strong></td><td>.chronicle-list/.chronicle-item: the crimson rail with marker glyphs, .role-title/.role-date/.role-org line and task bullets.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Folio Ticket Card</strong></td><td>.folio-card: .folio-ticket-badge, h3, summary, .folio-tags chips and .folio-link footer.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Apothecary Skill Pills</strong></td><td>The skills .apothecary-box: .skill-group-title plus .skill-pills/.skill-pill chips.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Academy Ledger</strong></td><td>The education .apothecary-box: .edu-entry pairs of .edu-degree/.edu-school separated by dashed rules.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Correspondence Dispatch Box</strong></td><td>footer.correspondence-box#dispatch: centred heading, availability copy, .contact-links row and .colophon.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Print Parchment Stylesheet</strong></td><td>The @media print block that drops the stone backdrop, frames the sheet and hides .hero-actions/.archival-nav.</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The template is a single manuscript sheet floating on a dark stone page. One <code>main.manuscript</code> container holds everything: an archival index row of Roman-numeral links, a masthead with a folio edition number, then five numbered sections separated by engraved horizontal rules. Every element is drawn with double lines, hairline borders and small-caps tracking, so the page reads as letterpress rather than as an app. Nothing is flat: parchment is a layered radial and linear gradient, the wax seal uses inset and outset shadows to look embossed, and the navigation chips sit on brass borders.</p>
@@ -1873,6 +2176,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <hr>
 <h2 id="key-features--material-translations">Key Features &amp; Material Translations</h2>
 <ul><li><strong>Authentic Windows 8 / WP8 Modern UI Language:</strong> Sharp <code>0px</code> corners, zero drop shadows, deep obsidian canvas (<code><span class="md-hex" style="--c:#111111">#111111</span></code>), ultra-light <code>Segoe UI</code> typography, and high-contrast solid flat color blocks (<code><span class="md-hex" style="--c:#0078D7">#0078D7</span></code>, <code><span class="md-hex" style="--c:#00ABA9">#00ABA9</span></code>, <code><span class="md-hex" style="--c:#E51400">#E51400</span></code>, <code><span class="md-hex" style="--c:#60A917">#60A917</span></code>, <code><span class="md-hex" style="--c:#F0A30A">#F0A30A</span></code>, <code><span class="md-hex" style="--c:#AA00FF">#AA00FF</span></code>).</li><li><strong>Panoramic Start Screen &amp; Responsive Stacking:</strong> Supports horizontal mouse-wheel scrolling, click-and-drag panning, and bottom hub jump links on desktop, while cleanly stacking vertically on mobile viewports.</li><li><strong>Interactive Live Tiles &amp; 3D Press Tilt:</strong> Small (<code>1×1</code>), Medium (<code>2×2</code>), Wide (<code>4×2</code>), and Large (<code>4×4</code>) tiles arranged into five thematic hubs (<strong>Identity &amp; Telemetry</strong>, <strong>Featured Projects</strong>, <strong>Expertise &amp; Stack</strong>, <strong>Writing &amp; Field Notes</strong>, and <strong>Connect &amp; Actions</strong>) with automatic multi-face vertical cycling, crisp <code>2px</code> semi-transparent hover borders, and 3D perspective press tilt on click or touch.</li><li><strong>Full-Screen Metro App Views:</strong> Clicking any tile slides open a full-screen Metro detail blade with the signature circular <code>←</code> back button (<code>44px</code> diameter, <code>2px</code> white ring) and <code>Esc</code> key dismissal.</li><li><strong>Windows 8 Charm Bar &amp; Live Personalization:</strong> Hovering the right screen edge (or clicking <strong>Charms</strong> in the top-right header) slides out the Charm Bar (<code>Search</code>, <code>Hubs</code>, <code>Start</code>, <code>Share</code>, <code>Settings</code>) for real-time tile filtering, hub navigation, live identity previewing, and instant accent theme switching (Cobalt, Teal, Crimson, Amber, Violet).</li><li><strong>Direct Dispatch &amp; Toast Notifications:</strong> Includes a one-click email copy action, interactive CV/Resume preview with print support, a functional direct message form, and Windows 8 top-right slide-in toast notifications.</li></ul>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Start Header Bar</strong></td><td>Identity badge, monogram avatar, #header-user-name/#header-user-role, #toggle-charms-btn and the live clock/date displays.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>Panorama Viewport</strong></td><td>main#panorama-viewport, the horizontally panned Start screen with wheel and drag support.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Hub Sections</strong></td><td>The five section.hub-section groups with their h2 titles.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Live Tile Grid</strong></td><td>The tile mosaic on the 74px --tile-unit grid with .tile-sm/.tile-md/.tile-lg and 8px gaps.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Multi-Face Live Tiles</strong></td><td>Automatic tile-face cycling toggled by #toggle-live-tiles-btn with #live-tiles-status.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Press Tilt Feedback</strong></td><td>The 3D perspective press transform and 2px hover border.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Metro App Blade</strong></td><td>#metro-app-view with the 44px circular back button, #app-view-category/#app-view-title/#app-view-body and Esc dismissal.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Charm Bar</strong></td><td>#metro-charm-bar, the right-edge flyout with Search, Hubs and Settings panes plus the Share copy action.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>Charm Search</strong></td><td>#charm-pane-search and #tile-search-input filtering the tiles live.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Accent Theme Switchboard</strong></td><td>#charm-pane-settings accent swatches rebinding --accent-primary with #current-accent-label.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Identity Personalization Fields</strong></td><td>#custom-name-input/#custom-role-input writing the header identity.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>Hub Jump Bar</strong></td><td>The fixed bottom bar linking every hub.</td></tr><tr><td><code><span class="md-cmp">CMP-13</span></code></td><td><strong>Metro Toast</strong></td><td>#metro-toast with #toast-title/#toast-body.</td></tr><tr><td><code><span class="md-cmp">CMP-14</span></code></td><td><strong>Direct Message Form</strong></td><td>#msg-name/#msg-email/#msg-subject/#msg-body compose fields.</td></tr><tr><td><code><span class="md-cmp">CMP-15</span></code></td><td><strong>Resume App View</strong></td><td>The resume-view blade opened from the CV tile, with print support.</td></tr><tr><td><code><span class="md-cmp">CMP-16</span></code></td><td><strong>One-Click Copy Actions</strong></td><td>The Copy Email tile (copyEmailAddress()) and the Share charm (copyPortfolioUrl()).</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The page is a Start screen, not a website. A fixed dark canvas, a single-line product of hubs scrolling horizontally, and one square per item. Every tile is a solid colour field; nothing sits on a card, nothing floats, and nothing is rounded. The only decoration inside a tile is a white glyph or a large thin numeral, and the only depth is the press tilt that briefly gives a tile a third dimension when you touch it. If Windows 8 did not ship that control, it is not on this page.</p>
@@ -1900,6 +2206,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <hr>
 <h2 id="key-features--material-translations">Key Features &amp; Material Translations</h2>
 <ol><li><strong>Material-Inspired Color &amp; Texture System</strong>:<ul><li><strong>Translucent Outsole Rubber (<code><span class="md-hex" style="--c:#D6E2BE">#D6E2BE</span></code> / <code><span class="md-hex" style="--c:#B9CA99">#B9CA99</span></code>)</strong>: Used for raised interactive buttons, the vinyl pressing, and the full-bleed hero herringbone visualizer.</li><li><strong>Technical Knit Mesh &amp; Fused Overlays (<code><span class="md-hex" style="--c:#B4BAB8">#B4BAB8</span></code> / <code><span class="md-hex" style="--c:#8D9391">#8D9391</span></code>)</strong>: Procedural CSS micro-perforated mesh and diagonal TPU-ribbed panels frame the hero and EP deck.</li><li><strong>Woven Carbon-Fiber Shank Plate (<code><span class="md-hex" style="--c:#121514">#121514</span></code> / <code><span class="md-hex" style="--c:#1C201E">#1C201E</span></code>)</strong>: 3K diagonal twill carbon panels anchor the synthesizer chassis, tour spec headers, and VIP dispatch console.</li></ul></li><li><strong>Studio Daylight vs. UV Phosphor Mode Toggle</strong>:<ul><li>Switch between crisp daylight studio materials and bioluminescent <strong>532nm UV Phosphor Glow (<code><span class="md-hex" style="--c:#B8FF66">#B8FF66</span></code>)</strong> in the top navigation bar.</li></ul></li><li><strong>Interactive Herringbone Sound-Wave Canvas</strong>:<ul><li>Move your cursor or touch across the hero canvas to warp and illuminate the molded herringbone tread grooves in real time.</li></ul></li><li><strong>Live Web Audio API Synthesizer &amp; 4-Track EP Player</strong>:<ul><li>Synthesizes real sub-bass kicks, metallic percussion, and resonant saw/square basslines directly in your browser across 4 tracks (<em>Herringbone</em>, <em>Carbon Shank</em>, <em>Phosphor Glow</em>, <em>Synthetic Weave</em>) with live EQ bars and a real-time lowpass filter slider.</li></ul></li><li><strong>Sneaker Spec-Label Tour Dates &amp; Pass Generator</strong>:<ul><li>Interactive tour cards open a boarding pass reservation modal with tier selection, ticket quantity controls, and serial barcode generation.</li></ul></li></ol>
+<h3 id="isolated-ui-components">Isolated UI Components</h3>
+<p>Each row is individually addressable: the identifier names the region of the page, not just a style.</p>
+<table><thead><tr><th>ID</th><th>Component</th><th>What it is</th></tr></thead><tbody><tr><td><code><span class="md-cmp">CMP-01</span></code></td><td><strong>Sticky Telemetry Header</strong></td><td>The sticky header: brand mark, chevron SVG, desktop nav and the phosphor-toggle slot.</td></tr><tr><td><code><span class="md-cmp">CMP-02</span></code></td><td><strong>UV Phosphor Toggle Switch</strong></td><td>#phosphorToggle/#phosphorIndicator/#phosphorLabel/#phosphorBadge.</td></tr><tr><td><code><span class="md-cmp">CMP-03</span></code></td><td><strong>Herringbone Hero Canvas</strong></td><td>#hero canvas warped and lit by the pointer with the #cursorTelemetry readout.</td></tr><tr><td><code><span class="md-cmp">CMP-04</span></code></td><td><strong>Hero Centerpiece CTA</strong></td><td>The centrepiece title block and #heroPlayTrigger with #heroPlayIcon/#heroPlayText.</td></tr><tr><td><code><span class="md-cmp">CMP-05</span></code></td><td><strong>Synth Deck Chassis</strong></td><td>#audio-lab carbon/mesh deck with #activeTrackTitle/#activeTrackSpec/#audioStatusBadge.</td></tr><tr><td><code><span class="md-cmp">CMP-06</span></code></td><td><strong>Tread-Groove EQ Bars</strong></td><td>The JS-generated bars in #eqContainer.</td></tr><tr><td><code><span class="md-cmp">CMP-07</span></code></td><td><strong>Transport Controls &amp; Scrubber</strong></td><td>#prevTrackBtn/#playPauseBtn/#nextTrackBtn, #trackScrubber and #timeElapsed/#timeTotal.</td></tr><tr><td><code><span class="md-cmp">CMP-08</span></code></td><td><strong>Filter Cutoff Slider</strong></td><td>#filterSlider with #filterValueLabel.</td></tr><tr><td><code><span class="md-cmp">CMP-09</span></code></td><td><strong>EP Tracklist Rows</strong></td><td>#trackListContainer rows.</td></tr><tr><td><code><span class="md-cmp">CMP-10</span></code></td><td><strong>Tour Spec Cards</strong></td><td>#tourGrid cards that open the reservation pass.</td></tr><tr><td><code><span class="md-cmp">CMP-11</span></code></td><td><strong>Tread-Spec Merch Showcase</strong></td><td>The vinyl LP, mesh tour shell and carbon lyric monolith merchandising blocks.</td></tr><tr><td><code><span class="md-cmp">CMP-12</span></code></td><td><strong>VIP Spec-Tag Form &amp; Badge</strong></td><td>The #vipForm fields and #vipBadgeOutput/#vipBadgeTitle/#vipBadgeSub.</td></tr><tr><td><code><span class="md-cmp">CMP-13</span></code></td><td><strong>Ticket Reservation Modal</strong></td><td>#ticketModal: tier buttons, #ticketQty, #ticketTotalPrice, #modalSerial barcode, #confirmTicketBtn and #closeModalBtn.</td></tr><tr><td><code><span class="md-cmp">CMP-14</span></code></td><td><strong>Spec Toast Notification</strong></td><td>#specToast with #specToastMessage.</td></tr></tbody></table>
 <hr>
 <h2 id="design-language">Design Language</h2>
 <p>The page is a materials board that learned to play music. The canvas is cool grey, the type is industrial and tightly set, and every section is a &quot;spec label&quot;: a bordered plate with a technical heading, a monospace measurement and a rubber or mesh texture. Nothing is soft. Buttons are raised like molded outsole, panels are seamed like fused overlays, and the only moving art is the hero canvas, where a herringbone tread pattern responds to the cursor and a full-bleed visualiser pumps in time with the synth. The footwear vocabulary is not referenced, it is used: herringbone tread becomes an EQ, a carbon shank becomes a synthesizer chassis, and a translucent outsole becomes a vinyl record.</p>
@@ -2497,6 +2806,34 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   }
   return { kind: "none" };
 }
+  function readerTocEntries(headings) {
+  var entries = [];
+  for (var i = 0; i < headings.length; i++) {
+    var heading = headings[i];
+    var tag = heading.tagName || "";
+    if (tag !== "H2" && tag !== "H3" && tag !== "H4") continue;
+    var id = heading.id || "";
+    if (!id) continue;
+    var text = (heading.textContent || "").trim() || id;
+    entries.push({ level: Number(tag.charAt(1)), id: id, text: text });
+  }
+  return entries;
+}
+  function readerTocNest(entries) {
+  var roots = [];
+  var stack = [];
+  for (var i = 0; i < entries.length; i++) {
+    var node = { entry: entries[i], children: [] };
+    while (stack.length && stack[stack.length - 1].entry.level >= entries[i].level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+  function readerTocOpen(count) {
+  return count >= 1 && count <= 10;
+}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -2511,6 +2848,10 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   var pointerOnDialog = false;
   var currentKey = "";
   var currentSection = "";
+  var tocEl = null;
+  var tocLinks = [];
+  var tocHeadings = [];
+  var tocObserver = null;
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
@@ -2628,6 +2969,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
         targets[j].scrollIntoView({ block: "start" });
+        activateTocForSection(section);
         return;
       }
     }
@@ -2642,7 +2984,99 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     body.insertBefore(notice, body.firstChild);
   }
 
+  function buildToc(key) {
+    var headings = body.querySelectorAll("h2, h3, h4");
+    var entries = readerTocEntries(headings);
+    if (entries.length === 0) return;
+    var headingById = Object.create(null);
+    for (var h = 0; h < headings.length; h++) {
+      if (headings[h].id) headingById[headings[h].id] = headings[h];
+    }
+    var details = document.createElement("details");
+    details.className = "reader-toc";
+    details.open = readerTocOpen(entries.length);
+    var summary = document.createElement("summary");
+    summary.className = "reader-toc-summary";
+    summary.textContent = "Contents (" + entries.length + ")";
+    details.appendChild(summary);
+    var nav = document.createElement("nav");
+    nav.className = "reader-toc-nav";
+    nav.setAttribute("aria-label", "README sections");
+    details.appendChild(nav);
+
+    function renderList(items, parent) {
+      var list = document.createElement("ul");
+      list.className = "reader-toc-list";
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.className = "reader-toc-link";
+        link.setAttribute("href", routeUrl(key, items[i].entry.id));
+        link.textContent = items[i].entry.text;
+        item.appendChild(link);
+        tocLinks.push(link);
+        tocHeadings.push(headingById[items[i].entry.id]);
+        if (items[i].children.length) renderList(items[i].children, item);
+        list.appendChild(item);
+      }
+      parent.appendChild(list);
+    }
+
+    renderList(readerTocNest(entries), nav);
+    body.insertBefore(details, body.firstChild);
+    tocEl = details;
+  }
+
+  function activateToc(index) {
+    for (var i = 0; i < tocLinks.length; i++) tocLinks[i].removeAttribute("aria-current");
+    if (index >= 0 && tocLinks[index]) tocLinks[index].setAttribute("aria-current", "location");
+  }
+
+  function observeToc() {
+    if (typeof IntersectionObserver !== "function" || tocHeadings.length === 0) return;
+    tocObserver = new IntersectionObserver(function () {
+      if (!tocObserver) return;
+      var rootTop = body.getBoundingClientRect().top;
+      var band = body.clientHeight * 0.3;
+      var first = -1;
+      var above = -1;
+      for (var i = 0; i < tocHeadings.length; i++) {
+        if (!tocHeadings[i]) continue;
+        var rect = tocHeadings[i].getBoundingClientRect();
+        var relTop = rect.top - rootTop;
+        if (rect.bottom - rootTop > 0 && relTop < band && first < 0) first = i;
+        if (relTop <= 0) above = i;
+      }
+      activateToc(first >= 0 ? first : above);
+    }, { root: body, rootMargin: "0px 0px -70% 0px", threshold: 0 });
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i]) tocObserver.observe(tocHeadings[i]);
+    }
+  }
+
+  function activateTocForSection(section) {
+    if (!tocObserver) return;
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i] && tocHeadings[i].id === section) {
+        activateToc(i);
+        return;
+      }
+    }
+  }
+
+  function teardownReaderUi() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocEl && tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    tocLinks = [];
+    tocHeadings = [];
+  }
+
   function openReader(key, section, trigger, mode) {
+    teardownReaderUi();
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -2656,6 +3090,8 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
         renderEmpty(raw);
       } else {
         state = "content";
+        buildToc(key);
+        observeToc();
       }
     } else {
       state = "missing";
@@ -2681,6 +3117,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   function closeSurface() {
     if (!dialog.open) return;
     dialog.close();
+    teardownReaderUi();
     popSurface();
     unlockScroll();
     var target = lastFocus;
