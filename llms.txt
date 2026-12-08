@@ -1,0 +1,16 @@
+# kracked_designs
+
+> A curated, versioned catalogue of single-file HTML UI mockups: one theme per folder, each with its prompt, design language and isolated UI components.
+
+kracked_designs is a static GitHub Pages site with no build step and no dependencies. The catalogue is generated as JSON for tools and HTML for people, and every theme folder is documented in the same house format.
+
+## Catalogue
+
+- [README](https://c-fu.github.io/kracked_designs/README.md): how the repo is organised and how the catalogue is generated.
+- [catalogue.json](https://c-fu.github.io/kracked_designs/catalogue.json): the machine-readable mockup manifest.
+- [components.json](https://c-fu.github.io/kracked_designs/components.json): the machine-readable component index.
+
+## Pages
+
+- [components.html](https://c-fu.github.io/kracked_designs/components.html): the human-readable component index.
+- [theme-preview.html](https://c-fu.github.io/kracked_designs/theme-preview.html): the token-only UI kit with per-theme contrast badges.

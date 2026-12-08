@@ -13,6 +13,9 @@ import { collectFindings, collectThemeFindings } from './validate.mjs';
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
 const catalogPath = join(here, '..', 'catalog.mjs');
+const repoRoot = join(here, '..', '..');
+const PAGES_PREFIX = 'https://c-fu.github.io/kracked_designs/';
+const LLMS_TARGETS = ['README.md', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html'];
 
 const temps = [];
 
@@ -545,4 +548,49 @@ test('CLI exits 0 on a healthy tree and 1 on a broken one', async () => {
       return true;
     },
   );
+});
+
+test('the real llms.txt carries the H1, the summary and the five machine-surface links, all on disk', async () => {
+  const text = await readFile(join(repoRoot, 'llms.txt'), 'utf8');
+  assert.ok(text.startsWith('# kracked_designs'), 'llms.txt must open with the H1');
+  assert.ok(
+    text.includes('> A curated, versioned catalogue of single-file HTML UI mockups'),
+    'llms.txt must carry the blockquote summary',
+  );
+  const urls = [...text.matchAll(/\]\((https:\/\/c-fu\.github\.io\/kracked_designs\/[^)\s]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(urls, LLMS_TARGETS.map((t) => PAGES_PREFIX + t));
+  for (const url of urls) {
+    const rel = url.slice(PAGES_PREFIX.length);
+    assert.ok(existsSync(join(repoRoot, rel)), `${url} must resolve to ${rel} on disk`);
+  }
+});
+
+test('valid Pages links in llms.txt are clean and counted', async () => {
+  const root = await makeTree({
+    files: {
+      'llms.txt': [
+        '# demo',
+        '',
+        `- [manifest](${PAGES_PREFIX}mockups.json)`,
+        `- [page](${PAGES_PREFIX}demo_ui/index.html)`,
+        '- [external](https://example.com/x)',
+        '',
+      ].join('\n'),
+    },
+  });
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code === 'CHK-09-llms-link').length, 0, JSON.stringify(findings));
+  assert.equal(summary.llmsLinksChecked, 2);
+});
+
+test('a dead Pages link in llms.txt is one error naming the URL and the resolved path', async () => {
+  const target = `${PAGES_PREFIX}missing/page.html`;
+  const root = await makeTree({ files: { 'llms.txt': `# demo\n\n- [gone](${target})\n` } });
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'CHK-09-llms-link');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.equal(hits[0].level, 'error');
+  assert.equal(hits[0].path, 'llms.txt');
+  assert.ok(hits[0].message.includes(target), `message must name the URL: ${hits[0].message}`);
+  assert.ok(hits[0].message.includes('missing/page.html'), `message must name the path: ${hits[0].message}`);
 });

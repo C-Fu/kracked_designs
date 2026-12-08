@@ -24,6 +24,9 @@ export const PENDING_CODES = new Set([]);
 
 const CODE_EXT = new Set(['.md', '.html', '.json', '.mjs', '.js', '.css', '.txt', '.yml', '.ps1', '.sh']);
 
+/** The project Pages origin: llms.txt links the machine surfaces with absolute URLs under it. */
+const PAGES_PREFIX = 'https://c-fu.github.io/kracked_designs/';
+
 /** A backticked reference path written relative to the repo root. */
 const THEME_REF_RE = /^[\w-]+_ui\/references\/[^`\s]+$/i;
 
@@ -579,6 +582,54 @@ async function checkThemes(rootDir, manifest, findings) {
 }
 
 /**
+ * CHK-09: the Pages-prefixed links in the authored `llms.txt` resolve inside
+ * the repo. Only targets under PAGES_PREFIX are examined; an absent llms.txt is
+ * silent (it is a committed authored source, pinned by a unit test instead).
+ *
+ * Each target has its query and hash stripped and its prefix removed, is
+ * percent-decoded, then goes through the single normalisePath guard (which
+ * rejects absolute paths and `..` segments) before a read-only existence
+ * check. Every malformed or escaping input is a finding, never a throw.
+ */
+async function checkLlmsLinks(rootDir, findings) {
+  const rel = 'llms.txt';
+  if (!(await pathExists(join(rootDir, rel)))) return 0;
+  const text = await readFile(join(rootDir, rel), 'utf8');
+  let checked = 0;
+  for (const m of text.matchAll(/\]\(([^)\s]+)/g)) {
+    const target = m[1];
+    if (!target.startsWith(PAGES_PREFIX)) continue;
+    checked++;
+    const raw = target.slice(PAGES_PREFIX.length).split('#')[0].split('?')[0];
+    if (!raw) continue; // the bare prefix is the repo root
+    let decoded;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch {
+      findings.push(
+        finding('error', 'CHK-09-llms-link', `llms.txt: "${target}" has an invalid percent-encoded path`, rel),
+      );
+      continue;
+    }
+    let normalised;
+    try {
+      normalised = normalisePath(decoded);
+    } catch {
+      findings.push(
+        finding('error', 'CHK-09-llms-link', `llms.txt: "${target}" points outside the repository root`, rel),
+      );
+      continue;
+    }
+    if (!(await pathExists(join(rootDir, normalised)))) {
+      findings.push(
+        finding('error', 'CHK-09-llms-link', `llms.txt: "${target}" points at ${normalised}, which does not exist`, rel),
+      );
+    }
+  }
+  return checked;
+}
+
+/**
  * Run every check. Returns { findings, summary }.
  * @param {string} rootDir repo root
  */
@@ -591,6 +642,7 @@ export async function collectFindings(rootDir) {
     themesChecked: 0,
     looseRootHtml: 0,
     readmeLinksChecked: 0,
+    llmsLinksChecked: 0,
     referencePathsChecked: 0,
     readmesChecked: 0,
     componentsChecked: 0,
@@ -617,6 +669,7 @@ export async function collectFindings(rootDir) {
   summary.looseRootHtml = await checkCoverage(rootDir, manifest, findings);
   summary.selfContained = await checkSelfContained(rootDir, manifest, findings);
   summary.readmeLinksChecked = await checkReadmeLinks(rootDir, findings);
+  summary.llmsLinksChecked = await checkLlmsLinks(rootDir, findings);
   summary.referencePathsChecked = await checkReferencePaths(rootDir, findings);
   summary.readmesChecked = await checkReadmes(rootDir, manifest, findings);
   summary.componentsChecked = await checkComponents(rootDir, manifest, findings);
