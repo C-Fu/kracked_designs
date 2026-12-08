@@ -451,6 +451,13 @@ h1,h2,h3,p{margin:0}
 .kit-contrast-badge{flex:none;display:inline-flex;align-items:center;border:1px solid var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);padding:4px 8px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.08em}
 .kit-contrast-pass{color:var(--kd-accent);background:transparent}
 .kit-contrast-fail{color:var(--kd-background);background:var(--kd-accent)}
+.kit-editor-row input[type=text]{font-family:var(--kd-font-mono)}
+.kit-export{border:1px solid var(--kd-border);border-radius:var(--kd-radius);min-width:0}
+.kit-export summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer}
+.kit-export summary:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:4px}
+.kit-export-body{display:grid;gap:16px;padding:16px;border-top:1px solid var(--kd-border);min-width:0}
+.kit-export-body h3{font-size:14px;font-weight:600;line-height:1.3}
+.kit-export-pre{margin:0;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 html{scroll-padding-top:64px}
 .theme-bar{position:sticky;top:0;z-index:10;
   background:var(--kd-background);border-bottom:1px solid var(--kd-border);
@@ -805,12 +812,94 @@ html{scroll-padding-top:64px}
 <p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>
   </div>
 </section>
+<section class="kit-section" id="editor" data-component="kit-editor" aria-labelledby="editor-title" hidden>
+  <h2 id="editor-title">Token editor</h2>
+  <p class="kit-note">Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them.</p>
+  <div class="kit-demo">
+<div class="kit-grid-2">
+<div class="kit-field kit-editor-row" data-token="background">
+  <label for="editor-background"><code>--kd-background</code></label>
+  <input id="editor-background" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#040507" aria-describedby="editor-background-help editor-background-error">
+  <p class="kit-help" id="editor-background-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-background-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="surface">
+  <label for="editor-surface"><code>--kd-surface</code></label>
+  <input id="editor-surface" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#12141a" aria-describedby="editor-surface-help editor-surface-error">
+  <p class="kit-help" id="editor-surface-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-surface-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="border">
+  <label for="editor-border"><code>--kd-border</code></label>
+  <input id="editor-border" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#5a6275" aria-describedby="editor-border-help editor-border-error">
+  <p class="kit-help" id="editor-border-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-border-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="text">
+  <label for="editor-text"><code>--kd-text</code></label>
+  <input id="editor-text" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#e6ebf0" aria-describedby="editor-text-help editor-text-error">
+  <p class="kit-help" id="editor-text-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-text-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="textMuted">
+  <label for="editor-textMuted"><code>--kd-text-muted</code></label>
+  <input id="editor-textMuted" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#8b93a8" aria-describedby="editor-textMuted-help editor-textMuted-error">
+  <p class="kit-help" id="editor-textMuted-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-textMuted-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="accent">
+  <label for="editor-accent"><code>--kd-accent</code></label>
+  <input id="editor-accent" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#ff1e38" aria-describedby="editor-accent-help editor-accent-error">
+  <p class="kit-help" id="editor-accent-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-accent-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="accentAlt">
+  <label for="editor-accentAlt"><code>--kd-accent-alt</code></label>
+  <input id="editor-accentAlt" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="#3fe0d0" aria-describedby="editor-accentAlt-help editor-accentAlt-error">
+  <p class="kit-help" id="editor-accentAlt-help">6-digit hex, like #1a2b3c</p>
+  <p class="kit-error" id="editor-accentAlt-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="radius">
+  <label for="editor-radius"><code>--kd-radius</code></label>
+  <input id="editor-radius" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="2px" aria-describedby="editor-radius-help editor-radius-error">
+  <p class="kit-help" id="editor-radius-help">0 or a px/rem length, like 8px</p>
+  <p class="kit-error" id="editor-radius-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="fontSans">
+  <label for="editor-fontSans"><code>--kd-font-sans</code></label>
+  <input id="editor-fontSans" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="&quot;Arial Narrow&quot;, Bahnschrift, sans-serif" aria-describedby="editor-fontSans-help editor-fontSans-error">
+  <p class="kit-help" id="editor-fontSans-help">Font stack ending in a generic family</p>
+  <p class="kit-error" id="editor-fontSans-error" aria-live="polite"></p>
+</div>
+<div class="kit-field kit-editor-row" data-token="fontMono">
+  <label for="editor-fontMono"><code>--kd-font-mono</code></label>
+  <input id="editor-fontMono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="Consolas, &quot;Courier New&quot;, monospace" aria-describedby="editor-fontMono-help editor-fontMono-error">
+  <p class="kit-help" id="editor-fontMono-help">Font stack ending in a generic family</p>
+  <p class="kit-error" id="editor-fontMono-error" aria-live="polite"></p>
+</div>
+</div>
+<div class="kit-row">
+  <button type="button" class="kit-btn kit-btn-secondary" id="editor-reset" disabled>Reset tokens</button>
+  <p class="kit-help">Restores the selected theme's values.</p>
+</div>
+<details class="kit-export">
+  <summary>Export the edited theme</summary>
+  <div class="kit-export-body">
+    <p class="kit-help">Select and copy. Nothing here is saved to themes.json.</p>
+    <h3>themes.json entry</h3>
+    <pre class="kit-export-pre" id="editor-export-json"></pre>
+    <h3>CSS custom properties</h3>
+    <pre class="kit-export-pre" id="editor-export-css"></pre>
+  </div>
+</details>
+  </div>
+</section>
 <section class="kit-section" id="contrast" data-component="kit-contrast" aria-labelledby="contrast-title">
   <h2 id="contrast-title">Contrast matrix</h2>
   <p class="kit-note">The same engine that gates generation measures every pair, in every theme.</p>
   <div class="kit-demo">
 <dl class="kit-contrast" aria-describedby="contrast-note">
-<div class="kit-contrast-row" data-pair="text-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.69,first_order_ui:18.12,gundam_ui:18.58,harry_potter_moodboard_ui:14.72,metro_ui:18.88,shoes_ui:17.65,teenage_engineering_ui:14.72,yumeroom_ui:15.60,tape_deck_ui:17.47,blueprint_cad_ui:16.81,financial_audit_ui:19.92,appliance_ui:15.33,executive_briefing_ui:16.73,imperial_ui:17.00,telemetry_rack_ui:14.85,irix_ui:9.72,plc_hmi_ui:15.66,stratcom_ui:15.17,rackmount_ui:12.91,wipeout_ui:18.52,cyberpunk_light_ui:12.07">
+<div class="kit-contrast-row" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.69,first_order_ui:18.12,gundam_ui:18.58,harry_potter_moodboard_ui:14.72,metro_ui:18.88,shoes_ui:17.65,teenage_engineering_ui:14.72,yumeroom_ui:15.60,tape_deck_ui:17.47,blueprint_cad_ui:16.81,financial_audit_ui:19.92,appliance_ui:15.33,executive_briefing_ui:16.73,imperial_ui:17.00,telemetry_rack_ui:14.85,irix_ui:9.72,plc_hmi_ui:15.66,stratcom_ui:15.17,rackmount_ui:12.91,wipeout_ui:18.52,cyberpunk_light_ui:12.07">
   <dt><code class="kit-contrast-pair">text-on-background</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -818,7 +907,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="text-on-surface" data-threshold="4.5" data-ratios="cyberpunk_ui:15.60,first_order_ui:16.54,gundam_ui:17.15,harry_potter_moodboard_ui:12.29,metro_ui:16.86,shoes_ui:15.68,teenage_engineering_ui:12.87,yumeroom_ui:16.18,tape_deck_ui:16.48,blueprint_cad_ui:15.64,financial_audit_ui:21.00,appliance_ui:14.50,executive_briefing_ui:15.86,imperial_ui:15.35,telemetry_rack_ui:13.41,irix_ui:5.96,plc_hmi_ui:16.33,stratcom_ui:13.62,rackmount_ui:11.66,wipeout_ui:19.55,cyberpunk_light_ui:10.01">
+<div class="kit-contrast-row" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5" data-ratios="cyberpunk_ui:15.60,first_order_ui:16.54,gundam_ui:17.15,harry_potter_moodboard_ui:12.29,metro_ui:16.86,shoes_ui:15.68,teenage_engineering_ui:12.87,yumeroom_ui:16.18,tape_deck_ui:16.48,blueprint_cad_ui:15.64,financial_audit_ui:21.00,appliance_ui:14.50,executive_briefing_ui:15.86,imperial_ui:15.35,telemetry_rack_ui:13.41,irix_ui:5.96,plc_hmi_ui:16.33,stratcom_ui:13.62,rackmount_ui:11.66,wipeout_ui:19.55,cyberpunk_light_ui:10.01">
   <dt><code class="kit-contrast-pair">text-on-surface</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -826,7 +915,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="muted-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:5.63,first_order_ui:6.82,gundam_ui:8.14,harry_potter_moodboard_ui:8.99,metro_ui:7.76,shoes_ui:7.11,teenage_engineering_ui:5.43,yumeroom_ui:5.81,tape_deck_ui:7.55,blueprint_cad_ui:10.70,financial_audit_ui:4.58,appliance_ui:7.07,executive_briefing_ui:6.15,imperial_ui:6.64,telemetry_rack_ui:7.99,irix_ui:7.86,plc_hmi_ui:5.12,stratcom_ui:6.08,rackmount_ui:6.48,wipeout_ui:7.13,cyberpunk_light_ui:8.63">
+<div class="kit-contrast-row" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5" data-ratios="cyberpunk_ui:5.63,first_order_ui:6.82,gundam_ui:8.14,harry_potter_moodboard_ui:8.99,metro_ui:7.76,shoes_ui:7.11,teenage_engineering_ui:5.43,yumeroom_ui:5.81,tape_deck_ui:7.55,blueprint_cad_ui:10.70,financial_audit_ui:4.58,appliance_ui:7.07,executive_briefing_ui:6.15,imperial_ui:6.64,telemetry_rack_ui:7.99,irix_ui:7.86,plc_hmi_ui:5.12,stratcom_ui:6.08,rackmount_ui:6.48,wipeout_ui:7.13,cyberpunk_light_ui:8.63">
   <dt><code class="kit-contrast-pair">muted-on-background</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -834,7 +923,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="muted-on-surface" data-threshold="4.5" data-ratios="cyberpunk_ui:5.26,first_order_ui:6.22,gundam_ui:7.51,harry_potter_moodboard_ui:7.51,metro_ui:6.92,shoes_ui:6.32,teenage_engineering_ui:4.74,yumeroom_ui:6.03,tape_deck_ui:7.13,blueprint_cad_ui:9.95,financial_audit_ui:4.83,appliance_ui:6.69,executive_briefing_ui:5.83,imperial_ui:5.99,telemetry_rack_ui:7.21,irix_ui:4.82,plc_hmi_ui:5.33,stratcom_ui:5.45,rackmount_ui:5.85,wipeout_ui:7.53,cyberpunk_light_ui:7.16">
+<div class="kit-contrast-row" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5" data-ratios="cyberpunk_ui:5.26,first_order_ui:6.22,gundam_ui:7.51,harry_potter_moodboard_ui:7.51,metro_ui:6.92,shoes_ui:6.32,teenage_engineering_ui:4.74,yumeroom_ui:6.03,tape_deck_ui:7.13,blueprint_cad_ui:9.95,financial_audit_ui:4.83,appliance_ui:6.69,executive_briefing_ui:5.83,imperial_ui:5.99,telemetry_rack_ui:7.21,irix_ui:4.82,plc_hmi_ui:5.33,stratcom_ui:5.45,rackmount_ui:5.85,wipeout_ui:7.53,cyberpunk_light_ui:7.16">
   <dt><code class="kit-contrast-pair">muted-on-surface</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -842,7 +931,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="accent-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
+<div class="kit-contrast-row" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
   <dt><code class="kit-contrast-pair">accent-on-background</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -850,7 +939,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="label-on-accent" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
+<div class="kit-contrast-row" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
   <dt><code class="kit-contrast-pair">label-on-accent</code></dt>
   <dd>
     <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
@@ -858,7 +947,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="border-on-background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:3.45,gundam_ui:18.58,harry_potter_moodboard_ui:6.16,metro_ui:3.70,shoes_ui:5.04,teenage_engineering_ui:5.60,yumeroom_ui:3.60,tape_deck_ui:3.21,blueprint_cad_ui:5.24,financial_audit_ui:19.92,appliance_ui:3.18,executive_briefing_ui:3.11,imperial_ui:3.34,telemetry_rack_ui:4.47,irix_ui:3.89,plc_hmi_ui:3.13,stratcom_ui:3.37,rackmount_ui:3.27,wipeout_ui:18.52,cyberpunk_light_ui:3.61">
+<div class="kit-contrast-row" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:3.45,gundam_ui:18.58,harry_potter_moodboard_ui:6.16,metro_ui:3.70,shoes_ui:5.04,teenage_engineering_ui:5.60,yumeroom_ui:3.60,tape_deck_ui:3.21,blueprint_cad_ui:5.24,financial_audit_ui:19.92,appliance_ui:3.18,executive_briefing_ui:3.11,imperial_ui:3.34,telemetry_rack_ui:4.47,irix_ui:3.89,plc_hmi_ui:3.13,stratcom_ui:3.37,rackmount_ui:3.27,wipeout_ui:18.52,cyberpunk_light_ui:3.61">
   <dt><code class="kit-contrast-pair">border-on-background</code></dt>
   <dd>
     <span class="kit-contrast-role">ui-component ≥ 3:1</span>
@@ -866,7 +955,7 @@ html{scroll-padding-top:64px}
     <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
   </dd>
 </div>
-<div class="kit-contrast-row" data-pair="focus-on-background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:12.19,gundam_ui:6.22,harry_potter_moodboard_ui:4.40,metro_ui:6.65,shoes_ui:14.55,teenage_engineering_ui:4.23,yumeroom_ui:4.80,tape_deck_ui:9.91,blueprint_cad_ui:8.98,financial_audit_ui:3.04,appliance_ui:7.33,executive_briefing_ui:7.04,imperial_ui:12.41,telemetry_rack_ui:5.57,irix_ui:5.92,plc_hmi_ui:11.99,stratcom_ui:13.04,rackmount_ui:10.44,wipeout_ui:15.16,cyberpunk_light_ui:12.07">
+<div class="kit-contrast-row" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:12.19,gundam_ui:6.22,harry_potter_moodboard_ui:4.40,metro_ui:6.65,shoes_ui:14.55,teenage_engineering_ui:4.23,yumeroom_ui:4.80,tape_deck_ui:9.91,blueprint_cad_ui:8.98,financial_audit_ui:3.04,appliance_ui:7.33,executive_briefing_ui:7.04,imperial_ui:12.41,telemetry_rack_ui:5.57,irix_ui:5.92,plc_hmi_ui:11.99,stratcom_ui:13.04,rackmount_ui:10.44,wipeout_ui:15.16,cyberpunk_light_ui:12.07">
   <dt><code class="kit-contrast-pair">focus-on-background</code></dt>
   <dd>
     <span class="kit-contrast-role">focus-indicator ≥ 3:1</span>
@@ -882,7 +971,185 @@ html{scroll-padding-top:64px}
 <script>
 (function () {
   "use strict";
-  var select = document.getElementById("theme-select");
+var KD_THEMES = {"cyberpunk_ui":{"background":"#0a0910","surface":"#14121d","border":"#7a6f99","text":"#ede9fe","textMuted":"#8b85a1","accent":"#ffee00","accentAlt":"#b026ff","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"first_order_ui":{"background":"#07080b","surface":"#12151b","border":"#5c6675","text":"#f0f4f8","textMuted":"#8d97ab","accent":"#ff122b","accentAlt":"#3fe0d0","radius":"2px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"gundam_ui":{"background":"#ffffff","surface":"#f4f6f8","border":"#111318","text":"#111318","textMuted":"#4a5058","accent":"#1d5fa8","accentAlt":"#b8282a","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"harry_potter_moodboard_ui":{"background":"#f3e8d2","surface":"#e6d4b3","border":"#6f4f16","text":"#1d1610","textMuted":"#4a3a24","accent":"#7a1419","accentAlt":"#8a6420","radius":"2px","fontSans":"Georgia, \"Palatino Linotype\", serif","fontMono":"\"Courier New\", monospace"},"metro_ui":{"background":"#111111","surface":"#1d1d1d","border":"#6e6e6e","text":"#ffffff","textMuted":"#a6a6a6","accent":"#2b8fe0","accentAlt":"#00aba9","radius":"0","fontSans":"\"Segoe UI\", \"Open Sans\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"shoes_ui":{"background":"#090b0a","surface":"#171a18","border":"#588f22","text":"#edf4ee","textMuted":"#929e98","accent":"#b8ff66","accentAlt":"#d6e2be","radius":"4px","fontSans":"\"Trebuchet MS\", \"Segoe UI\", sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"},"teenage_engineering_ui":{"background":"#e4e4e2","surface":"#d6d6d3","border":"#56585c","text":"#111214","textMuted":"#585a5e","accent":"#b03800","accentAlt":"#1f7a36","radius":"8px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"yumeroom_ui":{"background":"#f6f2ec","surface":"#fdf6e9","border":"#8a7c78","text":"#231718","textMuted":"#6b5a5c","accent":"#c2185b","accentAlt":"#0e7490","radius":"16px","fontSans":"\"Trebuchet MS\", \"Comic Sans MS\", sans-serif","fontMono":"\"Lucida Console\", Monaco, monospace"},"tape_deck_ui":{"background":"#0e1013","surface":"#14171b","border":"#5a6572","text":"#f5f5f4","textMuted":"#a8a29e","accent":"#fde68a","accentAlt":"#34d399","radius":"4px","fontSans":"\"Trebuchet MS\", \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"blueprint_cad_ui":{"background":"#070e1c","surface":"#0b172a","border":"#3b82f6","text":"#e0f2fe","textMuted":"#93c5fd","accent":"#38bdf8","accentAlt":"#f59e0b","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"financial_audit_ui":{"background":"#f8f9fa","surface":"#ffffff","border":"#000000","text":"#000000","textMuted":"#71717a","accent":"#000000","accentAlt":"#ff5500","radius":"0","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"appliance_ui":{"background":"#121315","surface":"#18191c","border":"#5f6573","text":"#ece9e2","textMuted":"#9aa0ab","accent":"#ff5400","accentAlt":"#10b981","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"executive_briefing_ui":{"background":"#0d1317","surface":"#12191f","border":"#556573","text":"#f5f2eb","textMuted":"#8e968f","accent":"#d97736","accentAlt":"#45b18a","radius":"2px","fontSans":"Georgia, \"Palatino Linotype\", serif","fontMono":"Consolas, \"Courier New\", monospace"},"imperial_ui":{"background":"#040507","surface":"#12141a","border":"#5a6275","text":"#e6ebf0","textMuted":"#8b93a8","accent":"#ff1e38","accentAlt":"#3fe0d0","radius":"2px","fontSans":"\"Arial Narrow\", Bahnschrift, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"telemetry_rack_ui":{"background":"#050806","surface":"#111713","border":"#5a7f66","text":"#00ff66","textMuted":"#7fae8c","accent":"#ffb000","accentAlt":"#ff3344","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"irix_ui":{"background":"#2d4852","surface":"#4a6874","border":"#8ea8b3","text":"#ffffff","textMuted":"#dde9ef","accent":"#f8cf48","accentAlt":"#3fe0d0","radius":"0","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"plc_hmi_ui":{"background":"#121417","surface":"#0b0f13","border":"#586672","text":"#e8edf2","textMuted":"#7a889b","accent":"#ffcc00","accentAlt":"#00e5ff","radius":"6px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"stratcom_ui":{"background":"#06080a","surface":"#11171f","border":"#4d6680","text":"#d3e2ee","textMuted":"#7a90a5","accent":"#ffaa00","accentAlt":"#00e5ff","radius":"0","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"rackmount_ui":{"background":"#08090a","surface":"#14171a","border":"#5a636e","text":"#c9d1d9","textMuted":"#8b949e","accent":"#00ff66","accentAlt":"#ffaa00","radius":"2px","fontSans":"Bahnschrift, \"Segoe UI\", sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"wipeout_ui":{"background":"#f7f9fb","surface":"#ffffff","border":"#0b0c10","text":"#0b0c10","textMuted":"#4a5568","accent":"#d1001a","accentAlt":"#002244","radius":"0","fontSans":"\"Arial Narrow\", Bahnschrift, sans-serif","fontMono":"Consolas, \"Courier New\", monospace"},"cyberpunk_light_ui":{"background":"#cbced4","surface":"#b9bcc4","border":"#626770","text":"#0f1013","textMuted":"#2b2e34","accent":"#a30040","accentAlt":"#0f1013","radius":"2px","fontSans":"\"Segoe UI\", system-ui, sans-serif","fontMono":"\"Cascadia Code\", Consolas, monospace"}};
+var KD_TOKEN_KEYS = ["background","surface","border","text","textMuted","accent","accentAlt","radius","fontSans","fontMono"];
+var KD_CSS_VARS = {"background":"--kd-background","surface":"--kd-surface","border":"--kd-border","text":"--kd-text","textMuted":"--kd-text-muted","accent":"--kd-accent","accentAlt":"--kd-accent-alt","radius":"--kd-radius","fontSans":"--kd-font-sans","fontMono":"--kd-font-mono"};
+var KD_KINDS = {"background":"color","surface":"color","border":"color","text":"color","textMuted":"color","accent":"color","accentAlt":"color","radius":"length","fontSans":"font","fontMono":"font"};
+var KD_ERRORS = {"color":"Enter a 6-digit hex colour, like #1a2b3c.","length":"Enter 0 or a px/rem length (px up to 128, rem up to 8), like 8px.","font":"Enter a font stack ending in a generic family, like monospace."};
+var KD_GRAMMAR = (function () {
+var GRAMMAR = {"kinds":{"background":"color","surface":"color","border":"color","text":"color","textMuted":"color","accent":"color","accentAlt":"color","radius":"length","fontSans":"font","fontMono":"font"},"banned":{"char":"[\\u0000-\\u001f\\u007f;{}<>\\\\@!]","sequences":["url(","var(","expression("]},"colour":{"hex":"^#[0-9a-fA-F]{6}$"},"length":{"pattern":"^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]+)(px|rem)$","caps":{"px":128,"rem":8}},"font":{"quotedFamily":"^\"[A-Za-z0-9 _-]+\"$","bareFamily":"^[A-Za-z][A-Za-z0-9 _-]*$","genericFamilies":["serif","sans-serif","monospace","cursive","fantasy","system-ui","ui-sans-serif","ui-serif","ui-monospace","ui-rounded","math","emoji","fangsong"],"maxStackLength":200,"maxFamilies":8,"maxFamilyLength":60}};
+var COLOR_TOKENS = ["background","surface","border","text","textMuted","accent","accentAlt"];
+function canonicalizeToken(token, value, colorTokens) {
+  const trimmed = value.trim();
+  return colorTokens.includes(token) ? trimmed.toLowerCase() : trimmed;
+}
+function checkToken(token, raw, grammar) {
+  const kind = grammar.kinds[token];
+  if (typeof raw === 'string') {
+    const charMatch = new RegExp(grammar.banned.char).exec(raw);
+    if (charMatch) {
+      return { ok: false, code: 'theme-banned-character', detail: { type: 'character', value: charMatch[0] } };
+    }
+    const lower = raw.toLowerCase();
+    for (const sequence of grammar.banned.sequences) {
+      const index = lower.indexOf(sequence);
+      if (index !== -1) {
+        return {
+          ok: false,
+          code: 'theme-banned-character',
+          detail: { type: 'sequence', value: raw.slice(index, index + sequence.length) },
+        };
+      }
+    }
+  }
+  if (kind === 'color') {
+    if (typeof raw !== 'string' || !new RegExp(grammar.colour.hex).test(raw.trim())) {
+      return { ok: false, code: 'theme-invalid-hex', detail: 'a 6-digit hex colour' };
+    }
+    return { ok: true, value: raw.trim().toLowerCase() };
+  }
+  if (kind === 'length') {
+    if (typeof raw !== 'string') {
+      return { ok: false, code: 'theme-invalid-radius', detail: '0 or a px/rem length' };
+    }
+    const value = raw.trim();
+    if (value === '0') {
+      return { ok: true, value };
+    }
+    const match = new RegExp(grammar.length.pattern).exec(value);
+    if (!match) {
+      return { ok: false, code: 'theme-invalid-radius', detail: '0 or a px/rem length' };
+    }
+    const unit = match[1];
+    if (Number.parseFloat(value) > grammar.length.caps[unit]) {
+      return {
+        ok: false,
+        code: 'theme-invalid-radius',
+        detail: 'a length of at most ' + grammar.length.caps[unit] + unit,
+      };
+    }
+    return { ok: true, value };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, code: 'theme-invalid-font', detail: 'a font stack ending in a generic family' };
+  }
+  const value = raw.trim();
+  if (value.length === 0 || value.length > grammar.font.maxStackLength) {
+    return {
+      ok: false,
+      code: 'theme-invalid-font',
+      detail: 'a non-empty stack of at most ' + grammar.font.maxStackLength + ' characters',
+    };
+  }
+  const families = value.split(',').map((family) => family.trim());
+  if (families.length > grammar.font.maxFamilies) {
+    return { ok: false, code: 'theme-invalid-font', detail: 'at most ' + grammar.font.maxFamilies + ' families' };
+  }
+  for (const family of families) {
+    if (
+      family.length === 0 ||
+      family.length > grammar.font.maxFamilyLength ||
+      (!new RegExp(grammar.font.quotedFamily).test(family) && !new RegExp(grammar.font.bareFamily).test(family))
+    ) {
+      return {
+        ok: false,
+        code: 'theme-invalid-font',
+        detail: 'a valid family name (got ' + JSON.stringify(family) + ')',
+      };
+    }
+  }
+  const last = families[families.length - 1];
+  if (!grammar.font.genericFamilies.includes(last)) {
+    return { ok: false, code: 'theme-invalid-font', detail: 'a final generic family (got ' + JSON.stringify(last) + ')' };
+  }
+  return { ok: true, value };
+}
+return { check: function (token, raw) { return checkToken(token, raw, GRAMMAR); }, canonical: function (token, value) { return canonicalizeToken(token, value, COLOR_TOKENS); } };
+})();
+var KD_CONTRAST = (function () {
+function parseHex6(hex) {
+  if (typeof hex !== 'string') {
+    return null;
+  }
+  var value = hex.trim();
+  if (value.charAt(0) !== '#') {
+    return null;
+  }
+  value = value.slice(1);
+  if (value.length !== 6) {
+    return null;
+  }
+  var alphabet = '0123456789abcdefABCDEF';
+  for (var i = 0; i < value.length; i++) {
+    if (alphabet.indexOf(value.charAt(i)) === -1) {
+      return null;
+    }
+  }
+  var r = Number.parseInt(value.slice(0, 2), 16);
+  var g = Number.parseInt(value.slice(2, 4), 16);
+  var b = Number.parseInt(value.slice(4, 6), 16);
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) {
+    return null;
+  }
+  return { r: r, g: g, b: b };
+}
+function channelLuminance(channel) {
+  var s = channel / 255;
+  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+}
+function luminanceOfRgb(rgb) {
+  return 0.2126 * channelLuminance(rgb.r) + 0.7152 * channelLuminance(rgb.g) + 0.0722 * channelLuminance(rgb.b);
+}
+function contrastOfHex(a, b) {
+  var rgbA = parseHex6(a);
+  var rgbB = parseHex6(b);
+  if (rgbA === null || rgbB === null) {
+    return null;
+  }
+  var la = luminanceOfRgb(rgbA);
+  var lb = luminanceOfRgb(rgbB);
+  var hi = la >= lb ? la : lb;
+  var lo = la >= lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+var round2 = (value) => Math.round(value * 100) / 100;
+return { contrast: contrastOfHex, round2: round2 };
+})();
+
+function effectiveTokens(authored, editMap) {
+  var merged = {};
+  var keys = Object.keys(authored);
+  for (var i = 0; i < keys.length; i++) {
+    merged[keys[i]] = authored[keys[i]];
+  }
+  var edited = Object.keys(editMap);
+  for (var j = 0; j < edited.length; j++) {
+    merged[edited[j]] = editMap[edited[j]];
+  }
+  return merged;
+}
+
+function exportJsonEntry(key, tokens, tokenKeys) {
+  var lines = [JSON.stringify(key) + ": {"];
+  for (var i = 0; i < tokenKeys.length; i++) {
+    var token = tokenKeys[i];
+    var comma = i === tokenKeys.length - 1 ? "" : ",";
+    lines.push("  " + JSON.stringify(token) + ": " + JSON.stringify(tokens[token]) + comma);
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+function exportCssBlock(tokens, tokenKeys, cssVars) {
+  var lines = [];
+  for (var i = 0; i < tokenKeys.length; i++) {
+    var token = tokenKeys[i];
+    lines.push(cssVars[token] + ": " + tokens[token] + ";");
+  }
+  return lines.join("\n");
+}
+
+var select = document.getElementById("theme-select");
   var control = select ? select.parentElement : null;
   var label = control ? control.querySelector("label") : null;
   var def = select ? select.getAttribute("data-default") : null;
@@ -903,6 +1170,15 @@ html{scroll-padding-top:64px}
   control.hidden = false;
 
   var rows = document.querySelectorAll(".kit-contrast-row");
+  var kit = document.getElementById("kit");
+  var editorSection = document.getElementById("editor");
+  var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
+  var resetButton = document.getElementById("editor-reset");
+  var exportJson = document.getElementById("editor-export-json");
+  var exportCss = document.getElementById("editor-export-css");
+
+  var edits = Object.create(null);
+  var editorWired = false;
 
   var allowed = Object.create(null);
   for (var j = 0; j < select.options.length; j++) {
@@ -969,10 +1245,155 @@ html{scroll-padding-top:64px}
     }
   }
 
+  function refreshBadges(tokens) {
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var fg = row.getAttribute("data-fg");
+      var bg = row.getAttribute("data-bg");
+      var threshold = row.getAttribute("data-threshold");
+      var badge = row.querySelector(".kit-contrast-badge");
+      var ratioEl = row.querySelector(".kit-contrast-ratio");
+      if (!fg || !bg || threshold === null || !badge || !ratioEl) {
+        continue;
+      }
+      var ratio = KD_CONTRAST.contrast(tokens[fg], tokens[bg]);
+      if (ratio === null) {
+        continue;
+      }
+      var text = KD_CONTRAST.round2(ratio).toFixed(2);
+      ratioEl.textContent = text + ":1";
+      var pass = Number(text) >= Number(threshold);
+      badge.classList.toggle("kit-contrast-pass", pass);
+      badge.classList.toggle("kit-contrast-fail", !pass);
+      badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
+  function refreshExport(key) {
+    var values = effectiveTokens(KD_THEMES[key], edits);
+    exportJson.textContent = exportJsonEntry(key, values, KD_TOKEN_KEYS);
+    exportCss.textContent = exportCssBlock(values, KD_TOKEN_KEYS, KD_CSS_VARS);
+  }
+
+  function clearOverrides() {
+    for (var i = 0; i < KD_TOKEN_KEYS.length; i++) {
+      kit.style.removeProperty(KD_CSS_VARS[KD_TOKEN_KEYS[i]]);
+    }
+  }
+
+  function resetEditor() {
+    clearOverrides();
+    edits = Object.create(null);
+    for (var i = 0; i < editorInputs.length; i++) {
+      var input = editorInputs[i];
+      var token = input.getAttribute("data-token");
+      input.value = KD_THEMES[select.value][token];
+      input.removeAttribute("aria-invalid");
+      var errorLine = document.getElementById("editor-" + token + "-error");
+      if (errorLine) {
+        errorLine.textContent = "";
+      }
+    }
+    resetButton.disabled = true;
+    refreshBadges(KD_THEMES[select.value]);
+    refreshExport(select.value);
+  }
+
+  function syncEditor(key) {
+    if (!editorWired) {
+      return;
+    }
+    if (select.value !== key) {
+      select.value = key;
+    }
+    resetEditor();
+  }
+
+  function onEditorInput(event) {
+    var input = event.target;
+    var token = input ? input.getAttribute("data-token") : null;
+    if (!token) {
+      return;
+    }
+    var result;
+    try {
+      result = KD_GRAMMAR.check(token, input.value);
+    } catch (e) {
+      result = { ok: false };
+    }
+    var errorLine = document.getElementById("editor-" + token + "-error");
+    if (!result.ok) {
+      input.setAttribute("aria-invalid", "true");
+      if (errorLine) {
+        errorLine.textContent = KD_ERRORS[KD_KINDS[token]] || "";
+      }
+      return;
+    }
+    kit.style.setProperty(KD_CSS_VARS[token], result.value);
+    input.removeAttribute("aria-invalid");
+    if (errorLine) {
+      errorLine.textContent = "";
+    }
+    if (result.value === KD_THEMES[select.value][token]) {
+      delete edits[token];
+    } else {
+      edits[token] = result.value;
+    }
+    resetButton.disabled = Object.keys(edits).length === 0;
+    refreshBadges(effectiveTokens(KD_THEMES[select.value], edits));
+    refreshExport(select.value);
+  }
+
+  function onEditorBlur(event) {
+    var input = event.target;
+    if (!input || input.getAttribute("aria-invalid") === "true") {
+      return;
+    }
+    var token = input.getAttribute("data-token");
+    if (!token) {
+      return;
+    }
+    input.value = KD_GRAMMAR.canonical(token, input.value);
+  }
+
+  function initEditor() {
+    var complete = !!(editorSection && kit && resetButton && exportJson && exportCss && def && KD_THEMES[def]);
+    if (complete) {
+      complete = editorInputs.length === KD_TOKEN_KEYS.length && rows.length === 8;
+    }
+    if (complete) {
+      var ids = Object.create(null);
+      for (var i = 0; i < editorInputs.length; i++) {
+        var id = editorInputs[i].id;
+        if (!id || ids[id]) {
+          complete = false;
+        }
+        ids[id] = true;
+      }
+      for (var t = 0; t < KD_TOKEN_KEYS.length; t++) {
+        if (typeof KD_THEMES[def][KD_TOKEN_KEYS[t]] !== "string") {
+          complete = false;
+        }
+      }
+    }
+    if (!complete) {
+      return;
+    }
+    editorWired = true;
+    editorSection.hidden = false;
+    for (var b = 0; b < editorInputs.length; b++) {
+      editorInputs[b].addEventListener("input", onEditorInput);
+      editorInputs[b].addEventListener("blur", onEditorBlur);
+    }
+    resetButton.addEventListener("click", resetEditor);
+    syncEditor(select.value);
+  }
+
   function apply(key) {
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
+    syncEditor(next);
     if (select.value !== next) {
       select.value = next;
     }
@@ -995,6 +1416,8 @@ html{scroll-padding-top:64px}
     apply(def);
     safeHistory(function () { history.replaceState({ kd: "theme" }, "", location.pathname + location.search); });
   }
+
+  initEditor();
 
   select.addEventListener("change", function () {
     var key = select.value;
