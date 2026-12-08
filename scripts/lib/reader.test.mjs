@@ -9,6 +9,7 @@ import {
   renderTemplateStore,
   inlineScript,
   READER_CORE_JS,
+  READER_CORE_JS_MERGED,
   README_ROUTE_JS,
   parseHash,
   readerTocEntries,
@@ -198,6 +199,23 @@ test('inlineScript: a hostile payload cannot break out of the script tag', () =>
   const out = inlineScript('x</script><script>alert(1)</script>');
   assert.equal((out.match(/<\/script/gi) || []).length, 1);
   assert.ok(out.includes('x<\\/script>'));
+});
+
+test('READER_CORE_JS_MERGED: the same core with only the two writer lines merged (D-05)', () => {
+  assert.doesNotThrow(() => new Function(READER_CORE_JS));
+  assert.doesNotThrow(() => new Function(READER_CORE_JS_MERGED));
+  for (const core of [READER_CORE_JS, READER_CORE_JS_MERGED]) {
+    assert.equal(countOf(core, 'history.pushState('), 1);
+    assert.equal(countOf(core, 'history.replaceState('), 1);
+    assert.equal(countOf(core, 'history.back('), 1);
+  }
+  assert.equal(countOf(READER_CORE_JS_MERGED, 'Object.assign({}, history.state, state)'), 2);
+  assert.ok(!READER_CORE_JS.includes('Object.assign({}, history.state'));
+  assert.equal(
+    READER_CORE_JS_MERGED.split('Object.assign({}, history.state, state)').join('state'),
+    READER_CORE_JS,
+    'merging the two writer lines back to the plain ones yields READER_CORE_JS exactly',
+  );
 });
 
 test('READER_CORE_JS: parses and is a guarded IIFE with the native dialog path (D-09)', () => {

@@ -24,7 +24,7 @@ import { expectedArtifacts } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
 import { collectFindings } from './validate.mjs';
 import { GENERATED_MARK } from './render.mjs';
-import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
+import { READER_CORE_JS, READER_CORE_JS_MERGED, README_ROUTE_JS, inlineScript } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -78,9 +78,21 @@ function assertFilterUrlPins(script) {
   const writeUrl = functionBlock(script, 'writeUrl');
   assert.ok(!/history\./.test(script.replace(writeUrl, '')), 'all history use lives in writeUrl');
   assert.ok(writeUrl.includes('Object.assign({}, history.state'), 'writer merges history.state');
+  assert.ok(writeUrl.includes('{ kdFilter: currentState() }'), 'writer namespaces its key');
+  assert.ok(writeUrl.includes('if (canonical === location.search) return;'), 'duplicate URLs never push');
   assert.ok(writeUrl.includes('history.pushState('), 'writer pushes');
   assert.ok(writeUrl.includes('history.replaceState('), 'writer replaces');
   assert.ok(writeUrl.includes('try {') && writeUrl.includes('} catch'), 'writer is guarded');
+  assert.ok(functionBlock(script, 'commitUrl').includes('clearTimeout(urlTimer)'), 'immediate commits cancel the text timer');
+  assert.equal(countOf(script, 'addEventListener("popstate"'), 1, 'exactly one filter popstate');
+  assert.equal(countOf(script, 'hashchange'), 0, 'zero hashchange listeners');
+  const popAt = script.indexOf('window.addEventListener("popstate"');
+  assert.ok(popAt >= 0, 'popstate is registered on window');
+  const popBlock = script.slice(popAt, script.indexOf('\n  });', popAt) + 5);
+  assert.ok(!/pushState|replaceState/.test(popBlock), 'never writes during popstate');
+  assert.ok(popBlock.includes('clearTimeout(urlTimer)'), 'popstate cancels the pending text timer');
+  assert.ok(popBlock.includes('restore(true)'), 'popstate re-applies from the URL');
+  assert.ok(functionBlock(script, 'scheduleUrl').includes('}, 250);'), 'text debounce is 250 ms');
 }
 
 const unescapeAttr = (s) =>
@@ -583,12 +595,15 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   assert.ok(html.indexOf('</script>') < html.indexOf('</body>'), 'scripts end before </body>');
   const scriptBodies = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(scriptBodies.length, 2);
-  const readerBody = [READER_CORE_JS, README_ROUTE_JS].join('\n');
+  const readerBody = [READER_CORE_JS_MERGED, README_ROUTE_JS].join('\n');
   assert.equal(scriptBodies[0].trim(), readerBody.trim());
-  assert.ok(scriptBodies[0].includes(READER_CORE_JS));
+  assert.ok(scriptBodies[0].includes(READER_CORE_JS_MERGED));
   assert.ok(scriptBodies[0].includes(README_ROUTE_JS));
   assert.equal(scriptBodies[1].trim(), COMPONENTS_FILTER_JS.trim());
+  assert.equal(countOf(READER_CORE_JS_MERGED, 'Object.assign({}, history.state, state)'), 2, 'components reader merges kd');
+  assert.equal(countOf(READER_CORE_JS, 'Object.assign({}, history.state, state)'), 0, 'plain core is unmerged');
   assert.doesNotThrow(() => new Function(READER_CORE_JS));
+  assert.doesNotThrow(() => new Function(READER_CORE_JS_MERGED));
   assert.doesNotThrow(() => new Function(README_ROUTE_JS));
   assert.doesNotThrow(() => new Function(COMPONENTS_FILTER_JS));
   assert.ok(!/fetch\s*\(/.test(COMPONENTS_FILTER_JS), 'no fetch');

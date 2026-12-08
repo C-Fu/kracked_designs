@@ -404,8 +404,23 @@ export function readerStepIndex(index, count, delta) {
 /**
  * Drawer behaviour - one IIFE: trigger delegation, open/close, template clone,
  * header derivation, the single drawer history writer and focus save/restore.
+ *
+ * `mergeState` is for pages where a second history owner shares the entries
+ * (components.html): the two writer statements merge into history.state
+ * instead of replacing it, namespaced by the existing state keys. Default
+ * false keeps every single-owner page byte-identical.
+ *
+ * @param {{ mergeState?: boolean }} [options]
+ * @returns {string}
  */
-export const READER_CORE_JS = String.raw`(function () {
+export function readerCoreSource({ mergeState = false } = {}) {
+  const pushState = mergeState
+    ? 'history.pushState(Object.assign({}, history.state, state), "", url);'
+    : 'history.pushState(state, "", url);';
+  const replaceState = mergeState
+    ? 'history.replaceState(Object.assign({}, history.state, state), "", url);'
+    : 'history.replaceState(state, "", url);';
+  return String.raw`(function () {
   "use strict";
   var dialog = document.getElementById("reader");
   var title = document.getElementById("reader-title");
@@ -468,11 +483,11 @@ export const READER_CORE_JS = String.raw`(function () {
   }
 
   function pushEntry(state, url) {
-    history.pushState(state, "", url);
+    ${pushState}
   }
 
   function replaceEntry(state, url) {
-    history.replaceState(state, "", url);
+    ${replaceState}
   }
 
   function writeRoute(mode, key, section) {
@@ -899,6 +914,12 @@ export const READER_CORE_JS = String.raw`(function () {
 
   closeBtn.addEventListener("click", dismissReader);
 })();`;
+}
+
+export const READER_CORE_JS = readerCoreSource();
+
+/** The merged core: for pages where a second history owner shares the entries. */
+export const READER_CORE_JS_MERGED = readerCoreSource({ mergeState: true });
 
 /**
  * Readme-only route glue - one IIFE: parse #readme/<key>[/<section>], bridge to
