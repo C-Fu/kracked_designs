@@ -165,6 +165,31 @@ test('unmatched emphasis openers stay literal text', () => {
   assert.equal(renderMarkdown('a * b'), '<p>a * b</p>');
 });
 
+/* --- Nested emphasis: delimiter-run stack (D-01) --------------------------- */
+
+test('nested emphasis renders through the delimiter stack, exact output', () => {
+  const cases = [
+    ['***x***', '<p><em><strong>x</strong></em></p>'],
+    ['**a *b* c**', '<p><strong>a <em>b</em> c</strong></p>'],
+    ['*a **b** c*', '<p><em>a <strong>b</strong> c</em></p>'],
+    ['**bold *italic***', '<p><strong>bold <em>italic</em></strong></p>'],
+    ['*em **strong***', '<p><em>em <strong>strong</strong></em></p>'],
+    ['**bold**', '<p><strong>bold</strong></p>'],
+    ['*italic*', '<p><em>italic</em></p>'],
+    ['foo *bar* baz', '<p>foo <em>bar</em> baz</p>'],
+    ['**a** and *b*', '<p><strong>a</strong> and <em>b</em></p>'],
+  ];
+  for (const [input, expected] of cases) assert.equal(renderMarkdown(input), expected, input);
+});
+
+test('simple emphasis forms are byte-identical to the pre-stack output', () => {
+  assert.equal(renderMarkdown('**unclosed'), '<p>**unclosed</p>');
+  assert.equal(renderMarkdown('a * b'), '<p>a * b</p>');
+  assert.equal(renderMarkdown('**A curated\ncatalogue of mockups**'), '<p><strong>A curated\ncatalogue of mockups</strong></p>');
+  assert.equal(renderMarkdown('CYBER_SYS // LIGHT_HUD'), '<p>CYBER_SYS // LIGHT_HUD</p>');
+  assert.ok(!renderMarkdown('CYBER_SYS // LIGHT_HUD').includes('<em>'));
+});
+
 test('prompt rule wraps the blockquote after ## Original Prompt', () => {
   const html = renderMarkdown('## Original Prompt\n\n> The exact words');
   assert.ok(html.includes('<blockquote class="md-prompt">'), html);

@@ -409,6 +409,87 @@ function countRun(src, i, ch) {
   return n;
 }
 
+const ASCII_PUNCT = new Set('!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~');
+
+/** Start/end of input counts as whitespace for flanking (CommonMark). */
+function isWs(ch) {
+  return ch === undefined || /\s/.test(ch);
+}
+
+function isPunct(ch) {
+  return ch !== undefined && ASCII_PUNCT.has(ch);
+}
+
+/** Flanking for a `*` run: canOpen = left-flanking, canClose = right-flanking. */
+function classifyStarRun(prev, next) {
+  const leftFlanking = !isWs(next) && (!isPunct(next) || isWs(prev) || isPunct(prev));
+  const rightFlanking = !isWs(prev) && (!isPunct(prev) || isWs(next) || isPunct(next));
+  return { canOpen: leftFlanking, canClose: rightFlanking };
+}
+
+/**
+ * Pair delimiter runs into strong/em containers (CommonMark-style stack).
+ * Mutates `tokens`: matched ranges splice into one container token, rule of 3
+ * skips odd matches, leftover delimiters keep their length for a later pairing.
+ */
+function processEmphasis(tokens) {
+  let i = 0;
+  while (i < tokens.length) {
+    const closer = tokens[i];
+    if (closer.type !== 'delim' || !closer.canClose || closer.length === 0) {
+      i += 1;
+      continue;
+    }
+    let openerIdx = -1;
+    for (let j = i - 1; j >= 0; j -= 1) {
+      const candidate = tokens[j];
+      if (candidate.type !== 'delim' || candidate.ch !== closer.ch) continue;
+      if (candidate.length === 0 || !candidate.canOpen) continue;
+      if (
+        (candidate.canClose || closer.canOpen) &&
+        (candidate.length + closer.length) % 3 === 0 &&
+        !(candidate.length % 3 === 0 && closer.length % 3 === 0)
+      ) {
+        continue;
+      }
+      openerIdx = j;
+      break;
+    }
+    if (openerIdx === -1) {
+      if (!closer.canOpen) tokens[i] = { type: 'text', value: closer.ch.repeat(closer.length) };
+      i += 1;
+      continue;
+    }
+    const opener = tokens[openerIdx];
+    const use = opener.length >= 2 && closer.length >= 2 ? 2 : 1;
+    const children = mergeTextTokens(tokens.slice(openerIdx + 1, i));
+    const wrapper = { type: use === 2 ? 'strong' : 'em', children };
+    opener.length -= use;
+    closer.length -= use;
+    const before = tokens.slice(0, openerIdx);
+    if (opener.length > 0) before.push(opener);
+    const after = tokens.slice(i + 1);
+    if (closer.length > 0) after.unshift(closer);
+    tokens.length = 0;
+    tokens.push(...before, wrapper, ...after);
+    i = before.length + 1;
+  }
+}
+
+/** Convert leftover delimiters to text and merge adjacent text tokens. */
+function mergeTextTokens(tokens) {
+  const out = [];
+  for (const token of tokens) {
+    const next = token.type === 'delim' ? { type: 'text', value: token.ch.repeat(token.length) } : token;
+    if (next.type === 'text' && out.length > 0 && out[out.length - 1].type === 'text') {
+      out[out.length - 1] = { type: 'text', value: out[out.length - 1].value + next.value };
+    } else {
+      out.push(next);
+    }
+  }
+  return out;
+}
+
 /** Find a closing backtick run of exactly `n` backticks at or after `from`. */
 function findCodeClose(src, from, n) {
   let i = from;
@@ -511,24 +592,9 @@ export function scanInline(src, ctx = {}) {
 
     if (ch === '*') {
       const run = countRun(src, i, '*');
-      if (run >= 2) {
-        const close = src.indexOf('**', i + 2);
-        if (close !== -1) {
-          flush();
-          tokens.push({ type: 'strong', children: scanInline(src.slice(i + 2, close), ctx) });
-          i = close + 2;
-          continue;
-        }
-      } else {
-        const close = findEmClose(src, i + 1);
-        if (close !== -1) {
-          flush();
-          tokens.push({ type: 'em', children: scanInline(src.slice(i + 1, close), ctx) });
-          i = close + 1;
-          continue;
-        }
-      }
-      text += src.slice(i, i + run);
+      const { canOpen, canClose } = classifyStarRun(src[i - 1], src[i + run]);
+      flush();
+      tokens.push({ type: 'delim', ch: '*', length: run, canOpen, canClose });
       i += run;
       continue;
     }
@@ -537,25 +603,11 @@ export function scanInline(src, ctx = {}) {
     i += 1;
   }
   flush();
-  return tokens;
+  processEmphasis(tokens);
+  return mergeTextTokens(tokens);
 }
 
 const ANGLE_AUTOLINK_RE = /^<((?:https?|mailto):[^\s<>]+)>/;
-
-/** Find the next single `*` (a run of exactly one) at or after `from`. */
-function findEmClose(src, from) {
-  let j = from;
-  while (j < src.length) {
-    if (src[j] === '*') {
-      const run = countRun(src, j, '*');
-      if (run === 1) return j;
-      j += run;
-    } else {
-      j += 1;
-    }
-  }
-  return -1;
-}
 
 /** Parse `[label](href)` beginning at the `[` at index i. Parens balance in href. */
 function parseLinkAt(src, i) {
