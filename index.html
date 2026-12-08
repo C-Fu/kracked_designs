@@ -60,6 +60,12 @@ code{font-family:var(--mono);font-size:.9em}
 .card-actions a,.card-actions button{color:var(--accent-2);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .card-actions a:hover,.card-actions button:hover{text-decoration:underline}
 .seed-note,.ns-note{max-width:1180px;margin:0 auto;padding:0 20px;color:var(--dim);font-size:.8rem}
+.forward-note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;font-size:14px;line-height:1.5}
+.forward-main{color:var(--accent-2);font-size:16px;font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}
+.forward-json{color:var(--dim)}
+.forward-json a{color:var(--accent-2);font-family:var(--mono);text-decoration:none;border-bottom:1px dotted currentColor}
+.forward-main:hover,.forward-main:focus-visible,.forward-json a:hover,.forward-json a:focus-visible{border-bottom-style:solid}
+.forward-note a:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .ns-list{max-width:1180px;margin:12px auto 64px;padding:0 20px}
 .ns-list ul{color:var(--dim)}
 /* Viewer */
@@ -594,6 +600,11 @@ code{font-family:var(--mono);font-size:.9em}
 </article>
 </main>
 
+<p class="forward-note">
+  <a class="forward-main" href="components.html">Browse the component index <span aria-hidden="true">&#8594;</span></a>
+  <span class="forward-json">Machine-readable: <a href="components.json" aria-label="Open components.json, the machine-readable component index">components.json</a></span>
+</p>
+
 <p class="seed-note">1 seed theme exists as reference material only (<code>abstract_brutalist_ui/</code>), catalogued in <a href="references/INDEX.md" data-readme="references">references/INDEX.md</a>.</p>
 
 <noscript>
@@ -651,6 +662,7 @@ step, no framework, no dependencies beyond a Tailwind CDN tag and Google Fonts.
 The repo is organised one theme per folder, and every folder is its own
 documented design language.</p>
 <p><strong>Live catalogue:</strong> <a href="https://c-fu.github.io/kracked_designs/">https://c-fu.github.io/kracked_designs/</a></p>
+<p><strong>Machine-readable index:</strong> <a href="components.html">components.html</a> is the browsable component index; <a href="components.json">components.json</a> is the same index as JSON.</p>
 <hr>
 <h2 id="why-this-exists">Why this exists</h2>
 <p>I design interfaces by show-and-tell. Each mockup here started as a reference —

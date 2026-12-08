@@ -12,6 +12,8 @@ documented design language.
 
 **Live catalogue:** <https://c-fu.github.io/kracked_designs/>
 
+**Machine-readable index:** [components.html](components.html) is the browsable component index; [components.json](components.json) is the same index as JSON.
+
 ---
 
 ## Why this exists

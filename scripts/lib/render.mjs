@@ -132,6 +132,11 @@ export function renderCatalogue(manifest, readmes = {}) {
         .join(', ')}), catalogued in <a href="references/INDEX.md"${attrs('references')}>references/INDEX.md</a>.</p>`
     : '';
 
+  const forwardNote = `<p class="forward-note">
+  <a class="forward-main" href="components.html">Browse the component index <span aria-hidden="true">&#8594;</span></a>
+  <span class="forward-json">Machine-readable: <a href="components.json" aria-label="Open components.json, the machine-readable component index">components.json</a></span>
+</p>`;
+
   const readerRegion =
     entriesTpl.length > 0
       ? `${renderTemplateStore(entriesTpl)}
@@ -201,6 +206,12 @@ code{font-family:var(--mono);font-size:.9em}
 .card-actions a,.card-actions button{color:var(--accent-2);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .card-actions a:hover,.card-actions button:hover{text-decoration:underline}
 .seed-note,.ns-note{max-width:1180px;margin:0 auto;padding:0 20px;color:var(--dim);font-size:.8rem}
+.forward-note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;font-size:14px;line-height:1.5}
+.forward-main{color:var(--accent-2);font-size:16px;font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}
+.forward-json{color:var(--dim)}
+.forward-json a{color:var(--accent-2);font-family:var(--mono);text-decoration:none;border-bottom:1px dotted currentColor}
+.forward-main:hover,.forward-main:focus-visible,.forward-json a:hover,.forward-json a:focus-visible{border-bottom-style:solid}
+.forward-note a:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .ns-list{max-width:1180px;margin:12px auto 64px;padding:0 20px}
 .ns-list ul{color:var(--dim)}
 /* Viewer */
@@ -257,6 +268,8 @@ ${READER_CSS}
 <main class="grid" id="grid">
 ${cards}
 </main>
+
+${forwardNote}
 
 ${seedNote}
 
