@@ -1,12 +1,12 @@
 {
   "sourceCommit": "8ab23f2",
   "algorithm": "sha256",
-  "recordedFrom": "The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture.",
+  "recordedFrom": "The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 26 refreshed components.html only (the URL-synced components filter and the merged reader core that page composes); every other hash is unchanged from the previous recording.",
   "refresh": "KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.",
   "artifacts": {
     "catalogue.json": "bb7b5925664b932fc2cdcdb7ce6c5265cd5056ff3cafd7f1f56c4c2a27320d5f",
     "components.json": "41369166f7ed016a489b37b79b8c892c05e6a7940b3f0bf39e3d68eee6e18b61",
-    "components.html": "210112e3e82f1a86a74210d24cfe5610c1a2669d4565add9ff701cb8ad386154",
+    "components.html": "507d15e771ddeeb098919834740acc0726474e6768fc0a944ecd79926530b8f6",
     "cyberpunk_ui/variants.html": "743e0ce63f97709bdeb706ed86c46a02127d2ac93e007f5c80619f29c06bda6c",
     "first_order_ui/variants.html": "cf97fa982a1c2e32bbed84eebd317cfae82ba9ae12f2a068873f56086d592f5a",
     "gundam_ui/variants.html": "36ec145f531ffd0feb00446708b8a251f9aaafdae763af9033e63a42de81fbf3",

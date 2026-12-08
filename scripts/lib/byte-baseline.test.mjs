@@ -1,7 +1,8 @@
 /**
  * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07;
  * re-pinned for v2.0 in Phase 21, re-pinned again after the Phase 23 reader
- * TOC/search regeneration).
+ * TOC/search regeneration, and components.html re-pinned for the Phase 26
+ * URL-synced components filter).
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
  * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the

@@ -157,7 +157,7 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 <div class="filter-bar" id="filter-bar" hidden>
   <div class="filter-search">
     <label class="visually-hidden" for="component-search">Search components by name, key, raw id, theme or status (press / to jump to search, Esc clears)</label>
-    <input id="component-search" type="search" autocomplete="off" placeholder="Search name, key, theme or status…" title="Press / to focus search · Esc clears the search text">
+    <input id="component-search" type="search" autocomplete="off" maxlength="200" placeholder="Search name, key, theme or status…" title="Press / to focus search · Esc clears the search text">
   </div>
   <div class="filter-field">
     <label for="component-theme">Theme</label>
@@ -2931,11 +2931,11 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
   }
 
   function pushEntry(state, url) {
-    history.pushState(state, "", url);
+    history.pushState(Object.assign({}, history.state, state), "", url);
   }
 
   function replaceEntry(state, url) {
-    history.replaceState(state, "", url);
+    history.replaceState(Object.assign({}, history.state, state), "", url);
   }
 
   function writeRoute(mode, key, section) {
@@ -3430,7 +3430,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
 
   var total = rows.length;
   var noun = total === 1 ? "component" : "components";
-  var timer = null;
+  var announceTimer = null;
+  var urlTimer = null;
+  var FILTER_QUERY_MAX = 200;
   var statusWords = {
     matched: "Matched",
     "readme-only": "README-only",
@@ -3442,7 +3444,99 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     return String(value).toLowerCase().replace(/[-_\s]+/g, " ").trim();
   }
 
-  function apply() {
+  function serialiseFilterSearch(state) {
+  var s = state || {};
+  var q = String(s.q == null ? '' : s.q).trim().replace(/\s+/g, ' ');
+  var parts = [];
+  if (q) parts.push('q=' + encodeURIComponent(q));
+  if (s.theme) parts.push('theme=' + encodeURIComponent(String(s.theme)));
+  if (s.status) parts.push('status=' + encodeURIComponent(String(s.status)));
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+  function parseFilterSearch(search, themeValues, statusValues) {
+  var out = { q: '', theme: '', status: '' };
+  var text = String(search == null ? '' : search);
+  if (text.charAt(0) === '?') text = text.slice(1);
+  var pairs = text.split('&');
+  var seen = {};
+  for (var i = 0; i < pairs.length; i++) {
+    var pair = pairs[i];
+    if (!pair) continue;
+    var eq = pair.indexOf('=');
+    if (eq === -1) continue;
+    var name = pair.slice(0, eq);
+    if (name !== 'q' && name !== 'theme' && name !== 'status') continue;
+    if (seen[name]) continue;
+    seen[name] = true;
+    var value;
+    try {
+      value = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' '));
+    } catch (e) {
+      continue;
+    }
+    if (name === 'q') {
+      var q = value.trim().replace(/\s+/g, ' ');
+      if (q && q.length <= FILTER_QUERY_MAX) out.q = q;
+    } else if (name === 'theme') {
+      if (themeValues.indexOf(value) !== -1) out.theme = value;
+    } else if (statusValues.indexOf(value) !== -1) {
+      out.status = value;
+    }
+  }
+  return out;
+}
+
+  function allowlist(select) {
+    var values = [];
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].value !== "") values.push(select.options[i].value);
+    }
+    return values;
+  }
+
+  function currentState() {
+    return {
+      q: search.value.trim().replace(/\s+/g, " "),
+      theme: theme.value,
+      status: status.value
+    };
+  }
+
+  function writeUrl(mode) {
+    var canonical = serialiseFilterSearch(currentState());
+    if (canonical === location.search) return;
+    try {
+      var merged = Object.assign({}, history.state, { kdFilter: currentState() });
+      var url = location.pathname + canonical + location.hash;
+      if (mode === "push") history.pushState(merged, "", url);
+      else history.replaceState(merged, "", url);
+    } catch (e) {}
+  }
+
+  function restore(announce) {
+    var parsed = parseFilterSearch(location.search, allowlist(theme), allowlist(status));
+    search.value = parsed.q;
+    theme.value = parsed.theme;
+    status.value = parsed.status;
+    apply(announce);
+  }
+
+  function scheduleUrl() {
+    if (urlTimer !== null) clearTimeout(urlTimer);
+    urlTimer = setTimeout(function () {
+      urlTimer = null;
+      writeUrl("push");
+    }, 250);
+  }
+
+  function commitUrl() {
+    if (urlTimer !== null) clearTimeout(urlTimer);
+    urlTimer = null;
+    writeUrl("push");
+  }
+
+  function apply(announce) {
     var folded = fold(search.value).split(" ");
     var tokens = [];
     var t;
@@ -3489,8 +3583,9 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       var holder = focused.closest(".row, .theme");
       if (holder && holder.hidden) search.focus();
     }
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(function () {
+    if (announce === false) return;
+    if (announceTimer !== null) clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () {
       if (count.textContent !== live.textContent) live.textContent = count.textContent;
     }, 500);
   }
@@ -3500,12 +3595,25 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
     theme.value = "";
     status.value = "";
     apply();
+    commitUrl();
     search.focus();
   }
 
-  search.addEventListener("input", apply);
-  theme.addEventListener("change", apply);
-  status.addEventListener("change", apply);
+  restore(false);
+  if (location.search !== serialiseFilterSearch(currentState())) writeUrl("replace");
+
+  search.addEventListener("input", function () {
+    apply();
+    scheduleUrl();
+  });
+  theme.addEventListener("change", function () {
+    apply();
+    commitUrl();
+  });
+  status.addEventListener("change", function () {
+    apply();
+    commitUrl();
+  });
   clear.addEventListener("click", reset);
   emptyClear.addEventListener("click", reset);
   search.addEventListener("keydown", function (event) {
@@ -3513,7 +3621,13 @@ h2{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 8px;overflow-wrap:b
       event.preventDefault();
       search.value = "";
       apply();
+      commitUrl();
     }
+  });
+  window.addEventListener("popstate", function () {
+    if (urlTimer !== null) clearTimeout(urlTimer);
+    urlTimer = null;
+    restore(true);
   });
   document.addEventListener("keydown", function (event) {
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
