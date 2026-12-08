@@ -2,9 +2,10 @@
  * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07;
  * re-pinned for v2.0 in Phase 21, re-pinned again after the Phase 23 reader
  * TOC/search regeneration, components.html re-pinned for the Phase 26
- * URL-synced components filter, and every reader page re-pinned in Phase 29
+ * URL-synced components filter, every reader page re-pinned in Phase 29
  * after the shared link rule moved the back-link and chrome-link targets into
- * SHARED_LINK_CSS).
+ * SHARED_LINK_CSS, and re-recorded once more in Phase 30 at the v2.0
+ * acceptance head - hashes unchanged, sourceCommit advanced).
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
  * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
@@ -74,7 +75,7 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
@@ -147,6 +148,18 @@ test('determinism: double render, shuffled key order and LF-only output', async 
   assert.deepEqual(shuffled.map((artifact) => artifact.path), artifacts.map((artifact) => artifact.path));
   for (const artifact of shuffled) {
     assert.equal(artifact.render(manifest), baseline.get(artifact.path), `${artifact.path}: shuffled key order`);
+  }
+
+  // Reversed manifest array and reversed entry key order: expectedArtifacts
+  // sorts by order, so the path list and every render must still be identical.
+  const shuffledManifest = {
+    ...manifest,
+    mockups: [...manifest.mockups].reverse().map((entry) => Object.fromEntries(Object.entries(entry).reverse())),
+  };
+  const shuffledManifestArtifacts = expectedArtifacts(shuffledManifest, componentsIndex, readmes, themeFile, referenceAssets);
+  assert.deepEqual(shuffledManifestArtifacts.map((artifact) => artifact.path), artifacts.map((artifact) => artifact.path));
+  for (const artifact of shuffledManifestArtifacts) {
+    assert.equal(artifact.render(shuffledManifest), baseline.get(artifact.path), `${artifact.path}: shuffled manifest key order`);
   }
 
   for (const [path, text] of baseline) assert.ok(!text.includes('\r'), `${path}: no carriage return`);
