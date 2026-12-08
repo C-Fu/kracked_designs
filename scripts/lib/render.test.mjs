@@ -343,3 +343,77 @@ test('catalogue script: viewer session entry, guarded dismiss and base seed (D-0
   assert.match(js, /else history\.pushState\(\{ kd: "viewer", origin: "push" \}, "", url\);/);
   assert.ok(js.indexOf('if (opts.push)') < js.indexOf('vclose.focus'), 'the write happens before focus moves');
 });
+
+/* --------------------------------------------------------------------------
+ * Root forward link contract (Phase 28, D-01..D-03).
+ * ------------------------------------------------------------------------ */
+
+const FORWARD_MARKUP = [
+  '<a class="forward-main" href="components.html">Browse the component index <span aria-hidden="true">&#8594;</span></a>',
+  '<span class="forward-json">Machine-readable: <a href="components.json" aria-label="Open components.json, the machine-readable component index">components.json</a></span>',
+];
+
+const FORWARD_CSS = [
+  '.forward-note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;font-size:14px;line-height:1.5}',
+  '.forward-main{color:var(--accent-2);font-size:16px;font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}',
+  '.forward-json{color:var(--dim)}',
+  '.forward-json a{color:var(--accent-2);font-family:var(--mono);text-decoration:none;border-bottom:1px dotted currentColor}',
+  '.forward-main:hover,.forward-main:focus-visible,.forward-json a:hover,.forward-json a:focus-visible{border-bottom-style:solid}',
+  '.forward-note a:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}',
+];
+
+test('forward note: one paragraph after </main> and before the seed note, never in noscript (D-01)', () => {
+  const html = renderCatalogue(
+    manifestOf(entry(), entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 })),
+  );
+  assert.equal(countOf(html, '<p class="forward-note">'), 1, 'exactly one forward note');
+  const note = html.indexOf('<p class="forward-note">');
+  assert.ok(note > html.indexOf('</main>'), 'after the card grid');
+  assert.ok(note < html.indexOf('<p class="seed-note">'), 'before the seed note');
+  const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
+  assert.ok(!noscript.includes('forward-note'), 'not inside noscript');
+});
+
+test('forward note: exact UI-SPEC markup with accessible link names (D-01)', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  for (const markup of FORWARD_MARKUP) assert.ok(html.includes(markup), `verbatim: ${markup}`);
+});
+
+test('forward note: the six UI-SPEC CSS rules are locked into the root style block (D-01)', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  for (const rule of FORWARD_CSS) assert.ok(style.includes(rule), `locked rule: ${rule}`);
+});
+
+test('forward note: 3 components anchors, the two new ones plain and relative (D-01)', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  const anchors = [...html.matchAll(/<a\b[^>]*href="[^"]*components[^"]*"/g)];
+  assert.equal(anchors.length, 3, 'hero nav + components.html + components.json');
+
+  const start = html.indexOf('<p class="forward-note">');
+  const forward = html.slice(start, html.indexOf('</p>', start) + '</p>'.length);
+  const forwardTags = [...forward.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
+  assert.equal(forwardTags.length, 2, 'two forward anchors');
+  for (const tag of forwardTags) {
+    assert.ok(!tag.includes('data-readme'), `no data-readme: ${tag}`);
+    assert.ok(!/\starget=/.test(tag), `no target: ${tag}`);
+    assert.ok(!/\srel=/.test(tag), `no rel: ${tag}`);
+    assert.ok(!/\sdownload(=|\s|>)/.test(tag), `no download: ${tag}`);
+    const href = /href="([^"]*)"/.exec(tag)[1];
+    assert.ok(!href.startsWith('/'), `relative href: ${href}`);
+  }
+});
+
+test('README: the machine-readable index line links components.html and components.json (D-02)', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.ok(
+    readme.includes(
+      '**Machine-readable index:** [components.html](components.html) is the browsable component index; [components.json](components.json) is the same index as JSON.',
+    ),
+    'exact index line',
+  );
+  const targets = [...readme.matchAll(/\[([^\]]*)\]\(([^)]*)\)/g)]
+    .filter((m) => m[1].includes('components'))
+    .map((m) => m[2]);
+  assert.deepEqual(targets, ['components.html', 'components.json']);
+});
