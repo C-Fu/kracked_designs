@@ -117,7 +117,7 @@ Archive: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md) · [milestones
 
 **Accepted deviation:** animations ignore `prefers-reduced-motion` by design (recorded as an explicit accessibility deviation); mitigated by hard flash-safety caps and a visible "Reduce effects" pause control.
 
-- [ ] **Phase 31: Effect Vocabulary & Validation** - Effects schema, closed enums, bounded strengths, neutral defaults and named-failure validation in the theme engine
+- [x] **Phase 31: Effect Vocabulary & Validation** - Effects schema, closed enums, bounded strengths, neutral defaults and named-failure validation in the theme engine (completed 2026-12-08)
 - [ ] **Phase 32: Effect Declarations, Base Layer & Preview Surfaces** - Capped `--kdfx-*` rendering, the static `EFFECTS_CSS` layer and the four Effects sections on `theme-preview.html`
 - [ ] **Phase 33: Page Application Wiring** - `pageTheme()` threaded through every renderer so each page gets its theme's effects, proven inert by byte identity
 - [ ] **Phase 34: Author Effects for All 21 Themes** - Sparse identity-led effects authored per theme; the one byte-moving event (24 HTML artifacts)
@@ -212,7 +212,7 @@ Archive: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 31. Effect Vocabulary & Validation | 0/TBD | Not started | - |
+| 31. Effect Vocabulary & Validation | 2/2 | Complete    | 2026-12-08 |
 | 32. Effect Declarations, Base Layer & Preview Surfaces | 0/TBD | Not started | - |
 | 33. Page Application Wiring | 0/TBD | Not started | - |
 | 34. Author Effects for All 21 Themes | 0/TBD | Not started | - |
