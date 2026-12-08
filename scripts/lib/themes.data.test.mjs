@@ -164,7 +164,9 @@ test('themes.json is canonical deterministic bytes', async () => {
   assert.deepEqual(Object.keys(parsed), ['defaultTheme', 'themes']);
   assert.deepEqual(Object.keys(parsed.themes), themeEntries(manifest, parsed).map((entry) => entry.key));
   for (const [key, tokens] of Object.entries(parsed.themes)) {
-    assert.deepEqual(Object.keys(tokens), [...TOKEN_KEYS], key);
+    const hasEffects = Object.prototype.hasOwnProperty.call(tokens, 'effects');
+    assert.deepEqual(Object.keys(tokens), hasEffects ? [...TOKEN_KEYS, 'effects'] : [...TOKEN_KEYS], key);
+    if (hasEffects) assert.equal(Object.keys(tokens).at(-1), 'effects', `${key}: effects is the last key`);
     for (const token of TOKEN_KEYS) {
       if (TOKEN_SPEC[token].kind === 'color') {
         assert.equal(tokens[token], tokens[token].toLowerCase(), `${key}.${token}`);

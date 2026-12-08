@@ -167,7 +167,21 @@
       "accentAlt": "#3fe0d0",
       "radius": "2px",
       "fontSans": "\"Arial Narrow\", Bahnschrift, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.35,
+          "glow": 0.45,
+          "bloom": 0.3
+        },
+        "grain": {
+          "vignette": 0.1
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.15
+        }
+      }
     },
     "telemetry_rack_ui": {
       "background": "#050806",
