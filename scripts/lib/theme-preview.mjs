@@ -522,6 +522,8 @@ const THEME_ROUTE_JS = String.raw`(function () {
   }
   control.hidden = false;
 
+  var rows = document.querySelectorAll(".kit-contrast-row");
+
   var allowed = Object.create(null);
   for (var j = 0; j < select.options.length; j++) {
     allowed[select.options[j].value] = true;
@@ -542,9 +544,50 @@ const THEME_ROUTE_JS = String.raw`(function () {
     }
   }
 
+  function updateBadges(key) {
+    if (rows.length === 0) {
+      return;
+    }
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var badge = row.querySelector(".kit-contrast-badge");
+      var ratioEl = row.querySelector(".kit-contrast-ratio");
+      if (!badge || !ratioEl) {
+        continue;
+      }
+      var segments = row.getAttribute("data-ratios").split(",");
+      var fallback = null;
+      var chosen = null;
+      for (var s = 0; s < segments.length; s++) {
+        var sep = segments[s].indexOf(":");
+        if (sep === -1) {
+          continue;
+        }
+        var themeKey = segments[s].slice(0, sep);
+        var ratio = segments[s].slice(sep + 1);
+        if (themeKey === def) {
+          fallback = ratio;
+        }
+        if (themeKey === key) {
+          chosen = ratio;
+        }
+      }
+      var value = chosen !== null ? chosen : fallback;
+      if (value === null) {
+        continue;
+      }
+      ratioEl.textContent = value + ":1";
+      var pass = Number(value) >= Number(row.getAttribute("data-threshold"));
+      badge.classList.toggle("kit-contrast-pass", pass);
+      badge.classList.toggle("kit-contrast-fail", !pass);
+      badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
   function apply(key) {
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
+    updateBadges(next);
     if (select.value !== next) {
       select.value = next;
     }

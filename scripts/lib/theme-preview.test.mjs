@@ -602,3 +602,85 @@ test('contrast matrix is the last section after the token strip', () => {
   assert.deepEqual(SECTION_ORDER.slice(-2), ['tokens', 'contrast']);
   assert.ok(html.indexOf('id="tokens"') < html.indexOf('id="contrast"'), 'tokens renders before contrast');
 });
+
+test('badge updates ride apply', () => {
+  const body = routeScript();
+  const apply = functionSource(body, 'apply');
+  assert.equal(countOf(apply, 'updateBadges(next)'), 1, 'exactly one badge update call');
+  assert.ok(
+    apply.indexOf('updateBadges(next)') > apply.indexOf('setAttribute("data-theme"'),
+    'badge update follows the data-theme write',
+  );
+  assert.equal(countOf(body, 'addEventListener("popstate"'), 1, 'one popstate registration');
+  assert.equal(countOf(body, 'hashchange'), 0, 'no hashchange');
+  assert.equal(countOf(body, 'localStorage'), 0, 'no localStorage');
+});
+
+test('rows are collected once', () => {
+  const body = routeScript();
+  assert.equal(countOf(body, 'querySelectorAll(".kit-contrast-row")'), 1);
+});
+
+test('updateBadges duplicates no engine math and injects no markup', () => {
+  const source = functionSource(routeScript(), 'updateBadges');
+  for (const banned of [
+    'contrastRatio',
+    'relativeLuminance',
+    '0.2126',
+    'Math.pow',
+    'innerHTML',
+    'history.',
+    'focus(',
+    'scrollTo',
+    'dispatchEvent',
+  ]) {
+    assert.equal(countOf(source, banned), 0, `updateBadges must not contain ${banned}`);
+  }
+  assert.ok(source.includes('textContent'), 'writes text through textContent');
+});
+
+test('updateBadges reads baked segments and falls back to the default theme', () => {
+  const source = functionSource(routeScript(), 'updateBadges');
+  const makeRow = (ratios, threshold) => {
+    const badge = {
+      toggles: [],
+      textContent: '',
+      classList: {
+        toggle(name, on) {
+          badge.toggles.push([name, on]);
+        },
+      },
+    };
+    const ratio = { textContent: '' };
+    return {
+      badge,
+      ratio,
+      row: {
+        getAttribute: (name) => (name === 'data-ratios' ? ratios : name === 'data-threshold' ? threshold : null),
+        querySelector: (sel) =>
+          sel === '.kit-contrast-badge' ? badge : sel === '.kit-contrast-ratio' ? ratio : null,
+      },
+    };
+  };
+  const fake = makeRow('demo_ui:12.00,second_ui:4.00', '4.5');
+  const run = new Function('rows', 'def', `return (${source});`)([fake.row], 'demo_ui');
+
+  run('second_ui');
+  assert.equal(fake.ratio.textContent, '4.00:1');
+  assert.equal(fake.badge.textContent, 'FAIL');
+  assert.deepEqual(fake.badge.toggles.slice(-2), [
+    ['kit-contrast-pass', false],
+    ['kit-contrast-fail', true],
+  ]);
+
+  run('demo_ui');
+  assert.equal(fake.ratio.textContent, '12.00:1');
+  assert.equal(fake.badge.textContent, 'PASS');
+  assert.deepEqual(fake.badge.toggles.slice(-2), [
+    ['kit-contrast-pass', true],
+    ['kit-contrast-fail', false],
+  ]);
+
+  run('unknown_ui');
+  assert.equal(fake.ratio.textContent, '12.00:1', 'falls back to the default theme segment');
+});
