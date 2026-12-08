@@ -594,3 +594,63 @@ test('a dead Pages link in llms.txt is one error naming the URL and the resolved
   assert.ok(hits[0].message.includes(target), `message must name the URL: ${hits[0].message}`);
   assert.ok(hits[0].message.includes('missing/page.html'), `message must name the path: ${hits[0].message}`);
 });
+
+test('CHK-09 strips query and hash before resolving', async () => {
+  const root = await makeTree({
+    files: { 'llms.txt': `# demo\n\n- [page](${PAGES_PREFIX}demo_ui/index.html?x=1#top)\n` },
+  });
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code === 'CHK-09-llms-link').length, 0, JSON.stringify(findings));
+  assert.equal(summary.llmsLinksChecked, 1);
+});
+
+test('CHK-09 rejects percent-encoded traversal as outside the repo root', async () => {
+  const target = `${PAGES_PREFIX}%2e%2e/outside.txt`;
+  const root = await makeTree({ files: { 'llms.txt': `# demo\n\n- [escape](${target})\n` } });
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'CHK-09-llms-link');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /outside the repository root/);
+});
+
+test('CHK-09 rejects a decoded absolute path', async () => {
+  const target = `${PAGES_PREFIX}%2Fetc%2Fpasswd`;
+  const root = await makeTree({ files: { 'llms.txt': `# demo\n\n- [abs](${target})\n` } });
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'CHK-09-llms-link');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+});
+
+test('CHK-09 reports an invalid percent sequence without throwing', async () => {
+  const target = `${PAGES_PREFIX}%E0%A4%A`;
+  const root = await makeTree({ files: { 'llms.txt': `# demo\n\n- [bad](${target})\n` } });
+  // collectFindings must resolve, never reject, on malformed input.
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'CHK-09-llms-link');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.match(hits[0].message, /invalid percent-encoded path/);
+});
+
+test('CHK-09 ignores other origins and lookalike hosts', async () => {
+  const root = await makeTree({
+    files: {
+      'llms.txt': [
+        '# demo',
+        '',
+        '- [foreign](https://example.com/x)',
+        '- [lookalike](https://c-fu.github.io/kracked_designs.evil/x)',
+        '',
+      ].join('\n'),
+    },
+  });
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code === 'CHK-09-llms-link').length, 0, JSON.stringify(findings));
+  assert.equal(summary.llmsLinksChecked, 0);
+});
+
+test('an absent llms.txt is silent', async () => {
+  const root = await makeTree({});
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(findings.filter((f) => f.code === 'CHK-09-llms-link').length, 0);
+  assert.equal(summary.llmsLinksChecked, 0);
+});
