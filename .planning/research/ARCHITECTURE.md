@@ -1,370 +1,368 @@
-# Architecture Research
+# Architecture Research: v2.1 Theme Effects
 
-**Domain:** Static, zero-dependency generated-artifact catalogue (vanilla HTML/JS + stock Node, GitHub Pages)
-**Researched:** 2026-12-07
-**Confidence:** HIGH (every integration point grounded in the existing modules on disk)
+**Domain:** Static generated-artifact catalogue (zero-dependency Node generators, one pure theme engine, GitHub Pages from the repo root)
+**Researched:** 2026-12-09
+**Confidence:** HIGH for existing integration points (read from the committed source); MEDIUM for the proposed effect schema (design proposal, not yet validated against a real implementation)
 
-## Standard Architecture
-
-### System Overview (build time)
-
-```
-Authored sources                 Pure engines / loaders              Page renderers                Artifact map            Committed output
-─────────────────                ────────────────────                ──────────────                ────────────            ────────────────
-mockups.json ────────────────┐
-README corpus ───────────────┤
-mockup HTML ─────────────────┤
-                             ├──→ manifest.mjs ──→ render.mjs ───────────────┐
-                             │                     variants.mjs ─────────────┤
-                             │                     components.mjs ───────────┤──→ artifacts.mjs ──→ catalog.mjs generate ──→ index.html
-                             │                        │  (also builds index)  │      (expected set)          │               catalogue.json
-                             │                        └──→ reader.mjs ────────┘                              │               components.json
-                             │                                                                              └─ generate ──→ components.html
-themes.json (NEW) ───────────┤                                                                                   --check    21× variants.html
-                             └──→ themes.mjs (NEW) ──→ theme-preview.mjs (NEW) ─────────────────────────────┘               theme-preview.html (NEW)
-                                  validate / list / css      page composer                                                      = 26 artifacts
-```
-
-### System Overview (browser time, theme-preview.html)
-
-```
-location.hash ──→ parseThemeHash ──→ apply(key) ──→ <html data-theme="..."> ──→ matching token block overrides :root
-       ▲                                  │
-       │                                  └──→ <select>.value mirrored
-       │
-       └── history.pushState ◀── select "change" (user action only)
-
-popstate (Back/Forward) ──→ parseThemeHash ──→ apply(key)        [no history writes]
-cold load ──────────────→ history.replaceState(base) ──→ apply(hash or default)
-```
-
-### Component Responsibilities
-
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| `themes.json` (NEW) | Authored token source for the 21 live themes + the default key (+ optional font-family specs). No order, no mockup metadata. | Hand-edited JSON at repo root, committed |
-| `scripts/lib/themes.mjs` (NEW) | The pure engine: token schema validation, manifest coverage validation, ordered theme list, CSS custom-property block rendering. One async loader owns the only disk read. | ESM, imports only `node:fs/promises` + `node:path` for the loader; all other exports pure |
-| `scripts/lib/theme-preview.mjs` (NEW) | Composes `theme-preview.html`: page shell, UI-kit markup, token-driven CSS, native `<select>`, `#theme/<key>` router script string. | ESM, imports `themes.mjs`, `html.mjs`, `inlineScript` + `GENERATED_MARK` |
-| `scripts/lib/artifacts.mjs` (MODIFIED) | Registers `theme-preview.html` in the expected set and in the root orphan-scan names; threads the loaded theme file through. | Existing `expectedArtifacts(manifest, componentsIndex, readmes, themeFile)` |
-| `scripts/catalog.mjs` (MODIFIED) | Loads `themes.json` for `generate`, passes it to `expectedArtifacts`, documents the new artifact in USAGE. | Existing command dispatch |
-| `scripts/lib/render.mjs` (MODIFIED) | Hero nav gains `<a href="theme-preview.html">Theme preview</a>` on the root catalogue only. | One anchor in the existing `<nav>` |
-| `scripts/lib/validate.mjs` (MODIFIED) | New `checkThemes()` finding when `themes.json` is missing/invalid/out of sync with the manifest. | Existing `collectFindings()` pipeline |
-| `theme-preview.html` (NEW) | Generated, committed artifact: the milestone's live preview page. | Output of `generate`, drift-checked |
-
-## Recommended Project Structure
-
-```
-themes.json                          # NEW  authored token source (root, beside mockups.json)
-theme-preview.html                   # NEW  generated artifact (committed, drift-checked)
-scripts/
-├── catalog.mjs                      # MOD  loads themes.json for generate; USAGE
-└── lib/
-    ├── themes.mjs                   # NEW  pure engine + loadThemes()
-    ├── theme-preview.mjs            # NEW  page renderer (HTML + CSS + router JS string)
-    ├── themes.test.mjs              # NEW  engine unit tests (schema, coverage, order, CSS)
-    ├── theme-preview.test.mjs       # NEW  page determinism, options, router invariants
-    ├── artifacts.mjs                # MOD  ROOT_GENERATED_NAMES + expected set entry + 4th param
-    ├── artifacts.test.mjs           # MOD  fixtures gain themes.json; new expected path
-    ├── render.mjs                   # MOD  hero nav link
-    ├── render.test.mjs              # MOD  hero nav assertion
-    ├── validate.mjs                 # MOD  checkThemes() finding
-    └── validate.test.mjs            # MOD  missing/invalid themes.json cases
-```
-
-### Structure Rationale
-
-- **`themes.json` at the repo root:** it is authored data, like `mockups.json`, not code. Root keeps the "authored sources at root, generators under `scripts/lib/`" split that `manifest.mjs` already documents. It is served publicly by Pages exactly like `mockups.json`; it holds design tokens, never secrets.
-- **Engine and page renderer in separate modules:** `themes.mjs` stays importable as a token engine (no reader/markdown/DOM knowledge), while `theme-preview.mjs` owns page composition. This mirrors the existing split between `render.mjs` (catalogue page) and `variants.mjs` (a different page), and avoids the `components.mjs`-style "everything in one file" growth.
-- **Tests co-located as `scripts/lib/*.test.mjs`:** matches all 13 existing test files; there is no `package.json` and no test directory, the suite runs on `node --test`.
-
-## Architectural Patterns
-
-### Pattern 1: Authored source → pure engine → committed artifact (the house pattern)
-
-**What:** A hand-edited root JSON file is loaded once by the CLI, validated by a pure module, projected into one or more deterministic strings, registered in the artifact map, and committed; `generate --check` byte-compares it forever after.
-**When to use:** Every new generated surface in this repo. v1.4 is exactly `mockups.json → manifest/render → artifacts` with `themes.json → themes → artifacts`.
-**Trade-offs:** Requires committing generated output (accepted: Pages has no build step), but makes drift impossible to hide.
-
-### Pattern 2: One hash grammar per surface, one `popstate` listener each
-
-**What:** Each page-level feature parses only its own hash prefix and ignores everything else; each registers its own `popstate` listener; nobody listens to `hashchange` alongside.
-**When to use:** Composing routers on one page (the viewer + reader already do this on `index.html`).
-**Trade-offs:** Duplicate listener count grows, but grammars stay independent and frozen code is untouched. The alternative — extending the shared `parseHash` union in `reader.mjs` — re-interpolates `parseHash.toString()` into **all 25 existing artifact scripts**, changes v1.3-frozen router semantics, and makes `#theme/x` count as a "live URL" for the root viewer's `liveUrl()` helper. That is a regression surface for zero gain.
-
-### Pattern 3: Register in the artifact map, never write ad hoc
-
-**What:** A new generated file is one `{ path, render }` entry in `expectedArtifacts()` plus its name in `ROOT_GENERATED_NAMES`.
-**When to use:** Any new committed artifact. `ROOT_GENERATED_NAMES` is what makes the orphan scan able to say "theme-preview.html exists but is no longer expected" instead of silently ignoring it.
-
-### Pattern 4: Static-first, JS enhances
-
-**What:** The page is fully themed with JavaScript disabled: `<html data-theme="<default>">` is emitted in markup and `:root` carries the default token declarations. The script only switches themes and mirrors the URL.
-**When to use:** All catalogue pages (the project constraint: degrade gracefully offline/mobile/slow CDN).
-
-### Pattern 5: Token values are validated at the boundary, not escaped at the leaf
-
-**What:** `themes.mjs` validates each token value against a per-token grammar before any string concatenation; the renderer can then emit `--token:value;` without an escaping layer.
-**When to use:** CSS text generation. (HTML attribute contexts still use `esc()` from `html.mjs`.)
-
-## Data Flow
-
-### Build-time flow
-
-```
-themes.json ──readFile──→ JSON.parse ──→ validateThemeFile(themeFile, manifest)
-                                              │  throws: schema, missing/extra token, coverage, default
-                                              ▼
-                                     listThemes(manifest, themeFile)
-                                              │  [{ key, title, tokens }]  in manifest order, seed excluded
-                                              ▼
-                               renderThemeCss(manifest, themeFile)
-                                              │  :root{default decls} + html[data-theme="k"]{...} for the rest
-                                              ▼
-                          renderThemePreview(manifest, themeFile)
-                                              │  full HTML document string
-                                              ▼
-                   expectedArtifacts(...) ──→ { path: 'theme-preview.html', render }
-                                              ▼
-                   writeArtifacts (generate)  |  checkArtifacts (generate --check)
-```
-
-### Browser-time flow
-
-```
-cold load:  location.hash ──→ parseThemeHash ──→ valid? apply(key) : apply(default)
-            history.replaceState({kd:"base"}, "", location.href)   // seed, URL unchanged
-select:     change ──→ apply(value) ──→ history.pushState({kd:"theme",key}, "", "#theme/"+key)
-Back/Fwd:   popstate ──→ parseThemeHash ──→ apply(key or default)     // no writes
-unknown key: apply(default) and leave the URL alone (no silent rewrite)
-```
-
-### Key Data Flows
-
-1. **Token source → CSS:** `themes.json` tokens → validation → `--<kebab-name>:<value>;` declarations → one `html[data-theme="<key>"]` block per theme → inlined in the page `<style>`. No runtime fetch: the page works from `file://`, a static server and Pages identically.
-2. **Selection → URL → selection:** the `<select>` is the writer, `popstate` is the reader, and `history.state` (`{kd:"theme"}`) marks the session. No `localStorage`, so the URL is the only persisted state.
-3. **Manifest → coverage:** every non-seed manifest entry must have exactly one token entry; the reverse must also hold. Adding a theme to `mockups.json` without tokens fails `validate` and `generate` (fail fast).
-
-## Integration Points
-
-### Internal Boundaries
-
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| `themes.json ↔ themes.mjs` | `loadThemes(rootDir, manifest)` via `node:fs/promises` | Mirrors `loadManifest`; all other engine exports are pure. |
-| `themes.mjs ↔ theme-preview.mjs` | Direct function imports (`listThemes`, `renderThemeCss`, `TOKEN_KEYS`) | Engine never knows about HTML pages; renderer never parses tokens. |
-| `theme-preview.mjs ↔ render.mjs` | Import `GENERATED_MARK` only | The mark must appear within the first **2048 bytes** because `validate.mjs`'s loose-root-HTML check only reads that slice; without it `theme-preview.html` is reported as a loose root mockup. |
-| `theme-preview.mjs ↔ reader.mjs` | Import `inlineScript` only | Reuses the single `<script>` emission/escaping boundary; does **not** import `READER_CSS`, the shell, templates or route JS. |
-| `theme-preview.mjs ↔ artifacts.mjs` | `expectedArtifacts(manifest, componentsIndex, readmes, themeFile)` returns the entry | `checkArtifacts`/`writeArtifacts` stay generic; the render closure captures `themeFile`. |
-| `artifacts.mjs ↔ catalog.mjs` | CLI loads themes before building the expected set | Same shape as the existing components-index/readme-corpus loads. |
-| `validate.mjs ↔ themes.mjs` | `checkThemes()` calls the loader and converts a throw into one finding | Keeps `validate` and `generate` disagreeing never: both use the same engine. |
-| `render.mjs ↔ theme-preview.html` | Plain hero-nav anchor | No `data-readme` attrs; generated-page links are plain anchors (like `components.html`). |
-| `theme-preview.html ↔ mockup HTML` | None | No iframe, no mockup edits, no `data-component` scanning. |
-
-### External Services
-
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| Google Fonts (optional) | One `<link>` in the preview head built from an authored `fontFamilies` array | Theme `fontSans`/`fontMono` stacks reference the same families the mockups load. Without the link the page still works with fallback stacks (`display=swap`), satisfying the offline-degradation constraint. Omit the field and the links entirely if fidelity is not wanted. |
-| GitHub Pages | Branch deploy from `master` root | `theme-preview.html` is immediately live at `/kracked_designs/theme-preview.html`; nothing to configure. |
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Duplicating manifest order or titles inside themes.json
-
-**What people do:** Store an ordered array of themes (or a `label` per theme) in `themes.json`.
-**Why it's wrong:** Two sources of truth for order and names drift the moment a theme is reordered or renamed; the drift is only caught by regenerating the artifact.
-**Do this instead:** Key themes by folder and derive order/display name from `mockups.json` at list time (`order` sort, `title` label, seed excluded).
-
-### Anti-Pattern 2: Extending the shared `parseHash` union with a `theme` kind
-
-**What people do:** Add `if (parts[0] === "theme") ...` to `reader.mjs`'s `parseHash`.
-**Why it's wrong:** The function's source text is interpolated into every page script, so all 25 artifacts rebake, and the root viewer's `liveUrl()` starts treating `#theme/x` as a live viewer URL. It edits v1.3-frozen code to serve a page that does not use it.
-**Do this instead:** A private `parseThemeHash` inside `THEME_ROUTE_JS`, ignoring anything that is not `theme/<key>`.
-
-### Anti-Pattern 3: Listening to both `hashchange` and `popstate`
-
-**What people do:** "Belt and braces" routing.
-**Why it's wrong:** Chrome fires both for hash navigations, so the theme applies twice and any history guard double-executes. v1.3 already settled on `popstate` only.
-**Do this instead:** `popstate` only, with a single `route()` that reads `location.hash`.
-
-### Anti-Pattern 4: Runtime `fetch('themes.json')` to re-theme the preview
-
-**What people do:** Load tokens client-side instead of inlining them.
-**Why it's wrong:** `fetch()` of a local file fails under `file://`, adds a request waterfall, and makes theming dependent on JS + network. The token set is tiny and known at build time.
-**Do this instead:** Inline every theme block in the generated `<style>`; JS only flips `data-theme`.
-
-### Anti-Pattern 5: Adding tokens to `mockups.json` or bumping the public catalogue schema
-
-**What people do:** Put `tokens` on each manifest entry, or add `themePreviewUrl` to `catalogue.json`.
-**Why it's wrong:** The manifest is a curation contract validated by `manifest.mjs`; `catalogue.json` is a frozen public envelope whose schemaVersion bumps are reserved for published-contract changes. The milestone needs neither.
-**Do this instead:** Keep `themes.json` separate; leave `catalogue.json` at 1.1.
-
-### Anti-Pattern 6: Adopting the reader drawer just to show a prompt sample
-
-**What people do:** Bake READMEs and wire `READER_CORE_JS` + `README_ROUTE_JS` into the preview so the prompt-block sample "looks real".
-**Why it's wrong:** The reader's CSS hardcodes its own dark palette on `:root` (`--bg`, `--panel`, `--line`, ...) and the markdown CSS hardcodes accents (e.g. the prompt box's `#7c6df2` border), so it would *not* follow the selected theme without refactoring v1.3 code. It also adds a dialog, a focus trap, a second history session and a large baked README payload for zero milestone requirement.
-**Do this instead:** Hand-authored sample markup driven by the theme tokens. If a README link is ever added, the v1.3 invariant forces the reader in; compose `inlineScript(READER_CORE_JS, README_ROUTE_JS, THEME_ROUTE_JS)` with separate `popstate` listeners and alias the reader's legacy vars to the token vars.
-
-## Build Order
-
-Dependencies are strictly "engine before page, page before artifact, artifact before the link that points at it".
-
-1. **Token source + engine** — `themes.json`, `themes.mjs`, `themes.test.mjs`.
-   - Depends on: nothing (manifest loader already exists).
-   - Gate: `node --test scripts/lib/themes.test.mjs`; `node scripts/catalog.mjs validate` unchanged so far.
-2. **Preview renderer** — `theme-preview.mjs` (+ router JS string), `theme-preview.test.mjs`.
-   - Depends on: 1 (engine API).
-   - Gate: deterministic HTML; 21 `<option>`s in manifest order; `<html data-theme="<default>">`; no `<dialog>`/reader, no `localStorage`, no `hashchange`, `popstate` present.
-3. **Artifact + CLI wiring** — `artifacts.mjs` (4th param, entry, `ROOT_GENERATED_NAMES`), `catalog.mjs` (load + USAGE), update `artifacts.test.mjs` fixtures (they run the real CLI against temp trees that currently only write `mockups.json`).
-   - Depends on: 1-2.
-   - Gate: `node scripts/catalog.mjs generate` writes `theme-preview.html`; second run `generate --check` is clean over **26** artifacts.
-4. **Hero nav link** — `render.mjs` anchor + `render.test.mjs` assertion; regenerate.
-   - Depends on: 3 (the link target must exist in the expected set).
-   - Gate: `index.html` contains the anchor; `generate --check` clean.
-5. **Validate integration** — `checkThemes()` + summary counter in `validate.mjs`, `validate.test.mjs` cases for missing/invalid/coverage.
-   - Depends on: 1 (engine). Can be done in parallel with 3-4, but last keeps one file stream.
-   - Gate: `node scripts/catalog.mjs validate --strict` exits 0 on the real tree and reports a THEME finding on a fixture tree without `themes.json`.
-6. **Full gate + docs** — `node --test`, `validate --strict`, `generate --check`; optional README mention.
-
-## Decisions (answers to the milestone questions)
-
-### D1. Token source file: location and shape
-
-`themes.json` at the repo root, parallel to `mockups.json`, committed and public.
-
-```json
-{
-  "schemaVersion": 1,
-  "default": "cyberpunk_ui",
-  "fontFamilies": ["Rajdhani:wght@400;500;600;700", "Share+Tech+Mono"],
-  "themes": {
-    "cyberpunk_ui": {
-      "tokens": {
-        "background": "#0B0B12",
-        "surface": "#141420",
-        "border": "#33304A",
-        "text": "#F2F0FF",
-        "textMuted": "#8B85A1",
-        "accent": "#FFEE00",
-        "accentAlt": "#B026FF",
-        "radius": "10px",
-        "fontSans": "Rajdhani, system-ui, sans-serif",
-        "fontMono": "\"Share Tech Mono\", ui-monospace, monospace"
-      }
-    }
-  }
-}
-```
-
-Rules:
-- Keyed object by folder (not an array): order and display names come from the manifest, so reordering `themes.json` keys never changes output. One entry per non-seed manifest theme, no entry for the seed or unknown folders.
-- Exactly the 10 tokens per theme; missing **and** extra tokens are errors naming the theme and token.
-- Value grammars: color tokens `#` + 3/4/6/8 hex digits; `radius` a length (`<number><px|rem|em>`); fonts non-empty stacks. All values reject `;`, `{`, `}`, `<`, `>`, newline (CSS/HTML injection guard). HTML attribute use (`data-theme`, `<option value>`) still goes through `esc()`.
-- `default` is an explicit key (validated to exist) so the applied theme is stable even if manifest order changes. Fallback for unknown hash keys = `default`.
-- `fontFamilies` is optional envelope metadata (Google Fonts css2 family specs); the 10-token schema is untouched. Without it, fonts fall back to the stacks.
-
-### D2. Engine API and purity
-
-```js
-// scripts/lib/themes.mjs
-export const THEME_SCHEMA_VERSION = 1;
-export const TOKEN_KEYS = Object.freeze(['background','surface','border','text','textMuted','accent','accentAlt','radius','fontSans','fontMono']);
-
-export function validateThemeFile(themeFile, manifest)   // pure; true or throws Error naming theme/token
-export function listThemes(manifest, themeFile)           // pure; [{ key, title, tokens }] manifest order, seed excluded
-export function renderTokenDeclarations(tokens)           // pure; '--background:#...;--surface:...'
-export function renderThemeCss(manifest, themeFile)       // pure; ':root{...default...}\nhtml[data-theme="k"]{...}'
-export async function loadThemes(rootDir, manifest)       // the only disk read: readFile+JSON.parse+validate
-```
-
-Purity contract: no DOM, no `process`, no clock, no randomness, no writes; string in → string out; same input → byte-identical output. `themes.mjs` imports only `node:fs/promises` and `node:path` (for the loader) and nothing from the render layer, so it cannot cycle. CSS variable names are derived mechanically from `TOKEN_KEYS` (`textMuted → --text-muted`, `accentAlt → --accent-alt`, `fontSans → --font-sans`, `fontMono → --font-mono`).
-
-`validateThemeFile` throws on the first structural/token error (manifest.mjs precedent) but reports coverage as one batched message listing every missing/extra theme key, so one run shows all sync gaps.
-
-### D3. Artifact registration; templates/reader
-
-- Add `{ path: 'theme-preview.html', render: (m) => themePreviewRender(m, themeFile) }` to `expectedArtifacts()` and `'theme-preview.html'` to `ROOT_GENERATED_NAMES`. The render closure captures the loaded theme file because `checkArtifacts`/`writeArtifacts` call `render(manifest)` with the manifest only. Require the 4th argument with the same explicit throw style as the components index.
-- `catalog.mjs generate` gains `const themes = await loadThemes(root, manifest);` before `expectedArtifacts`, and the USAGE text lists the new artifact.
-- **No templates, no reader, no README corpus:** the preview renderer does not receive `readmes`, does not call `readmeTemplateEntries`, and emits no `<template data-readme>`, no `<dialog>`, no reader CSS/JS. Its only shared reader-layer import is the generic `inlineScript` helper.
-
-### D4. Dropdown + `#theme/<key>` router
-
-- Markup: native `<select id="theme-select" data-default="<default>">` with one `<option value="<key>"[ selected]>` per theme in manifest order (label = manifest title), preceded by a real `<label for="theme-select">Theme</label>` and followed by a visually-hidden `role="status"` live region updated on apply.
-- Script: `inlineScript(THEME_ROUTE_JS)` only. Its IIFE: builds the valid-key list from the options, `parseThemeHash(hash)` accepts only `theme/<key>` (decodes one segment, ignores a trailing `/section`), `apply(key)` sets `documentElement.dataset.theme` and mirrors the select (unknown → `data-default`), `route()` reads the hash, `change` applies then `pushState` if the URL differs, `popstate` routes, cold load seeds `replaceState({kd:"base"}, "", location.href)` then routes.
-- Router union vs separate listener: **separate listener, private parser**. Never extend `reader.mjs`'s `parseHash` (see Anti-Pattern 2). If the page ever carries the reader, both listeners coexist: the reader's route ignores non-`readme` hashes and the theme route ignores non-`theme` hashes; scripts compose as `inlineScript(READER_CORE_JS, README_ROUTE_JS, THEME_ROUTE_JS)` in that order (reader first, preserving its document-level Esc guard precedence), each with its own `popstate` listener and no `hashchange`.
-- History policy: one entry per deliberate selection (Back walks theme history, like viewer opens); no entry on cold-load or popstate replay; no `localStorage`; unknown keys leave the URL untouched.
-
-### D4b. Page composition of `theme-preview.html`
-
-```
-<html lang="en" data-theme="<default>">
-  <head> meta, title, GENERATED_MARK (within the first 2048 bytes), <style>
-    :root { <default theme declarations> }          ← no-JS + unknown-key safety net
-    html[data-theme="k"] { ... } × non-default themes ← manifest order
-    PREVIEW_CSS (kit styles on canonical token vars only)
-  </style></head>
-  <body>
-    header: back link → index.html, h1, subtitle, theme picker
-    main: type scale · buttons · form controls · cards · badges/tags · data table ·
-          header/nav sample · alert · empty state · prompt-block sample
-    <noscript> note: switching needs JS, the default theme is shown
-    <script> THEME_ROUTE_JS </script>
-  </body>
-</html>
-```
-
-No iframe, no viewer, no baked data. `color-scheme` per theme block is recommended hardening: derive `light`/`dark` from the background hex's luminance inside the engine so native controls match the theme deterministically.
-
-### D5. Reader drawer for the sample markdown: standalone
-
-Stay standalone. The prompt-block sample is hand-authored markup styled from tokens (blockquote + mono code), not the markdown pipeline: the reader/markdown CSS does not follow theme tokens, so rendering real markdown would demonstrate the *house* palette rather than the selected theme. Adopting the drawer would also drag in a second history session and a dialog for no requirement. If a README link is added later, the v1.3 invariant ("every page-level markdown link opens the drawer") means adopting the reader then — with the composition and aliasing described in D4.
-
-### D6. Build order
-
-See the **Build Order** section above (engine → page → artifact wiring → hero link → validate → full gate).
-
-## New vs Modified (explicit)
-
-**New files**
-
-| Path | Kind |
-|------|------|
-| `themes.json` | Authored source |
-| `scripts/lib/themes.mjs` | Pure engine + loader |
-| `scripts/lib/theme-preview.mjs` | Page renderer + router JS |
-| `scripts/lib/themes.test.mjs` | Tests |
-| `scripts/lib/theme-preview.test.mjs` | Tests |
-| `theme-preview.html` | Generated artifact (committed) |
-
-**Modified files**
-
-| Path | Change |
-|------|--------|
-| `scripts/lib/artifacts.mjs` | 4th `expectedArtifacts` param; `theme-preview.html` entry; `ROOT_GENERATED_NAMES` |
-| `scripts/catalog.mjs` | `loadThemes` in `generate`; USAGE text |
-| `scripts/lib/render.mjs` | Hero nav anchor only |
-| `scripts/lib/validate.mjs` | `checkThemes()` + summary counter |
-| `scripts/lib/artifacts.test.mjs` | Fixtures must write `themes.json` (CLI runs fail fast without it); new expected path; orphan case |
-| `scripts/lib/render.test.mjs` | Hero nav assertion |
-| `scripts/lib/validate.test.mjs` | Missing/invalid/coverage theme cases |
-
-**Deliberately untouched**
-
-| Path | Why |
-|------|-----|
-| `mockups.json` | Curation contract; tokens live in `themes.json` |
-| `scripts/lib/reader.mjs`, `markdown.mjs` | v1.3-frozen; `parseHash` must not gain a theme kind |
-| `scripts/lib/catalogue.mjs`, `components.mjs`, `variants.mjs` | No schema or page changes needed |
-| `catalogue.json` / `components.json` envelopes | No public-contract change this milestone |
-| 21 mockup `index.html` files | Non-destructive constraint |
-
-## Sources
-
-- Repository inspection (local, 2026-12-07): `scripts/lib/render.mjs`, `reader.mjs`, `artifacts.mjs`, `catalogue.mjs`, `manifest.mjs`, `variants.mjs`, `components.mjs`, `validate.mjs`, `markdown.mjs`, `html.mjs`, `scripts/catalog.mjs`, `mockups.json`, `.planning/PROJECT.md` — HIGH
-- Existing milestone decisions recorded in `.planning/PROJECT.md` Key Decisions (one hash grammar per page; `popstate` only; artifact map drift gate; reader composition; native dialog) — HIGH
-- v1.4 milestone context supplied with this task (21 live themes, 10-token schema, `#theme/<key>` routing, hero nav link) — HIGH
+This document covers **only the new v2.1 integration**. The existing architecture is taken as given: pure render modules in `scripts/lib/`, a thin CLI in `scripts/catalog.mjs`, stock Node only, and 26 committed artifacts drift-checked by `generate --check`.
 
 ---
 
-*Architecture research for: v1.4 Theme Engine integration*
-*Researched: 2026-12-07*
+## Standard Architecture
+
+### System Overview
+
+The theme engine stays a pure leaf; effects ride the same edge that already carries `--kd-*` rendering to the preview page, and three page renderers gain the same edge.
+
+```
+                mockups.json            themes.json
+                     │                       │
+                     ▼                       ▼
+        ┌────────────────────────────────────────────────────────┐
+        │  themes.mjs  (pure leaf: node builtins only)            │
+        │                                                        │
+        │  TOKEN contract        EFFECT contract                  │
+        │  TOKEN_KEYS/SPEC       EFFECT_SPEC / EFFECT_PATHS       │
+        │  GRAMMAR               EFFECT_DEFAULTS / EFFECT_VARS    │
+        │  checkToken            validateEffects                  │
+        │  validateTheme ──────► resolveEffects                   │
+        │  themeEntries          renderEffectDeclarations         │
+        │  renderThemeCss ─────► (per-theme blocks, preview)      │
+        │  pageTheme             EFFECTS_CSS  (static base layer) │
+        └───────────┬───────────┬──────────────┬──────────────┬──┘
+                    │           │              │              │
+              render.mjs   variants.mjs  components.mjs  theme-preview.mjs
+             (root index) (21 variants) (components.html)  (preview + effects)
+                    │           │              │              │
+                    └───────────┴──────┬───────┴──────────────┘
+                                       ▼
+                                 artifacts.mjs
+                        26-artifact map → generate / --check
+```
+
+**Acyclic invariant:** `themes.mjs` imports only `node:fs/promises` and `node:path` (themes.mjs:13-14). `render.mjs`, `variants.mjs`, `components.mjs` and `theme-preview.mjs` may import it; it can never import them back. No cycle is possible unless `themes.mjs` gains a relative import, which should stay a tested prohibition.
+
+### Per-page CSS layering (what "global effect layers" means)
+
+```
+  top layer   <dialog class="reader"> + ::backdrop      ← reader drawer; always above
+  z-50        .viewer                                  ← root index preview only
+  z-10        sticky bars (.filter-bar, .theme-bar)     ← stay crisp above texture
+  z-1         html::before / body::before / body::after ← effect overlays (pointer-events:none)
+  z-auto      page content (cards, rows, kit sections)
+```
+
+The overlay pseudo-elements are painted **above page content but below every positioned chrome element**, and the native `<dialog>` opened with `showModal()` lives in the **top layer**, above any `z-index`. That is the structural reason the reader drawer cannot be tinted by the overlays. The iframe on the root index is a separate document; no parent CSS crosses into it, so mockups stay untouched.
+
+---
+
+## Component Responsibilities
+
+| Component | Responsibility | Implementation today |
+|-----------|----------------|----------------------|
+| `themes.mjs` | Owns both vocabularies: token grammar, contrast matrix, theme listing, deterministic CSS. v2.1 adds the effect vocabulary and its renderer. | Pure leaf, 732 lines; single disk read in `loadThemes` |
+| `validateTheme(themeKey, tokens)` | Exact-set check over `TOKEN_KEYS`, then per-token grammar. v2.1 must allow the optional `effects` member and validate it. | themes.mjs:269-288 |
+| `renderThemeCss(manifest, themeFile)` | `:root` fallback from the default theme, then one `:root[data-theme="<key>"]` block per theme in manifest order. | themes.mjs:707-732 |
+| `themeEntries(manifest, themeFile)` | Manifest-ordered `{key,title,tokens}`; `tokens` is the whole theme entry object. | themes.mjs:663-673 |
+| `theme-preview.mjs` | The only page that switches themes at runtime; owns the 16-section kit and the router. | renderThemePreview at theme-preview.mjs:945-1004 |
+| `variants.mjs` | Per-theme static page; has its own dark palette, no theme engine today. | BASE_CSS at variants.mjs:22-57 |
+| `render.mjs` | Root catalogue; own palette, viewer, client router. | style block at render.mjs:155-240 |
+| `components.mjs` | Component index; own palette, filter, merged reader. | COMPONENTS_CSS at components.mjs:476-532 |
+| `artifacts.mjs` | The single 26-artifact map both `generate` and `--check` consume; already receives `themeFile`. | expectedArtifacts at artifacts.mjs:59-74 |
+| `validate.mjs` | Maps engine throws onto named THEME codes; already calls `validateTheme(key, themeFile.themes[key])` with the whole entry. | validate.mjs:507-561, call at :537 |
+
+---
+
+## Recommended Project Structure
+
+No new module is recommended. Everything fits inside the existing engine file plus the four page composers:
+
+```
+scripts/lib/
+├── themes.mjs          # MODIFIED: effect schema, validation, resolver, renderer, base layer
+├── theme-preview.mjs   # MODIFIED: 4 effect sections, effect strip rows, EFFECTS_CSS composition
+├── variants.mjs        # MODIFIED: page-theme effects injection
+├── render.mjs          # MODIFIED: default-theme effects injection
+├── components.mjs      # MODIFIED: default-theme effects injection
+├── artifacts.mjs       # MODIFIED: pass themeFile to the three renderers
+├── validate.mjs        # UNCHANGED: effects errors ride the existing THEME-01 call path
+├── reader.mjs          # UNCHANGED (or one exclusion line, see Layering)
+└── fixtures/
+    └── artifact-baseline.json   # RE-RECORDED once per reviewed byte event
+themes.json             # MODIFIED: optional `effects` per theme
+```
+
+**Structure rationale:** `themes.mjs` is the single owner of the design vocabulary. Splitting effects into `effects.mjs` would create a second grammar surface and a second import edge for every consumer; only consider it if the effect code pushes `themes.mjs` past ~1000 lines. `validate.mjs` needs no change because it already hands the whole theme entry to `validateTheme` (validate.mjs:537).
+
+---
+
+## Architectural Patterns
+
+### Pattern 1: Schema-as-data with one canonical flatten
+
+**What:** `EFFECT_SPEC` is a frozen nested literal (group → field → spec) mirroring `TOKEN_SPEC`/`GRAMMAR`. A single derived constant `EFFECT_PATHS` is the ordered flatten (e.g. `['box.style','box.shadow','box.corner','crt.scanlines',…]`), and `EFFECT_VARS[path]` maps each path to its CSS variable.
+
+**When to use:** Always for this engine. Every consumer (validator, CSS renderer, token strip, effect sections, tests) iterates `EFFECT_PATHS` and never `Object.keys()` of an authored object.
+
+**Trade-offs:** One extra derived constant, but it makes the "preview rows and CSS come from the same data" property structural instead of aspirational.
+
+**Example (proposed shape):**
+
+```js
+export const EFFECT_SPEC = Object.freeze({
+  box: Object.freeze({
+    style:  Object.freeze({ kind: 'enum', values: Object.freeze(['flat', 'outline', 'glow']), default: 'flat' }),
+    shadow: Object.freeze({ kind: 'strength', default: 0 }),
+    corner: Object.freeze({ kind: 'strength', default: 0 }),
+  }),
+  crt:    Object.freeze({ scanlines: /* strength */, glow: /* strength */, bloom: /* strength */ }),
+  grain:  Object.freeze({ noise: /* strength */, vignette: /* strength */ }),
+  motion: Object.freeze({ flicker: /* strength */, scanline: /* strength */, pulse: /* strength */ }),
+});
+// EFFECT_PATHS derived once, in literal order; EFFECT_VARS: 'box.shadow' -> '--kdfx-box-shadow'
+```
+
+Use **`--kdfx-`** as the effect namespace, not `--kd-fx-`. `themes.test.mjs:721` asserts each theme block has exactly **10** declarations starting `  --kd-`; a `--kd-fx-` name would silently break that contract or force it to be weakened. `--kdfx-` keeps "the token block emits exactly the ten token vars" literally true.
+
+### Pattern 2: Reject, never sanitise; resolve, then emit
+
+**What:** `validateEffects(themeKey, effects)` enforces the closed schema: plain object; only known groups; only known fields; enum values from the frozen list; strengths are finite numbers `0 <= n <= 1` with at most two decimals (`round2(n) === n`, reusing the exported `round2` at themes.mjs:368). Errors are `ThemeError` with effect-named messages (`theme "x" effect "box.shadow": expected a strength between 0 and 1 (got …)`).
+
+**Where it is called:** inside `validateTheme`, after token validation, when the entry has an `effects` member. Consequences:
+- `validateThemeFile` (themes.mjs:595) covers it with no signature change.
+- `renderThemeCss` (themes.mjs:726) covers it because it re-validates every entry.
+- `validate.mjs` covers it with **zero edits** (it passes the whole entry at :537), and the error lands in the existing `THEME-01-invalid-token` bucket. If a dedicated `THEME-05-effects-invalid` code is wanted, that is a separate contract change (bucket list, docs, tests) and should be a deliberate decision, not a side effect.
+
+`validateTheme` must change its exact-set rule from "exactly TOKEN_KEYS" to "exactly TOKEN_KEYS plus the optional `effects` member" (themes.mjs:275-285). This is unavoidable: `effects` lives inside the same per-theme object as the ten tokens.
+
+`resolveEffects(effects)` merges authored values over `EFFECT_DEFAULTS` by iterating `EFFECT_PATHS` (never `Object.assign` over authored keys), so prototype keys and unknown fields can never reach CSS.
+
+### Pattern 3: Effect declarations are fully self-contained variables
+
+**What:** `renderEffectDeclarations(effects, tokens)` emits one `--kdfx-*` declaration per `EFFECT_PATHS` entry, in order, plus derived colour variables baked from the theme's tokens (`--kdfx-accent`, `--kdfx-accent-alt`, `--kdfx-text`, `--kdfx-background`, `--kdfx-border`, `--kdfx-radius`).
+
+**Why:** Root `index.html`, `components.html` and the 21 `variants.html` pages never emit `--kd-*` token blocks; their palettes are page-local (`--bg`, `--panel`, `--radius`). If the effect layer referenced `var(--kd-accent)`, it would resolve to nothing there. Baking everything the layer needs into `--kdfx-*` makes **one base layer work on all 26 pages**. The derived colour vars are not authored and not part of the schema.
+
+**Enum values cannot branch in CSS.** A validated enum keyword (`glow`) cannot select a rule. Emit the keyword for display plus one `0|1` flag var per option (`--kdfx-box-style-glow: 1`, `--kdfx-box-style-outline: 0`), and let the base layer multiply flag × strength. If an enum is chosen so its keyword is itself a legal CSS value for the property used (e.g. `border-style: solid|dashed|none`), the flags are unnecessary; decide per field.
+
+**Injection safety:** the only authored strings that could reach CSS are enum values. Validate them against the closed list, then emit through a frozen `enumKey → CSS literal` table so the authored string is never concatenated into the stylesheet. Strengths are numbers.
+
+### Pattern 4: Page-theme resolution is one pure helper
+
+**What:**
+
+```js
+export function pageTheme(themeFile, key) {
+  return key !== undefined && Object.prototype.hasOwnProperty.call(themeFile.themes, key)
+    ? key
+    : themeFile.defaultTheme;
+}
+```
+
+Callers:
+- `variants.mjs` → `pageTheme(themeFile, entry.folder)` (a live theme always exists; the fallback covers tests and the seed defence).
+- `render.mjs`, `components.mjs` → `pageTheme(themeFile)` (default, `imperial_ui`).
+- `theme-preview.mjs` → unchanged runtime selection (`#theme/<key>` → `data-theme`; initial `:root` = default).
+
+**Import direction:** `themes.mjs` ← `{render, variants, components, theme-preview}.mjs` ← `artifacts.mjs`. Nothing imports back into `themes.mjs`. Passing `themeFile` down (rather than a pre-rendered CSS string) keeps the renderer's signature aligned with `renderThemePreview(manifest, themeFile)` and is the seam a future THEME-13 retrofit needs; passing a pre-rendered string from `artifacts.mjs` is the alternative with fewer imports but no future-proofing.
+
+**Signatures (all trailing, optional, backward compatible so the ~250 existing test calls keep working):**
+- `renderCatalogue(manifest, readmes = {}, themeFile)`
+- `renderComponentsHtml(index, readmes = {}, themeFile)`
+- `renderVariantsPage(manifest, entry, readmes = {}, referenceAssets = {}, themeFile)`
+
+`artifacts.mjs:64,67,71` are the only production call sites to update.
+
+### Pattern 5: Neutral emits nothing; per-theme blocks are complete
+
+Two rules that make the byte gate meaningful and the cascade correct:
+
+1. **Neutral → empty string.** If `resolveEffects` equals the defaults, `renderPageEffectCss` returns `''` and the page template must interpolate it with no stray newline (`effectCss ? `${effectCss}\n` : ''`). This is what lets the whole engine and all page wiring land with **zero artifact bytes changed** while no theme authors effects.
+2. **Complete per-theme blocks.** On the preview, once *any* theme declares a non-neutral effect, every `[data-theme]` block must declare *every* effect var (defaults for the rest). Otherwise switching from a themed theme to a neutral one leaves the previous theme's `--kdfx-*` values cascading from `:root`/the old block, and the visuals leak across themes. Gate on "any theme has effects" once, then emit complete sets for all.
+
+### Pattern 6: Preview sections and strip rows are one derivation
+
+`renderEffectStripRows()` and `renderEffectSections()` both walk `EFFECT_PATHS`, read `EFFECT_SPEC[group][field]` for kind/values/default, and use `EFFECT_VARS[path]` for names. Add four sections to `SECTION_ORDER` before `tokens` (`effects-box`, `effects-crt`, `effects-grain`, `effects-motion`); `contrast` stays last (pinned by theme-preview.test.mjs:632-635). Effect strip rows use `data-effect="<path>"`, **never `data-token`**:
+- theme-preview.test.mjs:226-244 asserts the token strip has exactly the 10 `data-token` rows.
+- the editor queries `.kit-editor-row input` and `initEditor` requires exactly 10 editor rows and 8 contrast rows (theme-preview.mjs:834); a shared attribute would break its wiring check.
+
+The demo samples are constant DOM across themes and are styled only through `var(--kdfx-*)`, so switching themes updates them with no JS. Numeric readouts can stay static default values (matching the token strip's existing "Values show the default theme" honesty); if per-theme readouts are wanted, bake a separate `KD_EFFECTS` map and update it in `apply()` (theme-preview.mjs:864-872) instead of extending `KD_THEMES`, which the editor's export path assumes is token-only.
+
+---
+
+## Data Flow
+
+### Build-time (Node)
+
+```
+themes.json entry { 10 tokens, effects? }
+  → validateTheme: exact token set (TOKEN_KEYS + optional effects) → token grammars → validateEffects
+  → resolveEffects: authored values over EFFECT_DEFAULTS, in EFFECT_PATHS order
+  → renderEffectDeclarations: --kdfx-* per path + derived colour vars from tokens
+  → pageTheme(themeFile, key): own theme else default
+  → { ':root { … }' single-theme pages | ':root' + 21 '[data-theme]' blocks preview }
+  → EFFECTS_CSS: one static base layer consuming only --kdfx-*
+  → page template (conditional interpolation, LF only)
+  → artifacts.mjs map → generate | --check (Buffer compare)
+```
+
+### Run-time (preview only)
+
+```
+#theme/<key> ──► pre-paint head script ──► data-theme on <html> ──► matching block
+                                                                    │
+select change ──► apply(key) ────────────────────────────────────────┤
+popstate      ──► apply(key)                                          ▼
+                                              --kdfx-* swap → base layer + effect
+                                              sections + strip recolor with no JS
+```
+
+The token editor writes inline `--kd-*` on `#kit` only; it does not re-derive `--kdfx-*` (baked at build time). Document that as a known limitation: live token edits retint the kit and badges immediately, effects follow the theme, not the edit.
+
+---
+
+## Layering and Readability Budget
+
+The base layer should be exactly four kinds of rules, in this order:
+
+| Layer | Selectors | Properties | Why |
+|-------|-----------|------------|-----|
+| Atmosphere | `html::before`, `body::before`, `body::after` | `position:fixed;inset:0;pointer-events:none;z-index:1`, gradients, `opacity`, one `transform`/`opacity` animation each | Covers "every element" visually without touching any element; three pseudos let scanline/grain/vignette/rolling band stay separate |
+| Box | `:where(article, section, aside, nav, header, footer, figure, table, pre, blockquote, .card, .row, .kit-card, .kit-btn, button, input, select, textarea)` | `box-shadow`, `border-radius`, `border-color` scaled by strength | Containers only; every inline span getting a shadow is visually wrong and paint-expensive |
+| Text | `body` (inherited) | `text-shadow` bounded to ≤2px blur | One rule reaches all text; inheritance does the rest |
+| Motion | the three pseudo-elements | `@keyframes` with fixed durations and var-driven amplitude | Strength 0 → amplitude 0 → no visible change; no duration math |
+
+**Readability guards (make them data, not prose):**
+
+- Export `EFFECT_CAPS` (max alpha/blur per family) and interpolate it into `EFFECTS_CSS`, so a test can read the same numbers the CSS uses.
+- A data test can reuse `contrastRatio`/`round2` (themes.mjs:457-461, :368) to blend text and background over the worst-case overlay alpha for every theme and assert the result stays ≥ 4.5:1 for body-text pairs. This is the honest proof that "bounded" actually preserves the existing contrast gate.
+- Explicit resets inside the reader (and viewer chrome): `.reader, .reader * { text-shadow:none; animation:none }` in the effect layer (or one line in `READER_CSS`). The drawer is top-layer so overlays already cannot tint it; the reset only stops inherited text treatment.
+- Motion is deliberately unguarded by `prefers-reduced-motion` (recorded milestone deviation). Keep every animation on `opacity`/`transform` only, and never animate `background-position` on a full-screen layer.
+
+---
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Effects on `body` via `filter`, `opacity` or `transform`
+
+**What people do:** `body { filter: contrast(...) }` or `body { opacity: .95 }` to tint everything.
+**Why it's wrong:** any of these creates a containing block for fixed descendants and a stacking context, which re-anchors the fixed viewer and the reader layout, and forces full-page repaints. It also changes what "fixed" means inside the page.
+**Do this instead:** pseudo-element overlays only; leave `body`'s own properties untouched.
+
+### Anti-Pattern 2: Text treatment on `*`
+
+**What people do:** `* { text-shadow: …; animation: … }`.
+**Why it's wrong:** every inline span gets its own shadow and its own animation instance; doubles shadows on nested elements, destroys readability and performance.
+**Do this instead:** one inherited rule on `body`; explicit reset for the reader.
+
+### Anti-Pattern 3: One base-layer copy per theme block
+
+**What people do:** emit the whole effect stylesheet inside every `[data-theme]` block.
+**Why it's wrong:** 21× duplicated rules, guaranteed drift between copies, and the rules only apply while that attribute matches.
+**Do this instead:** one static `EFFECTS_CSS`; per-theme blocks carry data (`--kdfx-*`) only.
+
+### Anti-Pattern 4: Incomplete neutral blocks when switching
+
+**What people do:** omit effect vars for themes without effects.
+**Why it's wrong:** custom properties inherit; the previous theme's values leak into the neutral theme.
+**Do this instead:** per-theme completeness rule (Pattern 5).
+
+### Anti-Pattern 4b: A second hand-written effect list in the preview
+
+**What people do:** type the 11 effect names again in the token strip.
+**Why it's wrong:** the strip silently drifts from the emitted CSS.
+**Do this instead:** derive both from `EFFECT_PATHS`; assert set equality in a test.
+
+### Anti-Pattern 5: Effect values fed into `--kd-*` tokens
+
+**What people do:** let effects override `--kd-background` or `--kd-text`.
+**Why it's wrong:** it contaminates the token contract and the contrast gate, and the editor/export would show values that are not the theme's.
+**Do this instead:** effects read tokens; tokens never read effects. The `--kd-*` set stays exactly ten.
+
+### Anti-Pattern 6: `prefers-reduced-motion` guard in the effect layer
+
+**What people do:** add the media query out of habit.
+**Why it's wrong:** v2.1 explicitly accepts the deviation; a half-guard makes the contract ambiguous and the tests contradictory. (`READER_CSS` keeps its own transition guard at reader.mjs:67-73; that is a different layer.)
+**Do this instead:** none in `EFFECTS_CSS`; assert its absence.
+
+### Anti-Pattern 7: Styling the iframe / reaching into mockups
+
+**What:** trying to texture the previewed mockup.
+**Why:** it is a separate document; parent CSS cannot cross it, and editing mockups violates the non-destructive constraint.
+**Instead:** effects live on the catalogue page around the frame.
+
+---
+
+## Integration Points
+
+### Internal Boundaries (new vs modified, explicit)
+
+| Boundary | Status | Change | Depends on |
+|----------|--------|--------|------------|
+| `themes.mjs` effect vocabulary | **NEW** | `EFFECT_SPEC`, `EFFECT_PATHS`, `EFFECT_VARS`, `EFFECT_DEFAULTS`, `EFFECT_CAPS`, `EFFECTS_CSS` | none (leaf) |
+| `themes.mjs` functions | **NEW** | `validateEffects`, `resolveEffects`, `isNeutralEffects`, `renderEffectDeclarations`, `pageTheme`, `renderPageEffectCss` | vocabulary |
+| `themes.mjs` functions | **MODIFIED** | `validateTheme` (allow + validate `effects`), `renderThemeBlock` (append declarations), `renderThemeCss` (completeness gate), `themeEntries` (expose resolved effects if consumers want it) | above |
+| `theme-preview.mjs` | **MODIFIED** | `SECTION_ORDER` 16→20, headings/notes, sample renderers, strip rows, `EFFECTS_CSS` composition, optional `KD_EFFECTS` readout | themes.mjs |
+| `variants.mjs` | **MODIFIED** | 5th `themeFile` param; conditional effect CSS before `READER_CSS` (variants.mjs:179-182) | themes.mjs |
+| `render.mjs` | **MODIFIED** | 3rd `themeFile` param; conditional effect CSS before `READER_CSS` (render.mjs:239) | themes.mjs |
+| `components.mjs` | **MODIFIED** | 3rd `themeFile` param; conditional effect CSS before `READER_CSS` (components.mjs:967-970) | themes.mjs |
+| `artifacts.mjs` | **MODIFIED** | Pass `themeFile` at :64, :67, :71 | all renderers |
+| `validate.mjs` | **UNCHANGED** | Effects errors surface through the existing `validateTheme` call (:537) as THEME-01 | themes.mjs |
+| `reader.mjs` | **UNCHANGED** | Reader keeps its own motion guard; effect exclusion can live in `EFFECTS_CSS` | — |
+| `themes.json` | **MODIFIED** | Optional `effects` authored for the 21 live themes | vocabulary |
+| `themes.data.test.mjs` | **MODIFIED** | :167 must become `[...TOKEN_KEYS, 'effects']` (or conditional) once effects are authored | themes.json |
+| `theme-preview.test.mjs` | **MODIFIED** | section count/order, token-strip row count, DOM-equality normalisation | preview |
+| `themes.test.mjs` | **MODIFIED** | block-declaration assertion stays valid only with the `--kdfx-` namespace; add effect grammar/bounds/determinism tables | engine |
+| `fixtures/artifact-baseline.json` | **MODIFIED** | Re-recorded once per reviewed byte event | all |
+
+### External Services
+
+None. Static Pages hosting, no server, no network at generation time.
+
+---
+
+## Suggested Build Order (with the byte-gate regression proof)
+
+The gate is `node scripts/catalog.mjs generate --check` (26 artifacts) plus the SHA-256 baseline test (`KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs` only when re-recording). The ordering principle: **each step's artifact delta is either empty or exactly one attributable family**, so a re-record can only ever be justified by the step that caused it.
+
+| Step | Work | Expected artifact delta | Gate |
+|------|------|-------------------------|------|
+| 0 | Record the starting state: `validate --strict`, `generate --check`, full suite, note the baseline `sourceCommit` | none | green before any change |
+| 1 | **Engine vocabulary + validation** in `themes.mjs`: `EFFECT_SPEC/PATHS/VARS/DEFAULTS`, `validateEffects`, `resolveEffects`, `pageTheme`; extend `validateTheme`'s set rule. Unit tables: every enum value, 0/1 bounds, negatives, >1, NaN, strings, 3 decimals, unknown group/field, `__proto__` key, missing group. | **∅** (no renderer change) | `generate --check` 26/26; baseline test passes unmodified |
+| 2 | **Declaration renderer + preview block wiring**, gated on non-neutral: `renderEffectDeclarations`, `renderThemeBlock` append, completeness rule. No theme authors effects yet. | **∅** (neutral emits nothing) | `generate --check` 26/26; determinism: double render + reversed JSON key order equal |
+| 3 | **Base layer + preview surfaces**: `EFFECTS_CSS` (built from `EFFECT_CAPS`), four sections, strip rows, `EFFECTS_CSS` composed between `renderThemeCss` and `KIT_CSS` (theme-preview.mjs:952). | exactly `theme-preview.html` | re-record baseline for that one path after reviewing the diff; `generate --check` 26/26 |
+| 4 | **Single-theme page wiring**: `variants.mjs` first, then `render.mjs` + `components.mjs`, then `artifacts.mjs` call sites. Still no authored effects. | **∅** (this is the point: complete wiring must not move one byte) | `generate --check` 26/26; baseline unmodified |
+| 5 | **Author effects**: add `effects` to all 21 entries in `themes.json`. `validate --strict` must stay 0 errors. | **24 HTML artifacts** (theme-preview, 21 variants, index, components); `catalogue.json` and `components.json` **byte-identical** | re-record baseline; review the diff names exactly 24 changed paths + 2 unchanged; determinism again |
+| 6 | **Acceptance**: browser UAT (reader drawer readable and undimmed, viewer/iframe untouched, filter bar, theme switch all 21, editor still wired, Back/Forward), grep proof no `prefers-reduced-motion` in `EFFECTS_CSS`, contrast-under-overlay test green, baseline re-recorded with a `sourceCommit`-only diff | ∅ | full suite + `validate --strict` + `generate --check` |
+
+**Why this order:** the schema (1) can be proven inert before any CSS exists; the renderer (2) can be proven inert before any theme authors data; the preview (3) is the only page that must change to demonstrate the feature; the other pages (4) are proven correctly wired precisely by *not* changing bytes; authoring (5) is the single event that changes the 24 expected artifacts; acceptance (6) pins the result. Any step that changes artifacts it was not predicted to change is a regression, not a re-record.
+
+**Regression-proof checklist for every re-record:**
+- The diff names exactly the predicted paths.
+- `catalogue.json` and `components.json` are byte-identical.
+- Double render and reversed-key-order render are byte-equal.
+- CRLF/BOM `themes.json` load produces identical CSS (the existing themes.test.mjs:818-820 pattern).
+- The re-record is a reviewed refresh, never a weakened test (byte-baseline.test.mjs:80 discipline).
+
+---
+
+## Sources
+
+- `scripts/lib/themes.mjs` (token contract, `validateTheme` :269, `round2` :368, `themeEntries` :663, `renderThemeBlock` :692, `renderThemeCss` :707, pure-leaf imports :13-14)
+- `scripts/lib/theme-preview.mjs` (`SECTION_ORDER` :33, `renderTokenStrip` :301, router body :622, `renderThemePreview` :945, CSS composition :952)
+- `scripts/lib/variants.mjs` (`BASE_CSS` :22, style emission :179-182)
+- `scripts/lib/render.mjs` (style block :155-240, client router :311-590)
+- `scripts/lib/components.mjs` (`COMPONENTS_CSS` :476, `renderComponentsHtml` :851, style emission :967-970)
+- `scripts/lib/artifacts.mjs` (`expectedArtifacts` :59-74)
+- `scripts/lib/validate.mjs` (`collectThemeFindings` :507, `validateTheme` call :537)
+- `scripts/lib/reader.mjs` (drawer CSS :28-43, reduced-motion transition guard :67-73)
+- `scripts/lib/themes.test.mjs` (:713-726 ten `--kd-` lines per block, determinism :775-820)
+- `scripts/lib/themes.data.test.mjs` (:167 exact theme entry keys)
+- `scripts/lib/theme-preview.test.mjs` (:226-244 ten token rows, :246 sixteen sections, :632-635 contrast last)
+- `scripts/lib/byte-baseline.test.mjs` (baseline fixture discipline, :80 refresh note)
+- `.planning/PROJECT.md` (v2.1 milestone goal and target features)
+
+---
+
+*Architecture research for: v2.1 Theme Effects*
+*Researched: 2026-12-09*
