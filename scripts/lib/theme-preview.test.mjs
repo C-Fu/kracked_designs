@@ -8,6 +8,8 @@ import {
   renderThemePreview,
   SECTION_ORDER,
   KIT_CSS,
+  EFFECT_DEMO_CSS,
+  formatEffectValue,
   effectiveTokens,
   exportJsonEntry,
   exportCssBlock,
@@ -26,6 +28,11 @@ import {
   GRAMMAR,
   THEME_GRAMMAR_JS,
   THEME_CONTRAST_JS,
+  EFFECT_PATHS,
+  EFFECT_VARS,
+  EFFECT_CAPS,
+  EFFECT_SPEC,
+  resolveEffects,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { SHARED_LINK_CSS } from './reader.mjs';
@@ -74,6 +81,22 @@ const fixtureManifest = {
 const fixtureThemeFile = {
   defaultTheme: 'demo_ui',
   themes: { demo_ui: FIXTURE_TOKENS, second_ui: FIXTURE_TOKENS },
+};
+
+/** Effect-bearing fixture theme file: the default theme authors every family. */
+const EFFECT_TOKENS = Object.freeze({
+  ...FIXTURE_TOKENS,
+  effects: Object.freeze({
+    box: Object.freeze({ style: 'bevel', corner: 'rounded' }),
+    crt: Object.freeze({ scanlines: 0.5, glow: 0.25, bloom: 0.1 }),
+    grain: Object.freeze({ noise: 0.08, vignette: 0.25 }),
+    motion: Object.freeze({ kind: 'roll', intensity: 0.5 }),
+  }),
+});
+
+const effectFixtureThemeFile = {
+  defaultTheme: 'demo_ui',
+  themes: { demo_ui: EFFECT_TOKENS, second_ui: FIXTURE_TOKENS },
 };
 
 /** A second full token set (light, serif) that also passes the contrast matrix. */
@@ -241,6 +264,81 @@ test('token strip renders 10 rows in schema order', () => {
     );
   }
   assert.ok(!tokensSection.includes('<button'), 'no copy button in the token strip');
+});
+
+/** The applied cap text for one path, re-derived from the engine tables. */
+function expectedCap(path) {
+  const [family, field] = path.split('.');
+  const spec = EFFECT_SPEC[family][field];
+  if (spec.kind === 'enum') return spec.values.join('|');
+  const cap = EFFECT_CAPS[path];
+  if (cap.alpha !== undefined) return `\u2264 ${cap.alpha}`;
+  if (cap.blurPx !== undefined) return `\u2264 ${cap.blurPx}px`;
+  return `\u2264 ${cap.opacitySwing} swing \u00b7 ${cap.maxHz} Hz`;
+}
+
+test('effects strip: nine data-effect rows in engine order with engine-derived text', () => {
+  const html = render(effectFixtureThemeFile);
+  const start = html.indexOf('id="effects-strip-title"');
+  assert.ok(start !== -1, 'strip renders inside the tokens section');
+  const strip = html.slice(start, html.indexOf('</section>', start));
+  const rows = [...strip.matchAll(/<div class="kit-effect" data-effect="([^"]+)">([\s\S]*?)<\/div>/g)];
+  assert.deepEqual(rows.map((m) => m[1]), [...EFFECT_PATHS], 'document order equals EFFECT_PATHS');
+  assert.equal(rows.length, EFFECT_PATHS.length);
+  const resolved = resolveEffects(effectFixtureThemeFile.defaultTheme, EFFECT_TOKENS.effects);
+  for (const [, path, body] of rows) {
+    const [family, field] = path.split('.');
+    assert.ok(!body.includes('data-token'), `${path} is not a token row`);
+    const value = /<code class="kit-effect-value" data-effect-value="[^"]+">([^<]*)<\/code>/.exec(body);
+    assert.equal(value[1], formatEffectValue(path, resolved[family][field]), `${path} value`);
+    const cap = /<span class="kit-effect-cap">([^<]*)<\/span>/.exec(body);
+    assert.equal(cap[1], expectedCap(path), `${path} cap`);
+    assert.ok(body.includes(`<code class="kit-effect-var">${EFFECT_VARS[path]}</code>`), `${path} var`);
+  }
+  const tokensStart = html.indexOf('id="tokens"');
+  const tokensSection = html.slice(tokensStart, html.indexOf('</section>', tokensStart));
+  assert.deepEqual(
+    [...tokensSection.matchAll(/data-token="([^"]+)"/g)].map((m) => m[1]),
+    [...TOKEN_KEYS],
+    'the ten token rows stay intact',
+  );
+
+  const script = routeScript(html);
+  const baked = JSON.parse(scriptLine(script, 'var KD_EFFECTS = ').slice('var KD_EFFECTS = '.length, -1));
+  const entries = themeEntries(fixtureManifest, effectFixtureThemeFile);
+  assert.deepEqual(Object.keys(baked), entries.map((e) => e.key), 'manifest order');
+  for (const entry of entries) {
+    const fresh = resolveEffects(entry.key, entry.tokens.effects);
+    for (const path of EFFECT_PATHS) {
+      const [family, field] = path.split('.');
+      assert.equal(baked[entry.key][path], formatEffectValue(path, fresh[family][field]), `${entry.key}/${path}`);
+    }
+  }
+
+  assert.equal(countOf(html, 'querySelectorAll("[data-effect-value]")'), 1, 'readouts collected once');
+  const body = routeScript(html);
+  const apply = functionSource(body, 'apply');
+  assert.equal(countOf(apply, 'updateEffects(next)'), 1, 'one updateEffects call, from apply');
+  assert.equal(countOf(body, 'updateEffects(next)'), 1);
+  assert.ok(
+    apply.indexOf('updateEffects(next)') > apply.indexOf('setAttribute("data-theme")'),
+    'readout update follows the theme write',
+  );
+  const updater = functionSource(body, 'updateEffects');
+  for (const banned of [
+    'innerHTML',
+    'insertAdjacentHTML',
+    'outerHTML',
+    'document.write',
+    'history.',
+    'focus(',
+    'scrollTo',
+    'dispatchEvent',
+  ]) {
+    assert.equal(countOf(updater, banned), 0, banned);
+  }
+  assert.ok(updater.includes('textContent'), 'writes text through textContent');
+  assert.ok(updater.includes('getAttribute("data-effect-value")'), 'reads the path attribute');
 });
 
 test('sixteen sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {

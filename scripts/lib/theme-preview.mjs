@@ -24,6 +24,12 @@ import {
   round2,
   THEME_GRAMMAR_JS,
   THEME_CONTRAST_JS,
+  EFFECT_PATHS,
+  EFFECT_VARS,
+  EFFECT_CAPS,
+  EFFECT_SPEC,
+  EFFECTS_CSS,
+  resolveEffects,
 } from './themes.mjs';
 import { inlineScript, SHARED_LINK_CSS } from './reader.mjs';
 import { esc } from './html.mjs';
@@ -288,6 +294,46 @@ html{scroll-padding-top:64px}
 }
 ${SHARED_LINK_CSS}`;
 
+/**
+ * Preview-only stylesheet for the effect surfaces. A second constant, never
+ * concatenated into KIT_CSS: token and effect variables only, no keyframes of
+ * its own (the motion sample reuses EFFECTS_CSS's shared set), no asset.
+ */
+export const EFFECT_DEMO_CSS = `.kit-effects-wrap{display:grid;gap:8px;margin-top:16px;min-width:0}
+.kit-effects-title{margin:0;font-size:14px;font-weight:600;line-height:1.5}
+.kit-effects{display:grid;gap:0;margin:0}
+.kit-effect{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--kd-border);min-width:0}
+.kit-effect dt{display:flex;align-items:center;gap:8px;min-width:0}
+.kit-effect dd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 0 auto;min-width:0}
+.kit-effect-name{font-size:12px;overflow-wrap:anywhere}
+.kit-effect-value{font-size:14px;font-family:var(--kd-font-mono);overflow-wrap:anywhere}
+.kit-effect-cap{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-effect-var{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-fx-readout{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;font-size:12px;color:var(--kd-text-muted);min-width:0}
+.kit-fx-readout-item{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.kit-fx-readout code{font-size:12px;font-family:var(--kd-font-mono)}
+@media (max-width:640px){
+.kit-effect{flex-direction:column;align-items:flex-start}
+.kit-effect dd{margin-left:0;width:100%}
+}`;
+
+/** The canonical display form of one resolved effect value (engine kind decides). */
+export function formatEffectValue(path, value) {
+  const [family, field] = path.split('.');
+  return EFFECT_SPEC[family][field].kind === 'enum' ? value : String(round2(value));
+}
+
+/** The applied cap text for one path, derived from EFFECT_SPEC/EFFECT_CAPS only. */
+function capLabel(path) {
+  const [family, field] = path.split('.');
+  const spec = EFFECT_SPEC[family][field];
+  if (spec.kind === 'enum') return spec.values.join('|');
+  const cap = EFFECT_CAPS[path];
+  if (cap.alpha !== undefined) return `\u2264 ${cap.alpha}`;
+  if (cap.blurPx !== undefined) return `\u2264 ${cap.blurPx}px`;
+  return `\u2264 ${cap.opacitySwing} swing \u00b7 ${cap.maxHz} Hz`;
+}
+
 /** One sample element per token: swatch for colours/radius, specimen for fonts. */
 function renderTokenSample(token) {
   if (token === 'fontSans' || token === 'fontMono') {
@@ -297,8 +343,8 @@ function renderTokenSample(token) {
   return `<span class="kit-swatch kit-swatch-${token}" aria-hidden="true"></span>`;
 }
 
-/** The ten-row token strip (D-03): engine names, default values, no buttons. */
-function renderTokenStrip(defaultTokens) {
+/** The ten-row token strip (D-03) plus the Effects parameter strip (D-02). */
+function renderTokenStrip(defaultTokens, defaultEffects) {
   const rows = TOKEN_KEYS.map(
     (token) => `<div class="kit-token" data-token="${token}">
   <dt><code class="kit-token-name">${esc(CSS_VARS[token])}</code></dt>
@@ -306,10 +352,28 @@ function renderTokenStrip(defaultTokens) {
     <code class="kit-token-value">${esc(canonicalTokenValue(token, defaultTokens[token]))}</code></dd>
 </div>`,
   ).join('\n');
+  const effectRows = EFFECT_PATHS.map((path) => {
+    const [family, field] = path.split('.');
+    return `<div class="kit-effect" data-effect="${esc(path)}">
+  <dt><code class="kit-effect-name">${esc(path)}</code></dt>
+  <dd>
+    <code class="kit-effect-value" data-effect-value="${esc(path)}">${esc(formatEffectValue(path, defaultEffects[family][field]))}</code>
+    <span class="kit-effect-cap">${esc(capLabel(path))}</span>
+    <code class="kit-effect-var">${esc(EFFECT_VARS[path])}</code>
+  </dd>
+</div>`;
+  }).join('\n');
   return `<dl class="kit-tokens">
 ${rows}
 </dl>
-<p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>`;
+<p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>
+<div class="kit-effects-wrap">
+  <h3 class="kit-effects-title" id="effects-strip-title">Effect parameters</h3>
+  <p class="kit-note" id="effects-strip-note">Resolved value, applied cap and emitted variable per path. Values follow the active theme.</p>
+  <dl class="kit-effects" aria-labelledby="effects-strip-title" aria-describedby="effects-strip-note">
+${effectRows}
+  </dl>
+</div>`;
 }
 
 /**
@@ -520,10 +584,10 @@ ${fields}
 </details>`;
 }
 
-function renderSection(id, defaultTokens, contrastDemo) {
+function renderSection(id, defaultTokens, defaultEffects, contrastDemo) {
   const demo =
     id === 'tokens'
-      ? renderTokenStrip(defaultTokens)
+      ? renderTokenStrip(defaultTokens, defaultEffects)
       : id === 'editor'
         ? renderEditorSection(defaultTokens)
         : id === 'contrast'
@@ -640,6 +704,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
   control.hidden = false;
 
   var rows = document.querySelectorAll(".kit-contrast-row");
+  var effectValues = document.querySelectorAll("[data-effect-value]");
   var kit = document.getElementById("kit");
   var editorSection = document.getElementById("editor");
   var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
@@ -712,6 +777,24 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
       badge.classList.toggle("kit-contrast-pass", pass);
       badge.classList.toggle("kit-contrast-fail", !pass);
       badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
+  function updateEffects(key) {
+    if (effectValues.length === 0) {
+      return;
+    }
+    var current = KD_EFFECTS[key] || null;
+    var fallback = KD_EFFECTS[def] || null;
+    for (var e = 0; e < effectValues.length; e++) {
+      var path = effectValues[e].getAttribute("data-effect-value");
+      var value = current ? current[path] : undefined;
+      if (value === undefined && fallback) {
+        value = fallback[path];
+      }
+      if (typeof value === "string") {
+        effectValues[e].textContent = value;
+      }
     }
   }
 
@@ -865,6 +948,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
+    updateEffects(next);
     syncEditor(next);
     if (select.value !== next) {
       select.value = next;
@@ -917,14 +1001,23 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
  */
 function renderThemeRouteScript(entries) {
   const themes = {};
+  const effects = {};
   for (const entry of entries) {
     themes[entry.key] = Object.fromEntries(
       TOKEN_KEYS.map((token) => [token, canonicalTokenValue(token, entry.tokens[token])]),
+    );
+    const resolved = resolveEffects(entry.key, entry.tokens.effects);
+    effects[entry.key] = Object.fromEntries(
+      EFFECT_PATHS.map((path) => {
+        const [family, field] = path.split('.');
+        return [path, formatEffectValue(path, resolved[family][field])];
+      }),
     );
   }
   const kinds = Object.fromEntries(TOKEN_KEYS.map((token) => [token, TOKEN_SPEC[token].kind]));
   const data = [
     `var KD_THEMES = ${JSON.stringify(themes)};`,
+    `var KD_EFFECTS = ${JSON.stringify(effects)};`,
     `var KD_TOKEN_KEYS = ${JSON.stringify(TOKEN_KEYS)};`,
     `var KD_CSS_VARS = ${JSON.stringify(CSS_VARS)};`,
     `var KD_KINDS = ${JSON.stringify(kinds)};`,
@@ -948,8 +1041,9 @@ export function renderThemePreview(manifest, themeFile) {
   }
   const entries = themeEntries(manifest, themeFile);
   const defaultTokens = themeFile.themes[themeFile.defaultTheme];
+  const defaultEffects = resolveEffects(themeFile.defaultTheme, defaultTokens.effects);
   const contrastDemo = renderContrastSection(entries, defaultTokens);
-  const css = `${renderThemeCss(manifest, themeFile)}\n${KIT_CSS}`;
+  const css = `${renderThemeCss(manifest, themeFile)}\n${EFFECTS_CSS}\n${KIT_CSS}\n${EFFECT_DEMO_CSS}`;
   const headScript = renderThemeHeadScript(entries.map((entry) => entry.key));
   const options = entries
     .map(
@@ -957,7 +1051,7 @@ export function renderThemePreview(manifest, themeFile) {
         `<option value="${esc(entry.key)}"${entry.key === themeFile.defaultTheme ? ' selected' : ''}>${esc(entry.title)}</option>`,
     )
     .join('\n');
-  const sections = SECTION_ORDER.map((id) => renderSection(id, defaultTokens, contrastDemo)).join('\n');
+  const sections = SECTION_ORDER.map((id) => renderSection(id, defaultTokens, defaultEffects, contrastDemo)).join('\n');
 
   return `<!doctype html>
 <html lang="en" data-theme="${esc(themeFile.defaultTheme)}">
