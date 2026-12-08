@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 import {
   assemblePrompt,
@@ -199,4 +200,23 @@ test('cli: valid invocation prints the golden line plus one newline', async () =
   const { code, stdout } = await runCli(['--subject', 'a sleep tracker']);
   assert.equal(code, 0);
   assert.equal(stdout, `${GOLDEN_DEFAULT}\n`);
+});
+
+// (21) Drift: the README documents the helper and its example cannot silently diverge
+test('drift: README example output and core phrase-table clauses match the module', async () => {
+  const readme = await readFile(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /node scripts\/prompt\.mjs --subject/);
+  assert.ok(
+    readme.includes(assemblePrompt({ subject: 'a sleep tracker', density: 'consumer' })),
+    'README must show the exact consumer example output',
+  );
+  for (const clause of [
+    'one page html mockup',
+    'lots of negative space',
+    'some interactivity',
+    'clear separation between UI components',
+    'for AI reference',
+  ]) {
+    assert.ok(readme.toLowerCase().includes(clause.toLowerCase()), `README must still contain: ${clause}`);
+  }
 });

@@ -66,6 +66,13 @@ output in a predictable way.
 
 > *Generate a one page html mockup for **\<subject\>**, **\<density\>**, **\<preserve what\>**, with **\<interactivity\>**, and **clear separation between UI components for AI reference**.*
 
+The formula can be assembled by the zero-dependency helper `node scripts/prompt.mjs`:
+
+```bash
+node scripts/prompt.mjs --subject "a sleep tracker" --density consumer
+Generate a one page html mockup for a sleep tracker, whether it's personal/consumer/home (lots of negative space) or enterprise. Preserve colour/style/everything else necessary to show UI components. Have some interactivity, and clear separation between UI components for AI reference.
+```
+
 ### The phrases and what they do
 
 | Phrase | Effect | Example |
