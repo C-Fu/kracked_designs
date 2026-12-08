@@ -58,7 +58,17 @@ ${MARKDOWN_CSS}
   @starting-style{
     .reader[open] .reader-panel{transform:translateX(100%)}
   }
-}`;
+}
+.reader-toc{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.reader-toc-summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--text);cursor:pointer}
+.reader-toc-summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-nav{padding:0 0 8px}
+.reader-toc-list{margin:0;padding:0;list-style:none}
+.reader-toc-list .reader-toc-list{padding-left:16px}
+.reader-toc-link{display:block;padding:4px 16px;font-size:14px;font-weight:400;line-height:1.5;color:var(--dim);text-decoration:none;border-left:2px solid transparent}
+.reader-toc-link:hover{color:var(--text);text-decoration:underline}
+.reader-toc-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
+.reader-toc-link[aria-current="location"]{color:var(--text);border-left-color:var(--accent)}`;
 
 /**
  * The one drawer shell emitted per page.
@@ -258,6 +268,60 @@ export function parseHash(hash, byFolder) {
 }
 
 /**
+ * TOC entries from a heading collection - h2-h4 only, in document order.
+ *
+ * Self-contained ES5 on purpose: its exact source ships inside READER_CORE_JS
+ * (`readerTocEntries.toString()`), so the unit table proves the shipped text.
+ * A heading with no id is skipped; an empty label falls back to the id.
+ *
+ * @param {ArrayLike<{ tagName: string, id: string, textContent: string }>} headings
+ * @returns {Array<{ level: number, id: string, text: string }>}
+ */
+export function readerTocEntries(headings) {
+  var entries = [];
+  for (var i = 0; i < headings.length; i++) {
+    var heading = headings[i];
+    var tag = heading.tagName || "";
+    if (tag !== "H2" && tag !== "H3" && tag !== "H4") continue;
+    var id = heading.id || "";
+    if (!id) continue;
+    var text = (heading.textContent || "").trim() || id;
+    entries.push({ level: Number(tag.charAt(1)), id: id, text: text });
+  }
+  return entries;
+}
+
+/**
+ * Nest TOC entries by heading level: level k nests under the nearest
+ * preceding entry with a smaller level (a level skip nests directly).
+ *
+ * @param {Array<{ level: number, id: string, text: string }>} entries
+ * @returns {Array<{ entry: object, children: Array }>}
+ */
+export function readerTocNest(entries) {
+  var roots = [];
+  var stack = [];
+  for (var i = 0; i < entries.length; i++) {
+    var node = { entry: entries[i], children: [] };
+    while (stack.length && stack[stack.length - 1].entry.level >= entries[i].level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+
+/**
+ * The TOC <details> open rule: open for one through ten entries.
+ *
+ * @param {number} count
+ * @returns {boolean}
+ */
+export function readerTocOpen(count) {
+  return count >= 1 && count <= 10;
+}
+
+/**
  * Drawer behaviour - one IIFE: trigger delegation, open/close, template clone,
  * header derivation, the single drawer history writer and focus save/restore.
  */
@@ -272,6 +336,9 @@ export const READER_CORE_JS = String.raw`(function () {
   if (typeof dialog.showModal !== "function") return;
 
   ${parseHash.toString()}
+  ${readerTocEntries.toString()}
+  ${readerTocNest.toString()}
+  ${readerTocOpen.toString()}
 
   var templates = Object.create(null);
   var nodes = document.querySelectorAll("template[data-readme]");
@@ -286,6 +353,10 @@ export const READER_CORE_JS = String.raw`(function () {
   var pointerOnDialog = false;
   var currentKey = "";
   var currentSection = "";
+  var tocEl = null;
+  var tocLinks = [];
+  var tocHeadings = [];
+  var tocObserver = null;
 
   function pushSurface(entry) { stack.push(entry); }
   function popSurface() { return stack.pop(); }
@@ -403,6 +474,7 @@ export const READER_CORE_JS = String.raw`(function () {
     for (var j = 0; j < targets.length; j++) {
       if (targets[j].id === section) {
         targets[j].scrollIntoView({ block: "start" });
+        activateTocForSection(section);
         return;
       }
     }
@@ -417,7 +489,99 @@ export const READER_CORE_JS = String.raw`(function () {
     body.insertBefore(notice, body.firstChild);
   }
 
+  function buildToc(key) {
+    var headings = body.querySelectorAll("h2, h3, h4");
+    var entries = readerTocEntries(headings);
+    if (entries.length === 0) return;
+    var headingById = Object.create(null);
+    for (var h = 0; h < headings.length; h++) {
+      if (headings[h].id) headingById[headings[h].id] = headings[h];
+    }
+    var details = document.createElement("details");
+    details.className = "reader-toc";
+    details.open = readerTocOpen(entries.length);
+    var summary = document.createElement("summary");
+    summary.className = "reader-toc-summary";
+    summary.textContent = "Contents (" + entries.length + ")";
+    details.appendChild(summary);
+    var nav = document.createElement("nav");
+    nav.className = "reader-toc-nav";
+    nav.setAttribute("aria-label", "README sections");
+    details.appendChild(nav);
+
+    function renderList(items, parent) {
+      var list = document.createElement("ul");
+      list.className = "reader-toc-list";
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.className = "reader-toc-link";
+        link.setAttribute("href", routeUrl(key, items[i].entry.id));
+        link.textContent = items[i].entry.text;
+        item.appendChild(link);
+        tocLinks.push(link);
+        tocHeadings.push(headingById[items[i].entry.id]);
+        if (items[i].children.length) renderList(items[i].children, item);
+        list.appendChild(item);
+      }
+      parent.appendChild(list);
+    }
+
+    renderList(readerTocNest(entries), nav);
+    body.insertBefore(details, body.firstChild);
+    tocEl = details;
+  }
+
+  function activateToc(index) {
+    for (var i = 0; i < tocLinks.length; i++) tocLinks[i].removeAttribute("aria-current");
+    if (index >= 0 && tocLinks[index]) tocLinks[index].setAttribute("aria-current", "location");
+  }
+
+  function observeToc() {
+    if (typeof IntersectionObserver !== "function" || tocHeadings.length === 0) return;
+    tocObserver = new IntersectionObserver(function () {
+      if (!tocObserver) return;
+      var rootTop = body.getBoundingClientRect().top;
+      var band = body.clientHeight * 0.3;
+      var first = -1;
+      var above = -1;
+      for (var i = 0; i < tocHeadings.length; i++) {
+        if (!tocHeadings[i]) continue;
+        var rect = tocHeadings[i].getBoundingClientRect();
+        var relTop = rect.top - rootTop;
+        if (rect.bottom - rootTop > 0 && relTop < band && first < 0) first = i;
+        if (relTop <= 0) above = i;
+      }
+      activateToc(first >= 0 ? first : above);
+    }, { root: body, rootMargin: "0px 0px -70% 0px", threshold: 0 });
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i]) tocObserver.observe(tocHeadings[i]);
+    }
+  }
+
+  function activateTocForSection(section) {
+    if (!tocObserver) return;
+    for (var i = 0; i < tocHeadings.length; i++) {
+      if (tocHeadings[i] && tocHeadings[i].id === section) {
+        activateToc(i);
+        return;
+      }
+    }
+  }
+
+  function teardownReaderUi() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocEl && tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    tocLinks = [];
+    tocHeadings = [];
+  }
+
   function openReader(key, section, trigger, mode) {
+    teardownReaderUi();
     if (!dialog.open) lastFocus = trigger || document.activeElement;
     var tpl = templates[key];
     var raw = tpl ? tpl.getAttribute("data-readme-raw") : (trigger ? trigger.getAttribute("href") : "");
@@ -431,6 +595,8 @@ export const READER_CORE_JS = String.raw`(function () {
         renderEmpty(raw);
       } else {
         state = "content";
+        buildToc(key);
+        observeToc();
       }
     } else {
       state = "missing";
@@ -456,6 +622,7 @@ export const READER_CORE_JS = String.raw`(function () {
   function closeSurface() {
     if (!dialog.open) return;
     dialog.close();
+    teardownReaderUi();
     popSurface();
     unlockScroll();
     var target = lastFocus;

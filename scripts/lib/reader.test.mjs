@@ -11,6 +11,9 @@ import {
   READER_CORE_JS,
   README_ROUTE_JS,
   parseHash,
+  readerTocEntries,
+  readerTocNest,
+  readerTocOpen,
   loadReadmeCorpus,
   readmeTitle,
   readmeTemplateEntries,
@@ -123,11 +126,27 @@ test('READER_CSS: tables and pre scroll locally, long strings wrap', () => {
   assert.match(READER_CSS, /\.reader-body\{overflow-wrap:break-word\}/);
 });
 
-test('READER_CSS: entry-only motion gated on reduced motion, accent never used', () => {
+test('READER_CSS: entry-only motion gated on reduced motion, accent allowlisted (D-01, D-02)', () => {
   assert.ok(READER_CSS.includes('@media (prefers-reduced-motion: no-preference)'));
   assert.ok(READER_CSS.includes('@starting-style'));
   assert.ok(READER_CSS.includes('translateX(100%)'));
-  assert.ok(!READER_CSS.includes('var(--accent)'), '--accent is reserved and unused by the drawer');
+
+  const ACCENT_ALLOWED = ['.reader-toc-link[aria-current="location"]'];
+  const accentSelectors = [];
+  for (const match of READER_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/var\(--accent\)/.test(match[2])) continue;
+    for (const part of match[1].split(',')) {
+      const selector = part.trim();
+      if (selector && !selector.startsWith('@')) accentSelectors.push(selector);
+    }
+  }
+  assert.ok(accentSelectors.length > 0, 'the accent is used by the allowlisted rules');
+  for (const selector of accentSelectors) {
+    assert.ok(ACCENT_ALLOWED.includes(selector), `unexpected var(--accent) selector: ${selector}`);
+  }
+  for (const selector of ACCENT_ALLOWED) {
+    assert.ok(READER_CSS.includes(`${selector}{`), `allowed accent selector is missing: ${selector}`);
+  }
 });
 
 test('renderTemplateStore: caller order is preserved and empty input is empty output', () => {
@@ -398,6 +417,76 @@ test('READER_CORE_JS: body section links replace the entry and never push (D-06)
   assert.match(block, /target\.key === currentKey/);
   assert.match(block, /openReader\(target\.key, target\.section, null, "replace"\)/);
 });
+
+test('readerTocEntries: h2-h4 only, id required, trimmed text with the id as fallback (D-01)', () => {
+  const make = (tagName, id, textContent) => ({ tagName, id, textContent });
+  const headings = [
+    make('H2', 're', '  Re  '),
+    make('H3', 'details', 'Details'),
+    make('H1', 'title', 'Title'),
+    make('H4', '', 'No id'),
+    make('H4', 'empty', '   '),
+  ];
+  assert.deepEqual(readerTocEntries(headings), [
+    { level: 2, id: 're', text: 'Re' },
+    { level: 3, id: 'details', text: 'Details' },
+    { level: 4, id: 'empty', text: 'empty' },
+  ]);
+  assert.deepEqual(readerTocEntries([]), []);
+});
+
+test('readerTocNest: relative nesting, a level skip nests under the nearest shallower entry (D-01)', () => {
+  const entries = (levels) => levels.map((level, index) => ({ level, id: `h${level}-${index}`, text: `H${level}` }));
+  const nested = readerTocNest(entries([2, 3, 3, 4, 2]));
+  assert.equal(nested.length, 2);
+  assert.equal(nested[0].entry.level, 2);
+  assert.equal(nested[0].children.length, 2);
+  assert.equal(nested[0].children[0].children.length, 0);
+  assert.equal(nested[0].children[1].children.length, 1);
+  assert.equal(nested[1].entry.level, 2);
+  assert.equal(nested[1].children.length, 0);
+  const skip = readerTocNest(entries([2, 4]));
+  assert.equal(skip.length, 1);
+  assert.equal(skip[0].children[0].entry.level, 4, 'h4 nests directly under h2');
+  assert.deepEqual(readerTocNest([]), []);
+});
+
+test('readerTocOpen: open for one through ten entries, closed at zero and eleven (D-01)', () => {
+  assert.equal(readerTocOpen(0), false);
+  assert.equal(readerTocOpen(1), true);
+  assert.equal(readerTocOpen(10), true);
+  assert.equal(readerTocOpen(11), false);
+});
+
+test('READER_CORE_JS: ships the TOC helper sources', () => {
+  for (const helper of [readerTocEntries, readerTocNest, readerTocOpen]) {
+    assert.ok(READER_CORE_JS.includes(helper.toString()), `${helper.name} source missing`);
+  }
+});
+
+test('READER_CORE_JS: the TOC is built on the clone only, from routeUrl hrefs', () => {
+  for (const write of ['content.appendChild', 'content.replaceChildren', 'content.textContent', 'content.innerHTML']) {
+    assert.ok(!READER_CORE_JS.includes(write), `template content write: ${write}`);
+  }
+  assert.equal(countOf(READER_CORE_JS, 'cloneNode(true)'), 1);
+  assert.ok(READER_CORE_JS.includes('body.insertBefore(details, body.firstChild)'));
+  assert.ok(READER_CORE_JS.includes('link.setAttribute("href", routeUrl(key, items[i].entry.id))'));
+  assert.ok(READER_CORE_JS.includes('"Contents (" + entries.length + ")"'));
+  assert.ok(READER_CORE_JS.includes('nav.setAttribute("aria-label", "README sections")'));
+});
+
+test('READER_CORE_JS: one IO per session with the locked options, disconnected in teardown (D-02)', () => {
+  assert.ok(READER_CORE_JS.includes('typeof IntersectionObserver !== "function"'));
+  assert.ok(READER_CORE_JS.includes('root: body, rootMargin: "0px 0px -70% 0px", threshold: 0'));
+  assert.ok(READER_CORE_JS.includes('tocObserver = new IntersectionObserver('));
+  const teardown = READER_CORE_JS.slice(READER_CORE_JS.indexOf('function teardownReaderUi'));
+  const block = teardown.slice(0, teardown.indexOf('\n  }') + 4);
+  assert.match(block, /tocObserver\.disconnect\(\)/);
+  assert.match(block, /tocObserver = null/);
+  assert.match(READER_CORE_JS, /teardownReaderUi\(\);\s*\n\s*if \(!dialog\.open\) l?/, 'torn down before every open');
+  assert.match(READER_CORE_JS, /dialog\.close\(\);\s*\n\s*teardownReaderUi\(\)/, 'torn down on close');
+});
+
 
 test('READER_CORE_JS: failure copy is textContent-built with the D-10 strings and the notice style', () => {
   assert.ok(READER_CORE_JS.includes('No documentation available for '));
