@@ -367,38 +367,97 @@ export const KIT_USAGE = Object.freeze([
 /** The engine's single 2-decimal ratio serialisation, shared by the gate and the preview. */
 export const round2 = (value) => Math.round(value * 100) / 100;
 
-const HEX6_RE = new RegExp(GRAMMAR.colour.hex);
+/**
+ * Parse a 6-digit hex colour into sRGB channels, or return null.
+ * Pure over its parameter: the page runs this same source (THEME_CONTRAST_JS).
+ * Rejects by length and by the hex alphabet via indexOf - no regex, so the
+ * grammar's hex pattern stays the only hex literal in the module.
+ */
+function parseHex6(hex) {
+  if (typeof hex !== 'string') {
+    return null;
+  }
+  var value = hex.trim();
+  if (value.charAt(0) !== '#') {
+    return null;
+  }
+  value = value.slice(1);
+  if (value.length !== 6) {
+    return null;
+  }
+  var alphabet = '0123456789abcdefABCDEF';
+  for (var i = 0; i < value.length; i++) {
+    if (alphabet.indexOf(value.charAt(i)) === -1) {
+      return null;
+    }
+  }
+  var r = Number.parseInt(value.slice(0, 2), 16);
+  var g = Number.parseInt(value.slice(2, 4), 16);
+  var b = Number.parseInt(value.slice(4, 6), 16);
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) {
+    return null;
+  }
+  return { r: r, g: g, b: b };
+}
+
+/** sRGB channel (0-255) to linear light. A function declaration so its source ships. */
+function channelLuminance(channel) {
+  var s = channel / 255;
+  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+}
+
+/** WCAG relative luminance of parsed sRGB channels. */
+function luminanceOfRgb(rgb) {
+  return 0.2126 * channelLuminance(rgb.r) + 0.7152 * channelLuminance(rgb.g) + 0.0722 * channelLuminance(rgb.b);
+}
+
+/** WCAG contrast ratio between two hex strings, or null when either cannot parse. */
+function contrastOfHex(a, b) {
+  var rgbA = parseHex6(a);
+  var rgbB = parseHex6(b);
+  if (rgbA === null || rgbB === null) {
+    return null;
+  }
+  var la = luminanceOfRgb(rgbA);
+  var lb = luminanceOfRgb(rgbB);
+  var hi = la >= lb ? la : lb;
+  var lo = la >= lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * The contrast core as self-contained page source: the same parse, luminance,
+ * ratio and rounding text Node runs. Composed by concatenation.
+ */
+export const THEME_CONTRAST_JS =
+  '(function () {\n' +
+  parseHex6.toString() + '\n' +
+  channelLuminance.toString() + '\n' +
+  luminanceOfRgb.toString() + '\n' +
+  contrastOfHex.toString() + '\n' +
+  'var round2 = ' + round2.toString() + ';\n' +
+  'return { contrast: contrastOfHex, round2: round2 };\n' +
+  '})()';
 
 /** Parse a validated 6-digit hex colour into sRGB channels. */
 export function hexToRgb(hex) {
-  if (typeof hex !== 'string' || !HEX6_RE.test(hex.trim())) {
+  const rgb = parseHex6(hex);
+  if (rgb === null) {
     throw new ThemeError('theme-invalid-hex', `expected a 6-digit hex colour (got ${JSON.stringify(hex)})`);
   }
-  const value = hex.trim().slice(1);
-  return {
-    r: Number.parseInt(value.slice(0, 2), 16),
-    g: Number.parseInt(value.slice(2, 4), 16),
-    b: Number.parseInt(value.slice(4, 6), 16),
-  };
+  return rgb;
 }
-
-const channelLuminance = (channel) => {
-  const s = channel / 255;
-  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-};
 
 /** WCAG relative luminance of a 6-digit hex colour. */
 export function relativeLuminance(hex) {
-  const { r, g, b } = hexToRgb(hex);
-  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+  return luminanceOfRgb(hexToRgb(hex));
 }
 
 /** WCAG contrast ratio between two 6-digit hex colours (>= 1, order-free). */
 export function contrastRatio(a, b) {
-  const la = relativeLuminance(a);
-  const lb = relativeLuminance(b);
-  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
-  return (hi + 0.05) / (lo + 0.05);
+  hexToRgb(a);
+  hexToRgb(b);
+  return contrastOfHex(a, b);
 }
 
 /**

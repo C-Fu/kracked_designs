@@ -30,6 +30,11 @@ import {
   renderDeclarations,
   renderThemeCss,
   THEME_GRAMMAR_JS,
+  THEME_CONTRAST_JS,
+  GRAMMAR,
+  RADIUS_CAPS,
+  GENERIC_FAMILIES,
+  round2,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -156,6 +161,120 @@ test('serialized grammar text is self-contained and rebuilds identically', async
   assert.ok(!/\$\{/.test(THEME_GRAMMAR_JS), 'no template-interpolation opener');
   const again = await import(new URL('./themes.mjs', import.meta.url).href + '?build=grammar');
   assert.equal(again.THEME_GRAMMAR_JS, THEME_GRAMMAR_JS, 'two builds are identical');
+  assert.equal(again.THEME_CONTRAST_JS, THEME_CONTRAST_JS, 'two builds are identical');
+});
+
+/** The embedded page-side contrast core, evaluated exactly as the page does. */
+const embeddedContrast = new Function(`return (${THEME_CONTRAST_JS});`)();
+
+/** The GRAMMAR data literal parsed back out of the embedded grammar text. */
+function embeddedGrammarData() {
+  const line = THEME_GRAMMAR_JS.split('\n').find((entry) => entry.startsWith('var GRAMMAR = '));
+  assert.ok(line, 'the GRAMMAR literal is a single line');
+  return JSON.parse(line.slice('var GRAMMAR = '.length, -1));
+}
+
+test('serialized grammar: every kind matches the Node engine on boundary fixtures', () => {
+  const fixtures = {
+    radius: {
+      valid: ['0', '0.5px', '1px', '128px', '8rem', '0.5rem'],
+      invalid: ['0px', '-1px', '4', '4em', '129px', '8.5rem', '1e2px', '04px'],
+    },
+    fontSans: {
+      valid: ['Inter, sans-serif', '"JetBrains Mono", monospace', 'system-ui', 'ui-monospace', 'Inter, ui-sans-serif'],
+      invalid: [
+        'Inter',
+        'A',
+        '"Inter", "sans-serif"',
+        'Inter, 123',
+        'a, b, c, d, e, f, g, h, i',
+        'Inter, serif"',
+        `${'x'.repeat(61)}, sans-serif`,
+        `${'x'.repeat(190)}, sans-serif`,
+        '',
+      ],
+    },
+  };
+  for (const [token, table] of Object.entries(fixtures)) {
+    for (const value of table.valid) {
+      assertParity(token, value);
+      assert.equal(embeddedVerdict(token, value).ok, true, `${token} ${value}`);
+    }
+    for (const value of table.invalid) {
+      assertParity(token, value);
+      assert.equal(embeddedVerdict(token, value).ok, false, `${token} ${JSON.stringify(value)}`);
+    }
+  }
+  // Every token of a kind shares the branch: one representative per token agrees.
+  for (const token of TOKEN_KEYS) {
+    const sample = token === 'radius' ? '8px' : token.startsWith('font') ? 'Inter, sans-serif' : '#123456';
+    assertParity(token, sample);
+  }
+});
+
+test('serialized grammar: banned characters and sequences reject every kind identically', () => {
+  const banned = [';', '}', '<', '@', '!', '\\', '\n', 'url(', 'var(', 'expression('];
+  const bases = { background: '#12345', radius: '8px', fontSans: 'Inter, sans-serif' };
+  for (const [token, base] of Object.entries(bases)) {
+    for (const fragment of banned) {
+      const value = base + fragment;
+      assertParity(token, value);
+      assert.deepEqual(
+        embeddedVerdict(token, value),
+        { ok: false, code: 'theme-banned-character' },
+        `${token} ${JSON.stringify(fragment)}`,
+      );
+    }
+  }
+});
+
+test('serialized grammar data equals the engine caps, family list and kinds', () => {
+  const data = embeddedGrammarData();
+  assert.deepEqual(data.length.caps, { ...RADIUS_CAPS });
+  assert.deepEqual(data.font.genericFamilies, [...GENERIC_FAMILIES]);
+  assert.deepEqual(data.kinds, Object.fromEntries(TOKEN_KEYS.map((token) => [token, TOKEN_SPEC[token].kind])));
+  assert.equal(GRAMMAR.length.caps.px, RADIUS_CAPS.px, 'the engine reads the same caps');
+});
+
+test('serialized contrast: identical two-decimal ratios for every MATRIX pair', () => {
+  const realThemeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const sets = [
+    tokens(),
+    tokens({
+      background: '#ffffff',
+      surface: '#f4f6f8',
+      border: '#111318',
+      text: '#111318',
+      textMuted: '#4a5058',
+      accent: '#1d5fa8',
+      accentAlt: '#b8282a',
+    }),
+    realThemeFile.themes.imperial_ui,
+  ];
+  for (const set of sets) {
+    for (const pair of MATRIX) {
+      const node = round2(contrastRatio(set[pair.fg], set[pair.bg])).toFixed(2);
+      const page = embeddedContrast.round2(embeddedContrast.contrast(set[pair.fg], set[pair.bg])).toFixed(2);
+      assert.equal(page, node, `${pair.id} ${node}`);
+    }
+  }
+  assert.equal(embeddedContrast.contrast('red', '#ffffff'), null);
+  assert.equal(embeddedContrast.contrast('#ffffff', 'red'), null);
+  assert.equal(embeddedContrast.round2(4.567), 4.57);
+});
+
+test('serialized contrast text is self-contained and owns the math constants', () => {
+  assert.ok(THEME_CONTRAST_JS.startsWith('(function () {'));
+  for (const constant of ['0.2126', '0.7152', '0.0722', '0.04045', '12.92']) {
+    assert.ok(THEME_CONTRAST_JS.includes(constant), constant);
+    assert.ok(!THEME_GRAMMAR_JS.includes(constant), `${constant} exists only in the contrast text`);
+  }
+  for (const text of [THEME_GRAMMAR_JS, THEME_CONTRAST_JS]) {
+    for (const banned of ['innerHTML', 'document.', 'localStorage', 'history', 'ThemeError', '`']) {
+      assert.ok(!text.includes(banned), banned);
+    }
+    assert.ok(!/\bimport\b/.test(text), 'no import statement');
+  }
 });
 
 test('token exact set rejects a missing and an extra token together', () => {
