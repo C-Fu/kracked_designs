@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Theme Effects
 status: planning
-stopped_at: Phase 32 context gathered
-last_updated: "2026-12-08T18:33:45.997Z"
+stopped_at: Phase 33 context gathered
+last_updated: "2026-12-08T18:46:10.951Z"
 last_activity: 2026-12-09 — v2.1 roadmap created (Phases 31–35, 5/5 requirements mapped)
 progress:
   total_phases: 5
@@ -163,9 +163,9 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T18:33:45.986Z
-**Stopped at:** Phase 32 context gathered
-**Resume file:** .planning/phases/32-effect-declarations-base-layer-preview-surfaces/32-CONTEXT.md
+**Last session:** 2026-12-08T18:46:10.938Z
+**Stopped at:** Phase 33 context gathered
+**Resume file:** .planning/phases/33-page-application-wiring/33-CONTEXT.md
 
 ### Tooling notes for this machine
 
