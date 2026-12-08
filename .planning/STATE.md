@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Completion
 status: planning
-last_updated: "2026-12-08T02:15:26.840Z"
+last_updated: "2026-12-08T02:21:33.883Z"
 last_activity: 2026-12-08
 progress:
-  total_phases: 0
+  total_phases: 10
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-08)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Milestone v1.4 complete — next milestone not yet defined (`/gsd-new-milestone`).
+**Current focus:** Milestone v2.0 Completion in progress — 10 phases roadmapped (21–30), starting with Phase 21.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 21 (Reference Comparison & CMP Backfill) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-08 — Milestone v2.0 started
+Status: Ready to plan
+Last activity: 2026-12-08 — v2.0 roadmap created (Phases 21–30)
 
 ## Performance Metrics
 
@@ -103,6 +103,7 @@ Last activity: 2026-12-08 — Milestone v2.0 started
 - **v1.3 — baked integration** (`READ-01`/`BAKE-01`/`BAKE-02`): reachable-set baking (root 23, components 21, variants 1) from explicit key arrays; one shared reader script per page, emitted first; `variants.html` gains a script, succeeding its v1.1 script-free pin; page weight accepted as evidence, pinned by `generate --check`.
 - **v1.3 — routing** (`ROUT-01`..`ROUT-03`): `parseHash` discriminated union (`readme`/`viewer`/`none`); one drawer-owned history session (push once, replace within, seed cold, guarded back on dismiss); `popstate` only; unknown keys/sections fail safely in textContent-built states.
 - **v1.4 roadmap** (Phases 16–20, coarse): engine (`THEME-09`) → data (`THEME-08`) → preview (`THEME-11`) → route (`THEME-12`) → gate (`THEME-10`). The contrast matrix is settled in Phase 16 before the 21 themes are authored; routing/history is the highest-risk phase; the preview is standalone (no reader integration), uses a page-private `parseThemeHash` (the shared `parseHash` is never extended), `--kd-*` kit-scoped tokens, local font stacks only, push per switch, a blocking contrast gate with named exemptions, and canonicalises an unknown cold key.
+- **v2.0 roadmap** (Phases 21–30, dependency-ordered, user-approved grouping): reference comparison + CMP backfill → component extras (`llms.txt`, contrast badges) → reader TOC/search → live token editor → broader CommonMark → URL-synced components filter → prompt-formula helper → root forward link → shared back-link/tap-target polish → v2.0 acceptance. Polish/acceptance phases carry no requirement ids; `catalogue.json` + `components.json` byte-identity is the regression proof carried through every phase.
 
 ### Pending Todos
 
@@ -137,7 +138,7 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), m
 ## Session Continuity
 
 **Last session:** 2026-12-08
-**Stopped at:** Milestone v1.4 completed and archived
+**Stopped at:** v2.0 roadmap created (Phases 21–30)
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -151,4 +152,4 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), m
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 21 with /gsd-plan-phase 21

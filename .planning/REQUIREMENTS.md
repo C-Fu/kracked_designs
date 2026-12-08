@@ -54,22 +54,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CATL-13 | TBD | Pending |
-| CATL-16 | TBD | Pending |
-| CATL-18 | TBD | Pending |
-| CATL-22 | TBD | Pending |
-| READ-04 | TBD | Pending |
-| READ-05 | TBD | Pending |
-| REND-04 | TBD | Pending |
-| WORK-12 | TBD | Pending |
-| THEME-14 | TBD | Pending |
-| THEME-15 | TBD | Pending |
+| CATL-13 | Phase 21 | Pending |
+| CATL-16 | Phase 22 | Pending |
+| CATL-18 | Phase 21 | Pending |
+| CATL-22 | Phase 26 | Pending |
+| READ-04 | Phase 23 | Pending |
+| READ-05 | Phase 23 | Pending |
+| REND-04 | Phase 25 | Pending |
+| WORK-12 | Phase 27 | Pending |
+| THEME-14 | Phase 24 | Pending |
+| THEME-15 | Phase 22 | Pending |
 
 **Coverage:**
 - v1 requirements: 10 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 10 (expected until roadmap)
+- Mapped to phases: 10
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-08*
-*Last updated: 2026-12-08 after v2.0 definition*
+*Last updated: 2026-12-08 after v2.0 roadmap creation*
