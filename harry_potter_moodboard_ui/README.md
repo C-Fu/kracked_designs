@@ -31,6 +31,24 @@ A single-page HTML resume and portfolio template inspired by a gothic, Old Engli
 * **Standard Resume Architecture:** Includes a hero masthead with call-to-action buttons, executive summary, chronological experience timeline, selected portfolio grid, categorized skills & education columns, and a correspondence footer.
 * **Print-Ready Stylesheet:** Built-in `@media print` rules ensure clicking **Print Parchment** outputs a clean, border-framed physical resume.
 
+### Isolated UI Components
+
+Each row is individually addressable: the identifier names the region of the page, not just a style.
+
+| ID | Component | What it is |
+| :--- | :--- | :--- |
+| `CMP-01` | **Archival Navigation Index** | nav.archival-nav with its five Roman-numeral anchors and .nav-divider glyphs. |
+| `CMP-02` | **Gothic Masthead** | header.masthead: .edition-tag, the UnifrakturMaguntia h1, .subtitle, .motto-banner and .hero-actions (dispatch anchor plus the Print Parchment window.print() button). |
+| `CMP-03` | **Wax Seal Crest** | .wax-seal-container: the layered-gradient .wax-seal monogram disc and .seal-caption. |
+| `CMP-04` | **Section Header Rule** | The repeated .section-header: .section-numeral chip, blackletter h2 and gradient .section-rule. |
+| `CMP-05` | **Illuminated Drop Cap** | .drop-cap-text with its crimson blackletter ::first-letter initial. |
+| `CMP-06` | **Chronicle Timeline** | .chronicle-list/.chronicle-item: the crimson rail with marker glyphs, .role-title/.role-date/.role-org line and task bullets. |
+| `CMP-07` | **Folio Ticket Card** | .folio-card: .folio-ticket-badge, h3, summary, .folio-tags chips and .folio-link footer. |
+| `CMP-08` | **Apothecary Skill Pills** | The skills .apothecary-box: .skill-group-title plus .skill-pills/.skill-pill chips. |
+| `CMP-09` | **Academy Ledger** | The education .apothecary-box: .edu-entry pairs of .edu-degree/.edu-school separated by dashed rules. |
+| `CMP-10` | **Correspondence Dispatch Box** | footer.correspondence-box#dispatch: centred heading, availability copy, .contact-links row and .colophon. |
+| `CMP-11` | **Print Parchment Stylesheet** | The @media print block that drops the stone backdrop, frames the sheet and hides .hero-actions/.archival-nav. |
+
 ---
 
 ## Design Language

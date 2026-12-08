@@ -408,16 +408,15 @@ test('real corpus: frozen envelope counts, coverage lists, and spot-checked reco
 
   assert.deepEqual(index.counts, {
     themes: 22,
-    components: 203,
-    readmeEntries: 193,
+    components: 214,
+    readmeEntries: 204,
     htmlHooks: 21,
     matched: 11,
-    readmeOnly: 182,
+    readmeOnly: 193,
     htmlOnly: 10,
     ambiguous: 0,
   });
   assert.deepEqual(index.coverage.cmpLessThemes, [
-    'harry_potter_moodboard_ui',
     'metro_ui',
     'shoes_ui',
     'abstract_brutalist_ui',
@@ -587,17 +586,17 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   const expectedKeys = Object.keys(index.coverage.themes).filter((folder) => index.readmePresent[folder]);
   assert.deepEqual(templateKeys, expectedKeys, 'manifest order, exactly the README-bearing live themes');
   const anchorTags = [...html.matchAll(/<a [^>]*data-readme="([^"]+)"[^>]*>/g)];
-  assert.equal(anchorTags.length, 214, 'every README link is enhanced');
+  assert.equal(anchorTags.length, 225, 'every README link is enhanced');
   const anchorKeys = new Set(anchorTags.map((m) => m[1]));
   assert.deepEqual([...anchorKeys].sort(), [...templateKeys].sort(), 'anchor set equals template set');
   for (const m of anchorTags) assert.ok(m[0].includes(`href="${m[1]}/README.md"`), `anchor ${m[1]} keeps its raw href`);
   const recordBearing = expectedKeys.filter((folder) => index.components.some((r) => r.folder === folder));
-  assert.equal(recordBearing.length, 18);
-  assert.ok(recordBearing.every((folder) => templateKeys.includes(folder)), 'the 18 record-bearing folders are a subset');
-  // Header-only (zero-record) but still linked themes: harry_potter_moodboard_ui, metro_ui, shoes_ui.
+  assert.equal(recordBearing.length, 19);
+  assert.ok(recordBearing.every((folder) => templateKeys.includes(folder)), 'the 19 record-bearing folders are a subset');
+  // Header-only (zero-record) but still linked themes: metro_ui, shoes_ui.
   assert.deepEqual(
     expectedKeys.filter((folder) => !recordBearing.includes(folder)),
-    ['harry_potter_moodboard_ui', 'metro_ui', 'shoes_ui'],
+    ['metro_ui', 'shoes_ui'],
   );
   for (const m of store.matchAll(/href="([^"]*)"/g)) {
     const href = m[1];
@@ -715,7 +714,7 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   }
 
   assert.ok(
-    html.includes('203 components indexed · 11 matched · 182 README-only · 10 HTML-only · 0 ambiguous'),
+    html.includes('214 components indexed · 11 matched · 193 README-only · 10 HTML-only · 0 ambiguous'),
   );
   assert.ok(
     html.includes('7 HTML hooks · 4 matched · 8 README-only · 3 HTML-only · 0 ambiguous'),
