@@ -8,6 +8,17 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
+## Current Milestone: v2.1 Theme Effects
+
+**Goal:** The theme system expresses each theme's character, not just its colours: box styles, CRT phosphor, grain/vignette and motion, declared as validated parameters and rendered as pure-CSS layers across every generated page.
+
+**Target features:**
+- Structured `effects` object per theme in `themes.json`: box (style/shadow/corner), CRT phosphor (scanlines/glow/bloom), grain & vignette (noise/texture), motion (flicker/rolling scanline/pulse) — bounded numeric strengths (0..1) and enum styles, validated like tokens, neutral defaults for absent fields
+- Engine renders effect CSS per theme alongside the `--kd-*` token blocks; effects attached via global CSS layers (broad selectors + pseudo-element overlays, pure CSS, no per-element classes)
+- Applied on every generated page: each page uses its own theme's effects where it has one (variants → its theme, theme-preview → the selected theme), otherwise the default theme's (imperial_ui)
+- `theme-preview.html` gains an "Effects" demonstration section per family plus token-strip rows for effect parameters
+- Animations run always, deliberately ignoring `prefers-reduced-motion` — an explicit accepted accessibility deviation recorded in the milestone context
+
 ## Requirements
 
 ### Validated
@@ -285,7 +296,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-No milestone is open. The next one starts with `/gsd:new-milestone` (questioning → research → requirements → roadmap). Candidates: the two remaining v2 requirements - CATL-14 (a self-hosted asset copy so previews work fully offline) and THEME-13 (retrofit the root catalogue/reader pages onto the theme engine) - plus the accepted v1.1–v2.0 tech debt (`*-SECURITY.md` records, UI-review follow-ups, the 200% zoom drawer backstop) and the publishing steps (push `master`, GitHub default-branch/Pages settings, PAT rotation).
+v2.1 Theme Effects is the current milestone (kicked off 2026-12-09). Remaining candidates after v2.1: CATL-14 (self-hosted asset copy for fully offline previews), THEME-13 (retrofit the catalogue/reader onto the theme engine), the accepted tech debt, and the publishing steps (push `master`, GitHub default-branch/Pages settings, PAT rotation).
 
 
 ## Evolution
@@ -306,4 +317,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-08 after v2.0 milestone*
+*Last updated: 2026-12-09 after v2.1 milestone kickoff*
