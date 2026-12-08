@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Completion
 status: completed
-stopped_at: Completed 29-02-PLAN.md (measurement + baseline re-pin)
+stopped_at: v2.0 milestone completed and archived
 last_updated: "2026-12-08T08:10:58.447Z"
 last_activity: 2026-12-08
 progress:
