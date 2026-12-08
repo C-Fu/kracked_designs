@@ -300,3 +300,16 @@ test('AVIF reference renders capped by CSS with no width/height attributes', asy
   assert.ok(img.includes('.avif'));
   assert.ok(!img.includes('width=') && !img.includes('height='));
 });
+
+test('injected sizes are emitted only when they are positive finite numbers', () => {
+  const e = entry({ references: ['demo_ui/references/a.png'] });
+  const hostile = renderReferenceSection(e, {
+    sizes: new Map([['demo_ui/references/a.png', { width: '10" onload="x', height: 20 }]]),
+  });
+  assert.ok(!hostile.includes('onload'));
+  assert.ok(!hostile.includes('width='));
+  const good = renderReferenceSection(e, {
+    sizes: new Map([['demo_ui/references/a.png', { width: 10, height: 20 }]]),
+  });
+  assert.ok(good.includes('width="10" height="20"'));
+});

@@ -258,7 +258,16 @@ function renderReferenceItem(folder, refPath, notes, sizes) {
 
   if (referenceKind(refPath) === 'image') {
     const size = sizes.get(refPath);
-    const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
+    // Injected sizes are data from a caller: emit dimensions only when they
+    // are real positive numbers, so a hostile map cannot break out of the
+    // attribute.
+    const valid =
+      size &&
+      Number.isFinite(size.width) &&
+      Number.isFinite(size.height) &&
+      size.width > 0 &&
+      size.height > 0;
+    const dims = valid ? ` width="${Number(size.width)}" height="${Number(size.height)}"` : '';
     return `    <li class="ref">
       <a class="ref-open" href="${esc(url)}" aria-label="Open ${esc(file)} reference image">
         <img class="ref-img" loading="lazy" decoding="async" src="${esc(url)}" alt="${esc(file)}"${dims}>
