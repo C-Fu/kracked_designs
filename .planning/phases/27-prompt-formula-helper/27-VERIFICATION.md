@@ -98,3 +98,15 @@ The helper itself is fully delivered and green: pure module, strict CLI, 22 pass
 
 _Verified: 2026-12-08T03:05:35Z_
 _Verifier: inline executor (no verifier subagent in this runtime)_
+
+## Gap Closure (orchestrator, 2026-12-08)
+
+Resolution chosen: **keep the README usage example and regenerate the artifact** (the documentation is part of D-05; dropping it would lose the requirement), then re-pin the byte baseline once the concurrent phase work settled.
+
+Evidence after closure:
+- `index.html` regenerated from current sources and committed at `87a250c` (README example + reader updates baked in).
+- `scripts/lib/fixtures/artifact-baseline.json` re-pinned by the concurrent phase runs against this head; `node --test scripts/lib/byte-baseline.test.mjs` passes (4 pass, 1 skipped) including "index.html differs only by the hero hunk".
+- `node scripts/catalog.mjs generate --check`: all 26 artifacts up to date.
+- `node scripts/catalog.mjs validate --strict`: 0 errors, 0 warnings.
+
+The gap's failed truth is therefore resolved in its regenerated-artifact form; the remaining pins are the successor invariants (26 artifacts, 24 HTML pages, updated baseline).
