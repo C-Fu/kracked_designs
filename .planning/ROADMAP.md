@@ -263,7 +263,7 @@ Archive: [milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 21. Reference Comparison & CMP Backfill | 0/TBD | Not started | - |
-| 22. Component Extras | 2/2 | Complete   | 2026-12-08 |
+| 22. Component Extras | 2/2 | Complete    | 2026-12-08 |
 | 23. Reader TOC & In-README Search | 0/TBD | Not started | - |
 | 24. Live Token Editor | 0/TBD | Not started | - |
 | 25. Broader CommonMark | 0/TBD | Not started | - |
