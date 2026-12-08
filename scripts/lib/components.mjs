@@ -486,7 +486,6 @@ a{color:var(--accent-2)}
 a:hover{text-decoration:underline}
 a:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
 .page{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
-.back{font-size:14px;font-weight:400;line-height:1.5;text-decoration:none}
 h1{font-size:32px;font-weight:600;line-height:1.2;margin:16px 0 8px;overflow-wrap:break-word}
 .subtitle{font-size:16px;font-weight:400;line-height:1.5;color:var(--dim);margin:0 0 16px;overflow-wrap:break-word}
 .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 32px;font-size:14px;font-weight:400;line-height:1.5}

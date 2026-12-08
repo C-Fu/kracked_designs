@@ -25,7 +25,7 @@ import {
   THEME_GRAMMAR_JS,
   THEME_CONTRAST_JS,
 } from './themes.mjs';
-import { inlineScript } from './reader.mjs';
+import { inlineScript, SHARED_LINK_CSS } from './reader.mjs';
 import { esc } from './html.mjs';
 import { GENERATED_MARK } from './render.mjs';
 
@@ -125,7 +125,6 @@ h1,h2,h3,p{margin:0}
 .kit-head h1{font-size:32px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .kit-sub{margin-top:8px;color:var(--kd-text-muted);font-size:16px;max-width:70ch}
 .kit-chrome{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:32px;padding-bottom:16px;border-bottom:1px solid var(--kd-border)}
-.kit-back{font-size:14px}
 .kit-main{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
 .kit-section{margin-top:32px}
 .kit-section > h2{margin:0 0 8px;padding-bottom:8px;font-size:16px;font-weight:600;line-height:1.3;border-bottom:1px solid var(--kd-border)}
@@ -286,7 +285,8 @@ html{scroll-padding-top:64px}
 .kit-token dd{width:100%}
 .kit-contrast-row{flex-direction:column;align-items:flex-start}
 .kit-contrast-row dd{margin-left:0;width:100%}
-}`;
+}
+${SHARED_LINK_CSS}`;
 
 /** One sample element per token: swatch for colours/radius, specimen for fonts. */
 function renderTokenSample(token) {

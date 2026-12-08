@@ -12,6 +12,18 @@ import { join } from 'node:path';
 import { esc } from './html.mjs';
 import { MARKDOWN_CSS, normalize, renderMarkdown } from './markdown.mjs';
 
+/**
+ * Shared link-chrome targets for every generated page (Phase 29, D-01/D-02).
+ *
+ * Rule A gives the primary back links a 44px block target and removes the
+ * wrapper's UA margin; Rule B lifts every standalone chrome link to the 24px
+ * WCAG 2.2 AA minimum. One declaration site: READER_CSS interpolates it and
+ * theme-preview.mjs imports it into KIT_CSS.
+ */
+export const SHARED_LINK_CSS = `.back,.kit-back{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;font-size:14px;font-weight:400;line-height:1.5;text-decoration:none}
+.page > header > p:first-child{margin:0}
+.meta a,.sources a,.theme-readme a,.actions a,.variants,.hero nav a,.card-actions a,.ns-list a,.kit-appbar nav a,.kit-breadcrumb a,.kit-card footer a,.kit-alert a,.kit-empty a{display:inline-flex;align-items:center;min-height:24px}`;
+
 /** Root token set shared verbatim with render.mjs, variants.mjs and components.mjs. */
 export const READER_CSS = `:root{--bg:#0e1013; --panel:#15191d; --line:#262d34; --text:#e8ecf0; --dim:#8d99a6; --accent:#b8ff66; --accent-2:#67d0ff; --radius:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
 .reader{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--line);width:min(720px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:var(--panel);color:var(--text);font-family:var(--sans);line-height:1.5}
@@ -86,7 +98,8 @@ ${MARKDOWN_CSS}
 .reader-body mark[data-reader-match] a{color:inherit;text-decoration:underline}
 @media (max-width:640px){
   .reader-search{padding:8px 8px 8px 16px}
-}`;
+}
+${SHARED_LINK_CSS}`;
 
 /**
  * The one drawer shell emitted per page.
