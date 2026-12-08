@@ -1,8 +1,10 @@
 /**
  * Milestone acceptance: byte regression and determinism (Phase 20, D-05..D-07;
  * re-pinned for v2.0 in Phase 21, re-pinned again after the Phase 23 reader
- * TOC/search regeneration, and components.html re-pinned for the Phase 26
- * URL-synced components filter).
+ * TOC/search regeneration, components.html re-pinned for the Phase 26
+ * URL-synced components filter, and every reader page re-pinned in Phase 29
+ * after the shared link rule moved the back-link and chrome-link targets into
+ * SHARED_LINK_CSS).
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
  * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
@@ -72,7 +74,7 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
