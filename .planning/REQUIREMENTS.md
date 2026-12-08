@@ -10,7 +10,7 @@ Requirements for milestone v2.1 Theme Effects. Each maps to roadmap phases (numb
 ### Effect Engine
 
 - [x] **EFFECT-01**: `themes.json` themes may carry an optional `effects` object with exact-set per-family validation: box (`style` hard|soft|bevel, `corner` sharp|rounded), CRT (`scanlines`, `glow`, `bloom`), grain (`noise`, `vignette`), motion (`kind` flicker|roll|pulse plus intensity) — numeric strengths are finite, in [0,1], rounded to 2 decimals; enums are closed frozen allowlists; absent fields resolve to neutral defaults. Invalid values are rejected with a named error (never clamped), validated through the same named-failure path as tokens.
-- [ ] **EFFECT-02**: The engine maps authoring strengths through exported per-family safety caps (scanline alpha ≤ .15, grain ≤ .08, vignette ≤ .25, glow blur ≤ 10px, motion opacity swing ≤ .05 at ≤ .5 Hz) and renders deterministic pure-CSS effect output: `--kdfx-*` custom properties emitted inside complete per-theme blocks (a neutral theme emits nothing; once any theme has effects every theme block is complete so nothing bleeds across switches), plus one static `EFFECTS_CSS` rule layer using at most four fixed `pointer-events:none` pseudo-element overlays and leaf-only treatments. No image/SVG/canvas assets, no authored string ever interpolated into CSS.
+- [x] **EFFECT-02**: The engine maps authoring strengths through exported per-family safety caps (scanline alpha ≤ .15, grain ≤ .08, vignette ≤ .25, glow blur ≤ 10px, motion opacity swing ≤ .05 at ≤ .5 Hz) and renders deterministic pure-CSS effect output: `--kdfx-*` custom properties emitted inside complete per-theme blocks (a neutral theme emits nothing; once any theme has effects every theme block is complete so nothing bleeds across switches), plus one static `EFFECTS_CSS` rule layer using at most four fixed `pointer-events:none` pseudo-element overlays and leaf-only treatments. No image/SVG/canvas assets, no authored string ever interpolated into CSS.
 
 ### Page Application
 
@@ -18,7 +18,7 @@ Requirements for milestone v2.1 Theme Effects. Each maps to roadmap phases (numb
 
 ### Preview
 
-- [ ] **EFFECT-04**: `theme-preview.html` demonstrates the effects: one section per family (box, CRT, grain, motion) plus effect parameter rows in the strip keyed `data-effect` (never `data-token`, so the 10-token and 8-contrast pins stay intact), all derived from the engine's `EFFECT_PATHS`, updating on theme switch.
+- [x] **EFFECT-04**: `theme-preview.html` demonstrates the effects: one section per family (box, CRT, grain, motion) plus effect parameter rows in the strip keyed `data-effect` (never `data-token`, so the 10-token and 8-contrast pins stay intact), all derived from the engine's `EFFECT_PATHS`, updating on theme switch.
 
 ### Safety & Accessibility
 
@@ -55,9 +55,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | EFFECT-01 | Phase 31 | Complete |
-| EFFECT-02 | Phase 32 | Pending |
+| EFFECT-02 | Phase 32 | Complete |
 | EFFECT-03 | Phase 33 | Pending |
-| EFFECT-04 | Phase 32 | Pending |
+| EFFECT-04 | Phase 32 | Complete |
 | EFFECT-05 | Phase 35 | Pending |
 
 **Coverage:**
