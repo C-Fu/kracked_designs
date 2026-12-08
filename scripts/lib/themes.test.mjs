@@ -48,6 +48,7 @@ import {
   isNeutralEffects,
   renderEffectDeclarations,
   EFFECTS_CSS,
+  EFFECT_MOTION_NAMES,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1228,4 +1229,191 @@ test('effect css: zero strengths are honest - zero-alpha paints and inert motion
   assert.equal(effectDeclaration(css, '--kdfx-motion-swing'), '0');
   assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), '0s');
   assert.equal(effectDeclaration(css, '--kdfx-motion-name'), 'none');
+});
+
+/** A theme file whose one theme carries a multi-family effects entry. */
+function mixedEffectThemeFile() {
+  const file = effectThemeFile();
+  const key = Object.keys(file.themes)[5];
+  file.defaultTheme = key;
+  file.themes[key] = {
+    ...file.themes[key],
+    effects: { crt: { scanlines: 0.5, glow: 0.25 }, box: { style: 'bevel' }, motion: { kind: 'roll', intensity: 0.5 } },
+  };
+  return { file, key };
+}
+
+test('effect css completeness: every block carries the identical complete set', () => {
+  const { file, key } = mixedEffectThemeFile();
+  const blocks = cssBlocks(renderThemeCss(realManifest, file));
+  const counts = blocks.map((block) => block.lines.filter((line) => line.startsWith('  --kdfx-')).length);
+  assert.equal(new Set(counts).size, 1, 'identical declaration count in every block');
+  assert.ok(counts[0] >= 9);
+  const rootBlock = blocks[0];
+  const defaultBlock = blocks.find((block) => block.header === `:root[data-theme="${key}"] {`);
+  assert.deepEqual(rootBlock.lines, defaultBlock.lines, ':root equals the default theme');
+  const neutralKey = Object.keys(file.themes).find((entry) => entry !== key);
+  const neutralBlock = blocks.find((block) => block.header === `:root[data-theme="${neutralKey}"] {`);
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    assert.ok(
+      neutralBlock.lines.includes(`  ${EFFECT_VARS[path]}: ${EFFECT_DEFAULTS[family][field]};`),
+      `neutral ${path}`,
+    );
+  }
+});
+
+test('effect css structure: :root headers, ten --kd- lines and separate --kdfx- lines per block', () => {
+  const { file } = mixedEffectThemeFile();
+  const css = renderThemeCss(realManifest, file);
+  assert.equal((css.match(/:root\[data-theme="/g) || []).length, Object.keys(file.themes).length);
+  for (const block of cssBlocks(css)) {
+    assert.equal(block.lines.filter((line) => line.startsWith('  --kd-')).length, 10, block.header);
+    assert.ok(block.lines.filter((line) => line.startsWith('  --kdfx-')).length >= 9, block.header);
+  }
+  assert.equal(renderDeclarations(tokens()).split('\n').length, 10);
+});
+
+test('effect declarations: every emitted name is a unique --kdfx- name', () => {
+  const { file, key } = mixedEffectThemeFile();
+  const block = cssBlocks(renderThemeCss(realManifest, file)).find(
+    (entry) => entry.header === `:root[data-theme="${key}"] {`,
+  );
+  const names = block.lines
+    .filter((line) => line.startsWith('  --kdfx-'))
+    .map((line) => line.slice(2, line.indexOf(':')));
+  assert.equal(new Set(names).size, names.length, 'all names unique');
+  for (const name of names) {
+    assert.ok(name.startsWith('--kdfx-'), name);
+    assert.ok(!Object.values(CSS_VARS).includes(name), name);
+  }
+  const flagCount = EFFECT_PATHS.reduce(
+    (count, path) => count + (EFFECT_FLAG_VARS[path] ? Object.keys(EFFECT_FLAG_VARS[path]).length : 0),
+    0,
+  );
+  assert.equal(names.length, EFFECT_PATHS.length + flagCount + 6 + 9, 'base + flags + rebaked + paint/motion');
+});
+
+test('effect css motion: name maps through the frozen table and duration is the clamped formula', () => {
+  for (const kind of ['flicker', 'roll', 'pulse']) {
+    for (const intensity of [0, 0.1, 0.5, 1]) {
+      const css = renderEffectDeclarations('demo_ui', { motion: { kind, intensity } }, tokens());
+      const expectedName = intensity === 0 ? 'none' : EFFECT_MOTION_NAMES[kind];
+      assert.equal(effectDeclaration(css, '--kdfx-motion-name'), expectedName, `${kind} ${intensity}`);
+      const expectedDuration =
+        intensity === 0
+          ? '0s'
+          : `${round2(Math.max(2, 1 / (intensity * EFFECT_CAPS['motion.intensity'].maxHz)))}s`;
+      assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), expectedDuration, `${kind} ${intensity}`);
+    }
+  }
+  assert.deepEqual(Object.values(EFFECT_MOTION_NAMES), ['kdfx-flicker', 'kdfx-roll', 'kdfx-pulse']);
+});
+
+test('effect css determinism: double render and reversed effect key order are byte-identical', () => {
+  const { file } = mixedEffectThemeFile();
+  const baseline = renderThemeCss(realManifest, file);
+  assert.equal(renderThemeCss(realManifest, file), baseline);
+  const reversed = {
+    ...file,
+    themes: Object.fromEntries(
+      Object.entries(file.themes).map(([key, entry]) => {
+        if (!entry.effects) return [key, entry];
+        const effects = Object.fromEntries(
+          Object.entries(entry.effects)
+            .reverse()
+            .map(([family, fields]) => [family, Object.fromEntries(Object.entries(fields).reverse())]),
+        );
+        return [key, { ...entry, effects }];
+      }),
+    ),
+  };
+  assert.equal(renderThemeCss(realManifest, reversed), baseline);
+  assert.ok(!baseline.includes('\r'));
+  assert.ok(baseline.endsWith('\n'));
+  assert.ok(!baseline.endsWith('\n\n'));
+});
+
+/**
+ * Split a stylesheet into top-level rules ({ selector, body }) by brace depth.
+ * Nested blocks (media guards, keyframe steps) stay inside their parent body.
+ */
+function cssRules(css) {
+  const rules = [];
+  let depth = 0;
+  let selector = '';
+  let body = '';
+  let inRule = false;
+  for (const char of css) {
+    if (!inRule) {
+      if (char === '{') {
+        inRule = true;
+        body = '';
+      } else {
+        selector += char;
+      }
+    } else if (char === '{') {
+      depth += 1;
+      body += char;
+    } else if (char === '}') {
+      if (depth === 0) {
+        rules.push({ selector: selector.trim(), body });
+        selector = '';
+        inRule = false;
+      } else {
+        depth -= 1;
+        body += char;
+      }
+    } else {
+      body += char;
+    }
+  }
+  return rules;
+}
+
+test('effect css purity: variables only, no literals, no assets, no containing-block makers', () => {
+  for (const match of EFFECTS_CSS.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(match[1].startsWith('--kdfx-'), match[1]);
+  assert.equal((EFFECTS_CSS.match(/(^|[{;\s])--[a-z0-9-]+\s*:/g) || []).length, 0, 'no custom property declaration');
+  assert.ok(!/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(EFFECTS_CSS), 'no colour literal');
+  const namedColours = ['black', 'white', 'red', 'green', 'blue', 'gray', 'grey', 'orange', 'yellow', 'purple', 'pink', 'teal', 'navy', 'lime', 'magenta', 'cyan', 'maroon', 'olive', 'silver', 'aqua', 'fuchsia'];
+  for (const colour of namedColours) assert.ok(!new RegExp(`\\b${colour}\\b`, 'i').test(EFFECTS_CSS), colour);
+  assert.ok(!/url\(|@import|@font-face|image-set\(|element\(|paint\(/.test(EFFECTS_CSS), 'no asset');
+  assert.ok(!/\b(filter|backdrop-filter|transform|will-change)\s*:/.test(EFFECTS_CSS), 'no containing-block maker');
+  assert.ok(!/mix-blend-mode|background-blend-mode/.test(EFFECTS_CSS), 'no blend mode');
+  for (const rule of cssRules(EFFECTS_CSS)) assert.ok(!rule.selector.includes('*'), rule.selector);
+  assert.ok(!EFFECTS_CSS.includes(':root[data-theme'), 'no theme selector');
+});
+
+test('effect css purity: the three overlay rules carry the shared declarations', () => {
+  const rules = cssRules(EFFECTS_CSS);
+  for (const selector of ['html::before', 'body::before', 'body::after']) {
+    const matching = rules.filter((rule) => rule.selector === selector);
+    assert.equal(matching.length, 1, selector);
+    for (const pin of ['content: "";', 'position: fixed;', 'inset: 0;', 'z-index: 1;', 'pointer-events: none;']) {
+      assert.ok(matching[0].body.includes(pin), `${selector} ${pin}`);
+    }
+  }
+});
+
+test('effect css purity: exactly three shared keyframes, opacity only, no motion escape hatches', () => {
+  const keyframes = cssRules(EFFECTS_CSS).filter((rule) => rule.selector.startsWith('@keyframes '));
+  assert.deepEqual(
+    keyframes.map((rule) => rule.selector.split(' ')[1]),
+    Object.values(EFFECT_MOTION_NAMES),
+  );
+  for (const rule of keyframes) {
+    const declarations = [...rule.body.matchAll(/([a-z-]+)\s*:/g)].map((match) => match[1]);
+    assert.ok(declarations.length > 0, rule.selector);
+    for (const name of declarations) assert.equal(name, 'opacity', `${rule.selector} ${name}`);
+  }
+  assert.ok(!EFFECTS_CSS.includes('background-position'), 'no animated background-position');
+  assert.ok(!/\btransition\s*[:-]/.test(EFFECTS_CSS), 'no transition');
+  assert.ok(!EFFECTS_CSS.includes('prefers-reduced-motion'), 'the recorded deviation stays deliberate');
+});
+
+test('effect css purity: the pause hook is interpolated exactly once', () => {
+  assert.equal(EFFECTS_CSS.split(REDUCE_EFFECTS_SELECTOR).length - 1, 1);
+  const matching = cssRules(EFFECTS_CSS).filter((rule) => rule.selector.includes(REDUCE_EFFECTS_SELECTOR));
+  assert.equal(matching.length, 1);
+  assert.match(matching[0].body, /animation:\s*none;/);
 });
