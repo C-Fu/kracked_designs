@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Theme Effects
 status: planning
-last_updated: "2026-12-08T17:18:57.240Z"
-last_activity: 2026-12-08
+last_updated: "2026-12-09"
+last_activity: 2026-12-09
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,17 +17,17 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-12-08)
+See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** No milestone open — v2.0 shipped; next is `/gsd:new-milestone`
+**Current focus:** v2.1 Theme Effects (Phases 31–35) — roadmap created; next is planning Phase 31
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 31 (Effect Vocabulary & Validation) — 1 of 5 in v2.1
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-08 — Milestone v2.1 started
+Status: Roadmap complete; ready to plan Phase 31
+Last activity: 2026-12-09 — v2.1 roadmap created (Phases 31–35, 5/5 requirements mapped)
 
 ## Performance Metrics
 
@@ -70,6 +70,11 @@ Last activity: 2026-12-08 — Milestone v2.1 started
 | 28 Root Forward Link | 1 | complete (verified 13/13) |
 | 29 Shared Back-Link & Tap-Target Polish | 2 | complete (verified 16/16) |
 | 30 v2.0 Acceptance | 3 | complete (verified 27/27; 12/12 browser UAT rows) |
+| 31 Effect Vocabulary & Validation | 0 | not started |
+| 32 Effect Declarations, Base Layer & Preview Surfaces | 0 | not started |
+| 33 Page Application Wiring | 0 | not started |
+| 34 Author Effects for All 21 Themes | 0 | not started |
+| 35 Safety Proofs & Acceptance | 0 | not started |
 
 **Gate (at v1.4 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 362 tests (360 pass, 2 expected skips).
 **Gate (at v2.0 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 515 tests (513 pass, 2 expected skips) · 12/12 browser UAT rows over plain HTTP.
@@ -121,6 +126,7 @@ Last activity: 2026-12-08 — Milestone v2.1 started
 - **v1.3 — routing** (`ROUT-01`..`ROUT-03`): `parseHash` discriminated union (`readme`/`viewer`/`none`); one drawer-owned history session (push once, replace within, seed cold, guarded back on dismiss); `popstate` only; unknown keys/sections fail safely in textContent-built states.
 - **v1.4 roadmap** (Phases 16–20, coarse): engine (`THEME-09`) → data (`THEME-08`) → preview (`THEME-11`) → route (`THEME-12`) → gate (`THEME-10`). The contrast matrix is settled in Phase 16 before the 21 themes are authored; routing/history is the highest-risk phase; the preview is standalone (no reader integration), uses a page-private `parseThemeHash` (the shared `parseHash` is never extended), `--kd-*` kit-scoped tokens, local font stacks only, push per switch, a blocking contrast gate with named exemptions, and canonicalises an unknown cold key.
 - **v2.0 roadmap** (Phases 21–30, dependency-ordered, user-approved grouping): reference comparison + CMP backfill → component extras (`llms.txt`, contrast badges) → reader TOC/search → live token editor → broader CommonMark → URL-synced components filter → prompt-formula helper → root forward link → shared back-link/tap-target polish → v2.0 acceptance. Polish/acceptance phases carry no requirement ids; `catalogue.json` + `components.json` byte-identity is the regression proof carried through every phase.
+- **v2.1 roadmap** (Phases 31–35, coarse, byte-gated order from research): effect vocabulary + validation (∅ artifact delta) → declaration renderer + `EFFECTS_CSS` base layer + preview surfaces (`theme-preview.html` only) → page application wiring (∅, proves inert) → author effects for all 21 themes (the one byte-moving event: exactly 24 HTML artifacts; `catalogue.json`/`components.json` byte-identical) → safety proofs & acceptance (composited worst-case contrast, "Reduce effects" pause control, no-`prefers-reduced-motion` grep pin, determinism, `sourceCommit`-only baseline diff). Effects use the `--kdfx-` namespace with complete per-theme blocks; caps are exported and shared with the legibility test; the reduced-motion deviation is accepted and mitigated by caps + pause control.
 
 ### Pending Todos
 
@@ -157,8 +163,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Session Continuity
 
-**Last session:** 2026-12-08
-**Stopped at:** v2.0 milestone completed and archived
+**Last session:** 2026-12-09
+**Stopped at:** v2.1 roadmap created (Phases 31–35)
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -172,4 +178,4 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd:new-milestone` (questioning → research → requirements → roadmap).
+- Start Phase 31 with `/gsd-plan-phase 31` (the v2.1 roadmap is in `.planning/ROADMAP.md`).
