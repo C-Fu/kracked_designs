@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
 import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
+import { renderCatalogueJson } from './catalogue.mjs';
+import { loadReferenceAssets } from './references.mjs';
 import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
 import { buildComponentIndex } from './components.mjs';
 import { loadThemes } from './themes.mjs';
@@ -485,4 +487,147 @@ test('real-manifest card and noscript variants hrefs set-equal the 21 generated 
   assert.ok(!cardSlice.includes(`${seed.folder}/variants.html`), 'seed absent from card slice');
   assert.ok(!noscript.includes(`${seed.folder}/variants.html`), 'seed absent from noscript slice');
   assert.ok(!html.includes('1 pages'));
+});
+
+// --- reference section: page-level locks (21-02) ----------------------------
+
+const realAssets = await loadReferenceAssets(root, realManifest);
+
+test('reference section placement: between </header> and the listing, one h2, preview href equals the first row Preview', () => {
+  for (const folder of ['gundam_ui', 'wipeout_ui']) {
+    const theme = realManifest.mockups.find((m) => m.folder === folder);
+    const html = renderVariantsPage(realManifest, theme, {}, realAssets);
+    const headerEnd = html.indexOf('</header>');
+    const sectionStart = html.indexOf('<section class="refs"');
+    const listingStart = html.indexOf('<main class="rows">');
+    assert.ok(headerEnd >= 0 && sectionStart > headerEnd && listingStart > sectionStart, `${folder}: placement`);
+    assert.equal(countOf(html, '<h2 id="refs-heading">'), 1, `${folder}: one refs h2`);
+    const refsHref = html.match(/class="refs-preview" href="([^"]*)"/)[1];
+    const firstRowPreview = html.slice(listingStart).match(/<a href="([^"]+)" aria-label="Preview /)[1];
+    assert.equal(refsHref, firstRowPreview, `${folder}: preview href equals the first row's`);
+    assert.ok(refsHref.startsWith(`../index.html#/${folder}/`), `${folder}: folder-relative preview`);
+  }
+});
+
+test('reference absence: no-reference themes keep their bytes; the section appears iff references exist', () => {
+  const firstOrder = realManifest.mockups.find((m) => m.folder === 'first_order_ui');
+  assert.equal(firstOrder.references.length, 0);
+  assert.equal(
+    renderVariantsPage(realManifest, firstOrder, {}, realAssets),
+    renderVariantsPage(realManifest, firstOrder, {}, {}),
+    'first_order_ui renders identically with and without assets',
+  );
+  assert.ok(!renderVariantsPage(realManifest, firstOrder, {}, realAssets).includes('class="refs"'));
+
+  for (const theme of realManifest.mockups.filter((m) => m.status !== 'seed')) {
+    const withRefs = renderVariantsPage(null, theme, {}, realAssets);
+    const withoutRefs = renderVariantsPage(null, { ...theme, references: [] }, {}, realAssets);
+    assert.equal(
+      withRefs !== withoutRefs,
+      (theme.references ?? []).length > 0,
+      `${theme.folder}: section gated exactly on references`,
+    );
+  }
+});
+
+test('reference CSS: UI-SPEC declarations present, no new custom property, --accent absent from .ref rules', () => {
+  for (const fragment of [
+    '.refs{',
+    '.ref-list{',
+    '.ref-type{',
+    '.ref-source{',
+    '.ref-clip{',
+    '.ref-open:hover .ref-img{',
+    '.ref-meta,.ref-source{flex-basis:100%}',
+  ]) {
+    assert.ok(VARIANTS_CSS.includes(fragment), `CSS carries ${fragment}`);
+  }
+  const declared = new Set([...VARIANTS_CSS.matchAll(/(?:^|[{;])\s*(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  assert.deepEqual([...declared].sort(), [
+    '--accent',
+    '--accent-2',
+    '--bg',
+    '--dim',
+    '--line',
+    '--mono',
+    '--panel',
+    '--radius',
+    '--sans',
+    '--text',
+  ]);
+  for (const rule of VARIANTS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (rule[1].includes('.ref')) assert.ok(!rule[2].includes('var(--accent)'), `no --accent in ${rule[1].trim()}`);
+  }
+  const noRefHtml = renderVariantsPage(realManifest, realManifest.mockups.find((m) => m.folder === 'first_order_ui'), {}, realAssets);
+  assert.ok(!noRefHtml.includes('.refs{margin'), 'reference-less page omits the .refs CSS');
+  const refHtml = renderVariantsPage(realManifest, realManifest.mockups.find((m) => m.folder === 'gundam_ui'), {}, realAssets);
+  assert.ok(refHtml.includes('.refs{margin'), 'reference-bearing page carries the .refs CSS');
+});
+
+test('reference accessibility: labelledby resolves, alt/lazy/async, paired dimensions, safe chrome', () => {
+  const clipTheme = realManifest.mockups.find((m) => m.folder === 'cyberpunk_ui');
+  const gundamHtml = renderVariantsPage(realManifest, realManifest.mockups.find((m) => m.folder === 'gundam_ui'), {}, realAssets);
+  const clipHtml = renderVariantsPage(realManifest, clipTheme, {}, realAssets);
+  for (const html of [gundamHtml, clipHtml]) {
+    assert.ok(html.includes('aria-labelledby="refs-heading"'));
+    assert.ok(html.includes('<h2 id="refs-heading">'));
+    assert.equal(matchesOf(html, /<h1\b/g).length, 1);
+    const section = html.slice(html.indexOf('<section class="refs"'), html.indexOf('</section>', html.indexOf('<section class="refs"')));
+    for (const img of section.matchAll(/<img\b[^>]*>/g)) {
+      const tag = img[0];
+      assert.ok(/alt="[^"]+"/.test(tag), 'img has a non-empty alt');
+      assert.ok(/loading="lazy"/.test(tag));
+      assert.ok(/decoding="async"/.test(tag));
+      assert.equal(/width="/.test(tag), /height="/.test(tag), 'width and height are paired');
+    }
+    for (const label of section.matchAll(/class="ref-open ref-clip"[^>]*aria-label="([^"]*)"/g)) {
+      assert.ok(label[1].endsWith(' video)'), `clip label names the type: ${label[1]}`);
+      assert.ok(section.includes('<span class="ref-play" aria-hidden="true">'));
+    }
+    const between = html.slice(html.indexOf('</header>'), html.indexOf('<main class="rows">'));
+    assert.ok(!/<script\b|<button\b|\son\w+\s*=|javascript:/i.test(between), 'static markup only');
+  }
+});
+
+test('reference links resolve on disk after decoding, spaces and parentheses included', () => {
+  for (const folder of ['gundam_ui', 'cyberpunk_ui']) {
+    const theme = realManifest.mockups.find((m) => m.folder === folder);
+    const html = renderVariantsPage(realManifest, theme, {}, realAssets);
+    const start = html.indexOf('<section class="refs"');
+    const section = html.slice(start, html.indexOf('</section>', start));
+    const base = `https://x.test/${folder}/variants.html`;
+    const urls = [...section.matchAll(/(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(urls.length > 0);
+    for (const url of urls) {
+      const rel = decodeURIComponent(new URL(url, base).pathname).replace(/^\//, '');
+      assert.ok(existsSync(join(root, rel)), `${folder}: ${url} resolves to ${rel}`);
+    }
+  }
+});
+
+test('reference determinism: same assets byte-identical, reversed Map order identical', () => {
+  const theme = realManifest.mockups.find((m) => m.folder === 'wipeout_ui');
+  const first = renderVariantsPage(realManifest, theme, {}, realAssets);
+  assert.equal(renderVariantsPage(realManifest, theme, {}, realAssets), first);
+  const reversed = {
+    notes: new Map([...realAssets.notes.entries()].reverse()),
+    sizes: new Map([...realAssets.sizes.entries()].reverse()),
+  };
+  assert.equal(renderVariantsPage(realManifest, theme, {}, reversed), first);
+});
+
+test('reference data never leaks into the catalogue: no basename, no references key, anchors unchanged', () => {
+  const index = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
+  const html = renderCatalogue(realManifest);
+  const json = renderCatalogueJson(realManifest, index.counts.components);
+  for (const theme of realManifest.mockups) {
+    for (const refPath of theme.references ?? []) {
+      const base = refPath.slice(refPath.lastIndexOf('/') + 1);
+      assert.ok(!html.includes(base), `index.html has no ${base}`);
+      assert.ok(!json.includes(base), `catalogue.json has no ${base}`);
+    }
+  }
+  assert.ok(!json.includes('"references"'), 'no references key in catalogue.json');
+  const grid = html.slice(html.indexOf('<main class="grid" id="grid">'), html.indexOf('</main>'));
+  assert.equal([...grid.matchAll(/href="[^"]*\/variants\.html"/g)].length, 21, '21 card variants anchors');
 });
