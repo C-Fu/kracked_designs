@@ -46,6 +46,8 @@ import {
   validateEffects,
   resolveEffects,
   isNeutralEffects,
+  renderEffectDeclarations,
+  EFFECTS_CSS,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1136,4 +1138,47 @@ test('effect vocabulary: generated exhaustive table covers every EFFECT_PATH', (
     assert.equal(validateEffects('demo_ui', { [family]: { [field]: samples[path].valid } }), true, path);
     assertEffectFailure({ [family]: { [field]: samples[path].invalid } }, `effects.${path}`);
   }
+});
+
+/** Theme file with every live theme valid; `themed` overrides one theme's effects entry. */
+function effectThemeFile(themed = {}) {
+  const file = completeThemeFile(realManifest);
+  for (const [key, effects] of Object.entries(themed)) {
+    file.themes[key] = { ...file.themes[key], effects };
+  }
+  return file;
+}
+
+test('effect css: neutral file emits nothing, one themed theme completes every block', () => {
+  const neutral = renderThemeCss(realManifest, effectThemeFile());
+  assert.equal(neutral.match(/ --kdfx-/g), null, 'all-neutral emits no effect declaration');
+
+  const file = effectThemeFile();
+  const themedKey = Object.keys(file.themes)[3];
+  file.defaultTheme = themedKey;
+  file.themes[themedKey] = { ...file.themes[themedKey], effects: { crt: { scanlines: 0.6 } } };
+  const css = renderThemeCss(realManifest, file);
+  const blocks = cssBlocks(css);
+  assert.equal(blocks.length, 22);
+  for (const block of blocks) {
+    assert.equal(block.lines.filter((line) => line.startsWith('  --kd-')).length, 10, block.header);
+    assert.ok(
+      block.lines.some((line) => line.startsWith('  --kdfx-crt-scanlines:')),
+      `complete set in ${block.header}`,
+    );
+  }
+  assert.ok(blocks[0].lines.includes('  --kdfx-crt-scanlines: 0.6;'), ':root carries the default theme');
+  const themedBlock = blocks.find((block) => block.header === `:root[data-theme="${themedKey}"] {`);
+  assert.ok(themedBlock.lines.includes('  --kdfx-crt-scanlines: 0.6;'));
+  assert.ok(
+    themedBlock.lines.includes('  --kdfx-scanline-color: rgba(11,11,15,0.09);'),
+    'alpha is round2(s * EFFECT_CAPS alpha), from the theme background',
+  );
+  const neutralBlock = blocks.find(
+    (block) => block.header !== ':root {' && block.header !== `:root[data-theme="${themedKey}"] {`,
+  );
+  assert.ok(neutralBlock.lines.includes('  --kdfx-crt-scanlines: 0;'), 'a neutral theme keeps its default');
+  assert.ok(neutralBlock.lines.includes('  --kdfx-scanline-color: rgba(11,11,15,0);'));
+  assert.ok(EFFECTS_CSS.includes('var(--kdfx-scanline-color)'));
+  assert.ok(!EFFECTS_CSS.includes('--kd-'), 'EFFECTS_CSS never references the kit tokens');
 });

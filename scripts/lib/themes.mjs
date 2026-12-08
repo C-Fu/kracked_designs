@@ -617,6 +617,56 @@ export function isNeutralEffects(themeKey, effects) {
   });
 }
 
+// ─── Effect CSS ─────────────────────────────────────────────────────────────
+// The rendering half of the effect contract: per-theme `--kdfx-*` declarations
+// (base path values, enum flags, rebaked tokens, cap-mapped paint/motion) and
+// one static `EFFECTS_CSS` layer that consumes only those variables. Every
+// name and magnitude comes from the EFFECT_* tables above - no authored string
+// is ever interpolated into CSS.
+
+/** Enum motion kind -> its frozen keyframe literal (never a selector from data). */
+export const EFFECT_MOTION_NAMES = deepFreeze({
+  flicker: 'kdfx-flicker',
+  roll: 'kdfx-roll',
+  pulse: 'kdfx-pulse',
+});
+
+/**
+ * Render one theme's `--kdfx-*` declarations, in EFFECT_PATHS order.
+ * Pure over its parameters: values come from resolveEffects and the frozen
+ * EFFECT_* tables, never from Object.keys of authored data.
+ */
+export function renderEffectDeclarations(themeKey, effects, tokens) {
+  const resolved = resolveEffects(themeKey, effects);
+  const lines = EFFECT_PATHS.map((path) => {
+    const [family, field] = path.split('.');
+    const value = resolved[family][field];
+    const rendered = EFFECT_SPEC[family][field].kind === 'enum' ? value : String(round2(value));
+    return `  ${EFFECT_VARS[path]}: ${rendered};`;
+  });
+  const { r, g, b } = hexToRgb(tokens.background);
+  const scanlineAlpha = round2(resolved.crt.scanlines * EFFECT_CAPS['crt.scanlines'].alpha);
+  lines.push(`  --kdfx-scanline-color: rgba(${r},${g},${b},${scanlineAlpha});`);
+  return lines.join('\n');
+}
+
+/**
+ * The static base layer: three fixed pointer-events:none atmosphere overlays
+ * that consume only `--kdfx-*` variables. Declares no custom property, uses no
+ * colour literal, asset, filter/transform/will-change or blend mode.
+ */
+export const EFFECTS_CSS = [
+  'html::before {',
+  '  content: "";',
+  '  position: fixed;',
+  '  inset: 0;',
+  '  z-index: 1;',
+  '  pointer-events: none;',
+  '  user-select: none;',
+  '  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, var(--kdfx-scanline-color) 3px 4px);',
+  '}',
+].join('\n');
+
 /**
  * Parse a 6-digit hex colour into sRGB channels, or return null.
  * Pure over its parameter: the page runs this same source (THEME_CONTRAST_JS).
@@ -939,13 +989,11 @@ export function renderDeclarations(tokens) {
   return TOKEN_KEYS.map((token) => `  ${CSS_VARS[token]}: ${canonicalTokenValue(token, tokens[token])};`).join('\n');
 }
 
-function renderThemeBlock(selector, entry) {
-  return [
-    `${selector} {`,
-    renderDeclarations(entry.tokens),
-    `  color-scheme: ${colorSchemeFor(entry.tokens.background)};`,
-    '}',
-  ].join('\n');
+function renderThemeBlock(selector, entry, anyEffects) {
+  const lines = [`${selector} {`, renderDeclarations(entry.tokens)];
+  if (anyEffects) lines.push(renderEffectDeclarations(entry.key, entry.tokens.effects, entry.tokens));
+  lines.push(`  color-scheme: ${colorSchemeFor(entry.tokens.background)};`, '}');
+  return lines.join('\n');
 }
 
 /**
@@ -974,9 +1022,12 @@ export function renderThemeCss(manifest, themeFile) {
     }
   }
   for (const entry of entries) validateTheme(entry.key, entry.tokens);
-  const blocks = [renderThemeBlock(':root', defaultEntry)];
+  // The one completeness decision: any theme with effects makes every block
+  // complete (the :root fallback included), so nothing bleeds across switches.
+  const anyEffects = entries.some((entry) => !isNeutralEffects(entry.key, entry.tokens.effects));
+  const blocks = [renderThemeBlock(':root', defaultEntry, anyEffects)];
   for (const entry of entries) {
-    blocks.push(renderThemeBlock(`:root[data-theme="${entry.key}"]`, entry));
+    blocks.push(renderThemeBlock(`:root[data-theme="${entry.key}"]`, entry, anyEffects));
   }
   return `${blocks.join('\n')}\n`;
 }
