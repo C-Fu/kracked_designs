@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Theme Effects
-status: planning
+status: executing
 stopped_at: Phase 34 context gathered
-last_updated: "2026-12-08T18:51:43.780Z"
-last_activity: 2026-12-09 — v2.1 roadmap created (Phases 31–35, 5/5 requirements mapped)
+last_updated: "2026-12-08T18:53:02.467Z"
+last_activity: 2026-12-08 -- Phase 31 planning complete
 progress:
   total_phases: 5
   completed_phases: 0
@@ -27,8 +27,8 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 Phase: 31 (Effect Vocabulary & Validation) — 1 of 5 in v2.1
 Plan: —
-Status: Roadmap complete; ready to plan Phase 31
-Last activity: 2026-12-09 — v2.1 roadmap created (Phases 31–35, 5/5 requirements mapped)
+Status: Ready to execute
+Last activity: 2026-12-08 -- Phase 31 planning complete
 
 ## Performance Metrics
 
