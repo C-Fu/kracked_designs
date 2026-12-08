@@ -4,9 +4,17 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { renderThemePreview, SECTION_ORDER, KIT_CSS } from './theme-preview.mjs';
+import {
+  renderThemePreview,
+  SECTION_ORDER,
+  KIT_CSS,
+  effectiveTokens,
+  exportJsonEntry,
+  exportCssBlock,
+} from './theme-preview.mjs';
 import {
   TOKEN_KEYS,
+  TOKEN_SPEC,
   CSS_VARS,
   canonicalTokenValue,
   themeEntries,
@@ -14,6 +22,10 @@ import {
   contrastRatio,
   round2,
   checkContrast,
+  RADIUS_CAPS,
+  GRAMMAR,
+  THEME_GRAMMAR_JS,
+  THEME_CONTRAST_JS,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { esc } from './html.mjs';
@@ -100,6 +112,7 @@ const SECTION_HEADINGS = {
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
   tokens: 'Tokens',
+  editor: 'Token editor',
   contrast: 'Contrast matrix',
 };
 
@@ -107,13 +120,13 @@ const sectionIds = (html) => [...html.matchAll(/<section class="kit-section" id=
 const pageScripts = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const routeScript = (html = render()) => pageScripts(html)[1];
 
-/** The eight contrast rows: pair id, threshold, baked ratios and inner markup. */
+/** The eight contrast rows: pair id, MATRIX sides, threshold, baked ratios and inner markup. */
 const contrastRows = (html) =>
   [
     ...html.matchAll(
-      /<div class="kit-contrast-row" data-pair="([^"]+)" data-threshold="([^"]+)" data-ratios="([^"]+)">([\s\S]*?)<\/div>/g,
+      /<div class="kit-contrast-row" data-pair="([^"]+)" data-fg="([^"]+)" data-bg="([^"]+)" data-threshold="([^"]+)" data-ratios="([^"]+)">([\s\S]*?)<\/div>/g,
     ),
-  ].map((m) => ({ pair: m[1], threshold: m[2], ratios: m[3], body: m[4] }));
+  ].map((m) => ({ pair: m[1], fg: m[2], bg: m[3], threshold: m[4], ratios: m[5], body: m[6] }));
 
 /** `key:value` segments of one data-ratios attribute, split on the first colon. */
 const ratioSegments = (ratios) =>
@@ -229,17 +242,18 @@ test('token strip renders 10 rows in schema order', () => {
   assert.ok(!tokensSection.includes('<button'), 'no copy button in the token strip');
 });
 
-test('fourteen sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {
+test('sixteen sections in the fixed UI-SPEC order with ids, headings and data-component hooks', () => {
   const html = render();
   const sections = [
     ...html.matchAll(
-      /<section class="kit-section" id="([^"]+)" data-component="kit-([^"]+)" aria-labelledby="([^"]+)-title">/g,
+      /<section class="kit-section" id="([^"]+)" data-component="kit-([^"]+)" aria-labelledby="([^"]+)-title"( hidden)?>/g,
     ),
   ];
   assert.deepEqual(sections.map((m) => m[1]), [...SECTION_ORDER]);
   for (const m of sections) {
     assert.equal(m[2], m[1], 'data-component mirrors the section id');
     assert.equal(m[3], m[1], 'aria-labelledby points at the section title');
+    assert.equal(m[4] ?? '', m[1] === 'editor' ? ' hidden' : '', `hidden only on #editor (${m[1]})`);
     assert.ok(html.includes(`<h2 id="${m[1]}-title">${SECTION_HEADINGS[m[1]]}</h2>`), `heading for ${m[1]}`);
   }
 });
@@ -320,6 +334,21 @@ test('copy is constant and project-flavoured', () => {
   );
   assert.ok(html.includes('Showing 5 of 203 component records.'));
   assert.ok(html.includes('<caption>Theme records at a glance</caption>'));
+  for (const copy of [
+    'Token editor',
+    'Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them.',
+    'Reset tokens',
+    "Restores the selected theme's values.",
+    'Export the edited theme',
+    'Select and copy. Nothing here is saved to themes.json.',
+    'themes.json entry',
+    'CSS custom properties',
+    '6-digit hex, like #1a2b3c',
+    '0 or a px/rem length, like 8px',
+    'Font stack ending in a generic family',
+  ]) {
+    assert.ok(html.includes(copy) || html.includes(esc(copy)), `editor copy: ${copy}`);
+  }
   assert.ok(
     html.includes(
       esc(
@@ -343,6 +372,8 @@ test('identical DOM across themes', () => {
       .replace(/data-default="[^"]*"/g, 'data-default="X"')
       .replace(/ selected/g, '')
       .replace(/data-ratios="[^"]*"/g, 'data-ratios="X"')
+      .replace(/var KD_THEMES = .*;/g, 'var KD_THEMES = X;')
+      .replace(/(<input id="editor-[^"]+"[^>]*?) value="[^"]*"/g, '$1 value="X"')
       .replace(/<code class="kit-token-value">[^<]*<\/code>/g, '<code class="kit-token-value">X</code>')
       .replace(/<span class="kit-contrast-ratio">[^<]*<\/span>/g, '<span class="kit-contrast-ratio">X</span>');
   assert.equal(normalise(swapped), normalise(base), 'only theme, default, selection and token values differ');
@@ -597,10 +628,12 @@ test('contrast matrix: default render matches the gate verdict', () => {
   }
 });
 
-test('contrast matrix is the last section after the token strip', () => {
+test('contrast matrix is the last section after the token strip and the editor', () => {
   const html = render();
-  assert.deepEqual(SECTION_ORDER.slice(-2), ['tokens', 'contrast']);
-  assert.ok(html.indexOf('id="tokens"') < html.indexOf('id="contrast"'), 'tokens renders before contrast');
+  assert.deepEqual(SECTION_ORDER.slice(-3), ['tokens', 'editor', 'contrast']);
+  assert.equal(SECTION_ORDER[SECTION_ORDER.length - 1], 'contrast');
+  assert.ok(html.indexOf('id="tokens"') < html.indexOf('id="editor"'), 'tokens renders before editor');
+  assert.ok(html.indexOf('id="editor"') < html.indexOf('id="contrast"'), 'editor renders before contrast');
 });
 
 test('badge updates ride apply', () => {
@@ -726,4 +759,262 @@ test('contrast CSS uses only MATRIX-ledger tokens', () => {
   }
   const usedColours = [...used].filter((n) => !allowedOther.has(n));
   assert.deepEqual(usedColours.sort(), [...ledgerColours].sort(), 'colour tokens are exactly the ledger four');
+});
+
+// ---------------------------------------------------------------------------
+// Token editor (THEME-14)
+
+/** The editor's own markup slice. */
+function editorMarkup(html) {
+  const start = html.indexOf('id="editor"');
+  assert.ok(start !== -1, 'editor section exists');
+  return html.slice(start, html.indexOf('</section>', start));
+}
+
+/** One baked data line of the body script, trimmed and parsed by the caller. */
+function scriptLine(script, prefix) {
+  const line = script
+    .split('\n')
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith(prefix));
+  assert.ok(line, `script line ${prefix}`);
+  return line;
+}
+
+test('editor: section shape, 10 engine-ordered rows and resolved descriptions', () => {
+  const html = render();
+  const markup = editorMarkup(html);
+  const rowTokens = [...markup.matchAll(/<div class="kit-field kit-editor-row" data-token="([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(rowTokens, [...TOKEN_KEYS]);
+  assert.equal(rowTokens.length, 10);
+  const labels = [...markup.matchAll(/<label for="editor-[^"]+"><code>([^<]+)<\/code><\/label>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, TOKEN_KEYS.map((token) => CSS_VARS[token]));
+  const inputIds = [...markup.matchAll(/<input id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(inputIds).size, 10, 'input ids are distinct');
+  for (const [i, id] of inputIds.entries()) assert.equal(id, `editor-${TOKEN_KEYS[i]}`);
+  for (const m of markup.matchAll(/aria-describedby="([^"]+)"/g)) {
+    for (const id of m[1].split(' ')) assert.ok(markup.includes(`id="${id}"`), `describedby ${id} resolves`);
+  }
+  for (const m of markup.matchAll(/<input [^>]*>/g)) {
+    assert.ok(m[0].includes('type="text"'), 'text input');
+    assert.ok(m[0].includes('spellcheck="false"'));
+    assert.ok(m[0].includes('autocomplete="off"'));
+    assert.ok(m[0].includes('autocapitalize="off"'));
+    assert.ok(!m[0].includes('placeholder='), 'no placeholder');
+    assert.ok(!m[0].includes('maxlength='), 'no maxlength');
+    assert.ok(!m[0].includes(' name='), 'no name');
+    assert.match(m[0], / value="[^"]+"/, 'a real value is always present');
+  }
+  assert.equal((markup.match(/aria-live="polite"/g) ?? []).length, 10, 'one polite error line per row');
+  assert.ok(
+    markup.includes('<button type="button" class="kit-btn kit-btn-secondary" id="editor-reset" disabled>'),
+    'reset starts disabled',
+  );
+  assert.ok(markup.includes('<pre class="kit-export-pre" id="editor-export-json"></pre>'), 'json export empty');
+  assert.ok(markup.includes('<pre class="kit-export-pre" id="editor-export-css"></pre>'), 'css export empty');
+  assert.ok(!KIT_CSS.includes('#editor'), 'no rule targets the element carrying hidden');
+});
+
+test('editor: KD_THEMES, engine text and pair data are baked from the engine', () => {
+  const html = render();
+  const script = routeScript(html);
+  const kdThemes = JSON.parse(scriptLine(script, 'var KD_THEMES = ').slice('var KD_THEMES = '.length, -1));
+  const entries = themeEntries(fixtureManifest, fixtureThemeFile);
+  const expected = Object.fromEntries(
+    entries.map((entry) => [
+      entry.key,
+      Object.fromEntries(TOKEN_KEYS.map((token) => [token, canonicalTokenValue(token, entry.tokens[token])])),
+    ]),
+  );
+  assert.deepEqual(kdThemes, expected);
+  assert.deepEqual(Object.keys(kdThemes), entries.map((entry) => entry.key), 'manifest order');
+  assert.equal(countOf(html, THEME_GRAMMAR_JS), 1, 'grammar text once');
+  assert.equal(countOf(html, THEME_CONTRAST_JS), 1, 'contrast text once');
+  assert.equal(countOf(html, 'var KD_GRAMMAR = '), 1);
+  assert.equal(countOf(html, 'var KD_CONTRAST = '), 1);
+  const rows = contrastRows(html);
+  for (const [i, row] of rows.entries()) {
+    assert.equal(row.fg, MATRIX[i].fg, `${row.pair} fg`);
+    assert.equal(row.bg, MATRIX[i].bg, `${row.pair} bg`);
+  }
+  const inline = (value) => JSON.stringify(value).slice(1, -1);
+  assert.equal(countOf(html, inline(GRAMMAR.colour.hex)), 1, 'hex source only in the grammar text');
+  for (const constant of ['0.2126', '0.7152', '0.0722', '0.04045', '12.92']) {
+    assert.equal(countOf(html, constant), countOf(THEME_CONTRAST_JS, constant), `${constant} only in the contrast text`);
+  }
+});
+
+test('editor: wiring check precedes the single reveal and fails closed', () => {
+  const script = routeScript();
+  assert.equal(countOf(script, 'editorSection.hidden = false'), 1);
+  const init = functionSource(script, 'initEditor');
+  assert.ok(init.indexOf('if (!complete)') !== -1);
+  assert.ok(init.indexOf('if (!complete)') < init.indexOf('editorSection.hidden = false'), 'check precedes reveal');
+  assert.match(
+    init,
+    /if \(!complete\) \{\s*return;\s*\}\s*editorWired = true;\s*editorSection\.hidden = false;/,
+    'fails closed without a dead control',
+  );
+});
+
+test('editor: script text adds no router, history, storage, network or markup writer', () => {
+  const html = render();
+  const script = routeScript(html);
+  assert.equal(countOf(html, 'document.documentElement.style'), 0, 'no documentElement style write');
+  for (const line of script.split('\n')) {
+    if (line.includes('setProperty(') || line.includes('removeProperty(')) {
+      assert.ok(line.includes('kit.style'), `inline writes only on #kit: ${line}`);
+    }
+  }
+  assert.equal(countOf(script, 'history.pushState('), 1, 'one push call site');
+  assert.equal(countOf(script, 'history.replaceState('), 1, 'one replace call site');
+  assert.equal(countOf(script, 'addEventListener("popstate"'), 1, 'one popstate registration');
+  assert.equal(countOf(script, 'hashchange'), 0, 'no hashchange');
+  assert.equal(countOf(script, 'addEventListener("change"'), 1, 'one select change registration');
+  for (const banned of [
+    'localStorage',
+    'sessionStorage',
+    'document.cookie',
+    'fetch(',
+    'XMLHttpRequest',
+    'sendBeacon',
+    'innerHTML',
+    'insertAdjacentHTML',
+    'outerHTML',
+    'document.write',
+  ]) {
+    assert.equal(countOf(html, banned), 0, banned);
+  }
+  const [head] = pageScripts(html);
+  for (const banned of ['editor', 'history', 'localStorage', 'KD_']) {
+    assert.equal(countOf(head, banned), 0, `head is inert: ${banned}`);
+  }
+});
+
+test('export helpers: JSON entry parses back and CSS lines follow TOKEN_KEYS', () => {
+  const key = fixtureThemeFile.defaultTheme;
+  const authored = fixtureThemeFile.themes[key];
+  const edited = { ...authored, accent: '#00ff00', radius: '4px', fontSans: '"New Mono", monospace' };
+  for (const values of [authored, edited]) {
+    const entryText = exportJsonEntry(key, values, TOKEN_KEYS);
+    const parsed = JSON.parse('{' + entryText + '}');
+    assert.deepEqual(parsed, { [key]: values });
+    assert.deepEqual(Object.keys(parsed[key]), [...TOKEN_KEYS], 'token order preserved');
+    assert.equal(entryText.split('\n').length, TOKEN_KEYS.length + 2, 'key line + one per token + closing brace');
+    assert.ok(!entryText.trimEnd().endsWith(','), 'no trailing comma');
+    assert.deepEqual(
+      exportCssBlock(values, TOKEN_KEYS, CSS_VARS).split('\n'),
+      TOKEN_KEYS.map((token) => `${CSS_VARS[token]}: ${values[token]};`),
+    );
+  }
+});
+
+test('export helpers: a quoted font family is escaped in JSON and raw in CSS', () => {
+  const values = { ...fixtureThemeFile.themes.demo_ui, fontSans: '"Segoe UI", system-ui, sans-serif' };
+  const jsonText = exportJsonEntry('demo_ui', values, TOKEN_KEYS);
+  assert.ok(jsonText.includes('\\"Segoe UI\\"'), 'quotes escaped in JSON');
+  assert.equal(JSON.parse('{' + jsonText + '}').demo_ui.fontSans, values.fontSans);
+  assert.ok(
+    exportCssBlock(values, TOKEN_KEYS, CSS_VARS).includes('--kd-font-sans: "Segoe UI", system-ui, sans-serif;'),
+    'raw in CSS',
+  );
+});
+
+test('effectiveTokens: edits win without mutating the authored theme', () => {
+  const authored = fixtureThemeFile.themes.demo_ui;
+  const before = structuredClone(authored);
+  assert.deepEqual(effectiveTokens(authored, Object.create(null)), authored, 'empty edits yield the authored theme');
+  const edited = effectiveTokens(authored, { accent: '#010203', radius: '3px' });
+  assert.equal(edited.accent, '#010203');
+  assert.equal(edited.radius, '3px');
+  assert.deepEqual(authored, before, 'authored never mutates');
+  assert.notEqual(edited, authored, 'returns a copy');
+});
+
+test('reset and sync share one discard path over #kit', () => {
+  const script = routeScript();
+  const reset = functionSource(script, 'resetEditor');
+  assert.equal(countOf(reset, 'clearOverrides()'), 1);
+  for (const wanted of [
+    'KD_THEMES[select.value]',
+    'removeAttribute("aria-invalid")',
+    'resetButton.disabled = true',
+    'refreshBadges(',
+    'refreshExport(',
+  ]) {
+    assert.ok(reset.includes(wanted), wanted);
+  }
+  const clear = functionSource(script, 'clearOverrides');
+  assert.match(
+    clear,
+    /for \(var i = 0; i < KD_TOKEN_KEYS\.length; i\+\+\) \{\s*kit\.style\.removeProperty\(KD_CSS_VARS\[KD_TOKEN_KEYS\[i\]\]\);/,
+    'the one removeProperty call site loops TOKEN_KEYS on #kit',
+  );
+  const sync = functionSource(script, 'syncEditor');
+  assert.ok(sync.includes('if (!editorWired)'), 'sync is a no-op until wired');
+  assert.ok(sync.includes('resetEditor()'), 'sync shares the discard path');
+});
+
+test('editor input runs the embedded grammar and no hand-written regex', () => {
+  const script = routeScript();
+  const input = functionSource(script, 'onEditorInput');
+  assert.ok(input.includes('KD_GRAMMAR.check(token, input.value)'));
+  assert.ok(input.includes('kit.style.setProperty('));
+  assert.ok(input.includes('input.setAttribute("aria-invalid", "true")'));
+  assert.ok(input.includes('input.removeAttribute("aria-invalid")'));
+  for (const banned of ['#[0-9a-fA-F]', '(px|rem)', 'contrastRatio', 'relativeLuminance', '0.2126', 'innerHTML']) {
+    assert.ok(!input.includes(banned), banned);
+  }
+  const blur = functionSource(script, 'onEditorBlur');
+  assert.ok(blur.includes('KD_GRAMMAR.canonical('));
+});
+
+test('badge recompute uses the embedded math over pair data', () => {
+  const script = routeScript();
+  const refresh = functionSource(script, 'refreshBadges');
+  assert.ok(refresh.includes('KD_CONTRAST.contrast(tokens[fg], tokens[bg])'));
+  assert.ok(refresh.includes('KD_CONTRAST.round2(ratio).toFixed(2)'));
+  assert.ok(refresh.includes('data-fg'));
+  assert.ok(refresh.includes('data-bg'));
+  for (const banned of ['0.2126', 'relativeLuminance', 'innerHTML', 'history.']) {
+    assert.ok(!refresh.includes(banned), banned);
+  }
+  assert.equal(countOf(script, 'querySelectorAll(".kit-contrast-row")'), 1, 'rows still collected once');
+});
+
+test('editor copy: one help and one error string per kind, radius caps from the engine', () => {
+  const html = render();
+  const script = routeScript(html);
+  const markup = editorMarkup(html);
+  const kinds = new Set(TOKEN_KEYS.map((token) => TOKEN_SPEC[token].kind));
+  assert.deepEqual([...kinds].sort(), ['color', 'font', 'length']);
+  const helpTexts = [...new Set([...markup.matchAll(/<p class="kit-help" id="editor-[^"]+-help">([^<]*)<\/p>/g)].map((m) => m[1]))];
+  assert.deepEqual(
+    helpTexts.sort(),
+    ['0 or a px/rem length, like 8px', '6-digit hex, like #1a2b3c', 'Font stack ending in a generic family'].sort(),
+    'exactly one help string per kind',
+  );
+  const kdErrors = JSON.parse(scriptLine(script, 'var KD_ERRORS = ').slice('var KD_ERRORS = '.length, -1));
+  assert.deepEqual(Object.keys(kdErrors).sort(), [...kinds].sort(), 'exactly one error string per kind and none for another');
+  assert.equal(new Set(Object.values(kdErrors)).size, kinds.size);
+  assert.match(kdErrors.length, new RegExp(`px up to ${RADIUS_CAPS.px}`));
+  assert.match(kdErrors.length, new RegExp(`rem up to ${RADIUS_CAPS.rem}`));
+  assert.equal(kdErrors.color, 'Enter a 6-digit hex colour, like #1a2b3c.');
+  assert.equal(kdErrors.font, 'Enter a font stack ending in a generic family, like monospace.');
+  for (const sentence of Object.values(kdErrors)) assert.equal(countOf(html, sentence), 1, `baked once: ${sentence}`);
+});
+
+test('editor applies only canonical values and refreshes export through textContent', () => {
+  const script = routeScript();
+  const input = functionSource(script, 'onEditorInput');
+  assert.ok(input.indexOf('kit.style.setProperty') !== -1);
+  assert.ok(input.includes('if (!result.ok)'), 'invalid path exists');
+  const invalidIndex = input.indexOf('if (!result.ok)');
+  const setIndex = input.indexOf('kit.style.setProperty');
+  assert.ok(invalidIndex < setIndex, 'the invalid branch returns before any style write');
+  assert.match(input, /if \(!result\.ok\) \{[\s\S]*?\breturn;\s*\}[\s\S]*?kit\.style\.setProperty/);
+  const exportRefresh = functionSource(script, 'refreshExport');
+  assert.ok(exportRefresh.includes('exportJson.textContent = exportJsonEntry('));
+  assert.ok(exportRefresh.includes('exportCss.textContent = exportCssBlock('));
+  assert.ok(!exportRefresh.includes('innerHTML'));
 });

@@ -11,12 +11,25 @@
  * composed with inlineScript, so the artifact gate still gets stable bytes.
  */
 
-import { TOKEN_KEYS, CSS_VARS, themeEntries, renderThemeCss, canonicalTokenValue, MATRIX, contrastRatio, round2 } from './themes.mjs';
+import {
+  TOKEN_KEYS,
+  TOKEN_SPEC,
+  CSS_VARS,
+  RADIUS_CAPS,
+  themeEntries,
+  renderThemeCss,
+  canonicalTokenValue,
+  MATRIX,
+  contrastRatio,
+  round2,
+  THEME_GRAMMAR_JS,
+  THEME_CONTRAST_JS,
+} from './themes.mjs';
 import { inlineScript } from './reader.mjs';
 import { esc } from './html.mjs';
 import { GENERATED_MARK } from './render.mjs';
 
-/** The fifteen kit sections, in the fixed UI-SPEC order (contrast matrix last). */
+/** The sixteen kit sections, in the fixed UI-SPEC order (contrast matrix last). */
 export const SECTION_ORDER = Object.freeze([
   'type-scale',
   'buttons',
@@ -32,6 +45,7 @@ export const SECTION_ORDER = Object.freeze([
   'progress',
   'breadcrumb',
   'tokens',
+  'editor',
   'contrast',
 ]);
 
@@ -50,6 +64,7 @@ const SECTION_HEADINGS = Object.freeze({
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
   tokens: 'Tokens',
+  editor: 'Token editor',
   contrast: 'Contrast matrix',
 });
 
@@ -68,7 +83,23 @@ const SECTION_NOTES = Object.freeze({
   progress: '64% indexed.',
   breadcrumb: 'Where the preview sits.',
   tokens: 'All ten tokens, in schema order.',
+  editor:
+    'Edit any token; the kit and the contrast matrix update instantly. Edits stay in this page: switching themes or reloading discards them.',
   contrast: 'The same engine that gates generation measures every pair, in every theme.',
+});
+
+/** Per-kind constant help copy (UI-SPEC Copywriting Contract). */
+const EDITOR_HELP = Object.freeze({
+  color: '6-digit hex, like #1a2b3c',
+  length: '0 or a px/rem length, like 8px',
+  font: 'Font stack ending in a generic family',
+});
+
+/** Per-kind constant error copy; the radius caps come from the engine. */
+const EDITOR_ERRORS = Object.freeze({
+  color: 'Enter a 6-digit hex colour, like #1a2b3c.',
+  length: `Enter 0 or a px/rem length (px up to ${RADIUS_CAPS.px}, rem up to ${RADIUS_CAPS.rem}), like 8px.`,
+  font: 'Enter a font stack ending in a generic family, like monospace.',
 });
 
 const SUBTITLE =
@@ -219,6 +250,13 @@ h1,h2,h3,p{margin:0}
 .kit-contrast-badge{flex:none;display:inline-flex;align-items:center;border:1px solid var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);padding:4px 8px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.08em}
 .kit-contrast-pass{color:var(--kd-accent);background:transparent}
 .kit-contrast-fail{color:var(--kd-background);background:var(--kd-accent)}
+.kit-editor-row input[type=text]{font-family:var(--kd-font-mono)}
+.kit-export{border:1px solid var(--kd-border);border-radius:var(--kd-radius);min-width:0}
+.kit-export summary{padding:8px 16px;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer}
+.kit-export summary:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:4px}
+.kit-export-body{display:grid;gap:16px;padding:16px;border-top:1px solid var(--kd-border);min-width:0}
+.kit-export-body h3{font-size:14px;font-weight:600;line-height:1.3}
+.kit-export-pre{margin:0;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 html{scroll-padding-top:64px}
 .theme-bar{position:sticky;top:0;z-index:10;
   background:var(--kd-background);border-bottom:1px solid var(--kd-border);
@@ -287,7 +325,7 @@ function renderContrastSection(entries, defaultTokens) {
       .join(',');
     const defaultRatio = round2(contrastRatio(defaultTokens[pair.fg], defaultTokens[pair.bg])).toFixed(2);
     const pass = Number(defaultRatio) >= pair.minRatio;
-    return `<div class="kit-contrast-row" data-pair="${esc(pair.id)}" data-threshold="${esc(String(pair.minRatio))}" data-ratios="${esc(ratios)}">
+    return `<div class="kit-contrast-row" data-pair="${esc(pair.id)}" data-fg="${esc(pair.fg)}" data-bg="${esc(pair.bg)}" data-threshold="${esc(String(pair.minRatio))}" data-ratios="${esc(ratios)}">
   <dt><code class="kit-contrast-pair">${esc(pair.id)}</code></dt>
   <dd>
     <span class="kit-contrast-role">${esc(`${pair.role} \u2265 ${pair.minRatio}:1`)}</span>
@@ -448,14 +486,51 @@ const SECTION_SAMPLES = Object.freeze({
 </nav>`,
 });
 
+/**
+ * The Token editor (D-01): 10 engine-ordered fields, one reset action and the
+ * export disclosure. Hidden in the artifact; the route reveals it only after
+ * its wiring check passes. Values are the default theme's canonical tokens.
+ */
+function renderEditorSection(defaultTokens) {
+  const fields = TOKEN_KEYS.map((token) => {
+    const kind = TOKEN_SPEC[token].kind;
+    return `<div class="kit-field kit-editor-row" data-token="${token}">
+  <label for="editor-${token}"><code>${esc(CSS_VARS[token])}</code></label>
+  <input id="editor-${token}" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="${esc(canonicalTokenValue(token, defaultTokens[token]))}" aria-describedby="editor-${token}-help editor-${token}-error">
+  <p class="kit-help" id="editor-${token}-help">${esc(EDITOR_HELP[kind])}</p>
+  <p class="kit-error" id="editor-${token}-error" aria-live="polite"></p>
+</div>`;
+  }).join('\n');
+  return `<div class="kit-grid-2">
+${fields}
+</div>
+<div class="kit-row">
+  <button type="button" class="kit-btn kit-btn-secondary" id="editor-reset" disabled>Reset tokens</button>
+  <p class="kit-help">Restores the selected theme's values.</p>
+</div>
+<details class="kit-export">
+  <summary>Export the edited theme</summary>
+  <div class="kit-export-body">
+    <p class="kit-help">Select and copy. Nothing here is saved to themes.json.</p>
+    <h3>themes.json entry</h3>
+    <pre class="kit-export-pre" id="editor-export-json"></pre>
+    <h3>CSS custom properties</h3>
+    <pre class="kit-export-pre" id="editor-export-css"></pre>
+  </div>
+</details>`;
+}
+
 function renderSection(id, defaultTokens, contrastDemo) {
   const demo =
     id === 'tokens'
       ? renderTokenStrip(defaultTokens)
-      : id === 'contrast'
-        ? contrastDemo
-        : SECTION_SAMPLES[id]();
-  return `<section class="kit-section" id="${id}" data-component="kit-${id}" aria-labelledby="${id}-title">
+      : id === 'editor'
+        ? renderEditorSection(defaultTokens)
+        : id === 'contrast'
+          ? contrastDemo
+          : SECTION_SAMPLES[id]();
+  const hidden = id === 'editor' ? ' hidden' : '';
+  return `<section class="kit-section" id="${id}" data-component="kit-${id}" aria-labelledby="${id}-title"${hidden}>
   <h2 id="${id}-title">${esc(SECTION_HEADINGS[id])}</h2>
   <p class="kit-note">${esc(SECTION_NOTES[id])}</p>
   <div class="kit-demo">
@@ -494,15 +569,57 @@ try {
 }
 
 /**
+ * The theme's tokens shallow-copied with the page's edits assigned over them.
+ * Pure over its parameters: the page runs this same source. Never mutates the
+ * authored object, so reset and theme switch just drop the edits map.
+ */
+export function effectiveTokens(authored, editMap) {
+  var merged = {};
+  var keys = Object.keys(authored);
+  for (var i = 0; i < keys.length; i++) {
+    merged[keys[i]] = authored[keys[i]];
+  }
+  var edited = Object.keys(editMap);
+  for (var j = 0; j < edited.length; j++) {
+    merged[edited[j]] = editMap[edited[j]];
+  }
+  return merged;
+}
+
+/**
+ * One themes.json entry as paste-ready text: the quoted key, then one
+ * two-space-indented member per token in tokenKeys order. No outer braces.
+ */
+export function exportJsonEntry(key, tokens, tokenKeys) {
+  var lines = [JSON.stringify(key) + ": {"];
+  for (var i = 0; i < tokenKeys.length; i++) {
+    var token = tokenKeys[i];
+    var comma = i === tokenKeys.length - 1 ? "" : ",";
+    lines.push("  " + JSON.stringify(token) + ": " + JSON.stringify(tokens[token]) + comma);
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+/** The `--kd-*` declaration block for one token set, in tokenKeys order. */
+export function exportCssBlock(tokens, tokenKeys, cssVars) {
+  var lines = [];
+  for (var i = 0; i < tokenKeys.length; i++) {
+    var token = tokenKeys[i];
+    lines.push(cssVars[token] + ": " + tokens[token] + ";");
+  }
+  return lines.join("\n");
+}
+
+/**
  * The body route (D-03..D-07): reveals the control only after the wiring
  * check, builds a null-prototype allowlist from the baked option values,
  * applies a theme by attribute write, pushes one entry per committed switch,
  * follows Back/Forward via popstate, and canonicalises only an invalid
- * explicit cold hash - every write through safeHistory.
+ * explicit cold hash - every write through safeHistory. The token editor
+ * rides the same IIFE: one router, one rows collection, one inline writer.
  */
-const THEME_ROUTE_JS = String.raw`(function () {
-  "use strict";
-  var select = document.getElementById("theme-select");
+const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-select");
   var control = select ? select.parentElement : null;
   var label = control ? control.querySelector("label") : null;
   var def = select ? select.getAttribute("data-default") : null;
@@ -523,6 +640,15 @@ const THEME_ROUTE_JS = String.raw`(function () {
   control.hidden = false;
 
   var rows = document.querySelectorAll(".kit-contrast-row");
+  var kit = document.getElementById("kit");
+  var editorSection = document.getElementById("editor");
+  var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
+  var resetButton = document.getElementById("editor-reset");
+  var exportJson = document.getElementById("editor-export-json");
+  var exportCss = document.getElementById("editor-export-css");
+
+  var edits = Object.create(null);
+  var editorWired = false;
 
   var allowed = Object.create(null);
   for (var j = 0; j < select.options.length; j++) {
@@ -589,10 +715,155 @@ const THEME_ROUTE_JS = String.raw`(function () {
     }
   }
 
+  function refreshBadges(tokens) {
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var fg = row.getAttribute("data-fg");
+      var bg = row.getAttribute("data-bg");
+      var threshold = row.getAttribute("data-threshold");
+      var badge = row.querySelector(".kit-contrast-badge");
+      var ratioEl = row.querySelector(".kit-contrast-ratio");
+      if (!fg || !bg || threshold === null || !badge || !ratioEl) {
+        continue;
+      }
+      var ratio = KD_CONTRAST.contrast(tokens[fg], tokens[bg]);
+      if (ratio === null) {
+        continue;
+      }
+      var text = KD_CONTRAST.round2(ratio).toFixed(2);
+      ratioEl.textContent = text + ":1";
+      var pass = Number(text) >= Number(threshold);
+      badge.classList.toggle("kit-contrast-pass", pass);
+      badge.classList.toggle("kit-contrast-fail", !pass);
+      badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
+  function refreshExport(key) {
+    var values = effectiveTokens(KD_THEMES[key], edits);
+    exportJson.textContent = exportJsonEntry(key, values, KD_TOKEN_KEYS);
+    exportCss.textContent = exportCssBlock(values, KD_TOKEN_KEYS, KD_CSS_VARS);
+  }
+
+  function clearOverrides() {
+    for (var i = 0; i < KD_TOKEN_KEYS.length; i++) {
+      kit.style.removeProperty(KD_CSS_VARS[KD_TOKEN_KEYS[i]]);
+    }
+  }
+
+  function resetEditor() {
+    clearOverrides();
+    edits = Object.create(null);
+    for (var i = 0; i < editorInputs.length; i++) {
+      var input = editorInputs[i];
+      var token = input.getAttribute("data-token");
+      input.value = KD_THEMES[select.value][token];
+      input.removeAttribute("aria-invalid");
+      var errorLine = document.getElementById("editor-" + token + "-error");
+      if (errorLine) {
+        errorLine.textContent = "";
+      }
+    }
+    resetButton.disabled = true;
+    refreshBadges(KD_THEMES[select.value]);
+    refreshExport(select.value);
+  }
+
+  function syncEditor(key) {
+    if (!editorWired) {
+      return;
+    }
+    if (select.value !== key) {
+      select.value = key;
+    }
+    resetEditor();
+  }
+
+  function onEditorInput(event) {
+    var input = event.target;
+    var token = input ? input.getAttribute("data-token") : null;
+    if (!token) {
+      return;
+    }
+    var result;
+    try {
+      result = KD_GRAMMAR.check(token, input.value);
+    } catch (e) {
+      result = { ok: false };
+    }
+    var errorLine = document.getElementById("editor-" + token + "-error");
+    if (!result.ok) {
+      input.setAttribute("aria-invalid", "true");
+      if (errorLine) {
+        errorLine.textContent = KD_ERRORS[KD_KINDS[token]] || "";
+      }
+      return;
+    }
+    kit.style.setProperty(KD_CSS_VARS[token], result.value);
+    input.removeAttribute("aria-invalid");
+    if (errorLine) {
+      errorLine.textContent = "";
+    }
+    if (result.value === KD_THEMES[select.value][token]) {
+      delete edits[token];
+    } else {
+      edits[token] = result.value;
+    }
+    resetButton.disabled = Object.keys(edits).length === 0;
+    refreshBadges(effectiveTokens(KD_THEMES[select.value], edits));
+    refreshExport(select.value);
+  }
+
+  function onEditorBlur(event) {
+    var input = event.target;
+    if (!input || input.getAttribute("aria-invalid") === "true") {
+      return;
+    }
+    var token = input.getAttribute("data-token");
+    if (!token) {
+      return;
+    }
+    input.value = KD_GRAMMAR.canonical(token, input.value);
+  }
+
+  function initEditor() {
+    var complete = !!(editorSection && kit && resetButton && exportJson && exportCss && def && KD_THEMES[def]);
+    if (complete) {
+      complete = editorInputs.length === KD_TOKEN_KEYS.length && rows.length === 8;
+    }
+    if (complete) {
+      var ids = Object.create(null);
+      for (var i = 0; i < editorInputs.length; i++) {
+        var id = editorInputs[i].id;
+        if (!id || ids[id]) {
+          complete = false;
+        }
+        ids[id] = true;
+      }
+      for (var t = 0; t < KD_TOKEN_KEYS.length; t++) {
+        if (typeof KD_THEMES[def][KD_TOKEN_KEYS[t]] !== "string") {
+          complete = false;
+        }
+      }
+    }
+    if (!complete) {
+      return;
+    }
+    editorWired = true;
+    editorSection.hidden = false;
+    for (var b = 0; b < editorInputs.length; b++) {
+      editorInputs[b].addEventListener("input", onEditorInput);
+      editorInputs[b].addEventListener("blur", onEditorBlur);
+    }
+    resetButton.addEventListener("click", resetEditor);
+    syncEditor(select.value);
+  }
+
   function apply(key) {
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
+    syncEditor(next);
     if (select.value !== next) {
       select.value = next;
     }
@@ -616,6 +887,8 @@ const THEME_ROUTE_JS = String.raw`(function () {
     safeHistory(function () { history.replaceState({ kd: "theme" }, "", location.pathname + location.search); });
   }
 
+  initEditor();
+
   select.addEventListener("change", function () {
     var key = select.value;
     apply(key);
@@ -634,6 +907,32 @@ const THEME_ROUTE_JS = String.raw`(function () {
     }
   });
 })();`;
+
+/**
+ * Compose the body script: baked theme data, the serialized engine text, the
+ * pure editor helpers and the route body, all inside one IIFE.
+ * @param {{ key: string, tokens: object }[]} entries  themes in manifest order
+ */
+function renderThemeRouteScript(entries) {
+  const themes = {};
+  for (const entry of entries) {
+    themes[entry.key] = Object.fromEntries(
+      TOKEN_KEYS.map((token) => [token, canonicalTokenValue(token, entry.tokens[token])]),
+    );
+  }
+  const kinds = Object.fromEntries(TOKEN_KEYS.map((token) => [token, TOKEN_SPEC[token].kind]));
+  const data = [
+    `var KD_THEMES = ${JSON.stringify(themes)};`,
+    `var KD_TOKEN_KEYS = ${JSON.stringify(TOKEN_KEYS)};`,
+    `var KD_CSS_VARS = ${JSON.stringify(CSS_VARS)};`,
+    `var KD_KINDS = ${JSON.stringify(kinds)};`,
+    `var KD_ERRORS = ${JSON.stringify(EDITOR_ERRORS)};`,
+    `var KD_GRAMMAR = ${THEME_GRAMMAR_JS};`,
+    `var KD_CONTRAST = ${THEME_CONTRAST_JS};`,
+  ].join('\n');
+  const helpers = [effectiveTokens, exportJsonEntry, exportCssBlock].map((fn) => fn.toString()).join('\n\n');
+  return `(function () {\n  "use strict";\n${data}\n\n${helpers}\n\n${THEME_ROUTE_BODY}`;
+}
 
 /**
  * Render the complete theme preview page.
@@ -696,7 +995,7 @@ ${options}
 <main id="kit" class="kit-main">
 ${sections}
 </main>
-${inlineScript(THEME_ROUTE_JS)}
+${inlineScript(renderThemeRouteScript(entries))}
 </body>
 </html>
 `;
