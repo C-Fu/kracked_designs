@@ -262,20 +262,20 @@ lands in `must_haves`.
    teardown must no-op (guard on the observer variable).
 7. **IO fallback scope creep** - no scroll-math fallback listener when IntersectionObserver is
    absent; documented degradation only.
-9. **TOC self-inclusion** - derive entries before inserting the TOC (and never match the drawer
+8. **TOC self-inclusion** - derive entries before inserting the TOC (and never match the drawer
    header h2, which is outside the body anyway).
-10. **Accent pin** - the old `!includes('var(--accent)')` assertion must be replaced by the
+9. **Accent pin** - the old `!includes('var(--accent)')` assertion must be replaced by the
    allowlist in the same change that first uses the token; leaving it fails the suite, deleting
    it without a successor violates the retired-pin rule.
-11. **Type-scale pin** - new CSS may only use 12/14/16/32 px and 400/600; `font:inherit` is fine
+10. **Type-scale pin** - new CSS may only use 12/14/16/32 px and 400/600; `font:inherit` is fine
    (the test only reads `font-size`/`font-weight` declarations).
-12. **Byte-baseline drift** - regeneration changes 23 pinned artifacts; refresh the fixture and
+11. **Byte-baseline drift** - regeneration changes 23 pinned artifacts; refresh the fixture and
    its provenance text deliberately, never weaken the test.
-13. **Esc regression** - the input handler must not `preventDefault` when the input is empty, or
+12. **Esc regression** - the input handler must not `preventDefault` when the input is empty, or
    the native cancel (drawer dismiss) stops working.
-14. **`revealSection` coupling** - adding the TOC as the body's first child must not break the
+13. **`revealSection` coupling** - adding the TOC as the body's first child must not break the
    `[id]` lookup (TOC nodes carry no ids) or the notice insertion.
-15. **Concurrent dirty tree** - this repo is shared; gates must be scoped to the files this phase
+14. **Concurrent dirty tree** - this repo is shared; gates must be scoped to the files this phase
    owns (`git diff --exit-code -- catalogue.json components.json mockups.json themes.json`,
    explicit HTML path checks), never `git status`-wide assertions.
 
