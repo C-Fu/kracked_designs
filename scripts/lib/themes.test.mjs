@@ -35,6 +35,8 @@ import {
   RADIUS_CAPS,
   GENERIC_FAMILIES,
   round2,
+  EFFECT_PATHS,
+  resolveEffects,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -833,4 +835,25 @@ test('determinism: LF, CRLF and BOM+CRLF themes.json load and render identically
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('effect contract: partial effects validate and resolve to the complete neutral shape', () => {
+  const base = tokens();
+  assert.equal(validateTheme('demo_ui', { ...base, effects: {} }), true);
+
+  const resolved = resolveEffects('demo_ui', { crt: { scanlines: 0.5 } });
+  assert.deepEqual(resolved, {
+    box: { style: 'soft', corner: 'sharp' },
+    crt: { scanlines: 0.5, glow: 0, bloom: 0 },
+    grain: { noise: 0, vignette: 0 },
+    motion: { kind: 'pulse', intensity: 0 },
+  });
+  assert.equal(EFFECT_PATHS.length, 9);
+
+  const missing = tokens();
+  delete missing.radius;
+  assert.throws(
+    () => validateTheme('demo_ui', { ...missing, effects: {} }),
+    (err) => err instanceof ThemeError && err.code === 'theme-token-set' && /radius/.test(err.message),
+  );
 });

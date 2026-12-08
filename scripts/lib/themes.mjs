@@ -221,7 +221,7 @@ export class ThemeError extends Error {
   /**
    * @param {string} code  Machine-readable failure code.
    * @param {string} message  Human-readable message naming theme + token.
-   * @param {{ theme?: string, token?: string }} [detail]
+   * @param {{ theme?: string, token?: string, path?: string, reason?: string }} [detail]
    */
   constructor(code, message, detail = {}) {
     super(message);
@@ -229,6 +229,8 @@ export class ThemeError extends Error {
     this.code = code;
     this.theme = detail.theme ?? null;
     this.token = detail.token ?? null;
+    this.path = detail.path ?? null;
+    this.reason = detail.reason ?? null;
   }
 }
 
@@ -274,7 +276,7 @@ export function validateTheme(themeKey, tokens) {
   }
   const missing = TOKEN_KEYS.filter((k) => !Object.prototype.hasOwnProperty.call(tokens, k));
   const extra = Object.keys(tokens)
-    .filter((k) => !TOKEN_KEYS.includes(k))
+    .filter((k) => !TOKEN_KEYS.includes(k) && k !== 'effects')
     .sort();
   if (missing.length > 0 || extra.length > 0) {
     throw new ThemeError(
@@ -284,6 +286,7 @@ export function validateTheme(themeKey, tokens) {
     );
   }
   for (const token of TOKEN_KEYS) validateTokenValue(themeKey, token, tokens[token]);
+  if (Object.prototype.hasOwnProperty.call(tokens, 'effects')) validateEffects(themeKey, tokens.effects);
   return true;
 }
 
@@ -366,6 +369,183 @@ export const KIT_USAGE = Object.freeze([
 
 /** The engine's single 2-decimal ratio serialisation, shared by the gate and the preview. */
 export const round2 = (value) => Math.round(value * 100) / 100;
+
+// ─── Effect contract ─────────────────────────────────────────────────────────
+// The single literal home of the effect vocabulary: families, fields, kinds,
+// closed enum allowlists, neutral defaults and safety caps. Every derived table
+// below and every consumer (validation, resolution, later CSS emission) iterates
+// EFFECT_PATHS - never Object.keys() of authored data - so the schema cannot
+// drift between consumers.
+
+function deepFreeze(value) {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}
+
+/** The effect schema as data: 4 families, 9 fields, in contract order. */
+export const EFFECT_SPEC = deepFreeze({
+  box: {
+    style: { kind: 'enum', values: ['hard', 'soft', 'bevel'], default: 'soft' },
+    corner: { kind: 'enum', values: ['sharp', 'rounded'], default: 'sharp' },
+  },
+  crt: {
+    scanlines: { kind: 'strength', default: 0, cap: { alpha: 0.15 } },
+    glow: { kind: 'strength', default: 0, cap: { blurPx: 10 } },
+    bloom: { kind: 'strength', default: 0, cap: { alpha: 0.1 } },
+  },
+  grain: {
+    noise: { kind: 'strength', default: 0, cap: { alpha: 0.08 } },
+    vignette: { kind: 'strength', default: 0, cap: { alpha: 0.25 } },
+  },
+  motion: {
+    kind: { kind: 'enum', values: ['flicker', 'roll', 'pulse'], default: 'pulse' },
+    intensity: { kind: 'strength', default: 0, cap: { opacitySwing: 0.05, maxHz: 0.5 } },
+  },
+});
+
+/** The spec entry for one dotted effect path. */
+function effectSpecAt(path) {
+  const [family, field] = path.split('.');
+  return EFFECT_SPEC[family][field];
+}
+
+/** The ordered flatten of EFFECT_SPEC: the one enumeration every consumer uses. */
+export const EFFECT_PATHS = Object.freeze(
+  Object.keys(EFFECT_SPEC).flatMap((family) =>
+    Object.keys(EFFECT_SPEC[family]).map((field) => `${family}.${field}`),
+  ),
+);
+
+/** The complete neutral shape: every field at its EFFECT_SPEC default, in spec order. */
+export const EFFECT_DEFAULTS = deepFreeze(
+  Object.fromEntries(
+    Object.keys(EFFECT_SPEC).map((family) => [
+      family,
+      Object.fromEntries(
+        Object.keys(EFFECT_SPEC[family]).map((field) => [field, EFFECT_SPEC[family][field].default]),
+      ),
+    ]),
+  ),
+);
+
+/** Dotted effect path -> its base CSS custom property (`--kdfx-*`). */
+export const EFFECT_VARS = deepFreeze(
+  Object.fromEntries(EFFECT_PATHS.map((path) => [path, `--kdfx-${path.replaceAll('.', '-')}`])),
+);
+
+/** Enum path -> enum value -> its flag CSS custom property (`--kdfx-*-<value>`). */
+export const EFFECT_FLAG_VARS = deepFreeze(
+  Object.fromEntries(
+    EFFECT_PATHS.filter((path) => effectSpecAt(path).kind === 'enum').map((path) => [
+      path,
+      Object.fromEntries(
+        effectSpecAt(path).values.map((value) => [value, `--kdfx-${path.replaceAll('.', '-')}-${value}`]),
+      ),
+    ]),
+  ),
+);
+
+/** Strength path -> its safety cap object (exactly the strength paths). */
+export const EFFECT_CAPS = deepFreeze(
+  Object.fromEntries(
+    EFFECT_PATHS.filter((path) => effectSpecAt(path).kind === 'strength').map((path) => [
+      path,
+      effectSpecAt(path).cap,
+    ]),
+  ),
+);
+
+/** The engine code every effect-contract failure carries. */
+export const EFFECT_ERROR_CODE = 'theme-invalid-effect';
+
+/** One named effect failure: the message is the human form of { path, reason }. */
+function effectError(themeKey, path, reason) {
+  return new ThemeError(EFFECT_ERROR_CODE, `${themeKey}.${path}: ${reason}`, {
+    theme: themeKey,
+    path,
+    reason,
+  });
+}
+
+/** Fresh deep copy of plain effect data (the resolver never returns frozen defaults). */
+function cloneEffectValue(value) {
+  if (Array.isArray(value)) return value.map(cloneEffectValue);
+  if (value !== null && typeof value === 'object') {
+    const out = {};
+    for (const [key, child] of Object.entries(value)) out[key] = cloneEffectValue(child);
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Validate one theme's `effects` object against the closed effect schema.
+ * Shape first (plain object, known families, known fields), each level in
+ * EFFECT_SPEC order and unknown names sorted, so the first error is independent
+ * of the input's key order. Throws ThemeError on the first failure.
+ */
+export function validateEffects(themeKey, effects) {
+  if (!isPlainObject(effects)) {
+    throw effectError(themeKey, 'effects', 'expected an object');
+  }
+  const unknownFamily = Object.keys(effects)
+    .filter((family) => !Object.prototype.hasOwnProperty.call(EFFECT_SPEC, family))
+    .sort()[0];
+  if (unknownFamily !== undefined) {
+    throw effectError(
+      themeKey,
+      `effects.${unknownFamily}`,
+      `unknown family, expected one of ${Object.keys(EFFECT_SPEC).join(', ')}`,
+    );
+  }
+  for (const family of Object.keys(EFFECT_SPEC)) {
+    if (!Object.prototype.hasOwnProperty.call(effects, family)) continue;
+    const fields = effects[family];
+    if (!isPlainObject(fields)) {
+      throw effectError(themeKey, `effects.${family}`, 'expected an object');
+    }
+    const unknownField = Object.keys(fields)
+      .filter((field) => !Object.prototype.hasOwnProperty.call(EFFECT_SPEC[family], field))
+      .sort()[0];
+    if (unknownField !== undefined) {
+      throw effectError(
+        themeKey,
+        `effects.${family}.${unknownField}`,
+        `unknown field, expected one of ${Object.keys(EFFECT_SPEC[family]).join(', ')}`,
+      );
+    }
+  }
+  return true;
+}
+
+/**
+ * Resolve one theme's `effects` to the complete shape, in EFFECT_PATHS order.
+ * `undefined` resolves to a fresh neutral shape; anything else is validated
+ * first, then merged per path by reading authored values through
+ * hasOwnProperty - never a spread of authored keys.
+ */
+export function resolveEffects(themeKey, effects) {
+  if (effects === undefined) return cloneEffectValue(EFFECT_DEFAULTS);
+  validateEffects(themeKey, effects);
+  const resolved = {};
+  for (const family of Object.keys(EFFECT_SPEC)) {
+    const authored = Object.prototype.hasOwnProperty.call(effects, family) ? effects[family] : {};
+    const out = {};
+    for (const field of Object.keys(EFFECT_SPEC[family])) {
+      const spec = EFFECT_SPEC[family][field];
+      out[field] = Object.prototype.hasOwnProperty.call(authored, field)
+        ? spec.kind === 'strength'
+          ? round2(authored[field])
+          : authored[field]
+        : spec.default;
+    }
+    resolved[family] = out;
+  }
+  return resolved;
+}
 
 /**
  * Parse a 6-digit hex colour into sRGB channels, or return null.
