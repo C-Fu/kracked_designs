@@ -11,12 +11,12 @@
  * composed with inlineScript, so the artifact gate still gets stable bytes.
  */
 
-import { TOKEN_KEYS, CSS_VARS, themeEntries, renderThemeCss, canonicalTokenValue } from './themes.mjs';
+import { TOKEN_KEYS, CSS_VARS, themeEntries, renderThemeCss, canonicalTokenValue, MATRIX, contrastRatio, round2 } from './themes.mjs';
 import { inlineScript } from './reader.mjs';
 import { esc } from './html.mjs';
 import { GENERATED_MARK } from './render.mjs';
 
-/** The fourteen kit sections, in the fixed UI-SPEC order (token strip last). */
+/** The fifteen kit sections, in the fixed UI-SPEC order (contrast matrix last). */
 export const SECTION_ORDER = Object.freeze([
   'type-scale',
   'buttons',
@@ -32,6 +32,7 @@ export const SECTION_ORDER = Object.freeze([
   'progress',
   'breadcrumb',
   'tokens',
+  'contrast',
 ]);
 
 const SECTION_HEADINGS = Object.freeze({
@@ -49,6 +50,7 @@ const SECTION_HEADINGS = Object.freeze({
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
   tokens: 'Tokens',
+  contrast: 'Contrast matrix',
 });
 
 const SECTION_NOTES = Object.freeze({
@@ -66,6 +68,7 @@ const SECTION_NOTES = Object.freeze({
   progress: '64% indexed.',
   breadcrumb: 'Where the preview sits.',
   tokens: 'All ten tokens, in schema order.',
+  contrast: 'The same engine that gates generation measures every pair, in every theme.',
 });
 
 const SUBTITLE =
@@ -206,6 +209,16 @@ h1,h2,h3,p{margin:0}
 .kit-swatch-radius{border-radius:var(--kd-radius)}
 .kit-specimen-sans{font-family:var(--kd-font-sans)}
 .kit-specimen-mono{font-family:var(--kd-font-mono)}
+.kit-contrast{display:grid;gap:0;margin:0}
+.kit-contrast-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--kd-border);min-width:0}
+.kit-contrast-row dt{display:flex;align-items:center;gap:8px;min-width:0}
+.kit-contrast-row dd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 0 auto;min-width:0}
+.kit-contrast-pair{font-size:12px;overflow-wrap:anywhere}
+.kit-contrast-role{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-contrast-ratio{flex:none;font-family:var(--kd-font-mono);font-size:14px}
+.kit-contrast-badge{flex:none;display:inline-flex;align-items:center;border:1px solid var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);padding:4px 8px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.08em}
+.kit-contrast-pass{color:var(--kd-accent);background:transparent}
+.kit-contrast-fail{color:var(--kd-background);background:var(--kd-accent)}
 html{scroll-padding-top:64px}
 .theme-bar{position:sticky;top:0;z-index:10;
   background:var(--kd-background);border-bottom:1px solid var(--kd-border);
@@ -233,6 +246,8 @@ html{scroll-padding-top:64px}
 .kit-alert{flex-direction:column}
 .kit-token{flex-direction:column;align-items:flex-start}
 .kit-token dd{width:100%}
+.kit-contrast-row{flex-direction:column;align-items:flex-start}
+.kit-contrast-row dd{margin-left:0;width:100%}
 }`;
 
 /** One sample element per token: swatch for colours/radius, specimen for fonts. */
@@ -257,6 +272,34 @@ function renderTokenStrip(defaultTokens) {
 ${rows}
 </dl>
 <p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>`;
+}
+
+/**
+ * The Contrast matrix (D-03/D-04): one badge row per MATRIX pair. Every
+ * per-theme ratio is baked here from the engine's own contrastRatio + round2;
+ * the page script only parses these strings. The default theme's ratio and
+ * verdict are server-rendered so the section is complete without JavaScript.
+ */
+function renderContrastSection(entries, defaultTokens) {
+  const rows = MATRIX.map((pair) => {
+    const ratios = entries
+      .map((e) => `${e.key}:${round2(contrastRatio(e.tokens[pair.fg], e.tokens[pair.bg])).toFixed(2)}`)
+      .join(',');
+    const defaultRatio = round2(contrastRatio(defaultTokens[pair.fg], defaultTokens[pair.bg])).toFixed(2);
+    const pass = Number(defaultRatio) >= pair.minRatio;
+    return `<div class="kit-contrast-row" data-pair="${esc(pair.id)}" data-threshold="${esc(String(pair.minRatio))}" data-ratios="${esc(ratios)}">
+  <dt><code class="kit-contrast-pair">${esc(pair.id)}</code></dt>
+  <dd>
+    <span class="kit-contrast-role">${esc(`${pair.role} \u2265 ${pair.minRatio}:1`)}</span>
+    <span class="kit-contrast-ratio">${esc(`${defaultRatio}:1`)}</span>
+    <span class="kit-contrast-badge ${pass ? 'kit-contrast-pass' : 'kit-contrast-fail'}">${pass ? 'PASS' : 'FAIL'}</span>
+  </dd>
+</div>`;
+  }).join('\n');
+  return `<dl class="kit-contrast" aria-describedby="contrast-note">
+${rows}
+</dl>
+<p class="kit-note" id="contrast-note">Ratios follow the active theme. Without JavaScript they show the default theme.</p>`;
 }
 
 /** The kit's sample markup per section: constant copy, identical DOM per theme. */
@@ -405,8 +448,13 @@ const SECTION_SAMPLES = Object.freeze({
 </nav>`,
 });
 
-function renderSection(id, defaultTokens) {
-  const demo = id === 'tokens' ? renderTokenStrip(defaultTokens) : SECTION_SAMPLES[id]();
+function renderSection(id, defaultTokens, contrastDemo) {
+  const demo =
+    id === 'tokens'
+      ? renderTokenStrip(defaultTokens)
+      : id === 'contrast'
+        ? contrastDemo
+        : SECTION_SAMPLES[id]();
   return `<section class="kit-section" id="${id}" data-component="kit-${id}" aria-labelledby="${id}-title">
   <h2 id="${id}-title">${esc(SECTION_HEADINGS[id])}</h2>
   <p class="kit-note">${esc(SECTION_NOTES[id])}</p>
@@ -551,6 +599,7 @@ export function renderThemePreview(manifest, themeFile) {
   }
   const entries = themeEntries(manifest, themeFile);
   const defaultTokens = themeFile.themes[themeFile.defaultTheme];
+  const contrastDemo = renderContrastSection(entries, defaultTokens);
   const css = `${renderThemeCss(manifest, themeFile)}\n${KIT_CSS}`;
   const headScript = renderThemeHeadScript(entries.map((entry) => entry.key));
   const options = entries
@@ -559,7 +608,7 @@ export function renderThemePreview(manifest, themeFile) {
         `<option value="${esc(entry.key)}"${entry.key === themeFile.defaultTheme ? ' selected' : ''}>${esc(entry.title)}</option>`,
     )
     .join('\n');
-  const sections = SECTION_ORDER.map((id) => renderSection(id, defaultTokens)).join('\n');
+  const sections = SECTION_ORDER.map((id) => renderSection(id, defaultTokens, contrastDemo)).join('\n');
 
   return `<!doctype html>
 <html lang="en" data-theme="${esc(themeFile.defaultTheme)}">

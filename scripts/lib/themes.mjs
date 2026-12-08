@@ -296,7 +296,8 @@ export const KIT_USAGE = Object.freeze([
   Object.freeze({ section: 'prompt-block', pair: 'border-on-background' }),
 ]);
 
-const round2 = (value) => Math.round(value * 100) / 100;
+/** The engine's single 2-decimal ratio serialisation, shared by the gate and the preview. */
+export const round2 = (value) => Math.round(value * 100) / 100;
 
 /** Parse a validated 6-digit hex colour into sRGB channels. */
 export function hexToRgb(hex) {

@@ -5,7 +5,16 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { renderThemePreview, SECTION_ORDER, KIT_CSS } from './theme-preview.mjs';
-import { TOKEN_KEYS, CSS_VARS, canonicalTokenValue, themeEntries } from './themes.mjs';
+import {
+  TOKEN_KEYS,
+  CSS_VARS,
+  canonicalTokenValue,
+  themeEntries,
+  MATRIX,
+  contrastRatio,
+  round2,
+  checkContrast,
+} from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { esc } from './html.mjs';
 
@@ -91,11 +100,32 @@ const SECTION_HEADINGS = {
   progress: 'Progress',
   breadcrumb: 'Breadcrumb',
   tokens: 'Tokens',
+  contrast: 'Contrast matrix',
 };
 
 const sectionIds = (html) => [...html.matchAll(/<section class="kit-section" id="([^"]+)"/g)].map((m) => m[1]);
 const pageScripts = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const routeScript = (html = render()) => pageScripts(html)[1];
+
+/** The eight contrast rows: pair id, threshold, baked ratios and inner markup. */
+const contrastRows = (html) =>
+  [
+    ...html.matchAll(
+      /<div class="kit-contrast-row" data-pair="([^"]+)" data-threshold="([^"]+)" data-ratios="([^"]+)">([\s\S]*?)<\/div>/g,
+    ),
+  ].map((m) => ({ pair: m[1], threshold: m[2], ratios: m[3], body: m[4] }));
+
+/** `key:value` segments of one data-ratios attribute, split on the first colon. */
+const ratioSegments = (ratios) =>
+  ratios.split(',').map((s) => {
+    const i = s.indexOf(':');
+    return [s.slice(0, i), s.slice(i + 1)];
+  });
+
+const spanText = (body, cls) => {
+  const m = new RegExp(`<span class="${cls}">([^<]*)</span>`).exec(body);
+  return m ? m[1] : null;
+};
 
 /** Extract a `function name(...) {...}` definition with brace balancing. */
 function functionSource(script, name) {
@@ -273,6 +303,8 @@ test('copy is constant and project-flavoured', () => {
     '64% indexed.',
     'Where the preview sits.',
     'All ten tokens, in schema order.',
+    'The same engine that gates generation measures every pair, in every theme.',
+    'Ratios follow the active theme. Without JavaScript they show the default theme.',
   ]) {
     assert.ok(html.includes(esc(note)), `section note: ${note}`);
   }
@@ -310,7 +342,9 @@ test('identical DOM across themes', () => {
       .replace(/data-theme="[^"]*"/g, 'data-theme="X"')
       .replace(/data-default="[^"]*"/g, 'data-default="X"')
       .replace(/ selected/g, '')
-      .replace(/<code class="kit-token-value">[^<]*<\/code>/g, '<code class="kit-token-value">X</code>');
+      .replace(/data-ratios="[^"]*"/g, 'data-ratios="X"')
+      .replace(/<code class="kit-token-value">[^<]*<\/code>/g, '<code class="kit-token-value">X</code>')
+      .replace(/<span class="kit-contrast-ratio">[^<]*<\/span>/g, '<span class="kit-contrast-ratio">X</span>');
   assert.equal(normalise(swapped), normalise(base), 'only theme, default, selection and token values differ');
 });
 
@@ -509,4 +543,62 @@ test('wiring check precedes the single reveal and fails closed', () => {
   assert.ok(wiring !== -1, 'wiring check exists');
   assert.ok(wiring < script.indexOf('control.hidden = false'), 'wiring check precedes reveal');
   assert.match(script, /if \(!wired\) \{\s*return;\s*\}\s*control\.hidden = false;/);
+});
+
+test('contrast matrix: one row per MATRIX pair', () => {
+  const rows = contrastRows(render());
+  assert.equal(rows.length, 8, 'exactly eight rows');
+  assert.equal(rows.length, MATRIX.length);
+  assert.deepEqual(rows.map((r) => r.pair), MATRIX.map((p) => p.id), 'document order equals MATRIX order');
+});
+
+test('contrast matrix: thresholds and roles come from MATRIX', () => {
+  const rows = contrastRows(render());
+  for (const [i, row] of rows.entries()) {
+    const pair = MATRIX[i];
+    assert.equal(row.threshold, String(pair.minRatio), `${pair.id} threshold`);
+    const role = spanText(row.body, 'kit-contrast-role');
+    assert.ok(role.includes(pair.role), `${pair.id} role: ${role}`);
+    assert.ok(role.includes(`${pair.minRatio}:1`), `${pair.id} threshold text: ${role}`);
+  }
+});
+
+test('contrast matrix: baked ratios equal a fresh engine run', () => {
+  const entries = themeEntries(fixtureManifest, fixtureThemeFile);
+  const rows = contrastRows(render());
+  for (const [i, row] of rows.entries()) {
+    const pair = MATRIX[i];
+    const segments = ratioSegments(row.ratios);
+    assert.equal(segments.length, entries.length, `${pair.id}: one segment per theme`);
+    assert.deepEqual(segments.map(([key]) => key), entries.map((e) => e.key), `${pair.id}: keys in manifest order`);
+    assert.equal(new Set(segments.map(([key]) => key)).size, segments.length, `${pair.id}: no duplicate keys`);
+    for (const [key, value] of segments) {
+      const tokens = fixtureThemeFile.themes[key];
+      const fresh = round2(contrastRatio(tokens[pair.fg], tokens[pair.bg])).toFixed(2);
+      assert.equal(value, fresh, `${pair.id}/${key}: baked equals fresh engine run`);
+    }
+  }
+});
+
+test('contrast matrix: default render matches the gate verdict', () => {
+  const defaultKey = fixtureThemeFile.defaultTheme;
+  const defaultTokens = fixtureThemeFile.themes[defaultKey];
+  const gate = checkContrast(defaultKey, defaultTokens);
+  const rows = contrastRows(render());
+  for (const row of rows) {
+    const segment = ratioSegments(row.ratios).find(([key]) => key === defaultKey);
+    assert.ok(segment, `${row.pair}: default segment exists`);
+    assert.equal(spanText(row.body, 'kit-contrast-ratio'), `${segment[1]}:1`, `${row.pair}: ratio text`);
+    const badge = /<span class="kit-contrast-badge ([^"]+)">([^<]+)<\/span>/.exec(row.body);
+    assert.ok(badge, `${row.pair}: badge exists`);
+    const failing = gate.some((f) => f.pair === row.pair);
+    assert.equal(badge[1], failing ? 'kit-contrast-fail' : 'kit-contrast-pass', `${row.pair}: badge class`);
+    assert.equal(badge[2], failing ? 'FAIL' : 'PASS', `${row.pair}: badge word`);
+  }
+});
+
+test('contrast matrix is the last section after the token strip', () => {
+  const html = render();
+  assert.deepEqual(SECTION_ORDER.slice(-2), ['tokens', 'contrast']);
+  assert.ok(html.indexOf('id="tokens"') < html.indexOf('id="contrast"'), 'tokens renders before contrast');
 });
