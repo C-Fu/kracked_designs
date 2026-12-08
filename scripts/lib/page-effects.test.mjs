@@ -1,0 +1,285 @@
+/**
+ * Page application wiring proofs (Phase 33, EFFECT-03).
+ *
+ * The effect layer reaches every generated page through one pageTheme seam;
+ * these tests prove the wiring is complete and isolated, and - with the real
+ * (neutral) theme file - that it moves no byte. A themed fixture (every theme
+ * authors a complete effect set) exercises the open gate; the real file is the
+ * inert baseline. Mockup documents are frozen sources: no effect CSS may ever
+ * appear in them.
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { expectedArtifacts } from './artifacts.mjs';
+import { buildComponentIndex, loadComponentCorpus } from './components.mjs';
+import { loadManifest } from './manifest.mjs';
+import { loadReadmeCorpus } from './reader.mjs';
+import { loadReferenceAssets } from './references.mjs';
+import { renderThemePreview } from './theme-preview.mjs';
+import { renderVariantsPage } from './variants.mjs';
+import {
+  EFFECTS_CSS,
+  EFFECT_FLAG_VARS,
+  EFFECT_PATHS,
+  EFFECT_READER_RESET_CSS,
+  EFFECT_VARS,
+  loadThemes,
+  pageTheme,
+  renderPageEffectCss,
+} from './themes.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..', '..');
+
+/** Every family authored at a non-neutral strength - one themed fixture. */
+const FULL_EFFECTS = {
+  box: { style: 'bevel', corner: 'rounded' },
+  crt: { scanlines: 0.5, glow: 0.5, bloom: 0.5 },
+  grain: { noise: 0.5, vignette: 0.5 },
+  motion: { kind: 'roll', intensity: 0.5 },
+};
+
+let cached;
+/** The real artifact inputs, built exactly as `generate` builds them. */
+async function context() {
+  if (!cached) {
+    const manifest = await loadManifest(root);
+    const corpus = await loadComponentCorpus(root, manifest);
+    const componentsIndex = buildComponentIndex(manifest, corpus);
+    const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
+    const themeFile = await loadThemes(root);
+    const referenceAssets = await loadReferenceAssets(root, manifest);
+    cached = { manifest, componentsIndex, readmes, themeFile, referenceAssets };
+  }
+  return cached;
+}
+
+/** The real theme file with every theme authoring a complete effect set. */
+async function themedContext() {
+  const ctx = await context();
+  const themedFile = structuredClone(ctx.themeFile);
+  for (const key of Object.keys(themedFile.themes)) {
+    themedFile.themes[key].effects = structuredClone(FULL_EFFECTS);
+  }
+  return { ...ctx, themedFile };
+}
+
+function artifactsFor(ctx, themeFile) {
+  return expectedArtifacts(ctx.manifest, ctx.componentsIndex, ctx.readmes, themeFile, ctx.referenceAssets);
+}
+
+/** Artifact path -> rendered HTML for one theme file. */
+function renderAll(ctx, themeFile) {
+  return new Map(artifactsFor(ctx, themeFile).map((artifact) => [artifact.path, artifact.render(ctx.manifest)]));
+}
+
+/** The page-theme key a generated path resolves: the folder for variants, else none. */
+function pageKeyFor(path) {
+  const match = /^(.+_ui)\/variants\.html$/.exec(path);
+  return match ? match[1] : undefined;
+}
+
+/** Every `<style>` block's content, joined. */
+function styleContent(html) {
+  return [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n');
+}
+
+/** Split a stylesheet into top-level rules ({ selector, body }) by brace depth. */
+function cssRules(css) {
+  const rules = [];
+  let depth = 0;
+  let selector = '';
+  let body = '';
+  let inRule = false;
+  for (const char of css) {
+    if (!inRule) {
+      if (char === '{') {
+        inRule = true;
+        body = '';
+      } else {
+        selector += char;
+      }
+    } else if (char === '{') {
+      depth += 1;
+      body += char;
+    } else if (char === '}') {
+      if (depth === 0) {
+        rules.push({ selector: selector.trim(), body });
+        selector = '';
+        inRule = false;
+      } else {
+        depth -= 1;
+        body += char;
+      }
+    } else {
+      body += char;
+    }
+  }
+  return rules;
+}
+
+/** The selectors that are ancestors of the fixed viewer/reader chrome. */
+const FIXED_UI_ANCESTORS = new Set([
+  'html',
+  'body',
+  ':root',
+  '.page',
+  '.theme-bar',
+  '.theme-bar-inner',
+  '.theme-control',
+]);
+
+/** The containing-block makers a page ancestor must never declare. */
+const CONTAINING_BLOCK_MAKER =
+  /(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate)\s*:/;
+
+/** Assert one CSS text defines every --kdfx-* it references and the whole vocabulary. */
+function assertSelfContained(css, label = '') {
+  const defined = new Set([...css.matchAll(/(--kdfx-[\w-]+)\s*:/g)].map((match) => match[1]));
+  const referenced = new Set([...css.matchAll(/var\((--kdfx-[\w-]+)/g)].map((match) => match[1]));
+  assert.ok(defined.size > 0, `${label}: no definitions`);
+  for (const name of referenced) assert.ok(defined.has(name), `${label}: ${name} referenced but not defined`);
+  for (const path of EFFECT_PATHS) assert.ok(defined.has(EFFECT_VARS[path]), `${label}: ${path}`);
+  for (const flags of Object.values(EFFECT_FLAG_VARS)) {
+    for (const name of Object.values(flags)) assert.ok(defined.has(name), `${label}: ${name}`);
+  }
+}
+
+test('variants wiring: neutral is byte-equal, themed carries data-theme and exactly its own slice', async () => {
+  const ctx = await context();
+  const entry = ctx.manifest.mockups.find((candidate) => candidate.folder === 'gundam_ui');
+  assert.ok(entry, 'gundam_ui is a live theme');
+
+  const neutralHtml = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, ctx.themeFile);
+  assert.equal(neutralHtml, renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets));
+  assert.ok(!neutralHtml.includes('kdfx'));
+
+  const { themedFile } = await themedContext();
+  const html = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, themedFile);
+  assert.equal(html.split('<html lang="en" data-theme="gundam_ui">').length - 1, 1);
+  assert.equal(html.split(':root[data-theme="').length - 1, 1);
+  assert.ok(html.includes(':root[data-theme="gundam_ui"] {'));
+  const slice = renderPageEffectCss(themedFile, 'gundam_ui');
+  assert.equal(html.split(slice).length - 1, 1);
+  assert.ok(!html.split(slice).join('').includes('kdfx'));
+  assertSelfContained(slice, 'gundam_ui');
+});
+
+test('root and components wiring: :root default block, no data-theme, preview untouched', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  const themed = renderAll(ctx, themedFile);
+  const neutral = renderAll(ctx, ctx.themeFile);
+  const withoutTheme = new Map(
+    artifactsFor(ctx, undefined)
+      .filter((artifact) => artifact.path !== 'theme-preview.html')
+      .map((artifact) => [artifact.path, artifact.render(ctx.manifest)]),
+  );
+  for (const [path, html] of withoutTheme) {
+    assert.equal(neutral.get(path), html, `${path}: neutral themeFile is byte-inert`);
+  }
+
+  const slice = renderPageEffectCss(themedFile);
+  assert.ok(slice.startsWith(':root {\n'));
+  for (const path of ['index.html', 'components.html']) {
+    const html = themed.get(path);
+    assert.equal(html.split(slice).length - 1, 1, path);
+    assert.equal(html.split('\n').filter((line) => line === ':root {').length, 1, path);
+    assert.ok(html.includes('<html lang="en">'), path);
+    assert.ok(!html.includes('<html lang="en" data-theme'), path);
+    assert.ok(!html.split(slice).join('').includes('kdfx'), path);
+    assertSelfContained(slice, path);
+  }
+
+  assert.equal(
+    renderThemePreview(ctx.manifest, ctx.themeFile),
+    await readFile(join(root, 'theme-preview.html'), 'utf8'),
+    'the preview keeps all 21 blocks and stays byte-identical',
+  );
+});
+
+test('isolation matrix: every page ships one exact self-contained slice, or none', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  const themed = renderAll(ctx, themedFile);
+
+  for (const [path, html] of themed) {
+    if (!path.endsWith('.html') || path === 'theme-preview.html') continue;
+    const slice = renderPageEffectCss(themedFile, pageKeyFor(path));
+    assert.ok(slice !== '', path);
+    assert.equal(html.split(slice).length - 1, 1, `${path}: slice exactly once`);
+    assert.ok(!html.split(slice).join('').includes('kdfx'), `${path}: no residue`);
+    assertSelfContained(slice, path);
+    assert.equal(slice.match(/{\s*}/g), null, `${path}: no empty rule`);
+    assert.ok(!slice.includes('\n\n'), `${path}: no double newline`);
+    assert.ok(!slice.endsWith('\n'), `${path}: no trailing newline`);
+    assert.equal(html.split(EFFECT_READER_RESET_CSS).length - 1, 1, `${path}: reader reset once`);
+    assert.ok(
+      html.indexOf(EFFECT_READER_RESET_CSS) > html.indexOf(EFFECTS_CSS) + EFFECTS_CSS.length - 1,
+      `${path}: reset after the base layer`,
+    );
+  }
+
+  const preview = themed.get('theme-preview.html');
+  assertSelfContained(styleContent(preview), 'theme-preview.html');
+  assert.equal(preview.split(':root[data-theme="').length - 1, 21, 'preview keeps all 21 blocks');
+});
+
+test('containing-block ban: never on an ancestor of the fixed UI', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  for (const [path, html] of renderAll(ctx, themedFile)) {
+    if (path === 'theme-preview.html') continue;
+    const slice = renderPageEffectCss(themedFile, pageKeyFor(path));
+    assert.ok(!CONTAINING_BLOCK_MAKER.test(slice), `${path}: slice declares a containing-block maker`);
+    for (const rule of cssRules(styleContent(html))) {
+      const targetsAncestor = rule.selector
+        .split(',')
+        .map((part) => part.trim())
+        .some((part) => FIXED_UI_ANCESTORS.has(part) || part.startsWith(':root['));
+      if (!targetsAncestor) continue;
+      assert.ok(!CONTAINING_BLOCK_MAKER.test(rule.body), `${path}: ${rule.selector}`);
+    }
+  }
+});
+
+test('iframe isolation: no effect CSS or data-theme reaches a mockup document', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  const slice = renderPageEffectCss(themedFile, 'gundam_ui');
+  for (const rule of cssRules(slice)) {
+    assert.ok(!/\b(iframe|img|video)\b/.test(rule.selector), rule.selector);
+  }
+  for (const entry of ctx.manifest.mockups) {
+    for (const page of entry.pages) {
+      const text = await readFile(join(root, entry.folder, page.path), 'utf8');
+      assert.ok(!text.includes('kdfx'), `${entry.folder}/${page.path}: kdfx leaked into a mockup`);
+      assert.ok(!text.includes('data-theme'), `${entry.folder}/${page.path}: data-theme leaked into a mockup`);
+    }
+  }
+});
+
+test('determinism: double render, reversed theme key order, and the neutral no-residue set', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  const baseline = renderAll(ctx, themedFile);
+  assert.deepEqual([...renderAll(ctx, themedFile)], [...baseline]);
+
+  const reversed = { ...themedFile, themes: Object.fromEntries(Object.entries(themedFile.themes).reverse()) };
+  assert.deepEqual([...renderAll(ctx, reversed)], [...baseline]);
+
+  const neutral = renderAll(ctx, ctx.themeFile);
+  for (const [path, html] of neutral) {
+    // theme-preview.html composes the EFFECTS_CSS base layer unconditionally
+    // (Phase 32, unchanged here); the seam's no-residue claim is about the
+    // three page renderers it wires.
+    if (!path.endsWith('.html') || path === 'theme-preview.html') continue;
+    assert.ok(!html.includes('kdfx'), `${path}: neutral page ships no effect CSS`);
+  }
+  assert.equal(pageTheme(ctx.themeFile), ctx.themeFile.defaultTheme);
+});
