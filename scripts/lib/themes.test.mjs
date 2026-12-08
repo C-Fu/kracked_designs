@@ -29,6 +29,7 @@ import {
   colorSchemeFor,
   renderDeclarations,
   renderThemeCss,
+  THEME_GRAMMAR_JS,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -98,6 +99,63 @@ test('colour grammar accepts only full 6-digit hex', () => {
       value,
     );
   }
+});
+
+/** The embedded page-side grammar, evaluated exactly as the page does. */
+const embeddedGrammar = new Function(`return (${THEME_GRAMMAR_JS});`)();
+
+/** The Node engine's verdict for one token value, in the same shape as the text's. */
+function nodeVerdict(token, value) {
+  try {
+    validateTheme('demo_ui', tokens({ [token]: value }));
+    return { ok: true, value: canonicalTokenValue(token, value) };
+  } catch (err) {
+    assert.ok(err instanceof ThemeError, String(err));
+    return { ok: false, code: err.code };
+  }
+}
+
+/** The evaluated text's verdict for one token value. */
+function embeddedVerdict(token, value) {
+  const result = embeddedGrammar.check(token, value);
+  return result.ok ? { ok: true, value: result.value } : { ok: false, code: result.code };
+}
+
+/** Node and the embedded text must agree on accept/reject, code and canonical value. */
+function assertParity(token, value) {
+  assert.deepEqual(embeddedVerdict(token, value), nodeVerdict(token, value), `${token} ${JSON.stringify(value)}`);
+}
+
+test('serialized grammar: colour parity between the Node engine and the evaluated text', () => {
+  for (const value of ['#000000', '#ffffff', '#AbCdEf']) assertParity('background', value);
+  for (const value of [
+    'fff',
+    '#fff',
+    '#ffff',
+    '#1234567',
+    'red',
+    'rgb(0,0,0)',
+    'transparent',
+    '#gggggg',
+    '#ffffff;',
+    'url(x)',
+  ]) {
+    assertParity('background', value);
+    assert.equal(embeddedVerdict('background', value).ok, false, value);
+  }
+  assert.deepEqual(embeddedGrammar.check('background', '#AbCdEf'), { ok: true, value: '#abcdef' });
+});
+
+test('serialized grammar text is self-contained and rebuilds identically', async () => {
+  assert.ok(THEME_GRAMMAR_JS.startsWith('(function () {'));
+  assert.ok(THEME_GRAMMAR_JS.endsWith('})()'));
+  for (const banned of ['require(', 'process.', 'ThemeError', 'document.', 'localStorage', 'history', '`']) {
+    assert.ok(!THEME_GRAMMAR_JS.includes(banned), `no ${banned}`);
+  }
+  assert.ok(!/\bimport\b/.test(THEME_GRAMMAR_JS), 'no import statement');
+  assert.ok(!/\$\{/.test(THEME_GRAMMAR_JS), 'no template-interpolation opener');
+  const again = await import(new URL('./themes.mjs', import.meta.url).href + '?build=grammar');
+  assert.equal(again.THEME_GRAMMAR_JS, THEME_GRAMMAR_JS, 'two builds are identical');
 });
 
 test('token exact set rejects a missing and an extra token together', () => {

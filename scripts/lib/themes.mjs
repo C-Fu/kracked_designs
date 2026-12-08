@@ -55,31 +55,166 @@ export const CSS_VARS = Object.freeze({
   fontMono: '--kd-font-mono',
 });
 
-/** Closed set of generic families a font stack may end with. */
-export const GENERIC_FAMILIES = Object.freeze([
-  'serif',
-  'sans-serif',
-  'monospace',
-  'cursive',
-  'fantasy',
-  'system-ui',
-  'ui-sans-serif',
-  'ui-serif',
-  'ui-monospace',
-  'ui-rounded',
-  'math',
-  'emoji',
-  'fangsong',
-]);
+/**
+ * The token grammar as data: the single literal home of every pattern source,
+ * cap and family list the checker reads. Kinds are derived from TOKEN_SPEC so
+ * the token contract stays the only source of which kind each token is.
+ */
+export const GRAMMAR = Object.freeze({
+  kinds: Object.freeze(Object.fromEntries(TOKEN_KEYS.map((token) => [token, TOKEN_SPEC[token].kind]))),
+  banned: Object.freeze({
+    char: '[\\u0000-\\u001f\\u007f;{}<>\\\\@!]',
+    sequences: Object.freeze(['url(', 'var(', 'expression(']),
+  }),
+  colour: Object.freeze({ hex: '^#[0-9a-fA-F]{6}$' }),
+  length: Object.freeze({
+    pattern: '^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]+)(px|rem)$',
+    caps: Object.freeze({ px: 128, rem: 8 }),
+  }),
+  font: Object.freeze({
+    quotedFamily: '^"[A-Za-z0-9 _-]+"$',
+    bareFamily: '^[A-Za-z][A-Za-z0-9 _-]*$',
+    genericFamilies: Object.freeze([
+      'serif',
+      'sans-serif',
+      'monospace',
+      'cursive',
+      'fantasy',
+      'system-ui',
+      'ui-sans-serif',
+      'ui-serif',
+      'ui-monospace',
+      'ui-rounded',
+      'math',
+      'emoji',
+      'fangsong',
+    ]),
+    maxStackLength: 200,
+    maxFamilies: 8,
+    maxFamilyLength: 60,
+  }),
+});
 
-const HEX6_RE = /^#[0-9a-fA-F]{6}$/;
-const RADIUS_RE = /^(?:[1-9][0-9]*(?:\.[0-9]+)?|0\.[0-9]+)(px|rem)$/;
-const RADIUS_CAPS = Object.freeze({ px: 128, rem: 8 });
-const QUOTED_FAMILY_RE = /^"[A-Za-z0-9 _-]+"$/;
-const BARE_FAMILY_RE = /^[A-Za-z][A-Za-z0-9 _-]*$/;
-/** Control characters plus the CSS-structural characters no token may carry. */
-const BANNED_CHAR_RE = /[\u0000-\u001f\u007f;{}<>\\@!]/;
-const BANNED_SEQUENCES = Object.freeze(['url(', 'var(', 'expression(']);
+/** Radius ceilings per unit, quoted by the page's error copy. */
+export const RADIUS_CAPS = GRAMMAR.length.caps;
+
+/** Closed set of generic families a font stack may end with. */
+export const GENERIC_FAMILIES = GRAMMAR.font.genericFamilies;
+
+/** The tokens whose canonical form is lowercased, in TOKEN_KEYS order. */
+const COLOR_TOKEN_KEYS = Object.freeze(TOKEN_KEYS.filter((token) => TOKEN_SPEC[token].kind === 'color'));
+
+/**
+ * Check one raw token value against the grammar data.
+ * Pure over its parameters and locals, so its own source text is exactly what
+ * the browser runs (THEME_GRAMMAR_JS). Returns the canonical value on success.
+ * @returns {{ ok: true, value: string } | { ok: false, code: string, detail: string | { type: string, value: string } }}
+ */
+function checkToken(token, raw, grammar) {
+  const kind = grammar.kinds[token];
+  if (typeof raw === 'string') {
+    const charMatch = new RegExp(grammar.banned.char).exec(raw);
+    if (charMatch) {
+      return { ok: false, code: 'theme-banned-character', detail: { type: 'character', value: charMatch[0] } };
+    }
+    const lower = raw.toLowerCase();
+    for (const sequence of grammar.banned.sequences) {
+      const index = lower.indexOf(sequence);
+      if (index !== -1) {
+        return {
+          ok: false,
+          code: 'theme-banned-character',
+          detail: { type: 'sequence', value: raw.slice(index, index + sequence.length) },
+        };
+      }
+    }
+  }
+  if (kind === 'color') {
+    if (typeof raw !== 'string' || !new RegExp(grammar.colour.hex).test(raw.trim())) {
+      return { ok: false, code: 'theme-invalid-hex', detail: 'a 6-digit hex colour' };
+    }
+    return { ok: true, value: raw.trim().toLowerCase() };
+  }
+  if (kind === 'length') {
+    if (typeof raw !== 'string') {
+      return { ok: false, code: 'theme-invalid-radius', detail: '0 or a px/rem length' };
+    }
+    const value = raw.trim();
+    if (value === '0') {
+      return { ok: true, value };
+    }
+    const match = new RegExp(grammar.length.pattern).exec(value);
+    if (!match) {
+      return { ok: false, code: 'theme-invalid-radius', detail: '0 or a px/rem length' };
+    }
+    const unit = match[1];
+    if (Number.parseFloat(value) > grammar.length.caps[unit]) {
+      return {
+        ok: false,
+        code: 'theme-invalid-radius',
+        detail: 'a length of at most ' + grammar.length.caps[unit] + unit,
+      };
+    }
+    return { ok: true, value };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, code: 'theme-invalid-font', detail: 'a font stack ending in a generic family' };
+  }
+  const value = raw.trim();
+  if (value.length === 0 || value.length > grammar.font.maxStackLength) {
+    return {
+      ok: false,
+      code: 'theme-invalid-font',
+      detail: 'a non-empty stack of at most ' + grammar.font.maxStackLength + ' characters',
+    };
+  }
+  const families = value.split(',').map((family) => family.trim());
+  if (families.length > grammar.font.maxFamilies) {
+    return { ok: false, code: 'theme-invalid-font', detail: 'at most ' + grammar.font.maxFamilies + ' families' };
+  }
+  for (const family of families) {
+    if (
+      family.length === 0 ||
+      family.length > grammar.font.maxFamilyLength ||
+      (!new RegExp(grammar.font.quotedFamily).test(family) && !new RegExp(grammar.font.bareFamily).test(family))
+    ) {
+      return {
+        ok: false,
+        code: 'theme-invalid-font',
+        detail: 'a valid family name (got ' + JSON.stringify(family) + ')',
+      };
+    }
+  }
+  const last = families[families.length - 1];
+  if (!grammar.font.genericFamilies.includes(last)) {
+    return { ok: false, code: 'theme-invalid-font', detail: 'a final generic family (got ' + JSON.stringify(last) + ')' };
+  }
+  return { ok: true, value };
+}
+
+/**
+ * Canonical emitted form: trimmed; colour tokens lowercased.
+ * Pure over (token, value, colorTokens), so the page runs the same text.
+ */
+function canonicalizeToken(token, value, colorTokens) {
+  const trimmed = value.trim();
+  return colorTokens.includes(token) ? trimmed.toLowerCase() : trimmed;
+}
+
+/**
+ * The grammar checker as self-contained page source: the GRAMMAR data, the
+ * colour-token list and the same checkToken/canonicalizeToken text Node runs.
+ * Composed by concatenation, never a template that also interpolates source.
+ */
+export const THEME_GRAMMAR_JS =
+  '(function () {\n' +
+  'var GRAMMAR = ' + JSON.stringify(GRAMMAR) + ';\n' +
+  'var COLOR_TOKENS = ' + JSON.stringify(COLOR_TOKEN_KEYS) + ';\n' +
+  canonicalizeToken.toString() + '\n' +
+  checkToken.toString() + '\n' +
+  'return { check: function (token, raw) { return checkToken(token, raw, GRAMMAR); },' +
+  ' canonical: function (token, value) { return canonicalizeToken(token, value, COLOR_TOKENS); } };\n' +
+  '})()';
 
 /** Named failure for every theme-contract violation. */
 export class ThemeError extends Error {
@@ -101,35 +236,6 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-/**
- * Shared character ban, applied to every string token before its grammar.
- * Rejects control characters, CSS-structural characters and the sequences
- * that could express an external fetch or a nested value. Reject, never
- * sanitise: a value that fails this ban never reaches a grammar check.
- */
-function assertNotBanned(themeKey, token, raw) {
-  if (typeof raw !== 'string') return; // the per-token grammar reports the type
-  const charMatch = BANNED_CHAR_RE.exec(raw);
-  if (charMatch) {
-    throw new ThemeError(
-      'theme-banned-character',
-      `theme "${themeKey}" token "${token}": banned character ${JSON.stringify(charMatch[0])}`,
-      { theme: themeKey, token },
-    );
-  }
-  const lower = raw.toLowerCase();
-  for (const seq of BANNED_SEQUENCES) {
-    const index = lower.indexOf(seq);
-    if (index !== -1) {
-      throw new ThemeError(
-        'theme-banned-character',
-        `theme "${themeKey}" token "${token}": banned sequence ${JSON.stringify(raw.slice(index, index + seq.length))}`,
-        { theme: themeKey, token },
-      );
-    }
-  }
-}
-
 function invalidToken(themeKey, token, code, expected, raw) {
   return new ThemeError(
     code,
@@ -138,59 +244,21 @@ function invalidToken(themeKey, token, code, expected, raw) {
   );
 }
 
-function validateRadius(themeKey, token, raw) {
-  if (typeof raw !== 'string') {
-    throw invalidToken(themeKey, token, 'theme-invalid-radius', '0 or a px/rem length', raw);
-  }
-  const value = raw.trim();
-  if (value === '0') return;
-  const match = RADIUS_RE.exec(value);
-  if (!match) {
-    throw invalidToken(themeKey, token, 'theme-invalid-radius', '0 or a px/rem length', raw);
-  }
-  const unit = match[1];
-  if (Number.parseFloat(value) > RADIUS_CAPS[unit]) {
-    throw invalidToken(themeKey, token, 'theme-invalid-radius', `a length of at most ${RADIUS_CAPS[unit]}${unit}`, raw);
-  }
-}
-
-function validateFont(themeKey, token, raw) {
-  if (typeof raw !== 'string') {
-    throw invalidToken(themeKey, token, 'theme-invalid-font', 'a font stack ending in a generic family', raw);
-  }
-  const value = raw.trim();
-  if (value.length === 0 || value.length > 200) {
-    throw invalidToken(themeKey, token, 'theme-invalid-font', 'a non-empty stack of at most 200 characters', raw);
-  }
-  const families = value.split(',').map((family) => family.trim());
-  if (families.length > 8) {
-    throw invalidToken(themeKey, token, 'theme-invalid-font', 'at most 8 families', raw);
-  }
-  for (const family of families) {
-    if (family.length === 0 || family.length > 60 || (!QUOTED_FAMILY_RE.test(family) && !BARE_FAMILY_RE.test(family))) {
-      throw invalidToken(themeKey, token, 'theme-invalid-font', `a valid family name (got ${JSON.stringify(family)})`, raw);
-    }
-  }
-  const last = families[families.length - 1];
-  if (!GENERIC_FAMILIES.includes(last)) {
-    throw invalidToken(themeKey, token, 'theme-invalid-font', `a final generic family (got ${JSON.stringify(last)})`, raw);
-  }
-}
-
+/**
+ * Validate one token value and throw the engine's named error on failure.
+ * The verdict is checkToken's - the same code text the page runs.
+ */
 function validateTokenValue(themeKey, token, raw) {
-  assertNotBanned(themeKey, token, raw);
-  const { kind } = TOKEN_SPEC[token];
-  if (kind === 'color') {
-    if (typeof raw !== 'string' || !HEX6_RE.test(raw.trim())) {
-      throw invalidToken(themeKey, token, 'theme-invalid-hex', 'a 6-digit hex colour', raw);
-    }
-    return;
+  const result = checkToken(token, raw, GRAMMAR);
+  if (result.ok) return;
+  if (result.code === 'theme-banned-character') {
+    throw new ThemeError(
+      result.code,
+      `theme "${themeKey}" token "${token}": banned ${result.detail.type} ${JSON.stringify(result.detail.value)}`,
+      { theme: themeKey, token },
+    );
   }
-  if (kind === 'length') {
-    validateRadius(themeKey, token, raw);
-    return;
-  }
-  validateFont(themeKey, token, raw);
+  throw invalidToken(themeKey, token, result.code, result.detail, raw);
 }
 
 /**
@@ -298,6 +366,8 @@ export const KIT_USAGE = Object.freeze([
 
 /** The engine's single 2-decimal ratio serialisation, shared by the gate and the preview. */
 export const round2 = (value) => Math.round(value * 100) / 100;
+
+const HEX6_RE = new RegExp(GRAMMAR.colour.hex);
 
 /** Parse a validated 6-digit hex colour into sRGB channels. */
 export function hexToRgb(hex) {
@@ -544,12 +614,10 @@ export function themeEntries(manifest, themeFile) {
 }
 
 const THEME_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
-const COLOR_TOKEN_KEYS = new Set(TOKEN_KEYS.filter((token) => TOKEN_SPEC[token].kind === 'color'));
 
 /** Canonical emitted form: trimmed; colour tokens lowercased. */
 export function canonicalTokenValue(token, value) {
-  const trimmed = value.trim();
-  return COLOR_TOKEN_KEYS.has(token) ? trimmed.toLowerCase() : trimmed;
+  return canonicalizeToken(token, value, COLOR_TOKEN_KEYS);
 }
 
 /** Luminance-derived native colour scheme for a background. */
