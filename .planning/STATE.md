@@ -1,19 +1,16 @@
 ---
-gsd_state_version: "1.0"
-milestone: v1.4
-milestone_name: Theme Engine
-status: Awaiting next milestone
-stopped_at: Milestone v1.4 completed and archived
-last_updated: "2026-12-07T20:40:18.222Z"
+gsd_state_version: 1.0
+milestone: v2.0
+milestone_name: Completion
+status: planning
+last_updated: "2026-12-08T02:15:26.840Z"
 last_activity: 2026-12-08
-last_activity_desc: Milestone v1.4 completed and archived
-state_head: b9a2e4fd3ff8d090f82081c6d29413a74cef7a25
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 12
-  completed_plans: 12
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -27,10 +24,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-08)
 
 ## Current Position
 
-Phase: Milestone v1.4 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-08 — Milestone v1.4 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-08 — Milestone v2.0 started
 
 ## Performance Metrics
 
@@ -153,6 +150,5 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), m
 - The in-app browser's `oc-preview:` shim strips `location.hash`; serve the repo over a plain `http.createServer` to test routing.
 
 ## Operator Next Steps
-
 
 - Start the next milestone with /gsd-new-milestone

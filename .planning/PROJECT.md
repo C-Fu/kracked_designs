@@ -8,9 +8,23 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone
+## Current Milestone: v2.0 Completion
 
-None active — v1.4 Theme Engine shipped 2026-12-08 (see Current State below). The next milestone is defined with `/gsd-new-milestone`.
+**Goal:** Finish the remaining v2 backlog (ten requirements) in one dependency-ordered milestone.
+
+**Target features:**
+- Per-theme reference comparison data (CATL-13) with resolution enforcement and honest attribution
+- CMP sections authored into the 3 CMP-less themes (CATL-18) as author content
+- `llms.txt` pointer for AI crawlers (CATL-16); contrast badges on the theme preview (THEME-15)
+- Drawer table of contents (READ-04) and in-README search (READ-05)
+- Live token editor on the theme preview with an export action (THEME-14)
+- Broader CommonMark coverage in the baked renderer (REND-04)
+- URL-synced filter state on `components.html` (CATL-22)
+- Prompt-formula helper assembling prompts from the root README phrase table (WORK-12)
+- Root forward link to `components.html` and the shared back-link margin/tap-target polish carried from the v1.1-v1.4 UI reviews
+- Milestone acceptance phase: full gate, browser UAT, and an audit-ready close
+
+Deliberately not in scope: CATL-14 (self-hosted offline assets) and THEME-13 (catalogue retrofit onto the theme engine) stay in the backlog, as does the accepted tech debt beyond the polish items above.
 
 ## Requirements
 
