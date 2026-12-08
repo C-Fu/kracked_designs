@@ -206,6 +206,61 @@
 
 ---
 
+## Milestone: v2.0 — Completion
+
+**Shipped:** 2026-12-08
+**Phases:** 10 (21–30) | **Plans:** 18
+
+### What Was Built
+
+- Reference metadata (INDEX notes, intrinsic image sizes, per-segment URL encoding) plus a before/after comparison section on the 10 reference-bearing variants pages, with the 11 reference-less pages byte-identical; 41 authored CMP entries took the component index from 203 to 244 records.
+- Root `llms.txt` with five absolute Pages links guarded by `CHK-09`, and 8 engine-baked contrast badge rows on `theme-preview.html` that update through the existing `apply()` with zero client-side contrast math.
+- Drawer TOC with IntersectionObserver tracking and in-README search (count, wrap cycling, Esc-first clearing) in the one shared `reader.mjs` across all 23 reader pages.
+- A live editor for all 10 tokens (engine validation, badge feedback, reset, export; page memory only) built on serialized grammar/contrast cores.
+- Broader CommonMark (delimiter-stack emphasis, reference links, escaped inert HTML blocks) with no raw-HTML passthrough.
+- URL-synced filter state `?q=&theme=&status=` merging with the reader's `#readme` session; a stock-Node prompt helper with 22 tests; the root forward link; and one shared small-link geometry (44px back links, 24px chrome minimum) across 24 generated pages.
+- Acceptance: full gate green, SHA-256 baseline re-recorded with a reviewed `sourceCommit`-only diff, determinism under double render and reversed key order, and 12 browser UAT journeys over plain HTTP.
+
+### What Worked
+
+- Byte-identity gates carried through every phase: each one proved "only the deliberate artifacts changed" (26 artifacts, `catalogue.json` + `components.json` byte-identical).
+- Serializing the engine cores (GRAMMAR/MATRIX data plus pure functions) instead of re-implementing them in the page made Node-vs-browser parity provable over every token kind and all 8 pairs.
+- Merge-preserving URL writers on both sides (filter and reader) let two features own one address bar without a `hashchange` listener.
+- Acceptance ran as a recorded-evidence phase: a baseline re-record accepted only for an explainable diff, a determinism proof, and a browser UAT matrix with real JS-off checks.
+- Running the acceptance gate in a detached worktree at HEAD kept a concurrent session's in-flight edits from producing false reds.
+
+### What Was Inefficient
+
+- STATE bookkeeping drifted again (progress said 15 plans / 14 complete while 18 plans executed; `state.json` still listed phases as pending) and was corrected at close — the fifth milestone in a row.
+- No `*-SECURITY.md` records for any v2.0 phase, the sixth milestone running; STRIDE mitigations live only in code and tests.
+- No `UI-REVIEW.md` for the seven v2.0 UI phases despite approved UI-SPECs; UI review debt accumulated instead of being closed inside each phase.
+- 22 INFO-level code-review notes across six phases plus 3 in Phase 30 accumulated as deferred debt.
+- Two phase VERIFICATION frontmatters were not literally `passed` (26 `human_needed`, 27 `gaps_found`) and needed explicit closeout overrides even though both were satisfied on evidence.
+
+### Patterns Established
+
+- Serialize the engine's data and pure math to the page; never re-implement it in the browser.
+- One address bar, two owners: each writer parses and preserves the other's state (query for the filter, hash for the reader).
+- Compose a merged core only where needed (`components.html`); every other page stays byte-identical.
+- Shared chrome geometry is one CSS source pinned by ownership + distribution tests.
+- Acceptance is a written evidence phase: gate table, byte regression with an explainable baseline diff, determinism proofs, and a browser UAT matrix with JS-off checks.
+
+### Key Lessons
+
+1. Carry the byte-identity regression proof through every phase; it turns "only the intended artifact changed" into evidence.
+2. Drift in STATE/milestone bookkeeping recurs every milestone; automate its correction or budget it as a routine close step.
+3. Record verification overrides explicitly at close; a satisfied-on-evidence phase with a non-passed frontmatter must never be silently rounded up.
+4. A re-recorded baseline is only trustworthy when the diff is reviewed and explainable (`sourceCommit`-only, no artifact hash changed).
+5. UI and security records must be produced inside the phase, or they compound into milestone debt.
+
+### Cost Observations
+
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 18 plans across 10 phases in one calendar day of milestone work, zero npm dependencies added, zero mockup-HTML edits, suite 362 → 515 tests.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -217,6 +272,7 @@
 | v1.2 | — | 3 | Every v1.1 surface linked from root; guarded inline filter with progressive enhancement; per-file schema versions |
 | v1.3 | — | 4 | Baked markdown reader shared across 23 pages; token-level rule map; one history writer per surface; overlay ownership refcounted |
 | v1.4 | — | 5 | Theme engine + authored token data; token-only preview kit as a registered artifact; URL-backed switcher with a page-private route; contrast gate and byte baseline as acceptance |
+| v2.0 | — | 10 | Reference comparison data; serialized engine cores for badges and a live token editor; reader TOC/search and broader CommonMark; URL-synced filter merging with the reader session; recorded-evidence acceptance |
 
 ### Cumulative Quality
 
@@ -227,6 +283,7 @@
 | v1.2 | 155 (154 pass, 1 host skip) | — | 0 |
 | v1.3 | 290 (289 pass, 1 host skip) | — | 0 |
 | v1.4 | 362 (360 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
+| v2.0 | 515 (513 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
