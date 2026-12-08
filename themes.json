@@ -11,7 +11,21 @@
       "accentAlt": "#b026ff",
       "radius": "2px",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "\"Cascadia Code\", Consolas, monospace"
+      "fontMono": "\"Cascadia Code\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.25,
+          "glow": 0.55,
+          "bloom": 0.45
+        },
+        "grain": {
+          "vignette": 0.2
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.1
+        }
+      }
     },
     "first_order_ui": {
       "background": "#07080b",
@@ -23,7 +37,21 @@
       "accentAlt": "#3fe0d0",
       "radius": "2px",
       "fontSans": "Bahnschrift, \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "hard"
+        },
+        "crt": {
+          "scanlines": 0.5,
+          "glow": 0.3,
+          "bloom": 0.2
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.1
+        }
+      }
     },
     "gundam_ui": {
       "background": "#ffffff",
@@ -35,7 +63,12 @@
       "accentAlt": "#b8282a",
       "radius": "2px",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "\"Cascadia Code\", Consolas, monospace"
+      "fontMono": "\"Cascadia Code\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard"
+        }
+      }
     },
     "harry_potter_moodboard_ui": {
       "background": "#f3e8d2",
@@ -47,7 +80,16 @@
       "accentAlt": "#8a6420",
       "radius": "2px",
       "fontSans": "Georgia, \"Palatino Linotype\", serif",
-      "fontMono": "\"Courier New\", monospace"
+      "fontMono": "\"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        },
+        "grain": {
+          "noise": 0.15,
+          "vignette": 0.15
+        }
+      }
     },
     "metro_ui": {
       "background": "#111111",
@@ -59,7 +101,8 @@
       "accentAlt": "#00aba9",
       "radius": "0",
       "fontSans": "\"Segoe UI\", \"Open Sans\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {}
     },
     "shoes_ui": {
       "background": "#090b0a",
@@ -71,7 +114,20 @@
       "accentAlt": "#d6e2be",
       "radius": "4px",
       "fontSans": "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
-      "fontMono": "\"Cascadia Code\", Consolas, monospace"
+      "fontMono": "\"Cascadia Code\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        },
+        "grain": {
+          "noise": 0.2,
+          "vignette": 0.1
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.1
+        }
+      }
     },
     "teenage_engineering_ui": {
       "background": "#e4e4e2",
@@ -83,7 +139,13 @@
       "accentAlt": "#1f7a36",
       "radius": "8px",
       "fontSans": "Bahnschrift, \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "rounded"
+        }
+      }
     },
     "yumeroom_ui": {
       "background": "#f6f2ec",
@@ -95,7 +157,21 @@
       "accentAlt": "#0e7490",
       "radius": "16px",
       "fontSans": "\"Trebuchet MS\", \"Comic Sans MS\", sans-serif",
-      "fontMono": "\"Lucida Console\", Monaco, monospace"
+      "fontMono": "\"Lucida Console\", Monaco, monospace",
+      "effects": {
+        "box": {
+          "corner": "rounded"
+        },
+        "crt": {
+          "scanlines": 0.4,
+          "glow": 0.25,
+          "bloom": 0.2
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.1
+        }
+      }
     },
     "tape_deck_ui": {
       "background": "#0e1013",
@@ -107,7 +183,19 @@
       "accentAlt": "#34d399",
       "radius": "4px",
       "fontSans": "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        },
+        "grain": {
+          "noise": 0.1
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.25
+        }
+      }
     },
     "blueprint_cad_ui": {
       "background": "#070e1c",
@@ -119,7 +207,8 @@
       "accentAlt": "#f59e0b",
       "radius": "0",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {}
     },
     "financial_audit_ui": {
       "background": "#f8f9fa",
@@ -131,7 +220,8 @@
       "accentAlt": "#ff5500",
       "radius": "0",
       "fontSans": "Bahnschrift, \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {}
     },
     "appliance_ui": {
       "background": "#121315",
@@ -143,7 +233,19 @@
       "accentAlt": "#10b981",
       "radius": "2px",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        },
+        "grain": {
+          "noise": 0.05
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.15
+        }
+      }
     },
     "executive_briefing_ui": {
       "background": "#0d1317",
@@ -155,7 +257,12 @@
       "accentAlt": "#45b18a",
       "radius": "2px",
       "fontSans": "Georgia, \"Palatino Linotype\", serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "grain": {
+          "noise": 0.1
+        }
+      }
     },
     "imperial_ui": {
       "background": "#040507",
@@ -193,7 +300,21 @@
       "accentAlt": "#ff3344",
       "radius": "0",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.45,
+          "glow": 0.4,
+          "bloom": 0.1
+        },
+        "grain": {
+          "vignette": 0.2
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.15
+        }
+      }
     },
     "irix_ui": {
       "background": "#2d4852",
@@ -205,7 +326,12 @@
       "accentAlt": "#3fe0d0",
       "radius": "0",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        }
+      }
     },
     "plc_hmi_ui": {
       "background": "#121417",
@@ -217,7 +343,20 @@
       "accentAlt": "#00e5ff",
       "radius": "6px",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "rounded"
+        },
+        "crt": {
+          "scanlines": 0.3
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.1
+        }
+      }
     },
     "stratcom_ui": {
       "background": "#06080a",
@@ -229,7 +368,19 @@
       "accentAlt": "#00e5ff",
       "radius": "0",
       "fontSans": "Bahnschrift, \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.15
+        },
+        "grain": {
+          "noise": 0.05
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.3
+        }
+      }
     },
     "rackmount_ui": {
       "background": "#08090a",
@@ -241,7 +392,18 @@
       "accentAlt": "#ffaa00",
       "radius": "2px",
       "fontSans": "Bahnschrift, \"Segoe UI\", sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "bevel"
+        },
+        "crt": {
+          "scanlines": 0.25
+        },
+        "grain": {
+          "vignette": 0.2
+        }
+      }
     },
     "wipeout_ui": {
       "background": "#f7f9fb",
@@ -253,7 +415,16 @@
       "accentAlt": "#002244",
       "radius": "0",
       "fontSans": "\"Arial Narrow\", Bahnschrift, sans-serif",
-      "fontMono": "Consolas, \"Courier New\", monospace"
+      "fontMono": "Consolas, \"Courier New\", monospace",
+      "effects": {
+        "grain": {
+          "noise": 0.05
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.1
+        }
+      }
     },
     "cyberpunk_light_ui": {
       "background": "#cbced4",
@@ -265,7 +436,8 @@
       "accentAlt": "#0f1013",
       "radius": "2px",
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
-      "fontMono": "\"Cascadia Code\", Consolas, monospace"
+      "fontMono": "\"Cascadia Code\", Consolas, monospace",
+      "effects": {}
     }
   }
 }
