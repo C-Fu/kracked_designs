@@ -1,17 +1,20 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: Completion
+current_phase: 29
 status: executing
 stopped_at: All v2.0 phase contexts gathered
-last_updated: "2026-12-08T05:42:07.458Z"
-last_activity: 2026-12-08 -- Phase 29 planning complete
+last_updated: "2026-12-08T05:48:05.443Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 29 planning complete
+state_head: e15ea58316f101163704bcfef058e20c9807a280
 progress:
   total_phases: 10
   completed_phases: 8
   total_plans: 15
-  completed_plans: 13
-  percent: 87
+  completed_plans: 14
+  percent: 80
 ---
 
 # Project State
@@ -72,6 +75,11 @@ Last activity: 2026-12-08 -- Phase 29 planning complete
 | Phase 15 P01 | 45min | 3 tasks | 26 files |
 | Phase 15 P02 | 30min | 2 tasks | 3 files |
 | Phase 15 P03 | 20min | 3 tasks | 0 files |
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 29 P01 | 18min | 2 tasks | 32 files |
 
 ## Accumulated Context
 
