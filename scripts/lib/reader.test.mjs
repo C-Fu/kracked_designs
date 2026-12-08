@@ -24,7 +24,7 @@ import {
   readmeAnchorAttrs,
 } from './reader.mjs';
 import { esc } from './html.mjs';
-import { MARKDOWN_CSS } from './markdown.mjs';
+import { MARKDOWN_CSS, renderMarkdown } from './markdown.mjs';
 import { COMPONENTS_FILTER_JS } from './components.mjs';
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
@@ -749,4 +749,30 @@ test('readmeTemplateEntries: never mutates its inputs and two calls are deep-equ
   assert.deepEqual(first, second);
   assert.deepEqual(keys, keysCopy, 'keys array untouched');
   assert.deepEqual(corpus, corpusCopy, 'corpus object untouched');
+});
+
+/* --- Phase 25: reader absorption of the broader markdown constructs ------ */
+
+const BROADER_FRAGMENT =
+  '## One\n\n## Two\n\n<div>## not a heading</div>\n\n**a *b* c** [x][r]\n\n[r]: u';
+
+test('absorbing broader markdown: the TOC source still yields exactly the authored h2s', () => {
+  const html = renderMarkdown(BROADER_FRAGMENT);
+  assert.equal((html.match(/<h2\b/g) || []).length, 2, html);
+  assert.ok(!html.includes('<h2 id="not-a-heading"'), html);
+});
+
+test('absorbing broader markdown: html-block text stays searchable (skip selector unchanged)', () => {
+  const html = renderMarkdown(BROADER_FRAGMENT);
+  assert.ok(html.includes('<pre class="md-html-block">'), html);
+  assert.ok(html.includes('## not a heading'), html);
+  const selector = /\.reader-toc, mark\[data-reader-match\]/.exec(READER_CORE_JS);
+  assert.ok(selector, 'the search walker skip selector ships');
+  assert.ok(!selector[0].includes('pre'), selector[0]);
+  assert.ok(!READER_CORE_JS.includes('md-html-block'), 'the search walker never skips html blocks');
+});
+
+test('absorbing broader markdown: MARKDOWN_CSS is unchanged and carries no md-html-block selector', () => {
+  assert.ok(READER_CSS.includes(MARKDOWN_CSS));
+  assert.ok(!MARKDOWN_CSS.includes('md-html-block'), MARKDOWN_CSS);
 });

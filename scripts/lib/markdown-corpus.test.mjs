@@ -108,3 +108,51 @@ test('known corpus traps render structurally', () => {
   const cyberHtml = textOf(renderMarkdown(byRel.get('cyberpunk_ui/README.md')));
   assert.ok(cyberHtml.includes('|||'), 'bare pipes keep their text');
 });
+
+/* --- Phase 25: synthetic all-constructs absorption (D-05) ------------------ */
+
+const BROADER =
+  '## Broader\n\nNested **a *b* c** and ***x*** and [text][r].\n\n[r]: https://e.test/u "title"\n\n<div>\n#ffee00\n</div>\n\n<script>alert(1)</script>\n';
+
+test('all-constructs document emits only allowlisted tags', () => {
+  const html = renderMarkdown(BROADER);
+  for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b/gi)) {
+    assert.ok(ALLOWED_TAGS.has(m[1].toLowerCase()), `unexpected tag <${m[1]}>`);
+  }
+});
+
+test('all-constructs document escapes html blocks and leaves no raw script', () => {
+  const html = renderMarkdown(BROADER);
+  for (const needle of ['<script', '<style', '<img', 'javascript:']) {
+    assert.ok(!html.includes(needle), needle);
+  }
+  assert.ok(html.includes('&lt;script&gt;'), html);
+  assert.ok(html.includes('<pre class="md-html-block">'), html);
+});
+
+test('all-constructs document consumes definitions out of the text content', () => {
+  assert.equal(textOf(renderMarkdown('[x][r]\n\n[r]: https://e.test')), 'x');
+  assert.ok(!textOf(renderMarkdown(BROADER)).includes('[r]:'));
+});
+
+test('all-constructs document renders deterministically under LF, CRLF and BOM', () => {
+  const once = renderMarkdown(BROADER);
+  assert.equal(renderMarkdown(BROADER), once);
+  assert.equal(renderMarkdown(BROADER.replace(/\n/g, '\r\n')), once);
+  assert.equal(renderMarkdown(`\uFEFF${BROADER}`), once);
+});
+
+test('all-constructs document keeps the rule map token-level', () => {
+  const html = renderMarkdown(BROADER);
+  assert.ok(!html.includes('md-hex'), 'no chip inside the html block');
+  const resolved = renderMarkdown('[#ffee00][c]\n\n[c]: x.html');
+  assert.ok(resolved.includes('<a href="x.html">'), resolved);
+  assert.ok(resolved.includes('md-hex'), resolved);
+});
+
+test('all-constructs document keeps fences opaque', () => {
+  const html = renderMarkdown('```\n<div>\n[r]: u\n```');
+  assert.ok(html.startsWith('<pre><code>'), html);
+  assert.ok(!html.includes('md-html-block'), html);
+  assert.ok(!html.includes('<a '), html);
+});
