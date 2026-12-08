@@ -49,6 +49,9 @@ import {
   renderEffectDeclarations,
   EFFECTS_CSS,
   EFFECT_MOTION_NAMES,
+  pageTheme,
+  EFFECT_READER_RESET_CSS,
+  renderPageEffectCss,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1416,4 +1419,161 @@ test('effect css purity: the pause hook is interpolated exactly once', () => {
   const matching = cssRules(EFFECTS_CSS).filter((rule) => rule.selector.includes(REDUCE_EFFECTS_SELECTOR));
   assert.equal(matching.length, 1);
   assert.match(matching[0].body, /animation:\s*none;/);
+});
+
+// ─── Page effect application ───────────────────────────────────────────────
+
+const realThemes = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+
+/** The real theme map with exactly one theme authoring every effect family. */
+function themedPageThemeFile() {
+  const file = completeThemeFile(realManifest);
+  const themedKey = Object.keys(file.themes)[2];
+  file.themes[themedKey] = {
+    ...file.themes[themedKey],
+    effects: {
+      box: { style: 'bevel', corner: 'rounded' },
+      crt: { scanlines: 0.5, glow: 0.5, bloom: 0.5 },
+      grain: { noise: 0.5, vignette: 0.5 },
+      motion: { kind: 'roll', intensity: 0.5 },
+    },
+  };
+  return { file, themedKey };
+}
+
+/** The --kdfx-* names one CSS text defines and references. */
+function effectVarSets(css) {
+  return {
+    defined: new Set([...css.matchAll(/(--kdfx-[\w-]+)\s*:/g)].map((match) => match[1])),
+    referenced: new Set([...css.matchAll(/var\((--kdfx-[\w-]+)/g)].map((match) => match[1])),
+  };
+}
+
+test('page theme: own key, default fallback, omitted key and undefined safety', () => {
+  const file = completeThemeFile(realManifest);
+  const [first] = Object.keys(file.themes);
+  assert.equal(pageTheme(file, first), first);
+  assert.equal(pageTheme(file, 'missing_ui'), file.defaultTheme);
+  assert.equal(pageTheme(file), file.defaultTheme);
+  assert.equal(pageTheme(undefined, first), undefined);
+  assert.equal(pageTheme(null), undefined);
+  assert.equal(pageTheme({ defaultTheme: 'x_ui' }), undefined, 'no themes member');
+  assert.equal(pageTheme({ defaultTheme: 'x_ui', themes: [] }, first), undefined, 'non-object themes');
+});
+
+test('page effect slice: neutral file emits nothing, one themed theme completes both selectors', () => {
+  for (const key of [...Object.keys(realThemes.themes), undefined]) {
+    assert.equal(renderPageEffectCss(realThemes, key), '', String(key));
+  }
+  const { file, themedKey } = themedPageThemeFile();
+  const variantsSlice = renderPageEffectCss(file, themedKey);
+  const rootSlice = renderPageEffectCss(file);
+  assert.ok(variantsSlice.startsWith(`:root[data-theme="${themedKey}"] {\n`));
+  assert.ok(rootSlice.startsWith(':root {\n'));
+  for (const slice of [variantsSlice, rootSlice]) {
+    for (const path of EFFECT_PATHS) assert.ok(slice.includes(`${EFFECT_VARS[path]}:`), path);
+    assert.ok(slice.endsWith(EFFECT_READER_RESET_CSS));
+  }
+  const neutralKey = Object.keys(file.themes).find((key) => key !== themedKey);
+  const neutralSlice = renderPageEffectCss(file, neutralKey);
+  assert.ok(neutralSlice.startsWith(`:root[data-theme="${neutralKey}"] {\n`), 'neutral page theme still wired');
+  for (const path of EFFECT_PATHS) assert.ok(neutralSlice.includes(`${EFFECT_VARS[path]}:`), path);
+});
+
+test('page slice self-containment: every referenced --kdfx-* is defined by the slice', () => {
+  const { file } = themedPageThemeFile();
+  for (const key of [...Object.keys(file.themes), undefined]) {
+    const slice = renderPageEffectCss(file, key);
+    assert.ok(slice !== '', String(key));
+    const { defined, referenced } = effectVarSets(slice);
+    assert.ok(referenced.size > 0);
+    assert.ok(defined.size > 0);
+    for (const name of referenced) assert.ok(defined.has(name), name);
+    for (const path of EFFECT_PATHS) assert.ok(defined.has(EFFECT_VARS[path]), path);
+    for (const flags of Object.values(EFFECT_FLAG_VARS)) {
+      for (const name of Object.values(flags)) assert.ok(defined.has(name), name);
+    }
+  }
+});
+
+test('page slice composition: one header, one verbatim base layer, reset last, no residue', () => {
+  const { file } = themedPageThemeFile();
+  for (const key of [...Object.keys(file.themes), undefined]) {
+    const slice = renderPageEffectCss(file, key);
+    const headers = slice.split('\n').filter((line) => /^:root(?:\[data-theme="[^"]+"\])? \{$/.test(line));
+    assert.equal(headers.length, 1, String(key));
+    assert.equal(slice.split(EFFECTS_CSS).length - 1, 1);
+    assert.ok(slice.endsWith(`\n${EFFECT_READER_RESET_CSS}`));
+    assert.equal(slice.match(/{\s*}/g), null, 'no empty rule');
+    assert.ok(!slice.includes('\n\n'), 'no double newline');
+    assert.ok(!slice.endsWith('\n'), 'no trailing newline');
+  }
+});
+
+test('page slice gate: one global decision, absent key falls back to the default theme', () => {
+  const neutral = completeThemeFile(realManifest);
+  for (const key of [...Object.keys(neutral.themes), undefined]) {
+    assert.equal(renderPageEffectCss(neutral, key), '');
+  }
+  const { file, themedKey } = themedPageThemeFile();
+  for (const key of [...Object.keys(file.themes), undefined]) {
+    assert.ok(renderPageEffectCss(file, key) !== '', String(key));
+  }
+  const neutralKey = Object.keys(file.themes).find((key) => key !== themedKey);
+  const neutralSlice = renderPageEffectCss(file, neutralKey);
+  const expected = renderEffectDeclarations(
+    neutralKey,
+    file.themes[neutralKey].effects,
+    file.themes[neutralKey],
+  );
+  assert.ok(neutralSlice.includes(`${expected}\n}`), 'neutral page theme emits its complete default set');
+  assert.ok(renderPageEffectCss(file, 'missing_ui').startsWith(`:root[data-theme="${file.defaultTheme}"] {\n`));
+});
+
+test('page slice determinism: double render and a reversed theme key order are byte-identical', () => {
+  const { file, themedKey } = themedPageThemeFile();
+  const reversed = { ...file, themes: Object.fromEntries(Object.entries(file.themes).reverse()) };
+  for (const key of [themedKey, undefined]) {
+    const baseline = renderPageEffectCss(file, key);
+    assert.equal(renderPageEffectCss(file, key), baseline);
+    assert.equal(renderPageEffectCss(reversed, key), baseline);
+  }
+});
+
+test('page slice purity: only the header, base-layer selectors and the reader reset', () => {
+  const { file, themedKey } = themedPageThemeFile();
+  const slice = renderPageEffectCss(file, themedKey);
+  assert.ok(!/url\(|@import|@font-face|image-set\(|element\(|paint\(/.test(slice), 'no asset');
+  assert.ok(!/mix-blend-mode|background-blend-mode/.test(slice), 'no blend mode');
+  assert.ok(
+    !/(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate)\s*:/.test(
+      slice,
+    ),
+    'no containing-block maker',
+  );
+  assert.ok(!slice.includes('prefers-reduced-motion'));
+  assert.equal(slice.split(REDUCE_EFFECTS_SELECTOR).length - 1, 1, 'pause hook once, inside the base layer');
+  assert.equal(EFFECT_READER_RESET_CSS.split('text-shadow: none').length - 1, 1);
+  assert.equal(EFFECT_READER_RESET_CSS.split('box-shadow: none').length - 1, 1);
+  assert.equal(EFFECT_READER_RESET_CSS.split('animation: none').length - 1, 1);
+  assert.ok(
+    slice.indexOf(EFFECT_READER_RESET_CSS) > slice.indexOf(EFFECTS_CSS) + EFFECTS_CSS.length - 1,
+    'reset after the last base-layer rule',
+  );
+  const allowed = new Set([
+    `:root[data-theme="${themedKey}"]`,
+    'html::before',
+    'body::before',
+    'body::after',
+    ...Object.values(EFFECT_MOTION_NAMES).map((name) => `@keyframes ${name}`),
+    '@media print',
+    '@media (forced-colors: active)',
+    `${REDUCE_EFFECTS_SELECTOR} body::before`,
+    '.reader, .reader *',
+  ]);
+  for (const rule of cssRules(slice)) {
+    if (rule.selector.startsWith(':where(')) continue;
+    assert.ok(allowed.has(rule.selector), rule.selector);
+    if (rule.selector !== '.reader, .reader *') assert.ok(!rule.selector.includes('*'), rule.selector);
+  }
 });

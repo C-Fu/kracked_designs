@@ -1132,3 +1132,74 @@ export function renderThemeCss(manifest, themeFile) {
   }
   return `${blocks.join('\n')}\n`;
 }
+
+// ─── Page effect application ───────────────────────────────────────────────
+// The distribution seam: one page-theme rule, one complete per-page effect
+// slice and the reader treatment reset. A renderer calls pageTheme to resolve
+// its page's theme and renderPageEffectCss to ship that theme's complete
+// `--kdfx-*` block plus the static base layer - or nothing while no theme has
+// effects, so an unwired page keeps exactly today's bytes.
+
+/**
+ * Resolve one page's theme: its own key when the theme file owns it, else the
+ * default theme. An absent (or malformed) theme file resolves to undefined so
+ * every existing renderer call without the trailing themeFile argument keeps
+ * today's bytes.
+ */
+export function pageTheme(themeFile, key) {
+  if (!themeFile || !isPlainObject(themeFile.themes)) return undefined;
+  if (key !== undefined && Object.prototype.hasOwnProperty.call(themeFile.themes, key)) return key;
+  return themeFile.defaultTheme;
+}
+
+/**
+ * The reader treatment reset: README content and the drawer's own controls keep
+ * their shipped design under inherited effect treatments. It ships only with
+ * the conditional page slice (never inside EFFECTS_CSS or READER_CSS, which
+ * every page carries unconditionally), and it is the slice's last rule so its
+ * `.reader *` selector outranks the `:where(...)` leaf treatments.
+ */
+export const EFFECT_READER_RESET_CSS =
+  '.reader, .reader * { text-shadow: none; box-shadow: none; animation: none; }';
+
+/**
+ * Render one page's effect slice. The gate is one global completeness
+ * decision - "does any theme have effects?" - never the page's own
+ * neutrality: while every theme is neutral the slice is '' (zero residue on
+ * every page), and once any theme has effects the page theme's block is
+ * complete (a neutral page theme emits its defaults). The selector is `:root`
+ * for a keyless page (root/components) and `:root[data-theme="<resolved>"]`
+ * for a keyed one (variants); the block is followed by the static EFFECTS_CSS
+ * base layer and the reader reset, newline-joined with no trailing newline.
+ */
+export function renderPageEffectCss(themeFile, key) {
+  if (!themeFile || !isPlainObject(themeFile.themes)) return '';
+  const themeKeys = Object.keys(themeFile.themes);
+  const anyEffects = themeKeys.some(
+    (themeKey) => !isNeutralEffects(themeKey, themeFile.themes[themeKey].effects),
+  );
+  if (!anyEffects) return '';
+  const resolvedKey = pageTheme(themeFile, key);
+  if (resolvedKey === undefined || !Object.prototype.hasOwnProperty.call(themeFile.themes, resolvedKey)) {
+    return '';
+  }
+  const tokens = themeFile.themes[resolvedKey];
+  // Exactly renderThemeCss's discipline: generate does not run the coverage
+  // validation that would otherwise reject a hostile themes.json key, and this
+  // key is interpolated into a selector.
+  if (!THEME_KEY_RE.test(resolvedKey)) {
+    throw new ThemeError(
+      'theme-key',
+      `theme key ${JSON.stringify(resolvedKey)} is not a valid selector key`,
+      { theme: resolvedKey },
+    );
+  }
+  const selector = key === undefined ? ':root' : `:root[data-theme="${resolvedKey}"]`;
+  return [
+    `${selector} {`,
+    renderEffectDeclarations(resolvedKey, tokens.effects, tokens),
+    '}',
+    EFFECTS_CSS,
+    EFFECT_READER_RESET_CSS,
+  ].join('\n');
+}
