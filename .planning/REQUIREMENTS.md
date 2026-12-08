@@ -14,7 +14,7 @@ Requirements for milestone v2.1 Theme Effects. Each maps to roadmap phases (numb
 
 ### Page Application
 
-- [ ] **EFFECT-03**: Every generated page receives its page theme's effects: each `variants.html` uses its own theme, `theme-preview.html` the selected theme, root `index.html` and `components.html` the default theme (`imperial_ui`) via one `pageTheme()` rule threaded from `artifacts.mjs`. `filter`/`backdrop-filter`/`transform`/`will-change` are never set on `html`/`body`/ancestors of fixed UI, so the viewer, reader drawer, sticky bars and theme select keep working; mockup iframes are untouched (separate documents) and reader content gets a treatment reset so README text stays plain and readable.
+- [x] **EFFECT-03**: Every generated page receives its page theme's effects: each `variants.html` uses its own theme, `theme-preview.html` the selected theme, root `index.html` and `components.html` the default theme (`imperial_ui`) via one `pageTheme()` rule threaded from `artifacts.mjs`. `filter`/`backdrop-filter`/`transform`/`will-change` are never set on `html`/`body`/ancestors of fixed UI, so the viewer, reader drawer, sticky bars and theme select keep working; mockup iframes are untouched (separate documents) and reader content gets a treatment reset so README text stays plain and readable.
 
 ### Preview
 
@@ -56,7 +56,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | EFFECT-01 | Phase 31 | Complete |
 | EFFECT-02 | Phase 32 | Complete |
-| EFFECT-03 | Phase 33 | Pending |
+| EFFECT-03 | Phase 33 | Complete |
 | EFFECT-04 | Phase 32 | Complete |
 | EFFECT-05 | Phase 35 | Pending |
 
