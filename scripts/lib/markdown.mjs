@@ -148,6 +148,58 @@ const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
 const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
 const DELIM_CELL_RE = /^\s*:?-{3,}:?\s*$/;
 
+/**
+ * Link reference definitions: `[label]: <dest>` or `[label]: dest`, with an
+ * optional title (same line, or alone on the next line) that is discarded.
+ */
+const DEFINITION_RE = /^ {0,3}\[((?:[^\\\]]|\\.)+)\]:[ \t]*(.*)$/;
+const TITLE_RE = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\))$/;
+
+const EMPTY_REF_DEFS = new Map();
+
+/** Normalise a reference label: trim, collapse whitespace, lowercase (D-02). */
+function normalizeLabel(label) {
+  return String(label).trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/** True when the text is empty (no title) or exactly one complete title. */
+function isTitle(text) {
+  const t = text.trim();
+  return t === '' || TITLE_RE.test(t);
+}
+
+/**
+ * Recognise a definition at a block start. Returns { label, dest, consumed }
+ * (consumed = 1, or 2 when a title sits alone on the following line), else null.
+ * A label with no destination is not a definition.
+ */
+function matchDefinition(lines, i) {
+  const m = DEFINITION_RE.exec(lines[i]);
+  if (!m) return null;
+  const label = m[1];
+  if (label.trim() === '') return null;
+  const rest = m[2];
+  let dest;
+  let after;
+  if (rest.startsWith('<')) {
+    const close = rest.indexOf('>');
+    if (close === -1) return null;
+    dest = rest.slice(1, close);
+    after = rest.slice(close + 1);
+  } else {
+    const dm = /^(\S+)([\s\S]*)$/.exec(rest);
+    if (!dm) return null;
+    dest = dm[1];
+    after = dm[2];
+  }
+  if (dest === '') return null;
+  if (!isTitle(after)) return null;
+  if (after.trim() === '' && i + 1 < lines.length && TITLE_RE.test(lines[i + 1].trim())) {
+    return { label, dest, consumed: 2 };
+  }
+  return { label, dest, consumed: 1 };
+}
+
 function isBlank(line) {
   return line.trim() === '';
 }
@@ -296,8 +348,10 @@ function startsBlock(lines, i) {
 /**
  * Parse lines into block tokens. Fixed precedence per line:
  * fence -> heading -> table lookahead -> blockquote -> list -> hr -> paragraph.
+ * Definition lines are consumed into `defs` at block start only; they never
+ * interrupt a running paragraph.
  */
-export function parseBlocks(lines) {
+export function parseBlocks(lines, defs = new Map()) {
   const blocks = [];
   let i = 0;
   while (i < lines.length) {
@@ -368,7 +422,10 @@ export function parseBlocks(lines) {
         }
         break;
       }
-      blocks.push({ type: 'blockquote', lines: quoted });
+      // Parse children eagerly so every definition is known before any
+      // inline serialization (forward references work) - D-02.
+      const children = parseBlocks(quoted, defs);
+      if (children.length > 0) blocks.push({ type: 'blockquote', children });
       continue;
     }
 
@@ -382,6 +439,14 @@ export function parseBlocks(lines) {
     if (HR_RE.test(line)) {
       blocks.push({ type: 'hr' });
       i += 1;
+      continue;
+    }
+
+    const definition = matchDefinition(lines, i);
+    if (definition) {
+      const key = normalizeLabel(definition.label);
+      if (!defs.has(key)) defs.set(key, definition.dest);
+      i += definition.consumed;
       continue;
     }
 
@@ -560,6 +625,18 @@ export function scanInline(src, ctx = {}) {
         i = image.end;
         continue;
       }
+      const ref = parseReferenceAt(src, i + 1);
+      if (ref) {
+        const dest = lookupReference(ctx, ref.refLabel);
+        if (dest !== undefined) {
+          flush();
+          tokens.push({ type: 'image', href: sanitizeHref(dest, ctx), alt: ref.label });
+        } else {
+          text += src.slice(i, ref.end);
+        }
+        i = ref.end;
+        continue;
+      }
     }
 
     if (ch === '[') {
@@ -572,6 +649,18 @@ export function scanInline(src, ctx = {}) {
           children: scanInline(link.label, ctx),
         });
         i = link.end;
+        continue;
+      }
+      const ref = parseReferenceAt(src, i);
+      if (ref) {
+        const dest = lookupReference(ctx, ref.refLabel);
+        if (dest !== undefined) {
+          flush();
+          tokens.push({ type: 'link', href: sanitizeHref(dest, ctx), children: scanInline(ref.label, ctx) });
+        } else {
+          text += src.slice(i, ref.end);
+        }
+        i = ref.end;
         continue;
       }
     }
@@ -608,6 +697,55 @@ export function scanInline(src, ctx = {}) {
 }
 
 const ANGLE_AUTOLINK_RE = /^<((?:https?|mailto):[^\s<>]+)>/;
+
+/**
+ * Parse a reference construct beginning at the `[` at index i: the first
+ * balanced label, then a full `[ref]`, collapsed `[]`, or shortcut form.
+ * Returns { label, refLabel, end } or null when no reference shape applies
+ * (an inline `(` destination is never a reference).
+ */
+function parseReferenceAt(src, i) {
+  let j = i + 1;
+  let depth = 1;
+  while (j < src.length) {
+    if (src[j] === '\\') {
+      j += 2;
+      continue;
+    }
+    if (src[j] === '[') depth += 1;
+    else if (src[j] === ']') {
+      depth -= 1;
+      if (depth === 0) break;
+    }
+    j += 1;
+  }
+  if (j >= src.length) return null;
+  const label = src.slice(i + 1, j);
+  let end = j + 1;
+  let refLabel;
+  if (src[end] === '[') {
+    let k = end + 1;
+    while (k < src.length && src[k] !== ']') {
+      if (src[k] === '\\') k += 2;
+      else k += 1;
+    }
+    if (k >= src.length) return null;
+    refLabel = src.slice(end + 1, k);
+    if (refLabel === '') refLabel = label;
+    end = k + 1;
+  } else if (src[end] === '(') {
+    return null;
+  } else {
+    refLabel = label;
+  }
+  return { label, refLabel, end };
+}
+
+/** Look a normalised reference label up in the per-render definition map. */
+function lookupReference(ctx, refLabel) {
+  const defs = ctx.defs instanceof Map ? ctx.defs : EMPTY_REF_DEFS;
+  return defs.get(normalizeLabel(refLabel));
+}
 
 /** Parse `[label](href)` beginning at the `[` at index i. Parens balance in href. */
 function parseLinkAt(src, i) {
@@ -839,7 +977,7 @@ function serializeBlock(block, ctx) {
     case 'table':
       return serializeTable(block, ctx);
     case 'blockquote': {
-      const inner = parseBlocks(block.lines)
+      const inner = block.children
         .map((innerBlock) => serializeBlock(innerBlock, ctx))
         .join('\n');
       const className = blockRuleClass(block, ctx, ctx.rules || []);
@@ -904,9 +1042,10 @@ function serializeList(block, ctx) {
  */
 export function renderMarkdown(text, { key = '', linkBase = '', rules = RULE_MAP } = {}) {
   const lines = normalize(text).split('\n');
-  const blocks = parseBlocks(lines);
+  const defs = new Map();
+  const blocks = parseBlocks(lines, defs);
   const slugger = createSlugger();
-  const ctx = { key, linkBase, rules, slugger, sectionText: '' };
+  const ctx = { key, linkBase, rules, slugger, sectionText: '', defs };
   const out = [];
   for (const block of blocks) {
     if (block.type === 'heading') ctx.sectionText = block.text;

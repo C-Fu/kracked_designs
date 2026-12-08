@@ -273,6 +273,83 @@ test('every RULE_MAP className appears in MARKDOWN_CSS', () => {
   }
 });
 
+/* --- Reference links: consumed definitions, token-level resolution (D-02/D-03) */
+
+test('full, collapsed and shortcut references resolve; definitions never render', () => {
+  assert.equal(renderMarkdown('[x][ref]\n\n[ref]: https://e.test/u'), '<p><a href="https://e.test/u">x</a></p>');
+  assert.equal(renderMarkdown('[ref][]\n\n[ref]: https://e.test/u'), '<p><a href="https://e.test/u">ref</a></p>');
+  assert.equal(renderMarkdown('[ref]\n\n[ref]: https://e.test/u'), '<p><a href="https://e.test/u">ref</a></p>');
+});
+
+test('reference labels are case-insensitive and whitespace-collapsed', () => {
+  assert.equal(renderMarkdown('[X][My Ref]\n\n[my   REF]: /a.html'), '<p><a href="a.html">X</a></p>');
+});
+
+test('unresolved references stay literal text', () => {
+  assert.equal(renderMarkdown('[x][nope]'), '<p>[x][nope]</p>');
+  assert.equal(renderMarkdown('[SCALE 1:1]'), '<p>[SCALE 1:1]</p>');
+});
+
+test('definition titles are discarded, never serialized', () => {
+  const sameLine = renderMarkdown('[t][r]\n\n[r]: https://e.test "Title"');
+  assert.equal(sameLine, '<p><a href="https://e.test">t</a></p>');
+  assert.ok(!sameLine.includes('title='), sameLine);
+  assert.equal(renderMarkdown('[t][r]\n\n[r]: https://e.test\n"Title"'), '<p><a href="https://e.test">t</a></p>');
+});
+
+test('reference destinations pass the same link policy as inline links', () => {
+  for (const scheme of ['javascript:alert(1)', 'data:text/html,1']) {
+    const html = renderMarkdown(`[x][r]\n\n[r]: ${scheme}`);
+    assert.equal(html, '<p>x</p>', scheme);
+    assert.ok(!html.includes('<a'), html);
+    assert.ok(!html.includes('javascript:') && !html.includes('data:'), html);
+  }
+  assert.equal(
+    renderMarkdown('[x][r]\n\n[r]: evil.html', { linkBase: '../' }),
+    '<p><a href="../evil.html">x</a></p>',
+  );
+  assert.equal(
+    renderMarkdown('[x][r]\n\n[r]: #original-prompt', { key: 'gundam_ui' }),
+    '<p><a href="#readme/gundam_ui/original-prompt">x</a></p>',
+  );
+});
+
+test('the first definition wins and angle destinations are accepted', () => {
+  assert.equal(renderMarkdown('[x][r]\n\n[r]: first.html\n[r]: second.html'), '<p><a href="first.html">x</a></p>');
+  assert.equal(renderMarkdown('[x][r]\n\n[r]: <https://e.test/u>'), '<p><a href="https://e.test/u">x</a></p>');
+});
+
+test('fences stay opaque: a definition inside one is code', () => {
+  assert.equal(renderMarkdown('```\n[r]: https://e.test\n```'), '<pre><code>[r]: https://e.test</code></pre>');
+});
+
+test('a definition never interrupts a running paragraph', () => {
+  assert.equal(renderMarkdown('text\n[r]: not-a-def'), '<p>text\n[r]: not-a-def</p>');
+});
+
+test('definitions inside a blockquote are collected before serialization', () => {
+  assert.equal(
+    renderMarkdown('> text\n>\n> [r]: https://e.test\n\n[r]'),
+    '<blockquote><p>text</p></blockquote>\n<p><a href="https://e.test">r</a></p>',
+  );
+});
+
+test('the rule map runs after reference resolution on token children', () => {
+  const html = renderMarkdown('[#ffee00][c]\n\n[c]: x.html');
+  assert.ok(html.includes('<a href="x.html">'), html);
+  assert.ok(html.includes('<span class="md-hex" style="--c:#ffee00">#ffee00</span>'), html);
+});
+
+test('image references stay link-only with an escaped alt', () => {
+  assert.equal(renderMarkdown('![alt][i]\n\n[i]: img.png'), '<p><a class="md-img" href="img.png">alt</a></p>');
+});
+
+test('a hostile reference destination stays escaped in the href', () => {
+  const html = renderMarkdown('[x][r]\n\n[r]: "><script>alert(1)</script>');
+  assert.ok(!html.includes('<script'), html);
+  assert.ok(html.includes('&lt;script&gt;'), html);
+});
+
 /* --- Generated per-rule collateral (D-10) ---------------------------------- */
 
 function textOf(html) {
