@@ -29,6 +29,27 @@ An interactive promotional landing page mockup for an industrial breakbeat / kin
 5. **Sneaker Spec-Label Tour Dates & Pass Generator**:
    - Interactive tour cards open a boarding pass reservation modal with tier selection, ticket quantity controls, and serial barcode generation.
 
+### Isolated UI Components
+
+Each row is individually addressable: the identifier names the region of the page, not just a style.
+
+| ID | Component | What it is |
+| :--- | :--- | :--- |
+| `CMP-01` | **Sticky Telemetry Header** | The sticky header: brand mark, chevron SVG, desktop nav and the phosphor-toggle slot. |
+| `CMP-02` | **UV Phosphor Toggle Switch** | #phosphorToggle/#phosphorIndicator/#phosphorLabel/#phosphorBadge. |
+| `CMP-03` | **Herringbone Hero Canvas** | #hero canvas warped and lit by the pointer with the #cursorTelemetry readout. |
+| `CMP-04` | **Hero Centerpiece CTA** | The centrepiece title block and #heroPlayTrigger with #heroPlayIcon/#heroPlayText. |
+| `CMP-05` | **Synth Deck Chassis** | #audio-lab carbon/mesh deck with #activeTrackTitle/#activeTrackSpec/#audioStatusBadge. |
+| `CMP-06` | **Tread-Groove EQ Bars** | The JS-generated bars in #eqContainer. |
+| `CMP-07` | **Transport Controls & Scrubber** | #prevTrackBtn/#playPauseBtn/#nextTrackBtn, #trackScrubber and #timeElapsed/#timeTotal. |
+| `CMP-08` | **Filter Cutoff Slider** | #filterSlider with #filterValueLabel. |
+| `CMP-09` | **EP Tracklist Rows** | #trackListContainer rows. |
+| `CMP-10` | **Tour Spec Cards** | #tourGrid cards that open the reservation pass. |
+| `CMP-11` | **Tread-Spec Merch Showcase** | The vinyl LP, mesh tour shell and carbon lyric monolith merchandising blocks. |
+| `CMP-12` | **VIP Spec-Tag Form & Badge** | The #vipForm fields and #vipBadgeOutput/#vipBadgeTitle/#vipBadgeSub. |
+| `CMP-13` | **Ticket Reservation Modal** | #ticketModal: tier buttons, #ticketQty, #ticketTotalPrice, #modalSerial barcode, #confirmTicketBtn and #closeModalBtn. |
+| `CMP-14` | **Spec Toast Notification** | #specToast with #specToastMessage. |
+
 ---
 
 ## Design Language

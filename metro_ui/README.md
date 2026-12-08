@@ -19,6 +19,29 @@ An interactive, single-file HTML mockup for a personal branding website designed
 - **Windows 8 Charm Bar & Live Personalization:** Hovering the right screen edge (or clicking **Charms** in the top-right header) slides out the Charm Bar (`Search`, `Hubs`, `Start`, `Share`, `Settings`) for real-time tile filtering, hub navigation, live identity previewing, and instant accent theme switching (Cobalt, Teal, Crimson, Amber, Violet).
 - **Direct Dispatch & Toast Notifications:** Includes a one-click email copy action, interactive CV/Resume preview with print support, a functional direct message form, and Windows 8 top-right slide-in toast notifications.
 
+### Isolated UI Components
+
+Each row is individually addressable: the identifier names the region of the page, not just a style.
+
+| ID | Component | What it is |
+| :--- | :--- | :--- |
+| `CMP-01` | **Start Header Bar** | Identity badge, monogram avatar, #header-user-name/#header-user-role, #toggle-charms-btn and the live clock/date displays. |
+| `CMP-02` | **Panorama Viewport** | main#panorama-viewport, the horizontally panned Start screen with wheel and drag support. |
+| `CMP-03` | **Hub Sections** | The five section.hub-section groups with their h2 titles. |
+| `CMP-04` | **Live Tile Grid** | The tile mosaic on the 74px --tile-unit grid with .tile-sm/.tile-md/.tile-lg and 8px gaps. |
+| `CMP-05` | **Multi-Face Live Tiles** | Automatic tile-face cycling toggled by #toggle-live-tiles-btn with #live-tiles-status. |
+| `CMP-06` | **Press Tilt Feedback** | The 3D perspective press transform and 2px hover border. |
+| `CMP-07` | **Metro App Blade** | #metro-app-view with the 44px circular back button, #app-view-category/#app-view-title/#app-view-body and Esc dismissal. |
+| `CMP-08` | **Charm Bar** | #metro-charm-bar, the right-edge flyout with Search, Hubs and Settings panes plus the Share copy action. |
+| `CMP-09` | **Charm Search** | #charm-pane-search and #tile-search-input filtering the tiles live. |
+| `CMP-10` | **Accent Theme Switchboard** | #charm-pane-settings accent swatches rebinding --accent-primary with #current-accent-label. |
+| `CMP-11` | **Identity Personalization Fields** | #custom-name-input/#custom-role-input writing the header identity. |
+| `CMP-12` | **Hub Jump Bar** | The fixed bottom bar linking every hub. |
+| `CMP-13` | **Metro Toast** | #metro-toast with #toast-title/#toast-body. |
+| `CMP-14` | **Direct Message Form** | #msg-name/#msg-email/#msg-subject/#msg-body compose fields. |
+| `CMP-15` | **Resume App View** | The resume-view blade opened from the CV tile, with print support. |
+| `CMP-16` | **One-Click Copy Actions** | The Copy Email tile (copyEmailAddress()) and the Share charm (copyPortfolioUrl()). |
+
 ---
 
 ## Design Language
