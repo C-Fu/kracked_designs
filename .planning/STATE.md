@@ -1,19 +1,16 @@
 ---
-gsd_state_version: "1.0"
+gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Completion
-current_phase: 29
-status: milestone_complete
+status: completed
 stopped_at: Completed 29-02-PLAN.md (measurement + baseline re-pin)
-last_updated: "2026-12-08T05:51:47.773Z"
+last_updated: "2026-12-08T08:10:58.447Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 29 planning complete
-state_head: 2979898be692b3da7f63f7e5f37bd40c0ef5f0d7
 progress:
   total_phases: 10
   completed_phases: 10
-  total_plans: 15
-  completed_plans: 14
+  total_plans: 18
+  completed_plans: 18
   percent: 100
 ---
 
@@ -24,21 +21,21 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-08)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 22 — Component Extras
+**Current focus:** No milestone open — v2.0 shipped; next is `/gsd:new-milestone`
 
 ## Current Position
 
 Phase: 30
-Plan: Not started
-Status: Milestone complete
+Plan: 18/18 complete
+Status: Milestone v2.0 complete and archived
 Last activity: 2026-12-08
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 79
-- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11), 3 (P12), 2 (P13), 3 (P14), 3 (P15), 3 (P16), 2 (P17), 2 (P18), 2 (P19), 3 (P20)
+- Total plans completed: 97
+- Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11), 3 (P12), 2 (P13), 3 (P14), 3 (P15), 3 (P16), 2 (P17), 2 (P18), 2 (P19), 3 (P20), 3 (P21), 2 (P22), 1 (P23), 2 (P24), 2 (P25), 1 (P26), 1 (P27), 1 (P28), 2 (P29), 3 (P30)
 
 **By Phase:**
 
@@ -64,8 +61,19 @@ Last activity: 2026-12-08
 | 18 Theme Preview Page & UI Kit | 2 | complete (verified 16/16; 2 declared backstops covered by Phase 20 UAT; digest stale at close) |
 | 19 Theme Switcher Route & History | 2 | complete (verified 27/28; first-paint filmstrip covered by Phase 20) |
 | 20 Validation Gate & Acceptance Hardening | 3 | complete (verified 31/31; browser UAT + filmstrip accepted) |
+| 21 Reference Comparison & CMP Backfill | 3 | complete (verified 30/30) |
+| 22 Component Extras | 2 | complete (verified 7/7) |
+| 23 Reader TOC & In-README Search | 1 | complete (verified 21/21) |
+| 24 Live Token Editor | 2 | complete (verified 30/30) |
+| 25 Broader CommonMark | 2 | complete (verified 13/13) |
+| 26 URL-Synced Components Filter | 1 | complete (20/22 human_needed; UAT closed 2 pass / 1 accepted / 0 pending) |
+| 27 Prompt-Formula Helper | 1 | complete (8/9 gaps_found frontmatter; closure appended `0d6fb50` and re-verified at the audit head) |
+| 28 Root Forward Link | 1 | complete (verified 13/13) |
+| 29 Shared Back-Link & Tap-Target Polish | 2 | complete (verified 16/16) |
+| 30 v2.0 Acceptance | 3 | complete (verified 27/27; 12/12 browser UAT rows) |
 
 **Gate (at v1.4 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 362 tests (360 pass, 2 expected skips).
+**Gate (at v2.0 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 515 tests (513 pass, 2 expected skips) · 12/12 browser UAT rows over plain HTTP.
 | Phase 12 P01 | 5min | 2 tasks | 3 files |
 | Phase 12 P02 | 25min | 4 tasks | 3 files |
 | Phase 12 P03 | 20min | 3 tasks | 3 files |
@@ -130,10 +138,13 @@ Last activity: 2026-12-08
 
 ## Deferred Items
 
-Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), most recent first. Full lists: `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
+Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/08), most recent first. Full lists: `.planning/milestones/v2.0-MILESTONE-AUDIT.md`, `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| verification_gaps | 26-VERIFICATION.md | human_needed acknowledged at close (UAT complete on disk: 2 pass, 1 accepted, 0 pending; the 200% zoom half of the drawer backstop stays accepted debt, 320px covered by Phase 30 UAT) | 2026-12-08 | v2.0 |
+| verification_gaps | 27-VERIFICATION.md | gaps_found acknowledged at close (closure appended at `0d6fb50`; re-verified at the audit head: `generate --check` 26/26, byte baseline green, README example retained and drift-pinned) | 2026-12-08 | v2.0 |
+| tech_debt | v2.0 accepted debt: 22 INFO code-review notes (P21/22/25/27/28/29) + 3 deferred INFO (P30) + inline info notes (P23/24/26); no UI-REVIEW.md for the 7 v2.0 UI phases (21/22/23/24/26/28/29); no `*-SECURITY.md` for Phases 21-30; 200% zoom half of the P26 drawer backstop unobserved; stale STATE/state.json bookkeeping (STATE corrected); untracked `.playwright-mcp/`; 2 expected skips | accepted into backlog | 2026-12-08 | v2.0 |
 | tech_debt | v1.4 accepted debt: Phase 19 UI 22/24 and late Phase 18 UI 20/24 (no blockers); 13 INFO code-review notes (P16: 3, P17: 2, P18: 3, P19: 4, P20: 1); no `*-SECURITY.md` for Phases 16-20; stale STATE bookkeeping (corrected); 1 host symlink skip + 1 guarded baseline-recorder skip | accepted into backlog | 2026-12-08 | v1.4 |
 | verification_gaps | 13/13-VERIFICATION.md | human_needed (human items validated "all good"; digest stale at close) | 2026-12-07 | v1.3 |
 | tech_debt | v1.3 accepted debt: Phase 13 UI 20/24 (5 advisories); 16 INFO code-review notes (P12: 5, P13: 5, P14: 4, P15: 2); no `*-SECURITY.md` for Phases 12-15; page weight accepted (root +341 KB, components +328 KB); 15-02 SUMMARY YAML unparseable; STATE bookkeeping (corrected); 1 host symlink skip | accepted into backlog | 2026-12-07 | v1.3 |
@@ -147,8 +158,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), m
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T05:51:46.931Z
-**Stopped at:** Completed 29-02-PLAN.md (measurement + baseline re-pin)
+**Last session:** 2026-12-08
+**Stopped at:** v2.0 milestone completed and archived
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -162,4 +173,4 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4 closes (2026-12-07/08), m
 
 ## Operator Next Steps
 
-- Plan Phase 21 with /gsd-plan-phase 21
+- Start the next milestone with `/gsd:new-milestone` (questioning → research → requirements → roadmap).

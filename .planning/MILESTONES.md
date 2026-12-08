@@ -1,10 +1,45 @@
 # Milestones
 
+## v2.0 Completion (Shipped: 2026-12-08)
+
+**Phases completed:** 10 phases, 18 plans, 45 tasks
+
+**Key accomplishments:**
+
+- Zero-dependency reference metadata module - INDEX notes, intrinsic PNG/JPEG/GIF/WebP/SVG sizing, per-segment URL encoding and the approved reference-section markup - pinned by 14 unit tests
+- The reference-comparison section now renders on the 10 reference-bearing variants pages - intrinsic-sized lazy images, clip link rows, INDEX source notes - while the 11 reference-less pages stay byte-identical
+- 41 real CMP entries authored across three READMEs (Harry Potter 11, Metro 16, Shoes 14), taking the component index from 203 to 244 records, with the v2.0 byte baseline re-pinned once and the full gate green
+- Authored root `llms.txt` with five absolute Pages links, guarded by the new `CHK-09-llms-link` check that resolves every link through `normalisePath` without ever throwing
+- MATRIX-driven Contrast matrix on theme-preview.html: 8 engine-baked badge rows, switcher updates through the existing apply(), zero client-side contrast math
+- A heading-derived table of contents with IntersectionObserver active tracking and a TreeWalker-based in-README search (count, wrap cycling, Esc-first clearing) shipped in the one shared reader.mjs across all 23 reader pages, with the retired accent pin succeeded by a selector allowlist.
+- Grammar and contrast cores made serializable: TOKEN_SPEC-derived GRAMMAR data, pure checker/math functions, THEME_GRAMMAR_JS/THEME_CONTRAST_JS source strings, and Node-vs-page parity proven over every token kind and all 8 MATRIX pairs.
+- Delimiter-stack emphasis, consumed reference definitions resolved through the existing link policy, and escaped inert HTML blocks inside the single-boundary markdown renderer
+- Reader and corpus absorption pinned for nested emphasis, reference links and escaped html blocks, with the 26 generated artifacts proven byte-identical and the full gate recorded
+- The components filter now lives in `?q=&theme=&status=`: it restores before the toolbar unveils, pushes one deduped entry per committed change (250 ms text debounce, immediate selects), re-applies on popstate only, and shares the address bar with the reader's `#readme` session through merge-preserving writers on both sides.
+- Stock-Node prompt-formula helper: pure assembly module, strict-parseArgs CLI, 22 node:test cases, and a README example pinned by a drift test
+- Root catalogue now carries a visible in-content forward path to components.html and components.json, the root README gained the matching index line, and the milestone byte baseline was honestly re-pinned after a measured before/after anchor count.
+- SHARED_LINK_CSS ships one 44px back-link target and 24px chrome-link minimum from a single source into 24 regenerated pages, with three duplicate declarations deleted and six contract pins.
+- Chromium at 320x720 over HTTP on all 24 pages proves the 44px back links (zero wrapper margin, top 16), 24px chrome links and 36x18-fixed variants anchor with no overflow, closes the carried advisories, and re-pins the byte baseline on a full green gate.
+- The v2.0 tree renders byte-identically under a double generate and a fully reversed manifest key order, and its SHA-256 baseline is re-recorded at the acceptance head with a reviewed sourceCommit-only diff on a full green gate.
+- Twelve v2.0 journeys observed in Chromium over plain HTTP - reference comparison, llms.txt targets, contrast badges, drawer TOC/search, token editor, markdown constructs, URL-synced filter, prompt helper, root forward link, 320px tap targets and the two carried drawer backstops - all PASS with real JS-off checks and a clean console sweep.
+- v2.0 accepted on recorded evidence - full gate green, 12/12 browser UAT rows, a sourceCommit-only byte-baseline re-record with determinism proofs, 10/10 requirements traced - and the milestone-close inputs written but deliberately not applied.
+
+**Stats:** 10 phases, 18 plans, 45 tasks · 120 commits (`v1.4` → `679fc8e`) · 160 files changed (+30,844/−455, including `.planning/` docs and generated artifacts) · 515 tests at close (513 pass, 2 expected skips) · zero npm dependencies, zero mockup-HTML edits
+
+**Audit:** TECH DEBT, no gaps — 10/10 requirements satisfied, 0 gaps ([`.planning/milestones/v2.0-MILESTONE-AUDIT.md`](milestones/v2.0-MILESTONE-AUDIT.md)). Closeout type: override closeout. Known verification overrides: 2 newly acknowledged, 0 carried forward from a prior close (see STATE.md Deferred Items) — Phase 26's VERIFICATION stays `human_needed` (its UAT file closed every pending item: 2 pass, 1 accepted, 0 pending) and Phase 27's stays `gaps_found` (closure appended at `0d6fb50` and independently re-verified at the audit head: `generate --check` 26/26, byte baseline green, README example retained at README.md:71-74 and drift-pinned by prompt.test.mjs); the milestone audit re-verified the integrated head at `9437e43`.
+
+**Tech debt accepted into backlog** (user decision at close; full list in the audit): 22 INFO-level code-review notes across Phases 21/22/25/27/28/29 plus 3 deferred INFO in Phase 30 and inline info observations in 23/24/26, no `UI-REVIEW.md` for the seven v2.0 UI phases (21, 22, 23, 24, 26, 28, 29), no `*-SECURITY.md` records for Phases 21–30 (STRIDE mitigations in code/tests), the 200% zoom half of the Phase 26 drawer-overflow backstop unobserved (320px covered by Phase 30 UAT), stale STATE/state.json bookkeeping, untracked `.playwright-mcp/` litter and two expected host skips.
+
+**Known gaps:** none.
+
+---
+
 ## v1.4 Theme Engine (Shipped: 2026-12-08)
 
 **Phases completed:** 5 phases, 12 plans, 35 tasks
 
 **Key accomplishments:**
+
 - Injection-proof 10-token theme contract with named-failure validation, exact manifest coverage and a single async loader
 - Eight-pair contrast matrix with role-derived WCAG thresholds, a shrinking measured exemption budget and a bidirectional kit contract
 - themes.json authored: 21 token sets keyed by live manifest folder, every one passing the Phase 16 grammar + 8-pair contrast matrix with zero exemptions, and an explicit dark defaultTheme (imperial_ui).
@@ -32,6 +67,7 @@
 **Phases completed:** 4 phases, 11 plans, 30 tasks
 
 **Key accomplishments:**
+
 - esc() extracted verbatim into the leaf html.mjs and re-exported from render.mjs - all 25 generated artifacts byte-identical and the suite grown from 155 to 161 tests.
 - A pure two-stage markdown renderer (block tokenizer + recursive inline scanner) that renders all 23 committed READMEs deterministically with every leaf escaped through one shared esc().
 - An ordered, token-level rule map (prompt, hex, cmp, status, page) with generated collateral proving each rule's contexts, CSS and textContent invariant - fences stay opaque and no rule ever sees serialized markup.
