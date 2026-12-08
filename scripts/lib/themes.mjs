@@ -461,6 +461,12 @@ export const EFFECT_CAPS = deepFreeze(
 /** The engine code every effect-contract failure carries. */
 export const EFFECT_ERROR_CODE = 'theme-invalid-effect';
 
+/** The reserved pause contract: a root attribute set by the Phase 32/35 control. */
+export const REDUCE_EFFECTS_ATTRIBUTE = 'data-reduce-effects';
+
+/** The selector later phases honour to pause every effect. */
+export const REDUCE_EFFECTS_SELECTOR = `:root[${REDUCE_EFFECTS_ATTRIBUTE}="true"]`;
+
 /** One named effect failure: the message is the human form of { path, reason }. */
 function effectError(themeKey, path, reason) {
   return new ThemeError(EFFECT_ERROR_CODE, `${themeKey}.${path}: ${reason}`, {
@@ -597,6 +603,18 @@ export function resolveEffects(themeKey, effects) {
     resolved[family] = out;
   }
   return resolved;
+}
+
+/**
+ * True when every field of the resolved shape equals its neutral default -
+ * the theme emits no visual effect. Malformed input throws (via resolveEffects).
+ */
+export function isNeutralEffects(themeKey, effects) {
+  const resolved = resolveEffects(themeKey, effects);
+  return EFFECT_PATHS.every((path) => {
+    const [family, field] = path.split('.');
+    return resolved[family][field] === EFFECT_DEFAULTS[family][field];
+  });
 }
 
 /**

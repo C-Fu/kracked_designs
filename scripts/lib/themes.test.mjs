@@ -37,8 +37,15 @@ import {
   round2,
   EFFECT_SPEC,
   EFFECT_PATHS,
+  EFFECT_VARS,
+  EFFECT_FLAG_VARS,
+  EFFECT_DEFAULTS,
+  EFFECT_CAPS,
+  REDUCE_EFFECTS_ATTRIBUTE,
+  REDUCE_EFFECTS_SELECTOR,
   validateEffects,
   resolveEffects,
+  isNeutralEffects,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -945,4 +952,188 @@ test('effect grammar: the first error is identical under shuffled key order', ()
   const fieldReversed = { crt: { aura: 2, zeta: 1 } };
   assert.equal(firstMessage(fieldForward), firstMessage(fieldReversed));
   assert.match(firstMessage(fieldForward), /effects\.crt\.aura/);
+});
+test('effect vocabulary: EFFECT_PATHS is the literal flatten of EFFECT_SPEC', () => {
+  const expected = [
+    'box.style',
+    'box.corner',
+    'crt.scanlines',
+    'crt.glow',
+    'crt.bloom',
+    'grain.noise',
+    'grain.vignette',
+    'motion.kind',
+    'motion.intensity',
+  ];
+  assert.deepEqual([...EFFECT_PATHS], expected);
+  const derived = Object.entries(EFFECT_SPEC).flatMap(([family, fields]) =>
+    Object.keys(fields).map((field) => `${family}.${field}`),
+  );
+  assert.deepEqual([...EFFECT_PATHS], derived);
+  assert.equal(new Set(EFFECT_PATHS).size, EFFECT_PATHS.length);
+});
+
+test('effect vocabulary: base and flag variables are unique --kdfx- names', () => {
+  const all = [];
+  for (const path of EFFECT_PATHS) {
+    assert.ok(EFFECT_VARS[path].startsWith('--kdfx-'), path);
+    assert.ok(!EFFECT_VARS[path].startsWith('--kd-'), path);
+    assert.ok(!Object.values(CSS_VARS).includes(EFFECT_VARS[path]), path);
+    all.push(EFFECT_VARS[path]);
+  }
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    const spec = EFFECT_SPEC[family][field];
+    if (spec.kind === 'enum') {
+      assert.deepEqual(Object.keys(EFFECT_FLAG_VARS[path]), spec.values);
+      for (const value of spec.values) {
+        const name = EFFECT_FLAG_VARS[path][value];
+        assert.ok(name.startsWith('--kdfx-'));
+        assert.equal(name, `${EFFECT_VARS[path]}-${value}`);
+        all.push(name);
+      }
+    } else {
+      assert.equal(EFFECT_FLAG_VARS[path], undefined, path);
+    }
+  }
+  assert.equal(new Set(all).size, all.length);
+});
+
+test('effect vocabulary: caps cover exactly the strength paths with the roadmap values', () => {
+  const strengthPaths = EFFECT_PATHS.filter((path) => {
+    const [family, field] = path.split('.');
+    return EFFECT_SPEC[family][field].kind === 'strength';
+  });
+  assert.deepEqual(Object.keys(EFFECT_CAPS), strengthPaths);
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    if (EFFECT_SPEC[family][field].kind === 'enum') assert.equal(EFFECT_CAPS[path], undefined, path);
+  }
+  assert.deepEqual(EFFECT_CAPS['crt.scanlines'], { alpha: 0.15 });
+  assert.deepEqual(EFFECT_CAPS['crt.glow'], { blurPx: 10 });
+  assert.deepEqual(EFFECT_CAPS['crt.bloom'], { alpha: 0.1 });
+  assert.deepEqual(EFFECT_CAPS['grain.noise'], { alpha: 0.08 });
+  assert.deepEqual(EFFECT_CAPS['grain.vignette'], { alpha: 0.25 });
+  assert.deepEqual(EFFECT_CAPS['motion.intensity'], { opacitySwing: 0.05, maxHz: 0.5 });
+  for (const cap of Object.values(EFFECT_CAPS)) {
+    assert.ok(Object.isFrozen(cap));
+    for (const value of Object.values(cap)) assert.ok(Number.isFinite(value) && value > 0);
+  }
+});
+
+test('effect vocabulary: every table is deeply frozen', () => {
+  const assertDeepFrozen = (value, label) => {
+    if (value === null || typeof value !== 'object') return;
+    assert.ok(Object.isFrozen(value), label);
+    for (const [key, child] of Object.entries(value)) assertDeepFrozen(child, `${label}.${key}`);
+  };
+  const tables = { EFFECT_SPEC, EFFECT_PATHS, EFFECT_DEFAULTS, EFFECT_CAPS, EFFECT_VARS, EFFECT_FLAG_VARS };
+  for (const [label, table] of Object.entries(tables)) assertDeepFrozen(table, label);
+});
+
+test('effect pause contract is reserved as data', () => {
+  assert.equal(REDUCE_EFFECTS_ATTRIBUTE, 'data-reduce-effects');
+  assert.equal(REDUCE_EFFECTS_SELECTOR, ':root[data-reduce-effects="true"]');
+  assert.ok(REDUCE_EFFECTS_SELECTOR.startsWith(':root['));
+  assert.ok(REDUCE_EFFECTS_SELECTOR.includes(REDUCE_EFFECTS_ATTRIBUTE));
+});
+
+test('effect defaults are the complete neutral D-01 shape', () => {
+  assert.deepEqual(EFFECT_DEFAULTS, {
+    box: { style: 'soft', corner: 'sharp' },
+    crt: { scanlines: 0, glow: 0, bloom: 0 },
+    grain: { noise: 0, vignette: 0 },
+    motion: { kind: 'pulse', intensity: 0 },
+  });
+});
+
+test('effect resolution is complete, ordered, fresh and never mutates input', () => {
+  const flattened = (resolved) =>
+    Object.entries(resolved).flatMap(([family, fields]) => Object.keys(fields).map((field) => `${family}.${field}`));
+  const authored = { motion: { kind: 'roll' }, crt: { scanlines: 0.5 } };
+  const authoredBefore = structuredClone(authored);
+  const resolved = resolveEffects('demo_ui', authored);
+  assert.deepEqual(authored, authoredBefore, 'input untouched');
+  assert.deepEqual(flattened(resolved), [...EFFECT_PATHS], 'resolved key order is schema order');
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    const has = Object.prototype.hasOwnProperty.call(authored[family] ?? {}, field);
+    assert.equal(resolved[family][field], has ? authored[family][field] : EFFECT_DEFAULTS[family][field], path);
+  }
+  assert.deepEqual(resolveEffects('demo_ui', authored), resolved, 'double resolve');
+  assert.deepEqual(
+    resolveEffects('demo_ui', { crt: { bloom: 0.1, scanlines: 0.5 } }),
+    resolveEffects('demo_ui', { crt: { scanlines: 0.5, bloom: 0.1 } }),
+    'reversed field order',
+  );
+  assert.deepEqual(resolveEffects('demo_ui', { crt: { scanlines: 0.5 }, motion: { kind: 'roll' } }), resolved);
+  resolved.crt.scanlines = 1;
+  resolved.box.style = 'bevel';
+  assert.equal(EFFECT_DEFAULTS.crt.scanlines, 0);
+  assert.equal(EFFECT_DEFAULTS.box.style, 'soft');
+  const neutral = resolveEffects('demo_ui', undefined);
+  neutral.grain.noise = 1;
+  assert.equal(EFFECT_DEFAULTS.grain.noise, 0);
+});
+
+test('effect neutrality: defaults are neutral, any deviation is not', () => {
+  const cases = [
+    [{}, true],
+    [EFFECT_DEFAULTS, true],
+    [{ crt: { scanlines: 0, glow: 0 }, grain: { noise: 0 } }, true],
+    [{ crt: { scanlines: 0.01 } }, false],
+    [{ box: { style: 'hard' } }, false],
+    [{ motion: { kind: 'flicker' } }, false],
+    [{ motion: { intensity: 0.01 } }, false],
+  ];
+  for (const [effects, expected] of cases) {
+    assert.equal(isNeutralEffects('demo_ui', effects), expected, JSON.stringify(effects));
+  }
+  assert.equal(isNeutralEffects('demo_ui', undefined), true);
+});
+
+test('determinism: effects survive LF, CRLF and BOM+CRLF themes.json', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kd-themes-'));
+  try {
+    const file = completeThemeFile(realManifest);
+    const key = Object.keys(file.themes)[0];
+    file.themes[key] = { ...file.themes[key], effects: { crt: { scanlines: 0.5 }, box: { style: 'bevel' } } };
+    const lf = JSON.stringify(file, null, 2);
+    const texts = { lf, crlf: lf.replace(/\n/g, '\r\n'), 'bom-crlf': `\uFEFF${lf.replace(/\n/g, '\r\n')}` };
+    let baseline;
+    for (const [label, text] of Object.entries(texts)) {
+      await writeFile(join(dir, 'themes.json'), text, 'utf8');
+      const loaded = await loadThemes(dir);
+      baseline = baseline ?? loaded;
+      assert.deepEqual(loaded, baseline, label);
+      assert.deepEqual(
+        resolveEffects(key, loaded.themes[key].effects),
+        resolveEffects(key, baseline.themes[key].effects),
+        label,
+      );
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('effect vocabulary: generated exhaustive table covers every EFFECT_PATH', () => {
+  const samples = Object.fromEntries(
+    EFFECT_PATHS.map((path) => {
+      const [family, field] = path.split('.');
+      const spec = EFFECT_SPEC[family][field];
+      return [
+        path,
+        spec.kind === 'enum'
+          ? { valid: spec.values[spec.values.length - 1], invalid: 'not-a-value' }
+          : { valid: 0.5, invalid: 1.5 },
+      ];
+    }),
+  );
+  assert.deepEqual(Object.keys(samples), [...EFFECT_PATHS], 'a new field without a fixture row fails here');
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    assert.equal(validateEffects('demo_ui', { [family]: { [field]: samples[path].valid } }), true, path);
+    assertEffectFailure({ [family]: { [field]: samples[path].invalid } }, `effects.${path}`);
+  }
 });
