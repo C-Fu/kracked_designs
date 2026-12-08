@@ -441,6 +441,16 @@ h1,h2,h3,p{margin:0}
 .kit-swatch-radius{border-radius:var(--kd-radius)}
 .kit-specimen-sans{font-family:var(--kd-font-sans)}
 .kit-specimen-mono{font-family:var(--kd-font-mono)}
+.kit-contrast{display:grid;gap:0;margin:0}
+.kit-contrast-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--kd-border);min-width:0}
+.kit-contrast-row dt{display:flex;align-items:center;gap:8px;min-width:0}
+.kit-contrast-row dd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 0 auto;min-width:0}
+.kit-contrast-pair{font-size:12px;overflow-wrap:anywhere}
+.kit-contrast-role{font-size:12px;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.kit-contrast-ratio{flex:none;font-family:var(--kd-font-mono);font-size:14px}
+.kit-contrast-badge{flex:none;display:inline-flex;align-items:center;border:1px solid var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);padding:4px 8px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.08em}
+.kit-contrast-pass{color:var(--kd-accent);background:transparent}
+.kit-contrast-fail{color:var(--kd-background);background:var(--kd-accent)}
 html{scroll-padding-top:64px}
 .theme-bar{position:sticky;top:0;z-index:10;
   background:var(--kd-background);border-bottom:1px solid var(--kd-border);
@@ -468,6 +478,8 @@ html{scroll-padding-top:64px}
 .kit-alert{flex-direction:column}
 .kit-token{flex-direction:column;align-items:flex-start}
 .kit-token dd{width:100%}
+.kit-contrast-row{flex-direction:column;align-items:flex-start}
+.kit-contrast-row dd{margin-left:0;width:100%}
 }
 </style>
 </head>
@@ -793,6 +805,79 @@ html{scroll-padding-top:64px}
 <p class="kit-note kit-tokens-note">Values show the default theme. Swatches follow the active theme.</p>
   </div>
 </section>
+<section class="kit-section" id="contrast" data-component="kit-contrast" aria-labelledby="contrast-title">
+  <h2 id="contrast-title">Contrast matrix</h2>
+  <p class="kit-note">The same engine that gates generation measures every pair, in every theme.</p>
+  <div class="kit-demo">
+<dl class="kit-contrast" aria-describedby="contrast-note">
+<div class="kit-contrast-row" data-pair="text-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.69,first_order_ui:18.12,gundam_ui:18.58,harry_potter_moodboard_ui:14.72,metro_ui:18.88,shoes_ui:17.65,teenage_engineering_ui:14.72,yumeroom_ui:15.60,tape_deck_ui:17.47,blueprint_cad_ui:16.81,financial_audit_ui:19.92,appliance_ui:15.33,executive_briefing_ui:16.73,imperial_ui:17.00,telemetry_rack_ui:14.85,irix_ui:9.72,plc_hmi_ui:15.66,stratcom_ui:15.17,rackmount_ui:12.91,wipeout_ui:18.52,cyberpunk_light_ui:12.07">
+  <dt><code class="kit-contrast-pair">text-on-background</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">17.00:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="text-on-surface" data-threshold="4.5" data-ratios="cyberpunk_ui:15.60,first_order_ui:16.54,gundam_ui:17.15,harry_potter_moodboard_ui:12.29,metro_ui:16.86,shoes_ui:15.68,teenage_engineering_ui:12.87,yumeroom_ui:16.18,tape_deck_ui:16.48,blueprint_cad_ui:15.64,financial_audit_ui:21.00,appliance_ui:14.50,executive_briefing_ui:15.86,imperial_ui:15.35,telemetry_rack_ui:13.41,irix_ui:5.96,plc_hmi_ui:16.33,stratcom_ui:13.62,rackmount_ui:11.66,wipeout_ui:19.55,cyberpunk_light_ui:10.01">
+  <dt><code class="kit-contrast-pair">text-on-surface</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">15.35:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="muted-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:5.63,first_order_ui:6.82,gundam_ui:8.14,harry_potter_moodboard_ui:8.99,metro_ui:7.76,shoes_ui:7.11,teenage_engineering_ui:5.43,yumeroom_ui:5.81,tape_deck_ui:7.55,blueprint_cad_ui:10.70,financial_audit_ui:4.58,appliance_ui:7.07,executive_briefing_ui:6.15,imperial_ui:6.64,telemetry_rack_ui:7.99,irix_ui:7.86,plc_hmi_ui:5.12,stratcom_ui:6.08,rackmount_ui:6.48,wipeout_ui:7.13,cyberpunk_light_ui:8.63">
+  <dt><code class="kit-contrast-pair">muted-on-background</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">6.64:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="muted-on-surface" data-threshold="4.5" data-ratios="cyberpunk_ui:5.26,first_order_ui:6.22,gundam_ui:7.51,harry_potter_moodboard_ui:7.51,metro_ui:6.92,shoes_ui:6.32,teenage_engineering_ui:4.74,yumeroom_ui:6.03,tape_deck_ui:7.13,blueprint_cad_ui:9.95,financial_audit_ui:4.83,appliance_ui:6.69,executive_briefing_ui:5.83,imperial_ui:5.99,telemetry_rack_ui:7.21,irix_ui:4.82,plc_hmi_ui:5.33,stratcom_ui:5.45,rackmount_ui:5.85,wipeout_ui:7.53,cyberpunk_light_ui:7.16">
+  <dt><code class="kit-contrast-pair">muted-on-surface</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">5.99:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="accent-on-background" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
+  <dt><code class="kit-contrast-pair">accent-on-background</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">5.34:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="label-on-accent" data-threshold="4.5" data-ratios="cyberpunk_ui:16.50,first_order_ui:5.12,gundam_ui:6.45,harry_potter_moodboard_ui:8.90,metro_ui:5.49,shoes_ui:16.48,teenage_engineering_ui:4.83,yumeroom_ui:5.27,tape_deck_ui:15.30,blueprint_cad_ui:9.00,financial_audit_ui:19.92,appliance_ui:5.77,executive_briefing_ui:5.92,imperial_ui:5.34,telemetry_rack_ui:10.98,irix_ui:6.49,plc_hmi_ui:12.20,stratcom_ui:10.51,rackmount_ui:14.70,wipeout_ui:5.34,cyberpunk_light_ui:5.06">
+  <dt><code class="kit-contrast-pair">label-on-accent</code></dt>
+  <dd>
+    <span class="kit-contrast-role">body-text ≥ 4.5:1</span>
+    <span class="kit-contrast-ratio">5.34:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="border-on-background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:3.45,gundam_ui:18.58,harry_potter_moodboard_ui:6.16,metro_ui:3.70,shoes_ui:5.04,teenage_engineering_ui:5.60,yumeroom_ui:3.60,tape_deck_ui:3.21,blueprint_cad_ui:5.24,financial_audit_ui:19.92,appliance_ui:3.18,executive_briefing_ui:3.11,imperial_ui:3.34,telemetry_rack_ui:4.47,irix_ui:3.89,plc_hmi_ui:3.13,stratcom_ui:3.37,rackmount_ui:3.27,wipeout_ui:18.52,cyberpunk_light_ui:3.61">
+  <dt><code class="kit-contrast-pair">border-on-background</code></dt>
+  <dd>
+    <span class="kit-contrast-role">ui-component ≥ 3:1</span>
+    <span class="kit-contrast-ratio">3.34:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+<div class="kit-contrast-row" data-pair="focus-on-background" data-threshold="3" data-ratios="cyberpunk_ui:4.31,first_order_ui:12.19,gundam_ui:6.22,harry_potter_moodboard_ui:4.40,metro_ui:6.65,shoes_ui:14.55,teenage_engineering_ui:4.23,yumeroom_ui:4.80,tape_deck_ui:9.91,blueprint_cad_ui:8.98,financial_audit_ui:3.04,appliance_ui:7.33,executive_briefing_ui:7.04,imperial_ui:12.41,telemetry_rack_ui:5.57,irix_ui:5.92,plc_hmi_ui:11.99,stratcom_ui:13.04,rackmount_ui:10.44,wipeout_ui:15.16,cyberpunk_light_ui:12.07">
+  <dt><code class="kit-contrast-pair">focus-on-background</code></dt>
+  <dd>
+    <span class="kit-contrast-role">focus-indicator ≥ 3:1</span>
+    <span class="kit-contrast-ratio">12.41:1</span>
+    <span class="kit-contrast-badge kit-contrast-pass">PASS</span>
+  </dd>
+</div>
+</dl>
+<p class="kit-note" id="contrast-note">Ratios follow the active theme. Without JavaScript they show the default theme.</p>
+  </div>
+</section>
 </main>
 <script>
 (function () {
@@ -817,6 +902,8 @@ html{scroll-padding-top:64px}
   }
   control.hidden = false;
 
+  var rows = document.querySelectorAll(".kit-contrast-row");
+
   var allowed = Object.create(null);
   for (var j = 0; j < select.options.length; j++) {
     allowed[select.options[j].value] = true;
@@ -837,9 +924,50 @@ html{scroll-padding-top:64px}
     }
   }
 
+  function updateBadges(key) {
+    if (rows.length === 0) {
+      return;
+    }
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var badge = row.querySelector(".kit-contrast-badge");
+      var ratioEl = row.querySelector(".kit-contrast-ratio");
+      if (!badge || !ratioEl) {
+        continue;
+      }
+      var segments = row.getAttribute("data-ratios").split(",");
+      var fallback = null;
+      var chosen = null;
+      for (var s = 0; s < segments.length; s++) {
+        var sep = segments[s].indexOf(":");
+        if (sep === -1) {
+          continue;
+        }
+        var themeKey = segments[s].slice(0, sep);
+        var ratio = segments[s].slice(sep + 1);
+        if (themeKey === def) {
+          fallback = ratio;
+        }
+        if (themeKey === key) {
+          chosen = ratio;
+        }
+      }
+      var value = chosen !== null ? chosen : fallback;
+      if (value === null) {
+        continue;
+      }
+      ratioEl.textContent = value + ":1";
+      var pass = Number(value) >= Number(row.getAttribute("data-threshold"));
+      badge.classList.toggle("kit-contrast-pass", pass);
+      badge.classList.toggle("kit-contrast-fail", !pass);
+      badge.textContent = pass ? "PASS" : "FAIL";
+    }
+  }
+
   function apply(key) {
     var next = allowed[key] ? key : def;
     document.documentElement.setAttribute("data-theme", next);
+    updateBadges(next);
     if (select.value !== next) {
       select.value = next;
     }

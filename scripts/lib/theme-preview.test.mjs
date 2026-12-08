@@ -684,3 +684,37 @@ test('updateBadges reads baked segments and falls back to the default theme', ()
   run('unknown_ui');
   assert.equal(fake.ratio.textContent, '12.00:1', 'falls back to the default theme segment');
 });
+
+test('badge treatments stay legible', () => {
+  const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const realThemeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const sets = [themeEntries(fixtureManifest, fixtureThemeFile), themeEntries(realManifest, realThemeFile)];
+  for (const entries of sets) {
+    for (const { key, tokens } of entries) {
+      for (const pair of MATRIX) {
+        assert.ok(
+          contrastRatio(tokens.accent, tokens.background) >= pair.minRatio,
+          `${key}/${pair.id}: PASS treatment (accent on background) meets ${pair.minRatio}:1`,
+        );
+        assert.ok(
+          contrastRatio(tokens.background, tokens.accent) >= pair.minRatio,
+          `${key}/${pair.id}: FAIL treatment (label on accent) meets ${pair.minRatio}:1`,
+        );
+      }
+    }
+  }
+});
+
+test('contrast CSS uses only MATRIX-ledger tokens', () => {
+  const rules = [...KIT_CSS.matchAll(/\.kit-contrast[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+  assert.ok(rules.length > 0, 'contrast rules exist in KIT_CSS');
+  const used = new Set([...rules.matchAll(/var\(\s*(--kd-[a-z-]+)/g)].map((m) => m[1]));
+  const ledgerColours = ['--kd-background', '--kd-border', '--kd-accent', '--kd-text-muted'];
+  for (const name of ledgerColours) assert.ok(used.has(name), `${name} is referenced`);
+  const allowedOther = new Set(['--kd-radius', '--kd-font-sans', '--kd-font-mono']);
+  for (const name of used) {
+    assert.ok(ledgerColours.includes(name) || allowedOther.has(name), `unexpected token ${name}`);
+  }
+  const usedColours = [...used].filter((n) => !allowedOther.has(n));
+  assert.deepEqual(usedColours.sort(), [...ledgerColours].sort(), 'colour tokens are exactly the ledger four');
+});
