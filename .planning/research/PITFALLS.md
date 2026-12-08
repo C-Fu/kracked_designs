@@ -1,606 +1,495 @@
 # Pitfalls Research
 
-**Domain:** Adding an authored design-token theme system (21 themes, fixed 10-token schema),
-a pure Node theme engine, and a generated root `theme-preview.html` with a live-switching
-`<select>` and `#theme/<key>` hash route to an existing deterministic generated static site
-(stock-Node generators, committed HTML artifacts, byte gate, zero deps, GitHub Pages root deploy,
-file:// support, one reader drawer + one viewer router already sharing the hash stack)
-**Researched:** 2026-12-07
-**Confidence:** HIGH for this-system pitfalls (traced to the current renderer, reader, artifact
-registry and test code named below); HIGH for the WCAG and History API claims (W3C/MDN sources at
-the end); MEDIUM for assistive-tech behaviour and first-paint timing, which need browser UAT.
+**Domain:** A static, zero-dependency catalogue site of single-file HTML UI mockups gaining per-theme CSS effect layers (CRT phosphor, grain, vignette, box styles, motion) rendered from a validated `effects` schema.
+**Project:** kracked_designs — v2.1 Theme Effects
+**Researched:** 2026-12-09
+**Confidence:** HIGH for CSS mechanics, stacking, containing-block and WCAG claims (verified against MDN and W3C on 2026-12-09); MEDIUM for performance magnitudes and aesthetic caps (device- and eye-dependent, need browser UAT).
 
-> Scope note: v1.0–v1.3 architecture is **not** re-researched here. Every pitfall below is about
-> *adding* v1.4's features to the shipped system: the shared hash grammar in
-> `scripts/lib/reader.mjs`, the root router in `scripts/lib/render.mjs`, the 25-artifact registry in
-> `scripts/lib/artifacts.mjs`, and the reader drawer that already owns part of the history stack.
->
-> Phase labels below are by workstream, not number — map them onto whatever numbers the roadmap
-> assigns:
-> **ENGINE** = token schema, validation, CSS rendering, theme list, contrast math ·
-> **DATA** = authoring the 21 theme definitions ·
-> **PREVIEW** = `theme-preview.html` shell, UI kit, select markup, head script, scoping ·
-> **ROUTE** = `parseHash` extension, history session, coexistence with the reader ·
-> **A11Y** = select semantics, focus, announcements, no-JS ·
-> **GATE** = artifact registry, determinism, tests, byte regression, validate coverage.
-
-## Grounding: the shipped system this milestone plugs into
-
-Everything below was read from the current tree on 2026-12-07, not assumed.
-
-| Area | What exists today | Why it constrains v1.4 |
-|---|---|---|
-| Shared hash grammar | `parseHash(hash, byFolder)` is a discriminated union `readme` / `viewer` / `none` (`reader.mjs:237–258`). Its **exact source** is interpolated into the root client script (`render.mjs:411`), the drawer core (`reader.mjs:274`) and the readme route glue (`reader.mjs:548`). | A `theme` branch changes every page at once. Collision and per-page ownership must be designed, not improvised. |
-| Root router | `route()` on `popstate` only; seeds `history.replaceState({kd:"base"})` on load; closes the viewer only when the hash is empty or a `data-closing` marker is set (`render.mjs:552–576`). `#grid` is deliberately a no-op fragment (accepted S6 deviation). | The theme route must not disturb this frozen behaviour, and must not add a second `popstate`/`hashchange` listener. |
-| Reader history | Drawer owns its history session: push on open, replace within, seed on cold load, guarded `history.back()` on dismiss (`reader.mjs:300–333`). Seeded dismiss replaces the URL with `pathname+search`, dropping any hash (`reader.mjs:331`). Readme route glue closes only on empty hash or `data-closing` (`reader.mjs:550–560`). | A theme router is a second URL owner on the same page. Seed clobber and "drawer stays open over `#theme`" are real, not hypothetical. |
-| Artifact registry | 25 artifacts: 4 root files + 21 `variants.html` (`artifacts.mjs:54–68`). `ROOT_GENERATED_NAMES` has exactly `index.html`, `catalogue.json`, `components.json`, `components.html` (`artifacts.mjs:27–32`). Orphan scan only knows those names (`artifacts.mjs:71–100`). `--check` byte-compares Buffers (`artifacts.mjs:106–127`). | `theme-preview.html` must be added to **both** structures or it is half-registered. |
-| Loose-root detection | `validate` exempts a root HTML file only if its first **2048 characters** contain `GENERATED_MARK` (`validate.mjs:143–159`, marker check at 150–151). | The new page must carry the marker early, or `validate --strict` fails it as a loose mockup. |
-| Existing token vocabulary | Three copies of a 10-variable root block with names `--bg --panel --line --text --dim --accent --accent-2 --radius --mono --sans` (`reader.mjs:16`, `variants.mjs:21–26`, `components.mjs:476–481`). | The v1.4 schema uses different names (`background surface border text textMuted accent accentAlt radius fontSans fontMono`). Two vocabularies on one page is a collision waiting to happen. |
-| Hero nav | Server-rendered anchors only; order is asserted by tests (`render.mjs:235–241`, `render.test.mjs:119–127`). | The theme-preview link is a one-line server-rendered addition, and its position is pinned by a test. |
-| Test pins | `variants.test.mjs:64` asserts **25** artifacts; `artifacts.test.mjs:313` asserts **23** HTML pages and branches on classic-script/template counts (317–328); `render.test.mjs:119–127` pins hero anchor order. | Adding one page with 2–3 classic scripts deliberately breaks existing assertions. That churn must be planned, not "loosened". |
-| Determinism conventions | LF via `.gitattributes` for `*.html`, `*.json`, `*.mjs`; byte gate over raw Buffers; manifest ordered by numeric `order` (`artifacts.mjs:55–57`); `normalize()` strips BOM/CRLF (`markdown.mjs:20–24`). | The new page and token file inherit every one of these constraints. |
+> **How to read the phase column.** v2.1 phases are not planned yet. Each pitfall is mapped to one of five proposed phase themes, which the roadmap can group however it likes:
+> **P-ENG** effects schema + engine (validation, canonical rendering) · **P-LAY** the global effect CSS layer (layers, caps, stacking, performance) · **P-INT** applying it to every generated page · **P-PRV** theme-preview demonstration, switcher and editor · **P-GATE** validation gate, baseline re-record, browser UAT and motion audit.
 
 ---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Token values are interpolated into `<style>` without a CSS-safe grammar
+### C1: Effect layers over text silently defeat the certified contrast
 
 **What goes wrong:**
-The engine builds a stylesheet by string concatenation. A token value such as
-`fontSans: "Inter; } body { display:none } x {"` escapes its declaration and block;
-`"</style><script>…` terminates the raw-text element; a backslash or `@import` starts new CSS
-constructs. Even a benign typo silently breaks a theme: `radius: "10"` (no unit) is invalid for
-`border-radius`, `background: "#FFF"` is accepted by browsers but unparseable by the contrast
-checker, a trailing `;` creates an empty declaration. `esc()` is **not** a fix for CSS: HTML
-entities are not decoded inside `<style>` (`&quot;` stays literal), so HTML-escaping a CSS value
-corrupts it while doing nothing for `</style`.
+`THEME-03` certifies flat token pairs from `MATRIX` in `scripts/lib/themes.mjs` (`text` on `background` ≥ 4.5:1, etc.). A scanline overlay at 10% black, an 8% grain layer, a vignette that reaches the content column, a glow halo, or an ancestor `opacity: .95` composites *on top of* the glyphs and drops the **effective** contrast below the certified ratio. The gate stays green because it measures two solid hex values, not the rendered stack. `textMuted`, 12px captions, table headers, code blocks, disabled controls and the drawer's README text are the first casualties.
 
 **Why it happens:**
-JSON values are "just strings", and the repo's existing habit is `esc()` at the HTML boundary
-(`html.mjs:9–16`). The manifest validates hex for `palette` (`manifest.mjs:24`), but the new token
-file has no equivalent yet. The engine is written by someone thinking about colours, not parsers.
+Contrast is computed from `fg`/`bg` only; effect layers are alpha-composited and invisible to that math. Effects are tuned by eye on a large display at 100% zoom, on the default dark theme.
 
 **How to avoid:**
-Validate every value against a per-token grammar before any rendering, and reject, never
-sanitise:
-
-| Token kind | Grammar |
-|---|---|
-| 7 colour tokens | `^#[0-9a-fA-F]{6}$` only (6-digit hex; normalise case or reject non-canonical). No named colours, `rgb()`, alpha, `transparent` or `currentColor` — the contrast math needs a parseable value. |
-| `radius` | A single non-negative length or percentage: `^(?:0|\d+(?:\.\d+)?(?:px|rem|em|%))$`; cap absurd values (e.g. ≤ 999px) as a warning. |
-| `fontSans`, `fontMono` | Comma-separated family list; each family a plain identifier with spaces/hyphens or a double-quoted name; must end in a generic (`sans-serif`, `monospace`, `system-ui`, …); reject `url(`, `@`, `;`, `{`, `}`, `\`, `<`, `>`, `!`. |
-
-In addition, one shared defence-in-depth check over every value: reject control characters,
-`<`, `>`, `{`, `}`, `;`, `\`, `@`, `!important`, `url(`, `expression(`, `var(`, `</`, and values
-longer than ~200 chars. Render by iterating the **fixed schema array**, never by spreading the
-parsed object (Pitfall 3 covers extras). The theme key is validated separately (Pitfall 2).
+- **Structural rule: decorative layers paint behind text, never above it.** Overlay pseudo-elements get a `z-index` below the content layer (see C4) in addition to `pointer-events: none`.
+- Where an effect must paint above text (scanlines are the point), cap alpha low (start ≤ 0.05 for full-viewport scanlines; ≤ 0.10 only in background-only regions) and **prove the worst case**: composite `text`/`textMuted` over `background` with the maximum overlay alpha, recompute the WCAG ratio, and require every `MATRIX` threshold to still hold. Bake this as a Node test over all 21 themes, reusing `contrastRatio`/`round2` from `themes.mjs` (the engine already exports the math; never re-implement it).
+- **Never** put `opacity`, `filter` (`brightness`/`contrast`/`saturate`), or `mix-blend-mode` on an ancestor of text. Those multiply across everything and are invisible to the token gate.
+- Vignette: fully transparent inside the content column, dark only in the outer margin; test at 320px where content fills the viewport.
+- Record worst-case ratios in the phase notes (or beside the existing contrast badges on the preview) so the claim is measured, not asserted.
 
 **Warning signs:**
-- A theme "works" except one property, and `getComputedStyle(el).getPropertyValue('--text')` is empty.
-- The generated `<style>` contains an HTML entity such as `&quot;`.
-- Counting declarations per theme block yields ≠ 10.
-- A value contains whitespace-delimited CSS at all.
+Badges say PASS but a screenshot of the components table is hard to read; muted text disappears at 200% zoom; the effect looks fine on the dark default and fails on `harry_potter_moodboard_ui`, `yumeroom_ui` or `gundam_ui`; you catch yourself raising font weight to compensate.
 
-**Phase to address:** ENGINE (grammar + validator) and GATE (malicious/typo fixtures, generated-output assertions).
+**Phase to address:**
+P-LAY (caps + structural rule), re-verified in P-GATE (composited-contrast test + UAT).
 
 ---
 
-### Pitfall 2: The theme key from the URL is treated as trusted text
+### C2: "Effects on literally every element" implemented as `* { … }` / `*::before { content: "" }`
 
 **What goes wrong:**
-`#theme/<key>` is user input. If the decoded key is interpolated into
-`[data-theme="${key}"]`, an `<option value="${key}">`, a `data-theme` attribute, or used to index
-a plain object, then a crafted hash can break the selector/markup (`"`, `]`, `{`, `}`,
-`</option>`), index prototype properties (`__proto__`, `constructor`), or create duplicate state
-for casing/encoding variants (`#theme/GUNDAM_UI`, `#theme/gundam_ui`, `#theme/gundam_ui%2F`).
-A `select.value = key` for a key that has no option silently blanks the control.
+`*::before{content:"";position:absolute;inset:0}` creates a box for every element. In tables, pseudo-elements become anonymous table boxes and shift columns; on replaced elements (`img`, `input`, `select`, `textarea`, `iframe`) they do not render at all (inconsistent coverage); on inline elements absolutely positioned children can affect line boxes; `position: relative` on everything re-parents existing absolutely positioned children (`.slow` inside `.viewer-stage`, tooltips, sticky bars); `border`/`padding` on `*` changes geometry; `z-index` on everything creates hundreds of stacking contexts and slows paint. Interaction breaks too: a pseudo overlay without `pointer-events:none` swallows every click, and generated content gets selected and copied.
 
 **Why it happens:**
-Theme keys look like repo-owned identifiers, so they get treated as constants. But they arrive
-through the same channel as the readme key, and the readme parser deliberately decodes almost
-anything and fails safely later (`reader.test.mjs:328–364`).
+The phrase is about visual coverage, but `*` is the shortest way to express "everywhere".
 
 **How to avoid:**
-- One canonical key form: the manifest `folder` (e.g. `gundam_ui`), lowercase, matching
-  `^[a-z0-9][a-z0-9_-]*$`. Do not mix `id` and `folder`; do not invent a display-derived key.
-- Resolve with a `Map` (or `Object.create(null)` plus `hasOwnProperty`), never `map[key]` on a
-  plain object.
-- Never interpolate the hash value. Interpolate only keys taken from the already-validated theme
-  map/array; the hash only *selects*.
-- `parseHash` returns the decoded string; the route validates it and falls back. Keep the
-  existing decode try/catch (`reader.mjs:241–247`).
-- Test `#theme/%22%5D%7B`, `#theme/__proto__`, `#theme/constructor`, `#theme/GUNDAM_UI`,
-  `#theme/a%2Fb`, `#theme/`, `#theme`.
+Interpret the mandate as **"the layer covers every page and every theme"**, not "every element owns a pseudo-element". Budget **at most four fixed page-level overlays** (`html::before`, `html::after`, `body::before`, `body::after`) plus one static box/text rule set. Use `:where(...)` selector lists for box styles rather than `*`. Never set `content` on a universal pseudo. Never set `position`, `display`, `border`, `padding`, `margin`, `width`, `height`, `outline` or `z-index` on `*`. For box styles prefer non-layout properties (`box-shadow`, `background-image`, a `border-radius` var consumed by existing component rules).
 
 **Warning signs:**
-- A generated selector exists that is not in the theme list.
-- The select contains an option whose value is not a theme block key.
-- A weird hash produces a console error instead of a fallback.
+`generate --check` shows diffs on every artifact; table columns shift by a pixel; the viewer's "taking too long" note is offset; clicking a tag hits the overlay; copied text contains junk.
 
-**Phase to address:** ROUTE (parsing/validation) and ENGINE (map shape).
+**Phase to address:**
+P-LAY.
 
 ---
 
-### Pitfall 3: The theme set silently drifts from the manifest
+### C3: `filter` / `transform` / `backdrop-filter` / `will-change` / `contain` on an ancestor re-parents the fixed drawer, viewer and sticky bar
 
 **What goes wrong:**
-There are now two hand-maintained lists: `mockups.json` and the theme token file. A theme added
-with `catalog.mjs add` or renamed during a reorganisation has no token entry; the engine iterates
-"themes it knows" and the preview quietly shows 20. Or a seed/removed folder keeps its entry, or a
-theme is declared twice (JSON duplicate key → last one wins silently), or the file's object order
-differs from manifest order and the select is scrambled. `generate --check` cannot catch a missing
-theme if the engine silently skipped it: the gate only compares the bytes the engine chose to
-render.
+MDN states the containing block for `position: absolute` **or** `fixed` is formed by the nearest ancestor with a non-`none` `filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`, `scale` or `translate`, a `contain` of `layout`/`paint`/`strict`/`content`, a `will-change` naming one of those properties, or `content-visibility: auto` (verified 2026-12-09). This repo has fixed-position UI: `.reader{position:fixed;inset:0 0 0 auto}` in `reader.mjs`, `.viewer{position:fixed;inset:0}` and the toast in `render.mjs`, plus sticky `.theme-bar` (z-index 10) and `.filter-bar` (z-index 10). A "subtle blur/glow" filter on `html`/`body`/`#app` makes that ancestor the containing block and a stacking context: the drawer can stop being flush to the viewport, the viewer can be offset, and the sticky bars can stop sticking. It also changes the backdrop root for the viewer's `backdrop-filter: blur(6px)` (verified containing-block property), so the intended blur may blur the wrong subtree or stop working. `filter` also rasterises the whole page into one layer, changing text rendering and memory on some GPUs.
 
 **Why it happens:**
-A join with no owner. The seed entry (`abstract_brutalist_ui`) exists in the manifest, `order` is
-not array order, and object iteration is easy to mistake for "manifest order".
+`filter` on `body` is the obvious way to get a global CRT/phosphor tint, and the breakage is invisible on a short page with the drawer closed.
 
 **How to avoid:**
-- The engine validates **exact set equality** against the same previewable set the artifact
-  registry uses (`status !== 'seed' && pages.length > 0`, `artifacts.mjs:55–57`), and the error
-  names every missing and extra key.
-- Canonical order comes from `manifest.mockups` sorted by numeric `order`, tie-broken by
-  code-unit folder compare. Never `readdir`, never `localeCompare`, never object insertion order.
-- Display names come from the manifest title only. Do not author a second name in the token file.
-- Reject duplicate keys (custom JSON parse/reviver, or a schema that forbids them) and duplicate
-  display names.
-- Add a `validate` finding (new code, e.g. `THEME-01-missing-tokens`) that loads the theme file, so
-  `validate --strict` fails before `generate` has a chance to skip.
-- Do **not** cross-validate token colours against `manifest.palette`: the palette is a 1–6 colour
-  identity swatch (often accent-first), not a background/surface contract. Coupling them produces
-  false failures.
+Ban `filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`, `scale`, `translate`, `contain: layout|paint|strict|content`, and `will-change: filter|transform|…` on `html`, `body`, and any ancestor of `.viewer`, `#reader`, `.theme-bar`, `.filter-bar`. Encode it as a Node test that scans the generated CSS: those properties may appear only on effect overlay selectors (or a documented allowlist of leaf decorative elements). Apply filters to leaf pseudo-elements only. Re-run the drawer/viewer/fullscreen UAT after every effect change.
 
 **Warning signs:**
-- Select option count ≠ 21, or a theme block exists with no option.
-- Adding a theme passes validate but the preview doesn't change.
-- `generate --check` is green after a theme rename that never regenerated the page.
+Drawer no longer flush right; viewer backdrop stops blurring the grid; sticky bar scrolls away; fullscreen viewer offset; content jumps 1px when effects are enabled.
 
-**Phase to address:** ENGINE + DATA + GATE (validate coverage, set-equality test pinned at 21).
+**Phase to address:**
+P-LAY; verified in P-GATE UAT.
 
 ---
 
-### Pitfall 4: Syntactically valid tokens that render a broken theme (no contrast gate tied to actual use)
+### C4: Effect layers above the chrome, or blend modes that erase content
 
 **What goes wrong:**
-Every value is valid CSS, but the theme is unusable: `text` on `background` or `surface` fails
-4.5:1; `textMuted` is unreadable at body size; `accent` is used as a button fill with `text` on top;
-`border` disappears; the focus ring vanishes. The fixed 10-token schema has no
-success/warning/danger tokens, so the kit hardcodes red/green for alerts and statuses and those
-stop following the theme. Conversely, an over-strict checker rejects authentic neon themes and the
-author disables it.
+The current order is `.viewer` z-index 50, `.theme-bar`/`.filter-bar` 10, toast 60, and the reader `<dialog>` in the top layer. An overlay at `z-index: 100` visually covers the theme switcher, viewer controls and toast (still clickable only if `pointer-events:none`, but unreadable). `mix-blend-mode` on an overlay above text blends glyphs into the background: on light paper themes a light overlay with `multiply`/`overlay` can make text vanish; on dark themes `screen`/`plus-lighter` washes it out. `mix-blend-mode` also creates a stacking context (verified MDN), so ordering stops being explainable by `z-index` alone. `isolation: isolate` on `body` changes what every blend sees, including the dialog backdrop. A `z-index: -1` pseudo on `body` can paint behind the body background and disappear entirely.
 
 **Why it happens:**
-"It renders" is mistaken for "it works". Contrast is invisible in code review, tokens are picked
-by eye from the mockups, and the schema's token names are semantic-sounding enough to assume any
-combination is legal.
+Effects are developed as an isolated snippet, then appended last to a stylesheet that already has a layered page.
 
 **How to avoid:**
-- Write the kit's **usage matrix first**: every place a token is used as foreground on a background
-  (text/background, text/surface, textMuted/background, textMuted/surface, accent-as-text/background,
-  text-on-accent-fill, border/background, border/surface, focus-ring/background and /surface).
-- Then validate exactly those pairs with WCAG relative luminance: normal text ≥ 4.5:1, large text
-  and UI boundaries/focus indicators ≥ 3:1 (W3C 1.4.3 and 1.4.11).
-- Report theme + pair + measured ratio. A boolean is not actionable.
-- Derive state colours from tokens (`color-mix()`, opacity, or accent-only alerts) rather than
-  adding hex literals; if the kit truly needs a fifth semantic colour, that is a schema decision
-  to raise, not a silent hardcode.
-- If a real theme fails, fix the authored token or record a named, reviewed exemption with the
-  measured ratio. Never blanket-downgrade to a warning.
-- Test the select itself under every theme: its text/background pair is part of the matrix.
+Write the layer order down as a contract and assert it in a test: **background overlays 0 < content 1 < sticky bars 10 < viewer 50 < toast 60 < top-layer dialog.** Put `isolation: isolate` on `html` once, place overlays at `z-index: 0` (never negative), and do not raise page content above them except top-level containers that already create stacking contexts. Every overlay: `pointer-events: none; user-select: none`. No `mix-blend-mode` above text; if used at all, only on background layers below content, tested on all 21 themes plus drawer and viewer. Never blend the drawer. Add a UAT row: with effects on, click a card → viewer → fullscreen → drawer → Esc twice.
 
 **Warning signs:**
-- Any literal hex in the kit CSS.
-- A theme where the select, table header or secondary text disappears.
-- Review comments quoting contrast numbers.
-- "It looks fine in the dark themes."
+Theme select buried under grain; drawer text tinted; buttons hard to see; `difference` produces black boxes on some themes; content invisible only on a light theme.
 
-**Phase to address:** ENGINE (contrast math) + DATA (fix the 21 sets) + PREVIEW (usage matrix).
+**Phase to address:**
+P-LAY; verified in P-GATE.
 
 ---
 
-### Pitfall 5: `#theme/<key>` is grafted onto the shared `parseHash` union without an ownership table
+### C5: CRT flicker can cause seizures — the reduced-motion deviation does not waive WCAG 2.3.1
 
 **What goes wrong:**
-`parseHash` is injected into three browser scripts. Adding a `theme` branch changes every page at
-once. Naive orderings collide: a future readme key or folder named `theme`; `#theme/x` versus
-`#/theme_ui/index.html`; `#grid` accidentally matching; `#theme` with an empty key. Each page must
-also define what it does with a `theme` kind: the root page ignores it (or worse, `liveUrl()`
-starts returning true for it, changing card-reveal behaviour at `render.mjs:347,413`), the variants
-page ignores it, and the preview page applies it. A catch-all "else → reset to default" in the
-preview route makes opening a README (`#readme/...`) wipe the theme.
+The milestone accepts ignoring `prefers-reduced-motion`. That covers the *motion preference*, not *flash safety*. WCAG 2.3.1 (Level A) requires that nothing flash more than three times in any one second, or that the flash be below the general/red flash thresholds (verified W3C). A full-viewport CRT flicker at ~10–20 Hz, or a pulsing phosphor glow with a large luminance delta, is the classic trigger for photosensitive seizures. Red-accent themes (`first_order_ui` accent `#ff122b`) are highest risk because saturated-red flashing has a lower threshold. Rolling scanlines and pulse can additionally cause motion sickness/vestibular symptoms.
+
+A second, distinct criterion must be decided explicitly: **WCAG 2.2.2 Pause, Stop, Hide** (Level A) covers moving/blinking content that starts automatically, lasts more than 5 seconds and runs in parallel with other content; a permanent decorative animation normally needs a pause/stop/hide mechanism unless it is essential. The reduced-motion deviation does not automatically resolve 2.2.2. Decide: a tiny CSS-only pause toggle (all 24 pages already ship a script), or a second explicitly recorded deviation.
 
 **Why it happens:**
-`parseHash` was designed as "the first segment decides the grammar", with `readme` reserved only
-because folders end in `_ui` (`reader.mjs:230–236`). A second reserved word needs the same explicit
-invariant and a per-page switch, but the function is shared as opaque source text.
+"Animations run always" is read as "no accessibility work is needed", and flicker is tuned to *look* like a CRT rather than to a flash budget.
 
 **How to avoid:**
-- Extend the union table in `reader.test.mjs:328–364` with theme rows (`#theme/<key>`, `#theme`,
-  `#theme/`, `#theme/a/b`, `#theme/%E0%A4%A`, `#theme/gundam_ui%2Fdark`, `#theme/readme/x`,
-  uppercase) and re-assert **every existing row unchanged** (`#grid` none, readme rows, viewer rows).
-- Document the reserved-first-segment invariant next to `parseHash`: `readme`, `theme`; folders
-  always end `_ui`; reserved words are lowercase and exact.
-- Give every page an explicit `switch (kind)` with a defined `none` branch; never a catch-all that
-  resets state.
-- One `popstate` listener per page. Never add `hashchange` alongside (the project already proved
-  that double-fires in Chrome).
-- Decide what extra segments mean (`#theme/a/b`): reject to fallback, or treat `a/b` as the key and
-  then fail key validation. Test it either way.
+- Flicker: frequency ≤ 3 Hz **and** tiny amplitude (e.g. opacity 0.97–1.0), or keep the luminance change below the general flash threshold. Prefer slow breathing (≤ 0.5 Hz).
+- Never full-screen high-amplitude flashing, never strobe, never red pulsing above 3 Hz.
+- Rolling scanline: period ≥ 6–8 s, low alpha, narrow band. Pulse: period ≥ 2 s, amplitude ≤ 5%.
+- Do **not** set `animation`/`transition` on `*` — that also overrides the reader's existing `@media (prefers-reduced-motion: no-preference)` drawer transition in `reader.mjs`.
+- Record the deviation with its exact scope in PROJECT.md/README ("decorative theme motion ignores the preference; flash capped at ≤3 Hz; pause control: yes/no"). Add a test pinning the deliberate absence of a reduced-motion guard (so a later contributor does not silently "fix" it) **and** a test pinning the caps.
+- Run a flash analysis (PEAT or Harding FPA) on the worst theme before acceptance.
 
 **Warning signs:**
-- The root viewer opens for a `#theme/...` hash.
-- Back from a README changes the theme, or `#theme` throws.
-- An existing `parseHash` row in the test table changes expected value.
-- Tag toggling on root no longer reveals the first card under `#theme/...` (the `liveUrl()` side effect).
+The animation reads as "CRT refresh"; it is most visible in peripheral vision; the screen visibly dims once per second; a full-screen layer swings more than ~5% luminance.
 
-**Phase to address:** ROUTE.
+**Phase to address:**
+P-ENG (caps), P-LAY (implementation), P-GATE (record + flash check).
 
 ---
 
-### Pitfall 6: Two history writers on one page, and a drawer that never closes on the theme route
+### C6: Authored effect parameters become CSS injection
 
 **What goes wrong:**
-On cold load, `READER_CORE_JS` seeds `history.state` with `{kd:'readme'}` via `replaceState`
-(`reader.mjs:317–321`), and a theme router seeds `{kd:'theme'}`. The later seed clobbers the
-earlier one, so `dismissReader()`/`originOf()` see the wrong owner and Back becomes
-unpredictable. On `popstate` from `#readme/...` to `#theme/<key>`, the readme route glue sees kind
-`theme`, is neither readme nor empty/`data-closing`, and does nothing (`reader.mjs:550–560`): the
-drawer stays open over a theme URL. A theme route that calls `pushState`/`replaceState` while
-handling `popstate` creates loops or skipped entries. And `dismissReader()` on a seeded entry
-replaces the URL with `pathname+search` (`reader.mjs:331`), dropping `#theme/<key>` entirely.
+`effects` values are authored JSON interpolated into the stylesheet: `border-style: ${style}`, `content: "${label}"`, `animation-name: ${name}`, `background-image: url(${texture})`, or a theme key spliced into a selector without `THEME_KEY_RE`. A value like `solid; } body{display:none} /*` injects arbitrary CSS; `url(...)` causes external fetches. Numbers arrive as `"0.5"`, `NaN`, `Infinity` (from arithmetic), `-0`, `1e21`, or `true`, and `String(n)` can emit exponent notation. The existing engine already prevents this for tokens with a shared character ban plus per-token grammars (`GRAMMAR.banned`, `checkToken` in `themes.mjs`); effects need the same discipline, not ad-hoc template strings.
 
 **Why it happens:**
-v1.3 deliberately gave the drawer sole ownership of drawer history. v1.4 adds a second URL-owned
-surface to the same page without a written ownership rule.
+Effects feel "internal and trusted", so authors reach for string concatenation instead of the allowlist pattern already proven for tokens.
 
 **How to avoid:**
-- One owner per concern, written down:
-  - **Head script:** applies DOM only. No history writes.
-  - **Theme router:** owns theme writes.
-  - **Drawer core:** owns drawer writes.
-- Seed only when `history.state` is null or its `kd` is your own kind. Never overwrite another
-  `kd`.
-- On `popstate` to a theme hash, apply the theme, sync the select, and close an open drawer via
-  the existing `kd:reader-route-close` event (or unify both surfaces in one `route()` like
-  `render.mjs:557–569`).
-- Select `change`: apply + push (call apply directly; `pushState` fires no `popstate`). Never push
-  the same URL twice (the root router already checks `location.hash !== url`, `render.mjs:457`).
-- `popstate`: apply only, never push/replace.
-- Back to a foreign or empty hash: keep the current theme; do not reset.
-- If `#theme/default` is canonical, seed it once on cold load with `replaceState`; never seed on
-  `popstate`.
-- Add a state-table test: cold `#theme`, cold `#readme`, open readme from `#theme`, Back, Forward,
-  close button, Esc, unknown key, empty hash.
+- Enum fields: validate against an exact allowlist, then map the enum to an **engine-owned constant CSS fragment** (`{ scanline: 'repeating-linear-gradient(…)' }`). Never interpolate the authored string.
+- Numeric fields: `typeof === 'number'`, `Number.isFinite`, range + per-effect caps; canonicalise through one formatter (fixed decimals, strip trailing zeros); never locale APIs or raw `String()`.
+- No author-supplied colours, lengths, fonts, URLs, or `var()`/`attr()`/`url()` text. If a colour is needed, reference a **token key** from a closed set.
+- Reject unknown keys (exact-set per level), `__proto__`/`constructor`/`prototype`, arrays where objects are expected, and interior control characters/BOM (reuse the existing ban).
+- Selector fragments: fixed literals plus `THEME_KEY_RE`-validated keys only.
+- Fuzz each field with `</style><script>`, `;`, `}`, `url(`, quotes, backslashes, `@import`, newline.
 
 **Warning signs:**
-- Two Back presses needed to leave a theme.
-- The drawer is open while the URL is `#theme/...`.
-- `history.state.kd` changes without a matching URL change.
-- One selection creates two history entries.
+`themes.json` holds a string where the schema says number; generated CSS contains `;}` or `url(`; no test greps the stylesheet for `@import`/`expression(`.
 
-**Phase to address:** ROUTE + PREVIEW integration.
+**Phase to address:**
+P-ENG.
 
 ---
 
-### Pitfall 7: Flash of wrong theme and select desync on cold load
+### C7: Determinism and byte-baseline churn
 
 **What goes wrong:**
-All 21 blocks are in the CSS, but `data-theme` is set by the body-end script. A cold load of
-`#theme/metro_ui` paints the default (dark) page first and then flips to the light theme: a visible
-flash (FOWT/FOUC), with the select still showing the default until it is synced. If the base
-`:root` block is not exactly the default theme, even a no-hash load flashes. Any colour transition
-animates the flip and makes it worse.
+The v2.0 gate is exact bytes: `generate --check` byte-compares 26 artifacts, `byte-baseline.test.mjs` pins SHA-256 for 24 artifacts, and 515 tests pin CSS contents, section counts, `:root[data-theme="` occurrences, `KIT_CSS` purity, identical DOM across themes, and double-render/shuffled-key determinism. One effect rule on every page changes all 24 HTML artifacts and all 21 variants pages; every baseline hash goes stale. If emission depends on JSON key order, floating arithmetic, `String(number)`, `toFixed` differences or platform line endings, output stops being deterministic. A `{ ...DEFAULTS, ...authored }` merge preserves author key order and fails the shuffled-key test.
 
 **Why it happens:**
-The standard localStorage recipe does not apply (the requirement forbids storage), so the hash must
-be read before paint. A script at the end of `<body>` is too late; browsers paint once the head is
-parsed.
+Effects look like presentation, not data; the byte gate treats them as data anyway.
 
 **How to avoid:**
-- Emit a tiny **render-blocking inline classic script in `<head>`, before the `<style>`**: read
-  `location.hash` in try/catch, validate against an inlined key array generated from the same
-  source as the options and CSS blocks, then
-  `document.documentElement.setAttribute('data-theme', key)` and set the derived
-  `color-scheme`. No history writes.
-- Generate the base `:root` defaults from the same default theme data (not hand-typed), so no-hash
-  and no-JS match.
-- Render the select with the default option selected; then either a 3-line script immediately
-  after the select (still before first paint) sets `select.value` from the already-applied dataset,
-  or accept a brief text desync. Never dispatch a synthetic `change`.
-- No colour transitions until after load (or none at all). Respect `prefers-reduced-motion` if any
-  are added.
-- Verify with a real browser (throttled CPU/network filmstrip); `node:test` cannot see paint.
+- One canonical value formatter (e.g. round to 4 decimals, strip trailing zeros, normalise `-0`), unit-tested on edge values.
+- Emit in a fixed `EFFECT_KEYS` order, never `Object.keys(authored)`.
+- Keep effect custom properties inside the existing `:root` / `:root[data-theme="<key>"]` blocks so selector-count tests stay valid; if a second selector block per theme is genuinely needed, update that test in the same commit with an explained diff.
+- Re-record the SHA-256 baseline (`KD_RECORD_BASELINE=1`) as its own reviewed task with a written reason for every changed hash; never weaken the test. Keep `catalogue.json` and `components.json` byte-identical as proof no effect data leaked into public envelopes.
+- Run the suite on a clean tree; PowerShell/CRLF is a known hazard (STATE tooling notes).
 
 **Warning signs:**
-- A screen recording shows the flip.
-- First-frame select text ≠ stage theme.
-- `color-scheme` stays `dark` on a light theme (native select/scrollbars look wrong).
-- A transition runs on initial load.
+`generate --check` reports 24 stale; a hash differs between two runs; CSS contains `0.30000000000000004` or `1e-7`; a test fails only on Windows.
 
-**Phase to address:** PREVIEW (head script + select markup), verified in browser UAT.
+**Phase to address:**
+P-ENG + P-GATE.
 
 ---
 
-### Pitfall 8: Two token vocabularies, a specificity fight, and theme bleed into the reader drawer
+### C8: Effects paint over mockup previews and reference media, so the catalogue misrepresents its content
 
 **What goes wrong:**
-The repo already has a 10-variable root set with **different names** (`--bg --panel --line --text
---dim --accent --accent-2 --radius --mono --sans`) in three files. If the engine emits
-`--background/--surface/...` but the kit CSS uses the legacy names (or vice versa), switching does
-nothing. If the engine emits the legacy names on `:root`, the reader drawer (which consumes them)
-changes appearance with every theme and its markdown link/accent styles can fail contrast. And
-`:root{...}` and `[data-theme="x"]{...}` have equal specificity (0,1,0 each), so whichever comes
-later wins: a base block placed after the theme blocks silently overrides every theme.
+The root viewer iframe and the variants pages' reference images are the product. A full-viewport grain/vignette/scanline overlay above them tints the preview; a `filter`/`opacity` on `.viewer-stage` or the variants media container filters the actual mockup pixels. CSS cannot cross into the iframe document (separate document), so the mockup HTML itself is safe — the lie is purely visual, which is worse because it is silent.
 
 **Why it happens:**
-Three lookalike copies already exist, so everyone assumes "the tokens are already there". The new
-schema was named semantically and doesn't match the old shorthand.
+A fixed overlay is naturally "above everything", and the viewer is just another element.
 
 **How to avoid:**
-- One vocabulary for the preview, with an explicit mapping table in a comment if both must exist.
-- Emit theme blocks as `:root[data-theme="<key>"]` (0,2,0), after the base `:root` block.
-- Decide deliberately whether the page chrome follows the theme:
-  - **Recommended:** the kit and select follow the theme; the reader drawer keeps its neutral
-    legacy tokens (do not redefine `--bg/--panel/...` on `:root` from the theme engine). Scope kit
-    variables under a container if needed.
-  - If the whole page follows the theme, then the drawer is part of the theme: add its pairs to the
-    contrast matrix and UAT it, because v1.3's drawer styling was never designed for 21 palettes.
-- Test that every `var(--x)` in the kit CSS is declared by the engine, and every engine token is
-  used at least once.
+Overlays live below the viewer (C4 contract) and are excluded from the fullscreen wrapper; never filter/opacity `iframe`, `img`, `video`, `.viewer-stage`, `.viewer-wrap`, or the variants reference section; exclude `iframe`/`img`/`video` from broad box/text rules. Add a UAT row comparing a screenshot of the viewer with the mockup opened standalone.
 
 **Warning signs:**
-- The select changes but the cards don't.
-- The drawer turns pink in one theme.
-- `--bg` and `--background` both appear in the same page.
-- `getComputedStyle(document.documentElement).getPropertyValue('--background')` is empty.
+Mockup looks washed out in the catalogue but fine opened directly; reference images visibly noisy; fullscreen still shows grain.
 
-**Phase to address:** PREVIEW + ENGINE.
+**Phase to address:**
+P-INT + P-GATE.
 
 ---
 
-### Pitfall 9: The UI kit is copied instead of derived (and collides with page CSS)
+### C9: Twenty-one theme effect blocks collide through shared keyframe names and the `:root` fallback
 
 **What goes wrong:**
-The fast path is to copy a mockup's HTML/CSS (Tailwind Play CDN + Google Fonts + bespoke classes)
-or to copy the catalogue hero/card CSS. The first imports a runtime CDN (breaks offline/file://,
-makes 21 themes impossible, and mockup HTML is frozen anyway); the second creates a fourth drifting
-copy of the page chrome, and generic class names (`.card`, `.badge`, `.tag`, `.row`) collide between
-kit, page and reader CSS, producing style-order-dependent hybrids. Hand-writing the same button six
-times gives inconsistent and inaccessible one-offs. Hardcoded colours mean the "theme preview"
-previews nothing.
+`theme-preview.html` ships **all** themes' CSS at once (`renderThemeCss` emits `:root` plus one `:root[data-theme="<key>"]` block per theme). If each theme emits `@keyframes kd-flicker{…}` with its own amplitude, the last definition wins for every theme (keyframe names are global). If each theme emits `:root[data-theme="x"]::before{…}`, the `:root[data-theme="` count doubles and the stylesheet grows 21×. If the `:root` fallback carries the default theme's effect values and a theme block overrides only some properties, the default's scanline/grain bleeds into themes that never set them.
 
 **Why it happens:**
-Copying is faster than extracting, the existing CSS is right there, and "representative" is
-mistaken for "pixel-identical to the mockups".
+Per-theme CSS is easy to reason about in isolation; the preview concatenates all of it.
 
 **How to avoid:**
-- Namespaced, token-only `KIT_CSS` (`.kit-btn`, `.kit-card`, `.kit-badge`, …) built from the
-  10 variables; no Tailwind, no Google Fonts, no iframes, no reads of mockup HTML.
-- A data-driven section builder (array of `{id, title, html}`) so repeated components come from
-  one function, not repeated markup.
-- Reuse the page shell CSS by importing `READER_CSS` for the drawer rather than retyping it. If
-  extracting the triplicated root block is cheap, do it as one small shared module; do **not**
-  refactor all pages this milestone.
-- Keep kit samples inside `<main>` with exactly one `h1`; use `h2`/`h3` for sections (no second
-  `h1`), no nested `<main>`, no unlabelled second `<nav>` landmark, no `role="alert"` on static
-  samples, no `<form>` that can submit, and no `href="#"` demo links (they mutate the hash and
-  fight the router).
-- Sample copy is escaped like any other generated text (`esc()`), including prompts containing
-  quotes, `&` and backticks.
+Per-theme blocks declare **only custom properties** (`--kd-fx-*`) next to the tokens; **one shared static effect layer** consumes them; **one shared set of `@keyframes`** either uses `var()` or animates fixed generic values with per-theme `animation-duration`/`animation-delay`. If per-theme keyframes are unavoidable, namespace them with the validated theme key. Always emit a complete property set per theme (or `initial` each property) so nothing bleeds. Test by switching through all 21 themes and diffing computed values; assert `:root[data-theme="` count is unchanged (`theme-preview.test.mjs` currently pins it).
 
 **Warning signs:**
-- `cdn.tailwindcss.com` or `fonts.googleapis.com` appears in `theme-preview.html`.
-- A hex literal in `KIT_CSS`.
-- Two components that look the same but have different markup.
-- Clicking a demo button or link changes the URL.
-- A heading outline with two `h1`s.
+Switching themes changes nothing; two themes animate identically; the CSS file doubles; a property sticks after switching away.
 
-**Phase to address:** PREVIEW.
+**Phase to address:**
+P-PRV, with the rendering shape decided in P-ENG.
 
 ---
 
-### Pitfall 10: Non-determinism and a half-registered artifact on the new large page
+### C10: Glow at high strength makes text illegible even when the colour pair passes
 
 **What goes wrong:**
-The page is the largest hand-generated root file and joins a byte gate. Non-determinism makes
-`generate --check` flap: object iteration of the theme map, `localeCompare`, unsorted `Set`,
-`Date`, CRLF, Windows separators, template-literal indentation. The artifact is generated but not
-registered: absent from `ROOT_GENERATED_NAMES` (`artifacts.mjs:27–32`) the orphan scan never sees a
-stale copy; absent from `expectedArtifacts` (`artifacts.mjs:54–68`) `--check` never validates it.
-Without `GENERATED_MARK` in the first 2048 characters, `validate` reports it as a loose root mockup
-(`validate.mjs:150–151`). Existing pins break: `variants.test.mjs:64` (25 artifacts),
-`artifacts.test.mjs:313` (23 HTML pages) and its script/template branch (317–328),
-`render.test.mjs:119–127` (hero order). A theme page with head script + reader + theme router has
-**three** classic scripts and does not fit the "reader only" else branch.
+`text-shadow: 0 0 <blur> <colour>` spreads luminance around every glyph. At high blur/alpha the glyph edge is no longer the highest-contrast boundary: small text smears, thin fonts (`Share Tech Mono`, `Rajdhani` at 12px) disappear, and the halo lowers *effective* contrast (C1). Shadows inherit, so a heading rule glows inside table cells, links and code. Multiple shadows (glow + scanline + grain) compound. On light themes a light halo around dark text looks blurry; on `label-on-accent` buttons a halo in the background colour erodes the glyph.
 
 **Why it happens:**
-Generated-page work feels done when the file appears; the registry, marker and pinned counts are invisible.
+Glow is the easiest way to look "phosphor", and it is tuned on headings only, then applied globally.
 
 **How to avoid:**
-- Order themes from the manifest (numeric `order`, code-unit tie-break), never `localeCompare`.
-- Normalise token text on load (trim, LF, lowercase hex, reject newlines).
-- No timestamps or environment values in the output.
-- Test purity: render twice → identical bytes; shuffle the token object's keys → identical bytes
-  (if order is manifest-driven); CRLF input → identical output.
-- Add the artifact to **both** registry structures in the same commit as its renderer.
-- Put `GENERATED_MARK` in the head comment, before the big style block.
-- Update pinned counts deliberately (25→26, 23→24) and add an explicit `theme-preview.html`
-  branch to the cross-page invariant with its expected classic-script count and template-key set,
-  rather than loosening the assertion.
-- At the gate, prove the other artifacts are byte-identical (hash or `git diff --stat`) so the new
-  page is the only generated change.
+Glow only on display/heading selectors, never body copy, tables, code, form values or drawer content. Cap blur (≈ ≤ 0.08em for text; larger only for 32px display) and alpha (≤ 0.3). Derive the glow colour from the text colour (same hue, low alpha), or use a background-coloured halo on light themes; never an arbitrary accent. One shadow only. Screenshot at 100% and 200% zoom on all 21 themes.
 
 **Warning signs:**
-- `--check` passes locally, fails on another checkout.
-- The page is reported as an orphan after a rename.
-- `validate` says "loose root mockup theme-preview.html".
-- Only the artifact-count assertion fails.
-- Unrelated artifacts appear in the diff.
+"Bold looks fuzzy"; links lose their underline; the contrast badge passes while the paragraph is hard to read; you raise font-weight to compensate.
 
-**Phase to address:** GATE, woven through every phase that touches the artifact map.
+**Phase to address:**
+P-LAY + P-PRV.
+
+---
+
+### C11: Full-page blur, animated gradients and universal `will-change` make long pages janky
+
+**What goes wrong:**
+`components.html` is ~529 KB with hundreds of table rows; the root is ~438 KB. A full-viewport `backdrop-filter: blur()` re-reads and blurs the backdrop every frame; animating `background-position` on a full-page repeating gradient repaints the viewport each frame; animating `filter`/`box-shadow` repaints large areas; `will-change` on `*` (or many elements) reserves GPU memory per layer and can make things slower; per-element overlays multiply paint layers; SVG `feTurbulence` noise rasterises expensively on every paint; `background-attachment: fixed` is janky on mobile.
+
+**Why it happens:**
+The effect is authored on a short demo page and shipped to the longest pages.
+
+**How to avoid:**
+Animate only `opacity` and `transform`. Implement the rolling scanline as a small strip translated with `transform: translateY()`, not a `background-position` animation. Keep grain static and tiled (small tile), never animated. No `backdrop-filter` on full-page layers, no `box-shadow`/`filter` animation, `will-change` on at most the 1–2 overlay layers (or none). Test the longest page with 4× CPU throttle + mobile emulation and record long tasks/frame time.
+
+**Warning signs:**
+Scroll jank on `components.html`, fan noise at idle, high GPU memory, paint flashes in DevTools, mobile battery drain.
+
+**Phase to address:**
+P-LAY; measured in P-GATE.
+
+---
+
+### C12: Effects apply inside the reader drawer and over rendered README content
+
+**What goes wrong:**
+The native `<dialog>` is in the top layer, so page-level overlay pseudo-elements under it will not cover it (good) — but global `text-shadow`, `letter-spacing`, `filter`, `opacity` or `*::after` rules still apply to the dialog and its cloned README content. READMEs carry code fences, tables, hex chips and CMP pills; glow/scanlines over them make the primary documentation surface unreadable, and the drawer's search highlights and TOC compete with the effects.
+
+**Why it happens:**
+Top layer is assumed to mean "immune to the effect layer"; it only protects against z-index/stacking overlays.
+
+**How to avoid:**
+Scope text effects away from `dialog` (reset `dialog, dialog *`, or apply effects only to page-level selectors, never `*`). No `filter` on body/html (C3). Keep overlays below the top layer. UAT: open a README from root, components and variants pages; run search; click a TOC entry; read a code block.
+
+**Warning signs:**
+README text tinted; search marks hard to see; code fences have shadows.
+
+**Phase to address:**
+P-INT + P-GATE.
+
+---
+
+## Moderate Pitfalls
+
+### M1: Box styles change geometry and fight focus indicators
+
+**What goes wrong:** `border` on broad selectors changes box sizes (especially where `box-sizing` is not `border-box`), doubles table-cell borders, and shifts layout; `outline` effects override `:focus-visible`, removing the only keyboard affordance; `box-shadow` on every element is paint-expensive and can be clipped by `overflow:hidden` parents.
+**Prevention:** Use `box-shadow: inset 0 0 0 1px` instead of `border` where geometry must not change; never set `outline` (focus owns it); keep the effect rule before/at lower specificity than `:focus-visible`; assert in a test that no effect selector sets `outline`.
+**Phase:** P-LAY.
+
+### M2: Effects applied to form controls and interactive chrome
+
+**What goes wrong:** The theme switcher is a native `<select>`, the token editor has 10 text inputs, the components page has filter inputs. Overlays over them hurt readability; `::before`/`::after` do not render on replaced controls (inconsistent look); changing `appearance` or `background` can break native affordances and the dropdown popup (which is OS-level and above all CSS anyway).
+**Prevention:** Exclude `input`, `select`, `textarea`, `button` from text/overlay effects, or keep overlays strictly behind them. Never change `appearance`. Test keyboard operation on the theme bar and editor.
+**Phase:** P-LAY + P-PRV.
+
+### M3: Overlays forget `pointer-events: none` / `user-select: none`
+
+**What goes wrong:** A fixed overlay without `pointer-events:none` makes every link, button, select and the viewer unusable; generated content can be selected and copied, polluting clipboard text.
+**Prevention:** One effect-layer rule sets `pointer-events:none; user-select:none;` and a test asserts both on every overlay selector. Never generate textual `content`.
+**Phase:** P-LAY.
+
+### M4: Forced-colors, print and reduced-transparency are ignored
+
+**What goes wrong:** In Windows High Contrast (`forced-colors: active`) backgrounds and shadows are stripped but filters and some gradients remain, so overlays can become solid blocks hiding text. Printing includes dark CRT backgrounds and overlays, wasting ink. Users with reduced-transparency preferences still get the layers. The accepted deviation covers *motion*, not these.
+**Prevention:** `@media (forced-colors: active)`, `@media print` and `@media (prefers-reduced-transparency: reduce)` disable decorative layers. Test with Edge forced-colors emulation.
+**Phase:** P-LAY.
+
+### M5: Viewport-unit and mobile sizing mistakes
+
+**What goes wrong:** `width: 100vw` includes the scrollbar and can introduce horizontal overflow under a fixed overlay; `height: 100vh` jumps with mobile toolbars.
+**Prevention:** `position: fixed; inset: 0` instead of `100vw/100vh`; use `100dvh` where a height is unavoidable; test 320–390px.
+**Phase:** P-LAY.
+
+### M6: Noise-generation cost and encoding
+
+**What goes wrong:** A full-size SVG `feTurbulence` data URI is expensive to rasterise on every paint and huge in the stylesheet (×26 artifacts); a large noise image defeats tiling; base64 vs percent-encoding and line endings make bytes non-deterministic; animated noise repaints.
+**Prevention:** A tiny static tile (64–128px) repeated, encoded deterministically (Node `Buffer` base64), never animated; measure the page-weight delta and include it in the baseline rationale.
+**Phase:** P-ENG (generation) + P-LAY.
+
+### M7: Scanline moiré at zoom and high DPI
+
+**What goes wrong:** A 1px repeating gradient aliases into moiré bands at devicePixelRatio 2 or 200% zoom, and at fractional browser zoom levels.
+**Prevention:** Use even multiples (2px/4px), avoid sub-pixel gaps, and screenshot at 100/150/200% and on a HiDPI emulation.
+**Phase:** P-GATE UAT.
+
+### M8: The Effects demonstration section is contaminated by its own effects
+
+**What goes wrong:** `theme-preview.html` gains an "Effects" demonstration section per family; because effects are global, the specimens themselves (scanline sample, glow sample, text sample) render under the active theme's effects, so they cannot be compared or read.
+**Prevention:** Isolate specimens (`isolation: isolate`, effect-free container, explicit `--kd-fx-*: initial`), or show each effect family as a captioned isolated swatch. Keep the section's DOM/copy constant across themes so the "identical DOM across themes" test keeps meaning.
+**Phase:** P-PRV.
+
+### M9: Live editor and contrast badges desync from effects
+
+**What goes wrong:** The token editor writes `--kd-*` on the kit and re-renders badges. If effect CSS reads separate `--kd-fx-*` values computed at generation time, edits won't update effects; if effects read `--kd-*` directly they do update, but an edited background can destroy effect readability while the badges still say PASS. The export block remains token-only and may look like a complete theme.
+**Prevention:** Effects consume `--kd-*` where colour is involved (no duplicated colour values); the editor needs no new writes; if it does, reset must remove them symmetrically and a test pins add/remove. Add a note that badges exclude effect compositing. Label the export as tokens-only.
+**Phase:** P-PRV.
+
+### M10: The effects layer assumes `--kd-*` tokens that 23 of 24 pages do not define
+
+**What goes wrong:** Only `theme-preview.html` includes `renderThemeCss`. `index.html`, `components.html` and the 21 `variants.html` pages define their own `--bg`, `--line`, `--accent` variables (see `READER_CSS`, `COMPONENTS_CSS`, `VARIANTS_CSS`). An effect layer written as `var(--kd-accent)` silently resolves to nothing on those pages: CSS declarations with an unresolvable `var()` become invalid at computed-value time and fall back to the property's initial value, so the effect disappears with no error.
+**Prevention:** Decide per page: either emit the theme's `--kd-*` declarations on every page (names don't clash with `--bg` etc.) or make the effect layer self-contained with its own `--kd-fx-*` namespace emitted per page. Add a per-page test that every `var()` used by the effect layer is defined in that page's stylesheet.
+**Phase:** P-INT.
+
+---
+
+## Minor Pitfalls
+
+### m1: `transition` / `animation` on `*` overrides component transitions
+
+**What goes wrong:** `.card{transition:border-color .15s,transform .15s}` and the reader's reduced-motion-guarded drawer transition get overridden by a universal declaration.
+**Prevention:** Never set `transition`/`animation` on `*`; scope to the overlay pseudo-elements only.
+**Phase:** P-LAY.
+
+### m2: `var()` inside `@keyframes` has browser variance
+
+**What goes wrong:** Custom properties in keyframe declarations are substituted per element and historically inconsistent across engines; a silently unsupported `var()` leaves the animation at its initial value.
+**Prevention:** Prefer fixed keyframe values plus per-theme `animation-duration`/`opacity`; if `var()` is used, verify in Chromium, Firefox and WebKit and keep a fixed fallback.
+**Phase:** P-ENG + P-GATE.
+
+### m3: Animation keeps running behind the modal drawer/viewer
+
+**What goes wrong:** The full-page overlay keeps animating while a modal dialog is open, burning CPU for content nobody can see (the backdrop hides it).
+**Prevention:** Pause decorative animations while a dialog is open via `body:has(dialog[open]) .fx-layer{animation-play-state:paused}` (progressive; no JS needed) or accept and measure the cost.
+**Phase:** P-LAY.
+
+### m4: Effects change text metrics through `letter-spacing` / `word-spacing` / `text-transform`
+
+**What goes wrong:** Broad typography effects reflow text and change line counts, making the byte-pinned layouts and the drawer's TOC positions drift.
+**Prevention:** Restrict typographic effects to decorative headings; never on body/table/drawer content.
+**Phase:** P-LAY.
 
 ---
 
 ## Technical Debt Patterns
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|---|---|---|---|
-| Token values as free strings validated only by "browser didn't complain" | Fast authoring | Broken theme ships; contrast checker can't even parse it | Never |
-| Hardcoded hexes in the kit for success/warning/danger | Alert looks right today | Themes stop controlling the page; light themes break; schema quietly grows | Only if the kit is relabelled a static demo and the alert uses no colour semantics |
-| Leaving the reader drawer on legacy tokens while the kit themes | No drawer redesign | Two vocabularies forever; confusion when someone retires the legacy block | Acceptable for v1.4 if documented and tested |
-| `replaceState` on every select change | No history spam | Back no longer returns to the previous theme (not Back-coherent) | Never for the primary control; acceptable inside a debounced burst |
-| No `validate` check for the token file | One less code path | Broken/missing theme reaches `generate` as a stack trace, or silently skips | Never |
-| A giant snapshot test of `theme-preview.html` | Obvious diff | Unreviewable churn; fails on every copy tweak; hides the invariant that broke | Never |
-| Baking all 23 READMEs into the new page because the reader is included by habit | "Consistency" | +~340 KB page weight for links the page may not even have | Never; use an explicit reachable set |
-| Copying the hero/card CSS for a fourth time | Fast | Fourth drift point; class collisions | Only if the copy is namespaced and the milestone records the duplication as debt |
+|----------|-------------------|----------------|-----------------|
+| `* { … }` for the "every element" mandate | Looks complete in one rule | Layout/interaction/performance bugs across 26 artifacts; every future page inherits them | Only for non-layout paint properties on the four overlay pseudo-elements — never for `content`, `position`, `border`, `display`, `z-index` |
+| Ignoring `prefers-reduced-motion` with no pause control | Uninterrupted CRT aesthetic | WCAG 2.2.2 exposure and motion-sickness reports; a second deviation discovered at audit time | Only with 2.3.1 compliance proven, a recorded deviation, and an explicit 2.2.2 decision |
+| Re-recording the SHA-256 baseline on every effect tweak | Fast iteration | The byte gate stops being a regression proof | Only for reviewed diffs with a written rationale per re-record |
+| Per-theme `@keyframes` copies | Simple mental model per theme | Name collisions and stylesheet bloat in the all-themes preview | Only if namespaced by the validated theme key |
+| Free-form effect strings interpolated into CSS | Fast authoring of new effects | Injection and non-determinism; the token grammar's guarantees are lost | Never |
+| Glow via `text-shadow` on all text | Instantly "phosphor" | Illegible body copy, table and code; contrast badges lie | Never on body/table/code/drawer text |
+| One shared effect CSS injected into every composer | Single source of truth | Pages with different variable names silently lose colour (M10) | Only with a per-page `var()`-defined test |
 
 ## Integration Gotchas
 
 | Integration | Common Mistake | Correct Approach |
-|---|---|---|
-| `<select>` → history | Handling `input` (fires per arrow key on some platforms) or both `input` and `change`, pushing several entries per choice | `change` only; push one entry; coalesce/debounce if per-arrow `change` is observed |
-| `pushState` → router | Expecting the router to run after `pushState` | `pushState` fires no `popstate`; apply the theme directly, and let `popstate` handle Back/Forward |
-| `popstate` → select | Setting `select.value` then dispatching `change`, causing a push loop | Assign `.value` only (fires no event) and guard with an `applying` flag |
-| Reader seed → theme seed | Both call `replaceState` on cold load; last wins and `history.state.kd` lies | One seed owner; never overwrite another `kd` |
-| Reader close → theme URL | Back from `#readme` to `#theme` leaves the drawer open | Theme branch closes an open drawer via `kd:reader-route-close` (or one unified route) |
-| Reader seeded dismiss | `dismissReader()` replaces to `pathname+search`, dropping `#theme` (`reader.mjs:331`) | Treat empty hash as "keep current theme"; do not push a default entry on `popstate` |
-| Hero nav | `href="/theme-preview.html"` (breaks project Pages subpath) or wrong relative depth from `variants.html` | Root-level page: `theme-preview.html` from root; `../theme-preview.html` from a theme folder |
-| Artifact registry | Adding the renderer but not `ROOT_GENERATED_NAMES` or `expectedArtifacts` | Add to both; orphan scan and `--check` need different structures |
-| Loose-root detection | Putting the marker after a big style block | `GENERATED_MARK` in the head comment, within the first 2048 chars |
-| `color-scheme` | Leaving `dark` for a light theme | Derive from background luminance (or a documented rule) and set it in the head script and theme block |
-| file:// | Using `fetch()` for the theme data or an external ES module import | Inline generated CSS/JS; the theme file is read at generation time by Node, never by the browser |
-| Script order | Registering the theme router before the reader's Esc guard | Reader body script first (v1.3 rule), theme router after; the head script registers no key handlers |
-| Inline JSON | Embedding keys/names with `</script>` unescaped | `</` → `<\/` or `\u003c`; keys are validated but names come from the manifest |
+|-------------|----------------|------------------|
+| `themes.json` → `validateTheme` | Adding `effects` inside each theme object: `validateTheme` enforces the exact 10-token set and rejects extras (`theme-token-set`) | Split `{ tokens, effects }` in one normalisation step before `validateTheme`, or extend the contract deliberately; update tests that pin exact keys |
+| `renderThemeCss` → `theme-preview.test.mjs` | Emitting a second `:root[data-theme="x"]` block per theme for effects: the test counts those selectors and expects exactly one per theme | Put effect custom properties inside the existing block; or update the test in the same commit with an explained diff |
+| `renderThemeCss` → `:root` fallback | Theme blocks override only some effect props, so the default theme's values bleed through | Emit a complete property set per theme, or `initial` every property |
+| Engine → `validate.mjs` | Cramming effect errors into `THEME-01` loses specificity; adding codes without a fixed order makes output non-deterministic | Extend the named-code family (`THEME-05…`) and keep the fixed bucket order (shape → set → contrast → exemptions → effects) |
+| `theme-preview` → switcher | Per-theme keyframes with the same name: last wins for everyone | Shared keyframes with vars, or namespaced names |
+| `theme-preview` → token editor | Effects read generation-time values, so live edits don't update them | Effects consume `--kd-*`; if new inline props are written, reset must remove them |
+| `renderVariantsPage` | Its signature has no `themeFile`, so the per-theme effect cannot reach it | Thread `themeFile` through `expectedArtifacts` and the renderer closure; keep render functions pure |
+| Reader drawer | Assuming top layer makes the dialog immune to global `text-shadow`/`filter` | Reset effects inside `dialog`, keep filters off ancestors |
+| Viewer | Full-page overlay above `.viewer` (z-index 50) or filter on `.viewer-stage` | Layer contract (C4); never filter the stage/iframe |
+| `expectedArtifacts` → `generate --check` | Forgetting that 24 HTML artifacts change at once and treating `--check` failure as a bug | Re-render, then re-record the baseline with a reviewed diff |
+| `catalogue.json` / `components.json` | Accidentally serialising effect data into public envelopes | Keep them byte-identical as the regression proof |
+| `main`/`master` Pages root | Hard-coding `/` or absolute asset URLs in the effect layer | Relative URLs only; the validator already greps for `src="/"`/`href="/` |
 
 ## Performance Traps
 
 | Trap | Symptoms | Prevention | When It Breaks |
-|---|---|---|---|
-| One live iframe per theme to "show" the theme | Page loads 21 × Tailwind (~400 KB) + fonts; mobile RAM blows up | Never; the preview is a token-driven kit, not iframes | Immediately on mobile |
-| Baking every README into the new page | Page grows ~340 KB for no reachable links | Explicit reachable key array (root README only if the hero links it) | At first `generate --check` size review |
-| 21 separate `<style>` elements or per-element inline styles | Hard to switch atomically; duplicated CSS; specificity mess | One `<style>` with 21 attribute-scoped blocks; one attribute flip on `<html>` | As soon as two themes are toggled |
-| Replacing stylesheets or re-rendering the kit DOM on switch | Visible jank, lost focus, reflow | Set one attribute; CSS does the rest | With any re-render |
-| Loading Google Fonts for theme fonts | Offline/file:// breaks; extra requests per theme | System/local font stacks only, with generic fallbacks | Offline |
-| A 21-option select with multi-line titles on mobile | Horizontal overflow / clipped control | `max-width:100%`, short-enough display text or a documented truncation, test at 320 px | At small widths |
-| Hundreds of kit rows/table rows | Large artifact, slow byte compare, noisy test expectations | 3–5 representative rows; byte gate is the size guard | If the kit becomes a full design system |
+|------|----------|------------|----------------|
+| Full-viewport `backdrop-filter: blur()` | Scroll jank, high GPU, fans | Static gradient/noise instead; never animate it | Immediately on `components.html` |
+| Animating `background-position` on a full-page gradient | Per-frame full-viewport repaint | Translate a small strip with `transform` | On any page longer than one screen |
+| Animating `filter` / `box-shadow` | Large repaints per frame | Pre-render the effect; animate `opacity` only | At 300+ elements |
+| `will-change` on `*` or many elements | GPU memory blow-up, worse performance | At most 1–2 overlay layers, or omit | On mobile / low-VRAM |
+| Per-element pseudo overlays | Hundreds of paint layers, slow layout | Four page-level overlays max | With 26 artifacts × hundreds of elements |
+| SVG `feTurbulence` noise data URI | Expensive rasterisation every paint; large CSS | Tiny static tiled noise or CSS gradient speckle | On every scroll/repaint |
+| Animated text glow | Repaint of every text run | Static shadow; animate only overlay opacity | On long README/table pages |
+| `transition` on `*` during theme switch | Hundreds of simultaneous transitions | No universal transitions | Switching themes on the preview |
 
 ## Security Mistakes
 
 | Mistake | Risk | Prevention |
-|---|---|---|
-| Interpolating token values into `<style>` | CSS injection: restyle/hide the page, `</style>` breaks out into HTML/script | Strict per-token grammar + defence-in-depth character ban (Pitfall 1) |
-| Interpolating the hash key into CSS/HTML/state | Selector/markup injection, prototype pollution, duplicate state | Validate key, look up in a `Map`, only interpolate validated keys (Pitfall 2) |
-| Indexing a plain object with a URL-derived key | `__proto__`/`constructor` pollution | `Map` or `Object.create(null)` + `hasOwnProperty` |
-| Embedding theme data in inline `<script>` JSON | `</script>` terminates the script element | Escape `</` in JSON payloads |
-| Trusting manifest titles in generated markup | Broken markup if a title ever contains `</option>` or a quote | Always `esc()` text and attributes (`html.mjs:9–16`) |
-| Executing the theme file as JS | Arbitrary code at generate time | Keep it JSON data parsed by the engine |
-| Allowing `url(...)`/`@import` in font tokens | External request, privacy/offline break, potential tracking | Reject `url(`, `@`, backslashes in token values |
-| Publishing the token file with something sensitive | Pages serves root files publicly | Tokens are design data only; no secrets in any published source |
+|---------|------|------------|
+| Interpolating authored effect strings into CSS | Arbitrary CSS injection (`;}` breaks out), hiding content, external fetch via `url()` | Enum → engine-owned constant; never raw interpolation |
+| Allowing `url()`, `var()`, `attr()`, `@import` from effect text | External requests/tracking, injection | Reuse the token ban list; no author URLs |
+| Trusting `typeof value === 'number'` alone | `NaN`/`Infinity`/exponent output produce invalid or extreme CSS | `Number.isFinite` + range + canonical formatter |
+| Spreading parsed JSON into defaults | `__proto__` pollution / order-dependent output | Explicit per-key pick; null-prototype maps where keys are dynamic |
+| Unvalidated theme key in a selector or keyframe name | Selector injection / broken CSS | `THEME_KEY_RE` (already in `renderThemeCss`) |
+| Unbounded values (blur 99999px, duration 0.001s) | Denial of service, seizure risk | Per-effect caps as engine data (like `RADIUS_CAPS`) |
 
 ## UX Pitfalls
 
 | Pitfall | User Impact | Better Approach |
-|---|---|---|
-| Select without a visible label, or a placeholder option as the label | Screen reader/voice users don't know what the control is | `<label for="theme-select">Theme</label>`; no placeholder option |
-| Custom-styled select with `appearance:none`, no chevron, no focus ring | Users can't tell it's a select or where focus is | Keep the native control; if restyling, keep a visible indicator and `:focus-visible` ring ≥ 3:1 |
-| Auto-switching on `input` / arrow keys | History spam; theme flickers while browsing options | `change` only |
-| Moving focus into the preview on change | Keyboard users lose their place | Keep focus on the select |
-| Silent theme change | SR users may not know anything changed | The select's own value announcement is usually enough; add a polite status only if not |
-| Unknown key applies nothing or blanks the page | Broken shared link looks like a broken site | Apply the defined default, keep the page readable, show the select on default, and either normalise the URL on cold load or show a short notice |
-| Resetting to default when the drawer opens/closes | Theme jumps while reading | Theme route acts only on theme hashes |
-| `color-scheme` not following the theme | Native select popup, scrollbars and form controls look inverted | Derive and set it with the theme |
-| Transition on theme switch | Disorienting flash/anim; worse with vestibular sensitivity | No transition by default; respect `prefers-reduced-motion` if added |
-| Long manifest titles in options | Clipped control on mobile; unwieldy menu | Test at 320 px; define a documented short-name rule or truncation if needed |
-| No-JS: select looks active but does nothing | Users think the site is broken | `<noscript>` note ("theme switching needs JavaScript; showing the default theme") and a readable default |
-| Demo controls that navigate/submit | Hash mutates, page reloads, theme lost | `type="button"`, no `<form>`, no `href="#"`; inert samples clearly labelled |
+|---------|-------------|-----------------|
+| Scanlines/grain over body text | Reading fatigue, especially low vision | Paint behind text; cap alpha if above |
+| Glow on all text | Blurry, illegible copy | Headings only, low alpha, one shadow |
+| Fast flicker | Headache, dizziness, seizure risk | ≤ 3 Hz and tiny amplitude, or none |
+| Rolling scanline over the whole viewport | Motion sickness | Long period, small band, low alpha |
+| Effects over controls | Theme select/editor/filter hard to use | Exclude controls or keep layers behind them |
+| Effects over the mockup preview | Catalogue misrepresents the mockups | Keep viewer clean; compare against standalone |
+| Effects inside the drawer | READMEs unreadable | Reset effects in `dialog` |
+| CRT applied to warm-paper themes | Incoherent identity; contrast risk on light themes | Let effects be per-theme and allow neutral/zero; paper themes get grain/vignette, not scanlines |
+| Badges that ignore effects | False confidence | Note that ratios exclude compositing, or add an effective-contrast row |
 
 ## "Looks Done But Isn't" Checklist
 
-- [ ] **Theme set:** 21 options, 21 CSS blocks, 21 entries in the head key list, and 21 manifest live themes — all the same set, asserted in one test.
-- [ ] **Schema:** every theme has exactly 10 tokens; a missing token and an extra token both fail with a named error.
-- [ ] **Value grammar:** a malicious `;`, `}`, `</style>`, `url(...)`, 3-digit hex, unitless radius and unquoted multi-word font each fail validation.
-- [ ] **Contrast:** the usage matrix is computed for all 21 themes and every pair passes or has a documented exemption.
-- [ ] **Cold load:** `#theme/<key>` applies before first paint (filmstrip), and the select text matches.
-- [ ] **No hash:** default theme applied, readable with JS off, select shows default.
-- [ ] **Unknown key:** page readable, select shows default, no crash, URL policy is the documented one.
-- [ ] **Back/Forward:** one select change = one entry; Back returns to the previous theme; Forward re-applies; no writes during `popstate`.
-- [ ] **Reader coexistence:** opening a README from `#theme/x` and closing it returns to `#theme/x` with the theme intact; Back from the README to `#theme/x` closes the drawer.
-- [ ] **Seed ownership:** cold `#readme/...` does not get its `history.state` clobbered by the theme router (and vice versa).
-- [ ] **Select a11y:** visible label, native keyboard behaviour, focus ring, 44 px target, no autofocus, `change` only.
-- [ ] **Colour scheme:** native controls/scrollbars match every theme.
-- [ ] **Scoping:** switching a theme does not change the reader drawer's readability (or the drawer is in the matrix and UAT).
-- [ ] **No hardcoded colours:** kit CSS contains no hex/rgb literals; grep proves it.
-- [ ] **No external runtime:** no Tailwind CDN, no Google Fonts, no fetch, no module import; works from file://.
-- [ ] **Markup a11y:** one h1, ordered headings, no nested landmarks, no live roles on static samples, no submit-capable form, table with caption/headers.
-- [ ] **Artifact registration:** in `expectedArtifacts` *and* `ROOT_GENERATED_NAMES`; `generate --check` detects stale, missing and orphaned copies.
-- [ ] **Marker:** `GENERATED_MARK` within the first 2048 bytes; validate does not call it a loose mockup.
-- [ ] **Byte gate:** all pre-existing artifacts byte-identical; only the new page and intended sources changed.
-- [ ] **Determinism:** two renders identical; shuffled input keys identical; CRLF input identical; no timestamps/paths in output.
-- [ ] **Pinned counts:** the 25→26 and 23→24 updates are deliberate, with the new page explicitly branched in the cross-page invariant.
-- [ ] **Weight:** the page's size is stated and accepted, not discovered at the gate.
+- [ ] **All 21 themes switched through:** light themes checked for overlay darkening, dark themes for glow wash-out, red-accent theme checked for flash risk.
+- [ ] **Drawer:** opened from root, components and a variants page; search and TOC used; code fence read; Esc restores focus.
+- [ ] **Viewer:** opened, iframe compared against the standalone mockup, fullscreen entered/exited, toast still visible.
+- [ ] **Interaction:** every link/button/select still clickable; tab order unchanged; overlays are `pointer-events:none; user-select:none`.
+- [ ] **Sticky chrome:** theme bar and filter bar still stick; z-index contract holds.
+- [ ] **Zoom/DPR:** 200% zoom (WCAG 1.4.4) and HiDPI checked for scanline moiré and text legibility.
+- [ ] **Mobile:** 320–390px, `dvh`, no horizontal scrollbar.
+- [ ] **Forced colors / print:** overlays disabled and content readable.
+- [ ] **Flash safety:** measured frequency/amplitude under 3 Hz / threshold; PEAT or Harding analysis recorded.
+- [ ] **Reduced-motion deviation:** scope recorded; existing component guards untouched; pause-control decision (2.2.2) recorded.
+- [ ] **Injection:** each effect field fuzzed with `</style>`, `;`, `}`, `url(`, quotes, backslash.
+- [ ] **Determinism:** double render and shuffled theme/effect key order produce identical bytes; no exponent/float noise in CSS.
+- [ ] **Gate:** `validate --strict` 0 errors, `generate --check` 26/26, baseline re-recorded with reviewed diff, `catalogue.json`/`components.json` byte-identical.
+- [ ] **Performance:** long-task measurement on `components.html` with CPU throttle recorded.
+- [ ] **Fidelity:** iframe and reference images are untinted and unfiltered.
 
 ## Recovery Strategies
 
 | Pitfall | Recovery Cost | Recovery Steps |
-|---|---|---|
-| CSS injection / broken token | LOW–MEDIUM | Tighten the validator, fix the authored value, regenerate; if `<style>` escaped, inspect the generated page for a second `<style>`/script before trusting it |
-| Key injection / prototype pollution | MEDIUM | Replace object indexing with `Map`, validate keys, regenerate; audit generated selectors and options |
-| Theme drift | LOW | Add the missing entry or remove the extra, regenerate, re-run the set-equality test; add the validate finding so it cannot recur |
-| Contrast failure | MEDIUM | Adjust the authored colour, re-run the matrix; if the kit's usage is wrong, fix the component and the matrix together |
-| Hash collision | MEDIUM | Add the reserved-segment invariant, fix the branch order, extend the union table, re-run every page scenario |
-| History incoherence | HIGH | Write the state table from observed behaviour, reduce to one writer per concern, remove writes from `popstate`, re-test cold/Back/Forward/close |
-| FOWT | LOW–MEDIUM | Move the apply script before the style, inline the key list, disable transitions, verify on a throttled profile |
-| Vocabulary / specificity clash | MEDIUM | Decide the page's token vocabulary, scope or rename, put theme blocks after the base with `:root[data-theme]`, test computed values |
-| Kit duplication | MEDIUM | Namespace classes, delete copied CSS, rebuild from tokens; if chrome was copied, note the extraction debt |
-| Determinism / registry gap | LOW–MEDIUM | Fix the sort/normalisation, register in both structures, update pinned counts, re-run the byte gate and diff |
+|---------|---------------|----------------|
+| Text unreadable under effects | LOW | Lower the layer's alpha cap, move it behind content, drop the glow from body text; re-run the composited-contrast test |
+| Drawer/viewer broken by a filter ancestor | MEDIUM | Remove the filter from the ancestor; move it to a leaf overlay; re-run drawer/viewer UAT |
+| Seizure-risk animation shipped | HIGH | Stop the animation immediately (disable the effect), re-tune to ≤ 3 Hz / threshold, run a flash analysis, record the deviation |
+| Injection discovered | HIGH | Ban the field shape, replace with enum → constant mapping, add fuzz tests, regenerate all artifacts |
+| Baseline churn out of control | MEDIUM | Re-render once, review the diff by category, re-record with rationale; never re-record to make a red test green |
+| Stacking/z-index regression | MEDIUM | Restore the documented layer contract, add an assertion, re-test drawer/viewer/fullscreen |
+| Keyframe collision | LOW | Rename per theme or move to shared keyframes with vars |
+| Page weight/jank | MEDIUM | Replace animated gradients with a translated strip; drop noise to a tiny tile; measure again |
 
 ## Pitfall-to-Phase Mapping
 
-| Pitfall | Prevention workstream | Verification |
-|---|---|---|
-| 1. CSS injection via token values | ENGINE + GATE | Malicious/typo fixtures rejected; generated page has one `<style>` and 10 declarations per block |
-| 2. Untrusted theme key | ROUTE + ENGINE | Adversarial hash rows fall back; no non-generated selector/option; `Map` lookup |
-| 3. Theme/manifest drift | ENGINE + DATA + GATE | Set equality pinned at 21; validate finding on a missing/extra theme |
-| 4. Contrast / semantic misuse | ENGINE + DATA + PREVIEW | Usage matrix computed for 21 themes; every pair passes or is exempted; no literal hex in kit CSS |
-| 5. `parseHash` collision | ROUTE | Extended union table; all old rows unchanged; per-page kind switch |
-| 6. Two history writers / drawer | ROUTE + PREVIEW | State-table test (cold, open, Back, Forward, close, Esc) |
-| 7. FOWT / select desync | PREVIEW | Head script before style; browser filmstrip; select matches applied theme |
-| 8. Vocabulary / specificity / drawer bleed | PREVIEW + ENGINE | Computed-value test per token; drawer neutral or in the matrix |
-| 9. Kit duplication / collisions | PREVIEW | No CDN/fonts/hex in kit; namespaced classes; one builder function; a11y outline test |
-| 10. Determinism / artifact registry | GATE | Double render equal; shuffled keys equal; `--check` stale/missing/orphan; marker; pinned counts updated |
-| Select a11y | A11Y | Label association, keyboard UAT, focus ring, no autofocus, `change` only |
-| No-JS / offline | PREVIEW + A11Y | file:// load; JS-off default readable; noscript note; no fetch/module import |
-| Scope creep (public schema, mockups, localStorage) | GATE | `catalogue.json`/`components.json` byte-identical; no mockup diff; grep for localStorage |
-
-## Decisions to settle before planning
-
-These are the choices that determine which pitfalls above apply:
-
-1. **Key identity:** theme key = manifest `folder` (recommended) or `id`? One canonical form everywhere.
-2. **Default:** explicitly marked in the theme file (recommended) or derived from manifest order? Never implicit array[0].
-3. **Unknown key:** keep the hash + show default + notice, or normalise to the default hash on cold load? Define both cold-load and `popstate` behaviour.
-4. **Canonical URL:** always `#theme/<key>` including default, or empty hash for default? Two URLs for one state creates duplicate entries.
-5. **History granularity:** push per `change`, or coalesce a burst into one entry? Back-coherence is the requirement; spam is the risk.
-6. **Reader on the new page:** include it (then define the reachable README set) or omit it (then no `data-readme` links and no drawer script)?
-7. **Theme scope:** engine variables on `:root` for the whole page (drawer included in the contrast matrix), or kit-scoped with the drawer left neutral (recommended)?
-8. **Token value grammar:** hex-only colours (recommended, required for contrast math), radius grammar, font-stack grammar.
-9. **Contrast thresholds and the exact usage matrix:** decide before authoring 21 themes, or the data will be rewritten.
-10. **`color-scheme`:** derive from background luminance (recommended) or a documented per-theme rule? It is not one of the 10 tokens.
-11. **Token file location/format:** JSON at the root or under `scripts/`; duplicate-key policy; canonical hex case.
-12. **Display names:** manifest title only (recommended), or a documented short-name derivation?
-13. **Validate coverage:** should `validate --strict` load the theme file and report findings (recommended), or is `generate` the only consumer?
+| Pitfall | Prevention phase | Verification |
+|---------|------------------|--------------|
+| C1 contrast harm | P-LAY | Composited worst-case ratio test over 21 themes + screenshot UAT |
+| C2 universal selectors | P-LAY | CSS scan: no `*` rule with `content`/`position`/`border`/`z-index`; layout diff review |
+| C3 filter ancestor | P-LAY | CSS scan allowlist + drawer/viewer/fullscreen UAT |
+| C4 stacking/blend | P-LAY | Layer-order assertion + all-theme UAT with drawer/viewer |
+| C5 seizure/motion | P-ENG, P-GATE | Cap tests, flash analysis, recorded deviation, pause-control decision |
+| C6 injection | P-ENG | Fuzz tests per field; CSS banned-substring scan |
+| C7 determinism/baseline | P-ENG, P-GATE | Double render, shuffled keys, CRLF/BOM, reviewed baseline re-record |
+| C8 iframe/reference leakage | P-INT | Viewer-vs-standalone screenshot comparison |
+| C9 keyframe/`:root` bleed | P-PRV | All-theme computed-value diff; selector-count test |
+| C10 glow | P-LAY, P-PRV | 100%/200% screenshots on 21 themes |
+| C11 performance | P-LAY, P-GATE | CPU-throttled long-task measurement |
+| C12 drawer/README | P-INT, P-GATE | Drawer UAT (search, TOC, code) |
+| M10 missing `--kd-*` on 23 pages | P-INT | Per-page `var()`-defined test |
+| M1 box geometry/focus | P-LAY | Layout diff + focus-visible screenshots |
+| M2 form controls | P-LAY, P-PRV | Keyboard UAT of switcher/editor/filter |
+| M3 pointer-events | P-LAY | Overlay rule assertion + click UAT |
+| M4 forced colors/print | P-LAY | Edge forced-colors emulation + print preview |
+| M5 viewport units | P-LAY | 320px mobile check |
+| M6 noise cost | P-ENG, P-LAY | Page-weight delta + paint profile |
+| M7 moiré | P-GATE | 100/150/200% + HiDPI screenshots |
+| M8 demo contamination | P-PRV | Specimen isolation assertion/screenshot |
+| M9 editor desync | P-PRV | Edit → kit/badges/effects update test; reset symmetry |
+| m1–m4 minor | P-LAY | Targeted assertions |
 
 ## Sources
 
-- W3C WCAG 2.2, Understanding 1.4.3 Contrast (Minimum) and 1.4.11 Non-text Contrast; MDN colour-contrast guide (4.5:1 normal text, 3:1 large text and UI components) — https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast — HIGH
-- MDN History API and `popstate`/`pushState` docs (same-origin URL; `pushState` fires no `popstate`; Back/Forward fire it; state serialisation limits) — https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event https://developer.mozilla.org/en-US/docs/Web/API/History/pushState — HIGH
-- MDN `change` event and `HTMLSelectElement` (`change` is not fired for every alteration; programmatic value assignment) — https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement — HIGH
-- Next.js "preventing flash before hydration" and Chrome's dark-mode guidance (inline render-blocking head script sets the theme before first paint; `color-scheme` affects native UI) — https://nextjs.org/docs/app/guides/preventing-flash-before-hydration https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/dark-mode-toggle — HIGH
-- Design-token literature on drift, single source of truth, semantic layers and "raw values leak back" (Figma, zeroheight, USWDS/VA) — https://www.figma.com/resource-library/design-token-architecture/ https://zeroheight.com/blog/when-design-tokens-become-technical-debt/ https://design.va.gov/foundation/design-tokens/ — MEDIUM (industry guidance; the mitigations here are derived from this repo's own gates)
-- Repository inspection on 2026-12-07: `scripts/lib/reader.mjs` (parseHash, reader history, READER_CSS root block), `scripts/lib/render.mjs` (hero nav, root route/seed), `scripts/lib/variants.mjs`, `scripts/lib/components.mjs`, `scripts/lib/artifacts.mjs`, `scripts/lib/validate.mjs`, `scripts/lib/manifest.mjs`, `scripts/lib/html.mjs`, `scripts/lib/markdown.mjs`, `tests` pinning 25 artifacts / 23 pages, `.gitattributes`, `mockups.json` (22 entries, 21 previewable + 1 seed) — HIGH
+- MDN, *filter* CSS property — https://developer.mozilla.org/en-US/docs/Web/CSS/filter (official docs; fetched 2026-12-09) — HIGH
+- MDN, *Layout and the containing block* (fixed/absolute containing block from `filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`/`scale`/`translate`, `contain`, `will-change`, `content-visibility`) — https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_display/Containing_block (fetched 2026-12-09) — HIGH
+- MDN, *mix-blend-mode* (blends with backdrop in the same stacking context; creates a stacking context) — https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode (fetched 2026-12-09) — HIGH
+- W3C WAI, *Understanding SC 2.3.1: Three Flashes or Below Threshold* (no more than three flashes in any 1 s, or below general/red flash thresholds; full-page content must meet it; 341×256 CSS px reference area) — https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html (fetched 2026-12-09) — HIGH
+- W3C, *WCAG 2.2 SC 2.2.2 Pause, Stop, Hide* (mechanism for auto-starting motion lasting > 5 s unless essential) — https://www.w3.org/TR/WCAG22/#pause-stop-hide (standard text, not re-fetched this session) — MEDIUM; confirm with the author
+- MDN, *prefers-reduced-motion* — https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion (standard; known) — HIGH
+- web.dev, animation performance guidance (compositor-friendly `opacity`/`transform`; avoid layout/paint-triggering animations) — https://web.dev/articles/animations-guide (standard guidance, not re-fetched) — MEDIUM
+- Repository inspection (local, 2026-12-09): `scripts/lib/themes.mjs` (`TOKEN_KEYS`, `GRAMMAR`, `checkToken`, `MATRIX`, `checkContrast`, `renderThemeCss`, `THEME_KEY_RE`), `scripts/lib/validate.mjs` (`THEME-01..04` fixed order), `scripts/lib/theme-preview.mjs` + `.test.mjs` (selector-count, KIT_CSS purity, identical-DOM, 16-section order, contrast-last), `scripts/lib/reader.mjs` (fixed dialog, top layer, reduced-motion-guarded transition), `scripts/lib/render.mjs` (viewer z-index 50, toast 60, `backdrop-filter`), `scripts/lib/components.mjs` (filter bar z-index 10), `scripts/lib/variants.mjs` (page-owned `--accent` variables), `scripts/lib/artifacts.mjs` (26 artifacts / 24 HTML), `scripts/lib/byte-baseline.test.mjs` (SHA-256 pins, `KD_RECORD_BASELINE`), `.planning/PROJECT.md`, `.planning/STATE.md`, `AGENTS.md` STACK.md — HIGH for facts about this repo.
 
 ---
-*Pitfalls research for: kracked_designs v1.4 Theme Engine*
-*Researched: 2026-12-07*
+
+*Pitfalls research for: kracked_designs v2.1 Theme Effects*
+*Researched: 2026-12-09*
