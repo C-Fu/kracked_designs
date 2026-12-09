@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
 status: executing
-stopped_at: Completed 38-01-PLAN.md
-last_updated: "2026-12-09T15:43:55.229Z"
+stopped_at: Completed 38-02-PLAN.md
+last_updated: "2026-12-09T16:16:30.123Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 9
-  completed_plans: 7
-  percent: 78
+  completed_plans: 8
+  percent: 89
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 ## Current Position
 
 Phase: 38 (v2.2 Acceptance) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-12-09
 
-Progress: [████████░░] 78%
+Progress: [█████████░] 89%
 
 ## Performance Metrics
 
@@ -107,6 +107,7 @@ Progress: [████████░░] 78%
 | Phase 37 P02 | 8min | 2 tasks | 3 files |
 | Phase 37 P03 | 5min | 3 tasks | 15 files |
 | Phase 38 P01 | 21min | 2 tasks | 1 files |
+| Phase 38 P02 | 12min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -160,6 +161,8 @@ Progress: [████████░░] 78%
 - [Phase 37]: Per-theme curvature authored (cyberpunk 0.5, yumeroom 0.4, telemetry_rack 0.5, plc_hmi 0.3, stratcom 0.35, rackmount 0.4, irix 0.3, imperial 0.05; first_order and all others omitted): the recorded D-01 residual stays byte-identical at first_order_ui/label-on-accent 4.43 over scanlines - no re-record or sign-off needed; stratcom avoids the 0.3 G2 tie with motion — imperial 0.05 and the first_order omission are the user-confirmed residual-preserving path; any D-04-band value there would need a re-recorded residual with explicit human sign-off
 - [Phase 38]: All five deferred UI observations accepted before the record - no byte-moving fix precedes the single re-record — Each row is an ACCEPT with a recorded reason in 38-01-SUMMARY.md; the 38-02 diff must stay attributable to Phases 36-37 only
 - [Phase 38]: Attribution table frozen before the record: 22 changed HTML artifacts plus the index exception, each mapped to Phase 36/37 commits; both JSONs unchanged — D-01: the re-record diff must match the pre-written table exactly; any unattributable hash fails acceptance
+- [Phase 38]: Exactly one KD_RECORD_BASELINE=1 run at HEAD 8c66f61: exit 0, 5 tests / 5 pass; env var cleared in the same shell invocation, no retry — A second run is a phase failure; the single log, exit code and the one-run statement are in 38-02-SUMMARY.md
+- [Phase 38]: The record was reviewed against 38-01's pre-written table, never re-attributed after the fact: all 8 checker invariants PASS — 24 changed lines = 22 artifact hashes + index baseline + sourceCommit; catalogue.json/components.json byte-identical
 
 ### Pending Todos
 
@@ -200,8 +203,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T15:43:54.948Z
-**Stopped at:** Completed 38-01-PLAN.md
+**Last session:** 2026-12-09T16:16:30.108Z
+**Stopped at:** Completed 38-02-PLAN.md
 **Resume file:** None
 
 ### Tooling notes for this machine

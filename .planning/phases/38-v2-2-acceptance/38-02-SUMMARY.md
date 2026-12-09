@@ -257,7 +257,7 @@ Each task was committed atomically:
 
 1. **Task 1: Pre-flight freeze, then the single KD_RECORD_BASELINE=1 run** - `702a6a4` (chore: the fixture re-record + the Phase 38 header note)
 2. **Task 2: Record the reviewed fixture diff in the SUMMARY** - `b471d86` (docs)
-3. **Task 3: Post-record gate snapshot (D-03)** - this commit (docs)
+3. **Task 3: Post-record gate snapshot (D-03)** - `f9793e3` (docs)
 
 **Plan metadata:** the following `docs(38-02): complete ...` commit.
 
@@ -280,3 +280,9 @@ None - plan executed exactly as written. (One scratch-tooling bug in the checker
 ## Issues Encountered
 
 - The first scratch checker run failed invariant 7 because `git diff --numstat` prints `<added>\t<deleted>\t<path>`, not just the two counts. Fixed in the scratch script (`%TEMP%`, not the repo) to parse the counts; re-run to `== ALL 8 INVARIANTS PASS ==`. The SUMMARY pastes only the final run. The recorder was not re-run.
+
+## Self-Check: PASSED
+
+- `38-02-SUMMARY.md`, `scripts/lib/fixtures/artifact-baseline.json` and `scripts/lib/byte-baseline.test.mjs` exist
+- Task commits exist: `702a6a4`, `b471d86`, `f9793e3`
+- Fixture `sourceCommit` = `8c66f61` (the record-time HEAD) and `KD_RECORD_BASELINE` is empty
