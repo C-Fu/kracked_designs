@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
 status: planning
-last_updated: "2026-12-09T06:00:50.636Z"
+last_updated: "2026-12-09T14:38:57.778Z"
 last_activity: 2026-12-09
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,14 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** No active milestone — v2.1 shipped; next milestone to be defined (`/gsd-new-milestone`)
+**Current focus:** v2.2 Unified Themes — roadmap created (Phases 36–38); next is planning Phase 36
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 36 (Unified Vocabulary Migration)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-09 — Milestone v2.2 started
+Status: Roadmap created; ready for Phase 36 planning
+Last activity: 2026-12-09 — v2.2 roadmap created (Phases 36–38)
 
 ## Performance Metrics
 
@@ -134,6 +134,7 @@ Last activity: 2026-12-09 — Milestone v2.2 started
 - [Phase 35]: D-01 proof implemented literally; it leaves one shipped pair below AA (first_order_ui/label-on-accent 4.43 < 4.5) - recorded and pinned, not re-thresholded. Cap-max limit 2.03:1 on 17/21 themes recorded. — No cap, threshold, theme or pair may be changed (plan prohibitions + sourceCommit-only baseline), so the measured residual is the honest record.
 - [Phase 35]: Reduce effects ships on the preview only: presence attribute, one factor (0.35), pause + dim, no persistence. theme-preview.html is the only artifact that moved. — UI-SPEC D-02 locks; the preview is the only artifact excluded from the hashed baseline, keeping the re-record sourceCommit-only.
 - [Phase 35]: v2.1 accepted on recorded evidence: sourceCommit-only re-record, full green gate (595 tests), 13-row UAT over plain HTTP (12 PASS, 1 human_needed for fullscreen), one pinned D-01 residual. — SourceCommit-only baseline rule plus per-pair contrast honesty; the residual and the fullscreen environment limit are recorded rather than waived.
+- **v2.2 roadmap** (Phases 36–38, coarse, user-coalesced): unified vocabulary migration as one phase of three plans (M1 page token blocks emitted everywhere → M2 reader palette delete + rename → M3 variants→components→render renames + legacy block deletions + final grep gate; each step self-consistent at `generate --check` 26/26 with `catalogue.json`/`components.json` byte-identical, byte-baseline excluded while expected red) → CRT curvature (validated capped `crt.curvature` painted on `html::after`, overlay-source/contrast-proof integration, preview row + demo, cap tuning with residual sign-off) → v2.2 acceptance (full gate, browser UAT, exactly one attributed `KD_RECORD_BASELINE=1` re-record with byte-regression review). Rename by role, not by name; no alias layer. Phase numbering continues from v2.1 (starts at 36).
 
 ### Pending Todos
 
@@ -174,8 +175,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T03:30:00.000Z
-**Stopped at:** Milestone v2.1 closed and archived; awaiting next milestone
+**Last session:** 2026-12-09T14:38:57.778Z
+**Stopped at:** v2.2 roadmap created (Phases 36–38); Phase 36 not yet planned
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -189,4 +190,4 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 36 (Unified Vocabulary Migration) with `/gsd-plan-phase 36`
