@@ -1,63 +1,38 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.0 — Completion",
+  "milestone": "v2.1 — Theme Effects",
   "phases": [
     {
-      "number": "21",
-      "name": "Reference Comparison & CMP Backfill",
-      "status": "pending"
+      "number": "31",
+      "name": "Effect Vocabulary & Validation",
+      "status": "complete"
     },
     {
-      "number": "22",
-      "name": "Component Extras",
-      "status": "in_progress"
+      "number": "32",
+      "name": "Effect Declarations, Base Layer & Preview Surfaces",
+      "status": "complete"
     },
     {
-      "number": "23",
-      "name": "Reader TOC & In-README Search",
-      "status": "pending"
+      "number": "33",
+      "name": "Page Application Wiring",
+      "status": "complete"
     },
     {
-      "number": "24",
-      "name": "Live Token Editor",
-      "status": "pending"
+      "number": "34",
+      "name": "Author Effects for All 21 Themes",
+      "status": "complete"
     },
     {
-      "number": "25",
-      "name": "Broader CommonMark",
-      "status": "pending"
-    },
-    {
-      "number": "26",
-      "name": "URL-Synced Components Filter",
-      "status": "pending"
-    },
-    {
-      "number": "27",
-      "name": "Prompt-Formula Helper",
-      "status": "pending"
-    },
-    {
-      "number": "28",
-      "name": "Root Forward Link",
-      "status": "pending"
-    },
-    {
-      "number": "29",
-      "name": "Shared Back-Link & Tap-Target Polish",
-      "status": "pending"
-    },
-    {
-      "number": "30",
-      "name": "v2.0 Acceptance",
+      "number": "35",
+      "name": "Safety Proofs & Acceptance",
       "status": "pending"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 7 of 10 · 0% · executing"
+    "reason": "Phase 5 of 5 · 79% · executing"
   },
-  "updated_at": "2026-12-08T02:48:06.727Z"
+  "updated_at": "2026-12-09T01:06:27.239Z"
 }

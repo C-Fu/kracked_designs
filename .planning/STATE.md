@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Theme Effects
-status: ready_to_plan
-stopped_at: Phase 35 context gathered
-last_updated: "2026-12-08T18:54:37.704Z"
-last_activity: 2026-12-08 -- Phase 31 planning complete
+status: executing
+stopped_at: Completed 35-01-PLAN.md
+last_updated: "2026-12-09T02:42:14.327Z"
+last_activity: 2026-12-09
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 2
-  completed_plans: 0
-  percent: 80
+  total_plans: 14
+  completed_plans: 12
+  percent: 86
 ---
 
 # Project State
@@ -21,13 +21,13 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** v2.1 Theme Effects (Phases 31–35) — roadmap created; next is planning Phase 31
+**Current focus:** Phase 35 — Safety Proofs & Acceptance
 
 ## Current Position
 
-Phase: 35 of 5 (safety proofs acceptance)
-Plan: Not started
-Status: Ready to plan
+Phase: 35 (Safety Proofs & Acceptance) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 Last activity: 2026-12-09
 
 ## Performance Metrics
@@ -94,6 +94,7 @@ Last activity: 2026-12-09
 |------|----------|-------|-------|
 | Phase 29 P01 | 18min | 2 tasks | 32 files |
 | Phase 29 P02 | 25min | 2 tasks | 3 files |
+| Phase 35 P01 | 45min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -128,6 +129,7 @@ Last activity: 2026-12-09
 - **v1.4 roadmap** (Phases 16–20, coarse): engine (`THEME-09`) → data (`THEME-08`) → preview (`THEME-11`) → route (`THEME-12`) → gate (`THEME-10`). The contrast matrix is settled in Phase 16 before the 21 themes are authored; routing/history is the highest-risk phase; the preview is standalone (no reader integration), uses a page-private `parseThemeHash` (the shared `parseHash` is never extended), `--kd-*` kit-scoped tokens, local font stacks only, push per switch, a blocking contrast gate with named exemptions, and canonicalises an unknown cold key.
 - **v2.0 roadmap** (Phases 21–30, dependency-ordered, user-approved grouping): reference comparison + CMP backfill → component extras (`llms.txt`, contrast badges) → reader TOC/search → live token editor → broader CommonMark → URL-synced components filter → prompt-formula helper → root forward link → shared back-link/tap-target polish → v2.0 acceptance. Polish/acceptance phases carry no requirement ids; `catalogue.json` + `components.json` byte-identity is the regression proof carried through every phase.
 - **v2.1 roadmap** (Phases 31–35, coarse, byte-gated order from research): effect vocabulary + validation (∅ artifact delta) → declaration renderer + `EFFECTS_CSS` base layer + preview surfaces (`theme-preview.html` only) → page application wiring (∅, proves inert) → author effects for all 21 themes (the one byte-moving event: exactly 24 HTML artifacts; `catalogue.json`/`components.json` byte-identical) → safety proofs & acceptance (composited worst-case contrast, "Reduce effects" pause control, no-`prefers-reduced-motion` grep pin, determinism, `sourceCommit`-only baseline diff). Effects use the `--kdfx-` namespace with complete per-theme blocks; caps are exported and shared with the legibility test; the reduced-motion deviation is accepted and mitigated by caps + pause control.
+- [Phase 35]: D-01 proof implemented literally; it leaves one shipped pair below AA (first_order_ui/label-on-accent 4.43 < 4.5) - recorded and pinned, not re-thresholded. Cap-max limit 2.03:1 on 17/21 themes recorded. — No cap, threshold, theme or pair may be changed (plan prohibitions + sourceCommit-only baseline), so the measured residual is the honest record.
 
 ### Pending Todos
 
@@ -164,9 +166,9 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Session Continuity
 
-**Last session:** 2026-12-08T18:54:37.693Z
-**Stopped at:** Phase 35 context gathered
-**Resume file:** .planning/phases/35-safety-proofs-acceptance/35-CONTEXT.md
+**Last session:** 2026-12-09T02:42:14.272Z
+**Stopped at:** Completed 35-01-PLAN.md
+**Resume file:** None
 
 ### Tooling notes for this machine
 
