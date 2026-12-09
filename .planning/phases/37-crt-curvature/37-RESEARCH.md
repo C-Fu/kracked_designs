@@ -484,24 +484,26 @@ The panel consumes `var(--kdfx-curvature-*)` so it repaints on theme switch with
 | A5 | Demo panel consumes the real vars 1:1 (no scale factor) | Code Examples | If invisible in the demo, a documented demo-only scale is the discretion fallback |
 | A6 | `html::after` (last child of html) paints above `body::before/after` at equal z-index | Architecture Patterns | If tree order differs in a browser, curvature could sit under grain/vignette; UAT checks |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Final cap and authoring values**
+> All four are resolved by the Phase 37 plans; resolutions inline.
+
+1. **Final cap and authoring values** - RESOLVED: cap `{radiusPx:32, shadeAlpha:0.1, highlightAlpha:0.04}`; conservative authoring (`imperial_ui` 0.05, `first_order_ui` 0) explicitly confirmed by the user so the recorded residual stays byte-identical. See 37-01/37-03.
    - What we know: at `{0.1, 0.04}` with A3, G1-G8 pass and the contrast residual stays exactly `first_order_ui/label-on-accent 4.43`. With D-04-range values on `first_order_ui`/`imperial_ui`, the residual grows to two pairs (measured `4.14` and `4.37` at `{0.1, 0.04}`).
    - What's unclear: whether the user prefers a visually stronger rim with a re-recorded residual (sign-off) or an unchanged residual with `imperial_ui`/`first_order_ui` near 0.
    - Recommendation: plan the cap as a tunable constant, land the conservative value, and include an explicit residual decision step; if D-04-range values are mandated for all CRT themes, budget for the sign-off.
 
-2. **Cap shape vs `CAP_VAR`/`capLabel`**
+2. **Cap shape vs `CAP_VAR`/`capLabel`** - RESOLVED: generic key-driven `capLabel` formatting preserving today's exact strings plus dedicated `CURVATURE_CAP_VARS` entries pinning each magnitude exactly once (37-01/37-03).
    - What we know: `capLabel` and G7's `CAP_VAR` were written for one-key caps.
    - What's unclear: whether to restructure `CAP_VAR` entries or add dedicated assertions.
    - Recommendation: generic key-driven formatting in `capLabel` (preserving today's exact strings) and a small structured `CAP_VAR` extension; pin each curvature magnitude exactly once.
 
-3. **Caption updater mechanism**
+3. **Caption updater mechanism** - RESOLVED: bake `KD_CURVATURE` from `curvaturePaint` and add one `updateCurvature(next)` call in `apply`; the deviation from the literal D-03 wording is recorded in 37-02.
    - What we know: `KD_EFFECTS` carries formatted strengths only.
    - What's unclear: whether D-03's "updates from KD_EFFECTS" permits a second baked map.
    - Recommendation: bake `KD_CURVATURE` from `curvaturePaint` and add one `updateCurvature(next)` call in `apply`; document the deviation from the literal D-03 wording, or ask during planning.
 
-4. **Ancestor ban scope**
+4. **Ancestor ban scope** - RESOLVED: extend `CONTAINING_BLOCK_MAKER` with `mask`/`clip-path` and scope the `overflow` check to fixed-UI ancestors (37-03).
    - What we know: `mask`/`clip-path` are not banned today; `overflow` is not checked.
    - Recommendation: extend the ban regexes in the same plan as the purity test; scope `overflow` to fixed-UI ancestors to avoid false positives.
 
