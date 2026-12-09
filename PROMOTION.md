@@ -16,13 +16,13 @@ commit is not ready.
 The planned row's `id` is the future folder name (`submarine_sonar_ui` ->
 `submarine_sonar_ui/`). Work top to bottom:
 
-1. **Author the mockup** at `<id>_ui/index.html` to the house floor
+1. **Author the mockup** at `<id>/index.html` to the house floor
    (self-contained, iframe-safe, no relative assets).
 2. **Scaffold the README** (the folder is not in `mockups.json` yet, so
    this is theme mode):
 
    ```sh
-   node scripts/catalog.mjs scaffold --folder <id>_ui --title "<Title>" --reconstructed --prompt "<the prompt>"
+   node scripts/catalog.mjs scaffold --folder <id> --title "<Title>" --reconstructed --prompt "<the prompt>"
    ```
 
    Use `--verbatim` (or `--prompt-file <path>`) when the prompt is exact.
@@ -32,7 +32,7 @@ The planned row's `id` is the future folder name (`submarine_sonar_ui` ->
    existing folder/id):
 
    ```sh
-   node scripts/catalog.mjs add --folder <id>_ui --title "<Title>" --reconstructed --prompt "<the prompt>" --palette "#RRGGBB,#RRGGBB,..."
+   node scripts/catalog.mjs add --folder <id> --title "<Title>" --reconstructed --prompt "<the prompt>" --palette "#RRGGBB,#RRGGBB,..."
    ```
 
 4. **Author the `themes.json` token set**: all ten tokens (`background`,
