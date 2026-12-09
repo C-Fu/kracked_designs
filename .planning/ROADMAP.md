@@ -186,7 +186,10 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
   3. Determinism is proven at the acceptance head: the 26 artifacts render identically twice and under fully reversed key order, LF only
   4. Browser UAT over plain HTTP passes on the real surfaces: a light-theme drawer/sticky filter/viewer, curvature at high and low strength at 320px and 1280px on a dark and a light theme, the Reduce effects control, and a clean console
   5. All four v2.2 requirements (THEME-13, THEME-16, THEME-17, EFFECT-07) are traced to recorded evidence, with the coverage table complete (4/4, no orphans)
-**Plans**: TBD
+**Plans**: 3 plans
+- [ ] 38-01-PLAN.md - Pre-record gate snapshot, attribution table and deferred-observations disposition
+- [ ] 38-02-PLAN.md - The single attributed baseline re-record, reviewed fixture diff and post-record snapshot
+- [ ] 38-03-PLAN.md - Nine-row browser UAT, console roll-up and 4/4 requirement traceability
 
 ## Coverage
 
@@ -209,4 +212,4 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 36. Unified Vocabulary Migration | 3/3 | Complete   | 2026-12-09 |
 | 37. CRT Curvature | 3/3 | Complete   | 2026-12-09 |
-| 38. v2.2 Acceptance | 0/0 | Not started | - |
+| 38. v2.2 Acceptance | 0/3 | Not started | - |
