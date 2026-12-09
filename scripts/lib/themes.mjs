@@ -862,6 +862,92 @@ export function contrastRatio(a, b) {
 }
 
 /**
+ * The four painted overlay sources in fixed paint order - html::before
+ * scanlines, body::before bloom, body::after grain, body::after vignette -
+ * each `{ name, r, g, b, a }` where `a` is the resolved strength times its
+ * EFFECT_CAPS alpha: the exact cap-mapped formula renderEffectDeclarations
+ * paints. Inactive families contribute alpha 0.
+ */
+export function effectOverlaySources(tokens) {
+  const resolved = resolveEffects('overlay', tokens.effects);
+  const source = (name, token, strength, cap) => {
+    const { r, g, b } = hexToRgb(tokens[token]);
+    return { name, r, g, b, a: round2(strength * cap) };
+  };
+  return [
+    source('scanlines', 'background', resolved.crt.scanlines, EFFECT_CAPS['crt.scanlines'].alpha),
+    source('bloom', 'accent', resolved.crt.bloom, EFFECT_CAPS['crt.bloom'].alpha),
+    source('grain', 'text', resolved.grain.noise, EFFECT_CAPS['grain.noise'].alpha),
+    source('vignette', 'background', resolved.grain.vignette, EFFECT_CAPS['grain.vignette'].alpha),
+  ];
+}
+
+/**
+ * Composite one overlay source over an opaque background with sRGB source-over
+ * (per-channel 8-bit rounding, matching the browser) and re-serialise it as a
+ * lowercase 6-digit hex string. Throws on a malformed background.
+ */
+export function compositeOver(overlay, backgroundHex) {
+  const background = hexToRgb(backgroundHex);
+  const mix = (fg, bg) => Math.round(fg * overlay.a + bg * (1 - overlay.a));
+  const channels = [mix(overlay.r, background.r), mix(overlay.g, background.g), mix(overlay.b, background.b)];
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * The worst non-empty subset of the overlay stack over one MATRIX pair's
+ * background: every subset composited in paint order, the minimum of
+ * `round2(contrastRatio(text, composited))` returned with the subset that
+ * produced it.
+ */
+export function worstCaseContrast(tokens, pair) {
+  const sources = effectOverlaySources(tokens);
+  let worst = null;
+  for (let mask = 1; mask < 1 << sources.length; mask++) {
+    const selected = sources.filter((source, index) => mask & (1 << index));
+    let composited = tokens[pair.bg];
+    for (const overlay of selected) composited = compositeOver(overlay, composited);
+    const ratio = round2(contrastRatio(tokens[pair.fg], composited));
+    if (worst === null || ratio < worst.ratio) {
+      worst = {
+        pair: pair.id,
+        ratio,
+        minRatio: pair.minRatio,
+        overlays: selected.map((source) => source.name),
+        background: composited,
+      };
+    }
+  }
+  return worst;
+}
+
+/**
+ * Check one theme's tokens against MATRIX under the worst-case overlay
+ * composite. Findings in MATRIX order; `[]` means every pair still meets its
+ * own minRatio (the gate's `round2(ratio) < minRatio` discipline).
+ */
+export function checkCompositedContrast(themeKey, tokens, options = {}) {
+  const matrix = options.matrix ?? MATRIX;
+  const findings = [];
+  for (const pair of matrix) {
+    const worst = worstCaseContrast(tokens, pair);
+    if (worst.ratio < pair.minRatio) {
+      findings.push({
+        code: 'composited-contrast-fail',
+        theme: themeKey,
+        pair: worst.pair,
+        role: pair.role,
+        ratio: worst.ratio,
+        minRatio: pair.minRatio,
+        overlays: worst.overlays,
+        message: `theme "${themeKey}" pair "${worst.pair}" (${pair.role}): worst-case overlay ${worst.overlays.join('+')} gives ${worst.ratio}:1, below ${pair.minRatio}:1`,
+      });
+    }
+  }
+  return findings;
+}
+
+/**
  * Check one theme's tokens against the contrast matrix.
  * Returns findings in MATRIX order followed by exemption findings in
  * exemption order; `[]` means every pair passes or is exactly exempted.
