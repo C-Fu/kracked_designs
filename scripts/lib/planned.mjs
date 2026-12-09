@@ -89,8 +89,8 @@ function checkString(value, label, field) {
 
 /**
  * Validate the planned-themes.json shape: exact key sets, the pinned schema
- * version and per-row field grammars, then duplicate order (PLAN-01) and
- * duplicate id (PLAN-03) across rows. Never touches disk.
+ * version and per-row field grammars, then duplicate id (PLAN-03) and
+ * duplicate order (PLAN-01) across rows. Never touches disk.
  * Returns true on success; throws PlannedError on the first violation.
  */
 export function validatePlannedShape(plannedFile) {
@@ -152,10 +152,6 @@ export function validatePlannedShape(plannedFile) {
     if (typeof row.order !== 'number' || !Number.isFinite(row.order)) {
       throw invalid(`${label}: "order" must be a finite number`);
     }
-    if (seenOrders.has(row.order)) {
-      throw invalid(`${label}: duplicate order ${row.order}`);
-    }
-    seenOrders.add(row.order);
     if (seenIds.has(row.id)) {
       throw new PlannedError(
         PLANNED_CODES.duplicateId,
@@ -164,6 +160,10 @@ export function validatePlannedShape(plannedFile) {
       );
     }
     seenIds.add(row.id);
+    if (seenOrders.has(row.order)) {
+      throw invalid(`${label}: duplicate order ${row.order}`);
+    }
+    seenOrders.add(row.order);
   });
   return true;
 }
