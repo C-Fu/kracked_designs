@@ -208,5 +208,5 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 36. Unified Vocabulary Migration | 3/3 | Complete   | 2026-12-09 |
-| 37. CRT Curvature | 1/3 | In Progress|  |
+| 37. CRT Curvature | 2/3 | In Progress|  |
 | 38. v2.2 Acceptance | 0/0 | Not started | - |

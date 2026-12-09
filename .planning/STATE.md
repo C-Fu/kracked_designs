@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
 status: executing
-stopped_at: Completed 37-01-PLAN.md
-last_updated: "2026-12-09T12:06:50.826Z"
+stopped_at: Completed 37-02-PLAN.md
+last_updated: "2026-12-09T12:27:08.183Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 5
+  percent: 83
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 ## Current Position
 
 Phase: 37 (CRT Curvature) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-12-09
 
-Progress: [███████░░░] 67%
+Progress: [████████░░] 83%
 
 ## Performance Metrics
 
@@ -104,6 +104,7 @@ Progress: [███████░░░] 67%
 | Phase 36 P02 | 10min | 2 tasks | 25 files |
 | Phase 36 P03 | 25min | 3 tasks | 39 files |
 | Phase 37 P01 | 6min | 2 tasks | 29 files |
+| Phase 37 P02 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -153,6 +154,7 @@ Progress: [███████░░░] 67%
 - [Phase 37]: curvature shade RGB = theme background darkened 50% toward black (CURVATURE_DARKEN), 8-bit single rounding - never the raw background — raw background would be invisible on light themes (D-01)
 - [Phase 37]: the contrast model's curvature pair reuses curvaturePaint, so painted and modelled values cannot drift — one derivation, two consumers (37-RESEARCH anti-drift rule)
 - [Phase 37]: no per-theme curvature authored in 37-01 (that is 37-03): every curvature alpha is 0, so D01_RECORDED_RESIDUAL stays byte-identical — residual changes require explicit human sign-off
+- [Phase 37]: The curvature caption is baked from a second map KD_CURVATURE built by curvaturePaint, not from KD_EFFECTS (formatted strengths only) - resolves the D-03 wording inside CONTEXT discretion; one apply still updates strip and caption — Re-implementing the paint formula in the page would let the display drift after tuning
 
 ### Pending Todos
 
@@ -193,8 +195,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T12:06:50.812Z
-**Stopped at:** Completed 37-01-PLAN.md
+**Last session:** 2026-12-09T12:27:08.169Z
+**Stopped at:** Completed 37-02-PLAN.md
 **Resume file:** None
 
 ### Tooling notes for this machine
