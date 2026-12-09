@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   PLANNED_CODES,
@@ -14,6 +16,7 @@ import {
   validatePlannedFile,
   validatePlannedShape,
 } from './planned.mjs';
+import { liveThemeFolders } from './themes.mjs';
 
 /** Minimal valid row, overridable per test. */
 function row(overrides = {}) {
@@ -343,4 +346,97 @@ test('plannedEntries breaks a cross-source order tie by id, deterministically', 
   const manifest = manifestWith(entry({ id: 'a_ui', folder: 'a_ui', order: 5 }));
   const file = plannedFile(row({ id: 'b_ui', order: 5 }));
   assert.deepEqual(plannedEntries(manifest, file).map((item) => item.id), ['a_ui', 'b_ui']);
+});
+
+// ─── Real-tree acceptance ────────────────────────────────────────────────────
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+
+/** The 16 pinned concepts in build order - a typo'd id fails here, not just FOLDER_RE. */
+const REQUIRED_IDS = [
+  'submarine_sonar_ui',
+  'mission_control_ui',
+  'nuclear_control_ui',
+  'air_traffic_ui',
+  'trading_terminal_ui',
+  'icu_monitor_ui',
+  'synth_hardware_ui',
+  'drum_machine_ui',
+  'watchmaker_ui',
+  'coffee_bar_ui',
+  'bookshop_ui',
+  'botanical_ui',
+  'system7_ui',
+  'evangelion_ui',
+  'steampunk_ui',
+  'art_deco_ui',
+];
+
+test('the shipped planned-themes.json holds exactly the 16 pinned concepts', async () => {
+  const file = await loadPlanned(root);
+  assert.equal(file.planned.length, 16);
+  assert.deepEqual(file.planned.map((r) => r.id).sort(), [...REQUIRED_IDS].sort());
+  assert.deepEqual(file.planned.map((r) => r.order), Array.from({ length: 16 }, (_, i) => i + 1));
+});
+
+test('no planned row stores a status and the raw file is BOM-free LF ending in one newline', async () => {
+  const file = await loadPlanned(root);
+  for (const r of file.planned) {
+    assert.ok(!Object.prototype.hasOwnProperty.call(r, 'status'), `${r.id} stores a status`);
+  }
+  const raw = await readFile(join(root, 'planned-themes.json'), 'utf8');
+  assert.ok(!raw.includes('\r'));
+  assert.ok(raw.endsWith('\n') && !raw.endsWith('\n\n'));
+  assert.notEqual(raw.charCodeAt(0), 0xfeff);
+});
+
+test('validatePlannedFile passes on the shipped file and the shipped manifest', async () => {
+  const file = await loadPlanned(root);
+  assert.equal(validatePlannedFile(file, realManifest), true);
+});
+
+test('no planned id is a manifest folder or an existing _ui folder on disk', async () => {
+  const file = await loadPlanned(root);
+  const folders = new Set(realManifest.mockups.map((e) => e.folder));
+  for (const r of file.planned) {
+    assert.ok(!folders.has(r.id), `${r.id} is already a manifest folder`);
+    const exists = await access(join(root, r.id)).then(
+      () => true,
+      () => false,
+    );
+    assert.equal(exists, false, `${r.id}/ exists on disk`);
+  }
+});
+
+test('plannedEntries returns the 17-item shelf with the seed exactly once', async () => {
+  const file = await loadPlanned(root);
+  const items = plannedEntries(realManifest, file);
+  assert.equal(items.length, 17);
+  const seeds = items.filter((item) => item.id === 'abstract_brutalist_ui');
+  assert.equal(seeds.length, 1);
+  assert.equal(seeds[0].status, 'Seeded');
+  for (const item of items) {
+    if (item.id === 'abstract_brutalist_ui') continue;
+    assert.equal(item.status, 'Planned', `${item.id} should be Planned`);
+  }
+  const sorted = [...items].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  assert.deepEqual(items.map((item) => item.id), sorted.map((item) => item.id));
+  assert.equal(items[items.length - 1].id, 'abstract_brutalist_ui');
+});
+
+test('PLAN-02 fires on exactly the folders liveThemeFolders(manifest) calls live', async () => {
+  const live = new Set(liveThemeFolders(realManifest));
+  for (const e of realManifest.mockups) {
+    const file = plannedFile(row({ id: e.folder }));
+    if (live.has(e.folder)) {
+      assert.throws(() => validatePlannedFile(file, realManifest), throwsWith(PLANNED_CODES.liveOverlap, e.folder));
+    } else if (e.status === 'seed') {
+      assert.throws(() => validatePlannedFile(file, realManifest), throwsWith(PLANNED_CODES.seedOverlap, e.folder));
+    } else {
+      assert.equal(validatePlannedFile(file, realManifest), true);
+    }
+  }
+  const shipped = await loadPlanned(root);
+  for (const r of shipped.planned) assert.ok(!live.has(r.id), `${r.id} overlaps a live folder`);
 });

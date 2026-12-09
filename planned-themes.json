@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "planned": [
+    {
+      "id": "submarine_sonar_ui",
+      "title": "Submarine Sonar Console",
+      "subtitle": "Passive sonar room: broadband waterfall, bearing scope, contact tracker and fire-control panel on phosphor black.",
+      "density": "enterprise",
+      "tags": [
+        "naval",
+        "sonar",
+        "console"
+      ],
+      "palette": [
+        "#050708",
+        "#0E1A16",
+        "#35FF9E",
+        "#FFB000"
+      ],
+      "order": 1
+    },
+    {
+      "id": "mission_control_ui",
+      "title": "Mission Control Room",
+      "subtitle": "NASA-style flight control: front-screen ground track, mission clock, GO/NO-GO poll, telemetry and voice loops.",
+      "density": "enterprise",
+      "tags": [
+        "spaceflight",
+        "mission-control",
+        "telemetry"
+      ],
+      "palette": [
+        "#0A0E14",
+        "#1B2733",
+        "#4FC3F7",
+        "#FF5A36"
+      ],
+      "order": 2
+    },
+    {
+      "id": "nuclear_control_ui",
+      "title": "Nuclear Plant Control Room",
+      "subtitle": "Reactor control room: core map with control rods, power gauge, SCRAM, annunciator matrix and strip-chart trends.",
+      "density": "enterprise",
+      "tags": [
+        "industrial",
+        "reactor",
+        "control-room"
+      ],
+      "palette": [
+        "#0B0D0C",
+        "#1C221E",
+        "#7CFF6B",
+        "#FFB300"
+      ],
+      "order": 3
+    },
+    {
+      "id": "air_traffic_ui",
+      "title": "En-Route ATC Radar Scope",
+      "subtitle": "En-route controller workstation: radar scope with data blocks, paper flight strips, conflict alerts and Zulu clock.",
+      "density": "enterprise",
+      "tags": [
+        "aviation",
+        "radar",
+        "atc"
+      ],
+      "palette": [
+        "#04090B",
+        "#0A1A14",
+        "#59FFA0",
+        "#FFC24B"
+      ],
+      "order": 4
+    },
+    {
+      "id": "trading_terminal_ui",
+      "title": "Trading Terminal",
+      "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",
+      "density": "enterprise",
+      "tags": [
+        "finance",
+        "market",
+        "terminal"
+      ],
+      "palette": [
+        "#050505",
+        "#101410",
+        "#2BD96B",
+        "#FF4D4D",
+        "#FFB000"
+      ],
+      "order": 5
+    },
+    {
+      "id": "icu_monitor_ui",
+      "title": "ICU Patient Monitor",
+      "subtitle": "Bedside multiparameter monitor: ECG, SpO2 and respiration waveforms, large numerics, alarm limits and trends.",
+      "density": "enterprise",
+      "tags": [
+        "medical",
+        "monitor",
+        "waveform"
+      ],
+      "palette": [
+        "#000000",
+        "#14181C",
+        "#35E06A",
+        "#38BDF8",
+        "#FACC15",
+        "#FF3B30"
+      ],
+      "order": 6
+    },
+    {
+      "id": "synth_hardware_ui",
+      "title": "Analog Synth Panel",
+      "subtitle": "Hardware analogue synth front panel: oscillators, filter, envelopes, patch bay, keyboard and a small oscilloscope.",
+      "density": "enterprise",
+      "tags": [
+        "audio",
+        "synthesizer",
+        "hardware"
+      ],
+      "palette": [
+        "#F2EDE3",
+        "#1A1A1A",
+        "#E8542F",
+        "#F5A623"
+      ],
+      "order": 7
+    },
+    {
+      "id": "drum_machine_ui",
+      "title": "TR-Style Drum Machine",
+      "subtitle": "808/909-inspired rhythm composer: 16-step grid across 12 voices, transport, accent track and a pattern bank.",
+      "density": "enterprise",
+      "tags": [
+        "audio",
+        "sequencer",
+        "drum-machine"
+      ],
+      "palette": [
+        "#1C1C1C",
+        "#2E2E2E",
+        "#FF5A36",
+        "#F7C948"
+      ],
+      "order": 8
+    },
+    {
+      "id": "watchmaker_ui",
+      "title": "Watchmaker's Atelier",
+      "subtitle": "Watchmaker's atelier: hero watch face, exploded movement, caliber specs, parts catalogue and service tickets.",
+      "density": "consumer",
+      "tags": [
+        "craft",
+        "horology",
+        "atelier"
+      ],
+      "palette": [
+        "#F4EFE6",
+        "#2B2118",
+        "#B08D57",
+        "#1F3A34"
+      ],
+      "order": 9
+    },
+    {
+      "id": "coffee_bar_ui",
+      "title": "Coffee Bar",
+      "subtitle": "Cafe ordering interface: menu board, drink cards, customization sheet, order ticket and a status tracker.",
+      "density": "consumer",
+      "tags": [
+        "food",
+        "cafe",
+        "ordering"
+      ],
+      "palette": [
+        "#F6EFE4",
+        "#3B2A20",
+        "#C96F4A",
+        "#7A8B63"
+      ],
+      "order": 10
+    },
+    {
+      "id": "bookshop_ui",
+      "title": "Independent Bookshop",
+      "subtitle": "Indie bookshop storefront: staff pick hero, typographic book grid, genre shelves, detail panel and basket.",
+      "density": "consumer",
+      "tags": [
+        "retail",
+        "books",
+        "editorial"
+      ],
+      "palette": [
+        "#F7F1E5",
+        "#4A1F24",
+        "#2F4A3A",
+        "#C7A76A"
+      ],
+      "order": 11
+    },
+    {
+      "id": "botanical_ui",
+      "title": "Plant Care Companion",
+      "subtitle": "Plant-care companion: collection grid, care tasks, watering calendar, light conditions and species encyclopedia.",
+      "density": "consumer",
+      "tags": [
+        "nature",
+        "plants",
+        "app"
+      ],
+      "palette": [
+        "#F3EFE3",
+        "#2F4A32",
+        "#B4654A",
+        "#9CAF88"
+      ],
+      "order": 12
+    },
+    {
+      "id": "system7_ui",
+      "title": "System 7 Desktop",
+      "subtitle": "Classic Mac System 7 desktop: menu bar, draggable Finder windows, dialogs and a control panel.",
+      "density": "consumer",
+      "tags": [
+        "retro",
+        "desktop",
+        "macintosh"
+      ],
+      "palette": [
+        "#FFFFFF",
+        "#000000",
+        "#A8A8A8",
+        "#3F48CC"
+      ],
+      "order": 13
+    },
+    {
+      "id": "evangelion_ui",
+      "title": "NERV Command Console",
+      "subtitle": "NERV operations console: MAGI triad, sync ratio, EVA status, umbilical timer, target map and launch sequence.",
+      "density": "enterprise",
+      "tags": [
+        "anime",
+        "mecha",
+        "command"
+      ],
+      "palette": [
+        "#000000",
+        "#0D0D0D",
+        "#FF6E1E",
+        "#41BB42"
+      ],
+      "order": 14
+    },
+    {
+      "id": "steampunk_ui",
+      "title": "Steampunk Instrument Console",
+      "subtitle": "Victorian brass-and-copper instrument cabinet: needle gauges, lever bank, rotating gears and engraved plaques.",
+      "density": "consumer",
+      "tags": [
+        "victorian",
+        "steampunk",
+        "instruments"
+      ],
+      "palette": [
+        "#2A211B",
+        "#B08D57",
+        "#7A4B2A",
+        "#2F5D5A"
+      ],
+      "order": 15
+    },
+    {
+      "id": "art_deco_ui",
+      "title": "Art-Deco Editorial",
+      "subtitle": "Art-deco editorial page: ornamental hero frame, masthead, pull quotes and a geometric gallery.",
+      "density": "consumer",
+      "tags": [
+        "editorial",
+        "deco",
+        "luxury"
+      ],
+      "palette": [
+        "#101010",
+        "#F2E8D5",
+        "#C9A227",
+        "#1F3D2B"
+      ],
+      "order": 16
+    }
+  ]
+}
