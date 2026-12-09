@@ -385,7 +385,7 @@ function deepFreeze(value) {
   return value;
 }
 
-/** The effect schema as data: 4 families, 9 fields, in contract order. */
+/** The effect schema as data: 4 families, 10 fields, in contract order. */
 export const EFFECT_SPEC = deepFreeze({
   box: {
     style: { kind: 'enum', values: ['hard', 'soft', 'bevel'], default: 'soft' },
@@ -395,6 +395,7 @@ export const EFFECT_SPEC = deepFreeze({
     scanlines: { kind: 'strength', default: 0, cap: { alpha: 0.15 } },
     glow: { kind: 'strength', default: 0, cap: { blurPx: 10 } },
     bloom: { kind: 'strength', default: 0, cap: { alpha: 0.1 } },
+    curvature: { kind: 'strength', default: 0, cap: { radiusPx: 32, shadeAlpha: 0.1, highlightAlpha: 0.04 } },
   },
   grain: {
     noise: { kind: 'strength', default: 0, cap: { alpha: 0.08 } },
@@ -645,6 +646,33 @@ const EFFECT_REBAKED_TOKENS = Object.freeze([
 ]);
 
 /**
+ * The fraction toward black applied to the theme background for the curvature
+ * shade - never the raw background, which would be invisible on light themes.
+ */
+export const CURVATURE_DARKEN = 0.5;
+
+/**
+ * The one curvature paint derivation: both renderEffectDeclarations (the CSS
+ * text) and effectOverlaySources (the contrast model) read this result, so the
+ * painted values and the modelled maximum alphas cannot drift. `strength` is an
+ * already-resolved, validated crt.curvature value.
+ */
+export function curvaturePaint(tokens, strength) {
+  const cap = EFFECT_CAPS['crt.curvature'];
+  const background = hexToRgb(tokens.background);
+  return {
+    radiusPx: round2(strength * cap.radiusPx),
+    shade: {
+      r: Math.round(background.r * (1 - CURVATURE_DARKEN)),
+      g: Math.round(background.g * (1 - CURVATURE_DARKEN)),
+      b: Math.round(background.b * (1 - CURVATURE_DARKEN)),
+      a: round2(strength * cap.shadeAlpha),
+    },
+    highlight: { r: 255, g: 255, b: 255, a: round2(strength * cap.highlightAlpha) },
+  };
+}
+
+/**
  * Render one theme's `--kdfx-*` declarations, in EFFECT_PATHS order.
  * Pure over its parameters: values come from resolveEffects and the frozen
  * EFFECT_* tables, never from Object.keys of authored data.
@@ -689,21 +717,29 @@ export function renderEffectDeclarations(themeKey, effects, tokens) {
     };`,
   );
   lines.push(`  --kdfx-motion-name: ${motion.intensity === 0 ? 'none' : EFFECT_MOTION_NAMES[motion.kind]};`);
+  const curve = curvaturePaint(tokens, crt.curvature);
+  lines.push(`  --kdfx-curvature-radius: ${curve.radiusPx}px;`);
+  lines.push(`  --kdfx-curvature-shade: rgba(${curve.shade.r},${curve.shade.g},${curve.shade.b},${curve.shade.a});`);
+  lines.push(
+    `  --kdfx-curvature-highlight: rgba(${curve.highlight.r},${curve.highlight.g},${curve.highlight.b},${curve.highlight.a});`,
+  );
   return lines.join('\n');
 }
 
 /** The shared overlay declarations every atmosphere pseudo-element carries. */
-const OVERLAY_DECLARATIONS = [
-  '  content: "";',
-  '  position: fixed;',
-  '  inset: 0;',
-  '  z-index: 1;',
-  '  pointer-events: none;',
-  '  user-select: none;',
-].join('\n');
+function overlayDeclarations(inset) {
+  return [
+    '  content: "";',
+    '  position: fixed;',
+    `  inset: ${inset};`,
+    '  z-index: 1;',
+    '  pointer-events: none;',
+    '  user-select: none;',
+  ].join('\n');
+}
 
 /**
- * The static base layer: three fixed pointer-events:none atmosphere overlays
+ * The static base layer: four fixed pointer-events:none atmosphere overlays
  * that consume only `--kdfx-*` variables, three shared opacity-only keyframes,
  * bounded leaf treatments and the inert pause hook. Declares no custom
  * property, uses no colour literal, asset, filter/transform/will-change or
@@ -711,11 +747,11 @@ const OVERLAY_DECLARATIONS = [
  */
 export const EFFECTS_CSS = [
   'html::before {',
-  OVERLAY_DECLARATIONS,
+  overlayDeclarations('0'),
   '  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, var(--kdfx-scanline-color) 3px 4px);',
   '}',
   'body::before {',
-  OVERLAY_DECLARATIONS,
+  overlayDeclarations('0'),
   '  background-image: radial-gradient(ellipse at 50% 30%, var(--kdfx-bloom-color), transparent 70%);',
   '  animation-name: var(--kdfx-motion-name);',
   '  animation-duration: var(--kdfx-motion-duration);',
@@ -723,13 +759,19 @@ export const EFFECTS_CSS = [
   '  animation-iteration-count: infinite;',
   '}',
   'body::after {',
-  OVERLAY_DECLARATIONS,
+  overlayDeclarations('0'),
   '  background-image:',
   '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
   '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
   '    radial-gradient(var(--kdfx-grain-color) 1px, transparent 1px),',
   '    radial-gradient(ellipse at center, transparent 55%, var(--kdfx-vignette-color) 100%);',
   '  background-size: 4px 4px, 6px 6px, 8px 8px, 100% 100%;',
+  '}',
+  'html::after {',
+  overlayDeclarations('-24px'),
+  '  border-radius: 3% / 4%;',
+  '  background-image: radial-gradient(ellipse at center, transparent calc(100% - var(--kdfx-curvature-radius)), var(--kdfx-curvature-shade) 100%);',
+  '  box-shadow: inset 2px 2px var(--kdfx-curvature-radius) var(--kdfx-curvature-highlight);',
   '}',
   '@keyframes kdfx-flicker {',
   '  0%, 100% { opacity: 1; }',
@@ -761,10 +803,10 @@ export const EFFECTS_CSS = [
   '  border-radius: calc(var(--kdfx-radius) * var(--kdfx-box-corner-rounded));',
   '}',
   '@media print {',
-  '  html::before, body::before, body::after { display: none; }',
+  '  html::before, html::after, body::before, body::after { display: none; }',
   '}',
   '@media (forced-colors: active) {',
-  '  html::before, body::before, body::after { display: none; }',
+  '  html::before, html::after, body::before, body::after { display: none; }',
   '}',
   `${REDUCE_EFFECTS_SELECTOR} body::before {`,
   '  animation: none;',
@@ -865,11 +907,13 @@ export function contrastRatio(a, b) {
 }
 
 /**
- * The four painted overlay sources in fixed paint order - html::before
- * scanlines, body::before bloom, body::after grain, body::after vignette -
- * each `{ name, r, g, b, a }` where `a` is the resolved strength times its
+ * The six painted overlay sources in fixed paint order - html::before
+ * scanlines, body::before bloom, body::after grain, body::after vignette,
+ * html::after curvature shade, html::after curvature highlight - each
+ * `{ name, r, g, b, a }` where `a` is the resolved strength times its
  * EFFECT_CAPS alpha: the exact cap-mapped formula renderEffectDeclarations
- * paints. Inactive families contribute alpha 0.
+ * paints (the curvature pair shares curvaturePaint). Inactive families
+ * contribute alpha 0.
  */
 export function effectOverlaySources(tokens) {
   const resolved = resolveEffects('overlay', tokens.effects);
@@ -877,11 +921,14 @@ export function effectOverlaySources(tokens) {
     const { r, g, b } = hexToRgb(tokens[token]);
     return { name, r, g, b, a: round2(strength * cap) };
   };
+  const curve = curvaturePaint(tokens, resolved.crt.curvature);
   return [
     source('scanlines', 'background', resolved.crt.scanlines, EFFECT_CAPS['crt.scanlines'].alpha),
     source('bloom', 'accent', resolved.crt.bloom, EFFECT_CAPS['crt.bloom'].alpha),
     source('grain', 'text', resolved.grain.noise, EFFECT_CAPS['grain.noise'].alpha),
     source('vignette', 'background', resolved.grain.vignette, EFFECT_CAPS['grain.vignette'].alpha),
+    { name: 'curvature-shade', ...curve.shade },
+    { name: 'curvature-highlight', ...curve.highlight },
   ];
 }
 

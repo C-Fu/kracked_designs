@@ -49,6 +49,8 @@ import {
   renderEffectDeclarations,
   EFFECTS_CSS,
   EFFECT_MOTION_NAMES,
+  CURVATURE_DARKEN,
+  curvaturePaint,
   pageTheme,
   EFFECT_READER_RESET_CSS,
   renderPageEffectCss,
@@ -860,11 +862,11 @@ test('effect contract: partial effects validate and resolve to the complete neut
   const resolved = resolveEffects('demo_ui', { crt: { scanlines: 0.5 } });
   assert.deepEqual(resolved, {
     box: { style: 'soft', corner: 'sharp' },
-    crt: { scanlines: 0.5, glow: 0, bloom: 0 },
+    crt: { scanlines: 0.5, glow: 0, bloom: 0, curvature: 0 },
     grain: { noise: 0, vignette: 0 },
     motion: { kind: 'pulse', intensity: 0 },
   });
-  assert.equal(EFFECT_PATHS.length, 9);
+  assert.equal(EFFECT_PATHS.length, 10);
 
   const missing = tokens();
   delete missing.radius;
@@ -967,6 +969,7 @@ test('effect vocabulary: EFFECT_PATHS is the literal flatten of EFFECT_SPEC', ()
     'crt.scanlines',
     'crt.glow',
     'crt.bloom',
+    'crt.curvature',
     'grain.noise',
     'grain.vignette',
     'motion.kind',
@@ -1019,6 +1022,7 @@ test('effect vocabulary: caps cover exactly the strength paths with the roadmap 
   assert.deepEqual(EFFECT_CAPS['crt.scanlines'], { alpha: 0.15 });
   assert.deepEqual(EFFECT_CAPS['crt.glow'], { blurPx: 10 });
   assert.deepEqual(EFFECT_CAPS['crt.bloom'], { alpha: 0.1 });
+  assert.deepEqual(EFFECT_CAPS['crt.curvature'], { radiusPx: 32, shadeAlpha: 0.1, highlightAlpha: 0.04 });
   assert.deepEqual(EFFECT_CAPS['grain.noise'], { alpha: 0.08 });
   assert.deepEqual(EFFECT_CAPS['grain.vignette'], { alpha: 0.25 });
   assert.deepEqual(EFFECT_CAPS['motion.intensity'], { opacitySwing: 0.05, maxHz: 0.5 });
@@ -1048,7 +1052,7 @@ test('effect pause contract is reserved as data', () => {
 test('effect defaults are the complete neutral D-01 shape', () => {
   assert.deepEqual(EFFECT_DEFAULTS, {
     box: { style: 'soft', corner: 'sharp' },
-    crt: { scanlines: 0, glow: 0, bloom: 0 },
+    crt: { scanlines: 0, glow: 0, bloom: 0, curvature: 0 },
     grain: { noise: 0, vignette: 0 },
     motion: { kind: 'pulse', intensity: 0 },
   });
@@ -1204,7 +1208,7 @@ function paintAlpha(value) {
 
 test('effect css: at full strength every magnitude equals its exported cap', () => {
   const full = {
-    crt: { scanlines: 1, glow: 1, bloom: 1 },
+    crt: { scanlines: 1, glow: 1, bloom: 1, curvature: 1 },
     grain: { noise: 1, vignette: 1 },
     motion: { intensity: 1 },
   };
@@ -1216,6 +1220,10 @@ test('effect css: at full strength every magnitude equals its exported cap', () 
   assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-vignette-color')), EFFECT_CAPS['grain.vignette'].alpha);
   assert.equal(Number(effectDeclaration(css, '--kdfx-motion-swing')), EFFECT_CAPS['motion.intensity'].opacitySwing);
   assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), '2s');
+  const curveCap = EFFECT_CAPS['crt.curvature'];
+  assert.equal(effectDeclaration(css, '--kdfx-curvature-radius'), `${curveCap.radiusPx}px`);
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-curvature-shade')), curveCap.shadeAlpha);
+  assert.equal(paintAlpha(effectDeclaration(css, '--kdfx-curvature-highlight')), curveCap.highlightAlpha);
 });
 
 test('effect css: zero strengths are honest - zero-alpha paints and inert motion', () => {
@@ -1226,13 +1234,33 @@ test('effect css: zero strengths are honest - zero-alpha paints and inert motion
     '--kdfx-bloom-color',
     '--kdfx-grain-color',
     '--kdfx-vignette-color',
+    '--kdfx-curvature-shade',
+    '--kdfx-curvature-highlight',
   ]) {
     assert.equal(paintAlpha(effectDeclaration(css, name)), 0, name);
   }
   assert.equal(effectDeclaration(css, '--kdfx-glow-blur'), '0px');
+  assert.equal(effectDeclaration(css, '--kdfx-curvature-radius'), '0px');
   assert.equal(effectDeclaration(css, '--kdfx-motion-swing'), '0');
   assert.equal(effectDeclaration(css, '--kdfx-motion-duration'), '0s');
   assert.equal(effectDeclaration(css, '--kdfx-motion-name'), 'none');
+});
+
+test('curvaturePaint: one derivation of radius, darkened shade and white highlight', () => {
+  const base = tokens({ background: '#040507' });
+  const cap = EFFECT_CAPS['crt.curvature'];
+  const half = curvaturePaint(base, 0.5);
+  assert.equal(half.radiusPx, round2(0.5 * cap.radiusPx));
+  const background = hexToRgb(base.background);
+  for (const channel of ['r', 'g', 'b']) {
+    assert.equal(half.shade[channel], Math.round(background[channel] * (1 - CURVATURE_DARKEN)), channel);
+  }
+  assert.equal(half.shade.a, round2(0.5 * cap.shadeAlpha));
+  assert.deepEqual(half.highlight, { r: 255, g: 255, b: 255, a: round2(0.5 * cap.highlightAlpha) });
+  const none = curvaturePaint(base, 0);
+  assert.equal(none.radiusPx, 0);
+  assert.equal(none.shade.a, 0);
+  assert.equal(none.highlight.a, 0);
 });
 
 /** A theme file whose one theme carries a multi-family effects entry. */
@@ -1295,7 +1323,11 @@ test('effect declarations: every emitted name is a unique --kdfx- name', () => {
     (count, path) => count + (EFFECT_FLAG_VARS[path] ? Object.keys(EFFECT_FLAG_VARS[path]).length : 0),
     0,
   );
-  assert.equal(names.length, EFFECT_PATHS.length + flagCount + 6 + 9, 'base + flags + rebaked + paint/motion');
+  assert.equal(
+    names.length,
+    EFFECT_PATHS.length + flagCount + 6 + 12,
+    'base + flags + rebaked + paint/motion (9 existing + 3 curvature lines)',
+  );
 });
 
 test('effect css motion: name maps through the frozen table and duration is the clamped formula', () => {
@@ -1388,12 +1420,18 @@ test('effect css purity: variables only, no literals, no assets, no containing-b
   assert.ok(!EFFECTS_CSS.includes(':root[data-theme'), 'no theme selector');
 });
 
-test('effect css purity: the three overlay rules carry the shared declarations', () => {
+test('effect css purity: the four overlay rules carry the shared declarations', () => {
   const rules = cssRules(EFFECTS_CSS);
-  for (const selector of ['html::before', 'body::before', 'body::after']) {
+  const overlays = [
+    ['html::before', 'inset: 0;'],
+    ['body::before', 'inset: 0;'],
+    ['body::after', 'inset: 0;'],
+    ['html::after', 'inset: -24px;'],
+  ];
+  for (const [selector, inset] of overlays) {
     const matching = rules.filter((rule) => rule.selector === selector);
     assert.equal(matching.length, 1, selector);
-    for (const pin of ['content: "";', 'position: fixed;', 'inset: 0;', 'z-index: 1;', 'pointer-events: none;']) {
+    for (const pin of ['content: "";', 'position: fixed;', inset, 'z-index: 1;', 'pointer-events: none;']) {
       assert.ok(matching[0].body.includes(pin), `${selector} ${pin}`);
     }
   }
@@ -1586,6 +1624,7 @@ test('page slice purity: only the header, base-layer selectors and the reader re
   const allowed = new Set([
     `:root[data-theme="${themedKey}"]`,
     'html::before',
+    'html::after',
     'body::before',
     'body::after',
     ...Object.values(EFFECT_MOTION_NAMES).map((name) => `@keyframes ${name}`),
