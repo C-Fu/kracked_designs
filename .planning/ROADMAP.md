@@ -162,7 +162,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 39. Planned Data Contract & Drift Guards | 0/TBD | Not started | - |
+| 39. Planned Data Contract & Drift Guards | 2/2 | Complete    | 2026-12-09 |
 | 40. Upcoming Shelf Surfaces & `upcoming.html` | 0/TBD | Not started | - |
 | 41. Pilot Pair | 0/TBD | Not started | - |
 | 42. Enterprise Consoles Batch | 0/TBD | Not started | - |

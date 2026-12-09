@@ -9,11 +9,11 @@ Requirements for milestone v2.3 Theme Expansion. Each maps to roadmap phases.
 
 ### Upcoming Shelf
 
-- [ ] **SHELF-01**: A root `planned-themes.json` (schemaVersion 1) records the 16 planned concepts (`submarine_sonar_ui`, `mission_control_ui`, `nuclear_control_ui`, `air_traffic_ui`, `trading_terminal_ui`, `icu_monitor_ui`, `synth_hardware_ui`, `drum_machine_ui`, `watchmaker_ui`, `coffee_bar_ui`, `bookshop_ui`, `botanical_ui`, `system7_ui`, `evangelion_ui`, `steampunk_ui`, `art_deco_ui`) with id, title, subtitle, density, tags, palette and order, and is validated by a pure module with named failures
-- [ ] **SHELF-02**: One merged shelf model (planned entries ∪ manifest seeds, ordered, seed never duplicated) drives every surface, and each item's status (`Planned` / `Seeded` / `Building`) is derived from the manifest, never stored as a second field
+- [x] **SHELF-01**: A root `planned-themes.json` (schemaVersion 1) records the 16 planned concepts (`submarine_sonar_ui`, `mission_control_ui`, `nuclear_control_ui`, `air_traffic_ui`, `trading_terminal_ui`, `icu_monitor_ui`, `synth_hardware_ui`, `drum_machine_ui`, `watchmaker_ui`, `coffee_bar_ui`, `bookshop_ui`, `botanical_ui`, `system7_ui`, `evangelion_ui`, `steampunk_ui`, `art_deco_ui`) with id, title, subtitle, density, tags, palette and order, and is validated by a pure module with named failures
+- [x] **SHELF-02**: One merged shelf model (planned entries ∪ manifest seeds, ordered, seed never duplicated) drives every surface, and each item's status (`Planned` / `Seeded` / `Building`) is derived from the manifest, never stored as a second field
 - [ ] **SHELF-03**: The root catalogue page renders the shelf section (replacing the current seed note) with concept cards (title, slug, one-line concept, palette swatches, tags, status badge), a legend, an `#upcoming` anchor and per-item anchors, fully server-rendered without JavaScript, with a permanent honest empty state
 - [ ] **SHELF-04**: A generated `upcoming.html`, registered in the artifact map, renders the full concept list with per-item deep links and is drift-checked byte-for-byte by `generate --check`
-- [ ] **SHELF-05**: `validate --strict` enforces drain integrity (planned ∩ manifest = ∅, planned ∩ on-disk folders = ∅, unique and convention-valid ids, valid hex palettes, density enum, unique order), and the promotion workflow (mockup + README + manifest + themes entry + planned drain + validate + generate) is documented and checked
+- [x] **SHELF-05**: `validate --strict` enforces drain integrity (planned ∩ manifest = ∅, planned ∩ on-disk folders = ∅, unique and convention-valid ids, valid hex palettes, density enum, unique order), and the promotion workflow (mockup + README + manifest + themes entry + planned drain + validate + generate) is documented and checked
 - [ ] **SHELF-06**: Concept cards on `upcoming.html` show component chips from each theme's inventory
 - [ ] **SHELF-07**: The shelf shows a promoted-count progress meter and a recently-shipped strip
 - [ ] **SHELF-08**: `llms.txt` points at `planned-themes.json` and the Upcoming page
@@ -71,11 +71,11 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SHELF-01 | Phase 39 | Pending |
-| SHELF-02 | Phase 39 | Pending |
+| SHELF-01 | Phase 39 | Complete |
+| SHELF-02 | Phase 39 | Complete |
 | SHELF-03 | Phase 40 | Pending |
 | SHELF-04 | Phase 40 | Pending |
-| SHELF-05 | Phase 39 | Pending |
+| SHELF-05 | Phase 39 | Complete |
 | SHELF-06 | Phase 40 | Pending |
 | SHELF-07 | Phase 40 | Pending |
 | SHELF-08 | Phase 40 | Pending |
