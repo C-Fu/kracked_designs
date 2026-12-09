@@ -59,6 +59,13 @@ async function context() {
   return cached;
 }
 
+/** The real theme file with every authored effects object deleted - the neutral gate's subject. */
+function neutralThemeFile(file) {
+  const neutral = structuredClone(file);
+  for (const key of Object.keys(neutral.themes)) delete neutral.themes[key].effects;
+  return neutral;
+}
+
 /** The real theme file with every theme authoring a complete effect set. */
 async function themedContext() {
   const ctx = await context();
@@ -155,7 +162,7 @@ test('variants wiring: neutral is byte-equal, themed carries data-theme and exac
   const entry = ctx.manifest.mockups.find((candidate) => candidate.folder === 'gundam_ui');
   assert.ok(entry, 'gundam_ui is a live theme');
 
-  const neutralHtml = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, ctx.themeFile);
+  const neutralHtml = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, neutralThemeFile(ctx.themeFile));
   assert.equal(neutralHtml, renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets));
   assert.ok(!neutralHtml.includes('kdfx'));
 
@@ -174,7 +181,7 @@ test('root and components wiring: :root default block, no data-theme, preview un
   const ctx = await context();
   const { themedFile } = await themedContext();
   const themed = renderAll(ctx, themedFile);
-  const neutral = renderAll(ctx, ctx.themeFile);
+  const neutral = renderAll(ctx, neutralThemeFile(ctx.themeFile));
   const withoutTheme = new Map(
     artifactsFor(ctx, undefined)
       .filter((artifact) => artifact.path !== 'theme-preview.html')
@@ -196,11 +203,11 @@ test('root and components wiring: :root default block, no data-theme, preview un
     assertSelfContained(slice, path);
   }
 
-  assert.equal(
-    renderThemePreview(ctx.manifest, ctx.themeFile),
-    await readFile(join(root, 'theme-preview.html'), 'utf8'),
-    'the preview keeps all 21 blocks and stays byte-identical',
-  );
+  // The committed-preview byte identity is succeeded by `node scripts/catalog.mjs generate --check`
+  // (the GEN-01 artifact drift gate), executed by plan 04's single byte-moving event.
+  const preview = renderThemePreview(ctx.manifest, ctx.themeFile);
+  assert.equal(renderThemePreview(ctx.manifest, ctx.themeFile), preview, 'theme preview renders deterministically');
+  assert.equal(preview.split(':root[data-theme="').length - 1, 21, 'the preview keeps all 21 blocks');
 });
 
 test('isolation matrix: every page ships one exact self-contained slice, or none', async () => {
@@ -273,7 +280,7 @@ test('determinism: double render, reversed theme key order, and the neutral no-r
   const reversed = { ...themedFile, themes: Object.fromEntries(Object.entries(themedFile.themes).reverse()) };
   assert.deepEqual([...renderAll(ctx, reversed)], [...baseline]);
 
-  const neutral = renderAll(ctx, ctx.themeFile);
+  const neutral = renderAll(ctx, neutralThemeFile(ctx.themeFile));
   for (const [path, html] of neutral) {
     // theme-preview.html composes the EFFECTS_CSS base layer unconditionally
     // (Phase 32, unchanged here); the seam's no-residue claim is about the
