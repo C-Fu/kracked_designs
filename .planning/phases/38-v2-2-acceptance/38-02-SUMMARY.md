@@ -187,13 +187,77 @@ Review statements, one per row group:
 
 Every changed line is explained: 1 sourceCommit + 22 artifact hashes + 1 index baselineSha256 = 24 changed value lines (`git diff --numstat` 24/24), and no fixture field outside `artifacts`/`sourceCommit`/`indexHtml.baselineSha256` changed (`recordedFrom`, `refresh`, `algorithm`, `newArtifacts`, `indexHtml.path` and `indexHtml.exceptionHunk` deep-equal).
 
+## Post-Record Snapshot
+
+D-03 post-record gate, run after the record and its reviewed-diff record were committed (HEAD `b471d86` at gate time), with the 38-01 scratch runner `%TEMP%\opencode\38-gate.mjs` extended by the post mode's byte-baseline-file check. Exact commands:
+
+```text
+node scripts/catalog.mjs validate --strict
+node scripts/catalog.mjs generate --check
+node --test
+node --test --test-name-pattern "determinism" scripts/lib/byte-baseline.test.mjs
+node --test scripts/lib/byte-baseline.test.mjs
+node "$env:TEMP\opencode\38-gate.mjs" post
+```
+
+Full gate output (verbatim, exit 0):
+
+```text
+== 38-gate post @ C:\Users\C-Fu\Documents\kracked_designs ==
+PASS  validate --strict exits 0  [exit 0]
+PASS  validate reports '0 errors, 0 warnings'
+PASS  validate reports 'themes 21 checked'
+--- validate tail ---
+  house readmes      21 checked
+  utf-8 files        382 checked
+
+  ✓ validate passed — 22 entries, 25 pages, 22 folders (0 errors, 0 warnings)
+PASS  generate --check exits 0  [exit 0]
+PASS  generate --check names no stale/missing/orphaned artifact
+PASS  generate --check lists 26 up-to-date artifacts  [count 26]
+--- generate --check tail ---
+  ✓ index.html, catalogue.json, components.json, components.html, theme-preview.html, cyberpunk_ui/variants.html, first_order_ui/variants.html, gundam_ui/variants.html, harry_potter_moodboard_ui/variants.html, metro_ui/variants.html, shoes_ui/variants.html, teenage_engineering_ui/variants.html, yumeroom_ui/variants.html, tape_deck_ui/variants.html, blueprint_cad_ui/variants.html, financial_audit_ui/variants.html, appliance_ui/variants.html, executive_briefing_ui/variants.html, imperial_ui/variants.html, telemetry_rack_ui/variants.html, irix_ui/variants.html, plc_hmi_ui/variants.html, stratcom_ui/variants.html, rackmount_ui/variants.html, wipeout_ui/variants.html, cyberpunk_light_ui/variants.html are up to date
+--- suite exit 0 ---
+ℹ tests 610 | pass 608 | fail 0 | skipped 2 | cancelled 0 | todo 0
+PASS  suite summary block parsed
+PASS  suite has 0 failures (byte-baseline green)  [fail 0]
+PASS  suite has exactly 2 skips  [skipped 2]
+PASS  pass + fail + skipped === tests  [608+0+2 vs 610]
+PASS  no failing tests  [(none)]
+PASS  every failing test is in scripts/lib/byte-baseline.test.mjs  [(none)]
+PASS  determinism pattern exits 0  [exit 0]
+PASS  determinism pattern: 1 pass  [pass 1]
+PASS  determinism pattern: 0 fail  [fail 0]
+PASS  byte-baseline file exits 0  [exit 0]
+PASS  byte-baseline file: 4 pass  [pass 4]
+PASS  byte-baseline file: 0 fail  [fail 0]
+PASS  byte-baseline file: 1 skip (the recorder)  [skipped 1]
+PASS  catalogue.json sha256 equals fixture entry  [bb7b5925664b932fc2cdcdb7ce6c5265cd5056ff3cafd7f1f56c4c2a27320d5f]
+PASS  components.json sha256 equals fixture entry  [41369166f7ed016a489b37b79b8c892c05e6a7940b3f0bf39e3d68eee6e18b61]
+PASS  git diff --stat 1eeca69 -- catalogue.json components.json is empty
+PASS  no artifact HTML is dirty after the record
+PASS  only the baseline fixture is dirty under scripts/json/html after the record  [(none)]
+== ALL PASS ==
+```
+
+Raw summary lines:
+
+- validate: `✓ validate passed — 22 entries, 25 pages, 22 folders (0 errors, 0 warnings)` (themes 21 checked)
+- generate --check: 26 artifacts up to date (5 root + 21 variants pages)
+- suite: `ℹ tests 610 · ℹ pass 608 · ℹ fail 0 · ℹ skipped 2` (the 2 skips are the env-gated recorder skip and the host symlink skip in `scripts/lib/authoring.test.mjs:929`)
+- determinism pattern: 1 pass, 0 fail
+- byte-baseline file alone: 4 pass, 0 fail, 1 skip (the recorder, env var unset)
+- JSONs: `catalogue.json` = `bb7b5925664b932fc2cdcdb7ce6c5265cd5056ff3cafd7f1f56c4c2a27320d5f`, `components.json` = `41369166f7ed016a489b37b79b8c892c05e6a7940b3f0bf39e3d68eee6e18b61`; `git diff --stat 1eeca69 -- catalogue.json components.json` empty
+
+Before/after pair: **pre** (38-01, at `b6ceb17`): 610 tests = 606 pass + **2 fail** (both byte tests: "the 24 pre-existing artifacts are byte-identical to the recorded baseline" and "index.html differs only by the hero hunk") + 2 skips → **post** (at `b471d86`): 610 tests = 608 pass + **0 fail** + 2 skips. The two failing tests are exactly the two that turned green inside the single record run; nothing else moved.
+
 ## Task Commits
 
 Each task was committed atomically:
 
 1. **Task 1: Pre-flight freeze, then the single KD_RECORD_BASELINE=1 run** - `702a6a4` (chore: the fixture re-record + the Phase 38 header note)
-2. **Task 2: Record the reviewed fixture diff in the SUMMARY** - this commit (docs)
-3. **Task 3: Post-record gate snapshot (D-03)** - the following commit (docs)
+2. **Task 2: Record the reviewed fixture diff in the SUMMARY** - `b471d86` (docs)
+3. **Task 3: Post-record gate snapshot (D-03)** - this commit (docs)
 
 **Plan metadata:** the following `docs(38-02): complete ...` commit.
 
