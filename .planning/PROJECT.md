@@ -8,6 +8,15 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
+## Current Milestone: v2.2 Unified Themes
+
+**Goal:** One token vocabulary across the whole catalogue, and CRT screens that actually curve.
+
+**Target features:**
+- Every page adopts the theme engine's `--kd-*` vocabulary; the legacy `--bg/--panel/--line/--text/--dim/--accent/--accent-2` root block is deleted; all pages follow the `pageTheme` policy (variants → own theme, root/components → default, preview → all 21)
+- A `crt.curvature` effect parameter (validated, capped, complete per-theme blocks) rendered as a CSS-only curvature illusion: rounded screen mask, edge darkening, inner highlight over the overlay stack — no filters/transforms on ancestors, no image assets
+- All 24 HTML artifacts regenerate under the new vocabulary; `catalogue.json`/`components.json` stay byte-identical; one reviewed baseline re-record
+
 ## Requirements
 
 ### Validated
@@ -310,7 +319,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v2.1 Theme Effects shipped (2026-12-09); no milestone is active. Candidates for the next milestone: CATL-14 (self-hosted asset copy for fully offline previews), THEME-13 (retrofit the catalogue/reader onto the theme engine), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), EFFECT-07 (real CRT curvature), the accepted tech debt, and the publishing steps (push `master`, GitHub default-branch/Pages settings, PAT rotation).
+v2.2 Unified Themes is the current milestone (kicked off 2026-12-09): THEME-13 (catalogue/reader adopt the engine vocabulary) and EFFECT-07 (CSS-only CRT curvature). Remaining candidates after v2.2: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt, and the publishing steps (push `master`, GitHub default-branch/Pages settings, PAT rotation).
 
 
 ## Evolution
@@ -331,4 +340,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-09 after v2.1 milestone*
+*Last updated: 2026-12-09 after v2.2 milestone kickoff*
