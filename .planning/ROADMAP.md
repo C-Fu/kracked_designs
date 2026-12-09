@@ -216,4 +216,4 @@ Archive: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md) · [milestones
 | 32. Effect Declarations, Base Layer & Preview Surfaces | 2/2 | Complete    | 2026-12-08 |
 | 33. Page Application Wiring | 2/2 | Complete    | 2026-12-08 |
 | 34. Author Effects for All 21 Themes | 5/5 | Complete    | 2026-12-09 |
-| 35. Safety Proofs & Acceptance | 3/3 | Complete   | 2026-12-09 |
+| 35. Safety Proofs & Acceptance | 3/3 | Complete    | 2026-12-09 |

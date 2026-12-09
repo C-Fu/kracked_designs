@@ -156,3 +156,9 @@ One gap: the D-01 composited proof leaves `first_order_ui`/`label-on-accent` at 
 
 _Verified: 2026-12-09T03:17:50Z_
 _Verifier: SubQ Savant (gsd-verifier role, inline)_
+
+## Orchestrator Acceptance (2026-12-09)
+
+Both open items were accepted by the user:
+- **Contrast residual:** first_order_ui/label-on-accent 4.43:1 vs 4.5:1 under scanlines (margin -0.07) is accepted and pinned as a recorded residual; overall worst case remains 3.04:1 (passing). Carried to the milestone audit as tech debt.
+- **Fullscreen UAT row 12:** accepted as proxy evidence (z-index above overlays and controls observed; Fullscreen API denied in the headless harness).

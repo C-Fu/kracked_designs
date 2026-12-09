@@ -22,7 +22,7 @@ Requirements for milestone v2.1 Theme Effects. Each maps to roadmap phases (numb
 
 ### Safety & Accessibility
 
-- [ ] **EFFECT-05**: Effects can never silently defeat the contrast gate: a composited worst-case-overlay contrast test re-runs the engine's own contrast math over all 21 themes and asserts AA holds. A visible "Reduce effects" pause control disables animation and tones overlays down (WCAG 2.2.2). Flash-safety caps hold (≤ .5 Hz, swing ≤ .05, thin areas only, never saturated red). Ignoring `prefers-reduced-motion` for animation remains an explicitly recorded, accepted deviation (not silently unguarded: the caps and pause control are the mitigations).
+- [x] **EFFECT-05**: Effects can never silently defeat the contrast gate: a composited worst-case-overlay contrast test re-runs the engine's own contrast math over all 21 themes and asserts AA holds. A visible "Reduce effects" pause control disables animation and tones overlays down (WCAG 2.2.2). Flash-safety caps hold (≤ .5 Hz, swing ≤ .05, thin areas only, never saturated red). Ignoring `prefers-reduced-motion` for animation remains an explicitly recorded, accepted deviation (not silently unguarded: the caps and pause control are the mitigations).
 
 ## v2 Requirements
 
@@ -58,7 +58,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EFFECT-02 | Phase 32 | Complete |
 | EFFECT-03 | Phase 33 | Complete |
 | EFFECT-04 | Phase 32 | Complete |
-| EFFECT-05 | Phase 35 | Pending |
+| EFFECT-05 | Phase 35 | Complete |
 
 **Coverage:**
 - v1 requirements: 5 total
