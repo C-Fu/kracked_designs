@@ -9,6 +9,7 @@ import {
   SECTION_ORDER,
   KIT_CSS,
   EFFECT_DEMO_CSS,
+  REDUCE_EFFECTS_CSS,
   formatEffectValue,
   effectSignature,
   signatureText,
@@ -35,6 +36,7 @@ import {
   EFFECT_CAPS,
   EFFECT_SPEC,
   EFFECT_DEFAULTS,
+  EFFECTS_CSS,
   resolveEffects,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
@@ -851,6 +853,88 @@ test('reduce control: bar order, exact markup, independent wiring and one writer
     script.indexOf('effectsControl.hidden = false') > script.indexOf('reduceInput.addEventListener'),
     'reveal follows registration',
   );
+});
+
+test('reduce CSS: presence selector, one factor site, dims exactly the painted overlays, pauses exactly the animated layers', () => {
+  assert.ok(REDUCE_EFFECTS_CSS.includes(':root[data-reduce-effects]'), 'presence selector');
+  assert.ok(!REDUCE_EFFECTS_CSS.includes(':root[data-reduce-effects="true"]'), 'never the value form');
+  assert.equal(countOf(REDUCE_EFFECTS_CSS, '0.35'), 1, 'the factor appears exactly once');
+  const rules = REDUCE_EFFECTS_CSS.split('}')
+    .filter((chunk) => chunk.trim() !== '')
+    .map((chunk) => {
+      const [selector, body] = chunk.split('{');
+      return { selectors: selector.split(',').map((s) => s.trim()), body: body.trim() };
+    });
+  assert.equal(rules.length, 2, 'exactly two rules');
+  const dim = rules.find((rule) => rule.body.includes('opacity'));
+  assert.ok(dim, 'one dim rule');
+  assert.deepEqual(dim.selectors, [
+    ':root[data-reduce-effects]::before',
+    ':root[data-reduce-effects] body::before',
+    ':root[data-reduce-effects] body::after',
+  ], 'exactly the three painted overlay pseudo-elements, grouped');
+  assert.equal(dim.body, 'opacity:0.35 !important', 'the one factor declaration site');
+  const pause = rules.find((rule) => rule.body.includes('animation-play-state'));
+  assert.ok(pause, 'one pause rule');
+  assert.deepEqual(pause.selectors, [
+    ':root[data-reduce-effects] body::before',
+    ':root[data-reduce-effects] .kit-fx-motion-band',
+  ], 'exactly the animated layers');
+  assert.equal(pause.body, 'animation-play-state:paused');
+  for (const rule of rules) {
+    for (const selector of rule.selectors) {
+      assert.notEqual(selector, 'html');
+      assert.notEqual(selector, 'body');
+      assert.notEqual(selector, ':root[data-reduce-effects]', 'never dims the root itself');
+    }
+    assert.ok(!/\b(transition|filter|transform|will-change)\s*:/.test(rule.body), 'no transition/filter/transform');
+    assert.ok(!/--[\w-]+\s*:/.test(rule.body), 'declares no custom property');
+  }
+  // Every animated selector of the effects layer is matched by the pause rule.
+  const animated = [...new Set(
+    [EFFECTS_CSS, EFFECT_DEMO_CSS].join('\n').split('}').flatMap((chunk) => {
+      const [selector, body] = chunk.split('{');
+      if (!body || !/animation-name\s*:/.test(body)) return [];
+      return selector.split(',').map((s) => s.trim());
+    }),
+  )].sort();
+  assert.deepEqual(animated, ['.kit-fx-motion-band', 'body::before']);
+  for (const selector of animated) assert.ok(pause.selectors.includes(`:root[data-reduce-effects] ${selector}`), selector);
+});
+
+test('reduce wiring: no location/history/storage, apply never touches it, reveal is independent of the select', () => {
+  const script = routeScript();
+  const reduce = listenerSource(script, 'change', 'reduceInput.');
+  for (const banned of ['location.', 'history.', 'localStorage', 'sessionStorage', 'document.cookie']) {
+    assert.equal(countOf(reduce, banned), 0, banned);
+  }
+  const apply = functionSource(script, 'apply');
+  assert.equal(countOf(apply, 'reduce'), 0, 'apply never reads or writes the reduce state');
+  assert.ok(script.indexOf('var reduceWired =') < script.indexOf('var wired ='), 'reduce check is independent');
+  assert.ok(
+    script.indexOf('effectsControl.hidden = false') < script.indexOf('if (!wired)'),
+    'the reduce reveal is not gated by the select',
+  );
+  assert.ok(
+    script.indexOf('effectsControl.hidden = false') > script.indexOf('reduceInput.addEventListener'),
+    'reveal follows registration',
+  );
+  // The hidden display owner stays the UA rule: no display on the base class.
+  for (const rule of KIT_CSS.match(/\.effects-control[^{]*\{[^}]*\}/g) ?? []) {
+    if (rule.startsWith('.effects-control:not([hidden])')) {
+      assert.ok(rule.includes('display:inline-flex'), 'the one display owner');
+    } else {
+      assert.ok(!rule.includes('display'), 'the hidden state never gets a display');
+    }
+  }
+});
+
+test('bar CSS: desktop 64px scroll padding and one 128px mobile override in the same media block', () => {
+  assert.ok(KIT_CSS.includes('html{scroll-padding-top:64px}'), 'desktop padding kept');
+  assert.equal(countOf(KIT_CSS, '@media (max-width:640px)'), 1, 'one media block');
+  const block = KIT_CSS.slice(KIT_CSS.indexOf('@media (max-width:640px)'));
+  assert.ok(block.includes('html{scroll-padding-top:128px}'), 'the mobile override is inside it');
+  assert.equal(countOf(KIT_CSS, 'scroll-padding-top:128px'), 1, 'one override');
 });
 
 test('contrast matrix: one row per MATRIX pair', () => {

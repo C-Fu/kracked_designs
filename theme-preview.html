@@ -1308,6 +1308,11 @@ html{scroll-padding-top:128px}
 .kit-effect dd{margin-left:0;width:100%}
 .kit-fx-boxes{grid-template-columns:1fr}
 }
+:root[data-reduce-effects]::before,
+:root[data-reduce-effects] body::before,
+:root[data-reduce-effects] body::after{opacity:0.35 !important}
+:root[data-reduce-effects] body::before,
+:root[data-reduce-effects] .kit-fx-motion-band{animation-play-state:paused}
 </style>
 </head>
 <body>

@@ -355,6 +355,20 @@ export const EFFECT_DEMO_CSS = `.kit-effects-wrap{display:grid;gap:8px;margin-to
 .kit-fx-boxes{grid-template-columns:1fr}
 }`;
 
+/**
+ * Preview-only reduced rule set (D-02): the presence selector pauses every
+ * animation owned by the effects layer and tones every painted overlay to
+ * REDUCE_EFFECTS_FACTOR of its composite alpha. `!important` is required
+ * because CSS animations outrank normal author declarations: the animation is
+ * genuinely paused, and the dim is the important override. No colour literal,
+ * no custom property, no transition, no filter/transform.
+ */
+export const REDUCE_EFFECTS_CSS = `:root[${REDUCE_EFFECTS_ATTRIBUTE}]::before,
+:root[${REDUCE_EFFECTS_ATTRIBUTE}] body::before,
+:root[${REDUCE_EFFECTS_ATTRIBUTE}] body::after{opacity:${REDUCE_EFFECTS_FACTOR} !important}
+:root[${REDUCE_EFFECTS_ATTRIBUTE}] body::before,
+:root[${REDUCE_EFFECTS_ATTRIBUTE}] .kit-fx-motion-band{animation-play-state:paused}`;
+
 /** The canonical display form of one resolved effect value (engine kind decides). */
 export function formatEffectValue(path, value) {
   const [family, field] = path.split('.');
@@ -1243,7 +1257,7 @@ export function renderThemePreview(manifest, themeFile) {
   const defaultTokens = themeFile.themes[themeFile.defaultTheme];
   const defaultEffects = resolveEffects(themeFile.defaultTheme, defaultTokens.effects);
   const contrastDemo = renderContrastSection(entries, defaultTokens);
-  const css = `${renderThemeCss(manifest, themeFile)}\n${EFFECTS_CSS}\n${KIT_CSS}\n${EFFECT_DEMO_CSS}`;
+  const css = `${renderThemeCss(manifest, themeFile)}\n${EFFECTS_CSS}\n${KIT_CSS}\n${EFFECT_DEMO_CSS}\n${REDUCE_EFFECTS_CSS}`;
   const headScript = renderThemeHeadScript(entries.map((entry) => entry.key));
   const options = entries
     .map(
