@@ -61,6 +61,8 @@ const manifestOf = (...mockups) => ({ schemaVersion: 1, mockups });
 const hrefsOf = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 const matchesOf = (haystack, re) => haystack.match(re) ?? [];
+/** The ten pre-migration token names: none may survive in a shipped stylesheet. */
+const LEGACY_NAMES = ['bg', 'panel', 'line', 'text', 'dim', 'accent', 'accent-2', 'radius', 'mono', 'sans'];
 
 test('real-manifest live set: 26 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
@@ -349,10 +351,29 @@ test('registry names seed variants.html orphaned and live variants missing (D-11
   );
 });
 
-test('CSS locks: tokens verbatim, sizes/weights/spacing bounded, accent confined (D-01, UI-SPEC)', () => {
-  for (const token of ['#0e1013', '#15191d', '#262d34', '#e8ecf0', '#8d99a6', '#b8ff66', '#67d0ff']) {
-    assert.ok(VARIANTS_CSS.includes(token), `token ${token} present`);
+test('CSS locks: engine vocabulary only, sizes/weights/spacing bounded, accent confined (D-01, UI-SPEC)', () => {
+  // Successor of the old "tokens verbatim" pin: the private palette is gone and
+  // every colour reference is a theme token (or the --c per-item data alias).
+  assert.ok(!VARIANTS_CSS.includes(':root{'), 'no private :root palette');
+  assert.ok(!VARIANTS_CSS.includes('color-scheme'), 'color-scheme stays engine-owned');
+  for (const name of LEGACY_NAMES) {
+    assert.ok(!new RegExp(`var\\(--${name}\\)`).test(VARIANTS_CSS), `no legacy var(--${name})`);
   }
+  for (const token of [
+    'var(--kd-background)',
+    'var(--kd-surface)',
+    'var(--kd-border)',
+    'var(--kd-text)',
+    'var(--kd-text-muted)',
+    'var(--kd-accent)',
+    'var(--kd-accent-alt)',
+    'var(--kd-radius)',
+    'var(--kd-font-mono)',
+    'var(--kd-font-sans)',
+  ]) {
+    assert.ok(VARIANTS_CSS.includes(token), `${token} referenced`);
+  }
+  assert.ok(VARIANTS_CSS.includes('var(--c)'), 'the per-item data alias survives');
   const sizes = [...VARIANTS_CSS.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
   assert.ok(sizes.length > 0);
   for (const size of sizes) assert.ok(['32px', '16px', '14px', '12px'].includes(size), `size ${size}`);
@@ -370,12 +391,16 @@ test('CSS locks: tokens verbatim, sizes/weights/spacing bounded, accent confined
     }
   }
   const rules = [...VARIANTS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
-  const accentRules = rules.filter((r) => /var\(--accent\)/.test(r[2]));
-  assert.ok(accentRules.length >= 1, 'need at least the Default badge accent rule');
+  const accentRules = rules.filter((r) => /var\(--kd-accent\)/.test(r[2]));
+  assert.ok(accentRules.length >= 1, 'need at least the link rule');
   for (const rule of accentRules) {
-    assert.ok(rule[1].includes('default-badge'), `--accent confined to badge rule, saw: ${rule[1]}`);
+    assert.ok(
+      ['a', '::selection'].includes(rule[1].trim()),
+      `--kd-accent confined to link/selection rules, saw: ${rule[1].trim()}`,
+    );
   }
-  assert.match(VARIANTS_CSS, /:focus-visible\{[^}]*var\(--accent-2\)/);
+  assert.match(VARIANTS_CSS, /:focus-visible\{[^}]*var\(--kd-accent-alt\)/);
+  assert.match(VARIANTS_CSS, /::selection\{background:var\(--kd-accent\);color:var\(--kd-background\)\}/);
   const e = entry({
     pages: [
       { path: 'index.html', label: 'Main', variant: 'default', default: true },
@@ -530,7 +555,7 @@ test('reference absence: no-reference themes keep their bytes; the section appea
   }
 });
 
-test('reference CSS: UI-SPEC declarations present, no new custom property, --accent absent from .ref rules', () => {
+test('reference CSS: UI-SPEC declarations present, no declared custom property, --kd-accent absent from .ref rules', () => {
   for (const fragment of [
     '.refs{',
     '.ref-list{',
@@ -543,20 +568,13 @@ test('reference CSS: UI-SPEC declarations present, no new custom property, --acc
     assert.ok(VARIANTS_CSS.includes(fragment), `CSS carries ${fragment}`);
   }
   const declared = new Set([...VARIANTS_CSS.matchAll(/(?:^|[{;])\s*(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  assert.deepEqual([...declared].sort(), [
-    '--accent',
-    '--accent-2',
-    '--bg',
-    '--dim',
-    '--line',
-    '--mono',
-    '--panel',
-    '--radius',
-    '--sans',
-    '--text',
-  ]);
+  assert.deepEqual(
+    [...declared].sort(),
+    [],
+    'the stylesheet declares no custom property: every token is inherited from the page block',
+  );
   for (const rule of VARIANTS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (rule[1].includes('.ref')) assert.ok(!rule[2].includes('var(--accent)'), `no --accent in ${rule[1].trim()}`);
+    if (rule[1].includes('.ref')) assert.ok(!rule[2].includes('var(--kd-accent)'), `no --kd-accent in ${rule[1].trim()}`);
   }
   const noRefHtml = renderVariantsPage(realManifest, realManifest.mockups.find((m) => m.folder === 'first_order_ui'), {}, realAssets);
   assert.ok(!noRefHtml.includes('.refs{margin'), 'reference-less page omits the .refs CSS');

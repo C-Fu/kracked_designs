@@ -761,16 +761,26 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     html.includes('7 HTML hooks · 4 matched · 8 README-only · 3 HTML-only · 0 ambiguous'),
   );
 
+  // Successor of the old "tokens verbatim" pin: the private palette is gone and
+  // every colour reference is a theme token (or the --c per-item data alias).
+  assert.ok(!COMPONENTS_CSS.includes(':root{'), 'no private :root palette');
+  assert.ok(!COMPONENTS_CSS.includes('color-scheme'), 'color-scheme stays engine-owned');
+  for (const name of ['bg', 'panel', 'line', 'text', 'dim', 'accent', 'accent-2', 'radius', 'mono', 'sans']) {
+    assert.ok(!new RegExp(`var\\(--${name}\\)`).test(COMPONENTS_CSS), `no legacy var(--${name})`);
+  }
   for (const token of [
-    '--bg:#0e1013',
-    '--panel:#15191d',
-    '--line:#262d34',
-    '--text:#e8ecf0',
-    '--dim:#8d99a6',
-    '--accent:#b8ff66',
-    '--accent-2:#67d0ff',
+    'var(--kd-background)',
+    'var(--kd-surface)',
+    'var(--kd-border)',
+    'var(--kd-text)',
+    'var(--kd-text-muted)',
+    'var(--kd-accent)',
+    'var(--kd-accent-alt)',
+    'var(--kd-radius)',
+    'var(--kd-font-mono)',
+    'var(--kd-font-sans)',
   ]) {
-    assert.ok(COMPONENTS_CSS.includes(token), `CSS carries ${token}`);
+    assert.ok(COMPONENTS_CSS.includes(token), `${token} referenced`);
   }
   const sizes = [...COMPONENTS_CSS.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
   assert.ok(sizes.length > 0);
@@ -784,18 +794,22 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
     selector: m[1].trim(),
     body: m[2],
   }));
-  const accentRules = rules.filter((r) => r.body.includes('var(--accent)'));
+  const accentRules = rules.filter((r) => r.body.includes('var(--kd-accent)'));
   assert.ok(accentRules.length >= 1);
   for (const rule of accentRules) {
-    assert.ok(rule.selector.includes('badge-matched'), `--accent confined, saw ${rule.selector}`);
-  }
-  for (const rule of rules.filter((r) => r.body.includes('var(--accent-2)'))) {
     assert.ok(
-      rule.selector === 'a' ||
-        rule.selector.includes(':focus-visible') ||
-        rule.selector.includes('badge-ambiguous'),
-      `--accent-2 confined, saw ${rule.selector}`,
+      ['a', '::selection'].includes(rule.selector),
+      `--kd-accent confined to link/selection rules, saw ${rule.selector}`,
     );
+  }
+  for (const rule of rules.filter((r) => r.body.includes('var(--kd-accent-alt)'))) {
+    assert.ok(rule.selector.includes(':focus-visible'), `--kd-accent-alt confined to focus rules, saw ${rule.selector}`);
+  }
+
+  const badgeRules = rules.filter((r) => r.selector.startsWith('.badge'));
+  assert.ok(badgeRules.length >= 4);
+  for (const rule of badgeRules) {
+    assert.ok(!rule.body.includes('color-mix'), `${rule.selector}: no theme-hued badge mix`);
   }
 });
 
