@@ -1461,9 +1461,31 @@ test('page theme: own key, default fallback, omitted key and undefined safety', 
   assert.equal(pageTheme({ defaultTheme: 'x_ui', themes: [] }, first), undefined, 'non-object themes');
 });
 
-test('page effect slice: neutral file emits nothing, one themed theme completes both selectors', () => {
-  for (const key of [...Object.keys(realThemes.themes), undefined]) {
-    assert.equal(renderPageEffectCss(realThemes, key), '', String(key));
+test('page effect slice: the real file emits for a themed key and a flat key; one themed fixture completes both selectors', () => {
+  const realKeys = Object.keys(realThemes.themes);
+  const realThemedKey = realKeys.find((key) => !isNeutralEffects(key, realThemes.themes[key].effects));
+  const realFlatKey = realKeys.find((key) => isNeutralEffects(key, realThemes.themes[key].effects));
+  assert.ok(realThemedKey, 'the real file has a themed key');
+  assert.ok(realFlatKey, 'the real file has a flat key');
+  const realThemedSlice = renderPageEffectCss(realThemes, realThemedKey);
+  assert.ok(realThemedSlice.startsWith(`:root[data-theme="${realThemedKey}"] {\n`));
+  const authored = resolveEffects(realThemedKey, realThemes.themes[realThemedKey].effects);
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    const spec = EFFECT_SPEC[family][field];
+    const value = spec.kind === 'enum' ? authored[family][field] : String(round2(authored[family][field]));
+    assert.ok(realThemedSlice.includes(`${EFFECT_VARS[path]}: ${value};`), `${realThemedKey}/${path}`);
+  }
+  assert.ok(realThemedSlice.endsWith(EFFECT_READER_RESET_CSS));
+  assert.ok(renderPageEffectCss(realThemes).startsWith(':root {\n'));
+  const realFlatSlice = renderPageEffectCss(realThemes, realFlatKey);
+  assert.ok(realFlatSlice.startsWith(`:root[data-theme="${realFlatKey}"] {\n`));
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    assert.ok(
+      realFlatSlice.includes(`${EFFECT_VARS[path]}: ${String(EFFECT_DEFAULTS[family][field])};`),
+      `${realFlatKey}/${path}`,
+    );
   }
   const { file, themedKey } = themedPageThemeFile();
   const variantsSlice = renderPageEffectCss(file, themedKey);
