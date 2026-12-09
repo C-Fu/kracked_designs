@@ -71,13 +71,27 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *(to be populated by the roadmapper)* | | |
+| SHELF-01 | Phase 39 | Pending |
+| SHELF-02 | Phase 39 | Pending |
+| SHELF-03 | Phase 40 | Pending |
+| SHELF-04 | Phase 40 | Pending |
+| SHELF-05 | Phase 39 | Pending |
+| SHELF-06 | Phase 40 | Pending |
+| SHELF-07 | Phase 40 | Pending |
+| SHELF-08 | Phase 40 | Pending |
+| MOCK-01 | Phase 41 | Pending |
+| MOCK-02 | Phase 42 | Pending |
+| MOCK-03 | Phase 43 | Pending |
+| MOCK-04 | Phase 44 | Pending |
+| MOCK-05 | Phase 45 | Pending |
+| ACCEPT-01 | Phase 46 | Pending |
+| ACCEPT-02 | Phase 46 | Pending |
 
 **Coverage:**
 - v1 requirements: 15 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 15 ⚠
+- Mapped to phases: 15
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-10*
-*Last updated: 2026-12-10 after initial definition*
+*Last updated: 2026-12-10 after roadmap creation (Phases 39–46)*
