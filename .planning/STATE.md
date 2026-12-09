@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Theme Effects
-status: executing
-stopped_at: Completed 35-02-PLAN.md
-last_updated: "2026-12-09T02:52:20.089Z"
+status: verifying
+stopped_at: Completed 35-03-PLAN.md - ready for verification
+last_updated: "2026-12-09T03:12:28.205Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 14
-  completed_plans: 13
-  percent: 93
+  completed_plans: 14
+  percent: 100
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 Phase: 35 (Safety Proofs & Acceptance) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-09
 
 ## Performance Metrics
@@ -96,6 +96,7 @@ Last activity: 2026-12-09
 | Phase 29 P02 | 25min | 2 tasks | 3 files |
 | Phase 35 P01 | 45min | 3 tasks | 2 files |
 | Phase 35 P02 | 55min | 3 tasks | 5 files |
+| Phase 35 P03 | 90min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -132,6 +133,7 @@ Last activity: 2026-12-09
 - **v2.1 roadmap** (Phases 31–35, coarse, byte-gated order from research): effect vocabulary + validation (∅ artifact delta) → declaration renderer + `EFFECTS_CSS` base layer + preview surfaces (`theme-preview.html` only) → page application wiring (∅, proves inert) → author effects for all 21 themes (the one byte-moving event: exactly 24 HTML artifacts; `catalogue.json`/`components.json` byte-identical) → safety proofs & acceptance (composited worst-case contrast, "Reduce effects" pause control, no-`prefers-reduced-motion` grep pin, determinism, `sourceCommit`-only baseline diff). Effects use the `--kdfx-` namespace with complete per-theme blocks; caps are exported and shared with the legibility test; the reduced-motion deviation is accepted and mitigated by caps + pause control.
 - [Phase 35]: D-01 proof implemented literally; it leaves one shipped pair below AA (first_order_ui/label-on-accent 4.43 < 4.5) - recorded and pinned, not re-thresholded. Cap-max limit 2.03:1 on 17/21 themes recorded. — No cap, threshold, theme or pair may be changed (plan prohibitions + sourceCommit-only baseline), so the measured residual is the honest record.
 - [Phase 35]: Reduce effects ships on the preview only: presence attribute, one factor (0.35), pause + dim, no persistence. theme-preview.html is the only artifact that moved. — UI-SPEC D-02 locks; the preview is the only artifact excluded from the hashed baseline, keeping the re-record sourceCommit-only.
+- [Phase 35]: v2.1 accepted on recorded evidence: sourceCommit-only re-record, full green gate (595 tests), 13-row UAT over plain HTTP (12 PASS, 1 human_needed for fullscreen), one pinned D-01 residual. — SourceCommit-only baseline rule plus per-pair contrast honesty; the residual and the fullscreen environment limit are recorded rather than waived.
 
 ### Pending Todos
 
@@ -168,8 +170,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T02:52:20.050Z
-**Stopped at:** Completed 35-02-PLAN.md
+**Last session:** 2026-12-09T03:12:28.157Z
+**Stopped at:** Completed 35-03-PLAN.md - ready for verification
 **Resume file:** None
 
 ### Tooling notes for this machine
