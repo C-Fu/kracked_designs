@@ -8,9 +8,17 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone
+## Current Milestone: v2.3 Theme Expansion
 
-None active — v2.2 Unified Themes shipped 2026-12-10. The next milestone starts with `/gsd:new-milestone`.
+**Goal:** Design and build real single-file HTML mockups for all 17 upcoming theme concepts, promoting each into a fully catalogued live theme, while the Upcoming shelf tracks what's still planned.
+
+**Target features:**
+- 17 new mockups authored in house format: single-file HTML, Tailwind CDN + Google Fonts, interactive, `data-component` hooks, consumer or enterprise density per theme
+- 17 house-format READMEs: original prompt, Visual & Material Translations table, isolated CMP components
+- Manifest entries for all 17 (`abstract_brutalist_ui` promoted from its seed status), with density, tags and palettes
+- `themes.json`: 10-token design sets + effect vectors for every new theme, so the theme engine and preview page cover them (21 → 38)
+- Upcoming shelf infrastructure (planned-themes data source, root shelf, generated `upcoming.html`) that drains as each theme goes live and remains for future concepts
+- Regenerated artifacts: `catalogue.json`, `components.json`, `components.html`, 17 `variants.html`, `index.html`, `theme-preview.html`, `upcoming.html`; strict validation green, byte-baseline re-record, browser UAT
 
 ## Requirements
 
@@ -61,13 +69,13 @@ None active — v2.2 Unified Themes shipped 2026-12-10. The next milestone start
 
 ### Active
 
-- (none — v2.2 shipped; the next milestone's requirements are defined by `/gsd:new-milestone`)
+- v2.3 Theme Expansion in progress — the 17-theme mockup batch, their catalogue promotion and the Upcoming shelf. Detailed REQ-IDs live in `.planning/REQUIREMENTS.md` once defined; this list tracks milestone-level goals only.
 
 ### Out of Scope
 
 <!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
 
-- New mockups / design exploration — the author writes the prompts and generates the mockups elsewhere; this repo curates them
+- Unplanned new mockups / open-ended design exploration — v2.3 deliberately designs 17 planned themes in-repo (a reversal of the original "mockups are authored elsewhere" boundary), but ad-hoc mockup requests outside the planned-theme shelf still don't belong here
 - Build tooling, bundlers, or package dependencies — the catalogue is static files served straight from GitHub Pages
 - Backend, database, accounts, or any server-side behaviour — pure static hosting
 - Splitting already-committed light/dark variants out of their existing folder (e.g. `cyberpunk_ui` keeps both HUD modes) — one-theme-one-folder applies to the 16 root mockups only, to avoid churning committed mockups
@@ -144,6 +152,7 @@ None active — v2.2 Unified Themes shipped 2026-12-10. The next milestone start
 | The page token block is one engine entry point (`renderPageThemeCss`) composing the theme's complete `--kd-*` block with the effect slice; the reader declares no palette and inherits its page's block | One complete block per page means a later reader `:root` can never poison the cascade; role-led renames with no alias layer leave exactly one vocabulary | — Shipped in v2.2 |
 | The migration landed as M1 emit → M2 reader → M3 page modules, each step self-consistent (26/26, both JSONs byte-identical) with a ledger row against `git diff --stat`, and the byte-baseline stayed excluded until the single final attributed re-record | Per-step attribution makes every changed hash explainable; the record diff must match the pre-written table or acceptance fails | — Shipped in v2.2 |
 | Curvature is one derivation (`curvaturePaint`) shared by the CSS renderer and the six-source composited contrast model, capped at {32px, 0.1, 0.04} to preserve the recorded residual | Two consumers of one formula cannot drift; the conservative cap keeps the pinned 4.43:1 residual byte-identical instead of re-thresholding it | — Shipped in v2.2 |
+| v2.3 designs the 17 planned themes' mockups in-repo | The author asked for the mockups themselves, not only a planned-theme shelf; the seed and reference material already live here, and the house format + theme engine make in-repo authoring consistent | In progress (v2.3) |
 | Light themes are proven by engine-math contrast from the emitted blocks plus screenshots of all four page types under the brightest light themes | The engine's own math is the only honest oracle; light themes are where dark-assumption literals fail last and hurt most | — Shipped in v2.2 |
 
 ## Current State
@@ -337,7 +346,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v2.2 Unified Themes shipped 2026-12-10. Remaining candidates for the next milestone: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation). Define the next milestone with `/gsd:new-milestone`.
+v2.3 Theme Expansion is in progress (17 planned themes designed and built in-repo). Remaining candidates after it: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation).
 
 
 ## Evolution
@@ -358,4 +367,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-10 after v2.2 milestone*
+*Last updated: 2026-12-10 at v2.3 milestone start*

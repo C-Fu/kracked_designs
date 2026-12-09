@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.2
-milestone_name: Unified Themes
-status: complete
-stopped_at: Milestone v2.2 complete
-last_updated: "2026-12-10T02:18:53.477Z"
-last_activity: 2026-12-10
+milestone: v2.3
+milestone_name: Theme Expansion
+status: planning
+last_updated: "2026-12-09T19:42:35.018Z"
+last_activity: 2026-12-09
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -21,16 +20,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-10)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** None active — v2.2 shipped; the next milestone is defined with `/gsd:new-milestone`
+**Current focus:** v2.3 Theme Expansion — designing and building the 17 planned theme mockups
 
 ## Current Position
 
-Phase: 38 (v2.2 Acceptance) — COMPLETE
-Plan: 3 of 3
-Status: Milestone v2.2 complete and archived (2026-12-10) — no milestone active
-Last activity: 2026-12-10
-
-Progress: [██████████] 100%
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v2.3 started
 
 ## Performance Metrics
 
