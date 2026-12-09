@@ -34,6 +34,7 @@ import {
   EFFECT_VARS,
   EFFECT_CAPS,
   EFFECT_SPEC,
+  EFFECT_DEFAULTS,
   resolveEffects,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
@@ -1270,4 +1271,125 @@ test('KIT_CSS consumes the one shared link rule (D-01, D-02)', () => {
   );
   assert.equal(backRules.length, 1, 'exactly one rule selects .kit-back');
   assert.deepEqual(backRules[0][1].split(',').map((s) => s.trim()), ['.back', '.kit-back']);
+});
+
+// ---------------------------------------------------------------------------
+// Signature caption contract (Phase 34, D-01/D-03)
+
+test('signature agreement: the baked KD_EFFECTS derivation equals a fresh resolveEffects derivation for all 21 themes', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const script = routeScript(renderThemePreview(manifest, themeFile));
+  const baked = JSON.parse(scriptLine(script, 'var KD_EFFECTS = ').slice('var KD_EFFECTS = '.length, -1));
+  for (const entry of themeEntries(manifest, themeFile)) {
+    const fresh = resolveEffects(entry.key, entry.tokens.effects);
+    const display = Object.fromEntries(
+      EFFECT_PATHS.map((path) => {
+        const [family, field] = path.split('.');
+        return [path, formatEffectValue(path, fresh[family][field])];
+      }),
+    );
+    assert.deepEqual(
+      effectSignature(baked[entry.key], EFFECT_PATHS, EFFECT_DEFAULTS),
+      effectSignature(display, EFFECT_PATHS, EFFECT_DEFAULTS),
+      entry.key,
+    );
+  }
+});
+
+test('signature order: out-of-order authoring still lists active families box, crt, grain, motion', () => {
+  const outOfOrder = {
+    defaultTheme: 'demo_ui',
+    themes: {
+      demo_ui: {
+        ...FIXTURE_TOKENS,
+        effects: {
+          motion: { kind: 'roll', intensity: 0.4 },
+          grain: { noise: 0.3 },
+          crt: { scanlines: 0.5, glow: 0.2 },
+          box: { style: 'bevel' },
+        },
+      },
+      second_ui: FIXTURE_TOKENS,
+    },
+  };
+  const html = render(outOfOrder);
+  const derived = effectSignature(
+    Object.fromEntries(
+      EFFECT_PATHS.map((path) => {
+        const [family, field] = path.split('.');
+        return [path, formatEffectValue(path, resolveEffects('demo_ui', outOfOrder.themes.demo_ui.effects)[family][field])];
+      }),
+    ),
+    EFFECT_PATHS,
+    EFFECT_DEFAULTS,
+  );
+  assert.deepEqual(derived.active, ['box', 'crt', 'grain', 'motion'], 'fixed family order');
+  assert.ok(derived.active.includes(derived.signature), 'the signature is in the active list');
+  assert.equal(derived.signature, 'crt');
+  const caption = /<p class="kit-note" id="effects-signature" data-signature="([^"]*)" data-active="([^"]*)">([^<]*)<\/p>/.exec(html);
+  assert.equal(caption[1], 'crt');
+  assert.equal(caption[2], 'box, crt, grain, motion');
+  assert.equal(caption[3], 'Signature: CRT \u00b7 active: Box, CRT, Grain, Motion');
+});
+
+test('signature reads KD_EFFECTS only, never KD_THEMES', () => {
+  const body = routeScript();
+  const updater = functionSource(body, 'updateSignature');
+  assert.ok(updater.includes('KD_EFFECTS'), 'reads the baked effect map');
+  assert.ok(updater.includes('KD_EFFECT_PATHS'), 'reads the baked path list');
+  assert.equal(countOf(updater, 'KD_THEMES'), 0, 'the caption never reads the token map');
+  for (const line of body.split('\n')) {
+    if (line.includes('signatureEl') || line.includes('updateSignature')) {
+      assert.ok(!line.includes('KD_THEMES'), line);
+    }
+  }
+});
+
+test('signature wiring: one call in apply after the theme write and no new listener, history or storage', () => {
+  const body = routeScript();
+  const apply = functionSource(body, 'apply');
+  assert.equal(countOf(apply, 'updateSignature(next)'), 1, 'one call, from apply');
+  assert.ok(
+    apply.indexOf('updateSignature(next)') > apply.indexOf('setAttribute("data-theme")'),
+    'the caption update follows the theme write',
+  );
+  assert.equal(countOf(body, 'updateSignature(next)'), 1, 'one call in the whole route body');
+  assert.equal(countOf(body, 'addEventListener("popstate"'), 1, 'the shipped popstate registration');
+  assert.equal(countOf(body, 'addEventListener("change"'), 1, 'the shipped select change registration');
+  assert.equal(countOf(body, 'history.pushState('), 1, 'the shipped push call site');
+  assert.equal(countOf(body, 'history.replaceState('), 1, 'the shipped replace call site');
+  assert.equal(countOf(body, 'localStorage'), 0);
+  assert.equal(countOf(body, 'sessionStorage'), 0);
+  const updater = functionSource(body, 'updateSignature');
+  assert.equal(countOf(updater, 'addEventListener'), 0, 'the caption registers nothing');
+});
+
+test('signature copy constants are exact', () => {
+  assert.equal(signatureText('none', []), 'Signature: none \u00b7 flat by design');
+  assert.equal(signatureText('crt', ['box', 'crt', 'grain']), 'Signature: CRT \u00b7 active: Box, CRT, Grain');
+  assert.equal(signatureText('motion', ['motion']), 'Signature: Motion \u00b7 active: Motion');
+  const source = functionSource(routeScript(), 'signatureText');
+  assert.ok(
+    source.includes("var labels = { box: 'Box', crt: 'CRT', grain: 'Grain', motion: 'Motion' };"),
+    'the fixed display map',
+  );
+  assert.ok(source.includes("'Signature: none \\u00b7 flat by design'"), 'the flat string');
+  assert.ok(source.includes("' \\u00b7 active: '"), 'the themed separator');
+});
+
+test('editor note carries the one amendment exactly once', () => {
+  const html = render();
+  assert.equal(
+    countOf(html, 'Effects follow the selected theme, not these edits. The export covers tokens only.'),
+    1,
+  );
+});
+
+test('strip counts stay at ten token rows and nine effect rows', () => {
+  const html = render(effectFixtureThemeFile);
+  const start = html.indexOf('id="tokens"');
+  const tokensSection = html.slice(start, html.indexOf('</section>', start));
+  assert.equal([...tokensSection.matchAll(/data-token="/g)].length, 10);
+  assert.equal([...tokensSection.matchAll(/data-effect="/g)].length, EFFECT_PATHS.length);
 });
