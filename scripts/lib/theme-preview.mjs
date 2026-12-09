@@ -299,7 +299,7 @@ html{scroll-padding-top:64px}
 .theme-noscript{margin:0;max-width:100%;font-size:14px;font-weight:400;line-height:1.5;
   color:var(--kd-text-muted);overflow-wrap:anywhere}
 @media (max-width:640px){
-html{scroll-padding-top:128px}
+html{scroll-padding-top:160px}
 .kit-head{padding:32px 16px 0}
 .kit-main{padding:24px 16px 48px}
 .kit-chrome{flex-direction:column;align-items:stretch}

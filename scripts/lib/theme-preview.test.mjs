@@ -929,12 +929,12 @@ test('reduce wiring: no location/history/storage, apply never touches it, reveal
   }
 });
 
-test('bar CSS: desktop 64px scroll padding and one 128px mobile override in the same media block', () => {
+test('bar CSS: desktop 64px scroll padding and one 160px mobile override in the same media block', () => {
   assert.ok(KIT_CSS.includes('html{scroll-padding-top:64px}'), 'desktop padding kept');
   assert.equal(countOf(KIT_CSS, '@media (max-width:640px)'), 1, 'one media block');
   const block = KIT_CSS.slice(KIT_CSS.indexOf('@media (max-width:640px)'));
-  assert.ok(block.includes('html{scroll-padding-top:128px}'), 'the mobile override is inside it');
-  assert.equal(countOf(KIT_CSS, 'scroll-padding-top:128px'), 1, 'one override');
+  assert.ok(block.includes('html{scroll-padding-top:160px}'), 'the mobile override is inside it');
+  assert.equal(countOf(KIT_CSS, 'scroll-padding-top:160px'), 1, 'one override');
 });
 
 test('contrast matrix: one row per MATRIX pair', () => {
