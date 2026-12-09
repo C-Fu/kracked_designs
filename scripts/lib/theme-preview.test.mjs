@@ -39,6 +39,7 @@ import {
   EFFECT_DEFAULTS,
   EFFECTS_CSS,
   resolveEffects,
+  renderEffectDeclarations,
   curvaturePaint,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
@@ -372,6 +373,20 @@ test('effects strip: ten data-effect rows in engine order with engine-derived te
   }
   assert.ok(updater.includes('textContent'), 'writes text through textContent');
   assert.ok(updater.includes('getAttribute("data-effect-value")'), 'reads the path attribute');
+});
+
+test('effects strip: the curvature derived var names cannot drift from the engine', () => {
+  const html = render(effectFixtureThemeFile);
+  const start = html.indexOf('id="effects-strip-title"');
+  const strip = html.slice(start, html.indexOf('</section>', start));
+  const row = /<div class="kit-effect" data-effect="crt\.curvature">([\s\S]*?)<\/div>/.exec(strip);
+  assert.ok(row, 'the curvature row renders');
+  const stripNames = [...row[1].matchAll(/<code class="kit-effect-var">(--kdfx-curvature-[\w-]+)<\/code>/g)].map((m) => m[1]);
+  const key = effectFixtureThemeFile.defaultTheme;
+  const declared = renderEffectDeclarations(key, EFFECT_TOKENS.effects, effectFixtureThemeFile.themes[key]);
+  const engineNames = [...declared.matchAll(/^\s*(--kdfx-curvature-[\w-]+):/gm)].map((m) => m[1]);
+  assert.ok(engineNames.length > 0, 'the engine emits curvature vars');
+  assert.deepEqual(stripNames, engineNames, 'the strip advertises exactly the engine-emitted curvature names');
 });
 
 test('signature caption: one constant line after the effect rows, derived from the baked KD_EFFECTS', () => {
