@@ -2,15 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
-status: planning
-last_updated: "2026-12-09T14:38:57.778Z"
+status: executing
+stopped_at: "Completed 36-01 (M1): page token blocks emitted everywhere; next is 36-02 (M2)"
+last_updated: "2026-12-09T07:58:37.963Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_plans: 3
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -25,9 +26,11 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 ## Current Position
 
 Phase: 36 (Unified Vocabulary Migration)
-Plan: —
-Status: Roadmap created; ready for Phase 36 planning
-Last activity: 2026-12-09 — v2.2 roadmap created (Phases 36–38)
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-12-09
+
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -97,6 +100,7 @@ Last activity: 2026-12-09 — v2.2 roadmap created (Phases 36–38)
 | Phase 35 P01 | 45min | 3 tasks | 2 files |
 | Phase 35 P02 | 55min | 3 tasks | 5 files |
 | Phase 35 P03 | 90min | 3 tasks | 5 files |
+| Phase 36 P01 | 8min | 2 tasks | 28 files |
 
 ## Accumulated Context
 
@@ -135,6 +139,7 @@ Last activity: 2026-12-09 — v2.2 roadmap created (Phases 36–38)
 - [Phase 35]: Reduce effects ships on the preview only: presence attribute, one factor (0.35), pause + dim, no persistence. theme-preview.html is the only artifact that moved. — UI-SPEC D-02 locks; the preview is the only artifact excluded from the hashed baseline, keeping the re-record sourceCommit-only.
 - [Phase 35]: v2.1 accepted on recorded evidence: sourceCommit-only re-record, full green gate (595 tests), 13-row UAT over plain HTTP (12 PASS, 1 human_needed for fullscreen), one pinned D-01 residual. — SourceCommit-only baseline rule plus per-pair contrast honesty; the residual and the fullscreen environment limit are recorded rather than waived.
 - **v2.2 roadmap** (Phases 36–38, coarse, user-coalesced): unified vocabulary migration as one phase of three plans (M1 page token blocks emitted everywhere → M2 reader palette delete + rename → M3 variants→components→render renames + legacy block deletions + final grep gate; each step self-consistent at `generate --check` 26/26 with `catalogue.json`/`components.json` byte-identical, byte-baseline excluded while expected red) → CRT curvature (validated capped `crt.curvature` painted on `html::after`, overlay-source/contrast-proof integration, preview row + demo, cap tuning with residual sign-off) → v2.2 acceptance (full gate, browser UAT, exactly one attributed `KD_RECORD_BASELINE=1` re-record with byte-regression review). Rename by role, not by name; no alias layer. Phase numbering continues from v2.1 (starts at 36).
+- [Phase 36]: M1 is emit-only: renderPageThemeCss appends the existing effect slice after the page's complete --kd-* token block, so the artifact delta is exactly +12 lines per page (23 HTML artifacts, +276 lines) with catalogue.json/components.json/theme-preview.html byte-identical. — One attributable block per page; legacy CSS keeps working until M2/M3, and appending (not merging) keeps the effect slice bytes provably unchanged.
 
 ### Pending Todos
 
@@ -175,8 +180,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T14:38:57.778Z
-**Stopped at:** v2.2 roadmap created (Phases 36–38); Phase 36 not yet planned
+**Last session:** 2026-12-09T07:58:37.947Z
+**Stopped at:** Completed 36-01 (M1): page token blocks emitted everywhere; next is 36-02 (M2)
 **Resume file:** None
 
 ### Tooling notes for this machine
