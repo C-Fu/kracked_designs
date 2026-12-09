@@ -1,192 +1,269 @@
 # Stack Research
 
-**Domain:** v2.1 Theme Effects — pure-CSS effect layers for a zero-dependency, statically generated catalogue
+**Domain:** v2.2 Unified Themes — one `--kd-*` token vocabulary across every generated page, plus a CSS-only `crt.curvature` effect
 **Researched:** 2026-12-09
-**Confidence:** HIGH (platform CSS verified against MDN; Node validation approach is a direct extension of the existing engine pattern)
+**Confidence:** HIGH for repository integration (read from the committed source), HIGH for the token mapping and its contrast evidence (computed with the engine's own `contrastRatio`/`round2` over all 21 themes), MEDIUM for the curvature recipe (platform CSS is certain; the final visual read is a browser-UAT question with no official spec)
 
 ## Executive Summary
 
-v2.1 adds **nothing to install**. Every effect family is achievable with CSS the browser already ships: gradients for scanlines/grain/vignette, shadows for glow, keyframes for motion, and pseudo-element overlays to attach them to every page. The only new "technology" is more of the same two things the project already runs on: hand-written CSS emitted by a pure Node module, and hand-rolled zero-dependency validation in the `GRAMMAR`-as-data style of `scripts/lib/themes.mjs`.
+v2.2 adds **nothing to install**. It is two changes made of material the project already owns:
 
-The one architectural recommendation that matters: **the authored effect data stays numeric/enum-only, and the engine precomputes every colour/alpha/length string in Node** (reusing `round2`), emitting them as `--kd-effect-*` custom properties inside the existing `:root` / `:root[data-theme]` blocks. A single static effect-layer stylesheet then consumes those variables. This keeps theme switching and effect switching the same mechanism (zero JS), keeps the CSS text deterministic for the byte gate, and keeps the injection-proof posture identical to tokens: nothing authored ever reaches CSS as a string.
+1. **A vocabulary swap.** The ten legacy custom properties declared in four CSS string constants (`reader.mjs`, `render.mjs`, `variants.mjs`, `components.mjs`) are renamed to the engine's ten `--kd-*` names, the four `:root` blocks are deleted, and every page gains the engine-rendered token block for its `pageTheme()`. This is a mechanical rename of **186 `var()` references** across those four modules, plus two data variables (`--c`, `--cell-color`) that must not move.
+2. **One new strength field and one static overlay.** `crt.curvature` extends the existing `crt` family from three fields to four, emits one more `--kdfx-*` declaration, paints through the fourth (and last) permitted fixed overlay `html::after`, and consumes only gradients, an elliptical `border-radius` and inset `box-shadow`. No filter, transform, mask, clip-path, image, canvas or JavaScript is involved.
+
+The opinionated recommendations:
+
+- **Do a role-based mechanical rename, not a blind one.** Pure `--accent-2 → --kd-accent-alt` would move link text onto a token that fails 4.5:1 on 4 of 21 themes (measured: `financial_audit_ui` 3.04, `teenage_engineering_ui` 4.23, `cyberpunk_ui` 4.31, `harry_potter_moodboard_ui` 4.40). Links belong on `--kd-accent` (minimum 4.83:1); `--kd-accent-alt` stays the focus/secondary-non-text token, which is exactly how the preview kit already uses it.
+- **No compatibility alias layer, not even temporarily.** The artifacts are generator output and are regenerated atomically; an alias layer would keep two vocabularies alive, hide any page that missed the engine block, and need a second deletion pass. It buys nothing a single regenerate does not.
+- **Curvature is a painted illusion, not a mask over content.** Clip nothing on `html`/`body` (that would clip the fixed viewer and the top-layer drawer); paint a rounded, edge-darkened, highlighted frame above the other overlays with `html::after`. This is the only curvature the containing-block pins and the top-layer reader allow.
 
 ## Recommended Stack
 
-### Core Technologies
-
-All are browser-platform features (no version numbers to install); all are Baseline "Widely available" per MDN as of 2026.
+### Core Technologies (platform features, nothing to install)
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| `repeating-linear-gradient()` | Platform (Baseline widely available) | CRT scanlines | One declaration produces the classic 1px-dark / 2px-clear raster: `repeating-linear-gradient(to bottom, rgba(...) 0 1px, transparent 1px 3px)`. Period and alpha are the bounded parameters. Verified MDN, no compatibility caveats. |
-| `radial-gradient()` | Platform | Vignette + bloom tint + grain speckle | The vignette is exactly `radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,a) 100%)`. Multiple small-size radial gradients at coprime sizes make the least-bad CSS-only grain. Universally supported. |
-| `repeating-conic-gradient()` | Platform (Baseline widely available) | Optional grain texture | A 2–4px checker/dither at low alpha reads as noise and hides the periodicity of radial speckles. Optional: radial gradients alone are enough. MDN marks conic gradients Baseline widely available. |
-| `repeating-linear-gradient()` at tiny `background-size` | Platform | Cheap dithered grain alternative | 1px 45° stripes tiled at 3–5px give a fine dither with zero moiré risk from conic centers; layer two rotations (0°/90°) for an interleaved pattern. |
-| Pseudo-element overlay layers (`body::before`, `body::after`, `html::before`, `html::after`) | Platform | Attaching effects to every page with no per-element classes | Four available pseudo-elements on the two root elements; each can composite many `background-image` layers in one declaration. `position:fixed; inset:0; pointer-events:none` makes them invisible to layout and input. This is the "broad selectors + pseudo-element overlays" requirement satisfied with zero markup changes. |
-| `text-shadow` | Platform | Phosphor glow on text | Universal support, no containing-block side effects, no stacking-context surprises. `0 0 <blur>px rgba(accent, alpha)` per heading/label selector. |
-| `box-shadow` (outer and `inset`) | Platform | Bloom on surfaces, inner CRT curvature, box family | Universal. Outer glow on buttons/cards; `inset` shadow on the page layer gives the rounded-CRT-tube feel without an extra element. |
-| `border` + `border-radius` + `calc()` | Platform | Box family (style/shadow/corner) | Enum style maps to a closed set of `border-style` keywords; corner maps to `calc(var(--kd-radius) * N)` so it scales with each theme's authored radius without re-parsing the unit in Node. |
-| `@keyframes` + `animation` | Platform | Flicker, rolling scanline, pulse | The only way to get ambient motion with no JS. Constrain animations to `opacity` and `transform` (compositor-friendly); see Performance notes. |
-| `mix-blend-mode` | Platform (Baseline widely available) | Optional luminous bloom over dark themes | `screen` on the glow layer makes phosphor bloom additive. Caveat: MDN confirms it **creates a stacking context** and blends with the backdrop within it. Use on the overlay pseudo-element only, keep it static (never animate a blended full-screen layer), and treat it as enrichment, not part of the visual contract. |
-| `background-blend-mode` | Platform | Blending effect layers *within* one pseudo-element | Unlike `mix-blend-mode`, it blends only the element's own background layers, so there is no interaction with the page's stacking contexts. Preferred for combining grain + scanline layers.
+| CSS custom properties (`--kd-*`) | Platform (universal) | The one token vocabulary | Already the engine's output (`CSS_VARS` in `themes.mjs:45-56`); pages only need to stop declaring their own and start consuming the engine block |
+| `:root` / `:root[data-theme="…"]` blocks | Platform (universal) | Static per-page theming with no JS | `renderThemeCss` already proves the pattern on `theme-preview.html`; `pageTheme()` already resolves which key a page gets |
+| `radial-gradient()` | Platform (Baseline widely available) | Curvature falloff, corner darkening, glass reflection | One declaration carries several layers; static, cheap, no containing-block side effects |
+| `box-shadow` with `inset` | Platform (universal) | Edge darkening + inner bezel ring | The inset shadow is clipped to the overlay's elliptical `border-radius`, so it follows the tube contour without clipping any content |
+| Elliptical `border-radius` (`x / y`) | Platform (universal) | Wider-than-tall screen shape | The primary "tube, not rounded card" cue; horizontal radius > vertical radius |
+| `calc()` | Platform (universal) | Scale geometry by the validated strength | The cap table only bounds alpha; geometry is bounded by the strength grammar itself (`0..1`, 2 decimals) |
+| `color-scheme` per theme | Platform (universal) | Correct form controls/scrollbars on light themes | The engine already derives it from background luminance (`colorSchemeFor`); page CSS currently hard-codes `dark` |
+| Node.js built-ins (`node:test`, `node:assert`, `node:fs/promises`, `node:path`) | Node 18+ (local v26.13.1) | The rename, the guard tests, the curvature renderer | No new module, no new dependency; the whole change is string constants plus pure functions |
 
-### Supporting "Libraries" (Node built-ins only)
+### Supporting "Libraries"
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| `node:assert/strict` + `node:test` | Node 18+ (already in use) | Table-driven effect validation tests, determinism tests | Every new validator/mapping function; same harness as the 515-test suite. |
-| `node:util.parseArgs` | Node 18.11+ | No new flags needed | Only if `validate`/`generate` gain an `--effects` toggle; otherwise untouched. |
-| `node:fs/promises`, `node:path` | Node 18+ | Already the engine's only I/O | No new modules. |
+None. There is no library step in this milestone. The two helpers that matter already exist in `themes.mjs`: `round2` for every emitted number and `hexToRgb`/`contrastRatio` for the colour math and the contrast evidence below.
 
 ### Development Tools
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
-| `node --test` | Effect grammar/enum/range tests, canonicalisation idempotence, double-render and shuffled-key determinism | Zero deps; mirrors `themes.test.mjs` / `theme-preview.test.mjs` structure. |
-| `node --check` | Syntax-check any generated inline script (e.g. a browser-side effects checker) | Existing project practice for generated JS payloads. |
-| Chromium over plain HTTP | Browser UAT for the visual result | The project already treats pixels as observed evidence, not a gate (see Determinism below). No new browser tooling. |
+| `node --test` | Rename guards, token-emission tests, curvature cap/declaration tests, determinism | Same harness; the suite grows from 595 tests |
+| `node scripts/catalog.mjs validate --strict` and `generate --check` | The green gate | `--check` covers 26 artifacts; 24 HTML artifacts are expected to move once |
+| Chromium over plain HTTP | Curvature UAT | Pixels are observed evidence, never a byte gate (project practice) |
+| GitHub Pages branch deploy | Hosting | Unchanged; everything is inline CSS in committed pages |
 
-## Installation
+## The token mapping (the contract)
 
-```bash
-# Nothing to install. The stack addition is CSS the browser already ships
-# plus Node built-ins already in use. Zero npm packages, by constraint.
+Legacy declarations are identical in all four source blocks (`reader.mjs:28`, `render.mjs:158-163`, `variants.mjs:23-28`, `components.mjs:477-482`). Reference counts below are `var(--name)` occurrences across those four modules.
+
+| Legacy | Engine token | `--kd-*` name | Refs | Role in the page CSS | Mapping caveat |
+|--------|--------------|---------------|------|---------------------|----------------|
+| `--bg` | `background` | `--kd-background` | 10 | Page canvas; also the label colour on accent fills (`mark`, pressed buttons) | Keep the pair: `background` on `accent` is a gated MATRIX pair (min 4.83:1) |
+| `--panel` | `surface` | `--kd-surface` | 12 | Cards, rows, drawer chrome, inputs | Direct rename; also the background for badges whose accent text is **not** gated (see role mismatches) |
+| `--line` | `border` | `--kd-border` | 40 | Hairlines, dividers, card/input borders | Direct rename. `border` on `background` is gated at 3:1 and passes (min 3.11); on `surface` it can be 2.38 (irix_ui) — decorative only, never the only affordance |
+| `--text` | `text` | `--kd-text` | 14 | Primary copy, headings | Direct rename (min 9.72 on background, 5.96 on surface) |
+| `--dim` | `textMuted` | `--kd-text-muted` | 43 | Secondary copy, meta, captions; occasionally a hover border | Rename by role: `color:` → `--kd-text-muted`; `border-color:` → `--kd-border`. Muted text is just above AA (min 4.58 background / 4.74 surface) |
+| `--accent` | `accent` | `--kd-accent` | 10 | Highlight text and fill (badges, marks, pressed density) | Direct rename; all foreground pairs measured pass (min 4.83 on background) |
+| `--accent-2` | `accentAlt` | `--kd-accent-alt` | 30 | Links, focus outlines, secondary badges, hover borders | **Split by role.** Focus/non-text → `--kd-accent-alt` (3:1 role, min 3.04). Link text → `--kd-accent` (see evidence) |
+| `--radius` | `radius` | `--kd-radius` | 12 | Cards, rows, inputs, `pre` blocks | Same name family, **different value semantics**: fixed 10px becomes the theme's authored radius (0–8px range in practice; `telemetry_rack_ui` is `0`) |
+| `--mono` | `fontMono` | `--kd-font-mono` | 10 | Code, ids, keylines | Same family, different value: a full system fallback chain becomes the theme's authored stack (2–3 families, always ending in a generic family) |
+| `--sans` | `fontSans` | `--kd-font-sans` | 5 | All UI text | Same caveat. Never append the legacy chain at render time; if fallback quality matters, improve `themes.json` (the grammar allows up to 8 families) |
+| `--c` | *(none)* | stays `--c` | 2 | Inline palette swatch from the manifest | Per-item data, not a theme token. **Do not rename.** |
+| `--cell-color` | *(none)* | stays `--cell-color` | 1 | Hex-chip table tint from README content | Per-element data from markdown. **Do not rename.** |
+
+### Role mismatches the rename must resolve by hand (measured)
+
+The engine's contrast gate covers the preview kit's 8 pairs, not the catalogue's real pairs. Measured over all 21 themes with the engine's own `contrastRatio` + `round2`:
+
+| Pair | Minimum | Themes below 4.5:1 | Consequence |
+|------|---------|--------------------|-------------|
+| `accentAlt` on `background` | 3.04 (financial_audit_ui) | **4/21** | Do not use `--kd-accent-alt` for link/body text |
+| `accentAlt` on `surface` | 3.21 (financial_audit_ui) | **5/21** | Do not use it for badge text either; both are fine for focus rings and borders (≥3:1) |
+| `accent` on `background` | 4.83 (teenage_engineering_ui) | 0/21 | Safe for text and link colour |
+| `background` on `accent` | 4.83 | 0/21 | Safe for filled buttons and pressed states |
+| `background` on `accentAlt` | 3.04 | **4/21** | Avoid `background: var(--kd-accent-alt)` with a background-coloured label |
+| `textMuted` on `accent` | **1.01** (harry_potter_moodboard_ui) | **21/21** | Never put muted text on an accent fill |
+| `accent` on `surface` | 3.98 (irix_ui) | **3/21** | Badge/status text on cards is not AA on every theme; accept as large/bold status or switch to `text` |
+| `textMuted` on `background` / `surface` | 4.58 / 4.74 | 0/21 | Safe, but the margin is thin; effect overlays can eat it (the composited gate already models the MATRIX pairs) |
+
+Concrete call sites that encode these decisions: `a{color:var(--accent-2)}` (links → accent), every `outline:2px solid var(--accent-2)` (focus → accent-alt), `.badge-enterprise`/`.badge-ambiguous` (text badges → accent or text, not accent-alt), and `.filter-tag[aria-pressed="true"]{background:var(--accent-2);color:#0e1013}` (filled state → accent, or keep alt and accept 3.04:1).
+
+### The one-vocabulary rule
+
+- No generated artifact may reference a legacy name after the migration. A guard test greps the 24 rendered HTML strings for `var(--(bg|panel|line|text|dim|accent|accent-2|radius|mono|sans))` (word-boundary, excluding `--c`/`--cell-color` and `--kd*`/`--kdfx*`).
+- Every `var(--kd-*)` referenced by a page must be defined by that page's engine block. This is the same self-containment proof `page-effects.test.mjs` already runs for `--kdfx-*`; extend it to `--kd-*`.
+- Values come only from `themes.json` through `themes.mjs`. No page-local hex literal remains that expresses theme chrome.
+
+## Declarations with no engine equivalent
+
+| Declaration | Where | Why it has no token | Recommendation |
+|-------------|-------|--------------------|----------------|
+| `--c` | `render.mjs`, `variants.mjs` (inline swatch styles) | Per-item manifest palette value | Keep as a local data property |
+| `--cell-color` | `markdown.mjs` hex cells | Per-element README data | Keep |
+| `#0e1013` as a foreground | `render.mjs:182,185`, toast at `:375` | It is the *old* background used as "label on accent"; the engine's equivalent is the `background` token, not a literal | Replace with `var(--kd-background)` |
+| `#b8ff66` toast background | `render.mjs:375` (JS `cssText`) | Old accent literal in a JS-built element | Replace with `var(--kd-accent)`; the toast is in the document so it inherits root tokens |
+| `rgba(6,8,10,.86)` viewer scrim, `rgba(6,8,10,.66)` `::backdrop` | `render.mjs:220`, `reader.mjs:30` | Neutral scrims, not theme chrome; `::backdrop` inheritance of custom properties is a recent, non-universal behaviour (Chrome 122+ / updated spec) | Keep literals. Do not put `var()` in `::backdrop` |
+| `#0a0c0e` viewer stage, `#fff` iframe base | `render.mjs:229-230` | The mockup canvas must stay neutral/white regardless of theme | Keep |
+| `#1b1f24` slow-load notice | `render.mjs:231` | One-off floating notice over the stage | Optional: map to `var(--kd-surface)`; not required |
+| Literal radii `999px`, `12px`, `8px`, `6px`, `4px`, `2px` | All four modules | Local shape decisions, not the theme's radius | Keep. Only `var(--radius)` becomes `var(--kd-radius)`; converting every pill to the theme radius would change design intent |
+| `html{color-scheme:dark}` | `render.mjs:165`, `variants.mjs:30`, `components.mjs:484` | The engine now emits the correct per-theme value | **Delete**; the engine block owns `color-scheme` |
+| `box-shadow`, `transition`, `backdrop-filter`, font smoothing | All four modules | Presentation details outside the ten-token contract | Keep (they are not palette) |
+
+**Same name, different meaning** is the real trap, not "missing" tokens: `--radius` (10px fixed) → `--kd-radius` (per theme, often 2px or 0) and `--mono`/`--sans` (system chains) → `--kd-font-mono`/`--kd-font-sans` (theme families) are renames that change the rendered result on purpose. The research should not "preserve" the old values; the milestone is unification, and the default theme (`imperial_ui`) deliberately replaces the old green-on-graphite palette on root/components.
+
+## Migration approach: one mechanical rename, no aliasing
+
+**Recommendation: rename in the source constants, emit the engine block in the same change, regenerate once.** No alias layer, no staged migration.
+
+Why not aliasing (`:root{--bg:var(--kd-background); …}`):
+
+1. It keeps two vocabularies alive and makes the "legacy root block deleted" requirement literally false.
+2. It hides a page that forgot the engine block: with aliases, `--bg` resolves through `--kd-background`, which itself resolves to nothing, so the failure is one level deeper and harder to diagnose.
+3. It would still need a second deletion pass, a second regenerate and a second baseline review — the exact cost it pretends to avoid.
+4. It gives no incremental safety: the artifacts are generated, so there is no half-migrated page to keep working. One command regenerates all 24.
+5. It would tempt keeping the aliases forever (the anti-feature the milestone exists to kill).
+
+Why not a codemod dependency: the rename set is ten names in four files; a reviewed find-and-replace plus a guard test is smaller and more auditable than adding tooling the project has explicitly ruled out.
+
+**Order of work (each step keeps the gate explainable):**
+
+1. **Engine emission first.** Add `renderPageThemeCss(themeFile, key)` (or extend `renderPageEffectCss`) so every page emits one block: the ten `--kd-*` declarations in `TOKEN_KEYS` order, then the complete `--kdfx-*` block when any theme has effects, then `color-scheme`. Selector: `:root` for root/components, `:root[data-theme="<key>"]` for variants (set `data-theme` unconditionally), untouched for the preview. Keep it one block per page: `page-effects.test.mjs:199` pins exactly one line `:root {`, and `:172` pins one `:root[data-theme="` on variants.
+2. **Delete the four legacy `:root` blocks** (`reader.mjs`, `render.mjs`, `variants.mjs`, `components.mjs`). Note that each of the 23 reader-bearing artifacts currently renders **two** blocks (its page CSS and `READER_CSS`); deleting only one leaves the other.
+3. **Rename by role** using the table above (accent-2 split, `--dim` border vs text, literals).
+4. **Regenerate all 26 artifacts once** and re-record the baseline with a reviewed diff. `catalogue.json` and `components.json` stay byte-identical (they carry no CSS).
+5. **Add the guards** (no legacy name, every `--kd-*` defined, determinism) and supersede the tests that pinned the old two-block/neutral-inert world.
+
+`themeFile` becomes required for visually correct output. The CLI always passes it (`catalog.mjs:201-203`). Pure renderer calls without it will produce pages with unresolved `var(--kd-*)`; document that contract and update tests that assert CSS content to pass a theme file rather than keeping a hidden fallback palette.
+
+## CRT curvature: pure-CSS techniques that survive the existing pins
+
+What curvature can honestly be: **shape + light falloff + reflection**. CSS cannot bend straight content without a filter or transform, both of which are banned in the effect layer (`themes.test.mjs:1384`, `page-effects.test.mjs:146`). The illusion is convincing when the corner contour, the edge darkening and the specular highlight agree.
+
+| Technique | What it contributes | Cost / risk | Verdict |
+|-----------|---------------------|-------------|---------|
+| Oversized rounded overlay (`inset: calc(-Nvmin * k)`, elliptical `border-radius`) + `box-shadow: inset …` | Rounded screen mask and edge darkening without clipping content | The overlay is larger than the viewport so its corners fall off-screen and the visible contour is gentle; inset shadows are clipped to the rounded box by the browser | **Use.** The core of the recipe |
+| `radial-gradient(ellipse at center, transparent X%, var(--kdfx-curvature-color) 100%)` | Barrel-ish falloff; corners darkest | A plain vignette is already `grain.vignette`; tune the ellipse wider than tall so it does not duplicate it | **Use**, tuned wider than tall |
+| Inset bezel ring (`inset 0 0 0 1px var(--kdfx-curvature-highlight)`) | Thin glass edge; separates the tube from the page | Must stay ≤1px and low alpha or it reads as a border | **Use** |
+| Top glass reflection (`linear-gradient(to bottom, highlight, transparent 10%)` or a large offset radial) | The "glass" cue; the ingredient that separates tube from rounded rectangle | Keep off the centre and very low alpha | **Use** |
+| Four corner radials (`radial-gradient(circle at 0 0, …)` ×4) | Stronger rounded-corner read | Four more gradient layers; mostly redundant with the elliptical inset shadow | Optional, only if UAT says the corners read flat |
+| `mask-image` on the scanline overlay only | Fades scanlines toward the corners | Extra complexity; moiré risk against the 3–4px line pitch; masks are a new mechanism in a layer that currently has none | Defer; not needed for curvature |
+| `clip-path` / `mask` on `html`/`body` or the overlay's ancestors | A literal screen cut-out | Clips the fixed viewer and the top-layer drawer; can affect overflow/scroll; a mask on an ancestor also changes what fixed descendants do | **Reject** |
+| `filter: blur()/drop-shadow()` or `transform: perspective()/scale()` | Real barrel distortion / soft glass | Banned by the pins, forms a containing block for the fixed UI, forces full-screen repaints | **Reject** |
+| SVG `feDisplacementMap` / canvas / WebGL | True distortion | Image asset or JS, both outside the milestone | **Reject** |
+
+### Recommended composite (shape only; exact numbers are the planner's to tune)
+
+```css
+html::after {
+  content: "";
+  position: fixed;
+  inset: calc(-4vmin * var(--kdfx-crt-curvature));
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  border-radius: calc(8vmin * var(--kdfx-crt-curvature)) / calc(6vmin * var(--kdfx-crt-curvature));
+  box-shadow:
+    inset 0 0 calc(12vmin * var(--kdfx-crt-curvature)) calc(2vmin * var(--kdfx-crt-curvature)) var(--kdfx-curvature-color),
+    inset 0 0 0 1px var(--kdfx-curvature-highlight);
+  background-image:
+    radial-gradient(ellipse 130% 110% at 50% 50%, transparent 60%, var(--kdfx-curvature-color) 100%),
+    linear-gradient(to bottom, var(--kdfx-curvature-highlight), transparent 12%);
+}
 ```
 
-## How each effect family is built (recommended technique per parameter)
+At strength 0 every length is 0 and every paint has alpha 0, so the rule is visually inert while still present. No `overflow`, no `transform`, no `filter`, no colour literal, no custom-property declaration: it satisfies every existing purity pin.
 
-The authored JSON is numbers (0..1) and enums; the engine turns them into CSS. This table is the contract the engine implements:
+### Engine integration for curvature
 
-| Family / param | Kind | Recommended CSS output (assembled in Node) |
-|---|---|---|
-| `box.style` | enum: `plain`, `solid`, `double`, `dashed`, `dotted` | `border-style` keyword on the boxed selectors; `plain` emits nothing |
-| `box.shadow` | 0..1 | `box-shadow: 0 0 <2+22·s>px rgba(<accent>, <0.30·s>)` (blur and alpha both precomputed) |
-| `box.corner` | enum: `square`, `theme`, `round` | `border-radius: 0` / `var(--kd-radius)` / `calc(var(--kd-radius) * 3)` |
-| `crt.scanlines` | 0..1 | `repeating-linear-gradient(to bottom, rgba(<bg-or-text>, <0.28·s>) 0 1px, transparent 1px 3px)` on a fixed overlay layer |
-| `crt.glow` | 0..1 | `text-shadow: 0 0 <4+12·s>px rgba(<accent>, <0.45·s>)` on headings/labels |
-| `crt.bloom` | 0..1 | `box-shadow: 0 0 <8+32·s>px rgba(<accent>, <0.20·s>)` on surfaces/chrome, or an accent tint in the overlay |
-| `grain.noise` | 0..1 | 2–3 layered `radial-gradient` speckles (or tiny repeating gradients) at coprime `background-size`, alpha `<0.08·s>` |
-| `vignette.strength` | 0..1 | `radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,<0.55·s>) 100%)` on the overlay |
-| `motion.flicker` | 0..1 | Generic `@keyframes kd-flicker { ... opacity ... }`; strength → `animation-duration` (`8s − 5s·s`) and static layer opacity |
-| `motion.roll` | 0..1 | Fixed band gradient (`linear-gradient(to bottom, transparent, rgba(255,255,255,.05), transparent)`), `animation: kd-roll <12s − 8s·s> linear infinite` translating `translateY(-100%)` → `translateY(500%)` (own-height %, no `vh` needed) |
-| `motion.pulse` | 0..1 | `@keyframes kd-pulse` on the bloom layer's `opacity`; strength → duration |
+| Piece | Change | Consequence |
+|-------|--------|-------------|
+| `EFFECT_SPEC.crt` | add `curvature: { kind:'strength', default:0, cap:{ alpha: … } }` | `EFFECT_PATHS` goes 9 → 10; every per-theme block gains one line (complete blocks), so all 24 HTML artifacts move in the same regenerate |
+| `renderEffectDeclarations` | add `--kdfx-curvature-color` (and a highlight) derived from tokens × strength × cap | No authored string reaches CSS; keep the derivation in one helper shared with the contrast model |
+| `EFFECTS_CSS` | add the `html::after` rule; add it to both `@media print` and `@media (forced-colors: active)` suppression lists | Fourth fixed overlay, within the documented ≤4 cap |
+| `effectOverlaySources` | add a fifth named source (curvature) with the same painted rgb/alpha | The worst-case subset search grows from 15 to 31 composites per pair — trivial. The D-01 residual may move; re-record honestly, never re-threshold |
+| `REDUCE_EFFECTS_CSS` (preview) | add `html::after` to the dimmed selector list | The pause control must cover every painted overlay it claims to reduce |
+| `theme-preview.mjs` | the `data-effect` row and readout derive from `EFFECT_PATHS` automatically; add a curvature sample to the CRT demo box | Keep `KIT_CSS`/`EFFECT_DEMO_CSS` literal-free |
+| `themes.test.mjs` pins | `EFFECT_PATHS.length === 9` (line 866) and the exact derived-name count (line 1297) must be superseded, not weakened | Expected contract change |
 
-Design rules baked into the above:
+**Paint-colour pitfall:** deriving the curvature shadow from `paint('background', …)` makes it invisible on light themes (`gundam_ui` is white) and the vignette already has that flaw. Darken the background's RGB channels before painting (or pick another token deliberately), and derive the highlight direction from the background's luminance (`colorSchemeFor` already exists). Whatever colour is chosen must be the same value fed to `effectOverlaySources` so the contrast proof and the CSS cannot drift.
 
-1. **Precompute, don't compute in CSS.** `rgba()` with `calc()` inside alpha, and `var()` inside `@keyframes`, are the two clever-CSS spots most likely to render differently across browsers. Node computes final literal strings; the emitted CSS is `var(--kd-effect-…)` references and constant keyframes.
-2. **Neutral = absent.** A strength of `0` emits nothing for that effect (no layer, no shadow). A theme with no `effects` object renders exactly as today.
-3. **Enums are closed sets.** Any style outside the frozen allowlist is a validation error, not a fallback.
-4. **Effects ride the same `:root` / `:root[data-theme]` blocks as tokens.** Switching `data-theme` switches effects with zero JS, and the `:root` fallback comes from `imperial_ui` via the existing `renderThemeCss` default logic.
+**Cap guidance:** curvature is a large-area darkening exactly where text can sit, so keep the alpha cap conservative (≈0.2–0.3) and let geometry carry the effect. If the composited model drops a MATRIX pair below its threshold, lower the cap; do not add an exemption.
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
 |-------------|-------------|-------------------------|
-| Gradient-only grain | SVG `feTurbulence` noise as a data URI / SVG filter asset | Never in this repo: it is an embedded SVG document (violates "no image assets"), `feTurbulence` is notoriously expensive to rasterise, and results vary across engines. |
-| Gradient-only grain | Base64 PNG noise tile | Never: that is an image asset and adds ~KB of opaque bytes per page. |
-| Precomputed rgba strings from hex + strength | `color-mix()` in CSS | `color-mix()` is already used in `KIT_CSS` for hover states, so it is allowed; but for effect alphas the alpha is a validated number and the colour a validated hex, so computing in Node is more deterministic and avoids mixing support levels in generated output. |
-| Fixed-position pseudo-element overlays | `background-attachment: fixed` on `body` | Never for the effects: mobile browsers ignore `fixed` attachment, and a scrolling body background cannot hold a viewport-anchored vignette. |
-| `text-shadow` for glow | `filter: drop-shadow()` on `body`/`html` | Never on the roots: MDN confirms a non-`none` `filter` makes the element the containing block for fixed/absolute descendants, which would break the catalogue's `position:fixed` viewer (`.viewer` in `render.mjs`). `drop-shadow` on a single heading is acceptable if a contour-following glow is ever needed. |
-| Overlay `radial-gradient` vignette | `box-shadow: inset` on `body` | Only if you accept a document-height vignette that scrolls with content; the fixed overlay is viewport-anchored and one line. |
-| `transform: translateY()` for the rolling scanline | Animate `background-position` | Only if you must keep the band inside the same pseudo-element as other layers; `background-position` repaints the full-screen layer every frame, `transform` is composited. |
-| Static `mix-blend-mode: screen` on the glow layer | `filter: brightness()/contrast()` on the page | Never on the roots (containing block again) and worse for text legibility. |
-| Generic constant keyframes + strength→duration | Per-theme `@keyframes` or `var()` inside keyframes | Per-theme keyframes multiply CSS by 21 and defeat the byte budget; `var()` in keyframes is a compatibility grey zone. Only revisit if a strength must change amplitude rather than speed. |
+| Role-based rename in the source constants | Alias layer (`--bg:var(--kd-background)`) | Never for this repo; only for a hand-edited site that must stay live mid-migration |
+| One engine block per page, merged with effects | Separate token block and effect block | Only if the single-`:root` pin is deliberately superseded; two blocks are more bytes and two cascade sites |
+| `:root[data-theme]` on variants | Plain `:root` on variants | Either works on a static page; keeping `data-theme` keeps `pageTheme` observable and matches the v2.1 slice, but plain `:root` is simpler if the pin is updated |
+| `html::after` curvature overlay | Merge curvature into `body::after` (the last-painted existing overlay) | If the fourth-overlay budget ever shrinks; costs coupling between grain and curvature |
+| Inset shadow + gradients | `border-image` with gradients | Not needed; more complex and worse browser behaviour |
+| Static curvature | Animated breathing curvature | Never; motion is the `motion` family and curvature must not animate |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| Tailwind for the catalogue/effects pages | Existing project constraint; the mockups' Tailwind is the thing being shown, and the catalogue must degrade offline. Mockups keep their frozen CDN tags untouched (non-destructive constraint). | Hand-written CSS in the generator's constants, as today. |
-| Sass / Less / PostCSS / any CSS preprocessor | Requires a toolchain and npm packages; the generator already composes CSS as JS template strings. | Template strings + exported constants in `scripts/lib/*.mjs`. |
-| Effect libraries (animate.css, css-doodle, Houdini paint worklets, etc.) | npm dependencies; paint worklets need JS and aren't Baseline. | Platform CSS only. |
-| SVG filter assets (`feTurbulence`, `<filter>` refs, data-URI SVG) | "No image assets" milestone rule; slow rasterisation; cross-engine variance. | Layered gradients. |
-| Canvas / WebGL noise or shader effects | Require JS and per-frame work; the milestone is pure CSS with no JS. | Gradient grain. |
-| `backdrop-filter` on full-page overlays | Expensive full-screen blur each frame, and it also forms a containing block. The small existing use on `.viewer` stays. | Plain rgba overlays. |
-| `filter` / `transform` / `will-change: filter` on `html` or `body` | Verified MDN: those properties make the element the containing block for `position:fixed` descendants, silently breaking the viewer/overlays. | `text-shadow`/`box-shadow` on content selectors. |
-| Animating `box-shadow`, `filter`, `width/height`, or `background-position` on full-screen layers | Repaint of the whole viewport every frame; the classic jank source. | Animate `opacity` and `transform` only. |
-| `@property`-registered custom properties to animate effect values | Support/compat grey zone and unnecessary: strengths are resolved once per theme, not per frame. | Static values + constant keyframes. |
-| New npm validators (ajv, zod) or test runners (jest, vitest) for effect schemas | Violates the zero-dependency constraint for ~60 lines of range/enum checks. | Hand-rolled checks in the `GRAMMAR`-as-data style + `node:test`. |
-| Honouring `prefers-reduced-motion` in v2.1 | The milestone explicitly accepts this accessibility deviation (animations always run). | Record the deviation in the milestone context/README; do not silently add or silently omit the media query. Revisit as a later requirement. |
-| `mask-image` / SVG masks for scanline shaping | Extra complexity and another asset-shaped dependency for a cosmetic win. | Scanlines as full-page low-alpha gradients. |
-
-## Integrating with the existing zero-dep static stack
-
-These are the concrete seams v2.1 touches (from repository inspection, 2026-12-09):
-
-1. **`scripts/lib/themes.mjs` is the whole engine.** Extend it, don't fork it:
-   - `TOKEN_KEYS`/`TOKEN_SPEC` (line 17/31) stay the 10-token contract; `effects` becomes an **optional sibling key** on each theme object, so the exact-set check in `validateTheme` (line 269) must treat `effects` as allowed-but-optional before validating its own exact-set per family.
-   - Add `EFFECT_KEYS` (family → field order), `EFFECT_SPEC` (field → `{ kind: 'strength' | 'enum', values? }`) and `EFFECT_DEFAULTS` (neutral) next to `TOKEN_SPEC`. The same frozen-data style means the browser checker is still `JSON.stringify(...) + fn.toString()` (the `THEME_GRAMMAR_JS` pattern at line 209).
-   - Extend `renderDeclarations` (line 688) or add a sibling `renderEffectDeclarations` emitted inside the same `renderThemeBlock` (line 692), so `renderThemeCss` (line 707) stays the single theme-stylesheet source.
-   - **Weight control:** non-preview pages need only the `:root` defaults plus their own theme block. Add an option to `renderThemeCss` (e.g. `{ only: themeKey }`) rather than shipping all 21 theme blocks per page. `theme-preview.html` keeps the full set because its switcher needs them all.
-2. **Every generated page needs the effect layer.** Today `renderThemeCss` is consumed only by `theme-preview.mjs` (line 952). The page renderers live in `render.mjs`, `variants.mjs`, `components.mjs`; the artifact map in `artifacts.mjs` (`expectedArtifacts`, line 59) enumerates them. Plan for one shared `EFFECT_LAYER_CSS` constant + one shared function that returns the theme block(s), imported by each page renderer so there is exactly one declaration site (the `SHARED_LINK_CSS` precedent from v2.0). Variants pages also need `data-theme="<theme key>"` on `<html>` so their own theme's effects apply; other pages rely on the `:root` default (`imperial_ui`).
-3. **Existing test pins will legitimately need superseding.** `theme-preview.test.mjs` line 398 asserts `KIT_CSS` contains no `box-shadow`, `filter:`, `linear-gradient`, `transition:` or `animation:`, and line 386 forbids `rgb()/hsl()` in `KIT_CSS`. Do **not** weaken those pins in place: keep `KIT_CSS` token-pure and put effect CSS in a separate exported constant (e.g. `EFFECT_LAYER_CSS`) with its own pins (no `url(`, no `filter` on `html/body`, only `--kd-*` vars, only `opacity`/`transform` animated).
-4. **Validation gate.** `validate.mjs` buckets theme errors as `THEME-01..04` in a fixed published order (lines 518–555). Recommendation: teach the token check to split `effects` first, then report effect failures under a **new `THEME-05-invalid-effect` bucket appended last** (appending preserves the fixed order; reusing `THEME-01` would silently broaden its meaning). The `ThemeError` message must name theme, family and field, matching the existing `theme "<key>" token "<name>": expected …` shape.
-5. **Browser-side checker (editor/preview).** If the token editor or token strips are to validate/display effects, ship `EFFECTS_GRAMMAR_JS` built from the same data and the same pure checker source, exactly like `THEME_GRAMMAR_JS`/`THEME_CONTRAST_JS`. No new browser code beyond that.
-6. **`.nojekyll` Pages deploy.** Effects are inline CSS in generated pages; nothing new to serve, no MIME types, no asset paths. The only Pages-relevant risk is page weight (a few KB per theme block), which the byte gate makes visible.
-
-## Validating bounded effect parameters in zero-dep Node (recommended contract)
-
-- **Shape first, exact-set per family.** `effects` (optional) must be a plain object (`isPlainObject`, already in `themes.mjs` but not exported). Its keys must be exactly a subset of the known families; each present family must be a plain object whose keys are exactly a subset of that family's known fields. Unknown family/field → error (typos must fail loudly, same as tokens).
-- **Neutral defaults for absent fields.** `EFFECT_DEFAULTS` is frozen (`{ box: { style: 'plain', shadow: 0, corner: 'theme' }, crt: { scanlines: 0, glow: 0, bloom: 0 }, grain: { noise: 0 }, vignette: { strength: 0 }, motion: { flicker: 0, roll: 0, pulse: 0 } }`). Merge is engine-internal and never mutates authored data.
-- **Strengths:** accept only `typeof v === 'number'`, `Number.isFinite(v)`, `0 <= v <= 1`, and `v === round2(v)` (at most 2 decimals, using the already-exported `round2`). Reject strings (`"0.5"`), booleans, `null`, `NaN`, `Infinity`, `-0.1`, `1.01` and `0.30000000000000004`. Reject, never clamp or coerce: same philosophy as tokens ("reject, never sanitise").
-- **Enums:** closed frozen arrays, compared with `includes` (exact case-sensitive match); anything else is an error naming the allowed set.
-- **Canonical emission:** always iterate the frozen key order (never `Object.keys` of authored data), format strengths with `round2`, assemble rgba/blur strings from validated numbers only. Two renders, shuffled JSON key order, and CRLF/BOM inputs must produce byte-identical CSS (the existing determinism test pattern in `themes.test.mjs`).
-- **Injection canaries:** effect values are numbers/enums only, so a canary like `"0.5; } body { display:none }"` fails on `typeof` before any CSS assembly. Test it explicitly.
-- **`node:test` coverage:** one table per family of valid/invalid inputs, enum exhaustiveness (every allowed enum renders deterministically), strength edges (0, 1, 0.5, 2-decimal boundaries), idempotence of canonicalisation, and a "zero effects emits nothing" pin.
-
-## Determinism and browser caveats (what is and isn't a contract)
-
-- **Byte determinism is the contract; pixels are not.** `generate --check` compares generated text. Gradient rasterisation, blend-mode results, subpixel antialiasing and animation frame timing vary by browser, GPU, DPI and zoom. Do not add screenshot/pixel baselines; keep visual results as browser UAT evidence (existing project practice).
-- **`filter`/`backdrop-filter`/`transform` on an ancestor forms a containing block for fixed descendants** (verified MDN, "Layout and the containing block"). This is the single most likely way to silently break the catalogue's fixed viewer and full-page overlays. Enforce with a test that the effect CSS never sets those on `html`/`body`.
-- **`mix-blend-mode` creates a stacking context and blends with the backdrop** (verified MDN). Keep it on one static overlay layer, never animated full-screen. `background-blend-mode` has no such page interaction and is preferred for compositing layers within one element.
-- **Pseudo-element overlays:** `position:fixed; inset:0` (or `top/right/bottom/left:0` for maximum reach); `pointer-events:none` mandatory; no layout impact; `<dialog>` and fullscreen elements are in the top layer above them, which is desirable (reader drawer stays crisp). Fullscreening the viewer wrapper hides body-level overlays (fullscreen renders only the element's subtree) — acceptable, note it in UAT.
-- **`.viewer` already has `z-index:50`** (`render.mjs` line 218). Decide deliberately whether the effect overlay sits above it (tints the iframe preview) or below (crisp preview); recommend below interactive chrome.
-- **Performance rules:** static gradient layers are painted once and are cheap. Animated layers must only animate `opacity`/`transform`; cap at 2–3 overlay pseudo-elements; no `will-change` on everything.
-- **Print and forced colors:** add `@media print { … overlays display:none }` and consider `@media (forced-colors: active)` suppression; fixed overlays otherwise repeat or wash out printed output.
-- **`prefers-reduced-motion`:** deliberately ignored in v2.1 (milestone decision). Document the deviation; do not add the query by accident.
+| A permanent or "temporary" legacy alias block | Keeps two vocabularies, hides missed pages, defeats the milestone | Delete the block; rename consumers; guard test |
+| A CSS preprocessor, PostCSS, or a codemod dependency | Zero-dependency constraint; the rename is small | String constants + one reviewed replace + a grep pin |
+| `@property` registrations for `--kd-*` | Unnecessary surface; changes inheritance/initial-value semantics | Plain custom properties |
+| New token names (`--kd-danger`, `--kd-scrim`, `--kd-shadow`) | The 10-token contract is closed and the kit has no semantic red by design | Existing tokens + `color-mix`/`calc` in the page CSS |
+| A runtime theme switcher on variants/root/components | No requirement; pages are static and the attribute is generated | Static `pageTheme` block |
+| Keeping page-local palettes or hex literals for theme chrome | Drift returns silently | `--kd-*` only |
+| Renaming `--c` or `--cell-color` | They are per-item data from the manifest/README, not theme tokens | Leave them exactly as-is |
+| `html{color-scheme:dark}` | Wrong for light themes; the engine emits the right value | Delete; let the engine block own it |
+| `var()` inside `.reader::backdrop` | `::backdrop` inheriting from its originating element is recent and not universal | Keep the literal scrim colour |
+| `filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`, `scale`, `translate`, `will-change`, `contain: paint` on `html`, `body` or any fixed-UI ancestor | Forms a containing block for fixed descendants and breaks the viewer/drawer; banned by existing pins | `box-shadow`, gradients, `text-shadow` on leaves |
+| `clip-path` / `mask` on the page or its ancestors | Clips the fixed chrome and the top-layer dialog; can change scroll/overflow | Paint the mask as an overlay |
+| `backdrop-filter` for the curvature glass | Expensive full-screen blur; containing block | Static gradients + inset shadows |
+| SVG filters, canvas, WebGL, image assets for curvature | Milestone rule: no image assets, no JS effect | Gradients |
+| Animating curvature or any full-screen shadow | Repaints the viewport; not a motion-family concern | Static layer |
+| `overflow:hidden` + huge `border-radius` on `body`/`html` for a literal screen cut-out | Breaks scrolling and clips fixed UI | Oversized overlay with rounded inset shadow |
+| Re-thresholding contrast or adding an exemption to make curvature pass | The v2.1 residual is pinned and may not be re-thresholded | Lower the curvature cap |
+| A `prefers-reduced-motion` guard in the effect layer this milestone | EFFECT-06 is separate backlog; the absence is pinned deliberately | Leave the pin, keep curvature static |
+| Editing mockup HTML, their Tailwind CDN tags, or embedding theme CSS into iframes | Non-destructive constraint; separate documents | Generated pages only |
+| Bumping `catalogue.json`/`components.json` schema or bytes | They carry no page CSS | Keep byte-identical as the regression proof |
 
 ## Stack Patterns by Variant
 
-**If a theme has no `effects` object (all 21 today):**
-- Emit the neutral defaults; the page must be byte-identical to a theme with explicit zeros.
-- Because every field defaults, authoring can start with one theme and grow.
+**If the page is a `variants.html` (own theme):**
+- Emit `:root[data-theme="<folder>"]` with the ten tokens + complete effect block; set `data-theme` unconditionally.
+- Because the page is static, this is identity, not switching; the attribute keeps the block self-describing.
 
-**If a page has its own theme (`variants.html`):**
-- Set `data-theme="<key>"` on `<html>` and inline only that theme's block (`renderThemeCss(..., { only })`), so its own effects apply.
-- Root `index.html` / `components.html` have no theme: inline the `:root` default block (`imperial_ui`) only.
+**If the page is root `index.html` or `components.html` (default theme):**
+- Emit `:root` from `pageTheme(themeFile)` (`imperial_ui`); no `data-theme`.
+- Because the policy says default, and `imperial_ui` is a deliberate choice, not a mechanical first entry.
 
-**If `theme-preview.html`:**
-- Keep the full 21-block stylesheet (switcher requirement) and add Effects demo sections per family plus token-strip rows for effect values.
-- Keep effect CSS in `EFFECT_LAYER_CSS`, separate from `KIT_CSS`, so existing purity pins survive.
+**If the page is `theme-preview.html` (all 21):**
+- No change to `renderThemeCss`; the switcher keeps all 21 blocks.
+- Add the curvature row/sample only; the row derives from `EFFECT_PATHS`.
 
-**If a strength is 0:**
-- Emit nothing for that effect (no layer, no shadow, no keyframes reference). Avoid dead CSS in every page.
+**If the theme is neutral:**
+- Still emit the ten tokens (vocabulary is unconditional); emit effect declarations only under the existing "any theme has effects" completeness rule.
+- Because a page with no tokens is broken, while a page with no effects is merely plain.
+
+**If the theme is light (e.g. `gundam_ui`, `harry_potter_moodboard_ui`):**
+- Check every derived paint direction: darkening from `background` scaled down, highlight chosen by luminance.
+- Because every "assume dark" literal inverts here; this is where the migration and curvature both fail visibly.
+
+**If `themeFile` is undefined (pure renderer call):**
+- Output has no tokens and is visually incomplete; keep the function total but document it, and pass a theme file in tests that assert CSS.
+- Because a silent fallback palette would be a second source of truth.
 
 ## Version Compatibility
 
 | Component | Compatible With | Notes |
 |-----------|-----------------|-------|
-| `repeating-linear-gradient`, `radial-gradient`, `linear-gradient` | All browsers the project targets | Baseline widely available; no prefix needed. |
-| `conic-gradient` / `repeating-conic-gradient` | Chromium/Firefox/Safari modern | Baseline widely available (MDN); optional, only if grain uses it. |
-| `mix-blend-mode`, `background-blend-mode` | All modern browsers | Baseline widely available; `mix-blend-mode` creates a stacking context (MDN). |
-| `filter`, `backdrop-filter` | All modern browsers | Baseline widely available; both form a containing block for fixed descendants (MDN) — roots must stay unfiltered. |
-| `text-shadow`, `box-shadow`, `border-radius`, `border-style` | Universal | No caveats. |
-| `@keyframes`/`animation` | Universal | Animate only `opacity`/`transform` on full-page layers. |
-| `calc(var(--kd-radius) * 3)` | Universal | Length × number is supported; keeps corner scaling unit-agnostic. |
-| `inset` | 2021+ | Optional shorthand; `top/right/bottom/left` is the conservative spelling if desired. |
-| Node.js | 18 floor; 22.18+/24/26 canonical (local v26.13.1) | No new built-ins required; `node:test`, `parseArgs`, `fs/promises` already used. |
+| CSS custom properties, gradients, inset shadows, elliptical `border-radius`, `calc()` | All targeted browsers | Baseline; no prefix |
+| `::backdrop` custom-property inheritance | Chrome 122+ / updated spec; not universal | Keep the literal scrim |
+| `color-mix()` | Already used in the shipped CSS (`render.mjs`, `components.mjs`, `theme-preview.mjs`) | Fine to keep using in page CSS |
+| `mask-image` | Baseline, but new to this layer | Only if a later requirement needs it |
+| `color-scheme` | Universal | Emit per theme from the engine |
+| Node.js | 18 floor; 22.18+/24/26 canonical (local v26.13.1) | No new built-ins; `node:test` and `parseArgs` already in use |
 
 ## Sources
 
-- MDN `filter` (https://developer.mozilla.org/en-US/docs/Web/CSS/filter) — Baseline widely available; function list; verified 2026-12-09 — HIGH
-- MDN `mix-blend-mode` (https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode) — Baseline widely available; blends with backdrop; creates stacking context; formal syntax excludes `plus-darker` from `<blend-mode>`; verified 2026-12-09 — HIGH
-- MDN `conic-gradient()` (https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/conic-gradient) — Baseline widely available; checkerboard pattern via `background-size`; verified 2026-12-09 — HIGH
-- MDN `repeating-linear-gradient()` (https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/repeating-linear-gradient) — Baseline widely available; repeat length = first-to-last color stop; verified 2026-12-09 — HIGH
-- MDN "Layout and the containing block" (https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block) — `filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`, `scale`, `translate`, `will-change`, `contain: paint`, `content-visibility: auto` form a containing block for fixed/absolute descendants; verified 2026-12-09 — HIGH
-- Repository inspection (local, 2026-12-09): `scripts/lib/themes.mjs` (GRAMMAR line 63, checkToken 113, THEME_GRAMMAR_JS 209, round2 368, renderDeclarations 688, renderThemeCss 707), `scripts/lib/theme-preview.mjs` (KIT_CSS 116, editor 494, renderSection 523, theme CSS 952), `scripts/lib/theme-preview.test.mjs` (pins 386/398), `scripts/lib/validate.mjs` (THEME-01..04 buckets 518–555), `scripts/lib/artifacts.mjs` (expectedArtifacts 59), `scripts/lib/render.mjs` (`.viewer` fixed + `backdrop-filter` 218), `.planning/PROJECT.md` (v2.1 milestone, constraints), `.planning/STATE.md` (decisions, gate) — HIGH
-- Project decision record: `prefers-reduced-motion` deliberately ignored in v2.1 (accepted accessibility deviation, milestone context) — project source, not a platform default.
+- Repository inspection (local, 2026-12-09) — HIGH: `scripts/lib/themes.mjs` (`CSS_VARS` 45-56, `EFFECT_SPEC` 389-407, `EFFECTS_CSS` 712-772, `effectOverlaySources` 874-886, `pageTheme` 1238, `renderPageEffectCss` 1264-1294); `scripts/lib/reader.mjs:28` and `scripts/lib/render.mjs:158-163,182-185,220-231,375`; `scripts/lib/variants.mjs:23-28`; `scripts/lib/components.mjs:477-482`; `scripts/lib/page-effects.test.mjs:146,160-256`; `scripts/lib/themes.test.mjs:866,1297,1377-1422`; `scripts/lib/effects.safety.test.mjs:311-333`; `scripts/lib/theme-preview.mjs:322-370,483-521,1260`; `scripts/lib/artifacts.mjs:61-75`; `scripts/catalog.mjs:201-203`; `themes.json`; `.planning/PROJECT.md`; `.planning/STATE.md`; `.planning/research/FEATURES.md`; `.planning/research/ARCHITECTURE.md`
+- Measured contrast table (this research) — HIGH: computed with the engine's own `contrastRatio` + `round2` from `scripts/lib/themes.mjs` over all 21 themes in `themes.json` (accentAlt 3.04–4.40 on background for 4 themes; accent min 4.83; textMuted min 4.58; background-on-accentAlt min 3.04; textMuted-on-accent min 1.01)
+- MDN `::backdrop` and Chrome "Changes to CSS ::backdrop inheritance" (Chrome 122) — MEDIUM: custom properties in `::backdrop` are not a universal assumption
+- MDN "Layout and the containing block" (`filter`, `backdrop-filter`, `transform`, `perspective`, `rotate`, `scale`, `translate`, `will-change`, `contain: paint` form a containing block for fixed descendants) — HIGH, already relied on by v2.1
+- Existing project decisions: v2.1 effect caps, overlay budget, pinned `prefers-reduced-motion` absence, D-01 composited contrast model and recorded residual (`.planning/PROJECT.md`, `.planning/STATE.md`, `scripts/lib/themes.mjs` comments) — project source
+- Curvature visual confidence: MEDIUM — platform CSS behaviour is certain, but "convincing" is an aesthetic judgement that needs the milestone's browser UAT; no official spec defines a CRT illusion
 
 ---
 
-*Stack research for: v2.1 Theme Effects (kracked_designs)*
+*Stack research for: v2.2 Unified Themes (kracked_designs)*
 *Researched: 2026-12-09*
