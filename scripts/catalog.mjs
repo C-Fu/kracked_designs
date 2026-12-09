@@ -81,6 +81,7 @@ function printHuman(result, { strict }) {
   console.log(`  manifest entries   ${summary.manifestEntries}`);
   console.log(`  pages              ${summary.pages}`);
   console.log(`  themes             ${summary.themesChecked} checked`);
+  console.log(`  planned themes     ${summary.plannedThemes} checked`);
   console.log(`  loose root html    ${summary.looseRootHtml}`);
   console.log(`  self-contained     ${summary.selfContained.checked} checked, ${summary.selfContained.relativeAssets} relative-asset issues`);
   console.log(`  readme links       ${summary.readmeLinksChecked} checked`);

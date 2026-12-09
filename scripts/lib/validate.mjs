@@ -16,6 +16,7 @@ import { loadManifest, normalisePath, FOLDER_RE } from './manifest.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { loadComponentCorpus, parseReadmeComponents } from './components.mjs';
 import { loadThemes, liveThemeFolders, validateTheme, checkContrast, ThemeError, EFFECT_ERROR_CODE } from './themes.mjs';
+import { loadPlanned, validatePlannedFile } from './planned.mjs';
 
 // Re-exported for existing consumers (scripts/catalog.mjs, scripts/lib/authoring.mjs):
 // the grammar itself lives in manifest.mjs, the single home for shared patterns.
@@ -591,6 +592,25 @@ async function checkThemes(rootDir, manifest, findings) {
 }
 
 /**
+ * PLAN-01..05 disk pass: validate planned-themes.json when it exists.
+ * An absent file is skipped exactly like themes.json (the real-tree data test
+ * and Phase 40's generate own the required-file contract); any load or drift
+ * failure becomes one named PLAN finding, never a throw.
+ */
+async function checkPlanned(rootDir, manifest, findings) {
+  if (!(await pathExists(join(rootDir, 'planned-themes.json')))) return 0;
+  let plannedFile;
+  try {
+    plannedFile = await loadPlanned(rootDir);
+    validatePlannedFile(plannedFile, manifest);
+  } catch (err) {
+    findings.push(finding('error', err.code ?? 'PLAN-01-invalid-data', err.message, 'planned-themes.json'));
+    return plannedFile?.planned?.length ?? 0;
+  }
+  return plannedFile.planned.length;
+}
+
+/**
  * CHK-09: the Pages-prefixed links in the authored `llms.txt` resolve inside
  * the repo. Only targets under PAGES_PREFIX are examined; an absent llms.txt is
  * silent (it is a committed authored source, pinned by a unit test instead).
@@ -649,6 +669,7 @@ export async function collectFindings(rootDir) {
     manifestEntries: 0,
     pages: 0,
     themesChecked: 0,
+    plannedThemes: 0,
     looseRootHtml: 0,
     readmeLinksChecked: 0,
     llmsLinksChecked: 0,
@@ -675,6 +696,7 @@ export async function collectFindings(rootDir) {
   summary.folders = await checkFolderNames(rootDir, findings);
   summary.pages = await checkManifestEntries(rootDir, manifest, findings);
   summary.themesChecked = await checkThemes(rootDir, manifest, findings);
+  summary.plannedThemes = await checkPlanned(rootDir, manifest, findings);
   summary.looseRootHtml = await checkCoverage(rootDir, manifest, findings);
   summary.selfContained = await checkSelfContained(rootDir, manifest, findings);
   summary.readmeLinksChecked = await checkReadmeLinks(rootDir, findings);
