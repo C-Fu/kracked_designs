@@ -942,6 +942,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
   var rows = document.querySelectorAll(".kit-contrast-row");
   var effectValues = document.querySelectorAll("[data-effect-value]");
   var signatureEl = document.getElementById("effects-signature");
+  var curvatureCaptionEl = document.querySelector("[data-curvature-caption]");
   var kit = document.getElementById("kit");
   var editorSection = document.getElementById("editor");
   var editorInputs = editorSection ? editorSection.querySelectorAll(".kit-editor-row input") : [];
@@ -1032,6 +1033,16 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
       if (typeof value === "string") {
         effectValues[e].textContent = value;
       }
+    }
+  }
+
+  function updateCurvature(key) {
+    if (!curvatureCaptionEl) {
+      return;
+    }
+    var text = KD_CURVATURE[key] || KD_CURVATURE[def];
+    if (typeof text === "string") {
+      curvatureCaptionEl.textContent = text;
     }
   }
 
@@ -1197,6 +1208,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
     document.documentElement.setAttribute("data-theme", next);
     updateBadges(next);
     updateEffects(next);
+    updateCurvature(next);
     updateSignature(next);
     syncEditor(next);
     if (select.value !== next) {
@@ -1251,6 +1263,7 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
 function renderThemeRouteScript(entries) {
   const themes = {};
   const effects = {};
+  const curvature = {};
   for (const entry of entries) {
     themes[entry.key] = Object.fromEntries(
       TOKEN_KEYS.map((token) => [token, canonicalTokenValue(token, entry.tokens[token])]),
@@ -1262,11 +1275,16 @@ function renderThemeRouteScript(entries) {
         return [path, formatEffectValue(path, resolved[family][field])];
       }),
     );
+    curvature[entry.key] = curvatureCaption(
+      resolved.crt.curvature,
+      curvaturePaint(entry.tokens, resolved.crt.curvature),
+    );
   }
   const kinds = Object.fromEntries(TOKEN_KEYS.map((token) => [token, TOKEN_SPEC[token].kind]));
   const data = [
     `var KD_THEMES = ${JSON.stringify(themes)};`,
     `var KD_EFFECTS = ${JSON.stringify(effects)};`,
+    `var KD_CURVATURE = ${JSON.stringify(curvature)};`,
     `var KD_EFFECT_PATHS = ${JSON.stringify(EFFECT_PATHS)};`,
     `var KD_EFFECT_DEFAULTS = ${JSON.stringify(EFFECT_DEFAULTS)};`,
     `var KD_EFFECT_VARS = ${JSON.stringify(EFFECT_VARS)};`,

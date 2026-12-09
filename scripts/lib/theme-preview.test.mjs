@@ -13,6 +13,7 @@ import {
   formatEffectValue,
   effectSignature,
   signatureText,
+  curvatureCaption,
   effectiveTokens,
   exportJsonEntry,
   exportCssBlock,
@@ -38,6 +39,7 @@ import {
   EFFECT_DEFAULTS,
   EFFECTS_CSS,
   resolveEffects,
+  curvaturePaint,
 } from './themes.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { SHARED_LINK_CSS } from './reader.mjs';
@@ -1536,4 +1538,62 @@ test('strip counts stay at ten token rows and ten effect rows', () => {
   const tokensSection = html.slice(start, html.indexOf('</section>', start));
   assert.equal([...tokensSection.matchAll(/data-token="/g)].length, 10);
   assert.equal([...tokensSection.matchAll(/data-effect="/g)].length, EFFECT_PATHS.length);
+});
+
+// ---------------------------------------------------------------------------
+// Curvature caption contract (Phase 37, D-03)
+
+test('curvature agreement: the baked KD_CURVATURE map equals a fresh curvaturePaint derivation for all 21 themes', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const script = routeScript(renderThemePreview(manifest, themeFile));
+  const baked = JSON.parse(scriptLine(script, 'var KD_CURVATURE = ').slice('var KD_CURVATURE = '.length, -1));
+  const entries = themeEntries(manifest, themeFile);
+  assert.deepEqual(Object.keys(baked), entries.map((e) => e.key), 'manifest order');
+  for (const entry of entries) {
+    const resolved = resolveEffects(entry.key, entry.tokens.effects);
+    assert.equal(
+      baked[entry.key],
+      curvatureCaption(resolved.crt.curvature, curvaturePaint(entry.tokens, resolved.crt.curvature)),
+      entry.key,
+    );
+  }
+});
+
+test('curvature caption: the server-rendered text is the default theme derivation, never a literal', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+  const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
+  const html = renderThemePreview(manifest, themeFile);
+  const caption = /<p class="kit-fx-caption" id="curvature-caption" data-curvature-caption>([^<]*)<\/p>/.exec(html);
+  assert.ok(caption, 'the curvature caption renders');
+  const defaultTokens = themeFile.themes[themeFile.defaultTheme];
+  const resolved = resolveEffects(themeFile.defaultTheme, defaultTokens.effects);
+  const expected = curvatureCaption(resolved.crt.curvature, curvaturePaint(defaultTokens, resolved.crt.curvature));
+  assert.ok(expected.startsWith('Curvature: '), 'the UI-SPEC section 6 prefix');
+  assert.equal(caption[1], esc(expected));
+});
+
+test('curvature wiring: one call from apply after both writes, and a text-only updater', () => {
+  const body = routeScript();
+  const apply = functionSource(body, 'apply');
+  assert.equal(countOf(apply, 'updateCurvature(next)'), 1, 'one call, from apply');
+  assert.ok(
+    apply.indexOf('updateCurvature(next)') > apply.indexOf('setAttribute("data-theme")'),
+    'follows the theme write',
+  );
+  assert.ok(apply.indexOf('updateCurvature(next)') > apply.indexOf('updateEffects(next)'), 'follows the effect update');
+  assert.equal(countOf(body, 'updateCurvature(next)'), 1, 'one call in the whole route body');
+  const updater = functionSource(body, 'updateCurvature');
+  for (const banned of [
+    'innerHTML',
+    'insertAdjacentHTML',
+    'outerHTML',
+    'document.write',
+    'history.',
+    'addEventListener',
+  ]) {
+    assert.equal(countOf(updater, banned), 0, banned);
+  }
+  assert.ok(updater.includes('textContent'), 'writes text through textContent');
+  assert.ok(updater.includes('KD_CURVATURE[key] || KD_CURVATURE[def]'), 'reads the baked map with the default fallback');
 });
