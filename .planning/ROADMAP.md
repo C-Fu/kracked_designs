@@ -120,7 +120,7 @@ Archive: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md) · [milestones
 - [x] **Phase 31: Effect Vocabulary & Validation** - Effects schema, closed enums, bounded strengths, neutral defaults and named-failure validation in the theme engine (completed 2026-12-08)
 - [x] **Phase 32: Effect Declarations, Base Layer & Preview Surfaces** - Capped `--kdfx-*` rendering, the static `EFFECTS_CSS` layer and the four Effects sections on `theme-preview.html` (completed 2026-12-08)
 - [x] **Phase 33: Page Application Wiring** - `pageTheme()` threaded through every renderer so each page gets its theme's effects, proven inert by byte identity (completed 2026-12-08)
-- [ ] **Phase 34: Author Effects for All 21 Themes** - Sparse identity-led effects authored per theme; the one byte-moving event (24 HTML artifacts)
+- [x] **Phase 34: Author Effects for All 21 Themes** - Sparse identity-led effects authored per theme; the one byte-moving event (24 HTML artifacts) (completed 2026-12-09)
 - [ ] **Phase 35: Safety Proofs & Acceptance** - Composited contrast test, pause control, flash caps, determinism and browser UAT
 
 ## Phase Details
@@ -215,5 +215,5 @@ Archive: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md) · [milestones
 | 31. Effect Vocabulary & Validation | 2/2 | Complete    | 2026-12-08 |
 | 32. Effect Declarations, Base Layer & Preview Surfaces | 2/2 | Complete    | 2026-12-08 |
 | 33. Page Application Wiring | 2/2 | Complete    | 2026-12-08 |
-| 34. Author Effects for All 21 Themes | 0/TBD | Not started | - |
+| 34. Author Effects for All 21 Themes | 5/5 | Complete    | 2026-12-09 |
 | 35. Safety Proofs & Acceptance | 0/TBD | Not started | - |
