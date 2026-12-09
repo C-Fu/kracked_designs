@@ -12,12 +12,14 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, dirname, extname } from 'node:path';
 
-import { loadManifest, normalisePath } from './manifest.mjs';
+import { loadManifest, normalisePath, FOLDER_RE } from './manifest.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { loadComponentCorpus, parseReadmeComponents } from './components.mjs';
 import { loadThemes, liveThemeFolders, validateTheme, checkContrast, ThemeError, EFFECT_ERROR_CODE } from './themes.mjs';
 
-export const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
+// Re-exported for existing consumers (scripts/catalog.mjs, scripts/lib/authoring.mjs):
+// the grammar itself lives in manifest.mjs, the single home for shared patterns.
+export { FOLDER_RE };
 
 // Empty by design: every code that Phase 1 deferred is now an error.
 export const PENDING_CODES = new Set([]);

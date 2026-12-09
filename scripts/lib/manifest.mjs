@@ -20,8 +20,9 @@ export const DENSITIES = ['consumer', 'enterprise'];
  */
 export const STATUSES = ['live', 'draft', 'seed'];
 
-const ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
-const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+export const ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
+export const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+export const FOLDER_RE = /^[a-z0-9]+(_[a-z0-9]+)*_ui$/;
 
 /**
  * Normalise a repo-relative path to POSIX form.
