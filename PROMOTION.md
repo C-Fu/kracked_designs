@@ -37,8 +37,9 @@ The planned row's `id` is the future folder name (`submarine_sonar_ui` ->
 
 4. **Author the `themes.json` token set**: all ten tokens (`background`,
    `surface`, `border`, `text`, `textMuted`, `accent`, `accentAlt`,
-   `radius`, `fontSans`, `fontMono`) plus any effects, until
-   `node scripts/catalog.mjs validate --strict` passes.
+   `radius`, `fontSans`, `fontMono`) plus any effects. Do not validate yet:
+   the manifest entry from step 3 is live and the planned row still exists,
+   so `validate --strict` cannot pass until the step-5 drain - step 6 runs it.
 5. **Drain the planned row**: delete it from `planned-themes.json`. This
    is the last data edit - do it after the manifest entry and the token
    set exist, never before.
