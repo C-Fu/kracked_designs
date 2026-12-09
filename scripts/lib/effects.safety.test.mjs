@@ -27,8 +27,12 @@ import {
   EFFECT_CAPS,
   EFFECT_PATHS,
   EFFECT_SPEC,
+  EFFECTS_CSS,
+  EFFECT_MOTION_NAMES,
   hexToRgb,
   resolveEffects,
+  renderEffectDeclarations,
+  renderPageEffectCss,
   round2,
   loadThemes,
   themeEntries,
@@ -37,6 +41,8 @@ import {
   effectOverlaySources,
   compositeOver,
 } from './themes.mjs';
+import { EFFECT_DEMO_CSS, renderThemePreview } from './theme-preview.mjs';
+import { READER_CSS } from './reader.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const manifest = JSON.parse(await readFile(join(root, 'mockups.json'), 'utf8'));
@@ -178,4 +184,206 @@ test('D-01 recorded limit: at absolute cap the overlay stack does not hold AA (t
     `D-01 cap-max limit: ${failing.length}/${capWorst.size} themes fail some pair; worst ${minimum.worst.ratio}:1 on ${minimum.theme}/${minimum.worst.pair} (threshold ${minimum.worst.minRatio}:1)`,
   );
   assert.ok(failing.length > 0, 'the cap-max limit exists (AA does not hold at absolute cap)');
+});
+
+// ─── D-03: flash-caps static analysis ──────────────────────────────────────
+
+/**
+ * Split a stylesheet into top-level rules ({ selector, body }) by brace depth.
+ * Nested blocks (media guards, keyframe steps) stay inside their parent body.
+ * The same helper shape as themes.test.mjs.
+ */
+function cssRules(css) {
+  const rules = [];
+  let depth = 0;
+  let selector = '';
+  let body = '';
+  let inRule = false;
+  for (const char of css) {
+    if (!inRule) {
+      if (char === '{') {
+        inRule = true;
+        body = '';
+      } else {
+        selector += char;
+      }
+    } else if (char === '{') {
+      depth += 1;
+      body += char;
+    } else if (char === '}') {
+      if (depth === 0) {
+        rules.push({ selector: selector.trim(), body });
+        selector = '';
+        inRule = false;
+      } else {
+        depth -= 1;
+        body += char;
+      }
+    } else {
+      body += char;
+    }
+  }
+  return rules;
+}
+
+const countOccurrences = (haystack, needle) => haystack.split(needle).length - 1;
+
+test('D-03 keyframes: exactly the shared motion names, opacity only, values 1 or calc(1 - swing)', () => {
+  const keyframes = cssRules(EFFECTS_CSS).filter((rule) => rule.selector.startsWith('@keyframes '));
+  assert.deepEqual(
+    keyframes.map((rule) => rule.selector.slice('@keyframes '.length)),
+    Object.values(EFFECT_MOTION_NAMES),
+  );
+  for (const rule of keyframes) {
+    const declarations = [...rule.body.matchAll(/([a-z-]+)\s*:\s*([^;}]+)/g)].map((match) => ({
+      name: match[1],
+      value: match[2].trim(),
+    }));
+    assert.ok(declarations.length > 0, rule.selector);
+    for (const { name, value } of declarations) {
+      assert.equal(name, 'opacity', `${rule.selector} ${name}`);
+      assert.ok(
+        value === '1' || value === 'calc(1 - var(--kdfx-motion-swing))',
+        `${rule.selector} value ${value}`,
+      );
+    }
+  }
+});
+
+test('D-03 motion caps: swing <= 0.05 and cycle >= 2 s (<= 0.5 Hz) for every theme', () => {
+  const motionCap = EFFECT_CAPS['motion.intensity'];
+  assert.ok(motionCap.opacitySwing <= 0.05, `swing cap ${motionCap.opacitySwing}`);
+  assert.equal(motionCap.maxHz, 0.5);
+  for (const key of themeKeys) {
+    const tokens = themesFile.themes[key];
+    const declared = new Map();
+    for (const line of renderEffectDeclarations(key, tokens.effects, tokens).split('\n')) {
+      const match = /^\s*(--kdfx-[\w-]+):\s*(.+);$/.exec(line);
+      if (match) declared.set(match[1], match[2]);
+    }
+    const swing = Number(declared.get('--kdfx-motion-swing'));
+    assert.ok(swing <= 0.05, `${key}: swing ${swing}`);
+    const duration = declared.get('--kdfx-motion-duration');
+    if (duration !== '0s') {
+      const seconds = Number.parseFloat(duration);
+      assert.ok(Number.isFinite(seconds) && seconds >= 2, `${key}: duration ${duration}`);
+      assert.ok(1 / seconds <= 0.5, `${key}: ${1 / seconds} Hz`);
+    }
+  }
+});
+
+test('D-03 animated layers: only the fixed pointer-events:none overlay and the aria-hidden 16px band', () => {
+  const animates = (rule) => {
+    if (/animation-name\s*:/.test(rule.body)) return true;
+    for (const match of rule.body.matchAll(/animation\s*:\s*([^;}]+)/g)) {
+      if (!/^\s*none\b/.test(match[1])) return true;
+    }
+    return false;
+  };
+  const animated = [...cssRules(EFFECTS_CSS), ...cssRules(EFFECT_DEMO_CSS)].filter(animates);
+  assert.deepEqual(
+    [...new Set(animated.map((rule) => rule.selector))].sort(),
+    ['.kit-fx-motion-band', 'body::before'],
+  );
+  for (const rule of animated) {
+    assert.notEqual(rule.selector, 'html');
+    assert.notEqual(rule.selector, 'body');
+    assert.ok(!/^(h1|h2|h3|h4|p|span|a|code|pre|button|label|li|td|th)\b/.test(rule.selector), rule.selector);
+  }
+  const overlay = cssRules(EFFECTS_CSS).find((rule) => rule.selector === 'body::before');
+  assert.ok(overlay.body.includes('pointer-events: none;'), 'the animated overlay cannot take input');
+  const band = cssRules(EFFECT_DEMO_CSS).find((rule) => rule.selector === '.kit-fx-motion-band');
+  assert.ok(band.body.includes('height:16px'), 'the motion band is a thin 16px strip');
+  const pauseHook = cssRules(EFFECTS_CSS).find((rule) => rule.selector.includes('data-reduce-effects'));
+  assert.ok(pauseHook.body.includes('animation: none;'), 'the base pause hook is not an animated layer');
+  const html = renderThemePreview(manifest, themesFile);
+  assert.equal(
+    countOccurrences(html, '<span class="kit-fx-motion-band" aria-hidden="true"></span>'),
+    1,
+    'the motion band is aria-hidden and carries no text',
+  );
+});
+
+test('D-03 no saturated red: no colour literal in effect CSS, every emitted alpha within its cap', () => {
+  const literal = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
+  assert.ok(!literal.test(EFFECTS_CSS), 'no colour literal in EFFECTS_CSS');
+  assert.ok(!literal.test(EFFECT_DEMO_CSS), 'no colour literal in EFFECT_DEMO_CSS');
+  const ALPHA_CAP = {
+    '--kdfx-scanline-color': EFFECT_CAPS['crt.scanlines'].alpha,
+    '--kdfx-bloom-color': EFFECT_CAPS['crt.bloom'].alpha,
+    '--kdfx-grain-color': EFFECT_CAPS['grain.noise'].alpha,
+    '--kdfx-vignette-color': EFFECT_CAPS['grain.vignette'].alpha,
+  };
+  for (const key of themeKeys) {
+    const tokens = themesFile.themes[key];
+    const declarations = renderEffectDeclarations(key, tokens.effects, tokens);
+    assert.ok(!declarations.includes('#ff0000'), `${key}: no saturated red hex`);
+    assert.ok(!declarations.includes('rgb(255,0,0'), `${key}: no saturated red rgb`);
+    for (const [name, cap] of Object.entries(ALPHA_CAP)) {
+      const match = new RegExp(`${name}:\\s*rgba\\(([^)]*)\\)`).exec(declarations);
+      assert.ok(match, `${key}: ${name} is emitted`);
+      const alpha = Number(match[1].slice(match[1].lastIndexOf(',') + 1));
+      assert.ok(alpha <= cap, `${key}: ${name} alpha ${alpha} exceeds cap ${cap}`);
+    }
+  }
+});
+
+test('D-03 reduced-motion: zero guards in the effects layer - the absence is the recorded deviation', () => {
+  // reader.test.mjs:136 pins the reader's own guard:
+  //   assert.ok(READER_CSS.includes('@media (prefers-reduced-motion: no-preference)'));
+  // That guard governs the drawer's transition and lives outside the effects layer.
+  assert.equal(countOccurrences(EFFECTS_CSS, 'prefers-reduced-motion'), 0);
+  assert.equal(countOccurrences(EFFECT_DEMO_CSS, 'prefers-reduced-motion'), 0);
+  for (const key of [...themeKeys, undefined]) {
+    assert.equal(
+      countOccurrences(renderPageEffectCss(themesFile, key), 'prefers-reduced-motion'),
+      0,
+      `page effect slice ${String(key)}`,
+    );
+  }
+  const html = renderThemePreview(manifest, themesFile);
+  const start = html.indexOf('<style>');
+  const end = html.indexOf('</style>');
+  assert.ok(start !== -1 && end > start, 'the preview carries one style element');
+  assert.equal(countOccurrences(html.slice(start, end), 'prefers-reduced-motion'), 0, 'the emitted preview stylesheet');
+  assert.ok(
+    READER_CSS.includes('@media (prefers-reduced-motion: no-preference)'),
+    'the reader guard exists outside the effects layer',
+  );
+});
+
+// ─── Determinism ───────────────────────────────────────────────────────────
+
+/** The authored effects with families and fields in fully reversed order, built from EFFECT_PATHS. */
+function reversedEffects(effects) {
+  if (effects === undefined) return undefined;
+  const reversed = {};
+  for (const path of [...EFFECT_PATHS].reverse()) {
+    const [family, field] = path.split('.');
+    if (!Object.prototype.hasOwnProperty.call(effects, family)) continue;
+    if (!Object.prototype.hasOwnProperty.call(effects[family], field)) continue;
+    reversed[family] ??= {};
+    reversed[family][field] = effects[family][field];
+  }
+  return reversed;
+}
+
+test('determinism: declarations and page slices are byte-identical under double render and reversed key order', () => {
+  const reversedThemeFile = {
+    defaultTheme: themesFile.defaultTheme,
+    themes: Object.fromEntries(Object.entries(themesFile.themes).reverse()),
+  };
+  for (const key of themeKeys) {
+    const tokens = themesFile.themes[key];
+    const once = renderEffectDeclarations(key, tokens.effects, tokens);
+    assert.equal(renderEffectDeclarations(key, tokens.effects, tokens), once, `${key}: double render`);
+    assert.equal(
+      renderEffectDeclarations(key, reversedEffects(tokens.effects), tokens),
+      once,
+      `${key}: reversed effects key order`,
+    );
+    const slice = renderPageEffectCss(themesFile, key);
+    assert.equal(renderPageEffectCss(themesFile, key), slice, `${key}: page slice double render`);
+    assert.equal(renderPageEffectCss(reversedThemeFile, key), slice, `${key}: reversed theme map`);
+  }
 });
