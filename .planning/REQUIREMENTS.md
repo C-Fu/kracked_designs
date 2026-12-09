@@ -9,7 +9,7 @@ Requirements for milestone v2.2 Unified Themes. Each maps to roadmap phases (num
 
 ### Unified Vocabulary
 
-- [ ] **THEME-13**: Every generated HTML artifact (root `index.html`, 21 `variants.html`, `components.html`, `theme-preview.html`) uses only the theme engine's `--kd-*` vocabulary: the legacy `:root` blocks in `render.mjs`, `reader.mjs`, `components.mjs` and `variants.mjs` are deleted, a repo-wide pin proves zero remaining references to the ten legacy names, every `var(--kd-*)` a page uses is declared by that page's own block, and all pages follow the `pageTheme` policy (variants → own theme via `data-theme`, root/components → default `:root` block, preview → all 21). `--c`/`--cell-color` per-item data aliases and the `::backdrop` scrim literal remain documented exceptions.
+- [x] **THEME-13**: Every generated HTML artifact (root `index.html`, 21 `variants.html`, `components.html`, `theme-preview.html`) uses only the theme engine's `--kd-*` vocabulary: the legacy `:root` blocks in `render.mjs`, `reader.mjs`, `components.mjs` and `variants.mjs` are deleted, a repo-wide pin proves zero remaining references to the ten legacy names, every `var(--kd-*)` a page uses is declared by that page's own block, and all pages follow the `pageTheme` policy (variants → own theme via `data-theme`, root/components → default `:root` block, preview → all 21). `--c`/`--cell-color` per-item data aliases and the `::backdrop` scrim literal remain documented exceptions.
 - [ ] **THEME-16**: The accent role split is a documented ledger enforced by tests: links/actions use `--kd-accent`; focus indicators use `--kd-accent-alt`; status badges keep a neutral outlined treatment independent of theme hue (so `matched` never reads as an error on red/yellow themes). Hard-coded dark-assumption literals are removed or made theme-relative so the six light themes remain legible.
 - [ ] **THEME-17**: The migration lands as attributable steps: each step's artifact delta is stated and reviewed (`git diff --stat` against the architecture ledger), every intermediate step is self-consistent at `generate --check` 26/26 with `catalogue.json`/`components.json` byte-identical, and exactly one final `KD_RECORD_BASELINE=1` re-record is made under the written attribution rule (every changed hash attributable; JSON entries unchanged; index exception updated). The byte-baseline test is excluded from interim gates while expected red.
 
@@ -46,7 +46,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| THEME-13 | Phase 36 | Pending |
+| THEME-13 | Phase 36 | Complete |
 | THEME-16 | Phase 36 | Pending |
 | THEME-17 | Phase 36 | Pending |
 | EFFECT-07 | Phase 37 | Pending |

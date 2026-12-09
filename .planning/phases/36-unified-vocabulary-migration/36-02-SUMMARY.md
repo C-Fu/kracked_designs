@@ -134,3 +134,11 @@ None - no external service configuration required.
 
 *Phase: 36-unified-vocabulary-migration*
 *Completed: 2026-12-09*
+
+## Self-Check: PASSED
+
+- `36-02-SUMMARY.md` exists and is committed (`a1f8074`)
+- Task commits exist: `6417925`, `a1f8074`
+- reader.mjs: zero legacy names, no `:root` block
+- `node --test scripts/lib/reader.test.mjs`: 64/64 pass
+- `generate --check` 26/26 · `catalogue.json`/`components.json` clean · `validate --strict` 0 errors, 0 warnings
