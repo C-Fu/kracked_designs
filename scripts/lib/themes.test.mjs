@@ -52,6 +52,7 @@ import {
   pageTheme,
   EFFECT_READER_RESET_CSS,
   renderPageEffectCss,
+  renderPageThemeCss,
 } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1598,4 +1599,84 @@ test('page slice purity: only the header, base-layer selectors and the reader re
     assert.ok(allowed.has(rule.selector), rule.selector);
     if (rule.selector !== '.reader, .reader *') assert.ok(!rule.selector.includes('*'), rule.selector);
   }
+});
+// --- Page theme block ------------------------------------------------------
+
+test('page theme css: the default block is the complete --kd-* set in canonical order', () => {
+  const file = completeThemeFile(realManifest);
+  const block = renderPageThemeCss(file);
+  const lines = block.split('\n');
+  assert.equal(lines[0], ':root {');
+  assert.equal(lines[lines.length - 1], '}');
+  const body = lines.slice(1, -1);
+  assert.deepEqual(body, renderDeclarations(file.themes[file.defaultTheme]).split('\n'));
+  assert.deepEqual(
+    body.map((line) => line.slice(2, line.indexOf(':'))),
+    TOKEN_KEYS.map((token) => CSS_VARS[token]),
+    'exactly the ten contract names, in TOKEN_KEYS order',
+  );
+});
+
+test('page theme css: a keyed page gets its own data-theme block and tokens', () => {
+  const file = completeThemeFile(realManifest);
+  const key = Object.keys(file.themes)[5];
+  const block = renderPageThemeCss(file, key);
+  assert.ok(block.startsWith(`:root[data-theme="${key}"] {\n`));
+  assert.ok(block.includes(renderDeclarations(file.themes[key])));
+});
+
+test('page theme css: an unknown key falls back to the default theme', () => {
+  const file = completeThemeFile(realManifest);
+  const block = renderPageThemeCss(file, 'missing_ui');
+  assert.ok(block.startsWith(`:root[data-theme="${file.defaultTheme}"] {\n`));
+  assert.ok(block.includes(renderDeclarations(file.themes[file.defaultTheme])));
+});
+
+test('page theme css: no legacy reference - only the ten --kd-* names, no var()', () => {
+  const file = completeThemeFile(realManifest);
+  const allowed = new Set(Object.values(CSS_VARS));
+  for (const key of [undefined, ...Object.keys(file.themes)]) {
+    const block = renderPageThemeCss(file, key);
+    assert.ok(!block.includes('var(--'), String(key));
+    const names = [...block.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
+    assert.equal(names.length, TOKEN_KEYS.length, String(key));
+    for (const name of names) assert.ok(allowed.has(name), name);
+  }
+});
+
+test('page theme css: determinism - double render and reversed theme order are byte-identical', () => {
+  const file = completeThemeFile(realManifest);
+  const reversed = { ...file, themes: Object.fromEntries(Object.entries(file.themes).reverse()) };
+  for (const key of [undefined, Object.keys(file.themes)[0]]) {
+    const baseline = renderPageThemeCss(file, key);
+    assert.equal(renderPageThemeCss(file, key), baseline);
+    assert.equal(renderPageThemeCss(reversed, key), baseline);
+    assert.ok(!baseline.includes('\r'));
+  }
+});
+
+test('page theme css: no theme file emits nothing', () => {
+  for (const themeFile of [undefined, null, {}, { defaultTheme: 'x_ui' }, { defaultTheme: 'x_ui', themes: [] }]) {
+    assert.equal(renderPageThemeCss(themeFile), '');
+    assert.equal(renderPageThemeCss(themeFile, 'x_ui'), '');
+  }
+});
+
+test('page theme css: the effect slice is appended verbatim after the token block', () => {
+  const { file, themedKey } = themedPageThemeFile();
+  const css = renderPageThemeCss(file, themedKey);
+  const slice = renderPageEffectCss(file, themedKey);
+  assert.ok(
+    css.startsWith(`:root[data-theme="${themedKey}"] {\n${renderDeclarations(file.themes[themedKey])}\n}`),
+    'token block first',
+  );
+  assert.ok(css.endsWith(`\n${slice}`), 'effect slice last');
+  assert.equal(css.split(slice).length - 1, 1);
+
+  const neutral = completeThemeFile(realManifest);
+  assert.equal(
+    renderPageThemeCss(neutral),
+    `:root {\n${renderDeclarations(neutral.themes[neutral.defaultTheme])}\n}`,
+    'a neutral file emits the token block with no effect slice',
+  );
 });

@@ -1222,12 +1222,13 @@ export function renderThemeCss(manifest, themeFile) {
   return `${blocks.join('\n')}\n`;
 }
 
-// ─── Page effect application ───────────────────────────────────────────────
-// The distribution seam: one page-theme rule, one complete per-page effect
-// slice and the reader treatment reset. A renderer calls pageTheme to resolve
-// its page's theme and renderPageEffectCss to ship that theme's complete
-// `--kdfx-*` block plus the static base layer - or nothing while no theme has
-// effects, so an unwired page keeps exactly today's bytes.
+// ─── Page theme application ────────────────────────────────────────────────
+// The distribution seam: one page-theme rule, one complete per-page token
+// block, one complete per-page effect slice and the reader treatment reset.
+// A renderer calls pageTheme to resolve its page's theme and
+// renderPageThemeCss to ship that theme's full `--kd-*` block plus the
+// `--kdfx-*` slice - or nothing without a theme file, so an unwired page keeps
+// exactly today's bytes.
 
 /**
  * Resolve one page's theme: its own key when the theme file owns it, else the
@@ -1291,4 +1292,32 @@ export function renderPageEffectCss(themeFile, key) {
     EFFECTS_CSS,
     EFFECT_READER_RESET_CSS,
   ].join('\n');
+}
+
+/**
+ * Render one page's complete theme CSS: the page theme's full `--kd-*` token
+ * block under the page selector - `:root` for a keyless page (root/components)
+ * or `:root[data-theme="<resolved>"]` for a keyed one (variants) - followed by
+ * the existing effect slice, so callers get one string. Pure and
+ * byte-deterministic; '' without a theme file, exactly like the slice.
+ */
+export function renderPageThemeCss(themeFile, key) {
+  if (!themeFile || !isPlainObject(themeFile.themes)) return '';
+  const resolvedKey = pageTheme(themeFile, key);
+  if (resolvedKey === undefined || !Object.prototype.hasOwnProperty.call(themeFile.themes, resolvedKey)) {
+    return '';
+  }
+  // Same discipline as the effect slice: the resolved key is interpolated
+  // into a selector, so it must be a valid selector key.
+  if (!THEME_KEY_RE.test(resolvedKey)) {
+    throw new ThemeError(
+      'theme-key',
+      `theme key ${JSON.stringify(resolvedKey)} is not a valid selector key`,
+      { theme: resolvedKey },
+    );
+  }
+  const selector = key === undefined ? ':root' : `:root[data-theme="${resolvedKey}"]`;
+  const block = [`${selector} {`, renderDeclarations(themeFile.themes[resolvedKey]), '}'].join('\n');
+  const effectSlice = renderPageEffectCss(themeFile, key);
+  return effectSlice === '' ? block : `${block}\n${effectSlice}`;
 }
