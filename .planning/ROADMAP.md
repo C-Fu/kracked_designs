@@ -169,7 +169,10 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
   3. It joins `effectOverlaySources`/`ALPHA_CAP` with its maximum alpha, appears in the print/forced-colors suppression and `data-reduce-effects` lists, and the composited worst-case-overlay contrast proof covers it; every fixed-count consumer is succeeded (EFFECT_PATHS 9→10, name counts, `CAP_VAR`, `capLabel`, neutral shape, G1–G8)
   4. `theme-preview.html` gets a curvature row in the `data-effect` strip and a demo in the CRT section, updating on theme switch, with the Reduce effects control dimming it like the other overlays
   5. The cap is tuned against the gate at acceptance and recorded: any remaining contrast residual is pinned with explicit human sign-off, never re-thresholded
-**Plans**: TBD
+**Plans**: 3 (engine → preview → data/proofs)
+  1. [ ] 37-01-PLAN.md - engine: curvature contract, single derivation, fourth `html::after` overlay, engine pins succeeded
+  2. [ ] 37-02-PLAN.md - preview: `crt.curvature` strip row, CRT demo sample, live caption, reduce dim
+  3. [ ] 37-03-PLAN.md - per-theme authoring, G7 curvature successor, ancestor-ban hardening, final gate
 **UI hint**: yes
 
 ### Phase 38: v2.2 Acceptance
