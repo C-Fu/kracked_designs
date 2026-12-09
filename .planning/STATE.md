@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
-status: verifying
-stopped_at: Completed 37-03-PLAN.md
-last_updated: "2026-12-09T12:37:49.189Z"
+status: executing
+stopped_at: Completed 38-01-PLAN.md
+last_updated: "2026-12-09T15:43:55.229Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_plans: 9
+  completed_plans: 7
+  percent: 78
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 37 — CRT Curvature
+**Current focus:** Phase 38 — v2.2 Acceptance
 
 ## Current Position
 
-Phase: 37 (CRT Curvature) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
+Phase: 38 (v2.2 Acceptance) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 Last activity: 2026-12-09
 
-Progress: [██████████] 100%
+Progress: [████████░░] 78%
 
 ## Performance Metrics
 
@@ -106,6 +106,7 @@ Progress: [██████████] 100%
 | Phase 37 P01 | 6min | 2 tasks | 29 files |
 | Phase 37 P02 | 8min | 2 tasks | 3 files |
 | Phase 37 P03 | 5min | 3 tasks | 15 files |
+| Phase 38 P01 | 21min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -157,6 +158,8 @@ Progress: [██████████] 100%
 - [Phase 37]: no per-theme curvature authored in 37-01 (that is 37-03): every curvature alpha is 0, so D01_RECORDED_RESIDUAL stays byte-identical — residual changes require explicit human sign-off
 - [Phase 37]: The curvature caption is baked from a second map KD_CURVATURE built by curvaturePaint, not from KD_EFFECTS (formatted strengths only) - resolves the D-03 wording inside CONTEXT discretion; one apply still updates strip and caption — Re-implementing the paint formula in the page would let the display drift after tuning
 - [Phase 37]: Per-theme curvature authored (cyberpunk 0.5, yumeroom 0.4, telemetry_rack 0.5, plc_hmi 0.3, stratcom 0.35, rackmount 0.4, irix 0.3, imperial 0.05; first_order and all others omitted): the recorded D-01 residual stays byte-identical at first_order_ui/label-on-accent 4.43 over scanlines - no re-record or sign-off needed; stratcom avoids the 0.3 G2 tie with motion — imperial 0.05 and the first_order omission are the user-confirmed residual-preserving path; any D-04-band value there would need a re-recorded residual with explicit human sign-off
+- [Phase 38]: All five deferred UI observations accepted before the record - no byte-moving fix precedes the single re-record — Each row is an ACCEPT with a recorded reason in 38-01-SUMMARY.md; the 38-02 diff must stay attributable to Phases 36-37 only
+- [Phase 38]: Attribution table frozen before the record: 22 changed HTML artifacts plus the index exception, each mapped to Phase 36/37 commits; both JSONs unchanged — D-01: the re-record diff must match the pre-written table exactly; any unattributable hash fails acceptance
 
 ### Pending Todos
 
@@ -197,8 +200,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T12:37:49.176Z
-**Stopped at:** Completed 37-03-PLAN.md
+**Last session:** 2026-12-09T15:43:54.948Z
+**Stopped at:** Completed 38-01-PLAN.md
 **Resume file:** None
 
 ### Tooling notes for this machine
