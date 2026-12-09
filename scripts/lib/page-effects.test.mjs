@@ -31,6 +31,7 @@ import {
   loadThemes,
   pageTheme,
   renderPageEffectCss,
+  renderPageThemeCss,
 } from './themes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -157,19 +158,37 @@ function assertSelfContained(css, label = '') {
   }
 }
 
-test('variants wiring: neutral is byte-equal, themed carries data-theme and exactly its own slice', async () => {
+test('variants wiring: the neutral themeFile adds exactly the page token block, themed carries data-theme and exactly its own slice', async () => {
   const ctx = await context();
   const entry = ctx.manifest.mockups.find((candidate) => candidate.folder === 'gundam_ui');
   assert.ok(entry, 'gundam_ui is a live theme');
 
-  const neutralHtml = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, neutralThemeFile(ctx.themeFile));
-  assert.equal(neutralHtml, renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets));
+  // Successor of "neutral is byte-equal": since M1 the neutral themeFile still
+  // ships its complete --kd-* block, so the pin narrows to "the block and
+  // nothing else" - no effect slice, no other byte.
+  const withoutTheme = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets);
+  const neutralFile = neutralThemeFile(ctx.themeFile);
+  const neutralHtml = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, neutralFile);
+  const pageBlock = renderPageThemeCss(neutralFile, 'gundam_ui');
+  assert.ok(pageBlock !== '', 'the neutral file still emits its token block');
+  assert.equal(neutralHtml.split(pageBlock).length - 1, 1, 'exactly one page token block');
+  assert.equal(
+    neutralHtml.replace(pageBlock + '\n', '').replace(' data-theme="gundam_ui"', ''),
+    withoutTheme,
+    'the neutral file adds the token block and nothing else',
+  );
   assert.ok(!neutralHtml.includes('kdfx'));
 
   const { themedFile } = await themedContext();
   const html = renderVariantsPage(ctx.manifest, entry, ctx.readmes, ctx.referenceAssets, themedFile);
   assert.equal(html.split('<html lang="en" data-theme="gundam_ui">').length - 1, 1);
-  assert.equal(html.split(':root[data-theme="').length - 1, 1);
+  // Successor of "exactly one :root[data-theme] block": the engine emits two
+  // under that selector for a themed page (token block + effect slice), so the
+  // pin is that the page carries no data-theme block beyond the engine's own.
+  assert.equal(
+    html.split(':root[data-theme="').length - 1,
+    renderPageThemeCss(themedFile, 'gundam_ui').split(':root[data-theme="').length - 1,
+  );
   assert.ok(html.includes(':root[data-theme="gundam_ui"] {'));
   const slice = renderPageEffectCss(themedFile, 'gundam_ui');
   assert.equal(html.split(slice).length - 1, 1);
@@ -181,14 +200,33 @@ test('root and components wiring: :root default block, no data-theme, preview un
   const ctx = await context();
   const { themedFile } = await themedContext();
   const themed = renderAll(ctx, themedFile);
-  const neutral = renderAll(ctx, neutralThemeFile(ctx.themeFile));
+  const neutralFile = neutralThemeFile(ctx.themeFile);
+  const neutral = renderAll(ctx, neutralFile);
   const withoutTheme = new Map(
     artifactsFor(ctx, undefined)
       .filter((artifact) => artifact.path !== 'theme-preview.html')
       .map((artifact) => [artifact.path, artifact.render(ctx.manifest)]),
   );
+  // Successor of "neutral is byte-inert": since M1 the neutral themeFile still
+  // ships its complete --kd-* block (and variants its data-theme attribute), so
+  // the pin narrows to "the block and nothing else".
   for (const [path, html] of withoutTheme) {
-    assert.equal(neutral.get(path), html, `${path}: neutral themeFile is byte-inert`);
+    if (!path.endsWith('.html')) {
+      assert.equal(neutral.get(path), html, `${path}: neutral themeFile is byte-inert`);
+      continue;
+    }
+    const key = pageKeyFor(path);
+    const block = renderPageThemeCss(neutralFile, key);
+    assert.ok(block !== '', path);
+    const neutralHtml = neutral.get(path);
+    assert.equal(neutralHtml.split(block).length - 1, 1, `${path}: exactly one page token block`);
+    assert.equal(
+      neutralHtml
+        .replace(block + '\n', '')
+        .replace(key === undefined ? '' : ` data-theme="${key}"`, ''),
+      html,
+      `${path}: the neutral file adds the token block and nothing else`,
+    );
   }
 
   const slice = renderPageEffectCss(themedFile);
@@ -196,7 +234,14 @@ test('root and components wiring: :root default block, no data-theme, preview un
   for (const path of ['index.html', 'components.html']) {
     const html = themed.get(path);
     assert.equal(html.split(slice).length - 1, 1, path);
-    assert.equal(html.split('\n').filter((line) => line === ':root {').length, 1, path);
+    // Successor of "single :root per page": every :root block on the page is
+    // the engine's own (token block + effect slice) - no legacy palette block.
+    assert.equal(
+      html.split(':root {').length - 1,
+      renderPageThemeCss(themedFile).split(':root {').length - 1,
+      `${path}: every :root block comes from the engine`,
+    );
+    assert.ok(!html.includes(':root{'), `${path}: no private palette block`);
     assert.ok(html.includes('<html lang="en">'), path);
     assert.ok(!html.includes('<html lang="en" data-theme'), path);
     assert.ok(!html.split(slice).join('').includes('kdfx'), path);
@@ -235,6 +280,20 @@ test('isolation matrix: every page ships one exact self-contained slice, or none
   const preview = themed.get('theme-preview.html');
   assertSelfContained(styleContent(preview), 'theme-preview.html');
   assert.equal(preview.split(':root[data-theme="').length - 1, 21, 'preview keeps all 21 blocks');
+});
+
+test('vocabulary: every declared custom property is engine-owned or a documented data alias', async () => {
+  const ctx = await context();
+  const { themedFile } = await themedContext();
+  for (const [path, html] of renderAll(ctx, themedFile)) {
+    if (!path.endsWith('.html')) continue;
+    for (const [, name] of styleContent(html).matchAll(/(--[\w-]+)\s*:/g)) {
+      assert.ok(
+        /^--(kd|kdfx)-/.test(name) || name === '--c' || name === '--cell-color',
+        `${path}: unexpected custom property ${name}`,
+      );
+    }
+  }
 });
 
 test('containing-block ban: never on an ancestor of the fixed UI', async () => {

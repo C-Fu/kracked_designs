@@ -355,11 +355,11 @@ const FORWARD_MARKUP = [
 
 const FORWARD_CSS = [
   '.forward-note{max-width:1180px;margin:0 auto 16px;padding:0 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;font-size:14px;line-height:1.5}',
-  '.forward-main{color:var(--accent-2);font-size:16px;font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}',
-  '.forward-json{color:var(--dim)}',
-  '.forward-json a{color:var(--accent-2);font-family:var(--mono);text-decoration:none;border-bottom:1px dotted currentColor}',
+  '.forward-main{color:var(--kd-accent);font-size:16px;font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}',
+  '.forward-json{color:var(--kd-text-muted)}',
+  '.forward-json a{color:var(--kd-accent);font-family:var(--kd-font-mono);text-decoration:none;border-bottom:1px dotted currentColor}',
   '.forward-main:hover,.forward-main:focus-visible,.forward-json a:hover,.forward-json a:focus-visible{border-bottom-style:solid}',
-  '.forward-note a:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}',
+  '.forward-note a:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:2px}',
 ];
 
 test('forward note: one paragraph after </main> and before the seed note, never in noscript (D-01)', () => {
