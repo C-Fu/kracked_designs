@@ -677,3 +677,90 @@ test('an absent llms.txt is silent', async () => {
   assert.equal(findings.filter((f) => f.code === 'CHK-09-llms-link').length, 0);
   assert.equal(summary.llmsLinksChecked, 0);
 });
+
+// ─── planned-themes.json ─────────────────────────────────────────────────────
+
+/** A valid planned row, overridable per test. */
+function plannedRow(overrides = {}) {
+  return {
+    id: 'ghost_ui',
+    title: 'Ghost',
+    subtitle: 'A planned theme.',
+    density: 'consumer',
+    tags: ['planned'],
+    palette: ['#FFFFFF'],
+    order: 1,
+    ...overrides,
+  };
+}
+
+/** A valid planned-themes.json document carrying `rows`. */
+function plannedFile(rows) {
+  return { schemaVersion: 1, planned: rows };
+}
+
+/** Write a planned file into a fresh temp tree through makeTree's files hook. */
+function treeWithPlanned(rows, options = {}) {
+  return makeTree({
+    ...options,
+    files: { 'planned-themes.json': JSON.stringify(plannedFile(rows)), ...(options.files ?? {}) },
+  });
+}
+
+test('a tree without planned-themes.json reports no planned findings', async () => {
+  const root = await makeTree({});
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(summary.plannedThemes, 0);
+  assert.equal(findings.filter((f) => f.code.startsWith('PLAN-')).length, 0, JSON.stringify(findings));
+});
+
+test('a malformed planned-themes.json is one PLAN-01 finding, never a throw', async () => {
+  const root = await makeTree({ files: { 'planned-themes.json': '{ not json' } });
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'PLAN-01-invalid-data');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.equal(hits[0].level, 'error');
+  assert.match(hits[0].message, /planned-themes\.json/);
+});
+
+test('a valid planned file is checked and counted', async () => {
+  const root = await treeWithPlanned([plannedRow({ id: 'ghost_ui' })]);
+  const { findings, summary } = await collectFindings(root);
+  assert.equal(summary.plannedThemes, 1);
+  assert.equal(findings.filter((f) => f.code.startsWith('PLAN-')).length, 0, JSON.stringify(findings));
+});
+
+test('a planned id kept after promotion fails PLAN-02-live-overlap', async () => {
+  const root = await treeWithPlanned([plannedRow({ id: 'demo_ui' })]);
+  const { findings } = await collectFindings(root);
+  const hits = findings.filter((f) => f.code === 'PLAN-02-live-overlap');
+  assert.equal(hits.length, 1, JSON.stringify(findings));
+  assert.equal(hits[0].level, 'error');
+  assert.match(hits[0].message, /demo_ui/);
+});
+
+test('a planned id naming a seed fails PLAN-05-seed-overlap', async () => {
+  const root = await treeWithPlanned([plannedRow({ id: 'seed_ui' })], {
+    folders: ['demo_ui', 'seed_ui'],
+    overrides: { seed_ui: { status: 'seed', pages: [] } },
+  });
+  const { findings } = await collectFindings(root);
+  const plannedHits = findings.filter((f) => f.code.startsWith('PLAN-'));
+  assert.equal(plannedHits.length, 1, JSON.stringify(findings));
+  assert.equal(plannedHits[0].code, 'PLAN-05-seed-overlap');
+  assert.match(plannedHits[0].message, /seed_ui/);
+});
+
+test('the CLI --json exposes the planned counter', async () => {
+  const root = await treeWithPlanned([plannedRow({ id: 'ghost_ui' })]);
+  const run = await execFileAsync(process.execPath, [catalogPath, 'validate', '--json'], { cwd: root });
+  assert.equal(JSON.parse(run.stdout).summary.plannedThemes, 1);
+});
+
+test('the real tree passes the planned gate', async () => {
+  const real = JSON.parse(await readFile(join(repoRoot, 'planned-themes.json'), 'utf8'));
+  const { findings, summary } = await collectFindings(repoRoot);
+  const plannedHits = findings.filter((f) => f.code.startsWith('PLAN-'));
+  assert.equal(plannedHits.length, 0, JSON.stringify(plannedHits));
+  assert.equal(summary.plannedThemes, real.planned.length);
+});
