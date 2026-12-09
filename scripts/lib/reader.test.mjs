@@ -120,9 +120,9 @@ test('READER_CSS: the type scale is exactly 32/16/14/12px and 400/600 weights', 
 
 test('READER_CSS: heading hierarchy is distinct by size, weight and rule', () => {
   assert.match(READER_CSS, /\.reader-body h1\{font-size:32px;font-weight:600;line-height:1\.2;margin:0 0 16px\}/);
-  assert.match(READER_CSS, /\.reader-body h2\{font-size:16px;font-weight:600;line-height:1\.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var\(--line\)\}/);
+  assert.match(READER_CSS, /\.reader-body h2\{font-size:16px;font-weight:600;line-height:1\.3;margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var\(--kd-border\)\}/);
   assert.match(READER_CSS, /\.reader-body h3\{font-size:16px;font-weight:600;line-height:1\.3;margin:24px 0 8px\}/);
-  assert.match(READER_CSS, /\.reader-body h4\{font-size:14px;font-weight:600;line-height:1\.3;margin:16px 0 8px;color:var\(--dim\)\}/);
+  assert.match(READER_CSS, /\.reader-body h4\{font-size:14px;font-weight:600;line-height:1\.3;margin:16px 0 8px;color:var\(--kd-text-muted\)\}/);
 });
 
 test('READER_CSS: tables and pre scroll locally, long strings wrap', () => {
@@ -137,10 +137,14 @@ test('READER_CSS: entry-only motion gated on reduced motion, accent allowlisted 
   assert.ok(READER_CSS.includes('@starting-style'));
   assert.ok(READER_CSS.includes('translateX(100%)'));
 
-  const ACCENT_ALLOWED = ['.reader-toc-link[aria-current="location"]', '.reader-body mark[data-reader-match]'];
+  const ACCENT_ALLOWED = [
+    '.reader-body a',
+    '.reader-toc-link[aria-current="location"]',
+    '.reader-body mark[data-reader-match]',
+  ];
   const accentSelectors = [];
   for (const match of READER_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!/var\(--accent\)/.test(match[2])) continue;
+    if (!/var\(--kd-accent\)/.test(match[2])) continue;
     for (const part of match[1].split(',')) {
       const selector = part.trim();
       if (selector && !selector.startsWith('@')) accentSelectors.push(selector);
@@ -148,11 +152,17 @@ test('READER_CSS: entry-only motion gated on reduced motion, accent allowlisted 
   }
   assert.ok(accentSelectors.length > 0, 'the accent is used by the allowlisted rules');
   for (const selector of accentSelectors) {
-    assert.ok(ACCENT_ALLOWED.includes(selector), `unexpected var(--accent) selector: ${selector}`);
+    assert.ok(ACCENT_ALLOWED.includes(selector), `unexpected var(--kd-accent) selector: ${selector}`);
   }
   for (const selector of ACCENT_ALLOWED) {
     assert.ok(READER_CSS.includes(`${selector}{`), `allowed accent selector is missing: ${selector}`);
   }
+});
+
+test('READER_CSS: no private palette - zero legacy names and no :root block (M2)', () => {
+  const legacy = READER_CSS.match(/var\(--(bg|panel|line|text|dim|accent|accent-2|radius|mono|sans)\)/g) || [];
+  assert.deepEqual(legacy, [], `legacy names remain: ${legacy.join(', ')}`);
+  assert.doesNotMatch(READER_CSS, /:root\s*\{/, 'the drawer inherits the page theme block instead of declaring one');
 });
 
 test('renderTemplateStore: caller order is preserved and empty input is empty output', () => {
