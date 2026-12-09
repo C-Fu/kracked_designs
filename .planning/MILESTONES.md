@@ -1,10 +1,26 @@
 # Milestones
 
+## v2.2 Unified Themes (Shipped: 2026-12-09)
+
+**Phases completed:** 3 phases, 9 plans, 22 tasks
+
+**Key accomplishments:**
+
+- The last three modules (variants, components, render) move to the engine vocabulary, the last private palettes and `html{color-scheme:dark}` are deleted, the repo-wide legacy-name gate is clean, and all light themes pass the engine-math contrast proof with console-clean screenshots
+- Curvature is now visible and honest on theme-preview.html: a tenth strip row listing the base and three derived var names, a token-pure curvature sample, and a caption that follows the switcher from a baked KD_CURVATURE map built by the engine's own curvaturePaint - with the reduce dim group extended to the fourth overlay.
+- Eight themes now carry authored curvature (CRT-led 0.3-0.5, stratcom 0.35, imperial 0.05), G7 pins all three magnitudes against the multi-key cap, the ancestor ban covers mask/clip-path/overflow, and the recorded D-01 residual is byte-identical at 4.43 - the phase closes on a fully green gate.
+- Pre-record gate snapshot measured at the acceptance head plus the D-01 attribution table and five-row deferred-observations disposition, all frozen before the single baseline re-record.
+- The single attributed v2.2 baseline re-record: one KD_RECORD_BASELINE=1 run at HEAD 8c66f61 re-pinned 22 HTML artifact hashes plus the index exception and advanced sourceCommit, and all eight review invariants matched 38-01's pre-written table with catalogue.json/components.json byte-identical.
+- Nine-row D-02 browser UAT over a plain node:http server: eight rows PASS with measured values and one complete PROXY (the JS-off row), zero console errors on every cold load, and 4/4 requirement traceability with all five ROADMAP criteria accepted.
+
+---
+
 ## v2.1 Theme Effects (Shipped: 2026-12-09)
 
 **Phases completed:** 5 phases, 14 plans, 37 tasks
 
 **Key accomplishments:**
+
 - Frozen 4-family/9-field effect contract with structural named errors, deterministic hasOwnProperty resolution and EFFECT_PATHS-driven exhaustive tables
 - THEME-05-invalid-effect reserved as the fifth named theme bucket and the whole phase proven byte-inert: 26 artifacts identical, baseline unmodified, 532-test suite green
 - Four Effects sections and a nine-row data-effect strip on theme-preview.html, styled by a preview-only EFFECT_DEMO_CSS and kept live by one KD_EFFECTS-baked updater on the existing router - with theme-preview.html the only artifact that changed and a sourceCommit-only baseline re-record.
