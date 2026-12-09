@@ -321,6 +321,11 @@ test('effects strip: ten data-effect rows in engine order with engine-derived te
     assert.equal(cap[1], expectedCap(path), `${path} cap`);
     assert.ok(body.includes(`<code class="kit-effect-var">${EFFECT_VARS[path]}</code>`), `${path} var`);
   }
+  const curvatureRow = rows.find(([, path]) => path === 'crt.curvature');
+  assert.ok(curvatureRow, 'the curvature row renders');
+  for (const name of ['--kdfx-curvature-radius', '--kdfx-curvature-shade', '--kdfx-curvature-highlight']) {
+    assert.ok(curvatureRow[2].includes(`<code class="kit-effect-var">${name}</code>`), `curvature derived var ${name}`);
+  }
   const tokensStart = html.indexOf('id="tokens"');
   const tokensSection = html.slice(tokensStart, html.indexOf('</section>', tokensStart));
   assert.deepEqual(
@@ -427,7 +432,7 @@ test('effect sections: copy is constant and the specimens are decorative', () =>
     'Grain effects',
     'Motion effects',
     'Hard, soft and bevel treatments, plus the corner sample, in the active theme.',
-    'Scanlines, phosphor glow and bloom over one text panel.',
+    'Scanlines, phosphor glow, bloom and curvature over one text panel.',
     'Noise and vignette on one card.',
     "One sample animated at the theme's kind, duration and swing.",
     'Phosphor text under scanlines. Glow and bloom ride the same caps.',
@@ -436,7 +441,7 @@ test('effect sections: copy is constant and the specimens are decorative', () =>
   ]) {
     assert.ok(html.includes(copy) || html.includes(esc(copy)), copy);
   }
-  for (const caption of ['hard', 'soft', 'bevel', 'corner']) {
+  for (const caption of ['hard', 'soft', 'bevel', 'corner', 'curvature']) {
     assert.ok(html.includes(`<span class="kit-fx-caption">${caption}</span>`), caption);
   }
   const band = /<span class="kit-fx-motion-band"([^>]*)>/.exec(html);
@@ -475,7 +480,7 @@ test('EFFECT_DEMO_CSS is token-pure, bounded and separate from KIT_CSS', () => {
       assert.equal(Number.parseInt(num, 10) % 4, 0, `spacing ${num} in "${m[1]}"`);
     }
   }
-  for (const cls of ['kit-fx-box', 'kit-fx-crt', 'kit-fx-grain', 'kit-fx-motion']) {
+  for (const cls of ['kit-fx-box', 'kit-fx-crt', 'kit-fx-grain', 'kit-fx-motion', 'kit-fx-curve']) {
     const rule = new RegExp(`\\.${cls}\\{([^}]*)\\}`).exec(css);
     assert.ok(rule, cls);
     for (const declaration of ['position:relative', 'isolation:isolate', 'z-index:2']) {
@@ -883,7 +888,8 @@ test('reduce CSS: presence selector, one factor site, dims exactly the painted o
     ':root[data-reduce-effects]::before',
     ':root[data-reduce-effects] body::before',
     ':root[data-reduce-effects] body::after',
-  ], 'exactly the three painted overlay pseudo-elements, grouped');
+    ':root[data-reduce-effects]::after',
+  ], 'exactly the four painted overlay pseudo-elements, grouped');
   assert.equal(dim.body, 'opacity:0.35 !important', 'the one factor declaration site');
   const pause = rules.find((rule) => rule.body.includes('animation-play-state'));
   assert.ok(pause, 'one pause rule');

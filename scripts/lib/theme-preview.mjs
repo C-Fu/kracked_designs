@@ -31,6 +31,7 @@ import {
   EFFECT_DEFAULTS,
   EFFECTS_CSS,
   resolveEffects,
+  curvaturePaint,
   REDUCE_EFFECTS_ATTRIBUTE,
   REDUCE_EFFECTS_FACTOR,
 } from './themes.mjs';
@@ -100,7 +101,7 @@ const SECTION_NOTES = Object.freeze({
   progress: '64% indexed.',
   breadcrumb: 'Where the preview sits.',
   'effects-box': 'Hard, soft and bevel treatments, plus the corner sample, in the active theme.',
-  'effects-crt': 'Scanlines, phosphor glow and bloom over one text panel.',
+  'effects-crt': 'Scanlines, phosphor glow, bloom and curvature over one text panel.',
   'effects-grain': 'Noise and vignette on one card.',
   'effects-motion': "One sample animated at the theme's kind, duration and swing.",
   tokens: 'All ten tokens, in schema order.',
@@ -340,6 +341,7 @@ export const EFFECT_DEMO_CSS = `.kit-effects-wrap{display:grid;gap:8px;margin-to
 .kit-fx-crt::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0 3px,var(--kdfx-scanline-color) 3px 4px)}
 .kit-fx-crt::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 50% 30%,var(--kdfx-bloom-color),transparent 70%)}
 .kit-fx-crt-text{position:relative;margin:0;font-size:14px;text-shadow:0 0 var(--kdfx-glow-blur) var(--kdfx-glow-color)}
+.kit-fx-curve{position:relative;isolation:isolate;z-index:2;display:grid;place-items:center;min-height:96px;padding:16px;background:var(--kd-background);border:1px solid var(--kd-border);border-radius:calc(var(--kdfx-curvature-radius) * 2);background-image:radial-gradient(ellipse at center,transparent calc(100% - var(--kdfx-curvature-radius)),var(--kdfx-curvature-shade) 100%);box-shadow:inset 2px 2px var(--kdfx-curvature-radius) var(--kdfx-curvature-highlight)}
 .kit-fx-grain{position:relative;isolation:isolate;z-index:2;overflow:hidden;min-height:96px;padding:16px;background:var(--kd-surface);border:1px solid var(--kd-border);border-radius:var(--kd-radius)}
 .kit-fx-grain::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px),radial-gradient(var(--kdfx-grain-color) 1px,transparent 1px);background-size:4px 4px,6px 6px,8px 8px}
 .kit-fx-grain::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at center,transparent 55%,var(--kdfx-vignette-color) 100%)}
@@ -365,7 +367,8 @@ export const EFFECT_DEMO_CSS = `.kit-effects-wrap{display:grid;gap:8px;margin-to
  */
 export const REDUCE_EFFECTS_CSS = `:root[${REDUCE_EFFECTS_ATTRIBUTE}]::before,
 :root[${REDUCE_EFFECTS_ATTRIBUTE}] body::before,
-:root[${REDUCE_EFFECTS_ATTRIBUTE}] body::after{opacity:${REDUCE_EFFECTS_FACTOR} !important}
+:root[${REDUCE_EFFECTS_ATTRIBUTE}] body::after,
+:root[${REDUCE_EFFECTS_ATTRIBUTE}]::after{opacity:${REDUCE_EFFECTS_FACTOR} !important}
 :root[${REDUCE_EFFECTS_ATTRIBUTE}] body::before,
 :root[${REDUCE_EFFECTS_ATTRIBUTE}] .kit-fx-motion-band{animation-play-state:paused}`;
 
@@ -478,6 +481,15 @@ function capLabel(path) {
   return `\u2264 ${parts.join(' \u00b7 ')}`;
 }
 
+/**
+ * The caption copy for one resolved curvature strength - the UI-SPEC section 6
+ * format. The strength is already resolved and rounded by the engine and the
+ * paint fields come from curvaturePaint, so the display cannot lie after tuning.
+ */
+export function curvatureCaption(strength, paint) {
+  return `Curvature: ${strength} (radius ${paint.radiusPx}px, shade ${paint.shade.a}, highlight ${paint.highlight.a})`;
+}
+
 /** One sample element per token: swatch for colours/radius, specimen for fonts. */
 function renderTokenSample(token) {
   if (token === 'fontSans' || token === 'fontMono') {
@@ -486,6 +498,19 @@ function renderTokenSample(token) {
   }
   return `<span class="kit-swatch kit-swatch-${token}" aria-hidden="true"></span>`;
 }
+
+/**
+ * Effect path -> the extra derived custom properties it emits beyond its base
+ * var (EFFECT_VARS). Only paths whose derivation splits into several paint
+ * values are listed; the strip shows every name so the row stays honest.
+ */
+const EFFECT_DERIVED_VARS = Object.freeze({
+  'crt.curvature': Object.freeze([
+    '--kdfx-curvature-radius',
+    '--kdfx-curvature-shade',
+    '--kdfx-curvature-highlight',
+  ]),
+});
 
 /** The ten-row token strip (D-03) plus the Effects parameter strip (D-02). */
 function renderTokenStrip(defaultTokens, defaultEffects) {
@@ -498,12 +523,15 @@ function renderTokenStrip(defaultTokens, defaultEffects) {
   ).join('\n');
   const effectRows = EFFECT_PATHS.map((path) => {
     const [family, field] = path.split('.');
+    const derivedVars = (EFFECT_DERIVED_VARS[path] ?? [])
+      .map((name) => `\n    <code class="kit-effect-var">${esc(name)}</code>`)
+      .join('');
     return `<div class="kit-effect" data-effect="${esc(path)}">
   <dt><code class="kit-effect-name">${esc(path)}</code></dt>
   <dd>
     <code class="kit-effect-value" data-effect-value="${esc(path)}">${esc(formatEffectValue(path, defaultEffects[family][field]))}</code>
     <span class="kit-effect-cap">${esc(capLabel(path))}</span>
-    <code class="kit-effect-var">${esc(EFFECT_VARS[path])}</code>
+    <code class="kit-effect-var">${esc(EFFECT_VARS[path])}</code>${derivedVars}
   </dd>
 </div>`;
   }).join('\n');
@@ -710,9 +738,14 @@ const EFFECT_DEMO_SAMPLES = Object.freeze({
   <div class="kit-fx-box kit-fx-box-bevel"><span class="kit-fx-caption">bevel</span></div>
   <div class="kit-fx-box kit-fx-box-corner"><span class="kit-fx-caption">corner</span></div>
 </div>`,
-  crt: () => `<div class="kit-fx-crt">
+  crt: (defaultTokens, defaultEffects) => {
+    const paint = curvaturePaint(defaultTokens, defaultEffects.crt.curvature);
+    return `<div class="kit-fx-crt">
   <p class="kit-fx-crt-text">Phosphor text under scanlines. Glow and bloom ride the same caps.</p>
-</div>`,
+</div>
+<div class="kit-fx-curve"><span class="kit-fx-caption">curvature</span></div>
+<p class="kit-fx-caption" id="curvature-caption" data-curvature-caption>${esc(curvatureCaption(defaultEffects.crt.curvature, paint))}</p>`;
+  },
   grain: () => `<div class="kit-fx-grain">
   <p class="kit-fx-grain-text">Noise and vignette inside one card.</p>
 </div>`,
@@ -778,7 +811,7 @@ function renderSection(id, defaultTokens, defaultEffects, contrastDemo) {
     demo = contrastDemo;
   } else if (id.startsWith('effects-')) {
     const family = id.slice('effects-'.length);
-    demo = `${EFFECT_DEMO_SAMPLES[family]()}\n${renderEffectReadout(family, defaultEffects)}`;
+    demo = `${EFFECT_DEMO_SAMPLES[family](defaultTokens, defaultEffects)}\n${renderEffectReadout(family, defaultEffects)}`;
   } else {
     demo = SECTION_SAMPLES[id]();
   }
