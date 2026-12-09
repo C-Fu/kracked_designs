@@ -1,0 +1,346 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import {
+  PLANNED_CODES,
+  PLANNED_ROW_KEYS,
+  SHELF_STATUSES,
+  PlannedError,
+  loadPlanned,
+  plannedEntries,
+  validatePlannedFile,
+  validatePlannedShape,
+} from './planned.mjs';
+
+/** Minimal valid row, overridable per test. */
+function row(overrides = {}) {
+  return {
+    id: 'demo_ui',
+    title: 'Demo',
+    subtitle: 'Demo subtitle',
+    density: 'consumer',
+    tags: ['demo'],
+    palette: ['#FFFFFF'],
+    order: 1,
+    ...overrides,
+  };
+}
+
+function plannedFile(...rows) {
+  return { schemaVersion: 1, planned: rows };
+}
+
+/** Minimal manifest entry, overridable per test. */
+function entry(overrides = {}) {
+  return {
+    id: 'seed_ui',
+    folder: 'seed_ui',
+    title: 'Seed',
+    subtitle: 'Seed subtitle',
+    density: 'consumer',
+    tags: ['seed'],
+    palette: ['#000000'],
+    order: 20,
+    status: 'seed',
+    ...overrides,
+  };
+}
+
+function manifestWith(...entries) {
+  return { schemaVersion: 1, mockups: entries };
+}
+
+/** Assertion predicate: a PlannedError with `code` whose message names each pattern. */
+function throwsWith(code, ...names) {
+  return (err) => {
+    assert.ok(err instanceof PlannedError, `expected a PlannedError, got ${err}`);
+    assert.equal(err.code, code);
+    for (const name of names) assert.match(err.message, new RegExp(name));
+    return true;
+  };
+}
+
+test('PLANNED_CODES pins the five named failures', () => {
+  assert.deepEqual(PLANNED_CODES, {
+    invalidData: 'PLAN-01-invalid-data',
+    liveOverlap: 'PLAN-02-live-overlap',
+    duplicateId: 'PLAN-03-duplicate-id',
+    idConvention: 'PLAN-04-id-convention',
+    seedOverlap: 'PLAN-05-seed-overlap',
+  });
+  assert.ok(Object.isFrozen(PLANNED_CODES));
+});
+
+test('SHELF_STATUSES is the derived status vocabulary in display order', () => {
+  assert.deepEqual([...SHELF_STATUSES], ['Planned', 'Seeded', 'Building']);
+  assert.ok(Object.isFrozen(SHELF_STATUSES));
+});
+
+test('validatePlannedShape rejects null, arrays and non-objects', () => {
+  for (const bad of [null, undefined, [], ['x'], 'x', 1, true]) {
+    assert.throws(() => validatePlannedShape(bad), throwsWith(PLANNED_CODES.invalidData, 'object'));
+  }
+});
+
+test('validatePlannedShape requires exactly the schemaVersion and planned keys', () => {
+  assert.throws(() => validatePlannedShape({ planned: [] }), throwsWith(PLANNED_CODES.invalidData, 'schemaVersion'));
+  assert.throws(() => validatePlannedShape({ schemaVersion: 1 }), throwsWith(PLANNED_CODES.invalidData, 'planned'));
+  assert.throws(
+    () => validatePlannedShape({ schemaVersion: 1, planned: [], themes: {} }),
+    throwsWith(PLANNED_CODES.invalidData, 'themes'),
+  );
+});
+
+test('validatePlannedShape pins schemaVersion 1 and an array of rows', () => {
+  for (const bad of [2, '1', null]) {
+    assert.throws(
+      () => validatePlannedShape({ schemaVersion: bad, planned: [] }),
+      throwsWith(PLANNED_CODES.invalidData, 'schemaVersion'),
+    );
+  }
+  assert.throws(
+    () => validatePlannedShape({ schemaVersion: 1, planned: {} }),
+    throwsWith(PLANNED_CODES.invalidData, 'planned'),
+  );
+  assert.equal(validatePlannedShape(plannedFile()), true); // the final drained state
+});
+
+test('validatePlannedShape rejects a row missing any of the seven fields', () => {
+  for (const key of PLANNED_ROW_KEYS) {
+    const bad = row();
+    delete bad[key];
+    assert.throws(() => validatePlannedShape(plannedFile(bad)), throwsWith(PLANNED_CODES.invalidData, key));
+  }
+});
+
+test('validatePlannedShape rejects any extra row key, including a stored status', () => {
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ status: 'Planned' }))),
+    throwsWith(PLANNED_CODES.invalidData, 'status'),
+  );
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ extra: 1 }))),
+    throwsWith(PLANNED_CODES.invalidData, 'extra'),
+  );
+});
+
+test('validatePlannedShape rejects empty or control-laden strings', () => {
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ title: '' }))),
+    throwsWith(PLANNED_CODES.invalidData, 'planned\\[0\\]', 'title'),
+  );
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ subtitle: '' }))),
+    throwsWith(PLANNED_CODES.invalidData, 'subtitle'),
+  );
+  for (const bad of ['a\u0000b', 'a\nb', 'a\u007Fb', '\uFEFFa']) {
+    assert.throws(() => validatePlannedShape(plannedFile(row({ title: bad }))), throwsWith(PLANNED_CODES.invalidData, 'control'));
+  }
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ id: 'a\u0001_ui' }))),
+    throwsWith(PLANNED_CODES.invalidData, 'id'),
+  );
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ tags: ['ok', 'bad\u0000'] }))),
+    throwsWith(PLANNED_CODES.invalidData, 'tags'),
+  );
+});
+
+test('validatePlannedShape rejects a density outside DENSITIES', () => {
+  for (const density of ['consumer', 'enterprise']) {
+    assert.equal(validatePlannedShape(plannedFile(row({ density }))), true);
+  }
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ density: 'military' }))),
+    throwsWith(PLANNED_CODES.invalidData, 'density'),
+  );
+});
+
+test('validatePlannedShape rejects tags that are not arrays of non-empty strings', () => {
+  for (const tags of ['naval', ['naval', ''], ['naval', 7], null]) {
+    assert.throws(() => validatePlannedShape(plannedFile(row({ tags }))), throwsWith(PLANNED_CODES.invalidData, 'tags'));
+  }
+});
+
+test('validatePlannedShape requires 1-6 hex palette entries', () => {
+  const palettes = [
+    [],
+    ['#000000', '#111111', '#222222', '#333333', '#444444', '#555555', '#666666'],
+    ['#FFF'],
+    ['red'],
+    [7],
+  ];
+  for (const palette of palettes) {
+    assert.throws(() => validatePlannedShape(plannedFile(row({ palette }))), throwsWith(PLANNED_CODES.invalidData, 'palette'));
+  }
+  assert.equal(validatePlannedShape(plannedFile(row({ palette: ['#000000', '#AbCdEf'] }))), true);
+});
+
+test('validatePlannedShape requires a finite numeric order', () => {
+  for (const order of ['1', NaN, Infinity, -Infinity, null]) {
+    assert.throws(() => validatePlannedShape(plannedFile(row({ order }))), throwsWith(PLANNED_CODES.invalidData, 'order'));
+  }
+});
+
+test('validatePlannedShape rejects duplicate order as PLAN-01', () => {
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ id: 'a_ui', order: 3 }), row({ id: 'b_ui', order: 3 }))),
+    throwsWith(PLANNED_CODES.invalidData, 'planned\\[1\\]', 'duplicate order'),
+  );
+});
+
+test('validatePlannedShape rejects duplicate id as PLAN-03', () => {
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ id: 'a_ui', order: 1 }), row({ id: 'a_ui', order: 2 }))),
+    throwsWith(PLANNED_CODES.duplicateId, 'planned\\[1\\]', 'a_ui'),
+  );
+});
+
+test('loadPlanned reads planned-themes.json, strips one leading BOM and names bad files', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kd-planned-'));
+  try {
+    await assert.rejects(() => loadPlanned(dir), throwsWith(PLANNED_CODES.invalidData, 'planned-themes\\.json'));
+
+    const good = plannedFile(row());
+    await writeFile(join(dir, 'planned-themes.json'), JSON.stringify(good), 'utf8');
+    assert.deepEqual(await loadPlanned(dir), good);
+
+    await writeFile(join(dir, 'planned-themes.json'), '\uFEFF' + JSON.stringify(good), 'utf8');
+    assert.deepEqual(await loadPlanned(dir), good);
+
+    await writeFile(join(dir, 'planned-themes.json'), '{ not json', 'utf8');
+    await assert.rejects(() => loadPlanned(dir), throwsWith(PLANNED_CODES.invalidData, 'planned-themes\\.json'));
+
+    await writeFile(
+      join(dir, 'planned-themes.json'),
+      JSON.stringify(plannedFile(row({ title: '' }))),
+      'utf8',
+    );
+    await assert.rejects(() => loadPlanned(dir), throwsWith(PLANNED_CODES.invalidData, 'title'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('validatePlannedFile rejects ids that are not theme folder names (PLAN-04)', () => {
+  const manifest = manifestWith(entry());
+  for (const id of ['submarine_sonar', 'System7_ui', 'foo_ui/', '../x_ui', 'foo bar_ui']) {
+    assert.throws(
+      () => validatePlannedFile(plannedFile(row({ id })), manifest),
+      throwsWith(PLANNED_CODES.idConvention, 'id'),
+    );
+  }
+});
+
+test('validatePlannedFile rejects an id overlapping a live or draft folder (PLAN-02)', () => {
+  const manifest = manifestWith(
+    entry({ id: 'live_ui', folder: 'live_ui', status: 'live' }),
+    entry({ id: 'draft_ui', folder: 'draft_ui', status: 'draft' }),
+  );
+  for (const id of ['live_ui', 'draft_ui']) {
+    assert.throws(
+      () => validatePlannedFile(plannedFile(row({ id })), manifest),
+      throwsWith(PLANNED_CODES.liveOverlap, id),
+    );
+  }
+});
+
+test('validatePlannedFile rejects an id overlapping a seed folder (PLAN-05)', () => {
+  const manifest = manifestWith(entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed' }));
+  assert.throws(
+    () => validatePlannedFile(plannedFile(row({ id: 'seed_ui' })), manifest),
+    throwsWith(PLANNED_CODES.seedOverlap, 'seed_ui'),
+  );
+});
+
+test('validatePlannedFile checks convention before overlap', () => {
+  const manifest = manifestWith(entry({ id: 'live_ui', folder: 'live_ui', status: 'live' }));
+  const file = plannedFile(row({ id: 'live_ui', order: 1 }), row({ id: 'BadName', order: 2 }));
+  assert.throws(() => validatePlannedFile(file, manifest), throwsWith(PLANNED_CODES.idConvention, 'BadName'));
+});
+
+test('validatePlannedFile checks live overlap before seed overlap', () => {
+  const manifest = manifestWith(
+    entry({ id: 'live_ui', folder: 'live_ui', status: 'live' }),
+    entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed' }),
+  );
+  const file = plannedFile(row({ id: 'seed_ui', order: 1 }), row({ id: 'live_ui', order: 2 }));
+  assert.throws(() => validatePlannedFile(file, manifest), throwsWith(PLANNED_CODES.liveOverlap, 'live_ui'));
+});
+
+test('validatePlannedFile accepts a non-overlapping planned file', () => {
+  const manifest = manifestWith(
+    entry({ id: 'live_ui', folder: 'live_ui', status: 'live' }),
+    entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed' }),
+  );
+  assert.equal(validatePlannedFile(plannedFile(row({ id: 'fresh_ui' })), manifest), true);
+});
+
+test('plannedEntries merges planned rows and the manifest seed in order', () => {
+  const manifest = manifestWith(entry({ order: 9 }));
+  const file = plannedFile(row({ id: 'b_ui', order: 2 }), row({ id: 'a_ui', order: 1 }));
+  const items = plannedEntries(manifest, file);
+  assert.deepEqual(items.map((item) => item.id), ['a_ui', 'b_ui', 'seed_ui']);
+  assert.deepEqual(items.map((item) => item.status), ['Planned', 'Planned', 'Seeded']);
+});
+
+test('plannedEntries drops a planned row whose id is the seed', () => {
+  const manifest = manifestWith(entry({ order: 5, title: 'From manifest' }));
+  const file = plannedFile(row({ id: 'seed_ui', order: 1, title: 'From planned' }));
+  const items = plannedEntries(manifest, file);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].status, 'Seeded');
+  assert.equal(items[0].title, 'From manifest');
+  assert.equal(items[0].source, 'manifest');
+});
+
+test('plannedEntries derives status from the manifest and never shows live entries', () => {
+  const manifest = manifestWith(
+    entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', order: 10 }),
+    entry({ id: 'draft_ui', folder: 'draft_ui', status: 'draft', order: 11 }),
+    entry({ id: 'live_ui', folder: 'live_ui', status: 'live', order: 12 }),
+  );
+  const file = plannedFile(
+    row({ id: 'planned_ui', order: 1 }),
+    row({ id: 'live_ui', order: 2 }),
+    row({ id: 'draft_ui', order: 3 }),
+  );
+  const items = plannedEntries(manifest, file);
+  assert.deepEqual(
+    items.map((item) => [item.id, item.status, item.source]),
+    [
+      ['planned_ui', 'Planned', 'planned'],
+      ['seed_ui', 'Seeded', 'manifest'],
+      ['draft_ui', 'Building', 'manifest'],
+    ],
+  );
+});
+
+test('plannedEntries returns fresh items with exactly the shelf fields', () => {
+  const file = plannedFile(row({ id: 'a_ui', tags: ['x'], palette: ['#000000'] }));
+  const items = plannedEntries(manifestWith(), file);
+  assert.deepEqual(Object.keys(items[0]).sort(), [
+    'density',
+    'id',
+    'order',
+    'palette',
+    'source',
+    'status',
+    'subtitle',
+    'tags',
+    'title',
+  ]);
+  assert.notEqual(items[0].tags, file.planned[0].tags);
+  assert.notEqual(items[0].palette, file.planned[0].palette);
+  items[0].tags.push('mutated');
+  assert.deepEqual(file.planned[0].tags, ['x']);
+});
+
+test('plannedEntries breaks a cross-source order tie by id, deterministically', () => {
+  const manifest = manifestWith(entry({ id: 'a_ui', folder: 'a_ui', order: 5 }));
+  const file = plannedFile(row({ id: 'b_ui', order: 5 }));
+  assert.deepEqual(plannedEntries(manifest, file).map((item) => item.id), ['a_ui', 'b_ui']);
+});
