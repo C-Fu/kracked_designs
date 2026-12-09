@@ -145,9 +145,20 @@ const FIXED_UI_ANCESTORS = new Set([
   '.theme-control',
 ]);
 
-/** The containing-block makers a page ancestor must never declare. */
+/**
+ * The containing-block makers a page ancestor must never declare. mask and
+ * clip-path belong here because either one on html/body would clip the fixed
+ * chrome silently (and mask also makes a containing block).
+ */
 const CONTAINING_BLOCK_MAKER =
-  /(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate)\s*:/;
+  /(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate|mask|mask-image|clip-path)\s*:/;
+
+/**
+ * The clipping makers a page ancestor must never declare. Applied only to the
+ * ancestor loop, never to the slice: overflow clips descendants (fixed chrome
+ * included) without making a containing block.
+ */
+const ANCESTOR_CLIP_MAKER = /(?:^|[;{\s])(?:overflow|overflow-x|overflow-y)\s*:/;
 
 /** Assert one CSS text defines every --kdfx-* it references and the whole vocabulary. */
 function assertSelfContained(css, label = '') {
@@ -313,6 +324,7 @@ test('containing-block ban: never on an ancestor of the fixed UI', async () => {
         .some((part) => FIXED_UI_ANCESTORS.has(part) || part.startsWith(':root['));
       if (!targetsAncestor) continue;
       assert.ok(!CONTAINING_BLOCK_MAKER.test(rule.body), `${path}: ${rule.selector}`);
+      assert.ok(!ANCESTOR_CLIP_MAKER.test(rule.body), `${path}: ${rule.selector} clips fixed chrome`);
     }
   }
 });

@@ -1607,7 +1607,7 @@ test('page slice purity: only the header, base-layer selectors and the reader re
   assert.ok(!/url\(|@import|@font-face|image-set\(|element\(|paint\(/.test(slice), 'no asset');
   assert.ok(!/mix-blend-mode|background-blend-mode/.test(slice), 'no blend mode');
   assert.ok(
-    !/(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate)\s*:/.test(
+    !/(?:^|[;{\s])(?:filter|backdrop-filter|transform|will-change|contain|perspective|rotate|scale|translate|mask|mask-image|clip-path)\s*:/.test(
       slice,
     ),
     'no containing-block maker',
