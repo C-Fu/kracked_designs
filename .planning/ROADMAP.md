@@ -137,7 +137,7 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 
 - [x] **Phase 36: Unified Vocabulary Migration** - Every generated page speaks only `--kd-*` from its own theme block, with the accent role ledger enforced and every migration step attributable (completed 2026-12-09)
 - [x] **Phase 37: CRT Curvature** - `crt.curvature` as a validated, capped, overlay-only parameter painted on `html::after`, covered by the contrast proof and demonstrated on the preview (completed 2026-12-09)
-- [ ] **Phase 38: v2.2 Acceptance** - Full gate, browser UAT and exactly one attributed baseline re-record with a reviewed byte-regression diff
+- [x] **Phase 38: v2.2 Acceptance** - Full gate, browser UAT and exactly one attributed baseline re-record with a reviewed byte-regression diff (completed 2026-12-09)
 
 ## Phase Details
 
@@ -189,7 +189,7 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 **Plans**: 3 plans
 - [x] 38-01-PLAN.md - Pre-record gate snapshot, attribution table and deferred-observations disposition
 - [x] 38-02-PLAN.md - The single attributed baseline re-record, reviewed fixture diff and post-record snapshot
-- [ ] 38-03-PLAN.md - Nine-row browser UAT, console roll-up and 4/4 requirement traceability
+- [x] 38-03-PLAN.md - Nine-row browser UAT, console roll-up and 4/4 requirement traceability
 
 ## Coverage
 
@@ -212,4 +212,4 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 36. Unified Vocabulary Migration | 3/3 | Complete   | 2026-12-09 |
 | 37. CRT Curvature | 3/3 | Complete   | 2026-12-09 |
-| 38. v2.2 Acceptance | 2/3 | In Progress|  |
+| 38. v2.2 Acceptance | 3/3 | Complete   | 2026-12-09 |
