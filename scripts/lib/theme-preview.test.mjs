@@ -482,10 +482,21 @@ test('EFFECT_DEMO_CSS is token-pure, bounded and separate from KIT_CSS', () => {
       assert.equal(Number.parseInt(num, 10) % 4, 0, `spacing ${num} in "${m[1]}"`);
     }
   }
-  for (const cls of ['kit-fx-box', 'kit-fx-crt', 'kit-fx-grain', 'kit-fx-motion', 'kit-fx-curve']) {
+  const specimens = [
+    ['kit-fx-box', []],
+    ['kit-fx-crt', []],
+    ['kit-fx-grain', []],
+    ['kit-fx-motion', []],
+    ['kit-fx-curve', [
+      'border-radius:calc(var(--kdfx-curvature-radius) * 2)',
+      'background-image:radial-gradient(ellipse at center,transparent calc(100% - var(--kdfx-curvature-radius)),var(--kdfx-curvature-shade) 100%)',
+      'box-shadow:inset 2px 2px var(--kdfx-curvature-radius) var(--kdfx-curvature-highlight)',
+    ]],
+  ];
+  for (const [cls, extra] of specimens) {
     const rule = new RegExp(`\\.${cls}\\{([^}]*)\\}`).exec(css);
     assert.ok(rule, cls);
-    for (const declaration of ['position:relative', 'isolation:isolate', 'z-index:2']) {
+    for (const declaration of ['position:relative', 'isolation:isolate', 'z-index:2', ...extra]) {
       assert.ok(rule[1].includes(declaration), `${cls} ${declaration}`);
     }
   }

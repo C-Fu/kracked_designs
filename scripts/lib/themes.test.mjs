@@ -1423,17 +1423,25 @@ test('effect css purity: variables only, no literals, no assets, no containing-b
 test('effect css purity: the four overlay rules carry the shared declarations', () => {
   const rules = cssRules(EFFECTS_CSS);
   const overlays = [
-    ['html::before', 'inset: 0;'],
-    ['body::before', 'inset: 0;'],
-    ['body::after', 'inset: 0;'],
-    ['html::after', 'inset: -24px;'],
+    ['html::before', 'inset: 0;', []],
+    ['body::before', 'inset: 0;', []],
+    ['body::after', 'inset: 0;', []],
+    ['html::after', 'inset: -24px;', [
+      'border-radius: 3% / 4%;',
+      'background-image: radial-gradient(ellipse at center, transparent calc(100% - var(--kdfx-curvature-radius)), var(--kdfx-curvature-shade) 100%);',
+      'box-shadow: inset 2px 2px var(--kdfx-curvature-radius) var(--kdfx-curvature-highlight);',
+    ]],
   ];
-  for (const [selector, inset] of overlays) {
+  for (const [selector, inset, extra] of overlays) {
     const matching = rules.filter((rule) => rule.selector === selector);
     assert.equal(matching.length, 1, selector);
-    for (const pin of ['content: "";', 'position: fixed;', inset, 'z-index: 1;', 'pointer-events: none;']) {
+    for (const pin of ['content: "";', 'position: fixed;', inset, 'z-index: 1;', 'pointer-events: none;', ...extra]) {
       assert.ok(matching[0].body.includes(pin), `${selector} ${pin}`);
     }
+  }
+  for (const media of ['@media print', '@media (forced-colors: active)']) {
+    const rule = rules.find((entry) => entry.selector === media);
+    assert.ok(rule && rule.body.includes('html::after'), `${media} suppresses html::after`);
   }
 });
 
