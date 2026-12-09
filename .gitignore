@@ -28,3 +28,6 @@ desktop.ini
 # (*_compressed.mp4) are committed; the originals stay out of git forever.
 references/wip3out/*.mp4
 !references/wip3out/*_compressed.mp4
+
+# ── Scratch captures (browser UAT, never committed) ─────────────
+.playwright-mcp/
