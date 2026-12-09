@@ -166,6 +166,12 @@ test('G7 no clamp: resolve is the authored value and every emitted declaration i
     'grain.vignette': '--kdfx-vignette-color',
     'motion.intensity': '--kdfx-motion-swing',
   });
+  /** The multi-key crt.curvature cap: one emitted var per magnitude, each pinned once. */
+  const CURVATURE_CAP_VARS = Object.freeze([
+    { varName: '--kdfx-curvature-radius', capKey: 'radiusPx', unit: 'px' },
+    { varName: '--kdfx-curvature-shade', capKey: 'shadeAlpha', unit: 'alpha' },
+    { varName: '--kdfx-curvature-highlight', capKey: 'highlightAlpha', unit: 'alpha' },
+  ]);
   for (const key of themeKeys) {
     const tokens = themesFile.themes[key];
     const effects = tokens.effects;
@@ -219,6 +225,19 @@ test('G7 no clamp: resolve is the authored value and every emitted declaration i
           assert.ok(1 / Number.parseFloat(duration) <= cap.maxHz, `${key}.${path}: frequency above ${cap.maxHz} Hz`);
         }
       }
+    }
+    for (const { varName, capKey, unit } of CURVATURE_CAP_VARS) {
+      const cap = EFFECT_CAPS['crt.curvature'][capKey];
+      assert.ok(Number.isFinite(cap), `crt.curvature.${capKey}: the cap key exists`);
+      const emitted = declared.get(varName);
+      assert.ok(typeof emitted === 'string', `${key}.crt.curvature: ${varName} is emitted`);
+      const magnitude =
+        unit === 'px'
+          ? Number.parseFloat(emitted)
+          : Number(emitted.slice(emitted.lastIndexOf(',') + 1, -1));
+      const expected = round2(resolved.crt.curvature * cap);
+      assert.equal(magnitude, expected, `${key}.crt.curvature: ${capKey} ${magnitude} != ${expected}`);
+      assert.ok(magnitude <= cap, `${key}.crt.curvature: ${capKey} ${magnitude} exceeds cap ${cap}`);
     }
   }
 });
