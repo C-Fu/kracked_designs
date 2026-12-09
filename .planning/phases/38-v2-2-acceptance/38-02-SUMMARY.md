@@ -55,7 +55,7 @@ Write-Output "record exit $code"
 ```
 
 - **HEAD at record time:** `8c66f61` (the 38-01 completion commit; nothing was committed between it and the record)
-- **Exit code:** `0`, env var cleared in the same invocation (`env cleared` printed, and the post-run verify re-read `process.env` as empty)
+- **Exit code:** `0` (the documented block prints `record exit 0`), env var cleared in the same invocation; the post-run verify printed `PASS recorded at 8c66f61, env unset` and re-read `process.env` as empty
 - **One run, at 8c66f61, 2026-12-09T23:55:27+08:00** (log written at run end)
 
 Log summary lines, verbatim from `%TEMP%\opencode\38-record.log`:
