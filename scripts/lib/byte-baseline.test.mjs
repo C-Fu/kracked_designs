@@ -5,7 +5,10 @@
  * URL-synced components filter, every reader page re-pinned in Phase 29
  * after the shared link rule moved the back-link and chrome-link targets into
  * SHARED_LINK_CSS, and re-recorded once more in Phase 30 at the v2.0
- * acceptance head - hashes unchanged, sourceCommit advanced).
+ * acceptance head - hashes unchanged, sourceCommit advanced). Phase 35
+ * re-recorded it at the v2.1 acceptance head: sourceCommit advanced, every
+ * artifact hash unchanged (the only moved artifact, theme-preview.html, is
+ * excluded as a new artifact).
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
  * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
