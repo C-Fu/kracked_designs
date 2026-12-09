@@ -15,7 +15,7 @@ Requirements for milestone v2.2 Unified Themes. Each maps to roadmap phases (num
 
 ### CRT Curvature
 
-- [ ] **EFFECT-07**: `crt.curvature` is a validated engine parameter (finite [0,1], 2dp, default 0, neutral emits nothing, complete per-theme blocks, closed-set exact validation, capped by `EFFECT_CAPS`), painted solely on `html::after` (the fourth fixed `pointer-events:none` overlay) using gradients, an elliptical `border-radius` and an inset `box-shadow` only — never `filter`/`transform`/`mask`/`clip-path` on ancestors, never image assets, never content clipping, never pointer capture. It joins `effectOverlaySources`/`ALPHA_CAP` with its maximum alpha, is included in the print/forced-colors suppression and `data-reduce-effects` lists, gets a preview strip row and CRT-section demo, and the composited contrast proof covers it. The cap is tuned at acceptance; any remaining contrast residual requires explicit human sign-off (never re-thresholded).
+- [x] **EFFECT-07**: `crt.curvature` is a validated engine parameter (finite [0,1], 2dp, default 0, neutral emits nothing, complete per-theme blocks, closed-set exact validation, capped by `EFFECT_CAPS`), painted solely on `html::after` (the fourth fixed `pointer-events:none` overlay) using gradients, an elliptical `border-radius` and an inset `box-shadow` only — never `filter`/`transform`/`mask`/`clip-path` on ancestors, never image assets, never content clipping, never pointer capture. It joins `effectOverlaySources`/`ALPHA_CAP` with its maximum alpha, is included in the print/forced-colors suppression and `data-reduce-effects` lists, gets a preview strip row and CRT-section demo, and the composited contrast proof covers it. The cap is tuned at acceptance; any remaining contrast residual requires explicit human sign-off (never re-thresholded).
 
 ## v2 Requirements
 
@@ -49,7 +49,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THEME-13 | Phase 36 | Complete |
 | THEME-16 | Phase 36 | Complete |
 | THEME-17 | Phase 36 | Complete |
-| EFFECT-07 | Phase 37 | Pending |
+| EFFECT-07 | Phase 37 | Complete |
 
 **Coverage:**
 - v1 requirements: 4 total

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
-status: verifying
-stopped_at: Completed 36-03-PLAN.md
-last_updated: "2026-12-09T09:01:39.624Z"
+status: executing
+stopped_at: Completed 37-01-PLAN.md
+last_updated: "2026-12-09T12:06:50.826Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_plans: 6
+  completed_plans: 4
+  percent: 67
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** v2.2 Unified Themes — roadmap created (Phases 36–38); next is planning Phase 36
+**Current focus:** Phase 37 — CRT Curvature
 
 ## Current Position
 
-Phase: 36 (Unified Vocabulary Migration)
-Plan: 3 of 3
-Status: Phase complete — ready for verification
+Phase: 37 (CRT Curvature) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 Last activity: 2026-12-09
 
-Progress: [██████████] 100%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -103,6 +103,7 @@ Progress: [██████████] 100%
 | Phase 36 P01 | 8min | 2 tasks | 28 files |
 | Phase 36 P02 | 10min | 2 tasks | 25 files |
 | Phase 36 P03 | 25min | 3 tasks | 39 files |
+| Phase 37 P01 | 6min | 2 tasks | 29 files |
 
 ## Accumulated Context
 
@@ -148,6 +149,10 @@ Progress: [██████████] 100%
 - [Phase 36]: M3: all 131 legacy var() uses renamed by role (variants 37, components 37, render 57); four private :root palettes and html{color-scheme:dark} gone; legacy-name gate clean across 16 non-test modules — Role-first rename per the UI-SPEC ledger; the gate prevents reappearance
 - [Phase 36]: M3: status badges neutral outlined (--kd-border/--kd-text/--kd-surface); links --kd-accent; focus/hover --kd-accent-alt; ::selection accent-on-background; only the four documented literals survive
 - [Phase 36]: M3: light-theme proof from the emitted blocks - the engine classifies 7 light themes (docs said six; cyberpunk_light_ui is the seventh), all 56 page pairs pass; 8 console-clean screenshots committed under 36-03-proof/
+- [Phase 37]: curvature cap {radiusPx:32, shadeAlpha:0.1, highlightAlpha:0.04}: keeps the recorded D-01 residual exactly first_order_ui/label-on-accent 4.43 over scanlines with zero per-theme curvature; G1-G8 pass — measured against the shipped engine this planning session; a stronger cap is a Phase 38 acceptance tuning decision, never a re-threshold here
+- [Phase 37]: curvature shade RGB = theme background darkened 50% toward black (CURVATURE_DARKEN), 8-bit single rounding - never the raw background — raw background would be invisible on light themes (D-01)
+- [Phase 37]: the contrast model's curvature pair reuses curvaturePaint, so painted and modelled values cannot drift — one derivation, two consumers (37-RESEARCH anti-drift rule)
+- [Phase 37]: no per-theme curvature authored in 37-01 (that is 37-03): every curvature alpha is 0, so D01_RECORDED_RESIDUAL stays byte-identical — residual changes require explicit human sign-off
 
 ### Pending Todos
 
@@ -188,8 +193,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T09:01:39.581Z
-**Stopped at:** Completed 36-03-PLAN.md
+**Last session:** 2026-12-09T12:06:50.812Z
+**Stopped at:** Completed 37-01-PLAN.md
 **Resume file:** None
 
 ### Tooling notes for this machine
