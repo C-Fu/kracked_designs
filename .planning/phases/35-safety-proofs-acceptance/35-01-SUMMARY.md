@@ -34,7 +34,7 @@ key-files:
 
 key-decisions:
   - "D-01 is implemented literally (cap-mapped alpha, source-over over the pair background, engine contrastRatio/round2). It leaves exactly one shipped pair below its threshold - first_order_ui/label-on-accent 4.43:1 vs 4.5:1 from the scanline layer alone - so the plan's must-have claim that AA holds on every theme and pair is measured FALSE; the residual is pinned exactly instead of hidden. No cap, threshold, theme or pair was changed (all prohibited)."
-  - "The cap-max limit is recorded as measured: 17/21 themes fail some pair at absolute cap, worst 2.03:1 on financial_audit_ui/focus-on-background vs 3:1 - matching the research's numbers exactly, which corroborates the probe and points at the plan's min-vs-threshold inference error for the shipped case."
+  - "The cap-max limit is recorded as measured: 20/21 themes fail some pair at absolute cap when counted by worst margin (not minimum ratio), tightest 2.56:1 on first_order_ui/label-on-accent vs 4.5:1 (margin -1.94); the global minimum ratio at cap is 2.03:1 on financial_audit_ui/focus-on-background vs 3:1. The research's 17/21 came from the same min-vs-threshold inference error the shipped-case claim had."
   - "The reduced-motion absence is pinned as the recorded deviation: zero occurrences in EFFECTS_CSS, EFFECT_DEMO_CSS, every page effect slice and the emitted preview stylesheet; the reader's own transition guard stays outside the effects layer."
 
 patterns-established:
@@ -76,7 +76,7 @@ status: complete
 
 # Phase 35 Plan 01: Safety Proofs Summary
 
-**Engine-owned composited-contrast, flash-caps, reduced-motion-pin and determinism proofs shipped in `themes.mjs` + one new suite; the literal D-01 model leaves exactly one shipped pair at 4.43:1 vs 4.5:1 (recorded, not hidden) while the cap-max limit measures 2.03:1 on 17/21 themes.**
+**Engine-owned composited-contrast, flash-caps, reduced-motion-pin and determinism proofs shipped in `themes.mjs` + one new suite; the literal D-01 model leaves exactly one shipped pair at 4.43:1 vs 4.5:1 (recorded, not hidden) while the cap-max limit leaves 20/21 themes failing some pair.**
 
 ## Performance
 
@@ -90,13 +90,13 @@ status: complete
 - `scripts/lib/effects.safety.test.mjs`: 12 tests covering the D-01 proof over the real 21 themes, a sensitivity drill (shifted text colour caught at the 1:1 floor), the cap-max limit, the D-03 keyframe/motion/animated-layer/no-red analyses, the reduced-motion absence pin and the determinism proofs.
 - No artifact byte moved: `generate --check` stays 26/26 and the byte-baseline suite is green with no re-record.
 
-## Measured Results
+## Safety Proofs
 
 | Measurement | Result |
 |-------------|--------|
 | D-01 minimum worst-case ratio | **3.04:1** on `financial_audit_ui`/`focus-on-background` (threshold 3:1, overlays `scanlines`) - the same value the research measured |
 | D-01 recorded residual | **`first_order_ui`/`label-on-accent` 4.43:1 vs 4.5:1** (scanlines alone, alpha `round2(0.5 x 0.15)` = 0.08) |
-| D-01 cap-max limit | **17/21 themes fail some pair; worst 2.03:1** on `financial_audit_ui`/`focus-on-background` vs 3:1 |
+| D-01 cap-max limit | **20/21 themes fail some pair (worst margin -1.94)**; global minimum ratio **2.03:1** on `financial_audit_ui`/`focus-on-background` vs 3:1 |
 | Flash record | 3 keyframes (`kdfx-flicker`, `kdfx-roll`, `kdfx-pulse`), opacity only, values `1`/`calc(1 - var(--kdfx-motion-swing))`; max emitted swing **0.02** (cap 0.05); min emitted cycle **6.67 s** -> max **0.15 Hz** (cap 0.5 Hz); animated layers exactly `body::before` and `.kit-fx-motion-band`; **zero** `prefers-reduced-motion` in the effects layer |
 | Determinism | Declarations and page slices byte-identical under double render, fully reversed effect key order and a reversed theme map (21/21 themes) |
 

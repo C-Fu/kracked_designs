@@ -135,7 +135,7 @@ Measured by `%TEMP%\opencode\35-contrast-table.mjs` (scratch, never committed) i
 | `wipeout_ui` | 5.34:1 | accent-on-background | 4.5:1 | +0.84 | PASS |
 | `cyberpunk_light_ui` | 5.06:1 | accent-on-background | 4.5:1 | +0.56 | PASS |
 
-Overall minimum worst-case ratio: **3.04:1** on `financial_audit_ui`/`focus-on-background`. Tightest margin overall: **-0.07** on `first_order_ui`/`label-on-accent` (scanline layer alone). The absolute-cap limit is 2.03:1 worst with 17/21 themes failing some pair - the proof's guarantee is over the shipped data, never arbitrary future data.
+Overall minimum worst-case ratio: **3.04:1** on `financial_audit_ui`/`focus-on-background`. Tightest margin overall: **-0.07** on `first_order_ui`/`label-on-accent` (scanline layer alone). The absolute-cap limit leaves **20/21 themes failing some pair** (worst margin -1.94; global minimum ratio 2.03:1) - the proof's guarantee is over the shipped data, never arbitrary future data.
 
 ## Flash Record
 
