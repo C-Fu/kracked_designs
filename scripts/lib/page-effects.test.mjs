@@ -290,3 +290,22 @@ test('determinism: double render, reversed theme key order, and the neutral no-r
   }
   assert.equal(pageTheme(ctx.themeFile), ctx.themeFile.defaultTheme);
 });
+
+test('reduce control isolation: one control across the real artifacts, only in theme-preview.html', async () => {
+  const ctx = await context();
+  const rendered = renderAll(ctx, ctx.themeFile);
+  assert.equal(rendered.size, 26, 'the real artifact set');
+  for (const [path, html] of rendered) {
+    const count = html.split('id="reduce-effects"').length - 1;
+    if (path === 'theme-preview.html') {
+      assert.equal(count, 1, `${path}: exactly one control`);
+      assert.equal(html.split('<input type="checkbox" id="reduce-effects">').length - 1, 1, 'one native checkbox');
+      assert.equal(html.split('effectsControl.hidden = false').length - 1, 1, 'one reveal');
+      assert.ok(!/<input[^>]*id="reduce-effects"[^>]*checked/.test(html), 'no checked attribute is baked');
+      assert.ok(!/<html[^>]*data-reduce-effects/.test(html), 'no attribute is baked on <html>');
+    } else {
+      assert.equal(count, 0, `${path}: no reduce control`);
+      assert.equal(html.split('effectsControl.hidden = false').length - 1, 0, path);
+    }
+  }
+});
