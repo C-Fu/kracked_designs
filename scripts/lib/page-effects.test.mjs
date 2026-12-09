@@ -92,9 +92,12 @@ function pageKeyFor(path) {
   return match ? match[1] : undefined;
 }
 
-/** Every `<style>` block's content, joined. */
+/** Every `<style>` block's content plus inline style attribute values, joined. */
 function styleContent(html) {
-  return [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n');
+  return [
+    ...[...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
+    ...[...html.matchAll(/style="([^"]*)"/g)].map((match) => match[1]),
+  ].join('\n');
 }
 
 /** Split a stylesheet into top-level rules ({ selector, body }) by brace depth. */
