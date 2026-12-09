@@ -186,13 +186,19 @@ function functionSource(script, name) {
   throw new Error(`unbalanced function ${name}`);
 }
 
-/** Extract one `addEventListener("type", ...)` registration up to its closing line. */
-function listenerSource(script, type) {
-  const start = script.indexOf(`addEventListener("${type}"`);
-  assert.ok(start !== -1, `${type} listener exists`);
-  const end = script.indexOf('\n  });', start);
-  assert.ok(end !== -1, `${type} listener closes`);
-  return script.slice(start, end + '\n  });'.length);
+/** Extract one `addEventListener("type", ...)` registration, optionally owned by `owner.`. */
+function listenerSource(script, type, owner = '') {
+  const start = script.indexOf(`${owner}addEventListener("${type}"`);
+  assert.ok(start !== -1, `${owner}${type} listener exists`);
+  let depth = 0;
+  for (let i = script.indexOf('{', start); i < script.length; i += 1) {
+    if (script[i] === '{') depth += 1;
+    else if (script[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return script.slice(start, script.indexOf(');', i) + 2);
+    }
+  }
+  throw new Error(`unbalanced ${type} listener`);
 }
 
 test('renders a complete deterministic document', () => {
@@ -785,7 +791,7 @@ test('parseThemeHash grammar table', () => {
 
 test('state table: change pushes only when the hash differs; popstate never writes', () => {
   const script = routeScript();
-  const change = listenerSource(script, 'change');
+  const change = listenerSource(script, 'change', 'select.');
   assert.equal(countOf(change, 'pushState'), 1, 'exactly one push in change');
   assert.ok(change.includes('if (location.hash !== target)'), 'push is conditional on the hash differing');
   const pop = listenerSource(script, 'popstate');
@@ -812,6 +818,39 @@ test('wiring check precedes the single reveal and fails closed', () => {
   assert.ok(wiring !== -1, 'wiring check exists');
   assert.ok(wiring < script.indexOf('control.hidden = false'), 'wiring check precedes reveal');
   assert.match(script, /if \(!wired\) \{\s*return;\s*\}\s*control\.hidden = false;/);
+});
+
+test('reduce control: bar order, exact markup, independent wiring and one writer pair', () => {
+  const html = render();
+  const barStart = html.indexOf('<div class="theme-bar">');
+  const bar = html.slice(barStart, html.indexOf('</div>\n</div>', barStart));
+  const controlIndex = bar.indexOf('<div class="theme-control" hidden>');
+  const reduceIndex = bar.indexOf('<label class="effects-control" for="reduce-effects" hidden>');
+  const noscriptIndex = bar.indexOf('<noscript>');
+  assert.ok(controlIndex !== -1 && reduceIndex !== -1 && noscriptIndex !== -1, 'all three bar children');
+  assert.ok(controlIndex < reduceIndex && reduceIndex < noscriptIndex, 'order: theme-control, effects-control, noscript');
+  assert.ok(
+    bar.includes(
+      '<label class="effects-control" for="reduce-effects" hidden>\n    <input type="checkbox" id="reduce-effects">\n    Reduce effects\n  </label>',
+    ),
+    'exact label markup and copy',
+  );
+  assert.equal(countOf(html, 'id="reduce-effects"'), 1, 'one input across the page');
+  assert.ok(!/<input[^>]*id="reduce-effects"[^>]*checked/.test(html), 'no checked attribute is baked');
+  assert.equal(countOf(html, '<html lang="en" data-theme='), 1);
+  assert.ok(!/<html[^>]*data-reduce-effects/.test(html), 'no attribute is baked on <html>');
+  const script = routeScript();
+  const reduce = listenerSource(script, 'change', 'reduceInput.');
+  assert.equal(countOf(reduce, 'setAttribute("data-reduce-effects"'), 1, 'one attribute writer');
+  assert.equal(countOf(reduce, 'removeAttribute("data-reduce-effects"'), 1, 'one attribute remover');
+  assert.ok(
+    script.indexOf('reduceInput.addEventListener') < script.indexOf('if (!wired)'),
+    'reduce wiring precedes the select early return',
+  );
+  assert.ok(
+    script.indexOf('effectsControl.hidden = false') > script.indexOf('reduceInput.addEventListener'),
+    'reveal follows registration',
+  );
 });
 
 test('contrast matrix: one row per MATRIX pair', () => {
@@ -1108,7 +1147,9 @@ test('editor: script text adds no router, history, storage, network or markup wr
   assert.equal(countOf(script, 'history.replaceState('), 1, 'one replace call site');
   assert.equal(countOf(script, 'addEventListener("popstate"'), 1, 'one popstate registration');
   assert.equal(countOf(script, 'hashchange'), 0, 'no hashchange');
-  assert.equal(countOf(script, 'addEventListener("change"'), 1, 'one select change registration');
+  assert.equal(countOf(script, 'select.addEventListener("change"'), 1, 'one select change registration');
+  assert.equal(countOf(script, 'reduceInput.addEventListener("change"'), 1, 'one reduce change registration');
+  assert.equal(countOf(script, 'addEventListener("change"'), 2, 'exactly two change registrations');
   for (const banned of [
     'localStorage',
     'sessionStorage',
@@ -1356,7 +1397,9 @@ test('signature wiring: one call in apply after the theme write and no new liste
   );
   assert.equal(countOf(body, 'updateSignature(next)'), 1, 'one call in the whole route body');
   assert.equal(countOf(body, 'addEventListener("popstate"'), 1, 'the shipped popstate registration');
-  assert.equal(countOf(body, 'addEventListener("change"'), 1, 'the shipped select change registration');
+  assert.equal(countOf(body, 'select.addEventListener("change"'), 1, 'the shipped select change registration');
+  assert.equal(countOf(body, 'reduceInput.addEventListener("change"'), 1, 'the shipped reduce change registration');
+  assert.equal(countOf(body, 'addEventListener("change"'), 2, 'exactly two change registrations');
   assert.equal(countOf(body, 'history.pushState('), 1, 'the shipped push call site');
   assert.equal(countOf(body, 'history.replaceState('), 1, 'the shipped replace call site');
   assert.equal(countOf(body, 'localStorage'), 0);

@@ -467,6 +467,9 @@ export const REDUCE_EFFECTS_ATTRIBUTE = 'data-reduce-effects';
 /** The selector later phases honour to pause every effect. */
 export const REDUCE_EFFECTS_SELECTOR = `:root[${REDUCE_EFFECTS_ATTRIBUTE}="true"]`;
 
+/** The single tone-down factor for the reduced effect layer (D-02). */
+export const REDUCE_EFFECTS_FACTOR = 0.35;
+
 /** One named effect failure: the message is the human form of { path, reason }. */
 function effectError(themeKey, path, reason) {
   return new ThemeError(EFFECT_ERROR_CODE, `${themeKey}.${path}: ${reason}`, {

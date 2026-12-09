@@ -31,6 +31,8 @@ import {
   EFFECT_DEFAULTS,
   EFFECTS_CSS,
   resolveEffects,
+  REDUCE_EFFECTS_ATTRIBUTE,
+  REDUCE_EFFECTS_FACTOR,
 } from './themes.mjs';
 import { inlineScript, SHARED_LINK_CSS } from './reader.mjs';
 import { esc } from './html.mjs';
@@ -290,9 +292,14 @@ html{scroll-padding-top:64px}
   color:var(--kd-text);background-color:var(--kd-surface);
   border:1px solid var(--kd-border);border-radius:var(--kd-radius);cursor:pointer}
 #theme-select:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.effects-control{flex:none;align-items:center;gap:8px;min-height:48px;max-width:100%;font-size:14px;font-weight:400;line-height:1.5;color:var(--kd-text);cursor:pointer;user-select:none}
+.effects-control:not([hidden]){display:inline-flex}
+#reduce-effects{flex:none;width:16px;height:16px;margin:0;accent-color:var(--kd-accent);cursor:pointer}
+#reduce-effects:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .theme-noscript{margin:0;max-width:100%;font-size:14px;font-weight:400;line-height:1.5;
   color:var(--kd-text-muted);overflow-wrap:anywhere}
 @media (max-width:640px){
+html{scroll-padding-top:128px}
 .kit-head{padding:32px 16px 0}
 .kit-main{padding:24px 16px 48px}
 .kit-chrome{flex-direction:column;align-items:stretch}
@@ -849,6 +856,20 @@ const THEME_ROUTE_BODY = String.raw`var select = document.getElementById("theme-
   var label = control ? control.querySelector("label") : null;
   var def = select ? select.getAttribute("data-default") : null;
 
+  var effectsControl = document.querySelector(".effects-control");
+  var reduceInput = document.getElementById("reduce-effects");
+  var reduceWired = !!(effectsControl && reduceInput && reduceInput.type === "checkbox" && effectsControl.htmlFor === "reduce-effects" && reduceInput.checked === false && !document.documentElement.hasAttribute("data-reduce-effects"));
+  if (reduceWired) {
+    reduceInput.addEventListener("change", function () {
+      if (reduceInput.checked) {
+        document.documentElement.setAttribute("data-reduce-effects", "");
+      } else {
+        document.documentElement.removeAttribute("data-reduce-effects");
+      }
+    });
+    effectsControl.hidden = false;
+  }
+
   var wired = !!(select && control && label && def && select.options.length > 0);
   if (wired) {
     var hasDefault = false;
@@ -1262,6 +1283,10 @@ ${css}
 ${options}
     </select>
   </div>
+  <label class="effects-control" for="reduce-effects" hidden>
+    <input type="checkbox" id="reduce-effects">
+    Reduce effects
+  </label>
   <noscript>
     <p class="theme-noscript">Theme switching needs JavaScript. The default theme is shown.</p>
   </noscript>
