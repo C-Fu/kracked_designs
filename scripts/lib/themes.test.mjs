@@ -1662,6 +1662,28 @@ test('page theme css: no theme file emits nothing', () => {
   }
 });
 
+test('page theme css: a malformed theme entry fails by name before emitting', () => {
+  const file = completeThemeFile(realManifest);
+  const key = file.defaultTheme;
+  const malformed = { ...file, themes: { ...file.themes, [key]: { ...file.themes[key] } } };
+  delete malformed.themes[key].text;
+  assert.throws(
+    () => renderPageThemeCss(malformed),
+    (err) =>
+      err instanceof ThemeError &&
+      err.code === 'theme-token-set' &&
+      err.theme === key &&
+      err.token === null &&
+      err.message.includes(key) &&
+      err.message.includes('text'),
+  );
+  assert.throws(
+    () => renderPageThemeCss(malformed, key),
+    (err) => err instanceof ThemeError && err.code === 'theme-token-set' && err.theme === key,
+    'the keyed page path validates too',
+  );
+});
+
 test('page theme css: the effect slice is appended verbatim after the token block', () => {
   const { file, themedKey } = themedPageThemeFile();
   const css = renderPageThemeCss(file, themedKey);

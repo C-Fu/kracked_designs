@@ -1317,7 +1317,12 @@ export function renderPageThemeCss(themeFile, key) {
     );
   }
   const selector = key === undefined ? ':root' : `:root[data-theme="${resolvedKey}"]`;
-  const block = [`${selector} {`, renderDeclarations(themeFile.themes[resolvedKey]), '}'].join('\n');
+  const tokens = themeFile.themes[resolvedKey];
+  // Exactly renderThemeCss's discipline: validate before emitting, so a
+  // malformed themes.json entry fails by name instead of a raw TypeError
+  // from canonicalizeToken.
+  validateTheme(resolvedKey, tokens);
+  const block = [`${selector} {`, renderDeclarations(tokens), '}'].join('\n');
   const effectSlice = renderPageEffectCss(themeFile, key);
   return effectSlice === '' ? block : `${block}\n${effectSlice}`;
 }
