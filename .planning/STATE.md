@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
-status: verifying
-stopped_at: Completed 38-03-PLAN.md
-last_updated: "2026-12-09T18:12:23.755Z"
-last_activity: 2026-12-09
+status: complete
+stopped_at: Milestone v2.2 complete
+last_updated: "2026-12-10T02:18:53.477Z"
+last_activity: 2026-12-10
 progress:
   total_phases: 3
   completed_phases: 3
@@ -18,17 +18,17 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-12-09)
+See: `.planning/PROJECT.md` (updated 2026-12-10)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 38 — v2.2 Acceptance
+**Current focus:** None active — v2.2 shipped; the next milestone is defined with `/gsd:new-milestone`
 
 ## Current Position
 
-Phase: 38 (v2.2 Acceptance) — VERIFIED
+Phase: 38 (v2.2 Acceptance) — COMPLETE
 Plan: 3 of 3
-Status: Phase verified — ready for milestone close
-Last activity: 2026-12-09
+Status: Milestone v2.2 complete and archived (2026-12-10) — no milestone active
+Last activity: 2026-12-10
 
 Progress: [██████████] 100%
 
@@ -183,10 +183,11 @@ Progress: [██████████] 100%
 
 ## Deferred Items
 
-Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12-07/08/09), most recent first. Full lists: `.planning/milestones/v2.1-MILESTONE-AUDIT.md`, `.planning/milestones/v2.0-MILESTONE-AUDIT.md`, `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
+Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1/v2.2 closes (2026-12-07/08/09/10), most recent first. Full lists: `.planning/milestones/v2.2-MILESTONE-AUDIT.md`, `.planning/milestones/v2.1-MILESTONE-AUDIT.md`, `.planning/milestones/v2.0-MILESTONE-AUDIT.md`, `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| tech_debt | v2.2 accepted debt: UI-review advisories P36 21/24 and P37 20/24 accepted with rationale at acceptance (portrait radius inversion at 320px, color-scheme declared only on the preview, .md-prompt purple literal, caption alpha formatting, dark-theme curvature subtlety, active search-match contrast under 4.5 on four themes); conservative curvature cap and per-theme values (imperial 0.05, first_order 0); IN-02 .md-prompt follow-up; 2 expected test skips; publishing still pending | accepted into backlog | 2026-12-10 | v2.2 |
 | verification_gaps | 35-VERIFICATION.md | gaps_found acknowledged at close (2 residuals user-accepted: pinned contrast residual first_order_ui/label-on-accent 4.43:1 under scanlines; fullscreen UAT row as proxy evidence) | 2026-12-09 | v2.1 |
 | verification_gaps | 26-VERIFICATION.md | human_needed acknowledged at close (carried from v2.0; UAT complete on disk: 2 pass, 1 accepted, 0 pending) | 2026-12-09 | v2.1 |
 | verification_gaps | 27-VERIFICATION.md | gaps_found acknowledged at close (carried from v2.0; closure re-verified at the audit head) | 2026-12-09 | v2.1 |
@@ -207,8 +208,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T17:10:05.278Z
-**Stopped at:** Completed 38-03-PLAN.md
+**Last session:** 2026-12-10T02:18:53.477Z
+**Stopped at:** Milestone v2.2 completed and archived
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -222,4 +223,5 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Operator Next Steps
 
-- Plan Phase 36 (Unified Vocabulary Migration) with `/gsd-plan-phase 36`
+- Define the next milestone with `/gsd:new-milestone` (no milestone is active).
+- Publishing remains: push `master` and the tags, set GitHub default branch/Pages to `master` / `(root)`, rotate the exposed PAT.

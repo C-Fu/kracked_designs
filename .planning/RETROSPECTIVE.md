@@ -315,6 +315,47 @@
 
 ---
 
+## Milestone: v2.2 — Unified Themes
+
+**Shipped:** 2026-12-10
+**Phases:** 3 | **Plans:** 9 | **Sessions:** not tracked
+
+### What Was Built
+- One page-theme block emitter (`renderPageThemeCss`) composing the engine's complete `--kd-*` block with the effect slice on all 24 artifacts; the four private `:root` palettes deleted (reader inherits its page block) and 186 legacy `var()` uses renamed by role with no alias layer.
+- Accent role-split ledger enforced by tests (links `--kd-accent`, focus `--kd-accent-alt`, neutral outlined badges), light-theme literals removed, and the light-theme legibility proof (engine-math contrast over 7 light themes, 56/56 pairs, plus screenshots of the four page types).
+- `crt.curvature`: validated capped parameter, one `curvaturePaint` derivation shared by the CSS renderer and the six-source composited contrast model, fourth fixed `html::after` overlay, tenth preview strip row + CRT demo + live caption, per-theme authored values and ancestor bans.
+- Acceptance on recorded evidence: pre-record snapshot, 26-row attribution table written before the single `KD_RECORD_BASELINE=1` re-record (24 changed fixture lines, both JSONs unchanged, index exception re-verified), post-record green gate, nine-row browser UAT (8 PASS, 1 complete PROXY), 4/4 requirement traceability.
+
+### What Worked
+- Emit → rename in separate plans: every artifact delta had one cause and `generate --check` stayed 26/26 at each intermediate step.
+- Writing the attribution table before the re-record turned acceptance into a prediction that the diff had to match, not a story told afterwards.
+- The plan checker caught two verifies that could never pass (a complementary-guard pair and a double-escaped regex) before any executor wasted a run; revising plans in place was cheaper than discovering it at execution.
+- Conservative cap/authoring choice kept the recorded 4.43:1 residual byte-identical and avoided a second sign-off path.
+
+### What Was Inefficient
+- The byte-baseline test was intentionally red for two phases, so interim gates had to carry an exclusion and every executor had to be told not to run it.
+- UI-review priority items (portrait radius inversion, `color-scheme` only on preview, `.md-prompt` purple) were accepted rather than fixed, so they carry into the backlog.
+- Inline `node -e` checks with embedded double quotes repeatedly break PowerShell 5.1; scratch `.cjs` files are the only reliable form.
+
+### Patterns Established
+- One derivation, two consumers: any value used by both CSS text and the contrast model comes from a single exported function.
+- Role-led rename with a ledger and no alias layer; a repo-wide grep gate plus per-module pins as successor invariants.
+- Fixed-count pins are succeeded by name in the same change that moves the count (EFFECT_PATHS 9→10, overlay selectors, cap vars).
+- Acceptance writes its attribution table first and mechanically checks the diff against it; exactly one baseline re-record per milestone.
+
+### Key Lessons
+1. A plan's verify command is code: it must be run mentally against the real repo state before dispatch, or it silently blocks execution.
+2. Prefer a conservative parameter that preserves a pinned residual over a stronger visual that forces a re-threshold and a sign-off.
+2. In PowerShell 5.1, put non-trivial node checks in a `.cjs` file - quoting corruption is not worth fighting.
+4. One complete token block per page beats scattered fallbacks: deleting the private palettes made the cascade single-owner.
+
+### Cost Observations
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 9 plans across 3 phases in two calendar days (2026-12-09 → 2026-12-10), 70 commits since the v2.1 tag, zero npm dependencies added, zero mockup-HTML edits, suite 595 → 610 tests.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -328,6 +369,7 @@
 | v1.4 | — | 5 | Theme engine + authored token data; token-only preview kit as a registered artifact; URL-backed switcher with a page-private route; contrast gate and byte baseline as acceptance |
 | v2.0 | — | 10 | Reference comparison data; serialized engine cores for badges and a live token editor; reader TOC/search and broader CommonMark; URL-synced filter merging with the reader session; recorded-evidence acceptance |
 | v2.1 | — | 5 | Effect vocabulary + capped renderer + one page-application seam; one byte-moving authoring event; safety proofs with a pinned residual and a preview-only pause control |
+| v2.2 | — | 3 | Unified `--kd-*` vocabulary under one page-theme block; role-led rename with a ledger; one derivation shared by CSS and the contrast model; acceptance as a pre-written attribution table matched by a single re-record |
 
 ### Cumulative Quality
 
@@ -340,6 +382,7 @@
 | v1.4 | 362 (360 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 | v2.0 | 515 (513 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 | v2.1 | 595 (593 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
+| v2.2 | 610 (608 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
