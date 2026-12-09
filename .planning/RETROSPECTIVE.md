@@ -261,6 +261,60 @@
 
 ---
 
+## Milestone: v2.1 — Theme Effects
+
+**Shipped:** 2026-12-09
+**Phases:** 5 (31–35) | **Plans:** 14
+
+### What Was Built
+
+- A closed 4-family/9-field `effects` vocabulary in `scripts/lib/themes.mjs`: exact-set validation, named failures through the same path as tokens, own-property resolution with neutral defaults, injection canaries, and `EFFECT_PATHS`-driven exhaustive tables.
+- Capped deterministic `--kdfx-*` declarations (exported per-family `EFFECT_CAPS`) plus one static `EFFECTS_CSS` layer of at most four fixed `pointer-events:none` overlays with leaf-only treatments; four Effects sections and a nine-row `data-effect` strip on `theme-preview.html`.
+- One `pageTheme()` seam threaded from `artifacts.mjs`: all 21 `variants.html` pages carry their own theme block, root/components the `:root` default, and the wiring landed byte-inert before any data moved.
+- Authored effect vectors for all 21 themes (README-led, sparse, identity-led, G1–G8 data gates) — the milestone's single byte-moving event: exactly 24 HTML artifacts, both JSON envelopes byte-identical, one reviewed `sourceCommit`-only baseline re-record.
+- Safety proofs: composited worst-case-overlay contrast over the engine's own math, flash caps, a test pinning the deliberate absence of a `prefers-reduced-motion` guard, determinism under double render and reversed key order; a preview-only "Reduce effects" pause control (presence attribute, 0.35 tone, no persistence); and a 13-row browser UAT over plain HTTP (12 PASS, 1 proxy for fullscreen).
+
+### What Worked
+
+- The byte-gated dependency order: vocabulary inert → renderer on the one allowed page → wiring proven inert → the single data event → safety measured on real data. Every artifact delta had exactly one attributable cause.
+- One exported cap table shared by the CSS renderer, the unit tests and the legibility validator, so what ships cannot drift from what is checked.
+- Recording the measured residual (one pair at 4.43:1) instead of re-thresholding kept the contrast gate honest, and pinning the absence of a reduced-motion guard makes the accepted deviation impossible to change silently.
+- The `sourceCommit`-only baseline rule: the re-record was accepted only when every artifact hash was unchanged and only the source pointer moved.
+- Preview-only pause control hidden until wired: no dead switch ever ships.
+
+### What Was Inefficient
+
+- STATE bookkeeping drifted again (6 completed phases of 5, percent 120) and needed correction at close — the sixth milestone running.
+- No `*-SECURITY.md` records for any v2.1 phase, the seventh milestone running; STRIDE mitigations live only in code and tests.
+- No UI review for the two UI-hint phases (34 and 35); Phase 32's landed at 24/24 with advisories only.
+- Verification digests for Phases 31/32/35 were stale at close again (later phases changed shared covered files), so the close needed recorded overrides.
+- 18 INFO-level code-review notes accumulated across the five phases.
+- The literal D-01 proof model leaves one shipped pair below AA (4.43:1) and 20/21 themes failing some pair at absolute caps; recorded as debt rather than resolved.
+
+### Patterns Established
+
+- Complete per-theme blocks behind one global completeness gate: a neutral theme emits nothing, but once any theme has effects every block is complete so nothing bleeds across switches.
+- Closed allowlists with own-property lookups and canary keys (`__proto__`, `</style>`, `;`, `url(`) as a named-failure contract.
+- A fixed overlay budget plus leaf-only treatments: effects never form a containing block for fixed UI.
+- Exported safety caps as the single source for renderer, tests and legibility math.
+- A deliberate absence gets its own pinning test (no `prefers-reduced-motion` guard) alongside the mitigation (caps + pause control).
+
+### Key Lessons
+
+1. A safety proof that measures honestly will sometimes fail: record and pin the residual instead of moving the threshold.
+2. Pin deliberate absences with a test, so an accepted deviation cannot drift silently.
+3. Export limits once and consume them everywhere; a second copy of a cap table is a future contradiction.
+4. The byte gate turns a data-authoring event into reviewable evidence: exactly 24 HTML artifacts moved and the JSON envelopes stayed identical.
+5. Scope a new control to the surface that needs it (preview-only pause) to keep the byte-moving set as small as possible.
+
+### Cost Observations
+
+- Model mix: not tracked in phase summaries.
+- Sessions: not tracked.
+- Notable: 14 plans across 5 phases in two calendar days (2026-12-08 → 2026-12-09), 84 commits, zero npm dependencies added, zero mockup-HTML edits, suite 515 → 595 tests.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -273,6 +327,7 @@
 | v1.3 | — | 4 | Baked markdown reader shared across 23 pages; token-level rule map; one history writer per surface; overlay ownership refcounted |
 | v1.4 | — | 5 | Theme engine + authored token data; token-only preview kit as a registered artifact; URL-backed switcher with a page-private route; contrast gate and byte baseline as acceptance |
 | v2.0 | — | 10 | Reference comparison data; serialized engine cores for badges and a live token editor; reader TOC/search and broader CommonMark; URL-synced filter merging with the reader session; recorded-evidence acceptance |
+| v2.1 | — | 5 | Effect vocabulary + capped renderer + one page-application seam; one byte-moving authoring event; safety proofs with a pinned residual and a preview-only pause control |
 
 ### Cumulative Quality
 
@@ -284,6 +339,7 @@
 | v1.3 | 290 (289 pass, 1 host skip) | — | 0 |
 | v1.4 | 362 (360 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 | v2.0 | 515 (513 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
+| v2.1 | 595 (593 pass, 2 expected skips) | 21 themes checked / 26 artifacts | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
