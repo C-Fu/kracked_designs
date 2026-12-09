@@ -8,7 +8,12 @@
  * acceptance head - hashes unchanged, sourceCommit advanced). Phase 35
  * re-recorded it at the v2.1 acceptance head: sourceCommit advanced, every
  * artifact hash unchanged (the only moved artifact, theme-preview.html, is
- * excluded as a new artifact).
+ * excluded as a new artifact). Phase 38 re-recorded it at the v2.2 acceptance
+ * head under the written attribution rule: exactly the 22 HTML artifacts moved
+ * by the Phases 36-37 unified-vocabulary migration and CRT curvature work
+ * changed (components.html + the 21 variants.html), catalogue.json and
+ * components.json are byte-identical, the index.html exception baseline is
+ * updated and re-verified, and sourceCommit advanced. One run only.
  *
  * The committed fixture `fixtures/artifact-baseline.json` records the
  * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
