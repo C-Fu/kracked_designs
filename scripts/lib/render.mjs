@@ -10,7 +10,7 @@
  */
 
 import { esc } from './html.mjs';
-import { renderPageEffectCss } from './themes.mjs';
+import { renderPageThemeCss } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -107,7 +107,7 @@ function baked(entries) {
 }
 
 export function renderCatalogue(manifest, readmes = {}, themeFile = undefined) {
-  const effectCss = renderPageEffectCss(themeFile);
+  const effectCss = renderPageThemeCss(themeFile);
   const entries = manifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);

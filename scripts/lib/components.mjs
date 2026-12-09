@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { normalisePath } from './manifest.mjs';
 import { BASE_URL, PUBLIC_SCHEMA_VERSION } from './catalogue.mjs';
 import { GENERATED_MARK, esc, pagePath } from './render.mjs';
-import { renderPageEffectCss } from './themes.mjs';
+import { renderPageThemeCss } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -850,7 +850,7 @@ function renderRow(record, themeTitle, baked = new Set()) {
 
 /** Static human listing: grouped by theme in manifest order, no scripting. */
 export function renderComponentsHtml(index, readmes = {}, themeFile = undefined) {
-  const effectCss = renderPageEffectCss(themeFile);
+  const effectCss = renderPageThemeCss(themeFile);
   const counts = index.counts;
   const totalsLine = `${counts.components} components indexed \u00b7 ${counts.matched} matched \u00b7 ${counts.readmeOnly} README-only \u00b7 ${counts.htmlOnly} HTML-only \u00b7 ${counts.ambiguous} ambiguous`;
 

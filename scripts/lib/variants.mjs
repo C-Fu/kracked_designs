@@ -8,7 +8,7 @@
 
 import { GENERATED_MARK, esc, orderedPages } from './render.mjs';
 import { renderReferenceSection } from './references.mjs';
-import { pageTheme, renderPageEffectCss } from './themes.mjs';
+import { pageTheme, renderPageThemeCss } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -91,7 +91,7 @@ function resolveEntry(manifest, entry) {
 
 export function renderVariantsPage(manifest, entry, readmes = {}, referenceAssets = {}, themeFile = undefined) {
   const resolved = resolveEntry(manifest, entry);
-  const effectCss = renderPageEffectCss(themeFile, resolved.folder);
+  const effectCss = renderPageThemeCss(themeFile, resolved.folder);
   const themeAttr = effectCss
     ? ` data-theme="${esc(pageTheme(themeFile, resolved.folder))}"`
     : '';
