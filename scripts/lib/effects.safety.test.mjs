@@ -60,12 +60,12 @@ test('compositeOver: source-over unit table (a=0 identity, a=1 overlay, half-and
   assert.equal(compositeOver({ r: 0, g: 0, b: 0, a: 0.5 }, '#ffffff'), '#808080');
 });
 
-test('effectOverlaySources: four named sources in paint order, alpha = round2(strength x cap)', () => {
+test('effectOverlaySources: six named sources in paint order, alpha = round2(strength x cap)', () => {
   const tokens = themesFile.themes['imperial_ui'];
   const sources = effectOverlaySources(tokens);
   assert.deepEqual(
     sources.map((source) => source.name),
-    ['scanlines', 'bloom', 'grain', 'vignette'],
+    ['scanlines', 'bloom', 'grain', 'vignette', 'curvature-shade', 'curvature-highlight'],
   );
   const resolved = resolveEffects('imperial_ui', tokens.effects);
   const expected = [
@@ -73,6 +73,8 @@ test('effectOverlaySources: four named sources in paint order, alpha = round2(st
     ['bloom', resolved.crt.bloom, EFFECT_CAPS['crt.bloom'].alpha],
     ['grain', resolved.grain.noise, EFFECT_CAPS['grain.noise'].alpha],
     ['vignette', resolved.grain.vignette, EFFECT_CAPS['grain.vignette'].alpha],
+    ['curvature-shade', resolved.crt.curvature, EFFECT_CAPS['crt.curvature'].shadeAlpha],
+    ['curvature-highlight', resolved.crt.curvature, EFFECT_CAPS['crt.curvature'].highlightAlpha],
   ];
   for (const [index, [name, strength, cap]] of expected.entries()) {
     assert.equal(sources[index].name, name);
@@ -317,6 +319,8 @@ test('D-03 no saturated red: no colour literal in effect CSS, every emitted alph
     '--kdfx-bloom-color': EFFECT_CAPS['crt.bloom'].alpha,
     '--kdfx-grain-color': EFFECT_CAPS['grain.noise'].alpha,
     '--kdfx-vignette-color': EFFECT_CAPS['grain.vignette'].alpha,
+    '--kdfx-curvature-shade': EFFECT_CAPS['crt.curvature'].shadeAlpha,
+    '--kdfx-curvature-highlight': EFFECT_CAPS['crt.curvature'].highlightAlpha,
   };
   for (const key of themeKeys) {
     const tokens = themesFile.themes[key];

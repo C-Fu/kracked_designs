@@ -466,9 +466,16 @@ function capLabel(path) {
   const spec = EFFECT_SPEC[family][field];
   if (spec.kind === 'enum') return spec.values.join('|');
   const cap = EFFECT_CAPS[path];
-  if (cap.alpha !== undefined) return `\u2264 ${cap.alpha}`;
-  if (cap.blurPx !== undefined) return `\u2264 ${cap.blurPx}px`;
-  return `\u2264 ${cap.opacitySwing} swing \u00b7 ${cap.maxHz} Hz`;
+  // Fixed key order: alpha, blurPx, shadeAlpha, highlightAlpha, radiusPx, opacitySwing+maxHz.
+  const parts = [];
+  if (cap.alpha !== undefined) parts.push(`${cap.alpha}`);
+  if (cap.blurPx !== undefined) parts.push(`${cap.blurPx}px`);
+  if (cap.shadeAlpha !== undefined) parts.push(`${cap.shadeAlpha} shade`);
+  if (cap.highlightAlpha !== undefined) parts.push(`${cap.highlightAlpha} highlight`);
+  if (cap.radiusPx !== undefined) parts.push(`${cap.radiusPx}px`);
+  if (cap.opacitySwing !== undefined) parts.push(`${cap.opacitySwing} swing`);
+  if (cap.maxHz !== undefined) parts.push(`${cap.maxHz} Hz`);
+  return `\u2264 ${parts.join(' \u00b7 ')}`;
 }
 
 /** One sample element per token: swatch for colours/radius, specimen for fonts. */

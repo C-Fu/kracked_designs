@@ -287,12 +287,23 @@ function expectedCap(path) {
   const spec = EFFECT_SPEC[family][field];
   if (spec.kind === 'enum') return spec.values.join('|');
   const cap = EFFECT_CAPS[path];
-  if (cap.alpha !== undefined) return `\u2264 ${cap.alpha}`;
-  if (cap.blurPx !== undefined) return `\u2264 ${cap.blurPx}px`;
-  return `\u2264 ${cap.opacitySwing} swing \u00b7 ${cap.maxHz} Hz`;
+  // Independent mirror of the fixed key order: alpha, blurPx, shadeAlpha, highlightAlpha, radiusPx, opacitySwing+maxHz.
+  const parts = [];
+  for (const [key, suffix] of [
+    ['alpha', ''],
+    ['blurPx', 'px'],
+    ['shadeAlpha', ' shade'],
+    ['highlightAlpha', ' highlight'],
+    ['radiusPx', 'px'],
+    ['opacitySwing', ' swing'],
+    ['maxHz', ' Hz'],
+  ]) {
+    if (cap[key] !== undefined) parts.push(`${cap[key]}${suffix}`);
+  }
+  return `\u2264 ${parts.join(' \u00b7 ')}`;
 }
 
-test('effects strip: nine data-effect rows in engine order with engine-derived text', () => {
+test('effects strip: ten data-effect rows in engine order with engine-derived text', () => {
   const html = render(effectFixtureThemeFile);
   const start = html.indexOf('id="effects-strip-title"');
   assert.ok(start !== -1, 'strip renders inside the tokens section');
@@ -1513,7 +1524,7 @@ test('editor note carries the one amendment exactly once', () => {
   );
 });
 
-test('strip counts stay at ten token rows and nine effect rows', () => {
+test('strip counts stay at ten token rows and ten effect rows', () => {
   const html = render(effectFixtureThemeFile);
   const start = html.indexOf('id="tokens"');
   const tokensSection = html.slice(start, html.indexOf('</section>', start));
