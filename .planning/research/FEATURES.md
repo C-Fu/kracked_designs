@@ -1,229 +1,221 @@
 # Feature Research
 
-**Domain:** Per-theme visual effects (box styling, CRT phosphor, grain/vignette, motion) for a zero-dependency, pure-CSS design-system catalogue on GitHub Pages
+**Domain:** Two coupled surfaces for a static, zero-dependency design-system catalogue on GitHub Pages: (1) one theme vocabulary across every generated page, and (2) a CSS-only CRT curvature effect parameter.
 **Researched:** 2026-12-09
-**Confidence:** MEDIUM overall — repo-integration claims are HIGH (inspected `themes.json`, `scripts/lib/themes.mjs`, `theme-preview.mjs`, `variants.mjs`, the artifact gate); external accessibility claims are HIGH (W3C/MDN); aesthetic parameter ranges are MEDIUM (derived from CRT emulator conventions + legibility reasoning, not user-tested on this repo).
+**Confidence:** MEDIUM overall. Repo-integration claims are HIGH (inspected `scripts/lib/themes.mjs`, `render.mjs`, `reader.mjs`, `variants.mjs`, `components.mjs`, `themes.json`, `.planning/PROJECT.md`, `.planning/STATE.md`). CRT-technique claims are MEDIUM-HIGH (multiple independent CSS CRT implementations agree; none is an official spec). Noticeability ordering and aesthetic ranges are MEDIUM-LOW (reasoned from visual salience and contrast math, not user-tested on this repo).
 
 **Complexity key:** LOW = static CSS/data or a few pure lines · MEDIUM = edge cases, cross-file wiring, or 21-theme authoring judgement · HIGH = cross-cutting or scope risk.
 
-## Milestone Focus (v2.1 Theme Effects)
+## Milestone Focus (v2.2 Unified Themes)
 
-This document covers only the **new** surface: a structured `effects` object per theme in `themes.json` (box, CRT, grain/vignette, motion) validated like tokens, engine-rendered effect CSS alongside the `--kd-*` blocks, global pure-CSS effect layers on every generated page, and the Effects section + parameter rows on `theme-preview.html`.
+This document covers only the **new** surface:
 
-Already built and treated as fixed infrastructure (not re-researched): the 10-token engine and 21 authored themes (v1.4), the theme-preview kit + `#theme/<key>` switcher (v1.4), contrast badges and the live token editor (v2.0), the reader drawer, variants pages, component index, catalogue viewer and the `validate --strict` / `generate --check` gates.
+- **THEME-13** — every page adopts the engine's `--kd-*` vocabulary; the legacy `--bg/--panel/--line/--text/--dim/--accent/--accent-2/--radius/--mono/--sans` root block is deleted; all pages follow the `pageTheme` policy (variants → own theme, root/components → default, preview → all 21).
+- **EFFECT-07** — a `crt.curvature` effect parameter (validated, capped, complete per-theme blocks) rendered as a CSS-only curvature illusion: rounded screen mask, edge darkening, inner highlight over the overlay stack. No filters/transforms on ancestors, no image assets.
 
-The product question is: *does each theme express its character as a material (screen, paper, panel, HUD) rather than as a sticker applied to a colour palette — and does it stay readable and safe at every strength?*
+Already built and treated as fixed infrastructure (not re-researched): the 10-token engine and 21 authored themes (v1.4); the effects vocabulary, caps, `EFFECTS_CSS` layer, `pageTheme()` seam and preview effect rows (v2.1); the reader drawer, variants pages, components filter, catalogue viewer; `validate --strict` / `generate --check` gates and the SHA-256 baseline process.
+
+The product questions are: *does one vocabulary make every surface feel like the same product?* and *does curvature read as a tube or as a sticker?*
+
+---
+
+## Direct Answers
+
+### What a unified vocabulary buys a visitor
+
+1. **No costume changes between surfaces.** Today the catalogue, the variants pages, the components index and the reader drawer each carry their own hard-coded dark palette (`--bg:#0e1013 …`), while only `theme-preview.html` speaks `--kd-*`. A visitor crossing catalogue → variants → drawer → preview sees four slightly different products. One vocabulary makes them one product.
+2. **The theme is legible before the mockup opens.** On a variants page, the chrome itself can wear that theme's accent, radius, fonts and background. The page becomes a preview of the theme, not just a list of it.
+3. **Readability is engineered, not incidental.** `--kd-*` values come from a set that passes the engine's contrast gate and has a contrast matrix. The legacy palette was never gated. Unifying means muted text, focus rings and badge labels inherit that discipline everywhere.
+4. **Predictable affordances.** Links, primary actions, focus rings and status badges look and behave the same on all 24 artifacts, so the visitor re-learns nothing per page.
+5. **Colour and character agree.** v2.1 already applies a theme's effects through `pageTheme()`. Until the colours come from the same theme object, a CRT-flavoured page can carry scanlines over a palette that belongs to a different theme. Unification makes effect and palette one decision.
+6. **Shareable identity.** A deep link to a variants page or the preview shows the theme in the chrome, so the recipient sees which theme they got before interacting.
+
+### What makes curvature feel like a real CRT instead of a gimmick
+
+- **A stack of small, restrained defects, not one loud filter.** Independent CRT implementations converge on the same recipe: rounded screen shape, edge falloff, faint glass highlight, scanlines, glow, vignette. Convincing versions use four or five of them and keep each subtle.
+- **Shape + light falloff is the curvature.** CSS cannot bend content. Every credible implementation fakes the tube with an **elliptical corner radius (wider than tall)** plus **inset shadow / radial darkening at the edges**, and optionally a **specular highlight** offset toward the top-left. True barrel distortion needs a shader.
+- **Restraint is the realism.** Exaggerated fisheye, heavy chromatic aberration, full-panel flicker and power-on/off animations read as arcade kitsch and cost legibility. At page scale, the effect must be almost subliminal: the visitor should feel the screen, not see the effect.
+- **It must not fight the content.** The overlay is `pointer-events:none`, never clips, never blurs text, never intercepts the back link in the corner. A curvature that makes text harder to read is a failed effect no matter how authentic it looks.
+
+### What a visitor notices first when the migration half-breaks
+
+Reasoned ordering (see the failure-signature table for causes and detection):
+
+1. **Luminance breakage** — black-on-dark text, vanished borders, default blue links (legacy block deleted while consumers remain). The page reads as *broken*.
+2. **Wrong accent** — the most saturated, most identity-bearing token; links, buttons, badges and focus rings immediately say "this is not this theme".
+3. **Mismatched surface/border** — cards blend into the page, hierarchy flattens; large-area but often low-contrast by design, so it can be subtle or catastrophic depending on luminance.
+4. **Unreadable muted text** — barely noticed at a glance, but it is the first thing that fails the moment someone reads a caption, meta line or paragraph. It is the most damaging common failure.
+5. **Invisible focus ring** — only keyboard users see it, but it is a hard accessibility failure.
+
+The fix order is not the notice order: unreadable muted text and invisible focus should be fixed first because they block use even though they are noticed later.
 
 ---
 
 ## Feature Landscape
 
-### Table Stakes (Users Expect These)
+### A. Unified theme vocabulary (THEME-13)
 
-"Users" here are three at once: the author tuning the 21 themes, a visitor comparing them on the preview page, and an AI consuming the repo as a design-system reference. All of these must exist for the milestone to be honest.
+#### Table Stakes
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| `effects` schema with exact-set validation and neutral defaults per family | Without a contract, effects become ad-hoc CSS that drifts; absent fields must mean "no effect", not "undefined CSS var" | MEDIUM | Extends the `themes.mjs` exact-set/token-grammar pattern. Per-family sub-objects (`box`, `crt`, `grain`, `vignette`, `motion`), 0..1 numbers and closed enums, unknown keys rejected, named codes (`EFFECT-01..`) in the existing `validate --strict` order |
-| Deterministic effect CSS rendering inside the existing theme blocks | Every artifact is byte-gated; effects must be as deterministic as tokens (manifest order, LF, no timestamps) | MEDIUM | Emit `--kd-effect-*` custom properties from `renderThemeBlock()` alongside the ten `--kd-*` lines, plus `:root` fallback from `defaultTheme`. Never inject effect CSS at runtime |
-| Static global effect layers on every generated page | The milestone's point: effects are part of the page material, not a preview-only toy | MEDIUM | One shared CSS block composed like `SHARED_LINK_CSS`; fixed pseudo-element overlays with `pointer-events:none`, z-index below the native `<dialog>` top layer, capped at 3–4 layers |
-| Per-page theme identity wiring | Effects can only be per-theme if each page declares its theme | MEDIUM | `theme-preview.html` already sets `data-theme`. **Variants pages currently have no theme association at all** (`variants.mjs` emits plain `<html lang="en">` with its own `BASE_CSS`) — each must gain `data-theme="<folder>"` and the engine CSS, which changes all 21 pages. Root `index.html` / `components.html` fall back to `imperial_ui` |
-| Box style family: at least `none`, `hard`, `bevel` | Box treatment is the most readable, most identity-bearing effect; it communicates "panel", "terminal key", "paper card" | LOW–MEDIUM | Bounded selector set (buttons, inputs, tables, pre/blockquote, card-ish surfaces), never `*`. Bevel = dual inset highlight/shade with `color-mix` against the theme's own tokens, light source always top-left |
-| Static grain (noise texture) | The cheapest material signal: paper, film, broadcast, dust | LOW | One `feTurbulence` SVG data-URI tile (128–256px), repeated, opacity only. Rasterized once per tile by the browser |
-| Vignette | Frames the page and sells "screen" or "photo" depth for almost no cost | LOW | One `radial-gradient` overlay; alpha capped by background luminance |
-| CRT scanlines | The signature of every screen-like theme (IRIX, telemetry, rack, imperial, Wipeout) | LOW | `repeating-linear-gradient` with 2–4px period, alpha ≤ 0.15, hard stops |
-| CRT glow (phosphor light) | Scanlines alone read as "blinds"; glow reads as "phosphor" | MEDIUM | Two tight `text-shadow`/`box-shadow` layers (bright tight + faint wide) tinted by `--kd-accent`, plus a very low-alpha radial screen tint. **No** `filter: blur()` on containers (cost + text softness) |
-| Motion family: `flicker`, `roll`, `pulse` with hard safety caps | Milestone requires it; running always makes safety a schema responsibility | MEDIUM | See safety rules below. Transform/opacity only, thin areas only, ≤ 0.5 Hz, opacity swing ≤ 0.05, never saturated red |
-| All 21 themes' effects authored | Data is the deliverable; the engine is worthless with no design language in it | MEDIUM | Sparse, identity-led assignment (one signature family per theme, ≤ 3 families active). Cross-check against each theme's README material language |
-| Effects demonstration section + parameter rows on the preview | How the author compares and the visitor sees what the parameters mean | MEDIUM | Needs an **isolation harness**: the global layers cannot demonstrate one family at a time, so demo containers must scope local variable overrides |
-| `validate --strict` + `generate --check` green, byte baseline re-recorded | Every artifact's bytes change; the accepted diff must be reviewed exactly like v2.0's baseline process | MEDIUM | Re-record only after the diff is explainable (source-commit-only changes plus the new effect blocks) |
+| Every generated artifact resolves its full 10-token set from the engine (`--kd-*` only) | One vocabulary is the milestone's point; a page with a private palette is a second design system | MEDIUM | Four private `:root` blocks exist today: `render.mjs` (root catalogue), `components.mjs`, `variants.mjs`, and `reader.mjs` (drawer). `theme-preview.html` is already `--kd-*`. All four must go, each page receiving one engine block |
+| Legacy block deleted with **zero remaining references** | A shim that stays is two vocabularies forever; deletion is only safe when nothing reads the old names | LOW–MEDIUM | Add a pin (grep/test) that no generated artifact contains `var(--bg)`, `var(--panel)`, `var(--line)`, `var(--dim)`, `var(--accent-2)`, `var(--mono)`, `var(--sans)`. This is the strongest single guard against a half-broken migration |
+| Semantic mapping audited, not a mechanical rename | `--panel` is a card surface; `--kd-surface` also styles controls; `--dim` sometimes means secondary text, sometimes disabled/border | MEDIUM | Map by role: page → `background`, card/panel → `surface`, hairline → `border`, body → `text`, secondary → `text-muted`, link/primary → `accent`, focus/secondary → `accent-alt`, shape → `radius`, type → `font-sans`/`font-mono` |
+| Every page follows the `pageTheme` policy | Otherwise the vocabulary is adopted but identity is random | LOW | variants → own theme; root/components → `defaultTheme` (`imperial_ui`); preview → all 21. `pageTheme()` already exists; this is data wiring, not new logic |
+| Reader drawer follows the page theme | The drawer is the largest surface a visitor reads; a hard-coded dark drawer on a light theme is the most obvious "pasted-in" panel | MEDIUM | Migrate drawer chrome (header, close, TOC, search, mark) and keep markdown content semantically styled. `--mono`/`--sans` map to `--kd-font-mono`/`--kd-font-sans` |
+| Hard-coded colour literals removed or token-derived | They break exactly when the theme changes luminance (light themes exist: `gundam_ui` is white) | MEDIUM | Example: `color:#0e1013` on the pressed filter tag in `render.mjs`. Also white/black alpha overlays, shadows and highlights that assume a dark page |
+| Contrast preserved for the **real page pairs** | The engine gate covers the kit's pairs, not the catalogue's (badge on surface, muted on background, focus on surface, label on accent) | HIGH | Reuse the exported `contrastRatio`/matrix math; ledger each page's pairs against the same thresholds. Light themes are the stress cases; the v2.1 residual is already pinned and may not be re-thresholded |
+| Determinism and drift gates stay green | No build step; committed artifacts are the product | MEDIUM | `validate --strict` 0/0, `generate --check` 26/26, `catalogue.json`/`components.json` byte-identical, one reviewed baseline re-record |
+| Effects and colours come from the same theme object | A split would tint the effect with the wrong palette | LOW | `pageTheme()` already supplies both; unification closes the loop |
 
-### Differentiators (Competitive Advantage)
-
-Not required to ship the milestone, but these are what make it feel authored rather than generated.
+#### Differentiators
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Safe-range render caps: `0..1` authoring scale mapped to per-family CSS maxima | `1.0` can be a showpiece and still legible; the parameter is expressive, the engine is the adult | LOW | Caps as engine data (e.g. scanline alpha ≤ 0.15, grain ≤ 0.08, vignette ≤ 0.25, glow blur ≤ 10px, motion Δ ≤ 0.05). Single source for the preview's help copy |
-| Legibility budget validator | Effects can silently destroy the contrast the token gate just proved; this repo's brand is honest gates, not vibes | MEDIUM–HIGH | Composite the worst-case overlay α over `text` and `background`, then re-run the existing `contrastRatio`/`MATRIX` math; require AA still holds. Depends on v2.0's shared engine math |
-| Theme-aware effect colouring | Glow in the theme's accent, grain tinted by its text, vignette derived from its background reads as one material; hardcoded black/white reads as a sticker | LOW | Everything already has a `--kd-*` source; no new palette |
-| Effect-signature validation: warn on duplicate vectors and on >3 active families | Keeps 21 themes distinguishable by construction instead of by taste alone | LOW–MEDIUM | Compare rounded parameter vectors between themes; warning-only (not a blocking gate) |
-| Animated film grain | Real grain moves; static noise reads as a dirty screen | MEDIUM | `steps(8–12)` background-position or small-element transform at 8–12 fps. Paint cost is the risk; keep the tile small and the layer isolated |
-| Phosphor tint enum (`green` / `amber` / `white` / `theme`) | Period-correct CRT identity (P1 green, P3 amber) without touching the token palette | LOW | Tint overlay α 0.01–0.03 only; `theme` derives from accent |
-| Curvature *hint* (corners + edge shading, never content warp) | Sells "tube" honestly within pure CSS | LOW–MEDIUM | Overlay `border-radius` 10–24px + inset edge shadow + stronger corner vignette. Real barrel distortion is an anti-feature |
-| CSS-only motion pause (`:hover`/`:focus-within` or a `details` toggle) | An accessibility escape hatch that does **not** reintroduce `prefers-reduced-motion`; satisfies the spirit of WCAG 2.2.2 under the accepted deviation | LOW | `animation-play-state` is pure CSS |
-| Effect editing in the token editor | The v2.0 editor architecture (page memory, engine validation, reset/export) extends naturally to effect parameters | MEDIUM | Optional in v2.1; page memory only, never writes `themes.json`/URL |
-| Texture enum beyond noise (`paper`, `grid`, `dots`) | Blueprint wants a grid, Harry Potter wants paper fibre; noise alone makes every theme the same material | LOW–MEDIUM | Enum selects a data URI; all still bounded by the same opacity cap |
+| Theme personality on catalogue chrome | Opening `gundam_ui`'s variants page feels like `gundam_ui` before the mockup loads; teaching value is high | LOW–MEDIUM | Accent, radius and fonts from that theme on nav, badges, tables |
+| Per-theme typography on chrome | `--kd-font-sans`/`--kd-font-mono` carry each theme's type character into navigation and code | MEDIUM | Mockup fonts are loaded only inside mockups; catalogue pages must keep honest fallback stacks and never use a display face for body copy |
+| Reader drawer in theme | Continuous identity page → drawer → mockup | MEDIUM | Same migration as table stakes but the highest-visibility payoff |
+| Focus ring in `accent-alt` everywhere | Accessibility and identity at once | LOW | Must pass on `surface` as well as `background` |
+| One documented vocabulary for humans and AI | The repo is a design-system reference; `--kd-*` with role definitions is teachable and feeds `llms.txt` consumers | LOW | A README token table with role, not just names |
+| Theme swatch meta line on variants pages | Background/surface/accent/text chips let a visitor see the palette at a glance | LOW | Can reuse the existing badge line |
 
-### Anti-Features (Commonly Requested, Often Problematic)
-
-These look like authenticity and behave like damage. Document them so they are not re-added.
+#### Anti-Features
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| Real barrel/curvature distortion of page content | It is the single most "CRT" thing in emulators | Requires SVG `feDisplacementMap`/WebGL (not pure CSS on text), blurs and bends text, causes nausea and breaks hit targets | Corner-radius + edge shading + vignette *hint* only |
-| `backdrop-filter` frosted overlays | Trendy "glass" look | Expensive on large areas, creates a containing block that breaks `position:fixed` descendants, inconsistent support | Plain low-alpha gradient overlays |
-| Neumorphism as a global box style | Soft UI looks tactile in screenshots | Structurally low contrast: controls blend into the background, focus states vanish, text fails AA. Multiple sources converge on this | `bevel`/`hard` with a real border and an accent cue for interactivity |
-| Strobe / flicker faster than 3 Hz, saturated-red flashes, large-area luminance swings | "Flicker feels CRT" | Seizure risk. WCAG 2.3.1 applies **regardless** of the reduced-motion decision; the accepted deviation covers 2.2.2/2.3.3, not the flash threshold | Schema-capped motion: ≤ 0.5 Hz, opacity Δ ≤ 0.05, no red, thin areas |
-| Animating `filter`, `box-shadow` or full-screen `background-position` at 60 fps | Easiest way to write a "glow pulse" | Continuous repaint of a full-screen layer: jank, battery drain, dropped frames on mobile | Animate `opacity`/`transform` on small layers only |
-| Per-element effect classes or a JS effect engine | Precise, inspectable control | Violates the milestone architecture ("broad selectors + pseudo-element overlays, no per-element classes"), diverges with JS off, invites drift | Theme custom properties consumed by one shared stylesheet |
-| Effects inside the mockup iframes / editing mockup HTML | Uniform look everywhere | Violates the non-destructive constraint; mockups are frozen | Parent-page layers only; document that mockups keep their own look |
-| RGB channel shift / chromatic aberration on text | Retro-authentic in shaders | Headache-inducing and unreadable at UI text sizes | Skip, or a decorative edge-only treatment at tiny alpha |
-| Full-screen `invert()` / `hue-rotate()` "dark mode" | One-line dark mode | Fights the token contrast gate, destroys per-theme identity, inverts images | The 21 authored token sets already solve this |
-| Stacking 5+ overlay layers | "More layers = more authentic" | Paint cost and a muddy, grey result; each layer eats contrast budget | 3–4 layers max: scanlines, grain, vignette, one motion element |
-| Sound effects | Immersion | Unexpected audio; autoplay restrictions; not pure visual CSS | Never |
-| Cursor trails / mouse-follow spotlight | Playful | Requires JS, causes motion sickness, distracts from the catalogue's content | Static ambient effects |
-| Burn-in ghost text | Authentic CRT wear | Reads as a rendering bug, not a design; looks permanent | Skip |
-| High-alpha scanlines over body text | Strong CRT look | 12–16px text collapses at α > ~0.06 | Background-layer only, or α ≤ 0.06 over text |
+| Permanent compatibility aliases (`--bg: var(--kd-background)`) | Seems like a safe migration | Keeps two names alive, hides remaining consumers, defeats the deletion requirement | A temporary shim deleted in the same milestone, guarded by the no-legacy-var pin |
+| Mechanical rename without a role audit | Looks like the obvious diff | Ships wrong pairs silently (e.g. muted text on surface), which the contrast gate for the kit will not catch | Role-based mapping table plus per-page pair checks |
+| Keeping page-local palettes or overrides | "Just this page needs a tweak" | Drift returns; a page can silently diverge from the theme | All page CSS reads `--kd-*`; no hex literals outside engine output |
+| Applying theme display fonts to body copy | Maximum theme expression | Condensed/display stacks make long prose hard to read | `font-sans` for UI, `font-mono` for code, a readable stack for long-form reader prose if a theme's sans fails at length |
+| Migrating the mockups themselves | "One vocabulary everywhere" taken literally | Mockups are frozen Tailwind documents; the non-destructive constraint forbids it | Generated pages only |
+| Runtime theming or `localStorage` | Familiar SPA pattern | Already rejected: state is a URL/attribute, pages are static | Static attribute at generation |
+| Dark-assumed overlay literals (`rgba(0,0,0,…)` shadows, `rgba(255,255,255,…)` highlights) | They looked right on the old dark page | They invert badly on light themes (`gundam_ui`, `harry_potter_moodboard_ui`) | Derive from `--kd-background`/`--kd-text` with `color-mix` |
 
 ---
 
-## Effect Family Deep-Dive (what "authentic" means numerically)
+### B. CRT curvature (EFFECT-07)
 
-These ranges are the opinionated recommendation for v2.1. They are the values a `0..1` strength should map onto at its cap. Numbers are MEDIUM confidence (emulator conventions + legibility reasoning); the *shape* of each recommendation is the HIGH-confidence part.
+#### Table Stakes
 
-### CRT phosphor
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| `crt.curvature` as a validated strength field with neutral default `0` and an exported cap | Milestone contract: validated, capped, complete per-theme blocks; a free number is a toy | LOW | Extends `EFFECT_SPEC.crt`; same reject-never-clamp path and named failure code; cap lives in `EFFECT_CAPS` shared by renderer, tests and the legibility proof |
+| Elliptical corner rounding of the screen, overlay-only | The primary shape cue: a tube is wider than tall; a uniform radius reads as a rounded card | LOW | Horizontal radius > vertical (e.g. `x px / y px` or `x% / y%`). Apply to the overlay/pseudo-element, never `overflow:hidden` on `body` |
+| Edge falloff (inset shadow + rounded radial darkening) | The second half of the tube: glass falls away from the viewer, strongest in the corners | LOW–MEDIUM | One overlay can carry it: `inset box-shadow` follows the rounded rect. Must compose with the existing `grain.vignette` (avoid double-darkening the same corners) and count against the ≤4 fixed overlay budget |
+| The mask neither clips nor intercepts | A mask that cuts content breaks links; an overlay over them must not catch the pointer | LOW | Verify the 44px back link in the top-left stays visible and clickable at cap |
+| Contrast proof that includes curvature (composited worst case) | Curvature darkens edges exactly where text can sit; v2.1 already models composited overlays and pins residuals | MEDIUM | Extend the existing composite model, re-run pinned pairs, record any new residual honestly rather than re-thresholding |
+| Neutral default: curvature `0` emits nothing | A theme that did not opt in must be byte-inert | LOW | Same "complete blocks once any theme has effects" rule as v2.1 |
+| Preview parameter row and isolated demo | House pattern: v2.1 ships nine `data-effect` rows; a parameter the author cannot see is not designed | LOW | Add a `data-effect` row plus an isolated CRT box where stronger effects (bezel, mask) can be shown honestly |
+| Reduce-effects contract covers curvature | The pause control must have a defined interaction with every effect | LOW | Static curvature may be exempt from dimming; record the decision either way |
 
-Sources of authenticity in the reference implementations (cool-retro-term's effects panel; Lottes' CRT shader): scanline beam width, bloom/halation, shadow mask, and curvature. For a UI catalogue, keep only the first two plus a hint.
+#### Differentiators
 
-| Sub-parameter | Recommended range | Notes |
-|---------------|-------------------|-------|
-| Scanline period | 2–4 CSS px, enum `fine`=2 / `medium`=3 / `coarse`=4 | Hard stops. <2px moirés at fractional DPR/zoom; >4px reads as window blinds. Non-integer scaling is a known artefact source in every CRT shader implementation |
-| Scanline alpha | 0.04–0.15 (cap 0.15) | Applied to the background layer; if also over text, cap 0.06 |
-| Glow | tight shadow 1–3px @ higher α + wide 4–10px @ low α, tinted by `--kd-accent` | Exponential-ish falloff via two shadows, not one huge blur |
-| Bloom (screen tint) | radial accent tint α 0.01–0.04 (cap 0.05) | CSS cannot do true bloom (needs content duplication); this is an honest approximation, labelled as such |
-| Phosphor tint | α 0.01–0.03, `green`/`amber`/`white`/`theme` | P1 green and P3 amber are the period-correct references |
-| Curvature hint | overlay radius 10–24px + inset edge shade + corner vignette | Never transform content |
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Glass highlight (specular reflection, offset top-left) | The ingredient that separates "rounded dark rectangle" from "curved glass"; very cheap | LOW | `radial-gradient` white at roughly ≤0.06–0.08 alpha, large ellipse, offset ~28% 18%; capped and kept off the centre |
+| Curvature-coupled vignette (radius and falloff move together with strength) | A coherent tube: corners round more as edges darken more | LOW | One strength drives both through `calc()` |
+| Scanline edge-fade (mask the existing scanline layer toward the corners) | Hints that lines follow the glass without bending them | MEDIUM | `mask-image: radial-gradient(...)` on the scanline overlay only; no displacement; check for moiré against 3–4px line pitch |
+| Bezel on the isolated preview box only | A demo CRT benefits from a frame; a full page does not | LOW | Layered outer ring shadows on the demo container; never on the page overlay |
+| Sparse, identity-led authoring | Screen-like themes opt in; flat themes stay flat | LOW–MEDIUM | Cross-check each theme's README material language; `0` is a valid authored value |
+| Slight asymmetry (highlight off geometric centre) | Real glass reflects an off-centre room; perfect symmetry reads synthetic | LOW | Small offset is enough |
 
-**Gimmick boundary:** scanlines + a hard black vignette + no glow reads as "blinds"; glow with no scanlines reads as "neon". The pair is what reads as phosphor. A shadow mask / RGB subpixel pattern at UI scale is a gimmick (unreadable, moiré) — skip.
+#### Anti-Features
 
-### Box styling
-
-| Style | What it is | When it is authentic | Gimmick boundary |
-|-------|-----------|----------------------|------------------|
-| `none` | No shadow, no extra border | Flat themes (metro), editorial themes | — |
-| `flat` | 1px border only | Blueprint, financial, executive | — |
-| `hard` | Solid offset shadow 2–4px, no blur, text or accent colour | Brutalist, editorial, HUD labels, Wipeout | Offset > 6px or on every element → cartoon |
-| `bevel` | Dual inset 1–2px: light top-left, dark bottom-right | Terminal keys, rack panels, imperial console, appliances | Pure white/black highlights → plastic costume; bevel on every element → Windows 95 cosplay |
-| `soft` | Blurred ambient 8–16px, low alpha | Modern/consumer themes only | As the only depth cue → neumorphism's failure |
-| `inset` | Pressed well | Inputs only | On buttons at rest → looks disabled |
-
-`corner` enum `inherit` (use `--kd-radius`) / `square` / `soft` / `pill` with documented precedence over `--kd-radius` inside the effect layer only. `radius` remains the token; `corner` never rewrites it.
-
-### Grain & vignette
-
-| Sub-parameter | Recommended | Notes |
-|---------------|-------------|-------|
-| Grain intensity | opacity 0.02–0.08 (cap 0.10) | Plain alpha first; `mix-blend-mode: overlay/soft-light` only if tested on both light and dark themes and isolated |
-| Grain size | `baseFrequency` fine 0.8–0.9 / medium 0.5–0.7 / coarse 0.25–0.4 | Coarser for paper themes, finer for screens |
-| Grain motion | 8–12 fps stepped jitter | Optional; static grain is 90% of the look at 10% of the cost |
-| Vignette | edge α 0.08–0.25 (cap 0.25; light themes ≤ 0.18) | Tint from the theme background, not pure black, on light themes |
-| Combined overlay budget | ≤ 0.10 effective α over any text region | This is the legibility invariant the validator should enforce |
-
-### Motion
-
-| Style | Safe recipe | Hard cap |
-|-------|-------------|----------|
-| `flicker` | Irregular keyframe percentages, opacity 1 ↔ 0.97–0.99, 3–8s cycle | Frequency ≤ 0.5 Hz; luminance Δ < 10%; no red |
-| `roll` | One 1–2px line or a soft 60–120px band translating top→bottom, 8–14s linear, α ≤ 0.06 | Thin area only; `transform` only |
-| `pulse` | Glow alpha breathing 0.02–0.06, 4–6s ease-in-out | Opacity/`text-shadow`-free implementation (animate a tinted layer's opacity) |
-
-**Why the caps are not optional:** `prefers-reduced-motion` is deliberately ignored in v2.1 (accepted deviation), so the only remaining protection is the parameter bounds themselves. WCAG 2.3.1's flash threshold is independent of reduced motion and must still be respected: no more than three general flashes per second, and flashes below the general/red thresholds. The safest design is to stay an order of magnitude below it (≤ 0.5 Hz, small amplitude, no saturated red, no large-area oscillation). Nausea (vestibular) risk comes from large-area, fast, or jittery movement — thin, slow bands avoid it.
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| True barrel distortion / SVG displacement / genuinely bent scanlines | It is what a real tube does | CSS cannot bend content; displacement filters are fiddly, warp text, and violate the milestone's no-filter/no-transform-on-ancestors rule and its no-image-assets rule | Rounded overlay + edge falloff + edge-faded scanlines |
+| `transform: perspective()/rotateX()` on content or an ancestor | A familiar CSS CRT trick | Blurs text, breaks hit-testing and fixed overlays, creates stacking contexts, is explicitly excluded | Overlay-only illusion |
+| Content clipping (`overflow:hidden` + `border-radius` on `body`/`html`) | "Rounded screen mask" read literally | Cuts the corner UI, creates scrollbar/corner artefacts, breaks fixed chrome | Overlay-only mask; darken corners instead of clipping them |
+| Thick bezel / monitor chrome around the whole page | Looks like a retro monitor screenshot | Wastes viewport, looks kitsch, collapses on mobile, competes with content | Thin edge shadow at most; bezel only in the demo box |
+| Chromatic aberration on text (red/blue fringes) | Classic CRT signifier | Reduces legibility and looks broken at small sizes; a shader-era trick | Not needed; `crt.glow` already provides phosphor warmth |
+| RGB phosphor mask at page scale | Strong realism cue in shaders | 1px stripes moiré with scanlines and text at normal zoom; adds perceived contrast loss on top of the pinned residual | Keep it in the isolated demo only, if at all |
+| Animated curvature / breathing tube | "More alive" | Motion sickness, gimmick, flash risk; the motion family is already capped and separate | Static curvature; motion stays in `motion.*` |
+| Power-on/off collapse animation | Big visual payoff in demos | Pure gimmick, flash risk, no informational value | No |
+| Curvature applied globally instead of per theme | "Every page is a CRT" | Violates the per-theme effect policy; flat themes lose their identity | Per-theme authored, default `0` |
+| Coupling curvature to scanlines (one field) | "They're all CRT" | Prevents a theme wanting a curved tube without lines, or lines on a flat screen; v2.1's contract is per field | Separate field |
 
 ---
 
-## Intensity Scale Design (keeping 21 themes distinguishable and readable)
+## Migration Failure Signatures (a half-broken page)
 
-1. **`0..1` is an authoring scale, not a rendering scale.** The engine maps it through per-family caps (above). This is the single most important decision: it lets `1.0` mean "as strong as this repo will ever go" without letting any theme become unusable.
-2. **Semantic stops for authors:** `0` off · `0.25` whisper · `0.5` character · `0.75` strong · `1.0` showpiece. Document them in the preview's parameter rows.
-3. **One signature family per theme.** The mix, not the magnitude, is the identity: IRIX is scanlines+glow; Harry Potter is grain+vignette; imperial is bevel+scanlines; metro is flat; tape deck is grain+roll. Warn when a theme has 4+ active families (mud).
-4. **Sparse distribution.** Most themes should sit ≤ 0.5; only 3–5 showpieces at 0.75–1.0. If everything is at 0.8, the scale carries no information and the page is uniformly noisy.
-5. **Zero is an identity.** `metro_ui` legitimately has no effects; flatness is its character. Do not penalise it in a "distinguishability" check.
-6. **Readability invariant.** For every theme, the worst-case composited overlay must still leave every contrast-matrix pair at AA. If a showpiece effect fails, the cap (not the token palette) gives way.
-7. **Duplicate-signature warning.** Two themes with near-identical rounded vectors are a design smell; warn, don't block.
+What a visitor sees, in reasoned notice order. "Notice" is first-glance salience; "Fix" is the priority for the roadmap.
 
-Sketch of the vector (per theme): `box.style, box.strength, crt.scanlines, crt.glow, crt.bloom, grain.intensity, grain.size, vignette, motion.style, motion.intensity` → 10 values, comparable and displayable as rows.
+| # | Signature | What the visitor notices | Likely cause | Severity | Detect |
+|---|-----------|--------------------------|--------------|----------|--------|
+| 1 | Legacy block deleted while consumers remain | The page looks *unstyled*: text falls back to inherited black on dark, borders vanish, links turn default blue, focus is the UA outline | Deleted `:root` block before re-pointing every rule | Critical | No-legacy-var pin; screenshot every artifact |
+| 2 | Two palettes on one page (e.g. dark drawer on a light theme) | A panel that came "from another site" | `reader.mjs` not migrated, or migrated separately from the page | High | Open drawer + filter + viewer on every artifact; compare |
+| 3 | Wrong accent | "This doesn't belong to this theme" — links, buttons, badges and focus ring all in the wrong hue | `accent` mapped to `accent-alt` (or legacy lime left behind) | High | Per-variants-page identity check; sample computed styles |
+| 4 | Unreadable muted text | Captions, meta and badge counts fade out; noticed while reading, not at a glance | `--dim` → `--kd-text-muted` applied on `surface` (a pair the token never promised), or muted used for body text | High (most damaging common failure) | Per-page pair ledger; screenshot at 100% and read the smallest text |
+| 5 | Mismatched surface | Cards blend into the page, hierarchy flattens; if luminance is inverted it becomes #1 instead | `--panel` → `background` instead of `surface`; `--line` → `surface` | Medium | Compare card vs page luminance; visual diff |
+| 6 | A hard-coded literal survives | Pressed filter tag illegible, or a white alpha highlight invisible on a light theme | Hex/rgba not tokenized | Medium | Grep page CSS for hex/rgba literals |
+| 7 | Invisible focus ring | Keyboard users lose their place entirely | `accent-alt` on `surface` pair fails | High for a11y, low for mouse users | Tab-through UAT; contrast check on both backgrounds |
+| 8 | Double effects (legacy vignette + theme vignette) | Muddy, dirty edges; the page looks heavier than the preview | Old page CSS kept a vignette while the effect layer adds another | Low–Medium | Compare with `data-reduce-effects="true"` |
+| 9 | Font fallback mismatch | Typography shifts unpredictably between pages | `font-sans` references a font only loaded inside a mockup | Low | Offline render; font-stack audit |
+| 10 | Flash of unthemed first paint | Brief default-palette flash | Theme applied late (JS) instead of at generation | Low | Unlikely here: CSS is static inline; still check first paint |
+
+**Ordering rationale (MEDIUM-LOW confidence):** luminance breakage dominates because it destroys reading; accent is next because it is the most saturated, highest-salience token; surface/border mismatch is often deliberately low-contrast, so it can be subtle; muted text matters least at a glance and most in use. This ordering is reasoned from visual salience and WCAG contrast math, not measured with users.
 
 ---
 
 ## Feature Dependencies
 
 ```
-effects schema + validation
-    ├──requires──> themes.mjs exact-set / token-grammar pattern (existing, THEME-08/09)
-    └──requires──> themes.json (existing data file)
+Engine token block (exists, v1.4) ──┐
+pageTheme() seam (exists, v2.1) ────┼──requires──> Unified vocabulary on all 24 artifacts
+Per-page CSS inventories ──────────┤                   │
+  (render, components, variants,   │                   ├──enhances──> Theme personality on chrome
+   reader)                         │                   ├──enhances──> Reader drawer in theme
+Contrast math (exists, v2.0) ───────┘                   └──requires──> Page-pair contrast audit
 
-effect CSS renderer
-    ├──requires──> renderThemeCss / renderThemeBlock (existing, THEME-09)
-    └──produces──> --kd-effect-* custom properties in every theme block
-
-static global effect layers
-    ├──requires──> effect CSS renderer (consumes the vars)
-    ├──requires──> shared-CSS composition pattern (reader.mjs SHARED_LINK_CSS, existing)
-    ├──requires──> artifact map + generate --check (existing, GEN-01)
-    └──requires──> per-page data-theme wiring (NEW: all 21 variants pages currently have none)
-
-preview Effects section + parameter rows
-    ├──requires──> theme-preview.mjs sections and the KIT_CSS token-only invariant (existing, THEME-11)
-    ├──requires──> #theme/<key> switcher (existing, THEME-12) and the token strip
-    └──enhances──> isolation harness (new; global layers cannot be demoed per family)
-
-legibility budget validator
-    ├──requires──> MATRIX / contrastRatio / round2 (existing, THEME-15)
-    └──requires──> effects schema (overlay alphas)
-
-motion safety caps
-    ├──requires──> effects schema
-    └──conflicts──> honouring prefers-reduced-motion (accepted deviation; WCAG 2.3.1 still applies)
-
-box corner modifier
-    └──interacts──> --kd-radius token (existing) with documented precedence
-
-byte-baseline acceptance
-    └──requires──> all 24 HTML artifacts regenerated and the diff reviewed
+crt family + EFFECT_CAPS (exists, v2.1) ──┐
+≤4-overlay budget / EFFECTS_CSS (exists) ──┼──requires──> crt.curvature contract + cap
+Unified vocabulary ───────────────────────┤                   │
+Composited contrast proof (exists) ────────┘                   ├──enhances──> CRT authenticity
+                                                               ├──requires──> Preview row + demo
+                                                               └──requires──> Baseline re-record
 ```
 
 ### Dependency Notes
 
-- **Effects schema requires the existing token-grammar pattern:** reuse the exact-set + character-ban + canonical-form discipline so effect values are injection-proof too (enums and bounded numbers are even simpler than tokens).
-- **Global layers require per-page theme identity:** this is the least obvious dependency. `theme-preview.html` is the only page that sets `data-theme` today; variants pages have their own hand-rolled `BASE_CSS`. Effects on "every generated page" means adding the theme association to all 21 variants pages (and accepting their byte change), or the milestone quietly ships preview-only.
-- **Preview Effects section requires the token-only invariant:** `KIT_CSS` is tested to declare no custom property and reference only `var(--kd-*)`. Effect CSS must therefore come from the engine (theme blocks) or a separately composed block, never be hand-written into `KIT_CSS`.
-- **Legibility validator requires v2.0's shared math:** `MATRIX`, `contrastRatio` and `round2` are already exported to the page; compositing an overlay colour and re-measuring is a small pure addition, not a second implementation.
-- **Motion conflicts with reduced-motion best practice:** the deviation is accepted, but the caps are what keep it defensible. A CSS-only pause control is compatible with the deviation and should be considered.
-- **Box corner interacts with `--kd-radius`:** two sources of truth for corner shape. Precedence must be documented and tested, or themes will disagree with themselves.
+- **Unified vocabulary requires `pageTheme()` and the engine block:** both exist; the work is deleting the four private palettes and re-pointing CSS, not new engine logic.
+- **Unified vocabulary requires a page-pair contrast audit:** the engine's matrix is kit-scoped; catalogue pages use pairs the kit never exercises (badge-on-surface, muted-on-background, focus-on-surface, label-on-accent).
+- **Curvature requires unified vocabulary:** curvature tints and falloff derive from `--kd-*`; building it against the legacy palette would double the migration.
+- **Curvature requires the overlay budget and caps:** it should ride existing overlays where possible; if it needs a fifth overlay, the cap contract must change deliberately.
+- **Curvature enhances scanlines/glow/bloom:** it completes the CRT family rather than competing with it.
+- **Curvature requires the composited contrast proof:** edge darkening reduces contrast exactly where content can sit.
+- **Curvature conflicts with transform/filter-based bending and content clipping:** mutually exclusive implementations; the overlay-only approach is the only one compatible with this repo's constraints.
 
 ---
 
 ## MVP Definition
 
-### Launch With (v2.1)
+### Launch With (v2.2)
 
-- [ ] `effects` schema, neutral defaults, exact-set validation, named error codes — the contract everything else reads
-- [ ] Deterministic `--kd-effect-*` rendering in the existing theme blocks (`:root` fallback + per-theme) — the data path
-- [ ] One shared static effect-layer stylesheet applied to all generated pages, with per-page theme identity on variants pages and default fallback elsewhere
-- [ ] Box: `none`/`flat`/`hard`/`bevel` + strength (corner modifier optional)
-- [ ] Grain (static noise) + vignette with bounded strength
-- [ ] CRT scanlines + glow with bounded strength
-- [ ] Motion: `flicker`/`roll`/`pulse` with the hard caps above
-- [ ] All 21 themes authored, sparse and identity-led
-- [ ] Preview page: Effects section per family (isolated) + parameter rows in the token strip
-- [ ] Legibility budget check + `validate --strict` green; baseline re-recorded and reviewed
+The minimum that makes the milestone honest:
 
-### Add After Validation (v2.1.x)
+- [ ] Unified vocabulary on all 24 HTML artifacts; legacy block deleted; no-legacy-var pin
+- [ ] Semantic role mapping + page-pair contrast audit (reader drawer included)
+- [ ] `pageTheme` policy enforced everywhere (variants → own, root/components → default, preview → all 21)
+- [ ] `crt.curvature` contract field with cap, neutral default and complete per-theme blocks
+- [ ] Overlay-only curvature: elliptical rounding + edge falloff, no clipping, no pointer capture
+- [ ] Composited contrast proof including curvature
+- [ ] Preview `data-effect` row (+ isolated demo box)
+- [ ] Green gate: `validate --strict` 0/0, `generate --check` 26/26, JSON byte-identical, one reviewed baseline re-record
 
-- [ ] Animated film grain — once paint cost is measured on a long page
-- [ ] Phosphor tint enum and texture enum (`paper`/`grid`/`dots`) — once the base families are proven
-- [ ] Curvature hint — once scanlines+glow are accepted
-- [ ] CSS-only motion pause control
-- [ ] Effect editing in the token editor
-- [ ] Duplicate-signature / active-family warnings
+### Add After Validation (v2.2.x)
 
-### Future Consideration (v2+)
+- [ ] Glass highlight (if the cap math leaves contrast headroom)
+- [ ] Scanline edge-fade
+- [ ] Bezel in the demo box
+- [ ] Theme personality on chrome (accent/radius/fonts already there; polish the swatch/meta line)
+- [ ] Documented `--kd-*` role table in the README
 
-- [ ] Effect presets export/import (page-memory JSON) — only if effects become an authoring tool
-- [ ] Per-page effect opt-outs (e.g. the catalogue viewer suppressing grain over the iframe) — if UAT shows a need
-- [ ] Reduced-motion-compliant mode toggle — only if the accessibility policy changes
-- [ ] Shadow mask / RGB subpixel pattern — likely never; gimmick at UI scale
+### Future Consideration (v2.3+)
+
+- [ ] Per-theme typography on chrome if fallback stacks prove reliable
+- [ ] RGB phosphor mask in the isolated demo only
+- [ ] EFFECT-06 (`prefers-reduced-motion` honored, pause control retired)
 
 ---
 
@@ -231,70 +223,53 @@ byte-baseline acceptance
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Effects schema + defaults + validation | HIGH | MEDIUM | P1 |
-| Deterministic effect CSS rendering | HIGH | MEDIUM | P1 |
-| Global layers on every page + theme identity wiring | HIGH | MEDIUM | P1 |
-| Box `hard`/`bevel` | HIGH | LOW–MEDIUM | P1 |
-| Static grain + vignette | HIGH | LOW | P1 |
-| Scanlines + glow | HIGH | LOW–MEDIUM | P1 |
-| Motion with hard caps | MEDIUM | MEDIUM | P1 |
-| 21 themes authored | HIGH | MEDIUM | P1 |
-| Preview Effects section + parameter rows | HIGH | MEDIUM | P1 |
-| Per-family render caps (`0..1` mapping) | HIGH | LOW | P1 |
-| Legibility budget validator | HIGH | MEDIUM–HIGH | P1 |
-| Theme-aware effect colouring | HIGH | LOW | P1 |
-| Isolation harness for the preview | MEDIUM | MEDIUM | P2 |
-| Animated grain | MEDIUM | MEDIUM | P2 |
-| Phosphor tint / texture enums | MEDIUM | LOW | P2 |
-| Curvature hint | MEDIUM | LOW–MEDIUM | P2 |
-| CSS-only motion pause | MEDIUM | LOW | P2 |
-| Signature duplicate / family-count warnings | MEDIUM | LOW–MEDIUM | P2 |
-| Effect editing in the token editor | LOW–MEDIUM | MEDIUM | P3 |
+| Unified `--kd-*` on all artifacts | HIGH | MEDIUM | P1 |
+| Legacy block deleted + pin | HIGH | LOW | P1 |
+| Semantic role mapping | HIGH | MEDIUM | P1 |
+| Reader drawer migrated | HIGH | MEDIUM | P1 |
+| Page-pair contrast audit | HIGH | HIGH | P1 |
+| `pageTheme` policy everywhere | MEDIUM | LOW | P1 |
+| `crt.curvature` contract + cap | HIGH | LOW | P1 |
+| Overlay rounding + edge falloff | HIGH | MEDIUM | P1 |
+| Composited curvature contrast proof | HIGH | MEDIUM | P1 |
+| Preview row + demo box | MEDIUM | LOW | P1 |
+| Per-theme curvature authoring | MEDIUM | MEDIUM | P2 |
+| Glass highlight | MEDIUM | LOW | P2 |
+| Theme personality on chrome | MEDIUM | LOW | P2 |
+| Scanline edge-fade | LOW–MEDIUM | MEDIUM | P3 |
+| Bezel in demo box | LOW | LOW | P3 |
+| Per-theme typography on chrome | MEDIUM | MEDIUM | P3 |
+| Documented vocabulary table | MEDIUM | LOW | P2 |
 
-**Priority key:** P1 = must ship in v2.1 · P2 = add once the base is proven · P3 = nice to have.
+**Priority key:** P1 = must ship for the milestone to be honest · P2 = should ship if the baseline budget allows · P3 = nice to have, defer freely.
 
 ---
 
-## Reference Feature Analysis
+## Reference Approach Comparison (CRT curvature)
 
-How the canonical retro-screen implementations decompose the same problem, and what to take from each.
-
-| Capability | cool-retro-term | Lottes CRT shader | 98.css / NES.css style kits | Our approach |
-|------------|-----------------|-------------------|------------------------------|--------------|
-| Scanlines | Yes (scanline setting) | Yes, Gaussian scan beam (`hardScan`) | No | `repeating-linear-gradient`, 2–4px, α ≤ 0.15 |
-| Bloom / glow | Bloom, glow line, ambient light | Bloom via multi-tap Gaussian (`bloomAmount`, `hardBloomPix/Scan`) | No | Two-layer accent shadow + radial tint (approximation) |
-| Curvature | Screen curvature slider | `warpX`/`warpY` barrel warp | No | Hint only (corners + edge shade), never warp |
-| Shadow mask | Frame shininess / RGB shift-adjacent | Full mask (`shadowMask`, `maskDark/Light`) | No | Skip (gimmick at UI scale) |
-| Flicker / jitter | Flickering, jitter, horizontal sync | No | No | `flicker` capped ≤ 0.5 Hz, Δ ≤ 0.05 |
-| Noise | Static noise | No | No | `feTurbulence` grain, static first |
-| Box depth | Frame shininess | No | Bevel-heavy (Win98/NES) | `hard`/`bevel` with theme-derived tones |
-| Lesson | Authenticity = many subtle layers + presets, most of which are too much for UI | Scanline + bloom are the core; warp is content damage | Bevel is characterful but must not erase affordance | Take scanline+glow+grain+vignette+bevel; cap everything; never warp |
-
-Confidence: cool-retro-term's effects panel and Lottes' parameter list are verified from public sources (see Sources); the 98.css/NES.css characterisation is training knowledge (MEDIUM).
-
----
-
-## Suggested Phase Slices (for the roadmapper)
-
-Not prescriptive, but the dependency order above implies four natural phases:
-
-1. **Engine & contract** — `effects` schema, defaults, validation codes, deterministic `--kd-effect-*` rendering, unit tests (pure, no page changes).
-2. **Layers & data** — shared effect-layer CSS, per-page theme identity wiring, author the 21 themes, regenerate all artifacts, re-record the baseline.
-3. **Preview & demonstration** — Effects section per family, isolation harness, parameter rows in the token strip.
-4. **Safety & acceptance** — legibility budget validator, motion caps verification, browser UAT (filmstrip for first paint of effects), full gate.
+| Approach | How it fakes the tube | Text quality | Fit for this repo |
+|----------|----------------------|--------------|-------------------|
+| Rounded overlay + vignette + inset shadow | Elliptical `border-radius`, radial darkening, inset box-shadow | Unchanged | **Recommended** |
+| Rounded overlay + glass highlight + bezel | Adds a specular ellipse and outer ring shadows | Unchanged | Recommended in the demo box; bezel not at page scale |
+| Perspective transform (`rotateX`) | Tilts the content plane | Blurred, hit-testing broken | Avoid (milestone forbids it) |
+| SVG displacement / shader (barrel) | Actually warps pixels | Warped by definition | Avoid (no filters, no assets) |
 
 ---
 
 ## Sources
 
-- W3C WAI — **Understanding SC 2.3.1: Three Flashes or Below Threshold** (general flash = opposing relative-luminance changes ≥ 10% with the darker image < 0.80; red flash definition; no more than 3 flashes per second): https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold — HIGH
-- MDN — **Web accessibility for seizures and physical reactions**: https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Seizure_disorders — HIGH
-- W3C WAI — **Technique C39: Using `prefers-reduced-motion`** (and the note that it is a *preference*, not a seizure guarantee): https://www.w3.org/WAI/WCAG22/Techniques/css/C39 — HIGH
-- web.dev — **prefers-reduced-motion: Sometimes less movement is more** (vestibular disorder context): https://web.dev/articles/prefers-reduced-motion — HIGH
-- MDN — **`<feTurbulence>`** (baseFrequency, numOctaves, stitchTiles): https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feTurbulence — HIGH
-- CSS-Tricks — **Creating Patterns With SVG Filters** (feTurbulence as a tiled data-URI background, rasterized once): https://css-tricks.com/creating-patterns-with-svg-filters/ — MEDIUM
-- Libretro docs — **CRT Shaders** (scanline/mask/bloom families; integer scaling caveat for repeating effects): https://docs.libretro.com/shader/crt/ — HIGH
-- Libretro glsl-shaders — **crt-lottes.glsl** parameter block (`hardScan`, `warpX/Y`, `maskDark/Light`, `bloomAmount`, …): https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-lottes.glsl — HIGH
-- trmn.sh — **cool-retro-term feature overview** (effects panel: bloom, burn-in, static noise, jitter, glow line, curvature, ambient light, flickering, horizontal sync, RGB shift, frame shininess): https://www.trmn.sh/terminals/cool-retro-term — HIGH
-- Multiple design sources on **neumorphism accessibility** (low contrast, controls indistinguishable from background, weak focus): https://ixdf.org/literature/topics/neumorphism, https://axesslab.com/neumorphism/, https://webflow.com/blog/neumorphism — MEDIUM (converging sources)
-- Repository inspection (local, 2026-12-09): `themes.json` (21 themes, `defaultTheme: imperial_ui`, 10 tokens each); `scripts/lib/themes.mjs` (`TOKEN_KEYS`, `TOKEN_SPEC`, `GRAMMAR`, `renderThemeCss` emitting `:root` + `:root[data-theme="<key>"]` blocks); `scripts/lib/theme-preview.mjs` (`SECTION_ORDER` with 16 sections, `KIT_CSS` token-only invariant); `scripts/lib/variants.mjs` (variants pages have **no** theme engine CSS and no `data-theme`); `generate --check` covering 26 artifacts — HIGH
+- Repo inspection (HIGH): `scripts/lib/themes.mjs` (`TOKEN_KEYS`, `CSS_VARS`, `EFFECT_SPEC`, `EFFECT_CAPS`, overlay budget), `render.mjs`/`components.mjs`/`variants.mjs`/`reader.mjs` (four private legacy palettes, hard-coded literals), `themes.json` (21 themes, light and dark), `.planning/PROJECT.md` (v2.2 target features, constraints), `.planning/STATE.md` (v2.1 pinned residuals, baseline rules).
+- HorizonX, "CRT Effect: How to Build a CRT Filter in CSS and WebGL" (2026-11-14) — ingredient stack; CSS cannot bend content; WCAG 2.3.1 flicker and 2.2.2 pause notes. https://horizonx.so/blog/crt-effect (MEDIUM-HIGH)
+- "CSS CRT Effect: Scanlines, Flicker and Power-Off (No JS)" — elliptical radius, inset glass shadow, top-left reflection, thin bezel. https://glitch.ezolab.dev/e/crt-screen/ (MEDIUM)
+- Bob's Blog, "Simulating a CRT Monitor in CSS" (2020-09-07) — bezel, inset sheen, phosphor radial glow. https://blog.webguy.pw/blog/simulating-a-crt-monitor-in-css/ (MEDIUM)
+- GlassMarshmallow, "Old TV (CRT) effect in CSS" — `border-radius: 6% / 9%`, vignette + inset shadow, `pointer-events:none`. https://glassmarshmallow.com/tools/tv-effect/ (MEDIUM)
+- Effect.Labs, "CRT Monitor Effect" — explicit statement that curvature is vignette + rounded corners and the picture is not actually curved; reduced-motion guard. https://effect-labs.com/en/effects/distortion/crt-monitor-effect.html (MEDIUM)
+- s11a, "Retro TV" component — elliptical radius `9% / 12%`, layered inset glass, raking sheen, off-centre highlight; 3D warp kept separate. https://ui.shreshtharora.com/components/retro-tv (MEDIUM)
+- Imetomi, "retro-futuristic-ui-design" (GitHub) — curvature intensity as a tunable radius; glass/vignette/specular layers; notes the perspective-warp alternative. https://github.com/Imetomi/retro-futuristic-ui-design (MEDIUM)
+- ckorhonen, `crt-effects-web.md` skill reference — `border-radius: 20px / 10px`, perspective variant, vignette. https://github.com/ckorhonen/claude-skills/blob/main/skills/tui-designer/references/crt-effects-web.md (LOW-MEDIUM)
+- MDN and W3C WCAG 2.2 (flicker/pause) as cited through the CRT sources; the repo's own v2.1 proof already encodes the flash caps. (HIGH for the standards, MEDIUM for how the sources apply them)
+
+---
+
+*Feature research for: v2.2 Unified Themes (unified theme vocabulary + CSS-only CRT curvature)*
+*Researched: 2026-12-09*
