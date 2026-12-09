@@ -135,7 +135,7 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 
 **Documented exceptions carried into this milestone:** `--c`/`--cell-color` per-item data aliases, the `::backdrop` scrim literal, the neutral viewer stage and iframe base, and mockup HTML (frozen, never edited).
 
-- [ ] **Phase 36: Unified Vocabulary Migration** - Every generated page speaks only `--kd-*` from its own theme block, with the accent role ledger enforced and every migration step attributable
+- [x] **Phase 36: Unified Vocabulary Migration** - Every generated page speaks only `--kd-*` from its own theme block, with the accent role ledger enforced and every migration step attributable (completed 2026-12-09)
 - [ ] **Phase 37: CRT Curvature** - `crt.curvature` as a validated, capped, overlay-only parameter painted on `html::after`, covered by the contrast proof and demonstrated on the preview
 - [ ] **Phase 38: v2.2 Acceptance** - Full gate, browser UAT and exactly one attributed baseline re-record with a reviewed byte-regression diff
 
@@ -204,6 +204,6 @@ Archive: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 36. Unified Vocabulary Migration | 2/3 | In Progress|  |
+| 36. Unified Vocabulary Migration | 3/3 | Complete   | 2026-12-09 |
 | 37. CRT Curvature | 0/0 | Not started | - |
 | 38. v2.2 Acceptance | 0/0 | Not started | - |

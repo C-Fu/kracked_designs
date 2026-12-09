@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Unified Themes
-status: executing
-stopped_at: Completed 36-02-PLAN.md
-last_updated: "2026-12-09T08:11:15.818Z"
+status: verifying
+stopped_at: Completed 36-03-PLAN.md
+last_updated: "2026-12-09T09:01:39.624Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 Phase: 36 (Unified Vocabulary Migration)
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-09
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -102,6 +102,7 @@ Progress: [███████░░░] 67%
 | Phase 35 P03 | 90min | 3 tasks | 5 files |
 | Phase 36 P01 | 8min | 2 tasks | 28 files |
 | Phase 36 P02 | 10min | 2 tasks | 25 files |
+| Phase 36 P03 | 25min | 3 tasks | 39 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,9 @@ Progress: [███████░░░] 67%
 - [Phase 36]: M2: READER_CSS :root palette deleted outright - reader CSS follows the page theme slice, so a local :root would shadow the inherited block
 - [Phase 36]: M2: --accent-2 splits by role - links -> --kd-accent, focus/outline and the active search mark -> --kd-accent-alt
 - [Phase 36]: M2: --dim splits by role - color: -> --kd-text-muted, border-color: -> --kd-border
+- [Phase 36]: M3: all 131 legacy var() uses renamed by role (variants 37, components 37, render 57); four private :root palettes and html{color-scheme:dark} gone; legacy-name gate clean across 16 non-test modules — Role-first rename per the UI-SPEC ledger; the gate prevents reappearance
+- [Phase 36]: M3: status badges neutral outlined (--kd-border/--kd-text/--kd-surface); links --kd-accent; focus/hover --kd-accent-alt; ::selection accent-on-background; only the four documented literals survive
+- [Phase 36]: M3: light-theme proof from the emitted blocks - the engine classifies 7 light themes (docs said six; cyberpunk_light_ui is the seventh), all 56 page pairs pass; 8 console-clean screenshots committed under 36-03-proof/
 
 ### Pending Todos
 
@@ -184,8 +188,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T08:11:15.803Z
-**Stopped at:** Completed 36-02-PLAN.md
+**Last session:** 2026-12-09T09:01:39.581Z
+**Stopped at:** Completed 36-03-PLAN.md
 **Resume file:** None
 
 ### Tooling notes for this machine
