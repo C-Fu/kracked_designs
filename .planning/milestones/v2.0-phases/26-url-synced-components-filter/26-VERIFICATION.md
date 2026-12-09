@@ -32,6 +32,10 @@ human_verification:
   - test: "At 320px, open a README with the longest title/key/URL"
     expected: "Title and badge ellipsise (full text kept in the DOM/title), prose and code wrap"
     why_human: "Backstop from the plan; visual truncation is not covered by a test"
+audit_acknowledged:
+  milestone: v2.1
+  at: 2026-12-09
+  status: human_needed
 ---
 
 # Phase 26: URL-Synced Components Filter Verification Report

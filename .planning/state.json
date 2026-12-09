@@ -26,13 +26,13 @@
     {
       "number": "35",
       "name": "Safety Proofs & Acceptance",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 5 of 5 · 79% · executing"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-09T01:06:27.239Z"
+  "updated_at": "2026-12-09T03:28:25.263Z"
 }

@@ -1,17 +1,19 @@
 ---
-gsd_state_version: 1.0
+gsd_state_version: "1.0"
 milestone: v2.1
 milestone_name: Theme Effects
-status: milestone_complete
-stopped_at: Completed 35-03-PLAN.md - ready for verification
-last_updated: "2026-12-09T03:12:28.205Z"
+status: Awaiting next milestone
+stopped_at: Milestone v2.1 complete - awaiting next milestone
+last_updated: "2026-12-09T03:28:25.185Z"
 last_activity: 2026-12-09
+last_activity_desc: Milestone v2.1 completed and archived
+state_head: 7494c2f535a1c8a4d0f8885205498c4472efa9bb
 progress:
   total_phases: 5
-  completed_phases: 6
+  completed_phases: 5
   total_plans: 14
   completed_plans: 14
-  percent: 120
+  percent: 100
 ---
 
 # Project State
@@ -21,14 +23,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-09)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 35 — Safety Proofs & Acceptance
+**Current focus:** No active milestone — v2.1 shipped; next milestone to be defined (`/gsd-new-milestone`)
 
 ## Current Position
 
-Phase: 35
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-09
+Phase: Milestone v2.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-09 — Milestone v2.1 completed and archived
 
 ## Performance Metrics
 
@@ -71,14 +73,15 @@ Last activity: 2026-12-09
 | 28 Root Forward Link | 1 | complete (verified 13/13) |
 | 29 Shared Back-Link & Tap-Target Polish | 2 | complete (verified 16/16) |
 | 30 v2.0 Acceptance | 3 | complete (verified 27/27; 12/12 browser UAT rows) |
-| 31 Effect Vocabulary & Validation | 0 | not started |
-| 32 Effect Declarations, Base Layer & Preview Surfaces | 0 | not started |
-| 33 Page Application Wiring | 0 | not started |
-| 34 Author Effects for All 21 Themes | 0 | not started |
-| 35 Safety Proofs & Acceptance | 0 | not started |
+| 31 Effect Vocabulary & Validation | 2 | complete (verified 13/13; digest stale at close — see Deferred Items) |
+| 32 Effect Declarations, Base Layer & Preview Surfaces | 2 | complete (verified 17/17; digest stale at close — see Deferred Items) |
+| 33 Page Application Wiring | 2 | complete (verified 5/5) |
+| 34 Author Effects for All 21 Themes | 5 | complete (verified 4/4) |
+| 35 Safety Proofs & Acceptance | 3 | complete (30/32 gaps_found; 2 residuals user-accepted at close — see Deferred Items) |
 
 **Gate (at v1.4 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 362 tests (360 pass, 2 expected skips).
 **Gate (at v2.0 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 515 tests (513 pass, 2 expected skips) · 12/12 browser UAT rows over plain HTTP.
+**Gate (at v2.1 close):** `validate --strict` 0 errors, 0 warnings (themes 21 checked) · `generate --check` 26 artifacts up to date · `catalogue.json` + `components.json` byte-identical · 595 tests (593 pass, 2 expected skips) · 13-row browser UAT over plain HTTP (12 PASS, 1 proxy for fullscreen).
 | Phase 12 P01 | 5min | 2 tasks | 3 files |
 | Phase 12 P02 | 25min | 4 tasks | 3 files |
 | Phase 12 P03 | 20min | 3 tasks | 3 files |
@@ -150,10 +153,14 @@ Last activity: 2026-12-09
 
 ## Deferred Items
 
-Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/08), most recent first. Full lists: `.planning/milestones/v2.0-MILESTONE-AUDIT.md`, `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
+Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1 closes (2026-12-07/08/09), most recent first. Full lists: `.planning/milestones/v2.1-MILESTONE-AUDIT.md`, `.planning/milestones/v2.0-MILESTONE-AUDIT.md`, `.planning/milestones/v1.4-MILESTONE-AUDIT.md`, `.planning/milestones/v1.3-MILESTONE-AUDIT.md`, `.planning/milestones/v1.2-MILESTONE-AUDIT.md` and `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (`tech_debt` blocks).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| verification_gaps | 35-VERIFICATION.md | gaps_found acknowledged at close (2 residuals user-accepted: pinned contrast residual first_order_ui/label-on-accent 4.43:1 under scanlines; fullscreen UAT row as proxy evidence) | 2026-12-09 | v2.1 |
+| verification_gaps | 26-VERIFICATION.md | human_needed acknowledged at close (carried from v2.0; UAT complete on disk: 2 pass, 1 accepted, 0 pending) | 2026-12-09 | v2.1 |
+| verification_gaps | 27-VERIFICATION.md | gaps_found acknowledged at close (carried from v2.0; closure re-verified at the audit head) | 2026-12-09 | v2.1 |
+| tech_debt | v2.1 accepted debt: no UI review for Phases 34/35 (Phase 32 UI review 24/24, advisories only); pinned contrast residual + cap-max model limit (global min 2.03:1 at absolute caps); recorded prefers-reduced-motion deviation (mitigated: caps + Reduce effects pause); 18 INFO code-review notes across 31-35; no `*-SECURITY.md` for v2.1 phases; 2 expected host test skips; untracked `.playwright-mcp/`; publishing still pending (push master+tags, Pages settings, PAT rotation) | accepted into backlog | 2026-12-09 | v2.1 |
 | verification_gaps | 26-VERIFICATION.md | human_needed acknowledged at close (UAT complete on disk: 2 pass, 1 accepted, 0 pending; the 200% zoom half of the drawer backstop stays accepted debt, 320px covered by Phase 30 UAT) | 2026-12-08 | v2.0 |
 | verification_gaps | 27-VERIFICATION.md | gaps_found acknowledged at close (closure appended at `0d6fb50`; re-verified at the audit head: `generate --check` 26/26, byte baseline green, README example retained and drift-pinned) | 2026-12-08 | v2.0 |
 | tech_debt | v2.0 accepted debt: 22 INFO code-review notes (P21/22/25/27/28/29) + 3 deferred INFO (P30) + inline info notes (P23/24/26); no UI-REVIEW.md for the 7 v2.0 UI phases (21/22/23/24/26/28/29); no `*-SECURITY.md` for Phases 21-30; 200% zoom half of the P26 drawer backstop unobserved; stale STATE/state.json bookkeeping (STATE corrected); untracked `.playwright-mcp/`; 2 expected skips | accepted into backlog | 2026-12-08 | v2.0 |
@@ -170,8 +177,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Session Continuity
 
-**Last session:** 2026-12-09T03:12:28.157Z
-**Stopped at:** Completed 35-03-PLAN.md - ready for verification
+**Last session:** 2026-12-09T03:30:00.000Z
+**Stopped at:** Milestone v2.1 closed and archived; awaiting next milestone
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -185,4 +192,5 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0 closes (2026-12-07/0
 
 ## Operator Next Steps
 
-- Start Phase 31 with `/gsd-plan-phase 31` (the v2.1 roadmap is in `.planning/ROADMAP.md`).
+
+- Start the next milestone with /gsd-new-milestone

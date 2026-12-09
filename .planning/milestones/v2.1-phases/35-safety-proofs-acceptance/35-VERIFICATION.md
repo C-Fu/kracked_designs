@@ -23,6 +23,10 @@ human_verification:
   - test: "In a headed browser, open a mockup preview and press Fullscreen (or F)"
     expected: "The wrapper enters fullscreen with the viewer controls usable above the effect overlays; pressing it again (or Escape) exits"
     why_human: "The Fullscreen API is denied in this headless environment; the viewer's z-index-above-overlays and controls were observed but the fullscreen transition was not"
+audit_acknowledged:
+  milestone: v2.1
+  at: 2026-12-09
+  status: gaps_found
 ---
 
 # Phase 35: Safety Proofs & Acceptance Verification Report

@@ -1,5 +1,34 @@
 # Milestones
 
+## v2.1 Theme Effects (Shipped: 2026-12-09)
+
+**Phases completed:** 5 phases, 14 plans, 37 tasks
+
+**Key accomplishments:**
+- Frozen 4-family/9-field effect contract with structural named errors, deterministic hasOwnProperty resolution and EFFECT_PATHS-driven exhaustive tables
+- THEME-05-invalid-effect reserved as the fifth named theme bucket and the whole phase proven byte-inert: 26 artifacts identical, baseline unmodified, 532-test suite green
+- Four Effects sections and a nine-row data-effect strip on theme-preview.html, styled by a preview-only EFFECT_DEMO_CSS and kept live by one KD_EFFECTS-baked updater on the existing router - with theme-preview.html the only artifact that changed and a sourceCommit-only baseline re-record.
+- `pageTheme`, `EFFECT_READER_RESET_CSS` and `renderPageEffectCss` added to the theme engine - a complete, self-contained, purity-proven page effect slice behind one global completeness gate.
+- The page theme now reaches all 24 generated HTML pages through one seam - variants carry `data-theme` plus their own block, root/components the `:root` default block - and the whole 26-artifact set is proven byte-inert with the real neutral theme file.
+- All 21 themes now carry README-led effect vectors - one strictly-greatest signature family each, at most three active families, four intentionally flat themes - enforced by the new G1-G8 data gates.
+- The effects strip now names each theme's identity in one caption line - `Signature: CRT · active: Box, CRT, Grain` - built by the same serialized derivation that runs in Node and in the page, from the already-baked `KD_EFFECTS` map.
+- Every pre-existing pin that assumed the real theme file is neutral now makes the same claim on a neutral clone or on the real-file gate-open form - the suite stays attributable between authoring and the single re-record.
+- The authored effects moved exactly the 24 HTML artifacts and nothing else; the SHA-256 baseline was re-recorded once and the reviewed fixture diff keeps both JSON envelopes byte-identical.
+- All 21 themes were demonstrated live over plain HTTP through the switcher - data-theme, effect variables, overlays, motion and caption all agreeing with the engine, zero console errors - and the 12-row UAT matrix and five backstops are recorded.
+- Engine-owned composited-contrast, flash-caps, reduced-motion-pin and determinism proofs shipped in `themes.mjs` + one new suite; the literal D-01 model leaves exactly one shipped pair at 4.43:1 vs 4.5:1 (recorded, not hidden) while the cap-max limit leaves 20/21 themes failing some pair.
+- One labelled `Reduce effects` checkbox on the preview's sticky bar: hidden until wired, presence-attribute only, pausing every effects-layer animation and toning every painted overlay to 0.35x - with theme-preview.html the only artifact that moved.
+- Milestone v2.1 accepted on recorded evidence: the baseline re-record is sourceCommit-only (24/24 hashes unchanged), the full gate is green (595 tests, 593 pass, 0 fail, 2 expected skips; 26/26 artifacts; 0/0 validation), the 13-row browser UAT is recorded over plain HTTP (12 PASS, 1 human_needed for fullscreen), and the one D-01 residual is pinned rather than hidden.
+
+**Stats:** 5 phases, 14 plans, 37 tasks · 84 commits (`v2.0` → `7494c2f`) · 115 files changed (+18,208/−1,714, including `.planning/` docs and generated artifacts) · 595 tests at close (593 pass, 2 expected skips) · zero npm dependencies, zero mockup-HTML edits
+
+**Audit:** TECH DEBT, no gaps — 5/5 requirements satisfied, 0 gaps ([`.planning/milestones/v2.1-MILESTONE-AUDIT.md`](milestones/v2.1-MILESTONE-AUDIT.md)). Closeout type: override closeout. Known verification overrides: 3 newly acknowledged, 1 carried forward from a prior close (see STATE.md Deferred Items) — Phase 35's VERIFICATION stays `gaps_found` (two residuals user-accepted at close: the pinned `first_order_ui/label-on-accent` contrast residual 4.43:1 under scanlines, and the fullscreen UAT row accepted as proxy evidence), while archived v2.0 Phases 26 (`human_needed`) and 27 (`gaps_found`) were re-acknowledged at this close on their v2.0 audit evidence. Phase verification digests for 31/32/35 are stale in the live projection because Phases 34–35 changed shared covered files after their verifiers ran; the milestone audit re-verified the integrated head at `f95b8ab`.
+
+**Tech debt accepted into backlog** (user decision at close; full list in the audit): missing UI reviews for Phases 34/35 (Phase 32 UI review 24/24, advisories only), the pinned contrast residual plus the cap-max model limit (global min 2.03:1 at absolute caps), the recorded `prefers-reduced-motion` deviation (mitigated by caps and the Reduce effects pause control), 18 INFO-level code-review notes across Phases 31–35, no `*-SECURITY.md` records for v2.1 phases (STRIDE mitigations in code/tests), two expected host test skips, untracked `.playwright-mcp/` litter, and the still-pending publishing steps (push `master`+tags, GitHub default-branch/Pages settings, PAT rotation).
+
+**Known gaps:** none.
+
+---
+
 ## v2.0 Completion (Shipped: 2026-12-08)
 
 **Phases completed:** 10 phases, 18 plans, 45 tasks

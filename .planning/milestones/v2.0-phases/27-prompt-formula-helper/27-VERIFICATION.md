@@ -16,6 +16,10 @@ gaps:
         issue: "Its v1.3 index reconstruction would need a new baseline if index.html is regenerated with the README example"
     missing:
       - "Author decision: regenerate index.html (and update the byte-baseline fixture), or drop the README usage example"
+audit_acknowledged:
+  milestone: v2.1
+  at: 2026-12-09
+  status: gaps_found
 ---
 
 # Phase 27: Prompt-Formula Helper Verification Report
