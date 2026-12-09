@@ -168,20 +168,24 @@ test('D-01 recorded limit: at absolute cap the overlay stack does not hold AA (t
     const capTokens = { ...tokens, effects: capEffects };
     for (const pair of MATRIX) {
       const worst = worstCaseContrast(capTokens, pair);
-      if (!capWorst.has(entry.key) || worst.ratio < capWorst.get(entry.key).ratio) {
-        capWorst.set(entry.key, worst);
+      const margin = round2(worst.ratio - worst.minRatio);
+      const row = { ...worst, margin };
+      // The worst pair is the one with the smallest margin, never the smallest
+      // ratio: a low ratio can pass a low threshold while a higher one fails.
+      if (!capWorst.has(entry.key) || margin < capWorst.get(entry.key).margin) {
+        capWorst.set(entry.key, row);
       }
     }
   }
-  const failing = [...capWorst.values()].filter((worst) => worst.ratio < worst.minRatio);
+  const failing = [...capWorst.values()].filter((worst) => worst.margin < 0);
   const minimum = [...capWorst.entries()].reduce(
-    (best, [theme, worst]) => (worst.ratio < best.worst.ratio ? { theme, worst } : best),
-    { theme: null, worst: { ratio: Infinity } },
+    (best, [theme, worst]) => (worst.margin < best.worst.margin ? { theme, worst } : best),
+    { theme: null, worst: { margin: Infinity, ratio: Infinity, pair: null, minRatio: null } },
   );
   // The limit is the recorded fact: the guarantee is over the shipped cap-mapped
   // alphas, never over arbitrary future data. These numbers go to the SUMMARY.
   console.log(
-    `D-01 cap-max limit: ${failing.length}/${capWorst.size} themes fail some pair; worst ${minimum.worst.ratio}:1 on ${minimum.theme}/${minimum.worst.pair} (threshold ${minimum.worst.minRatio}:1)`,
+    `D-01 cap-max limit: ${failing.length}/${capWorst.size} themes fail some pair; tightest ${minimum.worst.ratio}:1 on ${minimum.theme}/${minimum.worst.pair} against ${minimum.worst.minRatio}:1 (margin ${minimum.worst.margin})`,
   );
   assert.ok(failing.length > 0, 'the cap-max limit exists (AA does not hold at absolute cap)');
 });
