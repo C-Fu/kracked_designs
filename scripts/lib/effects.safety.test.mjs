@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 import {
   MATRIX,
   EFFECT_CAPS,
+  EFFECT_PATHS,
+  EFFECT_SPEC,
   hexToRgb,
   resolveEffects,
   round2,
@@ -80,4 +82,100 @@ test('effectOverlaySources: four named sources in paint order, alpha = round2(st
     tokens[pair.bg],
     'the worst-case composite differs from the raw pair background',
   );
+});
+
+/**
+ * The recorded D-01 residual: the exact shipped theme/pair combinations the
+ * literal worst-case composite leaves below their role threshold, measured at
+ * the plan head. Recorded, never hidden - no cap, threshold, theme or pair was
+ * changed to produce it. Pinning the exact set keeps the proof an alarm in
+ * both directions: a NEW failure fails this test, and a change to the recorded
+ * one fails until this record is refreshed with fresh measurements.
+ */
+const D01_RECORDED_RESIDUAL = Object.freeze([
+  Object.freeze({
+    theme: 'first_order_ui',
+    pair: 'label-on-accent',
+    ratio: 4.43,
+    minRatio: 4.5,
+    overlays: Object.freeze(['scanlines']),
+  }),
+]);
+
+test('D-01 over the real data: every MATRIX pair on all 21 themes meets AA except the recorded residual', () => {
+  const failures = [];
+  let minimum = null;
+  for (const entry of themeEntries(manifest, themesFile)) {
+    for (const finding of checkCompositedContrast(entry.key, themesFile.themes[entry.key])) {
+      failures.push({
+        theme: finding.theme,
+        pair: finding.pair,
+        ratio: finding.ratio,
+        minRatio: finding.minRatio,
+        overlays: finding.overlays,
+      });
+    }
+    for (const pair of MATRIX) {
+      const worst = worstCaseContrast(themesFile.themes[entry.key], pair);
+      assert.ok(Number.isFinite(worst.ratio), `${entry.key}/${pair.id}: a finite ratio`);
+      assert.ok(worst.overlays.length > 0, `${entry.key}/${pair.id}: the worst case is never the empty subset`);
+      if (minimum === null || worst.ratio < minimum.ratio) {
+        minimum = { theme: entry.key, ...worst };
+      }
+    }
+  }
+  assert.deepEqual(
+    failures,
+    D01_RECORDED_RESIDUAL.map((record) => ({ ...record, overlays: [...record.overlays] })),
+    'the shipped D-01 findings are exactly the recorded residual',
+  );
+  assert.ok(minimum !== null, 'the matrix and the theme list are non-empty');
+  // Measured, never asserted from memory: the SUMMARY records this exact value.
+  console.log(
+    `D-01 minimum worst-case: ${minimum.ratio}:1 on ${minimum.theme}/${minimum.pair} (threshold ${minimum.minRatio}:1, overlays ${minimum.overlays.join('+')})`,
+  );
+});
+
+test('D-01 sensitivity: a text colour shifted to the worst composite is caught at ratio 1', () => {
+  const tokens = themesFile.themes['gundam_ui'];
+  const pair = MATRIX[0];
+  const worst = worstCaseContrast(tokens, pair);
+  const shifted = { ...tokens, text: worst.background };
+  const findings = checkCompositedContrast('gundam_ui', shifted);
+  const hit = findings.find((finding) => finding.pair === pair.id);
+  assert.ok(hit, `expected a finding on "${pair.id}", got ${JSON.stringify(findings)}`);
+  assert.equal(hit.ratio, 1, 'text equal to the composited background is the 1:1 floor');
+});
+
+test('D-01 recorded limit: at absolute cap the overlay stack does not hold AA (the shipped data does)', () => {
+  const capWorst = new Map();
+  for (const entry of themeEntries(manifest, themesFile)) {
+    const tokens = themesFile.themes[entry.key];
+    const resolved = resolveEffects(entry.key, tokens.effects);
+    const capEffects = {};
+    for (const path of EFFECT_PATHS) {
+      const [family, field] = path.split('.');
+      const spec = EFFECT_SPEC[family][field];
+      capEffects[family] ??= {};
+      capEffects[family][field] = spec.kind === 'strength' ? 1 : resolved[family][field];
+    }
+    const capTokens = { ...tokens, effects: capEffects };
+    for (const pair of MATRIX) {
+      const worst = worstCaseContrast(capTokens, pair);
+      if (!capWorst.has(entry.key) || worst.ratio < capWorst.get(entry.key).ratio) {
+        capWorst.set(entry.key, worst);
+      }
+    }
+  }
+  const failing = [...capWorst.values()].filter((worst) => worst.ratio < worst.minRatio);
+  const minimum = [...capWorst.entries()].reduce(
+    (best, [theme, worst]) => (worst.ratio < best.worst.ratio ? { theme, worst } : best),
+    { theme: null, worst: { ratio: Infinity } },
+  );
+  // The limit is the recorded fact: the guarantee is over the shipped cap-mapped
+  // alphas, never over arbitrary future data. These numbers go to the SUMMARY.
+  console.log(
+    `D-01 cap-max limit: ${failing.length}/${capWorst.size} themes fail some pair; worst ${minimum.worst.ratio}:1 on ${minimum.theme}/${minimum.worst.pair} (threshold ${minimum.worst.minRatio}:1)`,
+  );
+  assert.ok(failing.length > 0, 'the cap-max limit exists (AA does not hold at absolute cap)');
 });
