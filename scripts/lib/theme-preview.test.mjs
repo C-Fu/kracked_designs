@@ -322,6 +322,14 @@ test('effects strip: ten data-effect rows in engine order with engine-derived te
     assert.equal(value[1], formatEffectValue(path, resolved[family][field]), `${path} value`);
     const cap = /<span class="kit-effect-cap">([^<]*)<\/span>/.exec(body);
     assert.equal(cap[1], expectedCap(path), `${path} cap`);
+    const caps = EFFECT_CAPS[path];
+    if (caps) {
+      const shown = cap[1].replace(/^\u2264 /, '').split(' \u00b7 ');
+      assert.equal(shown.length, Object.keys(caps).length, `${path}: every cap key is displayed`);
+      for (const [key, capValue] of Object.entries(caps)) {
+        assert.ok(cap[1].includes(String(capValue)), `${path}: cap key ${key} is displayed`);
+      }
+    }
     assert.ok(body.includes(`<code class="kit-effect-var">${EFFECT_VARS[path]}</code>`), `${path} var`);
   }
   const curvatureRow = rows.find(([, path]) => path === 'crt.curvature');
