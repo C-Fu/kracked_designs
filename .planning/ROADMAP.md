@@ -164,7 +164,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 |-------|----------------|--------|-----------|
 | 39. Planned Data Contract & Drift Guards | 2/2 | Complete    | 2026-12-09 |
 | 40. Upcoming Shelf Surfaces & `upcoming.html` | 3/3 | Complete    | 2026-12-10 |
-| 41. Pilot Pair | 0/TBD | Not started | - |
+| 41. Pilot Pair | 3/3 | Complete    | 2026-12-10 |
 | 42. Enterprise Consoles Batch | 0/TBD | Not started | - |
 | 43. Hardware Instruments Batch | 0/TBD | Not started | - |
 | 44. Consumer/Editorial Batch | 0/TBD | Not started | - |
@@ -216,7 +216,10 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   3. Each promotion is one atomic commit: after it the theme is live everywhere (catalogue, variants, theme preview, shelf) and its planned row is drained, with planned ∩ manifest = ∅ still passing.
   4. The shelf merge shows the seed no longer duplicated and the promoted concept gone from the planned list.
   5. `validate --strict`, `generate --check` and the full test suite pass after each promotion.
-**Plans**: TBD
+**Plans:** 3/3 plans complete
+- [x] 41-01-PLAN.md — seed promotion: abstract_brutalist_ui authored and promoted to live
+- [x] 41-02-PLAN.md — submarine_sonar_ui authored, promoted from planned and drained
+- [x] 41-03-PLAN.md — phase-close audit and pilot-pair record
 **UI hint**: yes
 
 ### Phase 42: Enterprise Consoles Batch (5)
