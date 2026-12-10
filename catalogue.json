@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 30,
-    "live": 30,
+    "entries": 31,
+    "live": 31,
     "seeds": 0,
-    "pages": 34,
-    "componentCount": 328
+    "pages": 35,
+    "componentCount": 337
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1178,6 +1178,43 @@
           "default": true,
           "url": "drum_machine_ui/index.html",
           "previewUrl": "index.html#/drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "watchmaker_ui",
+      "folder": "watchmaker_ui",
+      "title": "Watchmaker's Atelier",
+      "subtitle": "Watchmaker's atelier: hero dial, exploded movement, caliber specs, timing regulation, parts catalogue and service tickets.",
+      "density": "consumer",
+      "tags": [
+        "craft",
+        "horology",
+        "atelier",
+        "light",
+        "editorial"
+      ],
+      "palette": [
+        "#F4EFE6",
+        "#FBF8F1",
+        "#7A5A24",
+        "#1F3A34"
+      ],
+      "prompt": "Generate a watchmaker's atelier shop as one self-contained HTML page: a hero watch dial with a crown-position controller, an exploded movement diagram, a caliber spec sheet, timing-regulation dials, a parts catalogue, a service-ticket form and a collection gallery, on warm ivory paper with brass hairlines and generous negative space, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "watchmaker_ui/index.html",
+      "previewUrl": "index.html#/watchmaker_ui/index.html",
+      "readme": "watchmaker_ui/README.md",
+      "themePage": "watchmaker_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Watchmaker's Atelier",
+          "variant": "default",
+          "default": true,
+          "url": "watchmaker_ui/index.html",
+          "previewUrl": "index.html#/watchmaker_ui/index.html"
         }
       ]
     }

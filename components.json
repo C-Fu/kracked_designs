@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 30,
-    "components": 328,
-    "readmeEntries": 318,
-    "htmlHooks": 105,
-    "matched": 95,
+    "themes": 31,
+    "components": 337,
+    "readmeEntries": 327,
+    "htmlHooks": 114,
+    "matched": 104,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -246,6 +246,14 @@
         "ambiguous": 0
       },
       "drum_machine_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "watchmaker_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -6578,6 +6586,204 @@
         {
           "kind": "html",
           "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-01",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // ATELIER_MASTHEAD"
+      },
+      "name": "Atelier masthead",
+      "description": "The house name (the page's single `h1`), the est. line, opening hours, a monogram seal and in-page jump links to every bench below.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-02",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // WATCH_FACE_HERO"
+      },
+      "name": "Watch face hero",
+      "description": "A large SVG dial with a guilloché basket, a dashed chapter ring, four typographic numeral styles, a date window, blued-steel hour and minute hands, a brass second hand that steps once per second from a single interval, and a crown docked at 3 o'clock. Its `aria-label` states the displayed time and date.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-03",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // CALIBER_SPEC_SHEET"
+      },
+      "name": "Caliber spec sheet",
+      "description": "The static technical register of Caliber KD-1874: frequency, jewels, power reserve, complications and casing diameter, in a hairline-ruled definition table that scrolls with a sticky label column at narrow widths.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-04",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CROWN_POSITION_CONTROLLER"
+      },
+      "name": "Crown position controller",
+      "description": "Three segments (winding / date / hands) with `aria-pressed` and an `aria-live` instruction line; the date steppers move the aperture in position 1, the hour and minute steppers rotate the hands in position 2, and position 0 resumes live time and resets the offsets.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-05",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // MOVEMENT_EXPLODED_VIEW"
+      },
+      "name": "Movement exploded view",
+      "description": "Five focusable layer buttons (barrel, gear train, escapement, balance, dial) that lift on hover or focus and fill the callout card; Enter on the balance pins it open with the balance inset, and Escape releases it. Below 640px the fifth layer sits behind a `MORE LAYERS` toggle.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-06",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TIMING_REGULATION"
+      },
+      "name": "Timing regulation",
+      "description": "Rate (± s/d), beat error and amplitude sliders, each a real range input with `aria-valuetext`; the tolerance word flips between `WITHIN TOLERANCE` and `OUT OF TOLERANCE`, and the balance inset speed plus the trace polyline are recomputed on every move.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-07",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PARTS_CATALOGUE"
+      },
+      "name": "Parts catalogue",
+      "description": "Eight parts with code, price and availability, filtered by All / In stock / On order; selecting a row marks it pressed and writes its note into a polite detail line. The table scrolls horizontally at narrow widths.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-08",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // SERVICE_TICKET_FORM"
+      },
+      "name": "Service ticket form",
+      "description": "Customer, watch model, issue, notes and a live estimate; `BOOK SERVICE` validates and files a numbered stub (`KD-0001`...) with `aria-live` announcement, while `CLEAR TICKET` resets the draft through a two-step confirmation that is never colour alone.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "watchmaker_ui#CMP-09",
+      "folder": "watchmaker_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // MODEL_GALLERY"
+      },
+      "name": "Model gallery",
+      "description": "Four collection cards (Sector, Railway, Breguet, Bauhaus) as pressed-state buttons; selecting one redraws the hero dial's numeral style and updates the model line while the crown keeps its position. The cards snap-scroll horizontally at narrow widths.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "watchmaker_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "watchmaker_ui/index.html"
         }
       ]
     }

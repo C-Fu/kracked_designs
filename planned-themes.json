@@ -2,31 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "watchmaker_ui",
-      "title": "Watchmaker's Atelier",
-      "subtitle": "Watchmaker's atelier: hero watch face, exploded movement, caliber specs, parts catalogue and service tickets.",
-      "density": "consumer",
-      "tags": [
-        "craft",
-        "horology",
-        "atelier"
-      ],
-      "palette": [
-        "#F4EFE6",
-        "#2B2118",
-        "#B08D57",
-        "#1F3A34"
-      ],
-      "components": [
-        "WATCH_FACE_HERO",
-        "MOVEMENT_EXPLODED_VIEW",
-        "CALIBER_SPEC_SHEET",
-        "SERVICE_TICKET_FORM",
-        "TIMING_REGULATION"
-      ],
-      "order": 9
-    },
-    {
       "id": "coffee_bar_ui",
       "title": "Coffee Bar",
       "subtitle": "Cafe ordering interface: menu board, drink cards, customization sheet, order ticket and a status tracker.",

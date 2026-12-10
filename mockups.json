@@ -1105,6 +1105,39 @@
       "references": [],
       "order": 30,
       "status": "live"
+    },
+    {
+      "id": "watchmaker_ui",
+      "folder": "watchmaker_ui",
+      "title": "Watchmaker's Atelier",
+      "subtitle": "Watchmaker's atelier: hero dial, exploded movement, caliber specs, timing regulation, parts catalogue and service tickets.",
+      "density": "consumer",
+      "tags": [
+        "craft",
+        "horology",
+        "atelier",
+        "light",
+        "editorial"
+      ],
+      "palette": [
+        "#F4EFE6",
+        "#FBF8F1",
+        "#7A5A24",
+        "#1F3A34"
+      ],
+      "prompt": "Generate a watchmaker's atelier shop as one self-contained HTML page: a hero watch dial with a crown-position controller, an exploded movement diagram, a caliber spec sheet, timing-regulation dials, a parts catalogue, a service-ticket form and a collection gallery, on warm ivory paper with brass hairlines and generous negative space, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Watchmaker's Atelier",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 31,
+      "status": "live"
     }
   ]
 }

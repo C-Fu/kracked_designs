@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watchmaker's Atelier // Caliber KD-1874</title>
+  <meta name="description" content="A watchmaker's atelier and shop: a hero watch dial with a crown-position controller, an exploded movement, a caliber spec sheet, timing regulation, a parts catalogue, a service-ticket form and a collection gallery, on warm ivory paper with brass hairlines and generous negative space. A simulated design study with no real horology claim." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Marcellus&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            engrave: ['Marcellus', '"Cormorant Garamond"', 'serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            paper: '#F4EFE6',
+            card: '#FBF8F1',
+            brass: '#7A5A24',
+            ink: '#2B2118',
+            green: '#1F3A34',
+            ruby: '#9B1B30',
+            'blued-steel': '#2E4057',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ── The 10-token theme palette (themes.json contract) ───────── */
+    :root {
+      --kd-background: #F4EFE6;
+      --kd-surface: #FBF8F1;
+      --kd-border: #8A7A66;
+      --kd-text: #2B2118;
+      --kd-text-muted: #6B5D4F;
+      --kd-accent: #7A5A24;
+      --kd-accent-alt: #1F3A34;
+      --kd-radius: 0px;
+      --kd-font-sans: 'Cormorant Garamond', Georgia, serif;
+      --kd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --brass-hairline: #B08D57;
+      --guilloche: rgba(122, 90, 36, 0.22);
+      --ruby: #9B1B30;
+      --steel: #2E4057;
+      --marcellus: 'Marcellus', 'Cormorant Garamond', serif;
+      --osc-duration: 4s;
+      --osc-angle: 216deg;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, dl, dd, dt, ul { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+
+    /* ── The four-size type scale: 10 / 12 / 20 / 32 ─────────────── */
+    .engrave {
+      font-family: var(--marcellus);
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .spec {
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .title {
+      font-family: var(--kd-font-sans);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+    }
+    .hero-type {
+      font-family: var(--kd-font-sans);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .muted { color: var(--kd-text-muted); }
+    .prose { line-height: 1.6; }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
+
+    /* ── The atelier frame ───────────────────────────────────────── */
+    .atelier {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ── Masthead ───────────────────────────────────────────────── */
+    .masthead {
+      border-bottom: 1px solid var(--kd-border);
+      padding: 0 0 12px;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .monogram {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--kd-border);
+      box-shadow: inset 0 0 0 3px var(--kd-background), inset 0 0 0 4px var(--brass-hairline);
+      border-radius: 50%;
+      font-family: var(--marcellus);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+    .house { min-width: 0; }
+    .house-name {
+      font-family: var(--kd-font-sans);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+    }
+    .hours { margin-left: auto; text-align: right; }
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin: 12px 0 0;
+      padding: 8px 0 0;
+      border-top: 1px solid var(--brass-hairline);
+    }
+    .jump a {
+      color: var(--kd-text-muted);
+      text-decoration: none;
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+      padding: 4px 0;
+    }
+    .jump a:hover { color: var(--kd-accent); border-bottom-color: var(--kd-accent); }
+
+    /* ── Plates: the atelier's cards ────────────────────────────── */
+    .plate {
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 16px;
+      min-width: 0;
+    }
+    .plate-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--brass-hairline);
+    }
+    .plate-head .title { flex: 1 1 auto; }
+
+    /* ── Hero split ─────────────────────────────────────────────── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px 0;
+    }
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .hero-dial-wrap { min-width: 0; }
+    .hero-dial-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+    .dial-svg {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      overflow: visible;
+    }
+    .dial-caption {
+      text-align: center;
+      margin: 8px auto 0;
+      max-width: 460px;
+      min-height: 1.4em;
+    }
+    .hand { transform-box: view-box; transform-origin: 200px 200px; }
+    #hour-hand, #minute-hand { transition: transform 200ms ease-out; }
+    .numerals { display: none; }
+    #hero-dial[data-variant="sector"] .numerals-sector,
+    #hero-dial[data-variant="railway"] .numerals-railway,
+    #hero-dial[data-variant="breguet"] .numerals-breguet,
+    #hero-dial[data-variant="bauhaus"] .numerals-bauhaus { display: inline; }
+    .railway-ring { display: none; }
+    #hero-dial[data-variant="railway"] .railway-ring { display: inline; }
+
+    /* ── Caliber spec sheet ─────────────────────────────────────── */
+    .spec-table { display: block; }
+    .spec-row {
+      display: grid;
+      grid-template-columns: minmax(96px, 140px) 1fr;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(138, 122, 102, 0.35);
+    }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-row dt {
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+      padding-top: 2px;
+    }
+    .spec-row dd { font-family: var(--kd-font-mono); font-size: 12px; }
+
+    /* ── Crown position controller ─────────────────────────────── */
+    .segments { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg {
+      flex: 1 1 auto;
+      min-height: 32px;
+      padding: 8px 10px;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--kd-text);
+    }
+    .seg:hover { border-color: var(--kd-accent); }
+    .seg[aria-pressed="true"] {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+    }
+    .crown-instruction { margin: 8px 0 0; min-height: 3.2em; }
+    .stepper-set { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid rgba(138, 122, 102, 0.35); }
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 0; }
+    .stepper { display: inline-flex; align-items: center; gap: 0; }
+    .stepper button {
+      min-width: 32px;
+      min-height: 32px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .stepper button:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .stepper output {
+      min-width: 64px;
+      text-align: center;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      border-top: 1px solid var(--kd-border);
+      border-bottom: 1px solid var(--kd-border);
+      padding: 7px 4px;
+    }
+
+    /* ── Movement exploded view ────────────────────────────────── */
+    .movement-band {
+      background: var(--kd-surface);
+      border-top: 1px solid var(--kd-border);
+      border-bottom: 1px solid var(--kd-border);
+      padding: 16px;
+      margin: 0 -16px;
+    }
+    .movement-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 16px 0 0;
+    }
+    .movement-stack {
+      position: relative;
+      margin: 0 auto;
+      width: min(100%, 280px);
+      aspect-ratio: 2 / 1;
+    }
+    .layer {
+      position: absolute;
+      left: calc(var(--i) * 30px);
+      top: calc(50% - 55px);
+      width: 110px;
+      height: 110px;
+      padding: 8px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: 50%;
+      color: var(--kd-text);
+      transition: transform 200ms ease-out;
+    }
+    .layer svg { width: 100%; height: 100%; }
+    .layer:hover { transform: translateY(-10px); z-index: 20; }
+    .layer:focus-visible { transform: translateY(-10px); z-index: 20; }
+    .movement-stack[data-pinned="true"] .layer[data-part="Balance wheel"] {
+      transform: translateY(-14px);
+      z-index: 20;
+      border: 2px solid var(--kd-accent-alt);
+    }
+    .layer-code {
+      position: absolute;
+      right: 4px;
+      bottom: 0;
+      color: var(--kd-text-muted);
+    }
+    .movement-aside { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    .callout {
+      border: 1px solid var(--kd-border);
+      padding: 12px;
+      background: var(--kd-background);
+      min-height: 84px;
+    }
+    .callout-name { font-size: 20px; font-weight: 600; line-height: 1.1; margin: 4px 0; }
+    .balance-box {
+      border: 1px solid var(--kd-accent-alt);
+      padding: 12px;
+      background: var(--kd-background);
+    }
+    .balance-inset { width: 100%; max-width: 180px; margin: 8px auto; aspect-ratio: 1 / 1; }
+    .balance-wheel {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: balance-osc var(--osc-duration) ease-in-out infinite;
+    }
+    @keyframes balance-osc {
+      0% { transform: rotate(calc(-1 * var(--osc-angle))); }
+      50% { transform: rotate(var(--osc-angle)); }
+      100% { transform: rotate(calc(-1 * var(--osc-angle))); }
+    }
+    .more-layers {
+      align-self: flex-start;
+      min-height: 44px;
+      padding: 10px 16px;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .more-layers:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+
+    /* ── Timing regulation ─────────────────────────────────────── */
+    .timing-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .timing-controls { min-width: 0; }
+    .field { display: block; margin: 0 0 12px; min-width: 0; }
+    .field-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 4px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--kd-border); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 20px;
+      margin-top: -9px;
+      border-radius: 0;
+      background: var(--kd-accent);
+      border: 1px solid var(--kd-background);
+      box-shadow: 0 0 0 1px var(--kd-accent);
+    }
+    input[type="range"]::-moz-range-track { height: 2px; background: var(--kd-border); }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 20px;
+      border-radius: 0;
+      background: var(--kd-accent);
+      border: 1px solid var(--kd-background);
+      box-shadow: 0 0 0 1px var(--kd-accent);
+    }
+    .ticks { display: flex; justify-content: space-between; margin: -6px 0 0; }
+    .tolerance {
+      display: inline-block;
+      margin: 0;
+      padding: 6px 10px;
+      border: 1px solid var(--kd-accent-alt);
+      border-left-width: 4px;
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--kd-accent-alt);
+    }
+    .tolerance[data-state="out"] {
+      border-color: var(--kd-accent);
+      border-style: dashed;
+      color: var(--kd-accent);
+    }
+    .timing-visual { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .timing-balance { width: 100%; max-width: 200px; aspect-ratio: 1 / 1; }
+    .trace { width: 100%; max-width: 260px; border: 1px solid var(--kd-border); background: var(--kd-background); }
+    .trace polyline { fill: none; stroke: var(--kd-accent); stroke-width: 1.5; }
+
+    /* ── Parts catalogue ───────────────────────────────────────── */
+    .filter-set { display: flex; flex-wrap: wrap; gap: 4px; }
+    .filter-btn {
+      min-height: 32px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+    }
+    .table-scroll { position: relative; overflow-x: auto; margin: 0 0 12px; }
+    .parts-table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .parts-table caption { text-align: left; }
+    .parts-table th {
+      font-family: var(--marcellus);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+      padding: 8px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .parts-table td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(138, 122, 102, 0.35);
+      vertical-align: middle;
+    }
+    .parts-table td:nth-child(2) { font-family: var(--kd-font-sans); }
+    .row-select {
+      min-height: 32px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .row-select[aria-pressed="true"] {
+      background: var(--kd-accent-alt);
+      border-color: var(--kd-accent-alt);
+      color: var(--kd-background);
+    }
+    .part-detail { min-height: 1.4em; }
+
+    /* ── Service ticket ────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 10px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .field textarea { font-family: var(--kd-font-sans); line-height: 1.6; resize: vertical; }
+    .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--kd-accent); }
+    .error {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-left: 4px solid var(--kd-accent-alt);
+      background: var(--kd-background);
+    }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+    .cta {
+      min-height: 44px;
+      padding: 12px 20px;
+      background: var(--kd-accent);
+      border: 1px solid var(--kd-accent);
+      border-radius: var(--kd-radius);
+      color: var(--kd-background);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .cta:hover { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .secondary {
+      min-height: 44px;
+      padding: 12px 16px;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .secondary:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .confirm-row {
+      margin: 12px 0 0;
+      padding: 12px;
+      border: 1px dashed var(--kd-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .confirm-copy { flex: 1 1 220px; margin: 0; }
+    .confirm-destructive {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      color: var(--kd-text);
+      border: 2px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background-color: var(--kd-surface);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(31, 58, 52, 0.18) 0 3px,
+        transparent 3px 7px
+      );
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .confirm-destructive svg { flex: 0 0 auto; }
+    .tickets { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--brass-hairline); }
+    .empty-title { font-family: var(--marcellus); font-size: 20px; font-weight: 400; letter-spacing: 0.06em; margin: 4px 0; }
+    .stub-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .stub {
+      border: 1px dashed var(--kd-border);
+      padding: 10px 12px;
+      background: var(--kd-background);
+      animation: stub-in 200ms ease-out;
+    }
+    @keyframes stub-in {
+      from { transform: translateY(-6px); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    .stub-number { font-size: 20px; line-height: 1.1; color: var(--kd-accent-alt); }
+    .stub-customer { font-size: 12px; margin: 2px 0; }
+
+    /* ── Model gallery ─────────────────────────────────────────── */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .model-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 10px 8px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      text-align: center;
+      color: var(--kd-text);
+    }
+    .model-card:hover { border-color: var(--kd-accent); }
+    .model-card[aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      box-shadow: inset 0 0 0 1px var(--kd-accent-alt);
+    }
+    .model-card[aria-pressed="true"] .model-name { color: var(--kd-accent-alt); }
+    .mini-dial {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border: 1px solid var(--kd-border);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 28px, var(--guilloche) 28px 29px, transparent 29px),
+        var(--kd-surface);
+      box-shadow: inset 0 0 0 4px var(--kd-surface), inset 0 0 0 5px var(--brass-hairline);
+    }
+    .mini-dial::before,
+    .mini-dial::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 1px;
+      background: var(--steel);
+      transform-origin: 50% 100%;
+    }
+    .mini-dial::before { height: 18px; transform: rotate(304deg); }
+    .mini-dial::after { height: 24px; transform: rotate(48deg); }
+    .mini-dial span {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--marcellus);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--kd-text-muted);
+    }
+    .mini-sector span { transform: translateY(-18px); }
+    .mini-railway { box-shadow: inset 0 0 0 4px var(--kd-surface), inset 0 0 0 5px var(--kd-border), inset 0 0 0 7px var(--kd-surface), inset 0 0 0 8px var(--kd-border); }
+    .mini-breguet { background: radial-gradient(circle at 50% 50%, transparent 0 24px, var(--guilloche) 24px 25px, transparent 25px), repeating-radial-gradient(circle at 50% 50%, transparent 0 5px, rgba(122, 90, 36, 0.12) 5px 6px), var(--kd-surface); }
+    .mini-bauhaus::before, .mini-bauhaus::after { background: var(--kd-text); }
+    .model-name { font-family: var(--kd-font-sans); font-size: 20px; line-height: 1.1; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    .atelier-foot {
+      margin: 24px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--kd-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .atelier-foot a { color: var(--kd-accent); }
+
+    /* ── Motion discipline ─────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .balance-wheel { animation: none; transform: rotate(0deg); }
+      .layer { transition: none; }
+      .stub { animation: none; }
+      #hour-hand, #minute-hand { transition: none; }
+    }
+
+    /* ── Responsive: the atelier opens up ───────────────────────── */
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field-wide { grid-column: 1 / -1; }
+    }
+    @media (min-width: 640px) {
+      .atelier { padding: 24px 24px 48px; }
+      .movement-band { margin: 0 -24px; padding: 24px; }
+      .movement-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+      .movement-stack { width: 340px; margin: 0; }
+      .layer { width: 120px; height: 120px; top: calc(50% - 60px); left: calc(var(--i) * 38px); }
+      .more-layers { display: none; }
+      .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .plate { padding: 20px; }
+      .hero { padding: 24px 0; gap: 24px; }
+      .dial-svg { max-width: 480px; }
+    }
+    @media (min-width: 768px) {
+      .timing-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; }
+    }
+    @media (min-width: 1024px) {
+      .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: start; }
+      .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .two-col .plate { margin: 0; }
+      .movement-stack { aspect-ratio: auto; min-height: 360px; }
+      .layer { left: calc(var(--i) * 44px); top: calc(var(--i) * 48px); width: 150px; height: 150px; }
+    }
+
+    /* ── Narrow: the bench at 320px ─────────────────────────────── */
+    @media (max-width: 639px) {
+      .masthead-top { align-items: flex-start; }
+      .hours { margin-left: 0; width: 100%; text-align: left; }
+      .dial-svg { max-width: 280px; }
+      .movement-stack:not([data-expanded="true"]) .layer:nth-child(n + 5) { display: none; }
+      .spec-table-wrap { overflow-x: auto; }
+      .spec-table { min-width: 480px; }
+      .spec-row dt { position: sticky; left: 0; background: var(--kd-surface); }
+      .gallery {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 8px;
+        padding-bottom: 8px;
+      }
+      .model-card { flex: 0 0 80%; scroll-snap-align: start; }
+    }
+    @media (max-width: 400px) {
+      .segments { flex-direction: column; }
+      .seg { width: 100%; min-height: 44px; }
+      .dial-svg { max-width: 240px; }
+      .stepper button { min-width: 44px; min-height: 44px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to the atelier</a>
+
+  <div class="atelier">
+    <header class="masthead" data-component="CMP-01 // ATELIER_MASTHEAD" aria-label="Atelier masthead">
+      <div class="masthead-top">
+        <div class="monogram" aria-hidden="true">MV</div>
+        <div class="house">
+          <h1 class="house-name">Maison Vautrin</h1>
+          <p class="engrave muted">Watchmaker &amp; Atelier &middot; Est. 1874</p>
+        </div>
+        <p class="hours spec muted">Tue&ndash;Sat &middot; 10h&ndash;18h<br />By appointment &middot; Gen&egrave;ve</p>
+      </div>
+      <nav class="jump" aria-label="Sections of the atelier">
+        <a href="#watch-face">The dial</a>
+        <a href="#movement">Movement</a>
+        <a href="#timing">Timing</a>
+        <a href="#parts">Parts</a>
+        <a href="#service">Service</a>
+        <a href="#collection">Collection</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <section id="watch-face" class="hero-dial-wrap" data-component="CMP-02 // WATCH_FACE_HERO" aria-label="Watch face hero">
+          <div class="hero-dial-head">
+            <p class="engrave muted" id="hero-model">Sector &middot; Caliber KD-1874</p>
+            <p class="engrave muted">No. 1874-38</p>
+          </div>
+          <svg id="hero-dial" class="dial-svg" data-variant="sector" viewBox="0 0 400 400" role="img" aria-label="Watch face showing the live time and today's date">
+            <defs>
+              <pattern id="guilloche" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="rgba(122, 90, 36, 0.22)" stroke-width="0.5" />
+                <circle cx="0" cy="0" r="7" fill="none" stroke="rgba(122, 90, 36, 0.12)" stroke-width="0.5" />
+              </pattern>
+              <radialGradient id="dial-light" cx="50%" cy="40%" r="72%">
+                <stop offset="0%" stop-color="#FBF8F1" />
+                <stop offset="100%" stop-color="#F4EFE6" />
+              </radialGradient>
+            </defs>
+
+            <circle cx="200" cy="200" r="186" fill="url(#dial-light)" stroke="var(--kd-border)" stroke-width="1" />
+            <circle cx="200" cy="200" r="179" fill="none" stroke="var(--brass-hairline)" stroke-width="0.8" />
+            <circle cx="200" cy="200" r="171" fill="url(#guilloche)" opacity="0.9" aria-hidden="true" />
+
+            <g fill="none" stroke="var(--guilloche)" aria-hidden="true">
+              <circle cx="200" cy="200" r="171" />
+              <circle cx="200" cy="200" r="152" />
+              <circle cx="200" cy="200" r="128" />
+              <circle cx="200" cy="200" r="96" />
+              <circle cx="200" cy="200" r="64" />
+            </g>
+
+            <circle cx="200" cy="200" r="160" fill="none" stroke="var(--kd-border)" stroke-width="7" stroke-dasharray="1 15.75" opacity="0.85" aria-hidden="true" />
+            <circle cx="200" cy="200" r="160" fill="none" stroke="var(--kd-border)" stroke-width="12" stroke-dasharray="2 81.8" opacity="0.9" aria-hidden="true" />
+
+            <g class="railway-ring" aria-hidden="true">
+              <circle cx="200" cy="200" r="148" fill="none" stroke="var(--kd-border)" stroke-width="0.8" />
+              <circle cx="200" cy="200" r="144" fill="none" stroke="var(--kd-border)" stroke-width="0.8" />
+            </g>
+
+            <g class="numerals numerals-sector" fill="var(--kd-text)" font-family="Marcellus" font-size="20" text-anchor="middle">
+              <text x="200" y="66">XII</text>
+              <text x="270" y="85">I</text>
+              <text x="321" y="136">II</text>
+              <text x="321" y="276">IV</text>
+              <text x="270" y="327">V</text>
+              <text x="200" y="346">VI</text>
+              <text x="130" y="327">VII</text>
+              <text x="79" y="276">VIII</text>
+              <text x="60" y="206">IX</text>
+              <text x="79" y="136">X</text>
+              <text x="130" y="85">XI</text>
+            </g>
+            <g class="numerals numerals-railway" fill="var(--kd-text)" font-family="'IBM Plex Mono', monospace" font-size="12" text-anchor="middle">
+              <text x="200" y="68">12</text>
+              <text x="270" y="86">1</text>
+              <text x="320" y="136">2</text>
+              <text x="320" y="276">4</text>
+              <text x="270" y="326">5</text>
+              <text x="200" y="344">6</text>
+              <text x="130" y="326">7</text>
+              <text x="80" y="276">8</text>
+              <text x="62" y="206">9</text>
+              <text x="80" y="136">10</text>
+              <text x="130" y="86">11</text>
+            </g>
+            <g class="numerals numerals-breguet" fill="var(--kd-text)" font-family="'Cormorant Garamond', Georgia, serif" font-size="20" text-anchor="middle">
+              <text x="200" y="68">12</text>
+              <text x="270" y="86">1</text>
+              <text x="320" y="136">2</text>
+              <text x="320" y="276">4</text>
+              <text x="270" y="326">5</text>
+              <text x="200" y="344">6</text>
+              <text x="130" y="326">7</text>
+              <text x="80" y="276">8</text>
+              <text x="62" y="206">9</text>
+              <text x="80" y="136">10</text>
+              <text x="130" y="86">11</text>
+            </g>
+            <g class="numerals numerals-bauhaus" fill="var(--kd-text)" aria-hidden="true">
+              <rect x="198" y="46" width="4" height="20" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(30 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(60 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(120 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(150 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(180 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(210 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(240 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(270 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(300 200 200)" />
+              <rect x="198" y="46" width="4" height="20" transform="rotate(330 200 200)" />
+            </g>
+
+            <text x="200" y="118" text-anchor="middle" font-family="Marcellus" font-size="12" letter-spacing="2" fill="var(--kd-text)">MAISON VAUTRIN</text>
+            <text x="200" y="132" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1" fill="var(--kd-text-muted)">GEN&Egrave;VE</text>
+            <text x="200" y="272" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" letter-spacing="1" fill="var(--kd-text-muted)">AUTOMATIQUE &middot; 21 RUBIS</text>
+
+            <g id="date-window">
+              <rect x="286" y="186" width="44" height="28" fill="var(--kd-accent-alt)" />
+              <rect x="289" y="189" width="38" height="22" fill="none" stroke="rgba(244, 239, 230, 0.45)" stroke-width="0.8" />
+              <text id="date-text" x="308" y="205" text-anchor="middle" fill="var(--kd-background)" font-family="'IBM Plex Mono', monospace" font-size="12">10</text>
+            </g>
+
+            <g id="hour-hand" class="hand">
+              <line x1="200" y1="200" x2="200" y2="118" stroke="var(--steel)" stroke-width="9" />
+              <line x1="200" y1="200" x2="200" y2="132" stroke="var(--kd-surface)" stroke-width="2" />
+            </g>
+            <g id="minute-hand" class="hand">
+              <line x1="200" y1="200" x2="200" y2="86" stroke="var(--steel)" stroke-width="6" />
+              <line x1="200" y1="200" x2="200" y2="96" stroke="var(--kd-surface)" stroke-width="1.4" />
+            </g>
+            <g id="second-hand" class="hand">
+              <line x1="200" y1="200" x2="200" y2="76" stroke="var(--kd-accent)" stroke-width="1.6" />
+            </g>
+            <circle cx="200" cy="200" r="6" fill="var(--kd-accent-alt)" />
+            <circle cx="200" cy="200" r="2.5" fill="var(--kd-background)" />
+
+            <g aria-hidden="true">
+              <rect x="382" y="188" width="12" height="24" fill="var(--kd-accent)" />
+              <line x1="385" y1="190" x2="385" y2="210" stroke="var(--kd-background)" stroke-width="1" />
+              <line x1="388" y1="190" x2="388" y2="210" stroke="var(--kd-background)" stroke-width="1" />
+              <line x1="391" y1="190" x2="391" y2="210" stroke="var(--kd-background)" stroke-width="1" />
+            </g>
+          </svg>
+          <p class="dial-caption spec muted" id="dial-caption" aria-hidden="true">The seconds hand steps with the live time.</p>
+        </section>
+
+        <div class="hero-aside">
+          <section id="caliber" class="plate" data-component="CMP-03 // CALIBER_SPEC_SHEET" aria-label="Caliber spec sheet">
+            <div class="plate-head">
+              <p class="engrave muted">Technical register</p>
+              <h2 class="title">Caliber KD-1874</h2>
+            </div>
+            <div class="spec-table-wrap">
+              <dl class="spec-table">
+                <div class="spec-row"><dt>Caliber</dt><dd>KD-1874 &middot; Automatique</dd></div>
+                <div class="spec-row"><dt>Frequency</dt><dd>28,800 vph &middot; 4 Hz</dd></div>
+                <div class="spec-row"><dt>Jewels</dt><dd>21 rubies</dd></div>
+                <div class="spec-row"><dt>Power reserve</dt><dd>42 hours</dd></div>
+                <div class="spec-row"><dt>Complications</dt><dd>Hours, minutes, seconds &middot; date</dd></div>
+                <div class="spec-row"><dt>Casing diameter</dt><dd>38.5 mm &middot; steel</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <section id="crown" class="plate" data-component="CMP-04 // CROWN_POSITION_CONTROLLER" aria-label="Crown position controller">
+            <div class="plate-head">
+              <p class="engrave muted">Crown</p>
+              <h2 class="title">Set the watch</h2>
+            </div>
+            <div class="segments" role="group" aria-label="Crown positions">
+              <button type="button" class="seg" id="crown-seg-0" aria-pressed="true">0 &middot; Winding</button>
+              <button type="button" class="seg" id="crown-seg-1" aria-pressed="false">1 &middot; Date</button>
+              <button type="button" class="seg" id="crown-seg-2" aria-pressed="false">2 &middot; Hands</button>
+            </div>
+            <p class="crown-instruction prose" id="crown-instruction" aria-live="polite">Crown in, winding: the mainspring is charged and the watch runs on live time.</p>
+            <div class="stepper-set" id="stepper-date" hidden>
+              <p class="engrave muted">Date aperture</p>
+              <div class="stepper-row">
+                <div class="stepper">
+                  <button type="button" id="date-prev" aria-label="Previous date">&minus;</button>
+                  <output id="date-readout" class="spec">10 Dec</output>
+                  <button type="button" id="date-next" aria-label="Next date">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="stepper-set" id="stepper-hands" hidden>
+              <p class="engrave muted">Hands</p>
+              <div class="stepper-row">
+                <span class="spec muted">Hour</span>
+                <div class="stepper">
+                  <button type="button" id="hour-prev" aria-label="Hour back">&minus;</button>
+                  <output id="hour-readout" class="spec">10</output>
+                  <button type="button" id="hour-next" aria-label="Hour forward">+</button>
+                </div>
+              </div>
+              <div class="stepper-row">
+                <span class="spec muted">Minute</span>
+                <div class="stepper">
+                  <button type="button" id="minute-prev" aria-label="Minute back">&minus;</button>
+                  <output id="minute-readout" class="spec">09</output>
+                  <button type="button" id="minute-next" aria-label="Minute forward">+</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section id="movement" class="movement-band" data-component="CMP-05 // MOVEMENT_EXPLODED_VIEW" aria-label="Movement exploded view">
+        <div class="plate-head">
+          <p class="engrave muted">The movement, taken apart</p>
+          <h2 class="title">Five layers from barrel to dial</h2>
+        </div>
+        <p class="prose muted">Hover or tab to a layer to lift it and read its part in the callout. Press Enter on the balance wheel to pin it open with the balance inset; Escape releases it.</p>
+        <div class="movement-body">
+          <div class="movement-stack" id="movement-stack" data-expanded="false" data-pinned="false" role="group" aria-label="Exploded movement layers">
+            <button type="button" class="layer" style="--i: 0" data-part="Mainspring barrel" data-role="Stores 42 hours of energy in one coiled spring." aria-label="Mainspring barrel">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <circle cx="60" cy="60" r="43" fill="none" stroke="var(--brass-hairline)" stroke-width="0.8" />
+                <path d="M60 60 C 68 52, 76 60, 68 68 C 56 76, 44 64, 52 52 C 62 38, 82 46, 82 62 C 82 82, 54 90, 40 74 C 26 58, 36 30, 62 26" fill="none" stroke="var(--steel)" stroke-width="2" />
+                <circle cx="60" cy="60" r="4" fill="var(--ruby)" />
+              </svg>
+              <span class="layer-code spec">01</span>
+            </button>
+            <button type="button" class="layer" style="--i: 1" data-part="Gear train" data-role="Steps the energy down through the wheels to the escapement." aria-label="Gear train">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="var(--kd-border)" stroke-width="6" stroke-dasharray="4 6.05" />
+                <circle cx="60" cy="60" r="40" fill="none" stroke="var(--brass-hairline)" stroke-width="0.8" />
+                <circle cx="60" cy="60" r="12" fill="none" stroke="var(--steel)" stroke-width="2" />
+                <line x1="60" y1="20" x2="60" y2="100" stroke="var(--steel)" stroke-width="1.4" />
+                <line x1="20" y1="60" x2="100" y2="60" stroke="var(--steel)" stroke-width="1.4" />
+                <circle cx="60" cy="60" r="4" fill="var(--ruby)" />
+              </svg>
+              <span class="layer-code spec">02</span>
+            </button>
+            <button type="button" class="layer" style="--i: 2" data-part="Escapement" data-role="Releases one tooth at a time, dividing time into equal beats." aria-label="Escapement">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <path d="M60 60 L 44 32 M60 60 L 76 32 M60 60 L 60 92" fill="none" stroke="var(--steel)" stroke-width="2.4" stroke-linecap="round" />
+                <circle cx="44" cy="32" r="7" fill="none" stroke="var(--steel)" stroke-width="1.6" />
+                <circle cx="76" cy="32" r="7" fill="none" stroke="var(--steel)" stroke-width="1.6" />
+                <circle cx="60" cy="60" r="5" fill="var(--ruby)" />
+              </svg>
+              <span class="layer-code spec">03</span>
+            </button>
+            <button type="button" class="layer" style="--i: 3" data-part="Balance wheel" data-role="Oscillates four times a second, setting the watch's rate." aria-label="Balance wheel" aria-pressed="false">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <g class="balance-wheel">
+                  <circle cx="60" cy="60" r="38" fill="none" stroke="var(--steel)" stroke-width="2.4" />
+                  <line x1="60" y1="22" x2="60" y2="98" stroke="var(--steel)" stroke-width="1.4" />
+                  <line x1="22" y1="60" x2="98" y2="60" stroke="var(--steel)" stroke-width="1.4" />
+                  <line x1="33" y1="33" x2="87" y2="87" stroke="var(--steel)" stroke-width="1.4" />
+                  <line x1="87" y1="33" x2="33" y2="87" stroke="var(--steel)" stroke-width="1.4" />
+                </g>
+                <circle cx="60" cy="60" r="4" fill="var(--ruby)" />
+              </svg>
+              <span class="layer-code spec">04</span>
+            </button>
+            <button type="button" class="layer" style="--i: 4" data-part="Dial" data-role="Turns the regulated motion into hours, minutes and seconds." aria-label="Dial">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <circle cx="60" cy="60" r="44" fill="none" stroke="var(--brass-hairline)" stroke-width="0.8" />
+                <line x1="60" y1="16" x2="60" y2="26" stroke="var(--kd-text)" stroke-width="2" />
+                <line x1="60" y1="94" x2="60" y2="104" stroke="var(--kd-text)" stroke-width="2" />
+                <line x1="16" y1="60" x2="26" y2="60" stroke="var(--kd-text)" stroke-width="2" />
+                <line x1="94" y1="60" x2="104" y2="60" stroke="var(--kd-text)" stroke-width="2" />
+                <text x="60" y="50" text-anchor="middle" font-family="Marcellus" font-size="12" fill="var(--kd-text)">XII</text>
+                <line x1="60" y1="60" x2="60" y2="36" stroke="var(--steel)" stroke-width="2" />
+                <line x1="60" y1="60" x2="78" y2="68" stroke="var(--steel)" stroke-width="1.4" />
+                <circle cx="60" cy="60" r="3" fill="var(--kd-accent)" />
+              </svg>
+              <span class="layer-code spec">05</span>
+            </button>
+          </div>
+          <div class="movement-aside">
+            <div class="callout" id="movement-callout" aria-live="polite">
+              <p class="engrave muted">Layer</p>
+              <p class="callout-name" id="callout-name">Mainspring barrel</p>
+              <p class="prose" id="callout-role">Stores 42 hours of energy in one coiled spring.</p>
+            </div>
+            <div class="balance-box" id="balance-box" hidden>
+              <p class="engrave muted">Balance inset</p>
+              <svg class="balance-inset" viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="80" cy="80" r="70" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <g class="balance-wheel">
+                  <circle cx="80" cy="80" r="52" fill="none" stroke="var(--steel)" stroke-width="3" />
+                  <line x1="80" y1="28" x2="80" y2="132" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="28" y1="80" x2="132" y2="80" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="43" y1="43" x2="117" y2="117" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="117" y1="43" x2="43" y2="117" stroke="var(--steel)" stroke-width="1.6" />
+                </g>
+                <circle cx="80" cy="80" r="6" fill="var(--ruby)" />
+              </svg>
+              <p class="spec muted" id="balance-note">Oscillation follows the timing rate below.</p>
+            </div>
+            <button type="button" class="more-layers" id="more-layers" aria-expanded="false" aria-controls="movement-stack">More layers</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col" style="margin-top: 16px">
+        <section id="timing" class="plate" data-component="CMP-06 // TIMING_REGULATION" aria-label="Timing regulation">
+          <div class="plate-head">
+            <p class="engrave muted">Regulation bench</p>
+            <h2 class="title">Timing regulation</h2>
+          </div>
+          <div class="timing-body">
+            <div class="timing-controls">
+              <div class="field">
+                <div class="field-head">
+                  <label class="engrave" for="rate">Rate</label>
+                  <output class="spec" id="rate-value" for="rate">+0 s/d</output>
+                </div>
+                <input type="range" id="rate" min="-30" max="30" step="1" value="0" aria-valuetext="0 seconds per day" />
+                <div class="ticks spec muted" aria-hidden="true"><span>&minus;30</span><span>0</span><span>+30</span></div>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label class="engrave" for="beat">Beat error</label>
+                  <output class="spec" id="beat-value" for="beat">0.0 ms</output>
+                </div>
+                <input type="range" id="beat" min="0" max="2" step="0.1" value="0.2" aria-valuetext="0.2 milliseconds" />
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label class="engrave" for="amplitude">Amplitude</label>
+                  <output class="spec" id="amplitude-value" for="amplitude">270&deg;</output>
+                </div>
+                <input type="range" id="amplitude" min="180" max="330" step="5" value="270" aria-valuetext="270 degrees" />
+              </div>
+              <p class="tolerance" id="tolerance-word" data-state="within">WITHIN TOLERANCE</p>
+            </div>
+            <div class="timing-visual">
+              <svg class="timing-balance" viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="80" cy="80" r="70" fill="none" stroke="var(--kd-border)" stroke-width="1" />
+                <circle cx="80" cy="80" r="64" fill="none" stroke="var(--guilloche)" stroke-width="1" />
+                <g class="balance-wheel">
+                  <circle cx="80" cy="80" r="50" fill="none" stroke="var(--steel)" stroke-width="3" />
+                  <line x1="80" y1="30" x2="80" y2="130" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="30" y1="80" x2="130" y2="80" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="45" y1="45" x2="115" y2="115" stroke="var(--steel)" stroke-width="1.6" />
+                  <line x1="115" y1="45" x2="45" y2="115" stroke="var(--steel)" stroke-width="1.6" />
+                </g>
+                <circle cx="80" cy="80" r="6" fill="var(--ruby)" />
+              </svg>
+              <svg class="trace" viewBox="0 0 240 60" role="img" aria-label="Timing trace drawn from the rate, beat error and amplitude">
+                <polyline id="trace-line" points="" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section id="parts" class="plate" data-component="CMP-07 // PARTS_CATALOGUE" aria-label="Parts catalogue">
+          <div class="plate-head">
+            <p class="engrave muted">The drawers</p>
+            <h2 class="title">Parts catalogue</h2>
+            <div class="filter-set" role="group" aria-label="Availability filter">
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-btn" data-filter="stock" aria-pressed="false">In stock</button>
+              <button type="button" class="filter-btn" data-filter="order" aria-pressed="false">On order</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="parts-table">
+              <caption class="visually-hidden">Parts held by the atelier with code, price and availability</caption>
+              <thead>
+                <tr><th scope="col">Code</th><th scope="col">Part</th><th scope="col">Price</th><th scope="col">Availability</th><th scope="col"><span class="visually-hidden">Select</span></th></tr>
+              </thead>
+              <tbody id="parts-body">
+                <tr data-availability="stock">
+                  <td class="spec">MV-01</td><td>Mainspring barrel</td><td class="spec">CHF 180</td><td class="spec">In stock</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-01 &middot; Mainspring barrel &middot; CHF 180 &middot; In stock. Fits calibers 1874 and 1881.">View</button></td>
+                </tr>
+                <tr data-availability="stock">
+                  <td class="spec">MV-02</td><td>Going train wheel</td><td class="spec">CHF 120</td><td class="spec">In stock</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-02 &middot; Going train wheel &middot; CHF 120 &middot; In stock. Supplied as a matched pair.">View</button></td>
+                </tr>
+                <tr data-availability="order">
+                  <td class="spec">MV-03</td><td>Pallet fork</td><td class="spec">CHF 260</td><td class="spec">On order</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-03 &middot; Pallet fork &middot; CHF 260 &middot; On order. Two weeks from the escapement workshop.">View</button></td>
+                </tr>
+                <tr data-availability="stock">
+                  <td class="spec">MV-04</td><td>Balance wheel</td><td class="spec">CHF 340</td><td class="spec">In stock</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-04 &middot; Balance wheel &middot; CHF 340 &middot; In stock. Matched to the hairspring below.">View</button></td>
+                </tr>
+                <tr data-availability="order">
+                  <td class="spec">MV-05</td><td>Hairspring</td><td class="spec">CHF 90</td><td class="spec">On order</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-05 &middot; Hairspring &middot; CHF 90 &middot; On order. Adjusted to the balance on fitting.">View</button></td>
+                </tr>
+                <tr data-availability="stock">
+                  <td class="spec">MV-06</td><td>Sapphire crystal</td><td class="spec">CHF 150</td><td class="spec">In stock</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-06 &middot; Sapphire crystal &middot; CHF 150 &middot; In stock. Domed, 38.5 mm.">View</button></td>
+                </tr>
+                <tr data-availability="stock">
+                  <td class="spec">MV-07</td><td>Crown &amp; stem</td><td class="spec">CHF 110</td><td class="spec">In stock</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-07 &middot; Crown &amp; stem &middot; CHF 110 &middot; In stock. Signed crown, three positions.">View</button></td>
+                </tr>
+                <tr data-availability="order">
+                  <td class="spec">MV-08</td><td>Hand set, blued</td><td class="spec">CHF 75</td><td class="spec">On order</td>
+                  <td><button type="button" class="row-select" aria-pressed="false" data-detail="MV-08 &middot; Hand set, blued &middot; CHF 75 &middot; On order. Heat-blued steel, fitted on request.">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="part-detail spec muted" id="part-detail" aria-live="polite">Select a part to see its note.</p>
+        </section>
+      </div>
+
+      <div class="two-col" style="margin-top: 16px">
+        <section id="service" class="plate" data-component="CMP-08 // SERVICE_TICKET_FORM" aria-label="Service ticket form">
+          <div class="plate-head">
+            <p class="engrave muted">The counter</p>
+            <h2 class="title">Service ticket</h2>
+          </div>
+          <form id="ticket-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label class="engrave" for="customer">Customer</label>
+                <input type="text" id="customer" name="customer" autocomplete="off" aria-describedby="ticket-error" />
+              </div>
+              <div class="field">
+                <label class="engrave" for="watch-model">Watch model</label>
+                <select id="watch-model" name="watch-model">
+                  <option value="Sector 38.5 mm">Sector 38.5 mm</option>
+                  <option value="Railway 36 mm">Railway 36 mm</option>
+                  <option value="Breguet 40 mm">Breguet 40 mm</option>
+                  <option value="Bauhaus 34 mm">Bauhaus 34 mm</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="engrave" for="issue">Issue</label>
+                <select id="issue" name="issue" aria-describedby="ticket-error">
+                  <option value="">Select an issue&hellip;</option>
+                  <option value="full">Full service</option>
+                  <option value="rate">Running fast or slow</option>
+                  <option value="date">Date not advancing</option>
+                  <option value="water">Water ingress</option>
+                  <option value="crystal">Crystal replacement</option>
+                </select>
+              </div>
+              <div class="field">
+                <p class="engrave" id="estimate-label">Estimate</p>
+                <p class="spec" id="estimate" aria-labelledby="estimate-label">CHF 0 &middot; select an issue</p>
+              </div>
+              <div class="field field-wide">
+                <label class="engrave" for="notes">Notes</label>
+                <textarea id="notes" name="notes" rows="2" placeholder="What happened to the watch?"></textarea>
+              </div>
+            </div>
+            <p class="error" id="ticket-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="cta" id="book-service">BOOK SERVICE</button>
+              <button type="button" class="secondary" id="clear-ticket">CLEAR TICKET</button>
+            </div>
+            <div class="confirm-row" id="clear-row" aria-live="polite" hidden>
+              <p class="confirm-copy">CLEAR TICKET: the draft and estimate are discarded. Confirm to reset the form.</p>
+              <button type="button" class="confirm-destructive" id="confirm-reset">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M7 1 L13 12 H1 Z" fill="none" stroke="var(--kd-accent-alt)" stroke-width="1.4" />
+                  <line x1="7" y1="5" x2="7" y2="8.5" stroke="var(--kd-accent-alt)" stroke-width="1.4" />
+                  <circle cx="7" cy="10.4" r="0.8" fill="var(--kd-accent-alt)" />
+                </svg>
+                CONFIRM RESET
+              </button>
+              <button type="button" class="secondary" id="keep-draft">KEEP DRAFT</button>
+            </div>
+          </form>
+          <div class="tickets">
+            <p class="engrave muted">Filed tickets</p>
+            <h3 class="empty-title" id="tickets-empty">NO TICKETS YET</h3>
+            <p class="prose muted" id="tickets-empty-body">Bring a watch in for service and its ticket will be filed here with an estimate.</p>
+            <ul class="stub-list" id="ticket-stubs"></ul>
+            <p class="visually-hidden" role="status" id="ticket-status"></p>
+          </div>
+        </section>
+
+        <section id="collection" class="plate" data-component="CMP-09 // MODEL_GALLERY" aria-label="Model gallery">
+          <div class="plate-head">
+            <p class="engrave muted">The window</p>
+            <h2 class="title">The collection</h2>
+          </div>
+          <p class="prose muted">Four faces, one caliber. Select a model to redraw the hero dial above - the crown keeps its position.</p>
+          <div class="gallery" id="gallery" style="margin-top: 12px">
+            <button type="button" class="model-card" data-variant="sector" aria-pressed="true">
+              <span class="mini-dial mini-sector" aria-hidden="true"><span>XII</span></span>
+              <span class="model-name">Sector</span>
+              <span class="spec muted">Roman numerals</span>
+            </button>
+            <button type="button" class="model-card" data-variant="railway" aria-pressed="false">
+              <span class="mini-dial mini-railway" aria-hidden="true"><span>12</span></span>
+              <span class="model-name">Railway</span>
+              <span class="spec muted">Minute track</span>
+            </button>
+            <button type="button" class="model-card" data-variant="breguet" aria-pressed="false">
+              <span class="mini-dial mini-breguet" aria-hidden="true"><span>12</span></span>
+              <span class="model-name">Breguet</span>
+              <span class="spec muted">Guilloch&eacute;</span>
+            </button>
+            <button type="button" class="model-card" data-variant="bauhaus" aria-pressed="false">
+              <span class="mini-dial mini-bauhaus" aria-hidden="true"><span>&middot;</span></span>
+              <span class="model-name">Bauhaus</span>
+              <span class="spec muted">Form follows</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="atelier-foot">
+      <p class="engrave muted">Maison Vautrin &middot; Gen&egrave;ve</p>
+      <p class="spec muted">A simulated atelier - no real watch was serviced. <a href="#top">Back to the top</a></p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const pad = (n) => String(n).padStart(2, '0');
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const state = {
+        crown: 0,
+        dateShift: 0,
+        minuteShift: 0,
+        pinned: false,
+        tickets: 0,
+        variant: 'sector',
+      };
+
+      // ── The hero dial ──────────────────────────────────────────
+      const dial = $('hero-dial');
+      const hourHand = $('hour-hand');
+      const minuteHand = $('minute-hand');
+      const secondHand = $('second-hand');
+      const dateText = $('date-text');
+      const dateReadout = $('date-readout');
+      const hourReadout = $('hour-readout');
+      const minuteReadout = $('minute-readout');
+      const heroModel = $('hero-model');
+      const crownInstruction = $('crown-instruction');
+      const segments = [0, 1, 2].map((i) => $('crown-seg-' + i));
+      const stepperDate = $('stepper-date');
+      const stepperHands = $('stepper-hands');
+      const dialCaption = $('dial-caption');
+
+      const INSTRUCTIONS = [
+        'Crown in, winding: the mainspring is charged and the watch runs on live time.',
+        'Crown to date: step the date aperture. The seconds hand is held.',
+        'Crown to hands: set the hour and minute. The seconds hand is held.',
+      ];
+      const CAPTIONS = [
+        'The seconds hand steps with the live time.',
+        'Setting the date. The seconds hand is held.',
+        'Setting the hands. The seconds hand is held.',
+      ];
+
+      function displayDate(now) {
+        const date = new Date(now);
+        date.setDate(date.getDate() + state.dateShift);
+        return date;
+      }
+      function displayTime(now) {
+        const time = new Date(now);
+        time.setMinutes(time.getMinutes() + state.minuteShift);
+        if (state.crown === 2) time.setSeconds(0, 0);
+        return time;
+      }
+
+      function setDialLabel(now) {
+        const date = displayDate(now);
+        const time = displayTime(now);
+        const hours12 = ((time.getHours() + 11) % 12) + 1;
+        const meridiem = time.getHours() < 12 ? 'AM' : 'PM';
+        dial.setAttribute(
+          'aria-label',
+          'Watch face showing ' + hours12 + ':' + pad(time.getMinutes()) + ' ' + meridiem +
+            ' and the date ' + date.getDate() + ' ' + MONTHS[date.getMonth()] + ' ' + date.getFullYear(),
+        );
+      }
+
+      function renderHands(now, freezeSeconds) {
+        const time = displayTime(now);
+        const seconds = time.getSeconds();
+        const minutes = time.getMinutes() + seconds / 60;
+        const hours = (time.getHours() % 12) + minutes / 60;
+        hourHand.style.transform = 'rotate(' + (hours * 30).toFixed(2) + 'deg)';
+        minuteHand.style.transform = 'rotate(' + (minutes * 6).toFixed(2) + 'deg)';
+        if (!freezeSeconds) secondHand.style.transform = 'rotate(' + (seconds * 6).toFixed(2) + 'deg)';
+        hourReadout.textContent = pad(((time.getHours() + 11) % 12) + 1);
+        minuteReadout.textContent = pad(time.getMinutes());
+      }
+
+      function renderDate(now) {
+        const date = displayDate(now);
+        dateText.textContent = pad(date.getDate());
+        dateReadout.textContent = pad(date.getDate()) + ' ' + MONTHS[date.getMonth()];
+      }
+
+      function render(now) {
+        const freeze = state.crown !== 0;
+        renderHands(now, freeze);
+        renderDate(now);
+        setDialLabel(now);
+      }
+
+      function tick() {
+        render(new Date());
+      }
+
+      function setCrown(position) {
+        state.crown = position;
+        segments.forEach((button, i) => button.setAttribute('aria-pressed', String(i === position)));
+        crownInstruction.textContent = INSTRUCTIONS[position];
+        dialCaption.textContent = CAPTIONS[position];
+        stepperDate.hidden = position !== 1;
+        stepperHands.hidden = position !== 2;
+        if (position === 0) {
+          state.dateShift = 0;
+          state.minuteShift = 0;
+        }
+        render(new Date());
+      }
+      segments.forEach((button, i) => button.addEventListener('click', () => setCrown(i)));
+
+      $('date-prev').addEventListener('click', () => { state.dateShift -= 1; render(new Date()); });
+      $('date-next').addEventListener('click', () => { state.dateShift += 1; render(new Date()); });
+      $('hour-prev').addEventListener('click', () => { state.minuteShift -= 60; render(new Date()); });
+      $('hour-next').addEventListener('click', () => { state.minuteShift += 60; render(new Date()); });
+      $('minute-prev').addEventListener('click', () => { state.minuteShift -= 1; render(new Date()); });
+      $('minute-next').addEventListener('click', () => { state.minuteShift += 1; render(new Date()); });
+
+      window.setInterval(tick, 1000);
+      render(new Date());
+
+      // ── Exploded movement inspection ──────────────────────────
+      const stack = $('movement-stack');
+      const layers = Array.from(document.querySelectorAll('.layer'));
+      const calloutName = $('callout-name');
+      const calloutRole = $('callout-role');
+      const balanceBox = $('balance-box');
+      const balanceLayer = layers.find((layer) => layer.dataset.part === 'Balance wheel');
+
+      function describe(layer) {
+        calloutName.textContent = layer.dataset.part;
+        calloutRole.textContent = layer.dataset.role;
+      }
+      layers.forEach((layer) => {
+        layer.addEventListener('mouseenter', () => describe(layer));
+        layer.addEventListener('focus', () => describe(layer));
+        layer.addEventListener('click', () => {
+          if (layer !== balanceLayer) return;
+          state.pinned = !state.pinned;
+          layer.setAttribute('aria-pressed', String(state.pinned));
+          balanceBox.hidden = !state.pinned;
+          stack.setAttribute('data-pinned', String(state.pinned));
+          if (state.pinned) describe(layer);
+        });
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !state.pinned) return;
+        event.preventDefault();
+        state.pinned = false;
+        balanceLayer.setAttribute('aria-pressed', 'false');
+        balanceBox.hidden = true;
+        stack.setAttribute('data-pinned', 'false');
+        balanceLayer.focus();
+      });
+
+      const moreLayers = $('more-layers');
+      moreLayers.addEventListener('click', () => {
+        const expanded = stack.getAttribute('data-expanded') === 'true';
+        stack.setAttribute('data-expanded', String(!expanded));
+        moreLayers.setAttribute('aria-expanded', String(!expanded));
+        moreLayers.textContent = expanded ? 'More layers' : 'Fewer layers';
+      });
+
+      // ── Timing regulation ──────────────────────────────────────
+      const rate = $('rate');
+      const beat = $('beat');
+      const amplitude = $('amplitude');
+      const rateValue = $('rate-value');
+      const beatValue = $('beat-value');
+      const amplitudeValue = $('amplitude-value');
+      const tolerance = $('tolerance-word');
+      const traceLine = $('trace-line');
+      const signed = (n) => (n > 0 ? '+' + n : String(n));
+
+      function updateTiming() {
+        const r = Number(rate.value);
+        const b = Number(beat.value);
+        const a = Number(amplitude.value);
+        rateValue.textContent = signed(r) + ' s/d';
+        beatValue.textContent = b.toFixed(1) + ' ms';
+        amplitudeValue.textContent = a + '\u00B0';
+        rate.setAttribute('aria-valuetext', signed(r) + ' seconds per day');
+        beat.setAttribute('aria-valuetext', b.toFixed(1) + ' milliseconds');
+        amplitude.setAttribute('aria-valuetext', a + ' degrees');
+        const within = Math.abs(r) <= 10;
+        tolerance.textContent = within ? 'WITHIN TOLERANCE' : 'OUT OF TOLERANCE';
+        tolerance.setAttribute('data-state', within ? 'within' : 'out');
+        document.documentElement.style.setProperty('--osc-duration', Math.max(2.4, 4 - r * 0.03).toFixed(2) + 's');
+        document.documentElement.style.setProperty('--osc-angle', Math.round(a * 0.8) + 'deg');
+        const points = [];
+        for (let x = 0; x <= 240; x += 4) {
+          const phase = (x / 240) * Math.PI * 6;
+          const wobble = Math.sin(phase * (1 + r / 200)) * (a / 330) * 16;
+          const skew = Math.sin((x / 240) * Math.PI * 12 + b) * b * 2;
+          points.push(x + ',' + (30 + wobble + skew).toFixed(1));
+        }
+        traceLine.setAttribute('points', points.join(' '));
+      }
+      [rate, beat, amplitude].forEach((input) => input.addEventListener('input', updateTiming));
+      updateTiming();
+
+      // ── Parts catalogue ────────────────────────────────────────
+      const filterButtons = Array.from(document.querySelectorAll('[data-filter]'));
+      const partRows = Array.from(document.querySelectorAll('#parts-body tr'));
+      filterButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const filter = button.dataset.filter;
+          filterButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+          partRows.forEach((row) => {
+            row.hidden = filter !== 'all' && row.dataset.availability !== filter;
+          });
+        });
+      });
+      const partDetail = $('part-detail');
+      const selectButtons = Array.from(document.querySelectorAll('.row-select'));
+      selectButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          selectButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+          partDetail.textContent = button.dataset.detail;
+        });
+      });
+
+      // ── Service ticket ─────────────────────────────────────────
+      const form = $('ticket-form');
+      const customer = $('customer');
+      const watchModel = $('watch-model');
+      const issue = $('issue');
+      const notes = $('notes');
+      const estimate = $('estimate');
+      const ticketError = $('ticket-error');
+      const stubs = $('ticket-stubs');
+      const emptyTitle = $('tickets-empty');
+      const emptyBody = $('tickets-empty-body');
+      const ticketStatus = $('ticket-status');
+      const clearTicket = $('clear-ticket');
+      const clearRow = $('clear-row');
+      const confirmReset = $('confirm-reset');
+      const keepDraft = $('keep-draft');
+
+      const ESTIMATES = {
+        full: { price: 420, weeks: '4\u20136' },
+        rate: { price: 180, weeks: '2\u20133' },
+        date: { price: 220, weeks: '3\u20134' },
+        water: { price: 360, weeks: '5\u20136' },
+        crystal: { price: 150, weeks: '1\u20132' },
+      };
+
+      function updateEstimate() {
+        const row = ESTIMATES[issue.value];
+        estimate.textContent = row ? 'CHF ' + row.price + ' \u00B7 ' + row.weeks + ' weeks' : 'CHF 0 \u00B7 select an issue';
+      }
+      issue.addEventListener('change', updateEstimate);
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = customer.value.trim();
+        if (!name || !issue.value) {
+          ticketError.textContent = 'TICKET NOT FILED \u2014 add the customer name and select an issue.';
+          ticketError.hidden = false;
+          (name ? issue : customer).focus();
+          return;
+        }
+        ticketError.hidden = true;
+        state.tickets += 1;
+        const number = 'KD-' + String(state.tickets).padStart(4, '0');
+        const row = ESTIMATES[issue.value];
+        const issueLabel = issue.options[issue.selectedIndex].text;
+        const stub = document.createElement('li');
+        stub.className = 'stub';
+        const numberLine = document.createElement('p');
+        numberLine.className = 'stub-number spec';
+        numberLine.textContent = number;
+        const whoLine = document.createElement('p');
+        whoLine.className = 'stub-customer';
+        whoLine.textContent = name + ' \u00B7 ' + watchModel.value;
+        const metaLine = document.createElement('p');
+        metaLine.className = 'stub-meta spec muted';
+        metaLine.textContent = issueLabel + ' \u00B7 CHF ' + row.price + ' \u00B7 ready in ' + row.weeks + ' weeks';
+        stub.append(numberLine, whoLine, metaLine);
+        stubs.prepend(stub);
+        emptyTitle.hidden = true;
+        emptyBody.hidden = true;
+        ticketStatus.textContent = 'Ticket ' + number + ' filed for ' + name + ', estimate CHF ' + row.price + '.';
+        customer.value = '';
+        notes.value = '';
+        issue.value = '';
+        updateEstimate();
+        customer.focus();
+      });
+
+      function closeConfirm(refocus) {
+        clearRow.hidden = true;
+        if (refocus) clearTicket.focus();
+      }
+      clearTicket.addEventListener('click', () => {
+        clearRow.hidden = false;
+        confirmReset.focus();
+      });
+      keepDraft.addEventListener('click', () => closeConfirm(true));
+      confirmReset.addEventListener('click', () => {
+        form.reset();
+        ticketError.hidden = true;
+        updateEstimate();
+        closeConfirm(false);
+        customer.focus();
+        ticketStatus.textContent = 'Ticket draft cleared.';
+      });
+      clearRow.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        closeConfirm(true);
+      });
+
+      // ── Model gallery ──────────────────────────────────────────
+      const cards = Array.from(document.querySelectorAll('.model-card'));
+      const VARIANT_NAMES = { sector: 'Sector', railway: 'Railway', breguet: 'Breguet', bauhaus: 'Bauhaus' };
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          state.variant = card.dataset.variant;
+          dial.setAttribute('data-variant', state.variant);
+          cards.forEach((other) => other.setAttribute('aria-pressed', String(other === card)));
+          heroModel.textContent = VARIANT_NAMES[state.variant] + ' \u00B7 Caliber KD-1874';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

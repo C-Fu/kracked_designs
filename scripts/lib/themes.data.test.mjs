@@ -30,7 +30,7 @@ const themesFile = await loadThemes(root);
 
 test('the shipped themes.json validates against the real manifest', () => {
   assert.doesNotThrow(() => validateThemeFile(themesFile, manifest));
-  assert.equal(Object.keys(themesFile.themes).length, 30);
+  assert.equal(Object.keys(themesFile.themes).length, 31);
 });
 
 test('covers exactly the live folders in manifest order', () => {

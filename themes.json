@@ -647,6 +647,24 @@
           "intensity": 0.08
         }
       }
+    },
+    "watchmaker_ui": {
+      "background": "#f4efe6",
+      "surface": "#fbf8f1",
+      "border": "#8a7a66",
+      "text": "#2b2118",
+      "textMuted": "#6b5d4f",
+      "accent": "#7a5a24",
+      "accentAlt": "#1f3a34",
+      "radius": "0",
+      "fontSans": "\"Cormorant Garamond\", Georgia, serif",
+      "fontMono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "effects": {
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.05
+        }
+      }
     }
   }
 }
