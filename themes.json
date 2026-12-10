@@ -691,6 +691,28 @@
           "intensity": 0.3
         }
       }
+    },
+    "bookshop_ui": {
+      "background": "#f7f1e5",
+      "surface": "#fdf9ef",
+      "border": "#8c7a66",
+      "text": "#2a2018",
+      "textMuted": "#5f5344",
+      "accent": "#6e2730",
+      "accentAlt": "#2f4a3a",
+      "radius": "3px",
+      "fontSans": "Inter, system-ui, sans-serif",
+      "fontMono": "\"Courier Prime\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.06,
+          "vignette": 0.12
+        }
+      }
     }
   }
 }

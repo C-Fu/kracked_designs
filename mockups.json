@@ -1171,6 +1171,39 @@
       "references": [],
       "order": 32,
       "status": "live"
+    },
+    {
+      "id": "bookshop_ui",
+      "folder": "bookshop_ui",
+      "title": "Independent Bookshop",
+      "subtitle": "Indie bookshop storefront: staff-pick hero, genre shelves, typographic book grid with detail panel, live search, basket, events, newsletter and reading list.",
+      "density": "consumer",
+      "tags": [
+        "retail",
+        "books",
+        "editorial",
+        "light",
+        "storefront"
+      ],
+      "palette": [
+        "#F7F1E5",
+        "#FDF9EF",
+        "#6E2730",
+        "#2F4A3A"
+      ],
+      "prompt": "Generate an independent bookshop storefront as one self-contained HTML page: a staff-pick hero, a genre shelf rail, a typographic book grid with a detail panel, live search by title author or ISBN, a basket, an events list, a newsletter signup and a reading list, on warm paper with burgundy and forest-green accents and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Independent Bookshop",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 33,
+      "status": "live"
     }
   ]
 }

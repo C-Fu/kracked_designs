@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Marginalia // Independent Bookshop</title>
+  <meta name="description" content="An independent bookshop storefront: a staff-pick hero, a genre shelf rail, a typographic book grid with a detail panel, live search by title, author or ISBN, a basket, an events list, a newsletter signup and a reading list, on warm paper with burgundy and forest-green accents. A simulated shop with no payment and no backend." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F1E5',
+            card: '#FDF9EF',
+            ink: '#2A2018',
+            taupe: '#8C7A66',
+            burgundy: '#6E2730',
+            forest: '#2F4A3A',
+            foil: '#C7A76A',
+          },
+          fontFamily: {
+            display: ['"Libre Baskerville"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Courier Prime"', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;1,400&family=Inter:wght@400;600&family=Courier+Prime:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #F7F1E5;
+      --kd-surface: #FDF9EF;
+      --kd-border: #8C7A66;
+      --kd-text: #2A2018;
+      --kd-text-muted: #5F5344;
+      --kd-accent: #6E2730;
+      --kd-accent-alt: #2F4A3A;
+      --kd-radius: 3px;
+      --kd-font-sans: Inter, system-ui, sans-serif;
+      --kd-font-mono: "Courier Prime", Consolas, monospace;
+      --kd-font-display: "Libre Baskerville", Georgia, serif;
+      /* In-page non-token colours (documented in the README). */
+      --cover-gold: #C7A76A;
+      --hairline: rgba(140, 122, 102, 0.35);
+      --paper-fibre: rgba(140, 122, 102, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 23px, var(--paper-fibre) 23px 24px),
+        radial-gradient(var(--paper-fibre) 0.5px, transparent 0.5px);
+      background-size: auto, 5px 5px;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    /* ── The four-role type scale: 13 / 16 / 24 / 40, weights 400 + 600 ── */
+    .t-label {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .t-body { font-size: 16px; line-height: 1.5; }
+    .t-heading {
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    .t-display {
+      font-family: var(--kd-font-display);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .muted { color: var(--kd-text-muted); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .w600 { font-weight: 600; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shop { max-width: 1240px; margin: 0 auto; padding: 16px; }
+
+    /* ── Masthead ───────────────────────────────────────────────── */
+    .masthead { padding: 8px 0 16px; border-bottom: 3px double var(--kd-border); }
+    .masthead-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 32px;
+      flex-wrap: wrap;
+    }
+    .wordmark-block { min-width: 0; }
+    .wordmark { margin-top: 4px; }
+    .masthead-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+    .open-pill {
+      display: inline-block;
+      border: 1px solid var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      padding: 0 6px;
+    }
+    .masthead-tools {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* ── Search ─────────────────────────────────────────────────── */
+    .search-wrap { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      padding: 8px 12px;
+    }
+
+    /* ── Tools and buttons ─────────────────────────────────────── */
+    .tool-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tool-link { color: var(--kd-text); text-decoration: underline; text-underline-offset: 4px; padding: 8px 4px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn:hover { border-color: var(--kd-text); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kd-text); border-color: var(--kd-text); }
+    .btn-destructive {
+      border: 2px solid var(--kd-accent-alt);
+      font-weight: 600;
+      background:
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kd-accent-alt) 16%, transparent) 0 6px, transparent 6px 12px),
+        var(--kd-surface);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 0 5px;
+      border-radius: var(--kd-radius);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .warning-icon { flex: 0 0 auto; }
+
+    /* ── Staff-pick hero ───────────────────────────────────────── */
+    .hero {
+      margin-top: 16px;
+      border-top: 1px solid var(--kd-border);
+      border-bottom: 1px solid var(--kd-border);
+      padding: 16px 0;
+    }
+    .hero-stage { display: grid; grid-template-columns: 1fr; gap: 16px; transition: opacity 180ms ease; }
+    .hero-stage.is-fading { opacity: 0.2; }
+    .hero-cover { display: flex; justify-content: center; }
+    .hero-cover .cover { width: 180px; max-width: 60%; }
+    .hero-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .hero-blurb {
+      font-family: var(--kd-font-display);
+      font-style: italic;
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 46ch;
+    }
+    .hero-arrow { color: var(--kd-accent); transform: rotate(-6deg); }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* ── Typographic covers ───────────────────────────────────── */
+    .cover {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      padding: 12px;
+      background: var(--cover-bg, var(--kd-accent));
+      color: var(--cover-ink, var(--kd-background));
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--kd-border) 45%, transparent);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in srgb, var(--cover-ink, var(--kd-background)) 6%, transparent) 7px 8px);
+      pointer-events: none;
+    }
+    .cover-rule { display: block; height: 2px; width: 48%; background: var(--cover-foil, var(--cover-gold)); }
+    .cover-title { font-family: var(--kd-font-display); font-size: 16px; line-height: 1.2; }
+    .cover-author {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .cover-mark {
+      font-family: var(--kd-font-display);
+      font-size: 16px;
+      align-self: flex-end;
+      color: var(--cover-foil, var(--cover-gold));
+    }
+    .cover-hero { width: 100%; max-width: 220px; }
+    .cover-hero .cover-title { font-size: 24px; }
+    .cover-large { width: 140px; max-width: 100%; }
+
+    /* ── Shelf navigation ─────────────────────────────────────── */
+    .shop-main { margin-top: 24px; }
+    .shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .shelf-nav { border-bottom: 1px solid var(--kd-border); padding-bottom: 8px; }
+    .shelf-tabs { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .shelf-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--kd-radius);
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .shelf-tab[aria-selected="true"] { color: var(--kd-text); background: var(--kd-surface); border-color: var(--kd-border); }
+    .shelf-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 2px;
+      height: 2px;
+      background: var(--kd-accent);
+    }
+    .shelf-count { color: var(--kd-text-muted); }
+
+    /* ── Book wall: grid + detail panel ──────────────────────── */
+    .book-wall { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 16px; }
+    .book-grid-section { min-width: 0; }
+    .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .book-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      padding: 8px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      text-align: left;
+      color: var(--kd-text);
+      transition: border-color 150ms ease;
+    }
+    .book-card:hover { border-color: var(--kd-text); }
+    .book-card:hover .cover {
+      transform: rotate(-2deg) translateY(-2px);
+      box-shadow: 5px 6px 0 0 color-mix(in srgb, var(--kd-border) 55%, transparent);
+    }
+    .book-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .book-title { font-family: var(--kd-font-display); overflow-wrap: anywhere; }
+    .book-author { overflow-wrap: anywhere; }
+    .book-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .book-price { color: var(--kd-accent); }
+    .stock-pill {
+      border: 1px solid var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      padding: 0 6px;
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stock-back { border-color: var(--kd-text-muted); color: var(--kd-text-muted); }
+    .book-badge {
+      align-self: flex-start;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      border-radius: var(--kd-radius);
+      padding: 0 6px;
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .detail-panel {
+      min-width: 0;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .detail-cover { margin: 16px 0 8px; }
+    .detail-synopsis { margin: 8px 0 16px; }
+    .detail-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 1px dashed var(--kd-border);
+      border-bottom: 1px dashed var(--kd-border);
+      padding: 8px 0;
+      margin: 0 0 16px;
+    }
+    .detail-facts > div { display: flex; justify-content: space-between; gap: 8px; }
+    .detail-facts dt { flex: 0 0 auto; }
+    .detail-facts dd { margin: 0; text-align: right; min-width: 0; }
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .empty-note {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+
+    /* ── Events ──────────────────────────────────────────────── */
+    .events { margin-top: 32px; border-top: 1px solid var(--kd-border); padding-top: 16px; }
+    .event-list { margin-top: 8px; display: flex; flex-direction: column; }
+    .event-row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 12px 0; border-bottom: 1px dashed var(--kd-border); }
+    .event-date { color: var(--kd-accent); }
+    .event-title { font-family: var(--kd-font-display); }
+
+    /* ── Newsletter ──────────────────────────────────────────── */
+    .newsletter {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .newsletter-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .newsletter-form { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .newsletter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .newsletter-input {
+      flex: 1 1 220px;
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      padding: 8px 12px;
+    }
+    .newsletter-input[aria-invalid="true"] { border: 2px solid var(--kd-accent); }
+    .error-text { color: var(--kd-accent); }
+    .success-text { color: var(--kd-accent-alt); }
+
+    /* ── Reading list ───────────────────────────────────────── */
+    .reading-list { margin-top: 32px; border-top: 1px solid var(--kd-border); padding-top: 16px; }
+    .saved-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .saved-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 4px 4px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .saved-chip .t-body { overflow-wrap: anywhere; min-width: 0; }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    .shop-footer {
+      margin-top: 32px;
+      border-top: 3px double var(--kd-border);
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ── Basket ─────────────────────────────────────────────── */
+    .basket-region { min-width: 0; }
+    .basket-panel {
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 16px;
+      z-index: 40;
+      box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--kd-border) 30%, transparent);
+    }
+    .basket-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .basket-lines { display: flex; flex-direction: column; gap: 8px; }
+    .basket-row {
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--kd-border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .basket-row-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .basket-title { overflow-wrap: anywhere; min-width: 0; }
+    .basket-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+    }
+    .qty-btn:hover { background: var(--kd-background); }
+    .qty-out { min-width: 24px; text-align: center; }
+    .remove-confirm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+    .remove-confirm .t-body { flex: 1 1 120px; min-width: 0; }
+    .basket-totals { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .basket-total-row { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--kd-border); padding-top: 8px; }
+    .basket-trigger, .basket-trigger-mobile { white-space: nowrap; }
+    .basket-trigger-mobile { display: none; }
+    .basket-dialog {
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius) var(--kd-radius) 0 0;
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      padding: 16px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      position: fixed;
+      inset: auto 0 0 0;
+      max-height: 92vh;
+      overflow: auto;
+    }
+    .basket-dialog::backdrop { background: color-mix(in srgb, var(--kd-text) 45%, transparent); }
+
+    /* ── Responsive rules ─────────────────────────────────────── */
+    @media (min-width: 720px) {
+      .event-row { grid-template-columns: 180px minmax(0, 1fr) auto; align-items: baseline; gap: 16px; }
+      .newsletter { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+      .basket-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 360px;
+        overflow: auto;
+        border-radius: 0;
+        border-top: 0;
+        border-right: 0;
+        border-bottom: 0;
+        box-shadow: none;
+      }
+    }
+    @media (min-width: 1100px) {
+      .hero-stage { grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 24px; }
+      .hero-cover .cover { width: 100%; max-width: 220px; }
+      .book-wall { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+      .detail-panel { position: sticky; top: 16px; }
+      .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .basket-panel {
+        top: 16px;
+        right: 16px;
+        bottom: auto;
+        max-height: calc(100vh - 32px);
+        width: 360px;
+        border: 1px solid var(--kd-border);
+        border-radius: var(--kd-radius);
+        box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--kd-border) 30%, transparent);
+      }
+    }
+    @media (max-width: 719px) {
+      .masthead-row { flex-direction: column; align-items: flex-start; }
+      .masthead-tools { flex-direction: column; align-items: stretch; }
+      .search-wrap { flex-basis: auto; width: 100%; }
+      .tool-links { justify-content: space-between; }
+      .basket-trigger { display: none; }
+      .basket-trigger-mobile { display: inline-flex; }
+      .basket-panel { display: none !important; }
+      .hero-cover .cover { max-width: 160px; }
+      .shelf-tabs { scroll-snap-type: x mandatory; }
+      .shelf-tab { scroll-snap-align: start; }
+    }
+    @media (max-width: 359px) {
+      .shop { padding: 12px; }
+      .book-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .book-card:hover .cover { transform: none; }
+      .hero-stage.is-fading { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#shelf">Skip to the shelves</a>
+  <p id="shop-status" class="sr-only" aria-live="polite"></p>
+
+  <div class="shop">
+    <header data-component="CMP-01 // SHOP_HEADER" aria-label="Shop header" class="masthead">
+      <div class="masthead-row">
+        <div class="wordmark-block">
+          <p class="t-label muted">Independent booksellers · Est. 1974</p>
+          <h1 class="t-display wordmark">The Marginalia</h1>
+        </div>
+        <div class="masthead-meta">
+          <p class="t-label"><span class="open-pill">Open</span> until 7pm</p>
+          <p class="t-body muted">12 Quill Street, Portland</p>
+          <p class="t-label muted">Mon-Sat 10-19 · Sun 11-17</p>
+        </div>
+      </div>
+      <div class="masthead-tools">
+        <section data-component="CMP-06 // SEARCH_BAR" aria-label="Search bar" class="search-wrap">
+          <label class="t-label" for="search-input">Search the shelves</label>
+          <div class="search-row">
+            <input type="search" id="search-input" class="search-input" placeholder="Title, author or ISBN" autocomplete="off" aria-describedby="search-count" />
+            <button type="button" id="search-clear" class="btn btn-secondary" hidden>Clear</button>
+          </div>
+          <p id="search-count" class="t-label muted" aria-live="polite">12 books on the shelves</p>
+        </section>
+        <div class="tool-links">
+          <a href="#reading-list" class="t-label tool-link">Reading list</a>
+          <button type="button" id="basket-toggle" class="btn btn-secondary basket-trigger" aria-expanded="false" aria-controls="basket-panel">
+            Basket <span class="badge" data-basket-count aria-live="polite">0</span>
+          </button>
+          <button type="button" id="basket-open-mobile" class="btn btn-secondary basket-trigger-mobile" aria-haspopup="dialog">
+            Basket <span class="badge" data-basket-count>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section data-component="CMP-02 // STAFF_PICK_HERO" aria-label="Staff pick hero" class="hero">
+      <div id="hero-stage" class="hero-stage">
+        <div id="hero-cover" class="hero-cover" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="t-label">Staff pick · <span id="hero-index" class="tnum">1 of 3</span></p>
+          <h2 id="hero-title" class="t-heading">The Salt House</h2>
+          <p id="hero-author" class="t-label muted">Mira Ellery</p>
+          <p id="hero-blurb" class="hero-blurb">A staff note will appear here.</p>
+          <svg class="hero-arrow" viewBox="0 0 120 48" width="120" height="48" aria-hidden="true" focusable="false">
+            <path d="M4 36c22 6 52 4 82-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M76 18l14 6-6 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="hero-actions">
+            <button type="button" id="hero-next" class="btn btn-secondary">Next pick</button>
+            <button type="button" id="hero-open" class="btn btn-secondary">Open in the panel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="shelf" class="shop-main">
+      <section data-component="CMP-03 // GENRE_SHELF_NAV" aria-label="Genre shelf nav" class="shelf-nav">
+        <div class="shelf-head">
+          <h2 class="t-heading">The shelves</h2>
+          <p id="shelf-note" class="t-label muted">Browse by section</p>
+        </div>
+        <div id="shelf-tabs" role="tablist" aria-label="Genres" class="shelf-tabs"></div>
+      </section>
+
+      <div class="book-wall">
+        <section data-component="CMP-04 // BOOK_GRID" aria-label="Book grid" class="book-grid-section">
+          <div id="book-grid" class="book-grid" role="tabpanel" aria-labelledby="shelf-tab-all"></div>
+          <div id="grid-empty" class="empty-note" hidden>
+            <p id="grid-empty-title" class="t-body">No books found.</p>
+            <p id="grid-empty-copy" class="t-label muted">Try another title, author, or ISBN, or browse all shelves.</p>
+          </div>
+        </section>
+
+        <aside data-component="CMP-05 // BOOK_DETAIL_PANEL" aria-label="Book detail panel" class="detail-panel">
+          <div id="detail-empty" class="empty-note">
+            <p class="t-body">Nothing on the desk yet.</p>
+            <p class="t-label muted">Pick a book from the wall to read its details here.</p>
+          </div>
+          <div id="detail-body" hidden>
+            <div class="detail-head">
+              <h2 id="detail-title" class="t-heading" tabindex="-1">Book</h2>
+              <button type="button" id="detail-close" class="btn btn-secondary" aria-label="Close the detail panel">Close</button>
+            </div>
+            <div id="detail-cover" class="detail-cover" aria-hidden="true"></div>
+            <p id="detail-author" class="t-label muted">Author</p>
+            <p id="detail-synopsis" class="detail-synopsis">Synopsis</p>
+            <dl class="detail-facts">
+              <div><dt class="t-label muted">ISBN</dt><dd id="detail-isbn" class="t-label tnum">-</dd></div>
+              <div><dt class="t-label muted">Stock</dt><dd id="detail-stock" class="t-label">-</dd></div>
+              <div><dt class="t-label muted">Price</dt><dd id="detail-price" class="t-label tnum">-</dd></div>
+            </dl>
+            <div class="detail-actions">
+              <button type="button" id="detail-add" class="btn btn-primary">Add to basket</button>
+              <button type="button" id="detail-save" class="btn btn-secondary" aria-pressed="false">Save to reading list</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <section data-component="CMP-08 // EVENTS_LIST" aria-label="Events list" class="events">
+      <div class="shelf-head">
+        <h2 class="t-heading">In the shop this month</h2>
+        <p class="t-label muted">Free · doors 6:45pm</p>
+      </div>
+      <ol class="event-list">
+        <li class="event-row">
+          <p class="t-label tnum event-date">Fri 12 Dec · 7pm</p>
+          <p class="t-body event-title">Reading: Mira Ellery on The Salt House</p>
+          <p class="t-label muted">Upstairs room · 18 seats</p>
+        </li>
+        <li class="event-row">
+          <p class="t-label tnum event-date">Tue 16 Dec · 6:30pm</p>
+          <p class="t-body event-title">Poetry night: Esi Aboah and Hana Mori</p>
+          <p class="t-label muted">Main floor · bring a cushion</p>
+        </li>
+        <li class="event-row">
+          <p class="t-label tnum event-date">Sat 20 Dec · 11am</p>
+          <p class="t-body event-title">Moon Moth story hour for small readers</p>
+          <p class="t-label muted">Children's corner · ages 4-8</p>
+        </li>
+        <li class="event-row">
+          <p class="t-label tnum event-date">Wed 24 Dec · 4pm</p>
+          <p class="t-body event-title">Winter solstice window-lit reading</p>
+          <p class="t-label muted">Front window · short pieces, hot cider</p>
+        </li>
+      </ol>
+    </section>
+
+    <section data-component="CMP-09 // NEWSLETTER_SIGNUP" aria-label="Newsletter signup" class="newsletter">
+      <div class="newsletter-copy">
+        <h2 class="t-heading">The Friday letter</h2>
+        <p class="t-body muted">One note a week: new arrivals, staff picks and the odd margin scribble.</p>
+      </div>
+      <form id="newsletter-form" class="newsletter-form" novalidate>
+        <label class="t-label" for="newsletter-email">Email address</label>
+        <div class="newsletter-row">
+          <input id="newsletter-email" class="newsletter-input" type="email" name="email" autocomplete="email" aria-describedby="newsletter-hint newsletter-error" />
+          <button type="submit" class="btn btn-secondary">Sign up</button>
+        </div>
+        <p id="newsletter-hint" class="t-label muted">One letter a week. No sharing, no noise.</p>
+        <p id="newsletter-error" class="t-label error-text" hidden>That email looks off. Check the address and try again.</p>
+        <p id="newsletter-success" class="t-body success-text" aria-live="polite" hidden></p>
+      </form>
+    </section>
+
+    <section id="reading-list" data-component="CMP-10 // READING_LIST" aria-label="Reading list" class="reading-list">
+      <div class="shelf-head">
+        <h2 class="t-heading">Your reading list</h2>
+        <p class="t-label muted">Saved for later</p>
+      </div>
+      <div id="reading-list-items" class="saved-strip"></div>
+    </section>
+
+    <footer class="shop-footer">
+      <p class="t-label muted">The Marginalia · 12 Quill Street, Portland · All books are fictional, all shelves are real.</p>
+      <p class="t-label muted">A design study - no real-world accuracy claimed.</p>
+    </footer>
+  </div>
+
+  <aside data-component="CMP-07 // BASKET" aria-label="Basket" class="basket-region">
+    <div id="basket-panel" class="basket-panel" hidden>
+      <div class="basket-head">
+        <h2 class="t-heading">Your basket</h2>
+        <button type="button" id="basket-close" class="btn btn-secondary">Close</button>
+      </div>
+      <div id="basket-lines" class="basket-lines"></div>
+      <div class="basket-totals">
+        <div class="basket-total-row"><span class="t-label muted">Subtotal</span><span class="t-label tnum" data-basket-subtotal>$0.00</span></div>
+        <p class="t-label muted">Checkout is a demo - no payment is taken and nothing ships.</p>
+        <button type="button" id="basket-checkout" class="btn btn-secondary" disabled>Checkout (demo)</button>
+      </div>
+    </div>
+    <dialog id="basket-dialog" class="basket-dialog" aria-label="Basket">
+      <div class="basket-head">
+        <h2 class="t-heading">Your basket</h2>
+        <button type="button" id="basket-dialog-close" class="btn btn-secondary">Close</button>
+      </div>
+      <div id="basket-lines-mobile" class="basket-lines"></div>
+      <div class="basket-totals">
+        <div class="basket-total-row"><span class="t-label muted">Subtotal</span><span class="t-label tnum" data-basket-subtotal>$0.00</span></div>
+        <p class="t-label muted">Checkout is a demo - no payment is taken and nothing ships.</p>
+        <button type="button" id="basket-checkout-mobile" class="btn btn-secondary" disabled>Checkout (demo)</button>
+      </div>
+    </dialog>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── Data ──────────────────────────────────────────────────────────
+      const BOOKS = [
+        {
+          id: 'the-salt-house', title: 'The Salt House', author: 'Mira Ellery',
+          isbn: '978-1-9161-4401-2', price: 16, genre: 'fiction', stock: 'in', badge: 'Staff pick',
+          synopsis: 'Three sisters return to a weather-beaten house on the tide line to settle an estate - and the argument their mother left unfinished. A slow, salt-bright novel about inheritance.',
+          blurb: 'I read it in two sittings and then walked to the sea. The kind of book that makes a room quieter.',
+        },
+        {
+          id: 'a-field-guide-to-moss', title: 'A Field Guide to Moss', author: 'Toma Windrow',
+          isbn: '978-1-9161-4402-9', price: 22, genre: 'nature', stock: 'in',
+          synopsis: 'A pocket guide to the small green worlds underfoot, with hand-inked plates for forty species and notes on where each one hides.',
+        },
+        {
+          id: 'nightjar', title: 'Nightjar', author: 'Esi Aboah',
+          isbn: '978-1-9161-4403-6', price: 14, genre: 'poetry', stock: 'low', badge: 'Staff pick',
+          synopsis: 'Short, spare poems about birds, grief and the hours between three and four in the morning. Winner of the Quill Prize.',
+          blurb: 'These poems are mostly silence. I keep one taped above my desk.',
+        },
+        {
+          id: 'the-cartographers-wife', title: "The Cartographer's Wife", author: 'Jonah Pell',
+          isbn: '978-1-9161-4404-3', price: 18, genre: 'fiction', stock: 'in',
+          synopsis: "A historical novel told through the margins of a map: a wife corrects her husband's coastlines and, page by page, the record of a marriage.",
+        },
+        {
+          id: 'river-stones', title: 'River Stones', author: 'Hana Mori',
+          isbn: '978-1-9161-4405-0', price: 13, genre: 'poetry', stock: 'back',
+          synopsis: 'Translations of water: forty short pieces written on the banks of the Kamo, each one no longer than a crossing.',
+        },
+        {
+          id: 'birds-of-the-drowned-coast', title: 'Birds of the Drowned Coast', author: 'Ivo Marchetti',
+          isbn: '978-1-9161-4406-7', price: 26, genre: 'nature', stock: 'in', badge: 'Staff pick',
+          synopsis: 'Twelve years of notebook entries from a coastline being rewritten by the tide, drawn and written by an ornithologist who stayed.',
+          blurb: 'The best local nature writing in years - precise, unsentimental and quietly furious.',
+        },
+        {
+          id: 'paper-borough', title: 'Paper Borough', author: 'Annika Sohl',
+          isbn: '978-1-9161-4407-4', price: 20, genre: 'history', stock: 'in',
+          synopsis: 'The rise and demolition of a mill town told through its stationery: ledgers, tickets, posters and the people who printed them.',
+        },
+        {
+          id: 'the-long-tide', title: 'The Long Tide', author: 'Marcus Vane',
+          isbn: '978-1-9161-4408-1', price: 19, genre: 'history', stock: 'in',
+          synopsis: 'A century of flooding on one estuary, and the engineers who kept promising it would not happen again.',
+        },
+        {
+          id: 'fox-at-the-window', title: 'Fox at the Window', author: 'Priya Nand',
+          isbn: '978-1-9161-4409-8', price: 12, genre: 'kids', stock: 'in',
+          synopsis: 'A fox moves into the garden and politely refuses to leave. A picture-book chapter story for early readers, with warm gouache plates.',
+        },
+        {
+          id: 'moon-moth', title: 'Moon Moth', author: 'Priya Nand',
+          isbn: '978-1-9161-4410-4', price: 12, genre: 'kids', stock: 'low',
+          synopsis: 'A moth follows the moon home and meets every night creature on the way. Bedtime reading, gently strange.',
+        },
+        {
+          id: 'the-quiet-engine', title: 'The Quiet Engine', author: 'Sofia Reyes',
+          isbn: '978-1-9161-4411-1', price: 17, genre: 'fiction', stock: 'in',
+          synopsis: 'A mechanic in a fading rail town discovers that the retired locomotive in her yard still keeps time. Magical realism with grease under its nails.',
+        },
+        {
+          id: 'winter-orchard', title: 'Winter Orchard', author: 'Esi Aboah',
+          isbn: '978-1-9161-4412-8', price: 15, genre: 'poetry', stock: 'in',
+          synopsis: 'The follow-up to Nightjar: longer poems, the same ear, an orchard kept through the cold months.',
+        },
+      ];
+
+      const GENRE_ORDER = ['fiction', 'poetry', 'nature', 'history', 'kids'];
+      const GENRE_LABELS = { fiction: 'Fiction', poetry: 'Poetry', nature: 'Nature', history: 'History', kids: 'Kids' };
+      const STOCK_LABELS = { in: 'In stock', low: '2 left', back: 'Backordered' };
+      const STAFF_PICKS = ['the-salt-house', 'nightjar', 'birds-of-the-drowned-coast'];
+      const COVER_PALETTES = [
+        { bg: '#6E2730', ink: '#F7F1E5', foil: '#C7A76A' },
+        { bg: '#2F4A3A', ink: '#F7F1E5', foil: '#C7A76A' },
+        { bg: '#2A2018', ink: '#F7F1E5', foil: '#C7A76A' },
+        { bg: '#C7A76A', ink: '#2A2018', foil: '#6E2730' },
+        { bg: '#5F5344', ink: '#FDF9EF', foil: '#C7A76A' },
+        { bg: '#FDF9EF', ink: '#6E2730', foil: '#2F4A3A' },
+      ];
+
+      // ── State (page memory only) ────────────────────────────────────
+      const state = {
+        genre: 'all',
+        query: '',
+        basket: new Map(),
+        saved: new Set(),
+        pendingRemove: null,
+        heroIndex: 0,
+        detailId: null,
+        detailTrigger: null,
+        basketOpen: false,
+      };
+      const layers = [];
+      let heroTimer = null;
+      let announceTimer = null;
+
+      // ── Helpers ─────────────────────────────────────────────────────
+      const $ = (id) => document.getElementById(id);
+      const money = (value) => '$' + value.toFixed(2);
+      const bookById = (id) => BOOKS.find((book) => book.id === id) || null;
+      function on(target, event, handler) {
+        if (target) target.addEventListener(event, handler);
+      }
+      function pushLayer(name) {
+        const index = layers.indexOf(name);
+        if (index !== -1) layers.splice(index, 1);
+        layers.push(name);
+      }
+      function popLayer(name) {
+        const index = layers.lastIndexOf(name);
+        if (index !== -1) layers.splice(index, 1);
+      }
+      function announce(message) {
+        const el = $('shop-status');
+        if (!el) return;
+        el.textContent = message;
+        if (announceTimer) clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => { el.textContent = ''; announceTimer = null; }, 4000);
+      }
+      function coverPalette(title, genre) {
+        let hash = 0;
+        for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+        const genreIndex = Math.max(0, GENRE_ORDER.indexOf(genre));
+        return COVER_PALETTES[(hash + genreIndex) % COVER_PALETTES.length];
+      }
+      function buildCover(book, extraClass) {
+        const palette = coverPalette(book.title, book.genre);
+        const cover = document.createElement('span');
+        cover.className = 'cover' + (extraClass ? ' ' + extraClass : '');
+        cover.style.setProperty('--cover-bg', palette.bg);
+        cover.style.setProperty('--cover-ink', palette.ink);
+        cover.style.setProperty('--cover-foil', palette.foil);
+        const rule = document.createElement('span');
+        rule.className = 'cover-rule';
+        const title = document.createElement('span');
+        title.className = 'cover-title';
+        title.textContent = book.title;
+        const author = document.createElement('span');
+        author.className = 'cover-author';
+        author.textContent = book.author;
+        const mark = document.createElement('span');
+        mark.className = 'cover-mark';
+        mark.textContent = 'M';
+        cover.append(rule, title, author, mark);
+        return cover;
+      }
+      const matchesSearch = (book) => {
+        const query = state.query.trim().toLowerCase();
+        if (!query) return true;
+        return (
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query) ||
+          book.isbn.toLowerCase().includes(query)
+        );
+      };
+      const matches = (book) =>
+        (state.genre === 'all' || book.genre === state.genre) && matchesSearch(book);
+
+      // ── Shelf navigation ───────────────────────────────────────────
+      const TABS = [{ key: 'all', label: 'All' }, ...GENRE_ORDER.map((key) => ({ key, label: GENRE_LABELS[key] }))];
+
+      function renderShelfTabs() {
+        const list = $('shelf-tabs');
+        if (!list) return;
+        list.textContent = '';
+        for (const tab of TABS) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'shelf-tab';
+          button.id = 'shelf-tab-' + tab.key;
+          button.dataset.genre = tab.key;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-controls', 'book-grid');
+          button.setAttribute('aria-selected', state.genre === tab.key ? 'true' : 'false');
+          button.tabIndex = state.genre === tab.key ? 0 : -1;
+          button.append(document.createTextNode(tab.label + ' '));
+          const count = document.createElement('span');
+          count.className = 'shelf-count tnum';
+          count.dataset.countFor = tab.key;
+          count.textContent = '0';
+          button.append(count);
+          list.append(button);
+        }
+      }
+      function renderShelfCounts() {
+        for (const tab of TABS) {
+          const count =
+            tab.key === 'all'
+              ? BOOKS.filter(matchesSearch).length
+              : BOOKS.filter((book) => book.genre === tab.key && matchesSearch(book)).length;
+          const el = document.querySelector('[data-count-for="' + tab.key + '"]');
+          if (el) el.textContent = String(count);
+        }
+      }
+      function renderShelfNote() {
+        const note = $('shelf-note');
+        if (!note) return;
+        if (state.genre === 'all') {
+          note.textContent = 'Browse by section';
+        } else {
+          const count = BOOKS.filter((book) => book.genre === state.genre && matchesSearch(book)).length;
+          note.textContent = GENRE_LABELS[state.genre] + ' shelf · ' + count + (count === 1 ? ' book' : ' books');
+        }
+      }
+      function selectGenre(genre) {
+        state.genre = genre;
+        for (const tab of document.querySelectorAll('.shelf-tab')) {
+          const active = tab.dataset.genre === genre;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.tabIndex = active ? 0 : -1;
+        }
+        const panel = $('book-grid');
+        if (panel) panel.setAttribute('aria-labelledby', 'shelf-tab-' + genre);
+        renderGrid();
+      }
+      function onTabKeydown(event) {
+        const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+        const tabs = Array.from(document.querySelectorAll('.shelf-tab'));
+        const index = tabs.indexOf(document.activeElement);
+        if (index === -1) return;
+        event.preventDefault();
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        selectGenre(tabs[next].dataset.genre);
+        tabs[next].focus();
+      }
+
+      // ── Grid ──────────────────────────────────────────────────────
+      function renderSearchCount(shown) {
+        const el = $('search-count');
+        if (!el) return;
+        const shelf = state.genre === 'all' ? null : GENRE_LABELS[state.genre];
+        if (!state.query) {
+          el.textContent = shelf
+            ? shown + (shown === 1 ? ' book' : ' books') + ' on the ' + shelf + ' shelf'
+            : BOOKS.length + ' books on the shelves';
+        } else if (shown === 0) {
+          el.textContent = 'No books match.';
+        } else {
+          el.textContent = shown + (shown === 1 ? ' book matches' : ' books match') + ' "' + state.query + '".';
+        }
+      }
+      function renderGrid() {
+        const grid = $('book-grid');
+        if (!grid) return;
+        grid.textContent = '';
+        const shown = BOOKS.filter(matches);
+        for (const book of shown) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'book-card';
+          card.dataset.bookId = book.id;
+          card.dataset.component = 'CMP-04 // BOOK_GRID';
+          card.setAttribute('aria-label', 'Open ' + book.title + ' by ' + book.author);
+          card.append(buildCover(book));
+          if (book.badge) {
+            const badge = document.createElement('span');
+            badge.className = 'book-badge';
+            badge.textContent = book.badge;
+            card.append(badge);
+          }
+          const meta = document.createElement('span');
+          meta.className = 'book-meta';
+          const title = document.createElement('span');
+          title.className = 'book-title t-body';
+          title.textContent = book.title;
+          const author = document.createElement('span');
+          author.className = 'book-author t-label muted';
+          author.textContent = book.author;
+          const foot = document.createElement('span');
+          foot.className = 'book-foot';
+          const price = document.createElement('span');
+          price.className = 'book-price t-label tnum';
+          price.textContent = money(book.price);
+          const stock = document.createElement('span');
+          stock.className = 'stock-pill' + (book.stock === 'back' ? ' stock-back' : '');
+          stock.textContent = STOCK_LABELS[book.stock];
+          foot.append(price, stock);
+          meta.append(title, author, foot);
+          card.append(meta);
+          grid.append(card);
+        }
+        const empty = $('grid-empty');
+        if (empty) empty.hidden = shown.length !== 0;
+        if (shown.length === 0) {
+          const emptyTitle = $('grid-empty-title');
+          const emptyCopy = $('grid-empty-copy');
+          if (emptyTitle) emptyTitle.textContent = state.query ? 'No books found.' : 'This shelf is empty.';
+          if (emptyCopy) {
+            emptyCopy.textContent = state.query
+              ? 'Try another title, author, or ISBN, or browse all shelves.'
+              : 'Try another section - new stock arrives on Fridays.';
+          }
+        }
+        const clear = $('search-clear');
+        if (clear) clear.hidden = state.query.length === 0;
+        renderShelfCounts();
+        renderShelfNote();
+        renderSearchCount(shown.length);
+      }
+
+      // ── Staff pick hero ───────────────────────────────────────────
+      function heroBook() {
+        return bookById(STAFF_PICKS[state.heroIndex]);
+      }
+      function renderHero() {
+        const book = heroBook();
+        if (!book) return;
+        const coverHost = $('hero-cover');
+        if (coverHost) {
+          coverHost.textContent = '';
+          coverHost.append(buildCover(book, 'cover-hero'));
+        }
+        const title = $('hero-title');
+        const author = $('hero-author');
+        const blurb = $('hero-blurb');
+        const index = $('hero-index');
+        if (title) title.textContent = book.title;
+        if (author) author.textContent = book.author;
+        if (blurb) blurb.textContent = book.blurb || book.synopsis;
+        if (index) index.textContent = state.heroIndex + 1 + ' of ' + STAFF_PICKS.length;
+      }
+      function nextHero() {
+        const reduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (heroTimer) {
+          clearTimeout(heroTimer);
+          heroTimer = null;
+        }
+        const stage = $('hero-stage');
+        const swap = () => {
+          state.heroIndex = (state.heroIndex + 1) % STAFF_PICKS.length;
+          renderHero();
+          if (stage) stage.classList.remove('is-fading');
+        };
+        if (reduced || !stage) {
+          swap();
+          return;
+        }
+        stage.classList.add('is-fading');
+        heroTimer = setTimeout(() => {
+          heroTimer = null;
+          swap();
+        }, 180);
+      }
+
+      // ── Detail panel ─────────────────────────────────────────────
+      function syncSaveButton() {
+        const button = $('detail-save');
+        if (!button || !state.detailId) return;
+        const saved = state.saved.has(state.detailId);
+        button.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        button.textContent = saved ? 'Saved to reading list' : 'Save to reading list';
+      }
+      function openDetail(book, trigger) {
+        if (!book) return;
+        state.detailId = book.id;
+        state.detailTrigger = trigger || null;
+        const empty = $('detail-empty');
+        const body = $('detail-body');
+        if (empty) empty.hidden = true;
+        if (body) body.hidden = false;
+        const fields = {
+          'detail-title': book.title,
+          'detail-author': book.author,
+          'detail-synopsis': book.synopsis,
+          'detail-isbn': 'ISBN ' + book.isbn,
+          'detail-stock': STOCK_LABELS[book.stock],
+          'detail-price': money(book.price),
+        };
+        for (const [id, value] of Object.entries(fields)) {
+          const el = $(id);
+          if (el) el.textContent = value;
+        }
+        const coverHost = $('detail-cover');
+        if (coverHost) {
+          coverHost.textContent = '';
+          coverHost.append(buildCover(book, 'cover-large'));
+        }
+        syncSaveButton();
+        pushLayer('detail');
+        const heading = $('detail-title');
+        if (heading) heading.focus();
+      }
+      function closeDetail() {
+        if (!state.detailId) return;
+        const trigger = state.detailTrigger;
+        state.detailId = null;
+        state.detailTrigger = null;
+        const body = $('detail-body');
+        const empty = $('detail-empty');
+        if (body) body.hidden = true;
+        if (empty) empty.hidden = false;
+        popLayer('detail');
+        if (trigger && typeof trigger.focus === 'function') trigger.focus();
+      }
+
+      // ── Basket ────────────────────────────────────────────────────
+      function basketCount() {
+        let count = 0;
+        for (const qty of state.basket.values()) count += qty;
+        return count;
+      }
+      function basketSubtotal() {
+        let total = 0;
+        for (const [id, qty] of state.basket) {
+          const book = bookById(id);
+          if (book) total += book.price * qty;
+        }
+        return total;
+      }
+      function addToBasket(id) {
+        const book = bookById(id);
+        if (!book) return;
+        state.basket.set(id, (state.basket.get(id) || 0) + 1);
+        state.pendingRemove = null;
+        renderBasket();
+        announce('Added ' + book.title + ' to the basket.');
+      }
+      function buildConfirmRow(book) {
+        const box = document.createElement('div');
+        box.className = 'remove-confirm';
+        box.setAttribute('aria-live', 'polite');
+        const ns = 'http://www.w3.org/2000/svg';
+        const icon = document.createElementNS(ns, 'svg');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('width', '20');
+        icon.setAttribute('height', '20');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.setAttribute('focusable', 'false');
+        icon.setAttribute('class', 'warning-icon');
+        const triangle = document.createElementNS(ns, 'path');
+        triangle.setAttribute('d', 'M12 3 23 21H1z');
+        triangle.setAttribute('fill', 'none');
+        triangle.setAttribute('stroke', 'currentColor');
+        triangle.setAttribute('stroke-width', '2');
+        triangle.setAttribute('stroke-linejoin', 'round');
+        const bang = document.createElementNS(ns, 'path');
+        bang.setAttribute('d', 'M12 10v5');
+        bang.setAttribute('stroke', 'currentColor');
+        bang.setAttribute('stroke-width', '2');
+        bang.setAttribute('stroke-linecap', 'round');
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', '12');
+        dot.setAttribute('cy', '18');
+        dot.setAttribute('r', '1.2');
+        dot.setAttribute('fill', 'currentColor');
+        icon.append(triangle, bang, dot);
+        const message = document.createElement('p');
+        message.className = 't-body';
+        message.textContent = 'Remove this book?';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn btn-secondary';
+        cancel.dataset.action = 'cancel';
+        cancel.dataset.bookId = book.id;
+        cancel.textContent = 'Cancel';
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.className = 'btn btn-destructive';
+        confirm.dataset.action = 'confirm';
+        confirm.dataset.bookId = book.id;
+        confirm.textContent = 'Remove';
+        box.append(icon, message, cancel, confirm);
+        return box;
+      }
+      function renderBasketLines(container) {
+        if (!container) return;
+        container.textContent = '';
+        if (state.basket.size === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-note';
+          const title = document.createElement('p');
+          title.className = 't-body';
+          title.textContent = 'Your basket is empty.';
+          const copy = document.createElement('p');
+          copy.className = 't-label muted';
+          copy.textContent = 'Add a book from the shelves to see it here.';
+          empty.append(title, copy);
+          container.append(empty);
+          return;
+        }
+        for (const [id, qty] of state.basket) {
+          const book = bookById(id);
+          if (!book) continue;
+          const row = document.createElement('div');
+          row.className = 'basket-row';
+          const head = document.createElement('div');
+          head.className = 'basket-row-head';
+          const title = document.createElement('p');
+          title.className = 't-body basket-title';
+          title.textContent = book.title;
+          const lineTotal = document.createElement('p');
+          lineTotal.className = 't-label tnum';
+          lineTotal.textContent = money(book.price * qty);
+          head.append(title, lineTotal);
+          const controls = document.createElement('div');
+          controls.className = 'basket-controls';
+          const dec = document.createElement('button');
+          dec.type = 'button';
+          dec.className = 'qty-btn';
+          dec.dataset.action = 'dec';
+          dec.dataset.bookId = id;
+          dec.setAttribute('aria-label', 'Remove one ' + book.title);
+          dec.textContent = '−';
+          const out = document.createElement('span');
+          out.className = 't-label tnum qty-out';
+          out.textContent = String(qty);
+          const inc = document.createElement('button');
+          inc.type = 'button';
+          inc.className = 'qty-btn';
+          inc.dataset.action = 'inc';
+          inc.dataset.bookId = id;
+          inc.setAttribute('aria-label', 'Add one more ' + book.title);
+          inc.textContent = '+';
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn btn-secondary';
+          remove.dataset.action = 'remove';
+          remove.dataset.bookId = id;
+          remove.textContent = 'Remove';
+          controls.append(dec, out, inc, remove);
+          row.append(head, controls);
+          if (state.pendingRemove === id) row.append(buildConfirmRow(book));
+          container.append(row);
+        }
+      }
+      function renderBasket() {
+        const count = String(basketCount());
+        for (const el of document.querySelectorAll('[data-basket-count]')) el.textContent = count;
+        const subtotal = money(basketSubtotal());
+        for (const el of document.querySelectorAll('[data-basket-subtotal]')) el.textContent = subtotal;
+        renderBasketLines($('basket-lines'));
+        renderBasketLines($('basket-lines-mobile'));
+        for (const id of ['basket-checkout', 'basket-checkout-mobile']) {
+          const button = $(id);
+          if (button) button.disabled = basketCount() === 0;
+        }
+      }
+      function focusBasketControl(id, action) {
+        const candidates = Array.from(
+          document.querySelectorAll('[data-action="' + action + '"][data-book-id="' + id + '"]'),
+        );
+        const visible = candidates.find((el) => el.offsetParent !== null);
+        if (visible) visible.focus();
+      }
+      function cancelRemove() {
+        const id = state.pendingRemove;
+        state.pendingRemove = null;
+        renderBasket();
+        if (id) focusBasketControl(id, 'remove');
+      }
+      function confirmRemove() {
+        const id = state.pendingRemove;
+        if (!id) return;
+        const book = bookById(id);
+        state.basket.delete(id);
+        state.pendingRemove = null;
+        renderBasket();
+        if (book) announce(book.title + ' removed from the basket.');
+        const dialog = $('basket-dialog');
+        const closeButton = dialog && dialog.open ? $('basket-dialog-close') : $('basket-close');
+        if (closeButton && closeButton.offsetParent !== null) closeButton.focus();
+      }
+      function onBasketLinesClick(event) {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const id = button.dataset.bookId;
+        const action = button.dataset.action;
+        const book = bookById(id);
+        if (!book) return;
+        if (action === 'inc') {
+          state.basket.set(id, (state.basket.get(id) || 0) + 1);
+          renderBasket();
+          focusBasketControl(id, 'inc');
+        } else if (action === 'dec') {
+          const qty = (state.basket.get(id) || 0) - 1;
+          if (qty <= 0) {
+            state.basket.delete(id);
+            renderBasket();
+            const closeButton = $('basket-close');
+            if (closeButton && closeButton.offsetParent !== null) closeButton.focus();
+          } else {
+            state.basket.set(id, qty);
+            renderBasket();
+            focusBasketControl(id, 'dec');
+          }
+        } else if (action === 'remove') {
+          state.pendingRemove = id;
+          renderBasket();
+          focusBasketControl(id, 'confirm');
+        } else if (action === 'cancel') {
+          cancelRemove();
+        } else if (action === 'confirm') {
+          confirmRemove();
+        }
+      }
+      function setBasketOpen(open) {
+        const panel = $('basket-panel');
+        const trigger = $('basket-toggle');
+        if (!panel || !trigger) return;
+        state.basketOpen = open;
+        panel.hidden = !open;
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          pushLayer('basket');
+          renderBasket();
+        } else {
+          popLayer('basket');
+        }
+      }
+
+      // ── Reading list ─────────────────────────────────────────────
+      function renderReadingList() {
+        const host = $('reading-list-items');
+        if (!host) return;
+        host.textContent = '';
+        if (state.saved.size === 0) {
+          const note = document.createElement('p');
+          note.className = 't-label muted';
+          note.textContent = 'Nothing saved yet - use Save to reading list on any book.';
+          host.append(note);
+          return;
+        }
+        for (const id of state.saved) {
+          const book = bookById(id);
+          if (!book) continue;
+          const chip = document.createElement('div');
+          chip.className = 'saved-chip';
+          const title = document.createElement('span');
+          title.className = 't-body';
+          title.textContent = book.title;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn btn-secondary';
+          remove.dataset.savedRemove = id;
+          remove.setAttribute('aria-label', 'Remove ' + book.title + ' from the reading list');
+          remove.textContent = 'Remove';
+          chip.append(title, remove);
+          host.append(chip);
+        }
+      }
+
+      // ── Wiring ───────────────────────────────────────────────────
+      function init() {
+        renderShelfTabs();
+        renderGrid();
+        renderHero();
+        renderBasket();
+        renderReadingList();
+
+        on($('search-input'), 'input', (event) => {
+          state.query = event.target.value;
+          renderGrid();
+        });
+        on($('search-clear'), 'click', () => {
+          const input = $('search-input');
+          state.query = '';
+          if (input) {
+            input.value = '';
+            input.focus();
+          }
+          renderGrid();
+        });
+        on($('shelf-tabs'), 'click', (event) => {
+          const tab = event.target.closest('.shelf-tab');
+          if (tab) selectGenre(tab.dataset.genre);
+        });
+        on($('shelf-tabs'), 'keydown', onTabKeydown);
+        on($('book-grid'), 'click', (event) => {
+          const card = event.target.closest('[data-book-id]');
+          if (!card) return;
+          openDetail(bookById(card.dataset.bookId), card);
+        });
+        on($('hero-next'), 'click', nextHero);
+        on($('hero-open'), 'click', () => openDetail(heroBook(), $('hero-open')));
+        on($('detail-close'), 'click', closeDetail);
+        on($('detail-add'), 'click', () => { if (state.detailId) addToBasket(state.detailId); });
+        on($('detail-save'), 'click', () => {
+          const id = state.detailId;
+          if (!id) return;
+          const book = bookById(id);
+          if (state.saved.has(id)) state.saved.delete(id);
+          else state.saved.add(id);
+          syncSaveButton();
+          renderReadingList();
+          if (book) {
+            announce(
+              state.saved.has(id)
+                ? book.title + ' saved to the reading list.'
+                : book.title + ' removed from the reading list.',
+            );
+          }
+        });
+        on($('basket-toggle'), 'click', () => setBasketOpen(!state.basketOpen));
+        on($('basket-close'), 'click', () => {
+          setBasketOpen(false);
+          const trigger = $('basket-toggle');
+          if (trigger) trigger.focus();
+        });
+        on($('basket-lines'), 'click', onBasketLinesClick);
+        on($('basket-lines-mobile'), 'click', onBasketLinesClick);
+        for (const id of ['basket-checkout', 'basket-checkout-mobile']) {
+          on($(id), 'click', () => announce('This is a demo checkout - no payment is taken.'));
+        }
+
+        const dialog = $('basket-dialog');
+        const mobileTrigger = $('basket-open-mobile');
+        on(mobileTrigger, 'click', () => {
+          if (!dialog) return;
+          renderBasket();
+          if (typeof dialog.showModal === 'function') dialog.showModal();
+          else dialog.setAttribute('open', '');
+        });
+        on($('basket-dialog-close'), 'click', () => { if (dialog) dialog.close(); });
+        on(dialog, 'close', () => { if (mobileTrigger) mobileTrigger.focus(); });
+
+        on($('reading-list-items'), 'click', (event) => {
+          const button = event.target.closest('button[data-saved-remove]');
+          if (!button) return;
+          state.saved.delete(button.dataset.savedRemove);
+          renderReadingList();
+          syncSaveButton();
+        });
+
+        on($('newsletter-form'), 'submit', (event) => {
+          event.preventDefault();
+          const input = $('newsletter-email');
+          const error = $('newsletter-error');
+          const success = $('newsletter-success');
+          if (!input) return;
+          const value = input.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+          if (!valid) {
+            input.setAttribute('aria-invalid', 'true');
+            if (error) error.hidden = false;
+            if (success) success.hidden = true;
+            input.focus();
+            return;
+          }
+          input.removeAttribute('aria-invalid');
+          if (error) error.hidden = true;
+          if (success) {
+            success.hidden = false;
+            success.textContent = 'Thank you - ' + value + ' is on the list. The next letter goes out Friday.';
+          }
+          event.target.reset();
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape') return;
+          if (state.pendingRemove !== null) {
+            event.preventDefault();
+            cancelRemove();
+            return;
+          }
+          if (dialog && dialog.open) return; // the native dialog handles its own Escape
+          const top = layers[layers.length - 1];
+          if (top === 'basket') {
+            setBasketOpen(false);
+            const trigger = $('basket-toggle');
+            if (trigger) trigger.focus();
+          } else if (top === 'detail') {
+            closeDetail();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

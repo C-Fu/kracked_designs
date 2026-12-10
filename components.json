@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 32,
-    "components": 346,
-    "readmeEntries": 336,
-    "htmlHooks": 123,
-    "matched": 113,
+    "themes": 33,
+    "components": 356,
+    "readmeEntries": 346,
+    "htmlHooks": 133,
+    "matched": 123,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -265,6 +265,14 @@
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "bookshop_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -6990,6 +6998,226 @@
         {
           "kind": "html",
           "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-01",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // SHOP_HEADER"
+      },
+      "name": "Shop header",
+      "description": "The wordmark \"The Marginalia\" (the page's single `h1`), an opened-until pill, the address and hours, plus the basket trigger with its count badge and the reading-list link.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-02",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // STAFF_PICK_HERO"
+      },
+      "name": "Staff pick hero",
+      "description": "A typographic cover, the pick's title and author, an italic staff blurb and a hand-drawn arrow; \"Next pick\" rotates three featured books with a short crossfade (instant under reduced motion) and \"Open in the panel\" sends the pick to the detail panel.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-03",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // GENRE_SHELF_NAV"
+      },
+      "name": "Genre shelf nav",
+      "description": "A tab rail (All, Fiction, Poetry, Nature, History, Kids) with live counts, roving tabindex and arrow-key navigation; selecting a shelf filters the wall and updates the shelf note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-04",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // BOOK_GRID"
+      },
+      "name": "Book grid",
+      "description": "The wall of book cards: a generated cover, title, author, price and a stock pill. Each card is a button named \"Open {title} by {author}\"; every rendered card repeats the identical hook string, while the grid is the only region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-05",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // BOOK_DETAIL_PANEL"
+      },
+      "name": "Book detail panel",
+      "description": "The selected book's cover, synopsis, ISBN, stock, price, \"Add to basket\" (the only filled accent button) and a save toggle; its heading takes focus on open, Escape closes it and focus returns to the card that opened it.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-06",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // SEARCH_BAR"
+      },
+      "name": "Search bar",
+      "description": "A labelled `type=\"search\"` field filtering by title, author or ISBN with a polite result count and a clear button that appears only while a query is active.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-07",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // BASKET"
+      },
+      "name": "Basket",
+      "description": "One region rendered in two presentations: a desktop popover toggled from the masthead (`aria-expanded`) and a mobile `<dialog>` bottom sheet. Lines with quantity steppers, line totals, a subtotal, a demo-only checkout note and an inline removal confirmation.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-08",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // EVENTS_LIST"
+      },
+      "name": "Events list",
+      "description": "Four readings and signings with mono date stamps, titles and room notes.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-09",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // NEWSLETTER_SIGNUP"
+      },
+      "name": "Newsletter signup",
+      "description": "An email field with consent copy, `aria-invalid` plus a described-by error on a bad address, and a polite success message on a good one.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "bookshop_ui#CMP-10",
+      "folder": "bookshop_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // READING_LIST"
+      },
+      "name": "Reading list",
+      "description": "The saved-books strip, fed by the save toggle and drained by per-book remove buttons; an honest empty state when nothing is saved.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "bookshop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "bookshop_ui/index.html"
         }
       ]
     }

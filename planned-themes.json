@@ -2,31 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "bookshop_ui",
-      "title": "Independent Bookshop",
-      "subtitle": "Indie bookshop storefront: staff pick hero, typographic book grid, genre shelves, detail panel and basket.",
-      "density": "consumer",
-      "tags": [
-        "retail",
-        "books",
-        "editorial"
-      ],
-      "palette": [
-        "#F7F1E5",
-        "#4A1F24",
-        "#2F4A3A",
-        "#C7A76A"
-      ],
-      "components": [
-        "STAFF_PICK_HERO",
-        "BOOK_GRID",
-        "GENRE_SHELF_NAV",
-        "BOOK_DETAIL_PANEL",
-        "BASKET"
-      ],
-      "order": 11
-    },
-    {
       "id": "botanical_ui",
       "title": "Plant Care Companion",
       "subtitle": "Plant-care companion: collection grid, care tasks, watering calendar, light conditions and species encyclopedia.",
