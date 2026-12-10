@@ -760,6 +760,34 @@
           "noise": 0.05
         }
       }
+    },
+    "evangelion_ui": {
+      "background": "#000000",
+      "surface": "#0e0e0e",
+      "border": "#7a7a7a",
+      "text": "#f5f1e8",
+      "textMuted": "#a3a3a3",
+      "accent": "#ff6e1e",
+      "accentAlt": "#41bb42",
+      "radius": "0",
+      "fontSans": "Oswald, \"Arial Narrow\", sans-serif",
+      "fontMono": "\"Share Tech Mono\", monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.4,
+          "glow": 0.6,
+          "bloom": 0.3,
+          "curvature": 0.2
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.15
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.4
+        }
+      }
     }
   }
 }

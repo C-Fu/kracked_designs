@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "evangelion_ui",
-      "title": "NERV Command Console",
-      "subtitle": "NERV operations console: MAGI triad, sync ratio, EVA status, umbilical timer, target map and launch sequence.",
-      "density": "enterprise",
-      "tags": [
-        "anime",
-        "mecha",
-        "command"
-      ],
-      "palette": [
-        "#000000",
-        "#0D0D0D",
-        "#FF6E1E",
-        "#41BB42"
-      ],
-      "components": [
-        "ALERT_BANNER",
-        "MAGI_TRIAD",
-        "SYNC_RATIO_GAUGE",
-        "EVA_STATUS_PANEL",
-        "UMBILICAL_POWER_TIMER",
-        "TARGET_MAP"
-      ],
-      "order": 14
-    },
-    {
       "id": "steampunk_ui",
       "title": "Steampunk Instrument Console",
       "subtitle": "Victorian brass-and-copper instrument cabinet: needle gauges, lever bank, rotating gears and engraved plaques.",

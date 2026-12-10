@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NERV Command Console // MAGI</title>
+  <meta name="description" content="A NERV MAGI command console: hazard alert banner with emergency mode, MAGI triad vote, sync-ratio gauge, EVA status, umbilical power countdown, target map, staged launch sequence and command terminal, in black and NERV orange with technical mono annotations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nerv: '#FF6E1E',
+            synch: '#41BB42',
+            ink: '#000000',
+            slab: '#0E0E0E',
+            paper: '#F5F1E8'
+          },
+          fontFamily: {
+            sans: ['Oswald', 'Arial Narrow', 'sans-serif'],
+            mono: ['Share Tech Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ===================================================================== */
+    /* 1. NERV TOKENS                                                        */
+    /* ===================================================================== */
+    :root {
+      --kd-background: #000000;
+      --kd-surface: #0e0e0e;
+      --kd-border: #7a7a7a;
+      --kd-text: #f5f1e8;
+      --kd-text-muted: #a3a3a3;
+      --kd-accent: #ff6e1e;
+      --kd-accent-alt: #41bb42;
+      --kd-radius: 0;
+      --kd-font-sans: Oswald, "Arial Narrow", sans-serif;
+      --kd-font-mono: "Share Tech Mono", monospace;
+      /* Documented non-token: emergency text and stripes only. */
+      --alert: #ff4b3e;
+      /* The four sizes and their line heights. */
+      --fs-micro: 12px;
+      --fs-data: 14px;
+      --fs-title: 20px;
+      --fs-display: 32px;
+      --lh-micro: 1.3;
+      --lh-data: 1.5;
+      --lh-title: 1.2;
+      --lh-display: 1.05;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: var(--fs-data);
+      line-height: var(--lh-data);
+      font-weight: 400;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    h1, h2, h3, p, ul, ol, table { margin: 0; }
+    button, input { font-family: inherit; }
+    [hidden] { display: none !important; }
+
+    /* The four typographic voices - nothing else declares a font-size. */
+    .t-micro { font-family: var(--kd-font-mono); font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
+    .t-data { font-family: var(--kd-font-mono); font-size: var(--fs-data); line-height: var(--lh-data); font-weight: 400; }
+    .t-title { font-family: var(--kd-font-sans); font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .t-display { font-family: var(--kd-font-sans); font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    /* ===================================================================== */
+    /* 2. PAGE SHELL                                                          */
+    /* ===================================================================== */
+    .console { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .banner {
+      position: relative;
+      background: var(--kd-surface);
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .hazard {
+      height: 10px;
+      background: repeating-linear-gradient(45deg, var(--kd-accent) 0 10px, #000 10px 20px);
+    }
+    body.is-emergency .hazard {
+      background-image: repeating-linear-gradient(45deg, var(--alert) 0 10px, #000 10px 20px);
+    }
+    .banner-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 24px;
+      padding: 16px;
+    }
+    .banner-kicker { color: var(--kd-text-muted); }
+    .banner-title { color: var(--kd-text); }
+    .banner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin-left: auto;
+    }
+    .banner-pattern { color: var(--kd-accent); display: flex; gap: 8px; align-items: baseline; }
+    .banner-pattern .jp { color: var(--kd-text-muted); }
+    .mission-clock { color: var(--kd-accent-alt); display: inline-flex; gap: 8px; align-items: baseline; }
+    .blink-dot { animation: kd-blink 1s steps(1, end) infinite; }
+    @keyframes kd-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    body.is-emergency .banner { border-bottom-color: var(--alert); }
+    body.is-emergency .banner-pattern,
+    body.is-emergency .mission-clock { color: var(--alert); }
+
+    /* ===================================================================== */
+    /* 3. THREE-RAIL GRID                                                     */
+    /* ===================================================================== */
+    .grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 300px;
+      gap: 16px;
+      padding: 16px;
+      align-items: start;
+    }
+    .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .panel {
+      position: relative;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      padding: 16px;
+      min-width: 0;
+    }
+    .panel::before,
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .panel::before { top: -1px; left: -1px; border-top: 2px solid var(--kd-accent); border-left: 2px solid var(--kd-accent); }
+    .panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--kd-accent); border-right: 2px solid var(--kd-accent); }
+    body.is-emergency .panel { border-color: rgba(255, 75, 62, .55); }
+    body.is-emergency .panel::before,
+    body.is-emergency .panel::after { border-color: var(--alert); }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .panel-title .jp {
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: var(--fs-micro);
+      font-weight: 400;
+      letter-spacing: .08em;
+      text-transform: none;
+    }
+
+    /* ===================================================================== */
+    /* 4. CONTROLS                                                           */
+    /* ===================================================================== */
+    .btn, .vote-btn, .stage-btn, .blip {
+      min-height: 44px;
+      border: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text);
+      padding: 8px 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-family: var(--kd-font-mono);
+      font-size: var(--fs-micro);
+      line-height: var(--lh-micro);
+    }
+    .btn:hover, .vote-btn:hover, .stage-btn:hover:not(:disabled) { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:disabled, .stage-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--kd-accent); border-color: var(--kd-accent); color: #000; }
+    .btn-primary:hover { background: var(--kd-text); border-color: var(--kd-text); color: #000; }
+    .btn-emergency { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn-emergency[aria-pressed="true"] { background: var(--alert); border-color: var(--alert); color: #000; }
+    .btn-danger {
+      border: 2px solid var(--kd-accent-alt);
+      background-image: repeating-linear-gradient(45deg, rgba(255, 75, 62, .16) 0 6px, transparent 6px 12px);
+      color: var(--kd-text);
+    }
+    .btn-danger:hover { border-color: var(--alert); color: var(--alert); }
+    .warn-glyph { width: 14px; height: 14px; vertical-align: -2px; }
+
+    /* ===================================================================== */
+    /* 5. MAGI TRIAD                                                         */
+    /* ===================================================================== */
+    .magi-unit { padding: 8px 0; border-bottom: 1px dashed rgba(122, 122, 122, .4); }
+    .magi-unit:last-of-type { border-bottom: 0; }
+    .magi-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .magi-name { font-family: var(--kd-font-sans); font-size: var(--fs-data); line-height: var(--lh-data); font-weight: 600; letter-spacing: .06em; }
+    .magi-jp { font-family: var(--kd-font-mono); font-size: var(--fs-micro); line-height: var(--lh-micro); color: var(--kd-text-muted); font-weight: 400; }
+    .magi-bar { height: 10px; border: 1px solid var(--kd-border); background: #000; margin-bottom: 8px; }
+    .magi-bar span { display: block; height: 100%; width: 55%; background: var(--kd-accent); transition: width 300ms linear, background-color 300ms linear; }
+    body.is-emergency .magi-bar span { background: var(--alert) !important; }
+    .vote-btn { width: 100%; text-align: left; }
+    .consensus {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-border);
+      color: var(--kd-accent-alt);
+    }
+    body.is-emergency .consensus { color: var(--alert); border-color: var(--alert); }
+
+    /* ===================================================================== */
+    /* 6. SYNC RATIO                                                         */
+    /* ===================================================================== */
+    .sync-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .sync-arc { width: 180px; max-width: 100%; flex: none; }
+    .sync-readout { display: flex; flex-direction: column; gap: 4px; }
+    .sync-value {
+      font-family: var(--kd-font-sans);
+      font-size: var(--fs-display);
+      line-height: var(--lh-display);
+      font-weight: 600;
+      color: var(--kd-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    body.is-emergency .sync-value { color: var(--alert); }
+    .sync-controls { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .sync-low { border: 1px solid var(--alert); color: var(--alert); padding: 8px; margin-top: 8px; }
+
+    /* ===================================================================== */
+    /* 7. EVA STATUS                                                         */
+    /* ===================================================================== */
+    .vitals { width: 100%; border-collapse: collapse; }
+    .vitals th, .vitals td { text-align: left; padding: 8px 4px; border-bottom: 1px solid rgba(122, 122, 122, .35); vertical-align: middle; }
+    .vitals th { color: var(--kd-text-muted); font-weight: 400; white-space: nowrap; }
+    .vital-bar { display: block; height: 8px; border: 1px solid var(--kd-border); background: #000; }
+    .vital-bar span { display: block; height: 100%; background: var(--kd-accent-alt); }
+    .vitals tr:last-child th, .vitals tr:last-child td { border-bottom: 0; }
+
+    /* ===================================================================== */
+    /* 8. TARGET MAP                                                         */
+    /* ===================================================================== */
+    .map-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--kd-border);
+      overflow: hidden;
+      background: #000;
+    }
+    .hex-field {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255, 110, 30, .16) 0deg 60deg,
+        transparent 60deg 120deg,
+        rgba(65, 187, 66, .12) 120deg 180deg,
+        transparent 180deg 240deg,
+        rgba(255, 110, 30, .10) 240deg 300deg,
+        transparent 300deg 360deg
+      );
+    }
+    .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .blip {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--kd-accent);
+      background: rgba(0, 0, 0, .78);
+      color: var(--kd-accent);
+      padding: 0;
+      font-size: var(--fs-micro);
+      line-height: var(--lh-micro);
+    }
+    .blip[aria-pressed="true"] {
+      background: var(--kd-accent);
+      color: #000;
+      box-shadow: 0 0 0 4px rgba(255, 110, 30, .25);
+    }
+    .map-coords { margin-top: 8px; color: var(--kd-text-muted); }
+
+    /* ===================================================================== */
+    /* 9. UMBILICAL POWER TIMER                                              */
+    /* ===================================================================== */
+    .umbilical-value {
+      font-family: var(--kd-font-sans);
+      font-size: var(--fs-display);
+      line-height: var(--lh-display);
+      font-weight: 600;
+      color: var(--kd-accent-alt);
+      font-variant-numeric: tabular-nums;
+    }
+    .umbilical-value.is-alert { color: var(--alert); }
+    body.is-emergency .umbilical-value { color: var(--alert); }
+    .power-bar { height: 16px; border: 1px solid var(--kd-border); background: #000; margin: 8px 0; }
+    .power-bar span { display: block; height: 100%; width: 100%; background: var(--kd-accent-alt); transition: width 250ms linear; }
+    .power-bar span.is-alert { background: var(--alert); }
+    .umbilical-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .umbilical-status { margin-top: 8px; color: var(--kd-text-muted); }
+
+    /* ===================================================================== */
+    /* 10. LAUNCH SEQUENCE                                                   */
+    /* ===================================================================== */
+    .stage-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .stage-btn.is-done { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .confirm { border: 1px solid var(--kd-border); background: #000; padding: 8px; margin-top: 8px; }
+    .confirm-danger {
+      border: 2px solid var(--kd-accent-alt);
+      background-image: repeating-linear-gradient(45deg, rgba(255, 75, 62, .12) 0 8px, transparent 8px 16px);
+    }
+    .confirm-text { margin-bottom: 8px; }
+    .confirm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .launch-status { margin-top: 8px; color: var(--kd-text-muted); }
+    .launch-abort { margin-top: 8px; width: 100%; }
+
+    /* ===================================================================== */
+    /* 11. EVENT LOG                                                         */
+    /* ===================================================================== */
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .log-item { display: flex; gap: 8px; padding-bottom: 4px; border-bottom: 1px dotted rgba(122, 122, 122, .35); }
+    .log-stamp { color: var(--kd-text-muted); flex: none; font-variant-numeric: tabular-nums; }
+    .log-empty { color: var(--kd-text-muted); }
+
+    /* ===================================================================== */
+    /* 12. COMMAND TERMINAL                                                  */
+    /* ===================================================================== */
+    .terminal-output {
+      height: 168px;
+      overflow-y: auto;
+      border: 1px solid var(--kd-border);
+      background: #000;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .terminal-line { margin: 0; white-space: pre-wrap; word-break: break-word; }
+    .terminal-line.is-prompt { color: var(--kd-accent-alt); }
+    .terminal-form { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; flex-wrap: wrap; }
+    .terminal-form label { flex-basis: 100%; color: var(--kd-text-muted); }
+    .terminal-input {
+      flex: 1;
+      min-width: 0;
+      background: #000;
+      border: 1px solid var(--kd-border);
+      color: var(--kd-text);
+      padding: 8px;
+      font-family: var(--kd-font-mono);
+      font-size: var(--fs-data);
+      line-height: var(--lh-data);
+    }
+    .cmd-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .cmd-table th, .cmd-table td { text-align: left; padding: 4px; border-bottom: 1px solid rgba(122, 122, 122, .35); }
+    .cmd-table th { color: var(--kd-text-muted); font-weight: 400; }
+
+    /* ===================================================================== */
+    /* 13. FOOTER                                                            */
+    /* ===================================================================== */
+    .footer {
+      margin-top: auto;
+      border-top: 1px solid var(--kd-border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      color: var(--kd-text-muted);
+    }
+
+    /* ===================================================================== */
+    /* 14. CRT / GRAIN / ROLL LAYER                                          */
+    /* ===================================================================== */
+    .scan-roll { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+    .scan-roll::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -40%;
+      height: 40%;
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 110, 30, .055) 45%, rgba(245, 241, 232, .035) 55%, transparent 100%);
+      animation: kd-roll 8s linear infinite;
+    }
+    @keyframes kd-roll { from { transform: translateY(0); } to { transform: translateY(350%); } }
+    body.is-emergency .scan-roll::before { animation-duration: 2.5s; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0 1px, transparent 1px 3px);
+    }
+
+    /* ===================================================================== */
+    /* 15. RESPONSIVE                                                        */
+    /* ===================================================================== */
+    @media (max-width: 1099px) and (min-width: 720px) {
+      .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .banner-meta { margin-left: 0; }
+    }
+
+    @media (max-width: 719px) {
+      .grid { display: flex; flex-direction: column; padding: 8px; gap: 8px; }
+      .col { display: contents; }
+      .sec-sync { order: 1; }
+      .sec-eva { order: 2; }
+      .sec-magi { order: 3; }
+      .sec-target { order: 4; }
+      .sec-launch { order: 5; }
+      .sec-umbilical { order: 6; }
+      .sec-log { order: 7; }
+      .sec-terminal { order: 8; }
+      .panel { padding: 8px; }
+      .banner-row { padding: 8px; }
+      .banner-meta { margin-left: 0; width: 100%; }
+      .banner-title { overflow-wrap: anywhere; }
+      .btn, .vote-btn, .stage-btn { width: 100%; min-height: 44px; }
+      .stage-row { grid-template-columns: 1fr; }
+      .confirm-actions { flex-direction: column; }
+      .terminal-input { font-size: 16px; }
+      .vitals td.optional, .cmd-table td.optional { display: none; }
+      .footer { padding: 8px; }
+    }
+
+    /* ===================================================================== */
+    /* 16. REDUCED MOTION                                                    */
+    /* ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .scan-roll::before { animation: none !important; opacity: 0; }
+      .blink-dot { animation: none !important; opacity: .6; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scan-roll" aria-hidden="true"></div>
+
+  <div class="console">
+    <!-- ================= BANNER ================= -->
+    <header class="banner" data-component="CMP-01 // ALERT_BANNER" aria-label="ALERT_BANNER">
+      <div class="hazard" aria-hidden="true"></div>
+      <div class="banner-row">
+        <div>
+          <p class="banner-kicker t-micro">TOKYO-3 // NERV HQ // MAGI SYSTEM</p>
+          <h1 class="banner-title t-display">NERV COMMAND CONSOLE // MAGI</h1>
+        </div>
+        <div class="banner-meta">
+          <p class="banner-pattern t-data">
+            <span id="patternIcon" aria-hidden="true">◆</span>
+            <span id="patternText">PATTERN: BLUE // ANGEL DETECTED</span>
+          </p>
+          <p class="mission-clock t-title">
+            <span class="blink-dot" aria-hidden="true">●</span>
+            <span class="sr-only">Mission clock</span>
+            <span id="missionClock" class="num">00:04:37</span>
+          </p>
+          <button id="emergencyToggle" type="button" class="btn btn-emergency" aria-pressed="false">EMERGENCY MODE 非常事態</button>
+        </div>
+      </div>
+      <div class="hazard" aria-hidden="true"></div>
+    </header>
+
+    <!-- ================= MAIN GRID ================= -->
+    <main class="grid">
+      <!-- LEFT RAIL -->
+      <div class="col col-left">
+        <section class="panel sec-magi" data-component="CMP-02 // MAGI_TRIAD" aria-label="MAGI_TRIAD">
+          <h2 class="panel-title t-title">MAGI TRIAD <span class="jp">三賢者</span></h2>
+
+          <div class="magi-unit">
+            <div class="magi-head">
+              <span class="magi-name">MELCHIOR</span>
+              <span class="magi-jp">メルキオール</span>
+            </div>
+            <div class="magi-bar"><span data-bar="0"></span></div>
+            <button type="button" class="vote-btn" data-unit="0" aria-label="Re-vote MELCHIOR">承認 // APPROVE</button>
+          </div>
+
+          <div class="magi-unit">
+            <div class="magi-head">
+              <span class="magi-name">BALTHASAR</span>
+              <span class="magi-jp">バルタザール</span>
+            </div>
+            <div class="magi-bar"><span data-bar="1"></span></div>
+            <button type="button" class="vote-btn" data-unit="1" aria-label="Re-vote BALTHASAR">承認 // APPROVE</button>
+          </div>
+
+          <div class="magi-unit">
+            <div class="magi-head">
+              <span class="magi-name">CASPER</span>
+              <span class="magi-jp">キャスパー</span>
+            </div>
+            <div class="magi-bar"><span data-bar="2"></span></div>
+            <button type="button" class="vote-btn" data-unit="2" aria-label="Re-vote CASPER">保留 // HOLD</button>
+          </div>
+
+          <p id="consensusLine" class="consensus t-data" role="status">CONSENSUS 2/3 // LAUNCH PERMITTED</p>
+        </section>
+
+        <section class="panel sec-log" data-component="CMP-08 // EVENT_LOG" aria-label="EVENT_LOG">
+          <h2 class="panel-title t-title">EVENT LOG <span class="jp">記録</span></h2>
+          <ol id="eventLog" class="log-list t-data">
+            <li class="log-empty">NO EVENTS LOGGED // ALL SYSTEMS NOMINAL</li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- CENTRE -->
+      <div class="col col-centre">
+        <section class="panel sec-sync" data-component="CMP-03 // SYNC_RATIO_GAUGE" aria-label="SYNC_RATIO_GAUGE">
+          <h2 class="panel-title t-title">SYNC RATIO <span class="jp">同期率</span></h2>
+          <div class="sync-wrap">
+            <svg class="sync-arc" viewBox="0 0 120 70" role="img" aria-label="Sync ratio arc">
+              <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#7a7a7a" stroke-width="6" stroke-linecap="butt"></path>
+              <path id="syncArc" d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#ff6e1e" stroke-width="6" stroke-linecap="butt" stroke-dasharray="123 157"></path>
+              <text x="60" y="52" text-anchor="middle" fill="#a3a3a3" font-family="Share Tech Mono, monospace" font-size="12">SYNC</text>
+            </svg>
+            <div class="sync-readout">
+              <span id="syncValue" class="sync-value num">78.4%</span>
+              <div id="syncMeter" role="meter" aria-label="Sync ratio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78.4" aria-valuetext="78.4 percent" class="t-micro">PILOT LINK NOMINAL</div>
+            </div>
+          </div>
+          <div class="sync-controls">
+            <button id="syncDown" type="button" class="btn">- 5</button>
+            <button id="syncUp" type="button" class="btn">+ 5</button>
+          </div>
+          <p id="syncLow" class="sync-low t-data" hidden>
+            SYNC BELOW THRESHOLD<br>
+            Reconnect the umbilical and re-sync.
+          </p>
+        </section>
+
+        <section class="panel sec-eva" data-component="CMP-04 // EVA_STATUS_PANEL" aria-label="EVA_STATUS_PANEL">
+          <h2 class="panel-title t-title">EVA-01 STATUS <span class="jp">初号機</span></h2>
+          <table class="vitals t-data">
+            <tbody>
+              <tr>
+                <th scope="row">POWER 電力</th>
+                <td><span class="vital-bar"><span style="width: 86%"></span></span></td>
+                <td class="num">86%</td>
+              </tr>
+              <tr>
+                <th scope="row">ARMOR 装甲</th>
+                <td><span class="vital-bar"><span style="width: 72%"></span></span></td>
+                <td class="num">72%</td>
+              </tr>
+              <tr>
+                <th scope="row">AT FIELD ATフィールド</th>
+                <td>
+                  <span class="vital-bar" role="meter" aria-label="AT field" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-valuetext="64 percent">
+                    <span style="width: 64%"></span>
+                  </span>
+                </td>
+                <td class="num">64%</td>
+              </tr>
+              <tr>
+                <th scope="row">WEAPON 武装</th>
+                <td>PROGRESSIVE KNIFE</td>
+                <td class="num optional">READY</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel sec-target" data-component="CMP-06 // TARGET_MAP" aria-label="TARGET_MAP">
+          <h2 class="panel-title t-title">TARGET MAP <span class="jp">目標図</span></h2>
+          <div class="map-wrap">
+            <div class="hex-field" aria-hidden="true"></div>
+            <svg class="map-svg" viewBox="0 0 300 220" role="img" aria-label="Tokyo-3 geofront target map">
+              <circle cx="150" cy="110" r="92" fill="none" stroke="#7a7a7a" stroke-width="1" opacity=".5"></circle>
+              <circle cx="150" cy="110" r="64" fill="none" stroke="#7a7a7a" stroke-width="1" opacity=".4"></circle>
+              <circle cx="150" cy="110" r="36" fill="none" stroke="#7a7a7a" stroke-width="1" opacity=".4"></circle>
+              <line x1="58" y1="110" x2="242" y2="110" stroke="#7a7a7a" stroke-width="1" opacity=".35"></line>
+              <line x1="150" y1="18" x2="150" y2="202" stroke="#7a7a7a" stroke-width="1" opacity=".35"></line>
+              <polyline id="interceptLine" points="150,200 150,118 120,118" fill="none" stroke="#FF6E1E" stroke-width="2" stroke-dasharray="4 4"></polyline>
+              <circle id="interceptDot" cx="120" cy="118" r="5" fill="#41BB42"></circle>
+            </svg>
+            <button type="button" class="blip" data-target="angel-3" aria-pressed="true" aria-label="Angel 03" style="left: 40%; top: 53.6%;">A-3</button>
+            <button type="button" class="blip" data-target="angel-5" aria-pressed="false" aria-label="Angel 05" style="left: 65.3%; top: 34.5%;">A-5</button>
+            <button type="button" class="blip" data-target="shadow" aria-pressed="false" aria-label="Unknown shadow" style="left: 28%; top: 76.4%;">SHD</button>
+          </div>
+          <p id="targetCoords" class="map-coords t-data">TARGET ANGEL-03 // 34.21N 139.06E // RANGE 2.4 KM</p>
+        </section>
+      </div>
+
+      <!-- RIGHT RAIL -->
+      <div class="col col-right">
+        <section class="panel sec-umbilical" data-component="CMP-05 // UMBILICAL_POWER_TIMER" aria-label="UMBILICAL_POWER_TIMER">
+          <h2 class="panel-title t-title">UMBILICAL <span class="jp">電力供給</span></h2>
+          <div id="umbilicalValue" class="umbilical-value num" role="timer" aria-live="off">05:00</div>
+          <div class="power-bar" aria-hidden="true"><span id="umbilicalBar"></span></div>
+          <div class="umbilical-controls">
+            <button id="btnDisconnect" type="button" class="btn">DISCONNECT</button>
+            <button id="btnReconnect" type="button" class="btn">RECONNECT</button>
+            <button id="btnPause" type="button" class="btn" aria-pressed="false">PAUSE</button>
+          </div>
+          <p id="umbilicalStatus" class="umbilical-status t-micro">CABLE: CONNECTED // DRAIN 1X</p>
+        </section>
+
+        <section class="panel sec-launch" data-component="CMP-07 // LAUNCH_SEQUENCE" aria-label="LAUNCH_SEQUENCE">
+          <h2 class="panel-title t-title">LAUNCH SEQUENCE <span class="jp">発進</span></h2>
+          <div class="stage-row">
+            <button id="stagePrep" type="button" class="stage-btn">01 PREP</button>
+            <button id="stageArm" type="button" class="stage-btn" disabled>02 ARM</button>
+            <button id="stageLaunch" type="button" class="stage-btn btn-primary" disabled>03 LAUNCH EVA-01</button>
+          </div>
+
+          <div id="launchConfirm" class="confirm" hidden>
+            <p class="confirm-text t-data">Launch EVA-01?</p>
+            <div class="confirm-actions">
+              <button id="launchCancel" type="button" class="btn">CANCEL</button>
+              <button id="launchGo" type="button" class="btn btn-primary">CONFIRM LAUNCH</button>
+            </div>
+          </div>
+
+          <button id="abortBtn" type="button" class="btn btn-danger launch-abort" disabled>
+            <svg class="warn-glyph" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1 L15 14 H1 Z" fill="none" stroke="#41BB42" stroke-width="1.5"></path>
+              <rect x="7.2" y="5" width="1.6" height="5" fill="#41BB42"></rect>
+              <rect x="7.2" y="11" width="1.6" height="1.6" fill="#41BB42"></rect>
+            </svg>
+            ABORT LAUNCH
+          </button>
+
+          <div id="abortConfirm" class="confirm confirm-danger" hidden>
+            <p class="confirm-text t-data">Staging resets to STANDBY. Abort?</p>
+            <div class="confirm-actions">
+              <button id="abortHold" type="button" class="btn">HOLD</button>
+              <button id="abortGo" type="button" class="btn btn-danger">ABORT</button>
+            </div>
+          </div>
+
+          <p id="launchStatus" class="launch-status t-micro">STAGE: STANDBY</p>
+        </section>
+
+        <section class="panel sec-terminal" data-component="CMP-09 // COMMAND_TERMINAL" aria-label="COMMAND_TERMINAL">
+          <h2 class="panel-title t-title">COMMAND TERMINAL <span class="jp">指令</span></h2>
+          <div id="terminalOutput" class="terminal-output t-data" aria-live="polite">
+            <p class="terminal-line is-prompt">NERV MAGI TERMINAL // READY</p>
+          </div>
+          <form id="terminalForm" class="terminal-form">
+            <label for="terminalInput" class="t-micro">COMMAND</label>
+            <input id="terminalInput" class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="STATUS">
+            <button type="submit" class="btn">RUN</button>
+          </form>
+          <table class="cmd-table t-micro">
+            <thead>
+              <tr><th scope="col">CMD</th><th scope="col">ACTION</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>STATUS</td><td class="optional">SYSTEM SUMMARY</td></tr>
+              <tr><td>SYNC</td><td class="optional">SYNC RATIO</td></tr>
+              <tr><td>LAUNCH</td><td class="optional">LAUNCH CONFIRM (ARMED)</td></tr>
+              <tr><td>HELP</td><td class="optional">COMMAND LIST</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer t-micro">
+      <span>SYS NOMINAL</span>
+      <span>MAGI <span id="footerMagi" class="num">2</span>/3</span>
+      <span>TOKYO-3 ARMAMENT: STANDBY</span>
+      <span>SIMULATION // NO REAL LAUNCH</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      const VOTES = ['HOLD', 'APPROVE', 'DENY'];
+      const VOTE_LABELS = { HOLD: '保留 // HOLD', APPROVE: '承認 // APPROVE', DENY: '否定 // DENY' };
+      const MAGI_NAMES = ['MELCHIOR', 'BALTHASAR', 'CASPER'];
+      const UMBILICAL_MAX = 300;
+      const TERMINAL_MAX = 12;
+      const LOG_MAX = 12;
+
+      const TARGETS = {
+        'angel-3': { label: 'ANGEL-03', x: 120, y: 118, coord: '34.21N 139.06E', range: '2.4 KM' },
+        'angel-5': { label: 'ANGEL-05', x: 196, y: 76, coord: '34.27N 139.11E', range: '6.1 KM' },
+        shadow: { label: 'SHADOW', x: 84, y: 168, coord: '34.15N 138.98E', range: '0.8 KM' }
+      };
+
+      const state = {
+        emergency: false,
+        magi: ['APPROVE', 'APPROVE', 'HOLD'],
+        sync: 78.4,
+        umbilical: UMBILICAL_MAX,
+        umbilicalMode: 'nominal',
+        umbilicalPaused: false,
+        launchStage: 'standby',
+        missionClock: 277,
+        target: 'angel-3'
+      };
+
+      let timerId = null;
+
+      const pad = (n) => String(n).padStart(2, '0');
+
+      function formatClock(total) {
+        const s = Math.max(0, total);
+        return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
+      }
+
+      function formatMmSs(total) {
+        const s = Math.max(0, total);
+        return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* The single interval: mission clock + umbilical drain.               */
+      /* ------------------------------------------------------------------ */
+      function startTimer() {
+        if (timerId !== null) return;
+        timerId = setInterval(tick, 1000);
+      }
+
+      function stopTimer() {
+        if (timerId === null) return;
+        clearInterval(timerId);
+        timerId = null;
+      }
+
+      function tick() {
+        if (state.missionClock > 0) state.missionClock -= 1;
+        if (!state.umbilicalPaused) {
+          if (state.umbilicalMode === 'drain') {
+            state.umbilical = Math.max(0, state.umbilical - 2);
+          } else if (state.umbilicalMode === 'recharge') {
+            state.umbilical = Math.min(UMBILICAL_MAX, state.umbilical + 2);
+            if (state.umbilical === UMBILICAL_MAX) state.umbilicalMode = 'nominal';
+          } else {
+            state.umbilical = Math.max(0, state.umbilical - 1);
+          }
+        }
+        renderClock();
+        renderUmbilical();
+      }
+
+      function renderClock() {
+        const clock = $('missionClock');
+        if (clock) clock.textContent = formatClock(state.missionClock);
+      }
+
+      function renderUmbilical() {
+        const value = $('umbilicalValue');
+        const bar = $('umbilicalBar');
+        const status = $('umbilicalStatus');
+        if (!value || !bar) return;
+        const low = state.umbilical < 60;
+        value.textContent = formatMmSs(state.umbilical);
+        value.classList.toggle('is-alert', low);
+        bar.style.width = (state.umbilical / UMBILICAL_MAX) * 100 + '%';
+        bar.classList.toggle('is-alert', low);
+        if (status) {
+          status.textContent = state.umbilicalPaused
+            ? 'TIMER PAUSED'
+            : state.umbilicalMode === 'drain'
+              ? 'CABLE: DISCONNECTED // DRAIN 2X'
+              : state.umbilicalMode === 'recharge'
+                ? 'CABLE: RECHARGING'
+                : 'CABLE: CONNECTED // DRAIN 1X';
+        }
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Event log (createElement + textContent only, capped).               */
+      /* ------------------------------------------------------------------ */
+      function logEvent(text) {
+        const log = $('eventLog');
+        if (!log) return;
+        const empty = log.querySelector('.log-empty');
+        if (empty) empty.remove();
+        const item = document.createElement('li');
+        item.className = 'log-item';
+        const stamp = document.createElement('span');
+        stamp.className = 'log-stamp';
+        stamp.textContent = formatClock(state.missionClock);
+        const msg = document.createElement('span');
+        msg.textContent = text;
+        item.appendChild(stamp);
+        item.appendChild(msg);
+        log.insertBefore(item, log.firstChild);
+        while (log.children.length > LOG_MAX) log.removeChild(log.lastChild);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* MAGI                                                               */
+      /* ------------------------------------------------------------------ */
+      function approvals() {
+        return state.magi.filter((vote) => vote === 'APPROVE').length;
+      }
+
+      function renderMagi() {
+        const count = approvals();
+        document.querySelectorAll('.vote-btn').forEach((btn) => {
+          const index = Number(btn.dataset.unit);
+          btn.textContent = VOTE_LABELS[state.magi[index]];
+        });
+        document.querySelectorAll('.magi-bar span').forEach((bar) => {
+          const index = Number(bar.dataset.bar);
+          const vote = state.magi[index];
+          bar.style.width = vote === 'APPROVE' ? '100%' : vote === 'HOLD' ? '55%' : '18%';
+          bar.style.backgroundColor = vote === 'DENY' ? 'var(--alert)' : vote === 'APPROVE' ? 'var(--kd-accent-alt)' : 'var(--kd-accent)';
+        });
+        const consensus = $('consensusLine');
+        if (consensus) consensus.textContent = 'CONSENSUS ' + count + '/3 // ' + (count >= 2 ? 'LAUNCH PERMITTED' : 'HOLD');
+        const footer = $('footerMagi');
+        if (footer) footer.textContent = String(count);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Emergency mode (signature)                                         */
+      /* ------------------------------------------------------------------ */
+      function setEmergency(on) {
+        state.emergency = on;
+        document.body.classList.toggle('is-emergency', on);
+        const toggle = $('emergencyToggle');
+        if (toggle) toggle.setAttribute('aria-pressed', String(on));
+        const icon = $('patternIcon');
+        const text = $('patternText');
+        if (icon) icon.textContent = on ? '▲' : '◆';
+        if (text) text.textContent = on ? 'PATTERN: RED // EMERGENCY' : 'PATTERN: BLUE // ANGEL DETECTED';
+        state.magi = on ? ['HOLD', 'HOLD', 'DENY'] : ['APPROVE', 'APPROVE', 'HOLD'];
+        renderMagi();
+        logEvent(on ? 'EMERGENCY MODE ENGAGED // PATTERN RED' : 'EMERGENCY MODE CLEARED // PATTERN BLUE');
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Sync ratio                                                         */
+      /* ------------------------------------------------------------------ */
+      function renderSync() {
+        const meter = $('syncMeter');
+        const value = $('syncValue');
+        const arc = $('syncArc');
+        const low = $('syncLow');
+        const ratio = Math.round(state.sync * 10) / 10;
+        if (value) value.textContent = ratio.toFixed(1) + '%';
+        if (meter) {
+          meter.setAttribute('aria-valuenow', String(ratio));
+          meter.setAttribute('aria-valuetext', ratio.toFixed(1) + ' percent');
+        }
+        if (arc) {
+          try {
+            const length = arc.getTotalLength();
+            arc.style.strokeDasharray = (length * state.sync) / 100 + ' ' + length;
+          } catch (err) {
+            arc.style.strokeDasharray = (123 * state.sync) / 100 + ' 157';
+          }
+        }
+        if (low) low.hidden = state.sync >= 40;
+        if (meter) meter.textContent = state.sync >= 40 ? 'PILOT LINK NOMINAL' : 'PILOT LINK UNSTABLE';
+      }
+
+      function nudgeSync(delta) {
+        state.sync = Math.min(100, Math.max(0, Math.round((state.sync + delta) * 10) / 10));
+        renderSync();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Target map                                                         */
+      /* ------------------------------------------------------------------ */
+      function selectTarget(id) {
+        const target = TARGETS[id];
+        if (!target) return;
+        state.target = id;
+        document.querySelectorAll('.blip').forEach((blip) => {
+          blip.setAttribute('aria-pressed', String(blip.dataset.target === id));
+        });
+        const line = $('interceptLine');
+        if (line) line.setAttribute('points', '150,200 150,' + target.y + ' ' + target.x + ',' + target.y);
+        const dot = $('interceptDot');
+        if (dot) {
+          dot.setAttribute('cx', String(target.x));
+          dot.setAttribute('cy', String(target.y));
+        }
+        const coords = $('targetCoords');
+        if (coords) coords.textContent = 'TARGET ' + target.label + ' // ' + target.coord + ' // RANGE ' + target.range;
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Launch sequence + abort confirmation                               */
+      /* ------------------------------------------------------------------ */
+      function renderLaunch() {
+        const stage = state.launchStage;
+        const prep = $('stagePrep');
+        const arm = $('stageArm');
+        const launch = $('stageLaunch');
+        const abort = $('abortBtn');
+        const status = $('launchStatus');
+        if (prep) {
+          prep.disabled = stage !== 'standby';
+          prep.classList.toggle('is-done', stage !== 'standby');
+        }
+        if (arm) {
+          arm.disabled = stage !== 'prep';
+          arm.classList.toggle('is-done', stage === 'arm' || stage === 'launched');
+        }
+        if (launch) launch.disabled = stage !== 'arm';
+        if (abort) abort.disabled = stage === 'standby';
+        if (status) {
+          status.textContent = 'STAGE: ' + (stage === 'launched' ? 'EVA-01 DEPLOYED' : stage.toUpperCase());
+        }
+      }
+
+      function openLaunchConfirm() {
+        const confirm = $('launchConfirm');
+        if (!confirm) return;
+        confirm.hidden = false;
+        const cancel = $('launchCancel');
+        if (cancel) cancel.focus();
+      }
+
+      function closeLaunchConfirm() {
+        const confirm = $('launchConfirm');
+        if (confirm) confirm.hidden = true;
+        const trigger = $('stageLaunch');
+        if (trigger) trigger.focus();
+      }
+
+      function openAbortConfirm() {
+        const confirm = $('abortConfirm');
+        if (!confirm) return;
+        confirm.hidden = false;
+        const hold = $('abortHold');
+        if (hold) hold.focus();
+      }
+
+      function closeAbortConfirm() {
+        const confirm = $('abortConfirm');
+        if (confirm) confirm.hidden = true;
+        const trigger = $('abortBtn');
+        if (trigger) trigger.focus();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Command terminal                                                   */
+      /* ------------------------------------------------------------------ */
+      function appendTerminal(text, isPrompt) {
+        const output = $('terminalOutput');
+        if (!output) return;
+        const line = document.createElement('p');
+        line.className = 'terminal-line' + (isPrompt ? ' is-prompt' : '');
+        line.textContent = text;
+        output.appendChild(line);
+        while (output.children.length > TERMINAL_MAX) output.removeChild(output.firstChild);
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function runCommand(raw) {
+        const command = String(raw || '').trim().toUpperCase();
+        if (!command) return;
+        appendTerminal('> ' + command, true);
+        switch (command) {
+          case 'STATUS':
+            appendTerminal('ALL SYSTEMS NOMINAL // MAGI ' + approvals() + '/3');
+            break;
+          case 'SYNC':
+            appendTerminal('SYNC RATIO ' + (Math.round(state.sync * 10) / 10).toFixed(1) + '%');
+            break;
+          case 'LAUNCH':
+            if (state.launchStage === 'arm') {
+              openLaunchConfirm();
+              appendTerminal('LAUNCH CONFIRM OPEN');
+            } else {
+              appendTerminal('ERR: LAUNCH NOT ARMED');
+            }
+            break;
+          case 'HELP':
+            appendTerminal('COMMANDS: STATUS, SYNC, LAUNCH, HELP');
+            break;
+          default:
+            appendTerminal('ERR: UNKNOWN COMMAND');
+        }
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Wiring                                                             */
+      /* ------------------------------------------------------------------ */
+      function init() {
+        renderClock();
+        renderUmbilical();
+        renderMagi();
+        renderSync();
+        renderLaunch();
+        selectTarget('angel-3');
+
+        const emergencyToggle = $('emergencyToggle');
+        if (emergencyToggle) {
+          emergencyToggle.addEventListener('click', () => setEmergency(!state.emergency));
+        }
+
+        document.querySelectorAll('.vote-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const index = Number(btn.dataset.unit);
+            state.magi[index] = VOTES[(VOTES.indexOf(state.magi[index]) + 1) % VOTES.length];
+            logEvent('MAGI ' + MAGI_NAMES[index] + ' RE-VOTE // ' + state.magi[index]);
+            renderMagi();
+          });
+        });
+
+        const syncUp = $('syncUp');
+        const syncDown = $('syncDown');
+        if (syncUp) syncUp.addEventListener('click', () => nudgeSync(5));
+        if (syncDown) syncDown.addEventListener('click', () => nudgeSync(-5));
+
+        document.querySelectorAll('.blip').forEach((blip) => {
+          blip.addEventListener('click', () => selectTarget(blip.dataset.target));
+        });
+
+        const btnDisconnect = $('btnDisconnect');
+        if (btnDisconnect) {
+          btnDisconnect.addEventListener('click', () => {
+            state.umbilicalMode = 'drain';
+            logEvent('UMBILICAL DISCONNECTED // DRAIN 2X');
+            renderUmbilical();
+          });
+        }
+
+        const btnReconnect = $('btnReconnect');
+        if (btnReconnect) {
+          btnReconnect.addEventListener('click', () => {
+            state.umbilicalMode = 'recharge';
+            logEvent('UMBILICAL RECONNECT // RECHARGING');
+            renderUmbilical();
+          });
+        }
+
+        const btnPause = $('btnPause');
+        if (btnPause) {
+          btnPause.addEventListener('click', () => {
+            state.umbilicalPaused = !state.umbilicalPaused;
+            btnPause.textContent = state.umbilicalPaused ? 'RESUME' : 'PAUSE';
+            btnPause.setAttribute('aria-pressed', String(state.umbilicalPaused));
+            if (state.umbilicalPaused) stopTimer();
+            else startTimer();
+            renderUmbilical();
+          });
+        }
+
+        const stagePrep = $('stagePrep');
+        if (stagePrep) {
+          stagePrep.addEventListener('click', () => {
+            state.launchStage = 'prep';
+            logEvent('LAUNCH SEQUENCE // STAGE 01 PREP');
+            renderLaunch();
+          });
+        }
+
+        const stageArm = $('stageArm');
+        if (stageArm) {
+          stageArm.addEventListener('click', () => {
+            state.launchStage = 'arm';
+            logEvent('LAUNCH SEQUENCE // STAGE 02 ARM');
+            renderLaunch();
+          });
+        }
+
+        const stageLaunch = $('stageLaunch');
+        if (stageLaunch) {
+          stageLaunch.addEventListener('click', () => {
+            logEvent('LAUNCH EVA-01 // CONFIRM REQUESTED');
+            openLaunchConfirm();
+          });
+        }
+
+        const launchCancel = $('launchCancel');
+        if (launchCancel) launchCancel.addEventListener('click', closeLaunchConfirm);
+
+        const launchGo = $('launchGo');
+        if (launchGo) {
+          launchGo.addEventListener('click', () => {
+            state.launchStage = 'launched';
+            closeLaunchConfirm();
+            logEvent('LAUNCH CONFIRMED // EVA-01 DEPLOYED');
+            renderLaunch();
+          });
+        }
+
+        const abortBtn = $('abortBtn');
+        if (abortBtn) {
+          abortBtn.addEventListener('click', () => {
+            logEvent('ABORT REQUESTED // AWAITING CONFIRM');
+            openAbortConfirm();
+          });
+        }
+
+        const abortHold = $('abortHold');
+        if (abortHold) {
+          abortHold.addEventListener('click', () => {
+            closeAbortConfirm();
+            logEvent('ABORT HELD // STAGING UNCHANGED');
+          });
+        }
+
+        const abortGo = $('abortGo');
+        if (abortGo) {
+          abortGo.addEventListener('click', () => {
+            state.launchStage = 'standby';
+            closeAbortConfirm();
+            logEvent('LAUNCH ABORTED // STAGING RESET TO STANDBY');
+            renderLaunch();
+          });
+        }
+
+        const terminalForm = $('terminalForm');
+        if (terminalForm) {
+          terminalForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const input = $('terminalInput');
+            if (!input) return;
+            runCommand(input.value);
+            input.value = '';
+          });
+        }
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape') return;
+          const launchConfirm = $('launchConfirm');
+          const abortConfirm = $('abortConfirm');
+          if (abortConfirm && !abortConfirm.hidden) {
+            event.preventDefault();
+            closeAbortConfirm();
+            logEvent('ABORT HELD // STAGING UNCHANGED');
+          } else if (launchConfirm && !launchConfirm.hidden) {
+            event.preventDefault();
+            closeLaunchConfirm();
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            stopTimer();
+          } else if (!state.umbilicalPaused) {
+            startTimer();
+          }
+        });
+
+        startTimer();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

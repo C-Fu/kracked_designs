@@ -1269,6 +1269,38 @@
       "references": [],
       "order": 35,
       "status": "live"
+    },
+    {
+      "id": "evangelion_ui",
+      "folder": "evangelion_ui",
+      "title": "NERV Command Console",
+      "subtitle": "NERV operations console: MAGI triad, sync ratio, EVA status, umbilical timer, target map and launch sequence.",
+      "density": "enterprise",
+      "tags": [
+        "anime",
+        "mecha",
+        "command",
+        "dark"
+      ],
+      "palette": [
+        "#000000",
+        "#0E0E0E",
+        "#FF6E1E",
+        "#41BB42"
+      ],
+      "prompt": "Generate a NERV MAGI command console as one self-contained HTML page: a hazard alert banner with an emergency toggle, a MAGI triad vote panel, a sync-ratio gauge, an EVA status panel, an umbilical power countdown, a target map with Angel blips, a staged launch sequence with confirm dialog, an event log and a command terminal, in black and NERV orange with technical mono annotations and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "NERV Command Console",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 36,
+      "status": "live"
     }
   ]
 }

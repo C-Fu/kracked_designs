@@ -44,11 +44,11 @@ function discoverCorpus() {
 const CORPUS = discoverCorpus();
 const documents = CORPUS.map((rel) => ({ rel, text: readFileSync(join(root, rel), 'utf8') }));
 
-test('corpus discovery finds all 37 committed markdown files', () => {
+test('corpus discovery finds all 38 committed markdown files', () => {
   // KEPT literal on purpose: the corpus is discovered from disk, so deriving
   // this count from the same discovery would be tautological. This is the
   // deliberate completeness checkpoint for the committed-markdown surface.
-  assert.equal(CORPUS.length, 37, CORPUS.join(', '));
+  assert.equal(CORPUS.length, 38, CORPUS.join(', '));
   assert.ok(CORPUS.includes('README.md'));
   assert.ok(CORPUS.includes('references/INDEX.md'));
 });

@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 35,
-    "components": 374,
-    "readmeEntries": 364,
-    "htmlHooks": 151,
-    "matched": 141,
+    "themes": 36,
+    "components": 383,
+    "readmeEntries": 373,
+    "htmlHooks": 160,
+    "matched": 150,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -286,6 +286,14 @@
         "ambiguous": 0
       },
       "system7_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "evangelion_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -7630,6 +7638,204 @@
         {
           "kind": "html",
           "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-01",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // ALERT_BANNER"
+      },
+      "name": "Alert banner",
+      "description": "The only `h1`, hazard bands top and bottom, the pattern line with an icon that changes shape in emergency mode, the mission clock and the `aria-pressed` emergency toggle.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-02",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // MAGI_TRIAD"
+      },
+      "name": "MAGI triad",
+      "description": "Melchior, Balthasar and Casper with Japanese names, per-unit re-vote buttons cycling HOLD → APPROVE → DENY, 300ms animated bars and a `role=\"status\"` consensus line.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-03",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // SYNC_RATIO_GAUGE"
+      },
+      "name": "Sync-ratio gauge",
+      "description": "An SVG arc plus 32px percentage, a `role=\"meter\"` with `aria-valuenow`, ±5 nudge buttons and the below-threshold warning with its reconnect copy.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-04",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // EVA_STATUS_PANEL"
+      },
+      "name": "EVA status panel",
+      "description": "Power, armour, AT-field and weapon vitals as labelled rows with bars; the AT field is a second `role=\"meter\"`.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-05",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // UMBILICAL_POWER_TIMER"
+      },
+      "name": "Umbilical power timer",
+      "description": "`role=\"timer\"` with `aria-live=\"off\"`, a 05:00 countdown, a power bar, DISCONNECT (2× drain), RECONNECT (recharge) and PAUSE controls; the single interval is cleared on pause and on page hide.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-06",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TARGET_MAP"
+      },
+      "name": "Target map",
+      "description": "A conic-gradient hex field under an SVG ring grid, three selectable blips with `aria-pressed`, and an intercept polyline plus coordinate readout that redraw on selection.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-07",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // LAUNCH_SEQUENCE"
+      },
+      "name": "Launch sequence",
+      "description": "PREP → ARM → LAUNCH EVA-01 stages with disabled states, a launch confirm, and a text-led ABORT confirmation carrying its verb, a 2px accent-alt outline, a diagonal hatch and a warning glyph; Escape = HOLD and focus returns to the trigger.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-08",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // EVENT_LOG"
+      },
+      "name": "Event log",
+      "description": "A timestamped, newest-first log built with `createElement` and `textContent`, capped at 12 entries, with the empty state \"NO EVENTS LOGGED // ALL SYSTEMS NOMINAL\".",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "evangelion_ui#CMP-09",
+      "folder": "evangelion_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // COMMAND_TERMINAL"
+      },
+      "name": "Command terminal",
+      "description": "A labelled input and an `aria-live=\"polite\"` output capped at 12 lines; STATUS, SYNC, LAUNCH and HELP are understood, anything else prints `ERR: UNKNOWN COMMAND`. Seven stateful behaviours ship: emergency mode (the signature - pattern swap, red data, faster scan roll, MAGI drop), MAGI re-vote, the umbilical timer, the launch sequence, the sync ratio, the target map and the command terminal.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "evangelion_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "evangelion_ui/index.html"
         }
       ]
     }
