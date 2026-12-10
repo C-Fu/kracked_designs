@@ -1092,6 +1092,7 @@
       }
 
       function startTracker() {
+        if (tracker.active) tracker.orderNo += 1; // a new order gets a new number
         tracker.active = true;
         tracker.step = 0;
         tracker.paused = false;
