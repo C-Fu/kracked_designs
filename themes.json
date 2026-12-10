@@ -810,6 +810,24 @@
           "vignette": 0.1
         }
       }
+    },
+    "art_deco_ui": {
+      "background": "#0c0f0c",
+      "surface": "#14201a",
+      "border": "#8a7740",
+      "text": "#f2e8d5",
+      "textMuted": "#b3a78c",
+      "accent": "#c9a227",
+      "accentAlt": "#6f9e7c",
+      "radius": "0",
+      "fontSans": "Cormorant, Georgia, serif",
+      "fontMono": "Marcellus, Georgia, serif",
+      "effects": {
+        "grain": {
+          "noise": 0.06,
+          "vignette": 0.18
+        }
+      }
     }
   }
 }

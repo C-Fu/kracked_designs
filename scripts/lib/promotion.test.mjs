@@ -103,15 +103,11 @@ test('the real tree is disjoint: no planned id is a manifest folder or an on-dis
   assert.equal(seeds.length, 0, 'the promoted theme no longer appears as a seed');
 });
 
-test('draining one row still validates and drops exactly that item from the merge', async () => {
+test('the drained shelf is empty, still validates, and merges to zero items', async () => {
   const shipped = await loadPlanned(root);
-  const drained = structuredClone(shipped);
-  const removed = drained.planned.splice(0, 1)[0];
+  assert.equal(shipped.planned.length, 0, 'the last planned row was drained');
+  assert.equal(validatePlannedFile(shipped, realManifest), true);
 
-  assert.equal(validatePlannedFile(drained, realManifest), true);
-
-  const before = plannedEntries(realManifest, shipped);
-  const after = plannedEntries(realManifest, drained);
-  assert.equal(after.length, before.length - 1);
-  assert.ok(!after.some((item) => item.id === removed.id), `${removed.id} must disappear`);
+  const merged = plannedEntries(realManifest, shipped);
+  assert.equal(merged.length, 0);
 });

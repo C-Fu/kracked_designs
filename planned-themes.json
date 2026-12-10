@@ -1,31 +1,4 @@
 {
   "schemaVersion": 1,
-  "planned": [
-    {
-      "id": "art_deco_ui",
-      "title": "Art-Deco Editorial",
-      "subtitle": "Art-deco editorial page: ornamental hero frame, masthead, pull quotes and a geometric gallery.",
-      "density": "consumer",
-      "tags": [
-        "editorial",
-        "deco",
-        "luxury"
-      ],
-      "palette": [
-        "#101010",
-        "#F2E8D5",
-        "#C9A227",
-        "#1F3D2B"
-      ],
-      "components": [
-        "DECO_HERO",
-        "SECTION_NAV",
-        "EDITORIAL_GRID",
-        "ARTICLE_CARD",
-        "PULL_QUOTE",
-        "ORNAMENT_SET"
-      ],
-      "order": 16
-    }
-  ]
+  "planned": []
 }

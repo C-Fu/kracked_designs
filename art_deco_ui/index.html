@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gilded Review // No. 7</title>
+  <meta name="description" content="A Gatsby-era art-deco editorial magazine: an ornamental masthead hero with an issue switcher, a deco section nav, an editorial grid with keepsake bookmarks and a pull quote, a geometric gallery carousel with a plate dialog, a newsletter form and a masthead footer, in emerald-black and gold hairlines. A simulated magazine with no subscription backend." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deco: {
+              ink: '#0C0F0C',
+              panel: '#14201A',
+              brass: '#8A7740',
+              cream: '#F2E8D5',
+              gold: '#C9A227',
+              jade: '#6F9E7C',
+            },
+          },
+          fontFamily: {
+            display: ['Marcellus', 'Georgia', 'serif'],
+            body: ['Cormorant', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;600&family=Marcellus&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #0C0F0C;
+      --kd-surface: #14201A;
+      --kd-border: #8A7740;
+      --kd-text: #F2E8D5;
+      --kd-text-muted: #B3A78C;
+      --kd-accent: #C9A227;
+      --kd-accent-alt: #6F9E7C;
+      --kd-radius: 0;
+      --kd-font-sans: Cormorant, Georgia, serif;
+      --kd-font-mono: Marcellus, Georgia, serif;
+      --kd-font-display: Marcellus, Georgia, serif;
+      /* In-page non-token colours (documented in the README). */
+      --deco-gold-deep: #A8841C;
+      --deco-gold-pale: #E8D48B;
+      --hairline: rgba(138, 119, 64, 0.55);
+      --hairline-soft: rgba(138, 119, 64, 0.28);
+      --paper-grain: rgba(201, 162, 39, 0.035);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(90deg, transparent 0 39px, var(--paper-grain) 39px 40px),
+        repeating-linear-gradient(0deg, transparent 0 39px, var(--paper-grain) 39px 40px);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    blockquote { padding: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+
+    /* ── The four-role type scale: 12 / 16 / 24 / 48, weights 400 + 600 ── */
+    .t-meta {
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .t-body { font-family: var(--kd-font-sans); font-size: 16px; line-height: 1.5; }
+    .t-heading {
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    .t-display {
+      font-family: var(--kd-font-display);
+      font-size: 48px;
+      font-weight: 400;
+      line-height: 1.05;
+    }
+    .w600 { font-weight: 600; }
+    .muted { color: var(--kd-text-muted); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .review { max-width: 1180px; margin: 0 auto; padding: 16px; }
+
+    /* ── Gold foil: display headings only, never body copy ─────────── */
+    .foil {
+      background-image: linear-gradient(100deg, var(--deco-gold-deep) 0%, var(--kd-accent) 35%, var(--deco-gold-pale) 52%, var(--kd-accent) 68%, var(--deco-gold-deep) 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 7s ease-in-out infinite alternate;
+      -webkit-text-fill-color: transparent;
+    }
+    @keyframes shimmer {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-icon { padding: 0 10px; font-size: 16px; }
+    .link-btn {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--kd-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      min-height: 44px;
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────────── */
+    .hero { padding-top: 8px; text-align: center; }
+    .hero-fan { width: min(360px, 100%); height: auto; margin: 0 auto; color: var(--kd-accent); opacity: 0.75; }
+    .hero-frame {
+      position: relative;
+      margin-top: 8px;
+      padding: 24px 16px 16px;
+      border: 1px solid var(--kd-border);
+    }
+    .hero-frame::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid var(--hairline-soft);
+      pointer-events: none;
+    }
+    .hero-frame::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 3px;
+      height: 5px;
+      background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline) 4px 5px, transparent 5px 9px);
+      pointer-events: none;
+    }
+    .hero-kicker { color: var(--kd-text-muted); }
+    .wordmark { margin-top: 8px; overflow-wrap: anywhere; }
+    .hero-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 12px auto 8px;
+      max-width: 420px;
+    }
+    .hero-rule::before, .hero-rule::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 1px;
+      background: var(--kd-border);
+    }
+    .diamond {
+      width: 8px;
+      height: 8px;
+      transform: rotate(45deg);
+      border: 1px solid var(--kd-accent);
+      flex: none;
+    }
+    .edition { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .edition-text { transition: opacity 200ms ease; }
+    .edition-text.is-fading { opacity: 0; }
+    .hero-meta { color: var(--kd-text-muted); }
+    .issue-switch { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .issue-switch .t-meta { min-width: 88px; color: var(--kd-accent); }
+
+    /* ── Section nav ─────────────────────────────────────────────── */
+    .section-nav { margin-top: 16px; border-top: 1px solid var(--kd-border); border-bottom: 1px solid var(--kd-border); }
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px;
+    }
+    .nav-tab {
+      position: relative;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .nav-tab[aria-selected="true"] { color: var(--kd-text); }
+    .nav-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 2px;
+      background: var(--kd-accent);
+    }
+
+    /* ── Ornament band ──────────────────────────────────────────── */
+    .ornament-band { width: 100%; height: 48px; margin: 8px 0; color: var(--kd-border); }
+    .ornament-band use {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw 900ms ease-out forwards;
+    }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+
+    /* ── Magazine panels ───────────────────────────────────────── */
+    .panel { padding-top: 8px; }
+    .panel-note { max-width: 68ch; }
+    .panel-note p + p { margin-top: 8px; }
+
+    /* ── Editorial grid ────────────────────────────────────────── */
+    .editorial-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .feature {
+      min-width: 0;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+    }
+    .feature-kicker { color: var(--kd-accent); }
+    .feature-title { margin-top: 4px; overflow-wrap: anywhere; }
+    .feature-dek { margin-top: 8px; color: var(--kd-text-muted); font-style: italic; }
+    .feature-byline { margin-top: 8px; color: var(--kd-text-muted); }
+    .feature-rule {
+      height: 1px;
+      margin: 16px 0;
+      background: linear-gradient(90deg, var(--kd-border), transparent);
+    }
+    .feature-body { max-width: 68ch; }
+    .feature-body::first-letter {
+      float: left;
+      margin: 2px 8px 0 0;
+      padding: 2px 8px;
+      border: 1px solid var(--kd-accent);
+      color: var(--kd-accent);
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .bookmark-row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+    .bookmark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-size: 16px;
+      line-height: 1;
+    }
+    .bookmark[aria-pressed="true"] { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .bookmark:hover { border-color: var(--kd-accent); }
+
+    .pull-quote {
+      margin-top: 24px;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--kd-border);
+      text-align: center;
+    }
+    .pull-quote .t-heading { font-weight: 600; font-style: italic; }
+    .pull-quote footer { margin-top: 8px; color: var(--kd-text-muted); }
+    .pull-quote-mark { color: var(--kd-accent); font-size: 24px; line-height: 1.2; font-family: var(--kd-font-display); }
+
+    .card-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .article-card {
+      min-width: 0;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .article-card:hover { transform: translateY(-2px); border-color: var(--kd-accent); }
+    .card-kicker { color: var(--kd-accent); }
+    .card-title { margin-top: 4px; overflow-wrap: anywhere; }
+    .card-dek { margin-top: 8px; color: var(--kd-text-muted); }
+    .card-byline { margin-top: 8px; color: var(--kd-text-muted); }
+
+    /* ── Gallery carousel ──────────────────────────────────────── */
+    .gallery { min-width: 0; }
+    .gallery-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .gallery-controls { display: flex; gap: 8px; margin-top: 8px; }
+    .plate-track {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 4px 2px 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+    }
+    .plate {
+      flex: 0 0 calc((100% - 32px) / 3);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      text-align: left;
+      scroll-snap-align: start;
+    }
+    .plate-art {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      border: 1px solid var(--kd-border);
+      background-color: var(--kd-surface);
+      overflow: hidden;
+      transition: border-color 200ms ease;
+    }
+    .plate:hover .plate-art { border-color: var(--kd-accent); }
+    .plate-art::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid var(--hairline);
+      pointer-events: none;
+    }
+    .plate-1 .plate-art {
+      background-image:
+        repeating-conic-gradient(from -90deg at 50% 100%, transparent 0deg 9deg, rgba(201, 162, 39, 0.42) 9deg 10deg),
+        radial-gradient(circle at 50% 100%, transparent 0 30%, var(--hairline) 30% 31%, transparent 31% 44%, var(--hairline) 44% 45%, transparent 45% 58%, var(--hairline) 58% 59%, transparent 59%);
+    }
+    .plate-2 .plate-art {
+      background-image:
+        repeating-linear-gradient(135deg, transparent 0 18px, rgba(201, 162, 39, 0.3) 18px 19px),
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(201, 162, 39, 0.3) 18px 19px),
+        radial-gradient(circle at 50% 50%, transparent 0 16%, var(--hairline) 16% 17%, transparent 17%);
+    }
+    .plate-3 .plate-art {
+      background-image:
+        repeating-linear-gradient(45deg, transparent 0 22px, var(--hairline) 22px 23px),
+        repeating-linear-gradient(-45deg, transparent 0 22px, var(--hairline) 22px 23px),
+        radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.16) 0 12%, transparent 12%);
+    }
+    .plate-4 .plate-art {
+      background-image:
+        radial-gradient(circle at 50% 100%, transparent 0 18%, var(--hairline) 18% 19%, transparent 19% 32%, var(--hairline) 32% 33%, transparent 33% 46%, var(--hairline) 46% 47%, transparent 47% 60%, var(--hairline) 60% 61%, transparent 61%),
+        linear-gradient(90deg, transparent 0 49%, rgba(201, 162, 39, 0.28) 49% 51%, transparent 51%);
+    }
+    .plate-5 .plate-art {
+      background-image:
+        linear-gradient(90deg, transparent 0 32%, var(--hairline) 32% 33%, transparent 33% 67%, var(--hairline) 67% 68%, transparent 68%),
+        repeating-linear-gradient(0deg, transparent 0 20px, rgba(201, 162, 39, 0.22) 20px 21px),
+        radial-gradient(circle at 50% 0, rgba(201, 162, 39, 0.14) 0 20%, transparent 20%);
+    }
+    .plate-6 .plate-art {
+      background-image:
+        repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 14deg, rgba(201, 162, 39, 0.36) 14deg 15deg),
+        radial-gradient(circle at 50% 50%, var(--kd-background) 0 11%, var(--hairline) 11% 12%, transparent 12% 28%, var(--hairline) 28% 29%, transparent 29% 44%, var(--hairline) 44% 45%, transparent 45%);
+    }
+    .plate-caption { color: var(--kd-text-muted); }
+    .plate-dots { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+    .dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+    }
+    .dot::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      border: 1px solid var(--kd-accent);
+    }
+    .dot[aria-current="true"]::before { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .dot:hover::before { background: var(--kd-accent); }
+
+    .empty-note {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px dashed var(--kd-border);
+      background: var(--kd-surface);
+    }
+    .empty-note p + p { margin-top: 4px; }
+
+    /* ── Society + archive ───────────────────────────────────── */
+    .society-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .society-note p + p { margin-top: 8px; }
+    .keepsake-list li { padding: 8px 0; border-bottom: 1px dashed var(--kd-border); overflow-wrap: anywhere; }
+    .keepsake-list li:last-child { border-bottom: 0; }
+    .archive-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--kd-border);
+    }
+    .archive-title { overflow-wrap: anywhere; }
+
+    /* ── Newsletter ──────────────────────────────────────────── */
+    .newsletter {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+    }
+    .newsletter-copy { min-width: 0; }
+    .newsletter-copy p { margin-top: 8px; color: var(--kd-text-muted); }
+    .newsletter-form { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .newsletter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .newsletter-input {
+      flex: 1 1 220px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .newsletter-input[aria-invalid="true"] { border: 2px solid var(--kd-accent); }
+    .error-text { color: var(--kd-accent); }
+    .success-text { color: var(--kd-accent-alt); }
+
+    /* ── Masthead footer ─────────────────────────────────────── */
+    .masthead-footer {
+      margin-top: 32px;
+      padding: 24px 0 16px;
+      border-top: 1px solid var(--kd-border);
+      text-align: center;
+    }
+    .footer-monogram {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--kd-accent);
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: 0.2em;
+    }
+    .footer-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      text-align: left;
+    }
+    .footer-columns h2 { color: var(--kd-accent); }
+    .footer-columns p { margin-top: 4px; color: var(--kd-text-muted); }
+    .footer-fine { margin-top: 24px; color: var(--kd-text-muted); }
+    .footer-rule { height: 1px; margin: 16px auto 0; max-width: 240px; background: var(--kd-border); }
+
+    /* ── Plate dialog ───────────────────────────────────────── */
+    .plate-dialog {
+      width: min(520px, calc(100vw - 32px));
+      padding: 24px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+    }
+    .plate-dialog::backdrop { background: rgba(12, 15, 12, 0.82); }
+    .plate-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .plate-dialog p { margin-top: 8px; color: var(--kd-text-muted); }
+
+    /* ── Responsive rules ───────────────────────────────────── */
+    @media (min-width: 640px) {
+      .plate { flex-basis: calc((100% - 16px) / 2); }
+      .footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .archive-row { grid-template-columns: 88px 140px minmax(0, 1fr) auto; gap: 16px; }
+      .society-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+      .newsletter { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+    }
+    @media (min-width: 1024px) {
+      .editorial-grid { grid-template-columns: 2fr 1fr; align-items: start; }
+      .plate { flex-basis: calc((100% - 32px) / 3); }
+      .footer-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 639px) {
+      .review { padding: 12px; }
+      .wordmark { font-size: 32px; letter-spacing: 0.02em; }
+      .pull-quote .t-heading { font-size: 20px; }
+      .nav-tabs {
+        justify-content: flex-start;
+        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+      }
+      .plate { flex-basis: 78vw; }
+      .plate-track { scroll-padding-left: 2px; }
+      .footer-columns { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .foil { animation: none; }
+      .ornament-band use { animation: none; stroke-dashoffset: 0; }
+      .edition-text { transition: none; }
+      .plate-track { scroll-behavior: auto; }
+      .article-card { transition: none; }
+      .article-card:hover { transform: none; }
+      .btn, .bookmark, .plate-art { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#editorial">Skip to the editorial</a>
+  <p id="page-status" class="sr-only" aria-live="polite"></p>
+
+  <div class="review">
+    <header class="hero" data-component="CMP-01 // DECO_HERO" aria-label="DECO_HERO">
+      <svg class="hero-fan" viewBox="0 0 360 70" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M180 66 L180 6" />
+          <path d="M180 66 L146 10" />
+          <path d="M180 66 L214 10" />
+          <path d="M180 66 L112 18" />
+          <path d="M180 66 L248 18" />
+          <path d="M180 66 L80 30" />
+          <path d="M180 66 L280 30" />
+          <path d="M180 66 L52 46" />
+          <path d="M180 66 L308 46" />
+          <path d="M40 66 A140 140 0 0 1 320 66" />
+          <path d="M64 66 A116 116 0 0 1 296 66" />
+          <path d="M88 66 A92 92 0 0 1 272 66" />
+          <path d="M112 66 A68 68 0 0 1 248 66" />
+          <circle cx="180" cy="66" r="3" />
+        </g>
+      </svg>
+      <div class="hero-frame">
+        <p class="t-meta hero-kicker">A Magazine of Decorative Arts</p>
+        <h1 class="t-display wordmark foil">The Gilded Review</h1>
+        <div class="hero-rule" aria-hidden="true"><span class="diamond"></span></div>
+        <div class="edition">
+          <p class="t-meta hero-meta edition-text"><span id="issue-number">No. VII</span> · <span id="issue-date">December 1926</span> · <span id="issue-price">Twenty Cents</span></p>
+          <div class="issue-switch">
+            <button type="button" id="issue-prev" class="btn btn-icon" aria-label="Previous issue">&#8249;</button>
+            <span class="t-meta" id="issue-label">Issue VII</span>
+            <button type="button" id="issue-next" class="btn btn-icon" aria-label="Next issue">&#8250;</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="section-nav" data-component="CMP-02 // SECTION_NAV" aria-label="SECTION_NAV">
+      <div class="nav-tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="nav-tab" id="tab-editorial" role="tab" aria-selected="true" aria-controls="panel-editorial" tabindex="0">Editorial</button>
+        <button type="button" class="nav-tab" id="tab-gallery" role="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">Gallery</button>
+        <button type="button" class="nav-tab" id="tab-society" role="tab" aria-selected="false" aria-controls="panel-society" tabindex="-1">Society</button>
+        <button type="button" class="nav-tab" id="tab-archive" role="tab" aria-selected="false" aria-controls="panel-archive" tabindex="-1">Archive</button>
+      </div>
+    </nav>
+
+    <svg class="ornament-band" data-component="CMP-06 // ORNAMENT_SET" aria-label="ORNAMENT_SET" role="img" viewBox="0 0 640 48" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <symbol id="orn-fan" viewBox="0 0 40 24">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <path pathLength="1" d="M20 22 L20 3 M20 22 L10 5 M20 22 L30 5 M20 22 L3 12 M20 22 L37 12" />
+            <path pathLength="1" d="M4 22 A16 16 0 0 1 36 22" />
+          </g>
+        </symbol>
+        <symbol id="orn-diamond" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <path pathLength="1" d="M12 2 L22 12 L12 22 L2 12 Z" />
+            <path pathLength="1" d="M12 7 L17 12 L12 17 L7 12 Z" />
+          </g>
+        </symbol>
+        <symbol id="orn-chevron" viewBox="0 0 32 16">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <path pathLength="1" d="M2 2 L16 14 L30 2" />
+            <path pathLength="1" d="M2 8 L16 20 L30 8" />
+          </g>
+        </symbol>
+        <symbol id="orn-sun" viewBox="0 0 32 32">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <circle pathLength="1" cx="16" cy="16" r="6" />
+            <path pathLength="1" d="M16 2 L16 8 M16 24 L16 30 M2 16 L8 16 M24 16 L30 16 M6 6 L10 10 M22 22 L26 26 M26 6 L22 10 M10 22 L6 26" />
+          </g>
+        </symbol>
+      </defs>
+      <use href="#orn-chevron" x="180" y="12" width="32" height="16" />
+      <use href="#orn-diamond" x="232" y="8" width="24" height="24" />
+      <use href="#orn-fan" x="276" y="8" width="40" height="24" />
+      <use href="#orn-sun" x="336" y="4" width="32" height="32" />
+      <use href="#orn-fan" x="388" y="8" width="40" height="24" />
+      <use href="#orn-diamond" x="448" y="8" width="24" height="24" />
+      <use href="#orn-chevron" x="492" y="12" width="32" height="16" />
+    </svg>
+
+    <main>
+      <section class="panel" id="panel-editorial" role="tabpanel" aria-labelledby="tab-editorial">
+        <div class="editorial-grid" data-component="CMP-03 // EDITORIAL_GRID" aria-label="EDITORIAL_GRID">
+          <article class="feature" data-component="CMP-04 // ARTICLE_CARD" aria-label="ARTICLE_CARD">
+            <p class="t-meta feature-kicker edition-text" id="feature-kicker">The Editor's Letter</p>
+            <h2 class="t-heading feature-title edition-text" id="feature-title">The Geometry of Luxury</h2>
+            <p class="t-body feature-dek edition-text" id="feature-dek">On ornament, restraint and the long shadow of the 1925 Exposition.</p>
+            <p class="t-meta feature-byline edition-text" id="feature-byline">By Edith Marchand · Illustrated</p>
+            <div class="feature-rule" aria-hidden="true"></div>
+            <p class="t-body feature-body edition-text" id="feature-body">The age of the plain wall is over, or so the decorators would have us believe. What the Exposition showed us is that a line may be both strict and generous: a chevron repeated is a rhythm, a fan is a promise, and a hairline of gold can hold a room together better than a yard of velvet. We print these rooms because a room is an argument you can walk through.</p>
+            <div class="bookmark-row">
+              <button type="button" class="bookmark" id="feature-bookmark" aria-pressed="false" aria-label="Keep this article">&#9670;</button>
+              <span class="t-meta muted">Keep this article</span>
+            </div>
+            <blockquote class="pull-quote" data-component="CMP-05 // PULL_QUOTE" aria-label="PULL_QUOTE">
+              <p class="t-heading">“Ornament is not a crime. It is a grammar.”</p>
+              <p class="pull-quote-mark" aria-hidden="true">❦</p>
+              <footer class="t-meta">— The Editor, on the decorators' quarrel</footer>
+            </blockquote>
+          </article>
+          <aside class="card-rail" id="card-rail" aria-label="More in this issue"></aside>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" hidden>
+        <div class="gallery" data-component="CMP-07 // GALLERY_CAROUSEL" aria-label="GALLERY_CAROUSEL">
+          <div class="gallery-head">
+            <h2 class="t-heading">The Plates</h2>
+            <p class="t-meta muted" id="plate-counter">PLATE I / VI</p>
+          </div>
+          <div class="gallery-controls">
+            <button type="button" id="plate-prev" class="btn" aria-label="Previous plate">&#8249; Prev</button>
+            <button type="button" id="plate-next" class="btn" aria-label="Next plate">Next &#8250;</button>
+          </div>
+          <div class="plate-track" id="plate-track" tabindex="0" role="group" aria-label="Plate carousel. Use the arrow keys to move between plates."></div>
+          <div class="empty-note" id="gallery-empty" hidden>
+            <p class="t-body">No plates in this issue.</p>
+            <p class="t-meta muted">Choose another issue from the masthead.</p>
+          </div>
+          <div class="plate-dots" id="plate-dots" role="group" aria-label="Choose a plate"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-society" role="tabpanel" aria-labelledby="tab-society" hidden>
+        <div class="society-grid">
+          <div class="society-note">
+            <h2 class="t-heading">The Society Page</h2>
+            <p class="t-body muted">Notes from the Gilded Review Society: a reading room on the mezzanine, a lecture on the geometry of screens, and the annual dinner where the ornaments are, for one evening, left at home.</p>
+            <p class="t-body muted">The Society keeps what its readers keep. Every article you mark with a diamond is listed here, and nowhere else outside this page.</p>
+            <div class="hero-rule" aria-hidden="true"><span class="diamond"></span></div>
+            <p class="t-body muted">Membership is a fiction; the tea is not.</p>
+          </div>
+          <div>
+            <h2 class="t-heading">Keepsakes</h2>
+            <ul class="keepsake-list" id="society-keepsakes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
+        <h2 class="t-heading">The Archive</h2>
+        <p class="t-body muted panel-note">Every issue of the Review still on the shelf. Choose one to read it in the editorial pages.</p>
+        <div id="archive-list"></div>
+      </section>
+    </main>
+
+    <section class="newsletter" data-component="CMP-09 // NEWSLETTER_FORM" aria-label="NEWSLETTER_FORM">
+      <div class="newsletter-copy">
+        <h2 class="t-heading">The Society Letter</h2>
+        <p class="t-body">One letter a month: new plates, decorators' quarrels and the odd gilded footnote.</p>
+      </div>
+      <form id="newsletter-form" class="newsletter-form" novalidate>
+        <label class="t-meta" for="newsletter-email">Email address</label>
+        <div class="newsletter-row">
+          <input id="newsletter-email" class="newsletter-input" type="email" name="email" autocomplete="email" aria-describedby="newsletter-hint newsletter-error" />
+          <button type="submit" class="btn">Join</button>
+        </div>
+        <p id="newsletter-hint" class="t-meta muted">One letter a month. No sharing, no noise.</p>
+        <p id="newsletter-error" class="t-meta error-text" hidden>That address does not look right. Try name@example.com.</p>
+      </form>
+      <p id="newsletter-success" class="t-body success-text" aria-live="polite" hidden></p>
+    </section>
+
+    <footer class="masthead-footer" data-component="CMP-08 // MASTHEAD_FOOTER" aria-label="MASTHEAD_FOOTER">
+      <p class="footer-monogram" aria-hidden="true">◆ GR ◆</p>
+      <div class="footer-rule" aria-hidden="true"></div>
+      <div class="footer-columns">
+        <div>
+          <h2 class="t-meta">The Review</h2>
+          <p class="t-body">A magazine of decorative arts, printed in emerald-black and gold hairlines. A design study, not a periodical.</p>
+        </div>
+        <div>
+          <h2 class="t-meta">This Issue</h2>
+          <p class="t-body" id="footer-issue">No. VII · December 1926</p>
+          <p class="t-body">Twenty Cents · Twelve pages</p>
+        </div>
+        <div>
+          <h2 class="t-meta">Keepsakes</h2>
+          <p class="t-meta muted" id="keepsake-count" role="status">No keepsakes yet</p>
+          <p class="t-meta muted" id="keepsake-note" hidden>Removed from keepsakes · <button type="button" class="link-btn" id="keepsake-undo">Undo</button></p>
+        </div>
+        <div>
+          <h2 class="t-meta">Colophon</h2>
+          <p class="t-body">Set in Marcellus and Cormorant. Ornaments drawn inline. No subscription is taken and nothing is sent.</p>
+        </div>
+      </div>
+      <p class="t-meta footer-fine">The Gilded Review · A simulated magazine held in page memory · No real-world accuracy claimed</p>
+    </footer>
+  </div>
+
+  <dialog id="plate-dialog" class="plate-dialog" aria-labelledby="plate-dialog-title">
+    <div class="plate-dialog-head">
+      <h2 class="t-heading" id="plate-dialog-title">Plate</h2>
+      <button type="button" id="plate-dialog-close" class="btn">Close</button>
+    </div>
+    <p class="t-body" id="plate-dialog-dek"></p>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── Data ──────────────────────────────────────────────────────────
+      const ISSUES = [
+        {
+          roman: 'VII',
+          date: 'December 1926',
+          price: 'Twenty Cents',
+          feature: {
+            kicker: "The Editor's Letter",
+            title: 'The Geometry of Luxury',
+            dek: 'On ornament, restraint and the long shadow of the 1925 Exposition.',
+            byline: 'By Edith Marchand · Illustrated',
+            body: 'The age of the plain wall is over, or so the decorators would have us believe. What the Exposition showed us is that a line may be both strict and generous: a chevron repeated is a rhythm, a fan is a promise, and a hairline of gold can hold a room together better than a yard of velvet. We print these rooms because a room is an argument you can walk through.',
+          },
+          cards: [
+            { kicker: 'Architecture', title: 'Against the Plain', dek: 'A defence of the ornamented facade, from the Rialto to the elevator lobby.', byline: 'By Hugo Lestrange' },
+            { kicker: 'Interiors', title: 'A Room in Emerald', dek: 'One lacquered salon, three shades of green, and a brass ceiling that behaves like a sunset.', byline: 'By Mabel Ferris' },
+            { kicker: 'Objects', title: 'The Fan and the Radio', dek: 'The oldest ornament in the room beside the newest appliance - and they agree.', byline: 'By Arthur Penn' },
+          ],
+          plates: [
+            { title: 'The Fan', dek: 'A sunburst of gilded ribs, drawn from the stage curtain at the Rialto.' },
+            { title: 'The Chevron', dek: 'A rhythm of angles borrowed from the subway grille.' },
+            { title: 'The Lattice', dek: 'Crossed hairlines over emerald, a study for a bookshop window.' },
+            { title: 'The Arch', dek: 'Concentric arches: the entrance to the tea room, drawn from memory.' },
+            { title: 'The Ziggurat', dek: 'Steps and stripes - a skyscraper reduced to its silhouette.' },
+            { title: 'The Sunburst', dek: 'The house ornament: rays from a brass centre, the Review monogram around it.' },
+          ],
+        },
+        {
+          roman: 'VI',
+          date: 'November 1926',
+          price: 'Twenty Cents',
+          feature: {
+            kicker: 'The Editor\'s Letter',
+            title: 'A Case for the Lacquer Screen',
+            dek: 'The folding wall that divides a room without saying a word.',
+            byline: 'By Edith Marchand · Two Plates',
+            body: 'A screen is architecture that admits it is furniture. It moves, it hides, it reflects; it gives a small flat the manners of a large one. We asked three decorators for a screen they would live behind, and each answered with a different shade of black - which is, in this magazine, a kind of agreement.',
+          },
+          cards: [
+            { kicker: 'Furniture', title: 'Six Screens in Black', dek: 'Lacquer, japanned, ebonised and one that is merely very dark brown.', byline: 'By Mabel Ferris' },
+            { kicker: 'Letters', title: 'On the Useful Ornament', dek: 'Why a stair rail should be a sculpture and a radiator a secret.', byline: 'By Arthur Penn' },
+          ],
+          plates: [
+            { title: 'The Screen', dek: 'Four panels of alternating lacquer and brass.' },
+            { title: 'The Mirror', dek: 'A bevelled octagon in a hairline frame.' },
+            { title: 'The Stair', dek: 'A rail that spirals into a question mark.' },
+            { title: 'The Lamp', dek: 'A frosted globe on a stepped brass foot.' },
+          ],
+        },
+        {
+          roman: 'III',
+          date: 'August 1926',
+          price: 'Fifteen Cents',
+          feature: {
+            kicker: 'From the Archive',
+            title: 'The Summer Rooms',
+            dek: 'A holiday number from our first year, kept for the pleasure of the covers.',
+            byline: 'By the Editors · Archive',
+            body: 'This issue was printed on cream stock with a gold cover, and its plates were lent to an exhibition that never returned them. We reprint the letter here, and the plates - lost, honestly - are noted as such. The rooms described were real; the gold was not.',
+          },
+          cards: [
+            { kicker: 'Archive', title: 'The First Cover', dek: 'Printed in two colours and a gold that has since gone brown.', byline: 'By the Editors' },
+          ],
+          plates: [],
+        },
+      ];
+
+      // ── State (page memory only) ─────────────────────────────────────
+      const state = {
+        issue: 0,
+        plateIndex: 0,
+        keepsakes: new Map(),
+        lastRemoved: null,
+      };
+      const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let switchToken = 0;
+      let plateTrigger = null;
+      let scrollFrame = 0;
+
+      // ── Helpers ──────────────────────────────────────────────────────
+      const $ = (id) => document.getElementById(id);
+      const on = (target, event, handler, options) => { if (target) target.addEventListener(event, handler, options); };
+      function roman(number) {
+        if (number <= 0) return 'O';
+        const table = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+        let value = number;
+        let out = '';
+        for (const pair of table) {
+          while (value >= pair[0]) { out += pair[1]; value -= pair[0]; }
+        }
+        return out;
+      }
+      function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+      function announce(message) {
+        const el = $('page-status');
+        if (el) el.textContent = message;
+      }
+
+      // ── Issue switcher ──────────────────────────────────────────────
+      function applyIssue(index) {
+        state.issue = index;
+        const issue = ISSUES[index];
+        const els = {
+          'issue-number': 'No. ' + issue.roman,
+          'issue-date': issue.date,
+          'issue-price': issue.price,
+          'issue-label': 'Issue ' + issue.roman,
+          'feature-kicker': issue.feature.kicker,
+          'feature-title': issue.feature.title,
+          'feature-dek': issue.feature.dek,
+          'feature-byline': issue.feature.byline,
+          'feature-body': issue.feature.body,
+          'footer-issue': 'No. ' + issue.roman + ' · ' + issue.date,
+        };
+        for (const id of Object.keys(els)) {
+          const el = $(id);
+          if (el) el.textContent = els[id];
+        }
+        renderCards(issue);
+        renderPlates(issue);
+        renderArchive();
+        syncFeatureBookmark();
+      }
+      function setIssue(index) {
+        const wrapped = (index + ISSUES.length) % ISSUES.length;
+        if (wrapped === state.issue) return;
+        const token = ++switchToken;
+        if (REDUCED) { applyIssue(wrapped); return; }
+        const fading = document.querySelectorAll('.edition-text');
+        fading.forEach((el) => el.classList.add('is-fading'));
+        window.setTimeout(function () {
+          if (token !== switchToken) return;
+          applyIssue(wrapped);
+          fading.forEach((el) => el.classList.remove('is-fading'));
+        }, 200);
+      }
+
+      // ── Cards + keepsake bookmarks ─────────────────────────────────
+      function keepsakeId(kind, index) {
+        return ISSUES[state.issue].roman + ':' + kind + ':' + index;
+      }
+      function makeBookmark(id, title, issueRoman) {
+        const button = make('button', 'bookmark', '\u25C6');
+        button.type = 'button';
+        button.dataset.keepsakeId = id;
+        button.setAttribute('aria-pressed', String(state.keepsakes.has(id)));
+        button.setAttribute('aria-label', 'Keep ' + title);
+        button.addEventListener('click', function () {
+          toggleKeepsake(id, title, issueRoman);
+        });
+        return button;
+      }
+      function renderCards(issue) {
+        const rail = $('card-rail');
+        if (!rail) return;
+        rail.textContent = '';
+        issue.cards.forEach(function (card, i) {
+          const article = make('article', 'article-card');
+          const kicker = make('p', 't-meta card-kicker', card.kicker);
+          const title = make('h3', 't-heading card-title', card.title);
+          const dek = make('p', 't-body card-dek', card.dek);
+          const byline = make('p', 't-meta card-byline', card.byline);
+          const row = make('div', 'bookmark-row');
+          row.append(makeBookmark(keepsakeId('card', i), card.title, issue.roman));
+          row.append(make('span', 't-meta muted', 'Keep this article'));
+          article.append(kicker, title, dek, byline, row);
+          rail.append(article);
+        });
+      }
+      function syncFeatureBookmark() {
+        const button = $('feature-bookmark');
+        if (!button) return;
+        const id = keepsakeId('feature', 0);
+        button.dataset.keepsakeId = id;
+        button.setAttribute('aria-pressed', String(state.keepsakes.has(id)));
+        button.setAttribute('aria-label', 'Keep ' + ISSUES[state.issue].feature.title);
+      }
+      function syncBookmarkButtons() {
+        document.querySelectorAll('.bookmark').forEach(function (button) {
+          const id = button.dataset.keepsakeId;
+          button.setAttribute('aria-pressed', String(state.keepsakes.has(id)));
+        });
+      }
+      function toggleKeepsake(id, title, issueRoman) {
+        if (state.keepsakes.has(id)) {
+          const entry = state.keepsakes.get(id);
+          state.keepsakes.delete(id);
+          state.lastRemoved = { id: id, entry: entry };
+          const note = $('keepsake-note');
+          if (note) note.hidden = false;
+        } else {
+          state.keepsakes.set(id, { title: title, issue: issueRoman });
+          state.lastRemoved = null;
+          const note = $('keepsake-note');
+          if (note) note.hidden = true;
+        }
+        syncBookmarkButtons();
+        renderKeepsakeCount();
+        renderSocietyKeepsakes();
+      }
+      function renderKeepsakeCount() {
+        const el = $('keepsake-count');
+        if (!el) return;
+        const count = state.keepsakes.size;
+        el.textContent = count === 0 ? 'No keepsakes yet' : count + (count === 1 ? ' keepsake' : ' keepsakes');
+      }
+      function renderSocietyKeepsakes() {
+        const list = $('society-keepsakes');
+        if (!list) return;
+        list.textContent = '';
+        if (state.keepsakes.size === 0) {
+          const empty = make('li', 't-body muted', 'No keepsakes yet - keep an article from the editorial pages.');
+          list.append(empty);
+          return;
+        }
+        state.keepsakes.forEach(function (entry) {
+          list.append(make('li', 't-body', entry.title + ' · No. ' + entry.issue));
+        });
+      }
+
+      // ── Gallery carousel ───────────────────────────────────────────
+      function renderPlates(issue) {
+        const track = $('plate-track');
+        const dots = $('plate-dots');
+        if (!track || !dots) return;
+        track.textContent = '';
+        dots.textContent = '';
+        const plates = issue.plates;
+        const empty = plates.length === 0;
+        const emptyNote = $('gallery-empty');
+        if (emptyNote) emptyNote.hidden = !empty;
+        track.hidden = empty;
+        dots.hidden = empty;
+        const prev = $('plate-prev');
+        const next = $('plate-next');
+        if (prev) prev.disabled = empty;
+        if (next) next.disabled = empty;
+        state.plateIndex = 0;
+        if (empty) {
+          const counter = $('plate-counter');
+          if (counter) counter.textContent = 'No plates';
+          return;
+        }
+        plates.forEach(function (plate, i) {
+          const button = make('button', 'plate plate-' + ((i % 6) + 1));
+          button.type = 'button';
+          button.setAttribute('aria-label', 'Open plate ' + roman(i + 1) + ': ' + plate.title);
+          const art = make('span', 'plate-art');
+          art.setAttribute('aria-hidden', 'true');
+          const caption = make('span', 't-meta plate-caption', 'Plate ' + roman(i + 1) + ' · ' + plate.title);
+          button.append(art, caption);
+          button.addEventListener('click', function () { openPlate(plate, button); });
+          track.append(button);
+          const dot = make('button', 'dot');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Go to plate ' + roman(i + 1));
+          dot.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+          dot.addEventListener('click', function () { scrollToPlate(i); });
+          dots.append(dot);
+        });
+        updateCounter();
+        track.scrollLeft = 0;
+      }
+      function plateStep() {
+        const track = $('plate-track');
+        const first = track ? track.querySelector('.plate') : null;
+        if (!first) return 0;
+        const rect = first.getBoundingClientRect();
+        if (!rect.width) return 0;
+        return rect.width + 16;
+      }
+      function scrollToPlate(index) {
+        const track = $('plate-track');
+        if (!track) return;
+        const count = track.querySelectorAll('.plate').length;
+        if (!count) return;
+        const target = Math.max(0, Math.min(count - 1, index));
+        const step = plateStep();
+        if (!step) return;
+        track.scrollTo({ left: target * step, behavior: REDUCED ? 'auto' : 'smooth' });
+      }
+      function updateCounter() {
+        const counter = $('plate-counter');
+        const track = $('plate-track');
+        if (!counter || !track) return;
+        const count = track.querySelectorAll('.plate').length;
+        if (!count) { counter.textContent = 'No plates'; return; }
+        counter.textContent = 'PLATE ' + roman(state.plateIndex + 1) + ' / ' + roman(count);
+      }
+      function updateCarouselIndex() {
+        const track = $('plate-track');
+        if (!track) return;
+        const step = plateStep();
+        if (!step) return;
+        const count = track.querySelectorAll('.plate').length;
+        const index = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / step)));
+        if (index !== state.plateIndex) {
+          state.plateIndex = index;
+          const dots = document.querySelectorAll('#plate-dots .dot');
+          dots.forEach(function (dot, i) {
+            dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+          });
+          updateCounter();
+        }
+      }
+      function openPlate(plate, trigger) {
+        const dialog = $('plate-dialog');
+        if (!dialog) return;
+        plateTrigger = trigger;
+        const title = $('plate-dialog-title');
+        const dek = $('plate-dialog-dek');
+        if (title) title.textContent = 'Plate · ' + plate.title;
+        if (dek) dek.textContent = plate.dek;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      }
+
+      // ── Section tabs ──────────────────────────────────────────────
+      const tabButtons = Array.prototype.slice.call(document.querySelectorAll('.nav-tab'));
+      function selectTab(button, focus) {
+        tabButtons.forEach(function (tab) {
+          const selected = tab === button;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panel = $(tab.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !selected;
+        });
+        if (focus) button.focus();
+        if (button.id === 'tab-gallery') {
+          window.requestAnimationFrame(updateCarouselIndex);
+        }
+      }
+
+      // ── Archive ───────────────────────────────────────────────────
+      function renderArchive() {
+        const list = $('archive-list');
+        if (!list) return;
+        list.textContent = '';
+        ISSUES.forEach(function (issue, i) {
+          const row = make('div', 'archive-row');
+          row.append(make('span', 't-meta', 'No. ' + issue.roman));
+          row.append(make('span', 't-meta muted', issue.date));
+          row.append(make('span', 't-body archive-title', issue.feature.title));
+          const button = make('button', 'btn', i === state.issue ? 'Reading now' : 'Read this issue');
+          button.type = 'button';
+          button.disabled = i === state.issue;
+          button.addEventListener('click', function () {
+            setIssue(i);
+            const editorial = $('tab-editorial');
+            if (editorial) selectTab(editorial, false);
+          });
+          row.append(button);
+          list.append(row);
+        });
+      }
+
+      // ── Wire up ───────────────────────────────────────────────────
+      on($('issue-prev'), 'click', function () { setIssue(state.issue - 1); });
+      on($('issue-next'), 'click', function () { setIssue(state.issue + 1); });
+      on($('plate-prev'), 'click', function () { scrollToPlate(state.plateIndex - 1); });
+      on($('plate-next'), 'click', function () { scrollToPlate(state.plateIndex + 1); });
+
+      const track = $('plate-track');
+      on(track, 'scroll', function () {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(function () {
+          scrollFrame = 0;
+          updateCarouselIndex();
+        });
+      }, { passive: true });
+      on(track, 'keydown', function (event) {
+        const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+        if (keys.indexOf(event.key) === -1) return;
+        event.preventDefault();
+        if (event.key === 'ArrowRight') scrollToPlate(state.plateIndex + 1);
+        if (event.key === 'ArrowLeft') scrollToPlate(state.plateIndex - 1);
+        if (event.key === 'Home') scrollToPlate(0);
+        if (event.key === 'End') scrollToPlate(track.querySelectorAll('.plate').length - 1);
+      });
+
+      tabButtons.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { selectTab(tab, false); });
+        tab.addEventListener('keydown', function (event) {
+          const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          let next = index;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabButtons.length;
+          if (event.key === 'ArrowLeft') next = (index - 1 + tabButtons.length) % tabButtons.length;
+          if (event.key === 'Home') next = 0;
+          if (event.key === 'End') next = tabButtons.length - 1;
+          selectTab(tabButtons[next], true);
+        });
+      });
+
+      on($('feature-bookmark'), 'click', function () {
+        const id = keepsakeId('feature', 0);
+        toggleKeepsake(id, ISSUES[state.issue].feature.title, ISSUES[state.issue].roman);
+      });
+      on($('keepsake-undo'), 'click', function () {
+        if (!state.lastRemoved) return;
+        state.keepsakes.set(state.lastRemoved.id, state.lastRemoved.entry);
+        state.lastRemoved = null;
+        const note = $('keepsake-note');
+        if (note) note.hidden = true;
+        syncBookmarkButtons();
+        renderKeepsakeCount();
+        renderSocietyKeepsakes();
+      });
+
+      const dialog = $('plate-dialog');
+      on(dialog, 'close', function () {
+        if (plateTrigger) { plateTrigger.focus(); plateTrigger = null; }
+      });
+      on($('plate-dialog-close'), 'click', function () { if (dialog) dialog.close(); });
+
+      const newsletterForm = $('newsletter-form');
+      on(newsletterForm, 'submit', function (event) {
+        event.preventDefault();
+        const input = $('newsletter-email');
+        const error = $('newsletter-error');
+        const success = $('newsletter-success');
+        if (!input || !error || !success) return;
+        const value = input.value.trim();
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        if (!valid) {
+          input.setAttribute('aria-invalid', 'true');
+          error.hidden = false;
+          input.focus();
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        error.hidden = true;
+        success.textContent = 'You are on the list.';
+        success.hidden = false;
+        newsletterForm.hidden = true;
+        announce('Subscribed to the Society Letter.');
+      });
+      on($('newsletter-email'), 'input', function () {
+        const input = $('newsletter-email');
+        const error = $('newsletter-error');
+        if (!input || !error) return;
+        if (input.getAttribute('aria-invalid') === 'true') {
+          input.removeAttribute('aria-invalid');
+          error.hidden = true;
+        }
+      });
+
+      // ── Init ─────────────────────────────────────────────────────
+      applyIssue(0);
+      renderSocietyKeepsakes();
+      renderKeepsakeCount();
+      selectTab(tabButtons[0], false);
+    })();
+  </script>
+</body>
+</html>

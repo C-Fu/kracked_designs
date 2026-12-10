@@ -346,14 +346,15 @@ test('upcoming page: generated mark in the head, keyless theme block, one h1 and
   );
 });
 
-test('upcoming page: every real shelf item id appears exactly once', () => {
+test('upcoming page: the empty shelf renders its permanent empty state with no cards', () => {
   const html = renderUpcomingPage(realManifest, realPlanned, realThemeFile, {});
   const model = shelfModel(realManifest, realPlanned);
-  assert.ok(model.items.length > 0);
+  assert.equal(model.items.length, 0, 'the shelf is fully drained');
   for (const item of model.items) {
     assert.equal(countOf(html, `id="${item.id}"`), 1, `one anchor target per item: ${item.id}`);
   }
   assert.equal(countOf(html, 'class="shelf-card shelf-card-detailed"'), model.items.length);
+  assert.ok(html.includes('No themes are planned right now'), 'the permanent empty state is rendered');
 });
 
 test('upcoming page: the reader is composed only when a Seeded card exists', () => {

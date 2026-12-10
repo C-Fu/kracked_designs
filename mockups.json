@@ -1333,6 +1333,38 @@
       "references": [],
       "order": 37,
       "status": "live"
+    },
+    {
+      "id": "art_deco_ui",
+      "folder": "art_deco_ui",
+      "title": "Art-Deco Editorial",
+      "subtitle": "Art-deco editorial page: ornamental hero frame, masthead, pull quotes and a geometric gallery.",
+      "density": "consumer",
+      "tags": [
+        "editorial",
+        "deco",
+        "luxury",
+        "dark"
+      ],
+      "palette": [
+        "#0C0F0C",
+        "#14201A",
+        "#C9A227",
+        "#6F9E7C"
+      ],
+      "prompt": "Generate a Gatsby-era art-deco editorial magazine as one self-contained HTML page: an ornamental masthead hero with issue switcher, a deco section nav with tabs, an editorial grid of feature and article cards with keepsake bookmarks, a pull quote, a geometric gallery carousel with plate dialog, a newsletter form and a masthead footer, in emerald-black and gold hairlines with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Art-Deco Editorial",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 38,
+      "status": "live"
     }
   ]
 }

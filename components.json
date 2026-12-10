@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 37,
-    "components": 392,
-    "readmeEntries": 382,
-    "htmlHooks": 169,
-    "matched": 159,
+    "themes": 38,
+    "components": 401,
+    "readmeEntries": 391,
+    "htmlHooks": 178,
+    "matched": 168,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -302,6 +302,14 @@
         "ambiguous": 0
       },
       "steampunk_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "art_deco_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -8042,6 +8050,204 @@
         {
           "kind": "html",
           "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-01",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // DECO_HERO"
+      },
+      "name": "Deco hero",
+      "description": "The fan sunburst, chevron frame, the page's single `h1` in gold foil, the issue meta and the prev/next issue switcher that crossfades the edition data in 200ms.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-02",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // SECTION_NAV"
+      },
+      "name": "Section nav",
+      "description": "A four-tab `tablist` (Editorial, Gallery, Society, Archive) with roving tabindex, Arrow/Home/End keys, `aria-selected` and matching tabpanels.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-03",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // EDITORIAL_GRID"
+      },
+      "name": "Editorial grid",
+      "description": "The asymmetric magazine body: the feature column plus the card rail, one column on narrow screens and 2fr/1fr from 1024px.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-04",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // ARTICLE_CARD"
+      },
+      "name": "Article card",
+      "description": "The feature card: kicker, title, dek, byline, drop-capped body and a keepsake diamond; the secondary cards in the rail repeat the same anatomy, generated per issue.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-05",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // PULL_QUOTE"
+      },
+      "name": "Pull quote",
+      "description": "The centred italic quotation with a gilded fleuron and attribution, nested inside the feature article.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-06",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // ORNAMENT_SET"
+      },
+      "name": "Ornament set",
+      "description": "One SVG band defining the reusable fan, diamond, chevron and sunburst motifs, drawn once on load with normalised dash offsets and reused elsewhere via `<use>`.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-07",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // GALLERY_CAROUSEL"
+      },
+      "name": "Gallery carousel",
+      "description": "Six CSS-composed plates on a scroll-snap track with prev/next buttons, diamond dots (`aria-current`), a roman-numeral counter, Arrow/Home/End keys and a plate dialog that returns focus on close; an issue with no plates shows the honest empty note instead.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-08",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // MASTHEAD_FOOTER"
+      },
+      "name": "Masthead footer",
+      "description": "The closing masthead: monogram, four columns, the live keepsake count announced with `role=\"status\"`, the inline `Removed from keepsakes · Undo` line and the fine print.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "art_deco_ui#CMP-09",
+      "folder": "art_deco_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // NEWSLETTER_FORM"
+      },
+      "name": "Newsletter form",
+      "description": "A labelled email field with a hint, an `aria-describedby` error on a bad address and a polite success line that replaces the form.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "art_deco_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "art_deco_ui/index.html"
         }
       ]
     }
