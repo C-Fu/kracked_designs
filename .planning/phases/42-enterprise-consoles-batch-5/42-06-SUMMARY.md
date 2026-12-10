@@ -127,3 +127,124 @@ Exactly `catalogue.json`, `components.json`, `components.html`; **zero variants 
 - The composited residual is exactly the recorded one: `first_order_ui/label-on-accent` = **4.43** (pinned at `effects.safety.test.mjs:105–107`) - no new residual and no exemption.
 - The zero-exemption matrix passes for all 28 themes (`no theme relies on a contrast exemption` ✓); the cap-max diagnostic prints **28/28 themes** at the absolute cap, with the shipped data holding AA.
 - Note: the D-01 test name still reads "all 21 themes" - a stale name literal only; the loop is data-driven over the current 28-theme set (the cap-max line proves 28/28). Handed to Phase 46 with the milestone prose counts.
+
+## Enterprise Batch Record
+
+### Five-theme variety matrix (C10)
+
+| Theme | Light/dark intent | Lead font pair | Effect signature | Layout skeleton | Radius | CMPs | Density |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
+| `air_traffic_ui` | Dark - cool phosphor green | Inter / Share Tech Mono | `crt(scanlines 0.5, glow 0.3) + motion(roll 0.15)` | Scope-left split: scope ~60% + right rail (strips, conflict, data block, comms) | 2px | 9 | enterprise |
+| `icu_monitor_ui` | Dark - cool clinical navy | Inter / JetBrains Mono | `crt(glow 0.5) + motion(pulse 0.2)` | Bedside column: waveform stack + numerics rail + sticky alarm bar | 12px | 9 | enterprise |
+| `mission_control_ui` | Dark - cool NASA blue, warm paper accents | Space Grotesk / Chivo Mono (Teko clock display) | `crt(scanlines 0.35, glow 0.25) + grain(vignette 0.18)` | Hero-over-grid: banner, clock band, wide ground track, telemetry strip, 3-col console grid | 0 | 10 | enterprise |
+| `nuclear_control_ui` | **Light** - warm beige instrument cabinet | Archivo Narrow / JetBrains Mono | `box(bevel, sharp) + grain(noise 0.12)` | Mimic board: rails left/right, core centre, synoptic row, SCRAM + strip chart bottom | 6px | 11 | enterprise |
+| `trading_terminal_ui` | Dark - warm amber/black | Chivo Mono / JetBrains Mono | `box(hard, sharp) + crt(scanlines 0.25)` | No-negative-space 12-col mosaic (prints span both rows) | 0 | 10 | enterprise |
+
+**Pairwise check (explicit): no two rows share all five axes.** The closest pairs:
+
+- **mission vs trading**: share dark intent + 0 radius, but differ in font pair (Space Grotesk/Chivo Mono vs Chivo Mono/JetBrains Mono), effect signature (crt+grain vs box+crt) and layout skeleton (hero-over-grid vs 12-col mosaic).
+- **ATC vs ICU**: share dark intent (and Inter sans), but differ in mono font (Share Tech Mono vs JetBrains Mono), effect signature (scanlines+roll vs glow+pulse), layout skeleton (scope split vs bedside column) and radius (2px vs 12px).
+- **ICU vs trading**: share dark intent + JetBrains Mono, but differ in sans role (Inter vs Chivo Mono), effects, skeleton and radius (12px vs 0).
+- **nuclear** is the only light theme, so it differs from every other row on intent alone.
+
+Every pair differs on at least three of the five axes; none shares all five.
+
+### Palette reinterpretations (intentional, per the UI-SPEC)
+
+| Theme | Superseded hint | Shipped manifest palette | Why intentional |
+| :--- | :--- | :--- | :--- |
+| `air_traffic_ui` | CONTEXT: "amber-on-black lists" | `#04090B` / `#0A1A14` / phosphor-green `#59FFA0` + amber `#FFC24B` (conflict/armed/focus only) | UI-SPEC contract; amber is reserved for warning/armed/focus, never decoration |
+| `icu_monitor_ui` | Planned row: background `#000000` | `#06090C` / `#14181C` / `#35E06A` / `#38BDF8` | Authored manifest palette at promotion; #06090C is the screen ground |
+| `mission_control_ui` | CONTEXT: "CRT green" | `#0A0E14` / `#1B2733` / NASA-blue `#4FC3F7` + caution `#FF5A36`, warm paper `#E8E2CE` | UI-SPEC contract; the blue/warm-paper reading is the deliberate variety move |
+| `nuclear_control_ui` | Planned row: dark hint (`#0B0D0C` room, `#7CFF6B` green) | Light cabinet `#E8E2D2` / `#F4EFE3` / safe-green `#1F6B2E` / caution-amber `#B45309` | UI-SPEC locked "beige-and-graphite"; the light cabinet is the batch's variety move |
+| `trading_terminal_ui` | CONTEXT: "amber/cyan quotes" | `#050505` / `#101410` / amber `#FFB000` + green `#2BD96B`; red `#FF4D4D` is an in-page constant (down quotes only) | UI-SPEC contract; direction is always glyph + signed value, never colour alone |
+
+Each superseded hint is superseded by the authored manifest palette at promotion: `themes.json` and the theme README are the shipped contract.
+
+### Typography flag resolutions
+
+- `trading_terminal_ui`: **exactly three sizes - 10 / 12 / 16px** (no 11px). The UI-SPEC's 11px table size merged into 12px; verified by listing every distinct `font-size` value in `trading_terminal_ui/index.html` (10, 12, 16).
+- `icu_monitor_ui`: **two weights per family** - Inter 400/600 and JetBrains Mono 400/700 (verified in the Google Fonts link), with numerics at mono 700.
+
+### Promotion log (mode + gate snapshot)
+
+| Plan | Theme | Commit | Mode | Gate snapshot at landing |
+| :--- | :--- | :--- | :--- | :--- |
+| 42-01 | `air_traffic_ui` | `7ee2d53` | theme add + planned drain | validate 0/0 (24 entries / 28 pages / 24 themes / 14 planned); generate --check 30 artifacts; contrast `[]`/`[]`; suite 682/678/2/2 |
+| 42-02 | `icu_monitor_ui` | `6b38d2d` | theme add + planned drain | 25 entries / 29 pages / 25 themes / 13 planned; 31 artifacts; contrast `[]`/`[]`; suite 682/678/2/2 |
+| 42-03 | `mission_control_ui` | `c173bd3` | theme add + planned drain | 26 entries / 30 pages / 26 themes / 12 planned; 32 artifacts; contrast `[]`/`[]`; suite 682/678/2/2; browser zero console errors |
+| 42-04 | `nuclear_control_ui` | `678fafc` | theme add + planned drain | 27 entries / 31 pages / 27 themes / 11 planned; 33 artifacts; contrast `[]`/`[]`; suite 682/678/2/2; browser zero console errors |
+| 42-05 | `trading_terminal_ui` | `ee39074` | theme add + planned drain | 28 entries / 32 pages / 28 themes / 10 planned; 34 artifacts; contrast `[]`/`[]`; suite 682/678/2/2; browser zero console errors |
+
+Each row is one atomic 18-file commit (theme sources + shared regenerated artifacts + a deliberate pin sweep, no deleted assertion).
+
+### Phase 46 Baseline Ledger (updated)
+
+The fixture (`scripts/lib/fixtures/artifact-baseline.json`, `sourceCommit` `8c66f61`, algorithm `sha256`) still holds **24 artifacts**. This ledger is a pre-record map - nothing below was recorded here.
+
+**MUST change at Phase 46 (the single attributed re-record):**
+
+- `catalogue.json`, `components.json`, `components.html` - the three drifts proven out-of-band in this audit.
+- `index.html` - the exception policy is a Phase 46 decision (the `INDEX_HUNK` exception no longer reconstructs the baseline); it is not silently re-pinned.
+- `theme-preview.html`, `upcoming.html` - expected-but-unrecorded today (`newArtifacts` is `["theme-preview.html"]`; `upcoming.html` has never been recorded).
+- The variants pages - 28 exist; the **7 new** ones must be classified (recorded, or deliberately added to `newArtifacts`).
+
+**MUST NOT change unless deliberately attributed:**
+
+- The **21 pre-existing variants.html hashes** - all byte-identical to the recorded baseline in this audit.
+
+**MUST stay as-is:**
+
+- The algorithm (`sha256`), the `newArtifacts` policy decision (made once at Phase 46, not now), and the recorded residual in `effects.safety` (`first_order_ui/label-on-accent` 4.43).
+
+**Arithmetic:** at 34 artifacts a record would write **31 paths** (34 minus `index.html`, `theme-preview.html`, `upcoming.html`); the fixture holds **24 today** (3 root artifacts + 21 variants). The delta is exactly the **7 new variants pages**.
+
+### Open items handed to Phase 46
+
+1. **index.html exception policy** - decide the mechanism for the single expected-red exception test.
+2. **New-artifact classification** - `theme-preview.html` policy, `upcoming.html`, and the 7 new variants pages.
+3. **Stale root README seed sentence** - `README.md:137` still explains seeds while the manifest has zero.
+4. **Milestone prose counts** - e.g. the effects-safety test name says "all 21 themes" while the data is 28 themes; sweep pinned prose literals.
+5. **ATC/ICU console record** - neither has a recorded browser check nor the `rel="icon"` data-URI guard added from 42-03 on; decide in a future touch (no mockup HTML may change in this audit).
+
+## Files Created/Modified
+
+- `.planning/phases/42-enterprise-consoles-batch-5/42-06-SUMMARY.md` - this audit, variety record and baseline ledger. Nothing else.
+
+## Deviations from Plan
+
+None - plan executed exactly as written.
+
+## Issues Encountered
+
+- `git status` is not empty after the commit: the orchestrator-owned `.planning/ROADMAP.md` and `.planning/STATE.md` edits and the other phase planning files were present before this executor started and were deliberately left uncommitted, per the dispatch instruction that the orchestrator owns those writes.
+- The suite's Unicode reporter glyphs are unreliable in the PowerShell console; the raw log was captured to a temp file and the failing set read from it. No impact on the delivered tree.
+
+## Known Stubs
+
+None - every table in this SUMMARY carries observed output from a real command; no placeholder values.
+
+## Threat Flags
+
+None - the audit added no network endpoint, auth path, storage use or parent-frame access; it only read files and ran read-only checks (T-42-26, T-42-27 mitigated by pasting observed output and asserting the tree state).
+
+## User Setup Required
+
+None - no external service configuration required.
+
+## Next Phase Readiness
+
+- Phase 42 is fully evidenced; the shelf (orders 7..16) and the batch's five live themes are untouched by this audit.
+- The byte baseline stays expected-red until Phase 46's single attributed re-record; the ledger above tells it exactly what may change and what must not.
+
+---
+*Phase: 42-enterprise-consoles-batch-5*
+*Completed: 2026-12-10*
+
+## Self-Check
+
+- 42-06-SUMMARY.md: FOUND
+- commit 7ea91f8 (task 1): FOUND (git log --oneline -1)
+- no source file changed: only this SUMMARY was added; the pre-existing orchestrator-owned edits remain untouched
+
+## Self-Check: PASSED
