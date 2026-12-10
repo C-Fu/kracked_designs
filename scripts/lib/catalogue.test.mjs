@@ -19,6 +19,9 @@ const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8')
 // so no component-total literal is hard-coded in this suite.
 const realComponents = JSON.parse(readFileSync(join(root, 'components.json'), 'utf8'));
 const realComponentCount = realComponents.counts.components;
+// The committed catalogue.json is the frozen expected envelope for the real
+// corpus - the same artifact-pin source as components.json above.
+const realCatalogue = JSON.parse(readFileSync(join(root, 'catalogue.json'), 'utf8'));
 
 /** Minimal valid entry, overridable per test (full manifest shape incl. page variant). */
 function entry(overrides = {}) {
@@ -81,16 +84,11 @@ test('envelope shape, values and key order (D-01..D-04, D-14)', () => {
 
 test('counts on the real manifest and for a synthetic draft (D-02, A1)', () => {
   const out = buildCatalogue(realManifest, realComponentCount);
-  // Every count is an independent sum over the real manifest, so a promotion
-  // moves the expectation with it and only a real divergence can fail here.
-  const liveEntries = realManifest.mockups.filter((e) => e.status !== 'seed' && e.pages.length > 0);
-  assert.deepEqual(out.counts, {
-    entries: realManifest.mockups.length,
-    live: liveEntries.length,
-    seeds: realManifest.mockups.filter((e) => e.status === 'seed').length,
-    pages: liveEntries.reduce((sum, e) => sum + e.pages.length, 0),
-    componentCount: realComponentCount,
-  });
+  // Compare against the committed artifact, never a re-encoding of the
+  // definitions under test: a mirrored expression (e.g. "catalogue-visible"
+  // instead of status === 'live') would be a tautology that can only fail
+  // spuriously on a draft. The synthetic draft below is the behavioural pin.
+  assert.deepEqual(out.counts, realCatalogue.counts);
 
   const withDraft = buildCatalogue(manifestWith(
     entry({ id: 'live_ui', folder: 'live_ui', order: 1 }),
