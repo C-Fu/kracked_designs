@@ -1401,7 +1401,8 @@
         state.playIndex = (state.playIndex + 1) % state.length;
         schedulePlayhead();
         const base = 60000 / state.bpm / 4;
-        const swingDelay = state.playIndex % 2 === 1 ? base * (state.swing / 100) * 0.5 : 0;
+        const nextIndex = (state.playIndex + 1) % state.length;
+        const swingDelay = nextIndex % 2 === 1 ? base * (state.swing / 100) * 0.5 : 0;
         state.timer = setTimeout(advance, base + swingDelay);
       }
 
