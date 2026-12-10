@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { renderCatalogue, GENERATED_MARK } from './render.mjs';
 import { parseHash } from './reader.mjs';
+import { liveThemeFolders } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
@@ -55,13 +56,44 @@ test('the page is marked as generated', () => {
   assert.ok(html.includes(GENERATED_MARK));
 });
 
-test('seed entries are excluded from the grid', () => {
+test('seed entries are excluded from the grid but carded on the Upcoming shelf', () => {
   const html = renderCatalogue(
     manifestOf(entry(), entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 })),
   );
-  assert.ok(!html.includes('data-folder="seed_ui"'));
-  assert.ok(!html.includes('seed_ui/variants.html'), 'seed gets no variants anchor in either slice');
-  assert.match(html, /seed theme/);
+  const grid = html.slice(html.indexOf('<main class="grid"'), html.indexOf('</main>'));
+  assert.ok(!grid.includes('data-folder="seed_ui"'), 'the seed is not a grid card');
+  assert.ok(!grid.includes('seed_ui/variants.html'), 'seed gets no variants anchor in either slice');
+  assert.ok(html.includes('shelf-badge-seeded'), 'the seed appears as a Seeded shelf card');
+  assert.ok(html.includes('id="seed_ui"'));
+  assert.ok(html.includes('href="upcoming.html#seed_ui"'));
+  assert.ok(!html.includes('seed theme'), 'the seed note is gone');
+});
+
+test('the root shelf is permanent (empty state included) and never borrows grid hooks', () => {
+  const empty = renderCatalogue(manifestOf(entry()));
+  assert.ok(empty.includes('<div class="shelf-empty">'), 'the empty shelf still renders');
+  assert.ok(empty.includes('<h3 class="shelf-empty-heading">Every planned theme is live</h3>'));
+
+  const planned = renderCatalogue(
+    manifestOf(
+      entry(),
+      entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 }),
+    ),
+    {},
+    undefined,
+    {
+      schemaVersion: 1,
+      planned: [
+        { id: 'future_ui', title: 'Future', subtitle: 'Queued.', density: 'consumer', tags: ['alpha'], palette: ['#123456'], order: 3 },
+      ],
+    },
+  );
+  const cards = [...planned.matchAll(/<li class="shelf-card[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.ok(cards.length >= 2, 'shelf cards exist to inspect');
+  for (const card of cards) {
+    assert.ok(!card.includes('data-folder'), 'shelf cards never carry the grid hook');
+    assert.ok(!card.includes('data-density'), 'shelf cards never carry the grid hook');
+  }
 });
 
 test('cards carry the data discovery needs', () => {
@@ -116,17 +148,19 @@ test('heap payloads are escaped in HTML', () => {
   assert.ok(!quoted.includes('aria-label="Open Bad "Quoted"'), 'no unescaped attribute breakout');
 });
 
-test('hero nav appends Component index then Theme preview then Browse themes after Seeds, with no counts (CATL-19)', () => {
+test('hero nav appends Component index then Theme preview then Browse themes then Upcoming, with no counts (CATL-19)', () => {
   const html = renderCatalogue(manifestOf(entry()));
   const seeds = html.indexOf('Seeds &amp; reference index');
   const component = html.indexOf('<a href="components.html">Component index</a>');
   const preview = html.indexOf('<a href="theme-preview.html">Theme preview</a>');
   const browse = html.indexOf('<a href="#grid">Browse themes</a>');
+  const upcoming = html.indexOf('<a href="#upcoming">Upcoming themes</a>');
   assert.ok(seeds >= 0 && component > seeds, 'Component index appended after Seeds & reference index');
   assert.ok(preview > component, 'Theme preview appended after Component index');
   assert.ok(browse > preview, 'Browse themes appended after Theme preview');
-  assert.ok(browse < html.indexOf('</nav>', browse), 'both anchors sit inside the hero nav');
-  for (const label of ['Component index', 'Theme preview', 'Browse themes']) {
+  assert.ok(upcoming > browse, 'Upcoming themes appended after Browse themes');
+  assert.ok(upcoming < html.indexOf('</nav>', upcoming), 'both anchors sit inside the hero nav');
+  for (const label of ['Component index', 'Theme preview', 'Browse themes', 'Upcoming themes']) {
     assert.ok(!/\d/.test(label), `no count in hero label: ${label}`);
   }
 });
@@ -136,6 +170,7 @@ test('empty manifest renders both hero links and zero variants anchors (CATL-19,
   assert.ok(html.includes('<a href="components.html">Component index</a>'));
   assert.ok(html.includes('<a href="theme-preview.html">Theme preview</a>'));
   assert.ok(html.includes('<a href="#grid">Browse themes</a>'));
+  assert.ok(html.includes('<a href="#upcoming">Upcoming themes</a>'));
   assert.equal((html.match(/class="variants"/g) ?? []).length, 0);
 });
 
@@ -198,7 +233,11 @@ test('real corpus: anchor/template set equality, markdown hrefs, dynamic Prompt 
   const html = renderCatalogue(manifest, corpus);
   const templateKeys = templateSlices(html).map((s) => s.key);
   const anchorTags = [...html.matchAll(/<a [^>]*data-readme="([^"]+)"[^>]*>/g)];
-  assert.equal(anchorTags.length, 46, 'every static markdown link is enhanced');
+  assert.equal(
+    anchorTags.length,
+    3 + 2 * liveThemeFolders(manifest).length,
+    '3 hero links + one README anchor per live theme in the cards and noscript',
+  );
   const anchorKeys = new Set(anchorTags.map((m) => m[1]));
   assert.deepEqual([...anchorKeys].sort(), [...templateKeys].sort());
   for (const m of anchorTags) {
@@ -362,14 +401,14 @@ const FORWARD_CSS = [
   '.forward-note a:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:2px}',
 ];
 
-test('forward note: one paragraph after </main> and before the seed note, never in noscript (D-01)', () => {
+test('forward note: one paragraph after </main> and before the shelf section, never in noscript (D-01)', () => {
   const html = renderCatalogue(
     manifestOf(entry(), entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 })),
   );
   assert.equal(countOf(html, '<p class="forward-note">'), 1, 'exactly one forward note');
   const note = html.indexOf('<p class="forward-note">');
   assert.ok(note > html.indexOf('</main>'), 'after the card grid');
-  assert.ok(note < html.indexOf('<p class="seed-note">'), 'before the seed note');
+  assert.ok(note < html.indexOf('<section class="shelf'), 'before the shelf section');
   const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
   assert.ok(!noscript.includes('forward-note'), 'not inside noscript');
 });
