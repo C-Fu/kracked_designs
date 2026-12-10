@@ -984,10 +984,11 @@
 
       function selectContact(id, origin) {
         if (!state.contacts.some((contact) => contact.id === id)) return;
+        const changed = state.selectedId !== id;
         state.selectedId = id;
         applySelection();
         renderRowActions();
-        updateSignalLoss(true);
+        updateSignalLoss(changed);
         updateFireControl();
         if (origin === 'marker' && contactRows) {
           const row = contactRows.querySelector(`tr[data-contact-id="${id}"]`);
