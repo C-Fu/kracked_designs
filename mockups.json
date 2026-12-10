@@ -1138,6 +1138,39 @@
       "references": [],
       "order": 31,
       "status": "live"
+    },
+    {
+      "id": "coffee_bar_ui",
+      "folder": "coffee_bar_ui",
+      "title": "Coffee Bar",
+      "subtitle": "Cafe ordering interface: menu board, drink cards, customization sheet, order ticket, timed status tracker, bean origins and loyalty stamps.",
+      "density": "consumer",
+      "tags": [
+        "food",
+        "cafe",
+        "ordering",
+        "light",
+        "menu"
+      ],
+      "palette": [
+        "#F6EFE4",
+        "#FCF7EE",
+        "#A04426",
+        "#4F6B3F"
+      ],
+      "prompt": "Generate a coffee bar ordering interface as one self-contained HTML page: a menu board with category tabs and drink cards, a customization sheet with a live unit price, an order ticket with quantity steppers and totals, a timed order-status tracker, bean-origin cards with tasting-note filters, a barista note and a loyalty stamp strip, in kraft-paper and espresso-brown counter styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Coffee Bar",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 32,
+      "status": "live"
     }
   ]
 }

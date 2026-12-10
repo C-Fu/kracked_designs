@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "coffee_bar_ui",
-      "title": "Coffee Bar",
-      "subtitle": "Cafe ordering interface: menu board, drink cards, customization sheet, order ticket and a status tracker.",
-      "density": "consumer",
-      "tags": [
-        "food",
-        "cafe",
-        "ordering"
-      ],
-      "palette": [
-        "#F6EFE4",
-        "#3B2A20",
-        "#C96F4A",
-        "#7A8B63"
-      ],
-      "components": [
-        "MENU_BOARD",
-        "DRINK_CARD",
-        "CUSTOMIZATION_SHEET",
-        "ORDER_TICKET",
-        "ORDER_STATUS_TRACKER",
-        "LOYALTY_STRIP"
-      ],
-      "order": 10
-    },
-    {
       "id": "bookshop_ui",
       "title": "Independent Bookshop",
       "subtitle": "Indie bookshop storefront: staff pick hero, typographic book grid, genre shelves, detail panel and basket.",

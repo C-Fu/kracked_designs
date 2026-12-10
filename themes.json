@@ -665,6 +665,32 @@
           "vignette": 0.05
         }
       }
+    },
+    "coffee_bar_ui": {
+      "background": "#f6efe4",
+      "surface": "#fcf7ee",
+      "border": "#8a7361",
+      "text": "#3b2a20",
+      "textMuted": "#6b5344",
+      "accent": "#a04426",
+      "accentAlt": "#4f6b3f",
+      "radius": "8px",
+      "fontSans": "\"DM Sans\", system-ui, sans-serif",
+      "fontMono": "\"JetBrains Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "soft",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.1
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.3
+        }
+      }
     }
   }
 }

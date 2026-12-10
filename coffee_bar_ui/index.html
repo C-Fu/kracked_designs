@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Bar // Roast &amp; Ritual</title>
+  <meta name="description" content="A coffee-bar ordering counter: a menu board with category tabs and drink cards, a customization sheet with a live unit price, an order ticket with quantity steppers and totals, a timed order-status tracker, bean-origin cards with tasting-note filters, a barista note and a loyalty stamp strip, in kraft-paper and espresso-brown counter styling. A simulated order flow with no payment and no backend." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kraft: '#F6EFE4',
+            cream: '#FCF7EE',
+            espresso: '#3B2A20',
+            taupe: '#8A7361',
+            terracotta: '#A04426',
+            sage: '#4F6B3F',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=DM+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #F6EFE4;
+      --kd-surface: #FCF7EE;
+      --kd-border: #8A7361;
+      --kd-text: #3B2A20;
+      --kd-text-muted: #6B5344;
+      --kd-accent: #A04426;
+      --kd-accent-alt: #4F6B3F;
+      --kd-radius: 8px;
+      --kd-font-sans: 'DM Sans', system-ui, sans-serif;
+      --kd-font-mono: 'JetBrains Mono', Consolas, monospace;
+      --kd-font-display: 'Fraunces', Georgia, serif;
+      /* In-page non-token colours (documented in the README). */
+      --research-terracotta: #C96F4A;
+      --research-sage: #7A8B63;
+      --hairline: rgba(138, 115, 97, 0.35);
+      --steam-duration: 6.67s;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    /* ── The four-role type scale: 13 / 16 / 24 / 40, weights 400 + 600 ── */
+    .t-label {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .t-body { font-size: 16px; line-height: 1.5; }
+    .t-heading {
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .t-display {
+      font-family: var(--kd-font-display);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    .muted { color: var(--kd-text-muted); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .w600 { font-weight: 600; }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .counter { max-width: 1240px; margin: 0 auto; padding: 16px; }
+
+    /* ── Store header ───────────────────────────────────────────── */
+    .store-header { border-bottom: 1px solid var(--kd-border); padding: 8px 0 16px; }
+    .wordmark-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+    .open-pill {
+      display: inline-block;
+      border: 1px solid var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      padding: 2px 8px;
+      margin-right: 6px;
+    }
+    .seal { flex: 0 0 auto; }
+
+    /* ── Panels ────────────────────────────────────────────────── */
+    .panel {
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 16px;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    /* ── Menu tabs ─────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--kd-border);
+      padding-bottom: 8px;
+      margin: 16px 0;
+    }
+    .tab {
+      position: relative;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--kd-radius);
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
+    }
+    .tab[aria-selected="true"] {
+      color: var(--kd-text);
+      background: var(--kd-background);
+      border-color: var(--kd-border);
+    }
+    .tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 4px;
+      height: 2px;
+      background: var(--kd-accent);
+    }
+
+    /* ── Drink cards ──────────────────────────────────────────── */
+    .drink-panel { outline: none; }
+    .drink-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .drink-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      padding: 12px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      transition: border-color 150ms ease;
+    }
+    .drink-card:hover { border-color: var(--kd-text); }
+    .drink-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .drink-name { font-weight: 600; overflow-wrap: anywhere; }
+    .drink-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* ── Chalkboard specials ──────────────────────────────────── */
+    .chalkboard {
+      position: relative;
+      margin-top: 16px;
+      padding: 16px 96px 16px 16px;
+      background: var(--kd-text);
+      color: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      overflow: hidden;
+    }
+    .chalkboard .t-label { color: var(--kd-background); }
+    .chalk-heading { color: var(--kd-background); font-weight: 400; margin: 4px 0; }
+    .chalk-body { color: var(--kd-background); }
+    .steam { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); animation: steam-breathe var(--steam-duration) ease-in-out infinite; }
+    @keyframes steam-breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+
+    /* ── Buttons and controls ─────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .btn:hover { border-color: var(--kd-text); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kd-text); border-color: var(--kd-text); }
+    .btn-destructive {
+      border: 2px solid var(--kd-accent-alt);
+      background:
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kd-accent-alt) 16%, transparent) 0 6px, transparent 6px 12px),
+        var(--kd-surface);
+      font-weight: 600;
+    }
+    .warning-icon { flex: 0 0 auto; }
+
+    /* ── Customization sheet ─────────────────────────────────── */
+    .sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { border: 1px solid var(--kd-border); border-radius: var(--kd-radius); padding: 12px; min-width: 0; }
+    .field legend { padding: 0 4px; }
+    .field[aria-invalid="true"] { border-color: var(--kd-accent); }
+    .field-error { color: var(--kd-accent); margin-top: 8px; }
+    .choice { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+    input[type="radio"], input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--kd-accent); flex: 0 0 auto; }
+    select {
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      padding: 8px;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      overflow: hidden;
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+    }
+    .stepper button:hover { background: var(--kd-background); }
+    .stepper output { min-width: 44px; text-align: center; }
+    .sheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--kd-border);
+    }
+    .price-figure { font-family: var(--kd-font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ── Order ticket ────────────────────────────────────────── */
+    .ticket-toggle { display: none; }
+    .ticket-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .ticket-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--kd-border);
+      transition: background-color 180ms ease;
+    }
+    .row-main { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-name { overflow-wrap: anywhere; min-width: 0; }
+    .row-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+    }
+    .qty-btn:hover { background: var(--kd-background); }
+    .row-remove { min-height: 44px; padding: 4px 10px; }
+    .empty-note {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      margin: 12px 0;
+    }
+    .undo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      margin-bottom: 12px;
+    }
+    .totals {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 1px solid var(--kd-border);
+      margin-top: 8px;
+      padding-top: 8px;
+      transition: color 180ms ease;
+    }
+    .totals > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .ticket-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .clear-confirm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+    }
+    .clear-confirm .t-body { flex: 1 1 140px; min-width: 0; }
+
+    /* ── Order status tracker ───────────────────────────────── */
+    .tracker-steps { display: flex; gap: 8px; margin: 12px 0 8px; }
+    .tracker-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+      min-width: 0;
+      padding-top: 8px;
+      border-top: 3px solid var(--kd-border);
+      color: var(--kd-text-muted);
+    }
+    .tracker-step.is-current { border-top-color: var(--kd-accent); color: var(--kd-text); }
+    .tracker-step.is-done { border-top-color: var(--kd-accent-alt); color: var(--kd-text); }
+    .progress {
+      height: 8px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill { height: 100%; width: 0; background: var(--kd-accent); transition: width 500ms ease; }
+    .tracker-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* ── Bean origins ───────────────────────────────────────── */
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .chip[aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      background: var(--kd-background);
+    }
+    .origin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .origin-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      padding: 12px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .origin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .origin-name { font-weight: 600; }
+    .roast-row { display: flex; align-items: center; gap: 6px; }
+    .roast-dots { display: inline-flex; gap: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--kd-border); display: inline-block; }
+    .dot.is-on { background: var(--kd-accent); border-color: var(--kd-accent); }
+
+    /* ── Barista note ───────────────────────────────────────── */
+    .note-card { background: var(--kd-background); transform: rotate(-0.4deg); }
+    .note-text {
+      font-family: var(--kd-font-display);
+      font-style: italic;
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 8px 0;
+    }
+
+    /* ── Loyalty strip ──────────────────────────────────────── */
+    .stamp-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .stamp {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      color: var(--kd-border);
+    }
+    .stamp.is-filled { border: 1px solid var(--kd-accent); color: var(--kd-accent); background: var(--kd-background); }
+
+    /* ── Responsive: tablet and phone ───────────────────────── */
+    @media (max-width: 1023px) {
+      .counter { padding-bottom: 140px; }
+      .ticket {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 40;
+        border-radius: var(--kd-radius) var(--kd-radius) 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        max-height: 80vh;
+        overflow: auto;
+        box-shadow: 0 -8px 24px rgba(59, 42, 32, 0.18);
+      }
+      .ticket-toggle { display: inline-flex; }
+      .ticket:not(.is-open) #ticket-body { display: none; }
+    }
+    @media (max-width: 639px) {
+      .tabs {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab { flex: 0 0 auto; scroll-snap-align: start; }
+      .drink-grid, .sheet-grid, .origin-grid { grid-template-columns: minmax(0, 1fr); }
+      .header-meta { width: 100%; }
+      .wordmark-row { align-items: flex-start; }
+      .chalkboard { padding-right: 16px; }
+      .steam { display: none; }
+      .t-display { overflow-wrap: anywhere; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+      }
+      .steam { animation: none; }
+      .progress-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#menu-board">Skip to the menu</a>
+
+  <div class="counter">
+    <header data-component="CMP-01 // STORE_HEADER" aria-label="Store header" class="store-header">
+      <div class="wordmark-row">
+        <div class="min-w-0">
+          <p class="t-label muted">Slow coffee · Est. 2019</p>
+          <h1 class="t-display">Roast &amp; Ritual</h1>
+        </div>
+        <svg class="seal" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="22" fill="var(--research-terracotta)" />
+          <circle cx="24" cy="24" r="18" fill="none" stroke="var(--kd-background)" stroke-width="1.5" />
+          <path d="M14 26h18v4a9 9 0 0 1-18 0z" fill="var(--kd-background)" />
+          <path d="M32 27h3a4 4 0 0 1 0 8h-3" fill="none" stroke="var(--kd-background)" stroke-width="2" />
+          <path d="M18 14c-2 3 2 4 0 7M24 12c-2 3 2 4 0 7M30 14c-2 3 2 4 0 7" fill="none" stroke="var(--kd-background)" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <div class="header-meta">
+          <p class="t-label"><span class="open-pill">Open</span> until 6pm</p>
+          <p class="t-body muted">14 Kiln Lane, Portland</p>
+          <p class="t-label muted">Mon-Fri 7-18 · Sat-Sun 8-16</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr] mt-6">
+      <!-- ── Left: menu workbench ───────────────────────────────── -->
+      <div class="flex flex-col gap-4 min-w-0">
+        <section id="menu-board" data-component="CMP-02 // MENU_BOARD" aria-label="Menu board" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">The board</h2>
+            <p class="t-label muted">7 drinks · brewed to order</p>
+          </div>
+          <div role="tablist" aria-label="Drink categories" class="tabs">
+            <button type="button" role="tab" id="tab-all" aria-selected="true" aria-controls="drink-panel" tabindex="0" data-category="all" class="tab">All</button>
+            <button type="button" role="tab" id="tab-espresso" aria-selected="false" aria-controls="drink-panel" tabindex="-1" data-category="espresso" class="tab">Espresso</button>
+            <button type="button" role="tab" id="tab-brew" aria-selected="false" aria-controls="drink-panel" tabindex="-1" data-category="brew" class="tab">Brew</button>
+            <button type="button" role="tab" id="tab-tea" aria-selected="false" aria-controls="drink-panel" tabindex="-1" data-category="tea" class="tab">Tea</button>
+          </div>
+          <div id="drink-panel" role="tabpanel" aria-labelledby="tab-all" tabindex="0" class="drink-panel">
+            <div id="drink-grid" class="drink-grid"></div>
+          </div>
+          <div class="chalkboard">
+            <p class="t-label">Chalkboard</p>
+            <h3 class="t-heading chalk-heading">Honey-cardamom cortado</h3>
+            <p class="t-body chalk-body">$5.25 · today only · ask for it by name</p>
+            <svg class="steam" viewBox="0 0 64 48" width="64" height="48" aria-hidden="true" focusable="false">
+              <path d="M20 34c-4-6 2-10-2-16" fill="none" stroke="var(--kd-background)" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+              <path d="M32 34c-5-8 3-12-1-20" fill="none" stroke="var(--kd-background)" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+              <path d="M44 34c-4-6 2-10-2-16" fill="none" stroke="var(--kd-background)" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+              <ellipse cx="32" cy="40" rx="20" ry="2.5" fill="var(--research-sage)" opacity="0.8" />
+            </svg>
+          </div>
+        </section>
+
+        <section id="customization-sheet" data-component="CMP-04 // CUSTOMIZATION_SHEET" aria-label="Customization sheet" class="panel">
+          <div class="panel-head">
+            <h2 id="sheet-title" class="t-heading" tabindex="-1">Build your cup</h2>
+            <p id="sheet-drink" class="t-label muted">Flat White · $4.50 base</p>
+          </div>
+          <div class="sheet-grid">
+            <fieldset id="size-group" class="field" aria-describedby="size-error">
+              <legend class="t-label">Size <span class="muted">(required)</span></legend>
+              <label class="choice"><input type="radio" name="size" value="Small" data-delta="0" /> <span class="t-body">Small</span></label>
+              <label class="choice"><input type="radio" name="size" value="Medium" data-delta="0.5" /> <span class="t-body">Medium +$0.50</span></label>
+              <label class="choice"><input type="radio" name="size" value="Large" data-delta="1" /> <span class="t-body">Large +$1.00</span></label>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="t-label">Milk</legend>
+              <select id="milk-select" aria-label="Milk choice">
+                <option value="Whole" data-delta="0">Whole</option>
+                <option value="Oat" data-delta="0.75">Oat +$0.75</option>
+                <option value="Almond" data-delta="0.75">Almond +$0.75</option>
+                <option value="Skim" data-delta="0">Skim</option>
+              </select>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="t-label">Shots</legend>
+              <div class="stepper">
+                <button type="button" id="shots-minus" aria-label="One fewer shot">−</button>
+                <output id="shots-count" class="t-label tnum" aria-live="off">1</output>
+                <button type="button" id="shots-plus" aria-label="One more shot">+</button>
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="t-label">Temperature</legend>
+              <label class="choice"><input type="radio" name="temp" value="Hot" data-delta="0" checked /> <span class="t-body">Hot</span></label>
+              <label class="choice"><input type="radio" name="temp" value="Iced" data-delta="0.25" /> <span class="t-body">Iced +$0.25</span></label>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="t-label">Extras</legend>
+              <label class="choice"><input type="checkbox" class="extra" id="extra-vanilla" data-delta="0.5" /> <span class="t-body">Vanilla syrup +$0.50</span></label>
+              <label class="choice"><input type="checkbox" class="extra" id="extra-decaf" data-delta="0" /> <span class="t-body">Decaf</span></label>
+            </fieldset>
+          </div>
+          <p id="size-error" class="field-error t-body" hidden>Pick a size first. Choose Small, Medium or Large, then add it to your order.</p>
+          <div class="sheet-foot">
+            <p class="t-label">Unit price <span id="unit-price" class="t-heading price-figure" aria-live="polite">$4.50</span></p>
+            <button type="button" id="add-to-order" class="btn btn-primary">Add to order</button>
+          </div>
+        </section>
+
+        <section data-component="CMP-07 // BEAN_ORIGIN_SELECTOR" aria-label="Bean origin selector" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">Bean origins</h2>
+            <p class="t-label muted">Filter by tasting note</p>
+          </div>
+          <div class="chips" role="group" aria-label="Tasting-note filters">
+            <button type="button" class="chip" data-note="floral" aria-pressed="false">Floral</button>
+            <button type="button" class="chip" data-note="caramel" aria-pressed="false">Caramel</button>
+            <button type="button" class="chip" data-note="earthy" aria-pressed="false">Earthy</button>
+          </div>
+          <div id="origin-grid" class="origin-grid"></div>
+          <div id="origin-empty" class="empty-note" hidden>
+            <p class="t-body">No origins match those notes.</p>
+            <p class="t-label muted">Clear the tasting notes to see every origin.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ── Right: sticky order rail ──────────────────────────── -->
+      <div class="rail flex flex-col gap-4 min-w-0 lg:sticky lg:top-6">
+        <section data-component="CMP-05 // ORDER_TICKET" aria-label="Order ticket" class="panel ticket">
+          <div class="panel-head">
+            <h2 id="ticket-title" class="t-heading" tabindex="-1">Your ticket</h2>
+            <button type="button" id="ticket-toggle" class="btn btn-secondary ticket-toggle" aria-expanded="false" aria-controls="ticket-body">
+              <span id="ticket-toggle-label">View ticket</span> · <span id="ticket-toggle-count" class="tnum">0</span> · <span id="ticket-toggle-total" class="tnum">$0.00</span>
+            </button>
+          </div>
+          <div id="ticket-body">
+            <p id="ticket-empty" class="empty-note">
+              <span class="t-body">Your ticket is empty</span>
+              <span class="t-label muted">Tap a drink on the board to start your order.</span>
+            </p>
+            <ul id="ticket-list" class="ticket-list" aria-label="Ticket items"></ul>
+            <div id="undo-row" class="undo-row" hidden aria-live="polite">
+              <span id="undo-text" class="t-body">Item removed.</span>
+              <button type="button" id="undo-btn" class="btn btn-secondary">Undo</button>
+            </div>
+            <div id="ticket-totals" class="totals" hidden>
+              <div><span class="t-label muted">Subtotal</span><span id="subtotal" class="t-label tnum">$0.00</span></div>
+              <div><span class="t-label muted">Tax</span><span id="tax" class="t-label tnum">$0.00</span></div>
+              <div><span class="t-label">Total</span><span id="total" class="t-heading tnum" aria-live="polite">$0.00</span></div>
+            </div>
+            <div class="ticket-actions">
+              <button type="button" id="place-order" class="btn btn-primary" disabled>Place order</button>
+              <button type="button" id="clear-ticket" class="btn btn-secondary">Clear ticket</button>
+            </div>
+            <div id="clear-confirm" class="clear-confirm" hidden aria-live="polite">
+              <svg class="warning-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                <path d="M12 3 23 21H1z" fill="none" stroke="var(--kd-accent-alt)" stroke-width="2" stroke-linejoin="round" />
+                <path d="M12 10v5" stroke="var(--kd-accent-alt)" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12" cy="18" r="1.2" fill="var(--kd-accent-alt)" />
+              </svg>
+              <p id="clear-message" class="t-body">Clear all 3 items?</p>
+              <button type="button" id="clear-keep" class="btn btn-secondary">Keep</button>
+              <button type="button" id="clear-do" class="btn btn-destructive">Clear</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-component="CMP-06 // ORDER_STATUS_TRACKER" aria-label="Order status tracker" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">Order status</h2>
+            <p class="t-label">Order <span id="order-number" class="tnum">#1042</span></p>
+          </div>
+          <p id="tracker-idle" class="t-body muted">Place an order and the bar will call your number.</p>
+          <div id="tracker-live" hidden>
+            <ol class="tracker-steps" aria-label="Order steps">
+              <li id="step-queued" class="tracker-step"><span class="t-label">Queued</span></li>
+              <li id="step-brewing" class="tracker-step"><span class="t-label">Brewing</span></li>
+              <li id="step-ready" class="tracker-step"><span class="t-label">Ready</span></li>
+            </ol>
+            <div id="progress-bar" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Order progress">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <p id="tracker-status" class="t-body" aria-live="polite">Order #1042 is queued.</p>
+            <div class="tracker-actions">
+              <button type="button" id="pause-resume" class="btn btn-secondary">Pause</button>
+              <button type="button" id="new-order" class="btn btn-secondary" hidden>Start a new order</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-component="CMP-08 // BARISTA_NOTE" aria-label="Barista note" class="panel note-card">
+          <p class="t-label muted">Note from the bar</p>
+          <p class="note-text">"The oat milk today is extra silky - ask for a splash of honey in the cortado."</p>
+          <p class="t-label">- Jules, on bar</p>
+        </section>
+
+        <section data-component="CMP-09 // LOYALTY_STRIP" aria-label="Loyalty strip" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">Loyalty card</h2>
+            <p class="t-label muted">6 stamps · 1 free drink</p>
+          </div>
+          <ol id="stamp-row" class="stamp-row" aria-label="Cup stamps">
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+            <li class="stamp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="currentColor" /><path d="M17 10h2a3 3 0 0 1 0 6h-2" fill="none" stroke="currentColor" stroke-width="2" /></svg></li>
+          </ol>
+          <p id="loyalty-status" class="t-body" aria-live="polite">4 of 6 stamps - 2 more for a free drink.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <template id="drink-card-template">
+    <article data-component="CMP-03 // DRINK_CARD" aria-label="Drink card" class="drink-card">
+      <div class="drink-card-top">
+        <h3 class="t-body drink-name">Drink</h3>
+        <p class="t-label tnum drink-price">$0.00</p>
+      </div>
+      <p class="t-label muted drink-note">Tasting note</p>
+      <div class="drink-card-foot">
+        <span class="drink-sizes t-label muted">S · M · L</span>
+        <button type="button" class="btn btn-secondary drink-order">Build</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const byId = (id) => document.getElementById(id);
+      const money = (value) => '$' + value.toFixed(2);
+
+      // ── Drink data ─────────────────────────────────────────────────
+      const DRINKS = [
+        { id: 'flat-white', name: 'Flat White', category: 'espresso', price: 4.5, note: 'Caramel, toasted almond', sizes: 'S · M · L' },
+        { id: 'cortado', name: 'Cortado', category: 'espresso', price: 4.0, note: 'Brown sugar, cocoa nib', sizes: 'S · M' },
+        { id: 'espresso-tonic', name: 'Espresso Tonic', category: 'espresso', price: 5.0, note: 'Citrus, juniper', sizes: 'M · L' },
+        { id: 'pour-over', name: 'Pour Over', category: 'brew', price: 5.25, note: 'Floral, bergamot', sizes: 'S · M' },
+        { id: 'cold-brew', name: 'Cold Brew', category: 'brew', price: 4.75, note: 'Dark chocolate, fig', sizes: 'M · L' },
+        { id: 'matcha-latte', name: 'Matcha Latte', category: 'tea', price: 5.5, note: 'Sweet grass, cream', sizes: 'S · M · L' },
+        { id: 'chai', name: 'Masala Chai', category: 'tea', price: 4.25, note: 'Cardamom, clove', sizes: 'S · M · L' },
+      ];
+
+      // ── Menu tabs and drink cards ─────────────────────────────────
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const drinkPanel = byId('drink-panel');
+      const drinkGrid = byId('drink-grid');
+      const cardTemplate = byId('drink-card-template');
+
+      function renderCards(category) {
+        drinkGrid.textContent = '';
+        for (const drink of DRINKS) {
+          if (category !== 'all' && drink.category !== category) continue;
+          const card = cardTemplate.content.firstElementChild.cloneNode(true);
+          card.setAttribute('aria-label', drink.name + ' drink card');
+          card.querySelector('.drink-name').textContent = drink.name;
+          card.querySelector('.drink-note').textContent = drink.note;
+          card.querySelector('.drink-price').textContent = money(drink.price);
+          card.querySelector('.drink-sizes').textContent = drink.sizes;
+          const orderBtn = card.querySelector('.drink-order');
+          orderBtn.setAttribute('aria-label', 'Build a ' + drink.name);
+          orderBtn.addEventListener('click', () => selectDrink(drink));
+          drinkGrid.appendChild(card);
+        }
+      }
+
+      function selectTab(tab, moveFocus) {
+        for (const candidate of tabs) {
+          const active = candidate === tab;
+          candidate.setAttribute('aria-selected', String(active));
+          candidate.tabIndex = active ? 0 : -1;
+        }
+        drinkPanel.setAttribute('aria-labelledby', tab.id);
+        renderCards(tab.dataset.category);
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab, false));
+        tab.addEventListener('keydown', (event) => {
+          let next = null;
+          if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+          else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+          else if (event.key === 'Home') next = tabs[0];
+          else if (event.key === 'End') next = tabs[tabs.length - 1];
+          if (next) {
+            event.preventDefault();
+            selectTab(next, true);
+          }
+        });
+      });
+
+      // ── Customization sheet ───────────────────────────────────────
+      const sheet = byId('customization-sheet');
+      const sheetTitle = byId('sheet-title');
+      const sheetDrink = byId('sheet-drink');
+      const sizeGroup = byId('size-group');
+      const sizeError = byId('size-error');
+      const milkSelect = byId('milk-select');
+      const shotsCount = byId('shots-count');
+      const unitPriceEl = byId('unit-price');
+      let currentDrink = DRINKS[0];
+      let shots = 1;
+
+      function checkedDelta(selector) {
+        const el = document.querySelector(selector);
+        return el ? Number(el.dataset.delta || 0) : 0;
+      }
+
+      function unitPrice() {
+        const milkOption = milkSelect.selectedOptions[0];
+        const milk = milkOption ? Number(milkOption.dataset.delta || 0) : 0;
+        let extras = 0;
+        document.querySelectorAll('.extra:checked').forEach((el) => {
+          extras += Number(el.dataset.delta || 0);
+        });
+        return currentDrink.price + checkedDelta('input[name="size"]:checked') + milk + (shots - 1) * 0.6 + checkedDelta('input[name="temp"]:checked') + extras;
+      }
+
+      function updatePrice() {
+        unitPriceEl.textContent = money(unitPrice());
+      }
+
+      function selectDrink(drink) {
+        currentDrink = drink;
+        sheetDrink.textContent = drink.name + ' · ' + money(drink.price) + ' base';
+        updatePrice();
+        sheetTitle.focus();
+      }
+
+      sheet.addEventListener('change', () => {
+        if (document.querySelector('input[name="size"]:checked')) {
+          sizeGroup.removeAttribute('aria-invalid');
+          sizeError.hidden = true;
+        }
+        updatePrice();
+      });
+
+      byId('shots-minus').addEventListener('click', () => {
+        shots = Math.max(1, shots - 1);
+        shotsCount.textContent = String(shots);
+        updatePrice();
+      });
+
+      byId('shots-plus').addEventListener('click', () => {
+        shots = Math.min(4, shots + 1);
+        shotsCount.textContent = String(shots);
+        updatePrice();
+      });
+
+      // ── Order ticket ─────────────────────────────────────────────
+      let lines = [];
+      let lineSeq = 0;
+      let lastRemoved = null;
+
+      function addToOrder() {
+        const size = document.querySelector('input[name="size"]:checked');
+        if (!size) {
+          sizeGroup.setAttribute('aria-invalid', 'true');
+          sizeError.hidden = false;
+          const first = document.querySelector('input[name="size"]');
+          if (first) first.focus();
+          return;
+        }
+        sizeGroup.removeAttribute('aria-invalid');
+        sizeError.hidden = true;
+        const name = currentDrink.name + ' (' + size.value + ')';
+        addLine(currentDrink.name, name, unitPrice());
+      }
+
+      function addLine(drink, name, unit) {
+        const existing = lines.find((line) => line.name === name && line.unit === unit);
+        if (existing) existing.qty += 1;
+        else {
+          lineSeq += 1;
+          lines.push({ key: 'line-' + lineSeq, drink, name, unit, qty: 1 });
+        }
+        lastRemoved = null;
+        byId('undo-row').hidden = true;
+        renderTicket();
+      }
+
+      function ticketRow(line) {
+        const item = document.createElement('li');
+        item.className = 'ticket-row';
+
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        const name = document.createElement('span');
+        name.className = 't-body row-name';
+        name.textContent = line.name;
+        const unit = document.createElement('span');
+        unit.className = 't-label muted tnum';
+        unit.textContent = money(line.unit) + ' each';
+        main.append(name, unit);
+
+        const controls = document.createElement('div');
+        controls.className = 'row-controls';
+
+        const minus = document.createElement('button');
+        minus.type = 'button';
+        minus.className = 'qty-btn';
+        minus.textContent = '−';
+        minus.setAttribute('aria-label', 'Remove one ' + line.drink);
+        minus.addEventListener('click', () => {
+          if (line.qty > 1) {
+            line.qty -= 1;
+            renderTicket();
+          } else {
+            removeLine(line);
+          }
+        });
+
+        const qty = document.createElement('span');
+        qty.className = 't-label tnum';
+        qty.textContent = String(line.qty);
+
+        const plus = document.createElement('button');
+        plus.type = 'button';
+        plus.className = 'qty-btn';
+        plus.textContent = '+';
+        plus.setAttribute('aria-label', 'Add one more ' + line.drink);
+        plus.addEventListener('click', () => {
+          line.qty += 1;
+          renderTicket();
+        });
+
+        const lineTotal = document.createElement('span');
+        lineTotal.className = 't-label tnum w600';
+        lineTotal.textContent = money(line.unit * line.qty);
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-secondary row-remove';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', 'Remove ' + line.drink);
+        remove.addEventListener('click', () => removeLine(line));
+
+        controls.append(minus, qty, plus, lineTotal, remove);
+        item.append(main, controls);
+        return item;
+      }
+
+      function removeLine(line) {
+        const index = lines.indexOf(line);
+        if (index === -1) return;
+        lines.splice(index, 1);
+        lastRemoved = { line, index };
+        byId('undo-text').textContent = line.drink + ' removed.';
+        byId('undo-row').hidden = false;
+        renderTicket();
+      }
+
+      byId('undo-btn').addEventListener('click', () => {
+        if (!lastRemoved) return;
+        lines.splice(lastRemoved.index, 0, lastRemoved.line);
+        lastRemoved = null;
+        byId('undo-row').hidden = true;
+        renderTicket();
+      });
+
+      function renderTicket() {
+        const list = byId('ticket-list');
+        list.textContent = '';
+        for (const line of lines) list.appendChild(ticketRow(line));
+
+        const count = lines.reduce((sum, line) => sum + line.qty, 0);
+        const subtotal = lines.reduce((sum, line) => sum + line.unit * line.qty, 0);
+        const tax = Math.round(subtotal * 0.0825 * 100) / 100;
+        const total = subtotal + tax;
+
+        byId('ticket-empty').hidden = lines.length !== 0;
+        byId('ticket-totals').hidden = lines.length === 0;
+        byId('subtotal').textContent = money(subtotal);
+        byId('tax').textContent = money(tax);
+        byId('total').textContent = money(total);
+        byId('place-order').disabled = lines.length === 0;
+        byId('ticket-toggle-count').textContent = String(count);
+        byId('ticket-toggle-total').textContent = money(total);
+      }
+
+      byId('add-to-order').addEventListener('click', addToOrder);
+
+      // ── Clear-ticket confirmation ────────────────────────────────
+      const clearTrigger = byId('clear-ticket');
+      const clearRow = byId('clear-confirm');
+      const clearDo = byId('clear-do');
+      const clearKeep = byId('clear-keep');
+
+      function closeClear() {
+        clearRow.hidden = true;
+        clearTrigger.focus();
+      }
+
+      clearTrigger.addEventListener('click', () => {
+        if (lines.length === 0) return;
+        const count = lines.reduce((sum, line) => sum + line.qty, 0);
+        byId('clear-message').textContent = count === 1 ? 'Clear the last item?' : 'Clear all ' + count + ' items?';
+        clearRow.hidden = false;
+        clearDo.focus();
+      });
+
+      clearKeep.addEventListener('click', closeClear);
+
+      clearDo.addEventListener('click', () => {
+        lines = [];
+        lastRemoved = null;
+        byId('undo-row').hidden = true;
+        closeClear();
+        renderTicket();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !clearRow.hidden) closeClear();
+      });
+
+      // ── Mobile ticket disclosure ────────────────────────────────
+      const ticket = document.querySelector('.ticket');
+      const ticketToggle = byId('ticket-toggle');
+      ticketToggle.addEventListener('click', () => {
+        const open = ticket.classList.toggle('is-open');
+        ticketToggle.setAttribute('aria-expanded', String(open));
+        byId('ticket-toggle-label').textContent = open ? 'Hide ticket' : 'View ticket';
+      });
+
+      // ── Order-status tracker ────────────────────────────────────
+      const tracker = { orderNo: 1042, step: -1, timer: null, paused: false, active: false };
+      const stepEls = [byId('step-queued'), byId('step-brewing'), byId('step-ready')];
+      const pauseBtn = byId('pause-resume');
+      const newOrderBtn = byId('new-order');
+      const progressBar = byId('progress-bar');
+      const progressFill = byId('progress-fill');
+
+      function renderTracker() {
+        stepEls.forEach((el, index) => {
+          const current = tracker.active && tracker.step === index;
+          el.classList.toggle('is-current', current);
+          el.classList.toggle('is-done', tracker.active && tracker.step > index);
+          if (current) el.setAttribute('aria-current', 'step');
+          else el.removeAttribute('aria-current');
+        });
+        const percent = tracker.active ? Math.round((tracker.step / 2) * 100) : 0;
+        progressBar.setAttribute('aria-valuenow', String(percent));
+        progressFill.style.width = percent + '%';
+        if (tracker.active) {
+          const label = ['queued', 'brewing', 'ready'][tracker.step];
+          byId('tracker-status').textContent = tracker.step === 2
+            ? 'Order #' + tracker.orderNo + ' is ready. Pick it up at the counter.'
+            : 'Order #' + tracker.orderNo + ' is ' + label + '.';
+        }
+      }
+
+      function stopTimer() {
+        if (tracker.timer !== null) {
+          clearInterval(tracker.timer);
+          tracker.timer = null;
+        }
+      }
+
+      function schedule() {
+        stopTimer();
+        tracker.timer = setInterval(() => {
+          if (tracker.step >= 2) {
+            stopTimer();
+            return;
+          }
+          tracker.step += 1;
+          renderTracker();
+          if (tracker.step === 2) {
+            stopTimer();
+            pauseBtn.disabled = true;
+            newOrderBtn.hidden = false;
+          }
+        }, 2500);
+      }
+
+      function startTracker() {
+        tracker.active = true;
+        tracker.step = 0;
+        tracker.paused = false;
+        byId('tracker-idle').hidden = true;
+        byId('tracker-live').hidden = false;
+        byId('order-number').textContent = '#' + tracker.orderNo;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Pause';
+        newOrderBtn.hidden = true;
+        renderTracker();
+        schedule();
+      }
+
+      pauseBtn.addEventListener('click', () => {
+        if (!tracker.active) return;
+        tracker.paused = !tracker.paused;
+        if (tracker.paused) {
+          stopTimer();
+          pauseBtn.textContent = 'Resume';
+        } else {
+          schedule();
+          pauseBtn.textContent = 'Pause';
+        }
+      });
+
+      newOrderBtn.addEventListener('click', () => {
+        stopTimer();
+        tracker.active = false;
+        tracker.step = -1;
+        tracker.paused = false;
+        tracker.orderNo += 1;
+        byId('order-number').textContent = '#' + tracker.orderNo;
+        byId('tracker-idle').hidden = false;
+        byId('tracker-live').hidden = true;
+        renderTracker();
+      });
+
+      // ── Place order ─────────────────────────────────────────────
+      byId('place-order').addEventListener('click', () => {
+        if (lines.length === 0) return;
+        lines = [];
+        lastRemoved = null;
+        byId('undo-row').hidden = true;
+        renderTicket();
+        startTracker();
+        addStamp();
+      });
+
+      // ── Loyalty stamps ──────────────────────────────────────────
+      let stamps = 4;
+      const stampEls = Array.from(document.querySelectorAll('.stamp'));
+
+      function renderStamps() {
+        stampEls.forEach((el, index) => el.classList.toggle('is-filled', index < stamps));
+        byId('loyalty-status').textContent = stamps >= 6
+          ? 'Free drink earned - show this card at the counter.'
+          : stamps + ' of 6 stamps - ' + (6 - stamps) + ' more for a free drink.';
+      }
+
+      function addStamp() {
+        if (stamps < 6) stamps += 1;
+        renderStamps();
+      }
+
+      // ── Bean origins ────────────────────────────────────────────
+      const ORIGINS = [
+        { name: 'Ethiopia Guji', region: 'Guji, Ethiopia', roast: 1, roastLabel: 'Light roast', notes: ['floral'] },
+        { name: 'Colombia Huila', region: 'Huila, Colombia', roast: 2, roastLabel: 'Medium roast', notes: ['caramel'] },
+        { name: 'Brazil Cerrado', region: 'Cerrado, Brazil', roast: 2, roastLabel: 'Medium-dark roast', notes: ['caramel', 'earthy'] },
+        { name: 'Sumatra Mandheling', region: 'Sumatra, Indonesia', roast: 3, roastLabel: 'Dark roast', notes: ['earthy'] },
+      ];
+      const activeNotes = new Set();
+      const originGrid = byId('origin-grid');
+      const originEmpty = byId('origin-empty');
+      const noteChips = Array.from(document.querySelectorAll('[data-note]'));
+
+      function originCard(origin) {
+        const card = document.createElement('article');
+        card.className = 'origin-card';
+
+        const head = document.createElement('div');
+        head.className = 'origin-head';
+        const name = document.createElement('h3');
+        name.className = 't-body origin-name';
+        name.textContent = origin.name;
+        const region = document.createElement('p');
+        region.className = 't-label muted';
+        region.textContent = origin.region;
+        head.append(name, region);
+
+        const roast = document.createElement('p');
+        roast.className = 't-label roast-row';
+        const dots = document.createElement('span');
+        dots.className = 'roast-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        for (let index = 1; index <= 3; index += 1) {
+          const dot = document.createElement('span');
+          dot.className = index <= origin.roast ? 'dot is-on' : 'dot';
+          dots.appendChild(dot);
+        }
+        const roastText = document.createElement('span');
+        roastText.textContent = origin.roastLabel;
+        roast.append(dots, roastText);
+
+        const notes = document.createElement('p');
+        notes.className = 't-label muted';
+        notes.textContent = 'Notes: ' + origin.notes.join(' · ');
+
+        card.append(head, roast, notes);
+        return card;
+      }
+
+      function renderOrigins() {
+        const visible = ORIGINS.filter((origin) => Array.from(activeNotes).every((note) => origin.notes.includes(note)));
+        originGrid.textContent = '';
+        for (const origin of visible) originGrid.appendChild(originCard(origin));
+        originEmpty.hidden = visible.length !== 0;
+      }
+
+      noteChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const note = chip.dataset.note;
+          const pressed = chip.getAttribute('aria-pressed') === 'true';
+          chip.setAttribute('aria-pressed', String(!pressed));
+          if (pressed) activeNotes.delete(note);
+          else activeNotes.add(note);
+          renderOrigins();
+        });
+      });
+
+      // ── Boot ───────────────────────────────────────────────────
+      renderCards('all');
+      updatePrice();
+      renderTicket();
+      renderStamps();
+      renderOrigins();
+      renderTracker();
+    })();
+  </script>
+</body>
+</html>

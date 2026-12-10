@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 31,
-    "components": 337,
-    "readmeEntries": 327,
-    "htmlHooks": 114,
-    "matched": 104,
+    "themes": 32,
+    "components": 346,
+    "readmeEntries": 336,
+    "htmlHooks": 123,
+    "matched": 113,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -254,6 +254,14 @@
         "ambiguous": 0
       },
       "watchmaker_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "coffee_bar_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -6784,6 +6792,204 @@
         {
           "kind": "html",
           "file": "watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-01",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // STORE_HEADER"
+      },
+      "name": "Store header",
+      "description": "The wordmark \"Roast & Ritual\" (the page's single `h1`), an eyebrow line, an open pill, the address and the opening hours, beside a decorative seal.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-02",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // MENU_BOARD"
+      },
+      "name": "Menu board",
+      "description": "Four category tabs with roving tabindex and arrow-key navigation filter the drink-card grid; the dark chalkboard specials panel closes the section.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-03",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // DRINK_CARD"
+      },
+      "name": "Drink card",
+      "description": "The repeated card: drink name, tasting note, price and size chips plus a \"Build\" button that loads the drink into the customization sheet and moves focus to its heading. Every rendered card repeats the identical hook string.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-04",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CUSTOMIZATION_SHEET"
+      },
+      "name": "Customization sheet",
+      "description": "Size, milk, shots, temperature and extras groups in fieldsets; each choice mutates the live unit price, and \"Add to order\" validates the size first, setting `aria-invalid` on the group and revealing a message tied by `aria-describedby`.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-05",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // ORDER_TICKET"
+      },
+      "name": "Order ticket",
+      "description": "Line items with per-item quantity steppers (\"Add one more Flat White\" / \"Remove one Flat White\"), single-item removal with an Undo row, a clear-all behind an inline \"Keep / Clear\" confirmation, and a subtotal, 8.25% tax and total that recompute on every change.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-06",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // ORDER_STATUS_TRACKER"
+      },
+      "name": "Order status tracker",
+      "description": "The order number `#1042`, a Queued -> Brewing -> Ready step list with `aria-current=\"step\"` and text labels, a progress bar, one 2.5s interval, Pause/Resume and \"Start a new order\" to reset.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-07",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // BEAN_ORIGIN_SELECTOR"
+      },
+      "name": "Bean origin selector",
+      "description": "Four origin cards with roast dots plus a written roast label, filtered by multi-select floral / caramel / earthy chips; a combination with no match reveals the honest empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-08",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // BARISTA_NOTE"
+      },
+      "name": "Barista note",
+      "description": "A hand-written-style note card in Fraunces italic on the kraft ground, signed by the barista.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "coffee_bar_ui#CMP-09",
+      "folder": "coffee_bar_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // LOYALTY_STRIP"
+      },
+      "name": "Loyalty strip",
+      "description": "Six cup stamps and a reward-progress line; placing an order adds a stamp, announced in a polite live region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "coffee_bar_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "coffee_bar_ui/index.html"
         }
       ]
     }

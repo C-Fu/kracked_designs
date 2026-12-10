@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 31,
-    "live": 31,
+    "entries": 32,
+    "live": 32,
     "seeds": 0,
-    "pages": 35,
-    "componentCount": 337
+    "pages": 36,
+    "componentCount": 346
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1215,6 +1215,43 @@
           "default": true,
           "url": "watchmaker_ui/index.html",
           "previewUrl": "index.html#/watchmaker_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "coffee_bar_ui",
+      "folder": "coffee_bar_ui",
+      "title": "Coffee Bar",
+      "subtitle": "Cafe ordering interface: menu board, drink cards, customization sheet, order ticket, timed status tracker, bean origins and loyalty stamps.",
+      "density": "consumer",
+      "tags": [
+        "food",
+        "cafe",
+        "ordering",
+        "light",
+        "menu"
+      ],
+      "palette": [
+        "#F6EFE4",
+        "#FCF7EE",
+        "#A04426",
+        "#4F6B3F"
+      ],
+      "prompt": "Generate a coffee bar ordering interface as one self-contained HTML page: a menu board with category tabs and drink cards, a customization sheet with a live unit price, an order ticket with quantity steppers and totals, a timed order-status tracker, bean-origin cards with tasting-note filters, a barista note and a loyalty stamp strip, in kraft-paper and espresso-brown counter styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "coffee_bar_ui/index.html",
+      "previewUrl": "index.html#/coffee_bar_ui/index.html",
+      "readme": "coffee_bar_ui/README.md",
+      "themePage": "coffee_bar_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Coffee Bar",
+          "variant": "default",
+          "default": true,
+          "url": "coffee_bar_ui/index.html",
+          "previewUrl": "index.html#/coffee_bar_ui/index.html"
         }
       ]
     }
