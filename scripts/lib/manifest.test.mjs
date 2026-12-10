@@ -55,7 +55,7 @@ test('normalisePath rejects traversal and absolute paths', () => {
 
 test('the real mockups.json passes shape validation', () => {
   assert.equal(validateManifestShape(realManifest), true);
-  assert.equal(realManifest.mockups.length, 27); // 27 live themes, 0 seeds
+  assert.equal(realManifest.mockups.length, 28); // 28 live themes, 0 seeds
 });
 
 test('rejects an entry with a missing density', () => {

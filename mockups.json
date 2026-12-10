@@ -1006,6 +1006,39 @@
       "references": [],
       "order": 27,
       "status": "live"
+    },
+    {
+      "id": "trading_terminal_ui",
+      "folder": "trading_terminal_ui",
+      "title": "Trading Terminal",
+      "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",
+      "density": "enterprise",
+      "tags": [
+        "finance",
+        "market",
+        "terminal",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#050505",
+        "#101410",
+        "#FFB000",
+        "#2BD96B"
+      ],
+      "prompt": "Generate a multi-panel trading terminal as one self-contained HTML page: a ticker tape, watchlist, candlestick chart, order book ladder, time and sales prints, an order ticket, a positions blotter, a news feed and a command line with function keys on a near-black amber-and-green grid, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Trading Terminal",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 28,
+      "status": "live"
     }
   ]
 }

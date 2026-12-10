@@ -579,6 +579,27 @@
           "noise": 0.12
         }
       }
+    },
+    "trading_terminal_ui": {
+      "background": "#050505",
+      "surface": "#101410",
+      "border": "#5a6457",
+      "text": "#edefe9",
+      "textMuted": "#9aa396",
+      "accent": "#ffb000",
+      "accentAlt": "#2bd96b",
+      "radius": "0",
+      "fontSans": "\"Chivo Mono\", Consolas, monospace",
+      "fontMono": "\"JetBrains Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "crt": {
+          "scanlines": 0.25
+        }
+      }
     }
   }
 }

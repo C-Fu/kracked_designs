@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Terminal // Market Workstation</title>
+  <meta name="description" content="Multi-panel trading terminal: ticker tape, watchlist, candlestick chart, order book ladder, time and sales, order ticket, positions blotter, news feed and a command line with function keys on a near-black amber-and-green grid. Simulated market data." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Chivo Mono"', 'Consolas', 'monospace'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            terminal: '#050505',
+            panel: '#101410',
+            line: '#5A6457',
+            paper: '#EDEFE9',
+            muted: '#9AA396',
+            amber: '#FFB000',
+            signal: '#2BD96B',
+            alarm: '#FF4D4D',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --kd-background: #050505;
+      --kd-surface: #101410;
+      --kd-border: #5a6457;
+      --kd-text: #edefe9;
+      --kd-text-muted: #9aa396;
+      --kd-accent: #ffb000;
+      --kd-accent-alt: #2bd96b;
+      --kd-radius: 0px;
+      --kd-font-sans: "Chivo Mono", Consolas, monospace;
+      --kd-font-mono: "JetBrains Mono", Consolas, monospace;
+      --kd-up: #2bd96b;
+      --kd-down: #ff4d4d;
+      --kd-flash-up: rgba(43, 217, 107, 0.18);
+      --kd-flash-down: rgba(255, 77, 77, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    /* CRT scanlines: pointer-transparent glass over the instruments */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+      opacity: 0.35;
+    }
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 6px;
+      min-height: 100vh;
+    }
+    @media (min-width: 640px) {
+      .shell { padding: 10px 12px; gap: 8px; }
+    }
+    .panel {
+      min-width: 0;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--kd-border);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kd-accent);
+      white-space: nowrap;
+    }
+    .micro {
+      margin: 0;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .hint {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+    }
+    .up { color: var(--kd-up); }
+    .down { color: var(--kd-down); }
+    button { font-family: inherit; color: inherit; }
+    button, input { border-radius: var(--kd-radius); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 80;
+      padding: 4px 8px;
+      background: var(--kd-accent);
+      color: #050505;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    /* ── Ticker tape ─────────────────────────────────────────── */
+    .tape { overflow: hidden; }
+    .tape-track {
+      display: flex;
+      width: max-content;
+      padding: 4px 8px;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+      animation: tape-scroll 30s linear infinite;
+    }
+    .tape-cell { display: inline-flex; align-items: baseline; gap: 6px; padding-right: 20px; }
+    .tape-sym { color: var(--kd-accent); font-weight: 700; }
+    .tape-chg.up { color: var(--kd-up); }
+    .tape-chg.down { color: var(--kd-down); }
+    @keyframes tape-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ── Account header ─────────────────────────────────────── */
+    .account {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+    }
+    .brand {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .brand span { color: var(--kd-accent); font-weight: 400; }
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 16px;
+      margin: 0;
+    }
+    @media (min-width: 640px) {
+      .account-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .account-value {
+      margin: 0;
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .account-small {
+      margin: 0;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--kd-text-muted);
+    }
+
+    /* ── Deck: 12-col mosaic → 6-col → 1-col ─────────────────── */
+    .deck {
+      display: grid;
+      gap: 6px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "ch" "wl" "tk" "ob" "ts" "bl" "nw";
+    }
+    @media (min-width: 640px) {
+      .deck {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-areas:
+          "wl wl wl ch ch ch"
+          "ob ob ob ts ts ts"
+          "tk tk tk bl bl bl"
+          "nw nw nw nw nw nw";
+      }
+    }
+    @media (min-width: 1024px) {
+      .deck {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-areas:
+          "wl wl wl ch ch ch ch ch ob ob ts ts"
+          "tk tk tk bl bl bl bl bl nw nw ts ts";
+      }
+    }
+    .area-watchlist { grid-area: wl; }
+    .area-chart { grid-area: ch; }
+    .area-book { grid-area: ob; }
+    .area-tas { grid-area: ts; }
+    .area-ticket { grid-area: tk; }
+    .area-blotter { grid-area: bl; }
+    .area-news { grid-area: nw; }
+
+    /* ── Dense tables ──────────────────────────────────────── */
+    .table-scroll { overflow: auto; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 3px 6px;
+      border-bottom: 1px solid var(--kd-border);
+      background: #0a0d0a;
+      color: var(--kd-text-muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-align: right;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 3px 6px;
+      border-bottom: 1px solid rgba(90, 100, 87, 0.35);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .data-table th:first-child,
+    .data-table td:first-child { text-align: left; }
+    .watchlist-table th:first-child,
+    .watchlist-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--kd-surface);
+    }
+    .watchlist-table thead th:first-child { z-index: 3; }
+    .watchlist-table tbody tr { cursor: pointer; }
+    .watchlist-table tbody tr:hover { background: rgba(255, 176, 0, 0.06); }
+    .watchlist-table tbody tr.selected { background: rgba(255, 176, 0, 0.1); box-shadow: inset 2px 0 0 var(--kd-accent); }
+    .sym-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .sym-btn[aria-pressed="true"] { color: var(--kd-accent); }
+    .sym-btn:hover { text-decoration: underline; }
+    .num-cell { position: relative; }
+    .flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .flash.up { background: var(--kd-flash-up); opacity: 1; }
+    .flash.down { background: var(--kd-flash-down); opacity: 1; }
+    .val { position: relative; }
+    .spark { display: block; }
+
+    /* ── Chart panel ──────────────────────────────────────── */
+    .chart-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .chart-symbol {
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--kd-accent);
+    }
+    .chart-last { font-family: var(--kd-font-mono); font-size: 12px; }
+    .chart-wrap { padding: 4px 6px 2px; }
+    .chart { display: block; width: 100%; height: auto; min-height: 140px; }
+    .chart-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 6px 4px;
+    }
+    .seg { display: inline-flex; border: 1px solid var(--kd-border); }
+    .seg-btn {
+      min-height: 32px;
+      padding: 2px 8px;
+      border: 0;
+      border-right: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn[aria-pressed="true"] { background: var(--kd-accent); color: #050505; }
+    .seg-btn:hover:not([aria-pressed="true"]) { color: var(--kd-accent); }
+
+    /* ── Order book ladder ───────────────────────────────── */
+    .book {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .book-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 32px;
+      padding: 2px 6px;
+      border: 0;
+      border-bottom: 1px solid rgba(90, 100, 87, 0.25);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+    .book-row:hover { background: rgba(255, 176, 0, 0.08); }
+    .book-bar { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+    .book-row.ask .book-bar { left: 0; background: rgba(255, 77, 77, 0.14); }
+    .book-row.bid .book-bar { right: 0; background: rgba(43, 217, 107, 0.14); }
+    .book-price { position: relative; z-index: 1; }
+    .book-row.ask .book-price { color: var(--kd-down); }
+    .book-row.bid .book-price { color: var(--kd-up); }
+    .book-size { position: relative; z-index: 1; color: var(--kd-text-muted); }
+    .book-spread {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-top: 1px solid var(--kd-border);
+      border-bottom: 1px solid var(--kd-border);
+      background: rgba(255, 176, 0, 0.06);
+      color: var(--kd-accent);
+      font-weight: 700;
+    }
+
+    /* ── Order ticket ────────────────────────────────────── */
+    .ticket {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px;
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ticket input {
+      min-height: 32px;
+      width: 100%;
+      padding: 3px 6px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .ticket input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ticket-totals {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--kd-border);
+    }
+    .ticket-totals dd {
+      margin: 0;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-primary {
+      min-height: 44px;
+      width: 100%;
+      padding: 6px 12px;
+      border: 1px solid var(--kd-accent);
+      background: var(--kd-accent);
+      color: #050505;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #ffc233; }
+    .btn-secondary {
+      min-height: 32px;
+      padding: 3px 9px;
+      border: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .form-error {
+      margin: 0;
+      padding: 4px 6px;
+      border: 1px solid var(--kd-down);
+      color: var(--kd-down);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .ticket-note { line-height: 1.4; }
+
+    /* ── Blotter empty state ─────────────────────────────── */
+    .empty-state {
+      padding: 16px 10px;
+      border-bottom: 1px solid rgba(90, 100, 87, 0.35);
+      text-align: center;
+    }
+    .empty-title {
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--kd-accent);
+    }
+    .empty-body {
+      margin: 0 auto;
+      max-width: 46ch;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--kd-text-muted);
+    }
+    .blotter-table td { white-space: normal; word-break: break-word; }
+
+    /* ── News feed ───────────────────────────────────────── */
+    .news-list { list-style: none; margin: 0; padding: 0; }
+    .news-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(90, 100, 87, 0.25);
+      line-height: 1.3;
+    }
+    .news-time { flex: none; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .news-code { flex: none; font-family: var(--kd-font-mono); font-size: 10px; font-weight: 700; color: var(--kd-accent); }
+    .news-headline { font-size: 12px; }
+
+    /* ── Command line + function keys ────────────────────── */
+    .cmd { margin-top: auto; padding: 4px 6px 6px; }
+    .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cmd-label { flex: none; }
+    .cmd-field {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    .cmd-prompt { font-family: var(--kd-font-mono); font-size: 12px; font-weight: 700; color: var(--kd-accent); }
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 32px;
+      padding: 3px 6px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .cmd-status {
+      flex: 1 1 100%;
+      min-height: 14px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .fkeys { display: flex; gap: 4px; margin-top: 4px; padding-bottom: 2px; overflow-x: auto; }
+    .fkey {
+      flex: none;
+      min-height: 32px;
+      padding: 2px 8px;
+      border: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fkey:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+
+    /* ── Help overlay ────────────────────────────────────── */
+    .help-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(5, 5, 5, 0.82);
+    }
+    .help-overlay[hidden] { display: none; }
+    .help-card {
+      width: min(560px, 100%);
+      max-height: 80vh;
+      overflow: auto;
+      padding: 10px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-accent);
+    }
+    .help-title { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; }
+    .help-list { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0; }
+    .help-list dt { font-family: var(--kd-font-mono); font-size: 12px; font-weight: 700; color: var(--kd-accent); }
+    .help-list dd { margin: 0; font-size: 12px; line-height: 1.4; }
+
+    /* ── Narrow screens ─────────────────────────────────── */
+    @media (max-width: 639px) {
+      .tape { overflow-x: auto; }
+      .tape-track { animation: none; }
+      .watchlist-table { min-width: 520px; }
+      .tas-table { min-width: 520px; }
+      .field-row { flex-direction: column; align-items: stretch; }
+      .cmd-input { flex: 1 1 100%; }
+      .fkeys { min-height: 44px; align-items: center; }
+    }
+
+    /* ── Reduced motion: static frames that keep the information ── */
+    @media (prefers-reduced-motion: reduce) {
+      .tape { overflow-x: auto; }
+      .tape-track { animation: none; }
+      .flash.up, .flash.down { transition: none; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <a class="skip-link" href="#main-deck">SKIP TO TERMINAL DECK</a>
+
+  <div class="shell">
+
+    <!-- ═══ CMP-01 TICKER_TAPE ═══════════════════════════════════ -->
+    <section class="panel tape" data-component="CMP-01 // TICKER_TAPE" aria-label="Ticker tape">
+      <div class="tape-track" id="tapeTrack"></div>
+    </section>
+
+    <!-- ═══ CMP-02 ACCOUNT_HEADER ════════════════════════════════ -->
+    <header class="panel account" data-component="CMP-02 // ACCOUNT_HEADER" aria-label="Account header">
+      <div>
+        <p class="micro">KRACKED DESIGNS // SIMULATED MARKET TERMINAL</p>
+        <h1 class="brand">TRADING TERMINAL <span>// MARKET WORKSTATION</span></h1>
+      </div>
+      <dl class="account-grid">
+        <div>
+          <dt class="micro">NAV</dt>
+          <dd id="navValue" class="account-value">$250,000.00</dd>
+        </div>
+        <div>
+          <dt class="micro">BUYING POWER</dt>
+          <dd id="bpValue" class="account-value">$250,000.00</dd>
+        </div>
+        <div>
+          <dt class="micro">DAY P&amp;L</dt>
+          <dd id="pnlValue" class="account-value up">▲ +$0.00</dd>
+        </div>
+        <div>
+          <dt class="micro">SESSION</dt>
+          <dd class="account-small">SEEDED // SIMULATED</dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- ═══ TERMINAL DECK ═══════════════════════════════════════ -->
+    <main id="main-deck" class="deck">
+
+      <!-- CMP-03 WATCHLIST -->
+      <section class="panel area-watchlist" data-component="CMP-03 // WATCHLIST" aria-label="Watchlist">
+        <div class="panel-head">
+          <span class="tag">CMP-03 // WATCHLIST</span>
+          <span class="hint">CLICK A ROW TO SELECT</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table watchlist-table">
+            <thead>
+              <tr>
+                <th scope="col">SYMBOL</th>
+                <th scope="col">LAST</th>
+                <th scope="col">CHG</th>
+                <th scope="col">%</th>
+                <th scope="col">VOL</th>
+                <th scope="col">TREND</th>
+              </tr>
+            </thead>
+            <tbody id="watchBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CMP-04 PRICE_CHART -->
+      <section class="panel area-chart" data-component="CMP-04 // PRICE_CHART" aria-label="Price chart">
+        <div class="panel-head">
+          <span class="tag">CMP-04 // PRICE_CHART</span>
+          <div class="chart-head">
+            <span id="chartSymbol" class="chart-symbol">AAPL</span>
+            <span id="chartLast" class="chart-last">--</span>
+            <div class="seg" role="group" aria-label="Chart timeframe">
+              <button type="button" class="seg-btn tf-btn" data-tf="1m" aria-pressed="true">1m</button>
+              <button type="button" class="seg-btn tf-btn" data-tf="5m" aria-pressed="false">5m</button>
+              <button type="button" class="seg-btn tf-btn" data-tf="1D" aria-pressed="false">1D</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chartSvg" class="chart" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Simulated candlestick chart"></svg>
+        </div>
+        <div class="chart-foot">
+          <span id="chartMeta" class="micro">1M · 40 CANDLES · SIMULATED</span>
+          <span class="micro">VOLUME BARS // LAST-PRICE LINE</span>
+        </div>
+      </section>
+
+      <!-- CMP-05 ORDER_BOOK -->
+      <section class="panel area-book" data-component="CMP-05 // ORDER_BOOK" aria-label="Order book">
+        <div class="panel-head">
+          <span class="tag">CMP-05 // ORDER_BOOK</span>
+          <span class="hint">CLICK LEVEL → TICKET</span>
+        </div>
+        <div id="bookBody" class="book"></div>
+      </section>
+
+      <!-- CMP-06 TIME_AND_SALES -->
+      <section class="panel area-tas" data-component="CMP-06 // TIME_AND_SALES" aria-label="Time and sales">
+        <div class="panel-head">
+          <span class="tag">CMP-06 // TIME_AND_SALES</span>
+          <span id="tasSymbol" class="hint">AAPL</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table tas-table">
+            <thead>
+              <tr>
+                <th scope="col">TIME</th>
+                <th scope="col">PRICE</th>
+                <th scope="col">SIZE</th>
+                <th scope="col">SIDE</th>
+              </tr>
+            </thead>
+            <tbody id="tasBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CMP-07 ORDER_TICKET -->
+      <section class="panel area-ticket" data-component="CMP-07 // ORDER_TICKET" aria-label="Order ticket">
+        <div class="panel-head">
+          <span class="tag">CMP-07 // ORDER_TICKET</span>
+          <span id="ticketSymbol" class="hint">AAPL</span>
+        </div>
+        <form id="ticketForm" class="ticket" novalidate>
+          <div class="field-row">
+            <div class="seg" role="group" aria-label="Order side">
+              <button type="button" id="sideBuy" class="seg-btn" aria-pressed="true">BUY</button>
+              <button type="button" id="sideSell" class="seg-btn" aria-pressed="false">SELL</button>
+            </div>
+            <div class="seg" role="group" aria-label="Order type">
+              <button type="button" id="typeLimit" class="seg-btn" aria-pressed="true">LIMIT</button>
+              <button type="button" id="typeMarket" class="seg-btn" aria-pressed="false">MKT</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="micro">QUANTITY</span>
+            <input id="qtyInput" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="ticketError" />
+          </label>
+          <label class="field">
+            <span class="micro">LIMIT PRICE</span>
+            <input id="priceInput" type="number" min="0" step="0.01" value="0" aria-describedby="ticketError" />
+          </label>
+          <dl class="ticket-totals">
+            <div>
+              <dt class="micro">NOTIONAL</dt>
+              <dd id="notionalValue">$0.00</dd>
+            </div>
+            <div>
+              <dt class="micro">BUYING POWER</dt>
+              <dd id="ticketBp">$250,000.00</dd>
+            </div>
+          </dl>
+          <p id="ticketError" class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn-primary">SUBMIT ORDER</button>
+          <p class="micro ticket-note">MARKET ORDERS FILL AT LAST. LIMIT ORDERS FILL AT THE LIMIT. SIMULATED FILLS, NO REAL MARKET DATA OR ADVICE.</p>
+        </form>
+      </section>
+
+      <!-- CMP-08 POSITIONS_BLOTTER -->
+      <section class="panel area-blotter" data-component="CMP-08 // POSITIONS_BLOTTER" aria-label="Positions blotter">
+        <div class="panel-head">
+          <span class="tag">CMP-08 // POSITIONS_BLOTTER</span>
+          <span id="blotterCount" class="hint">0 POSITIONS</span>
+        </div>
+        <div id="blotterEmpty" class="empty-state">
+          <p class="empty-title">NO POSITIONS</p>
+          <p class="empty-body">You are flat. Submit an order to open a position; fills appear here.</p>
+        </div>
+        <div class="table-scroll">
+          <table id="blotterTable" class="data-table blotter-table" hidden>
+            <thead>
+              <tr>
+                <th scope="col">SYMBOL</th>
+                <th scope="col">POS</th>
+                <th scope="col">AVG COST</th>
+                <th scope="col">LAST</th>
+                <th scope="col">P&amp;L</th>
+                <th scope="col">EXPOSURE</th>
+              </tr>
+            </thead>
+            <tbody id="blotterBody"></tbody>
+          </table>
+        </div>
+        <p id="blotterStatus" class="sr-only" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- CMP-09 NEWS_FEED -->
+      <section class="panel area-news" data-component="CMP-09 // NEWS_FEED" aria-label="News feed">
+        <div class="panel-head">
+          <span class="tag">CMP-09 // NEWS_FEED</span>
+          <span class="hint">HEADLINES // SIMULATED</span>
+        </div>
+        <ul class="news-list">
+          <li class="news-item"><span class="news-time">09:28</span><span class="news-code">AAPL</span><span class="news-headline">Apple lifts services outlook at analyst day; hardware margin held flat.</span></li>
+          <li class="news-item"><span class="news-time">09:21</span><span class="news-code">NVDA</span><span class="news-headline">Nvidia expands next-gen accelerator sampling to two more foundry partners.</span></li>
+          <li class="news-item"><span class="news-time">09:14</span><span class="news-code">TSLA</span><span class="news-headline">Tesla deliveries tracker edges higher; energy storage bookings double.</span></li>
+          <li class="news-item"><span class="news-time">09:06</span><span class="news-code">AMD</span><span class="news-headline">AMD data-centre share climbs in Q4 channel checks, analyst note says.</span></li>
+          <li class="news-item"><span class="news-time">08:58</span><span class="news-code">MKT</span><span class="news-headline">Futures point to a firmer open as bond yields slip; breadth narrow.</span></li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- ═══ CMP-10 COMMAND_LINE ═════════════════════════════════ -->
+    <footer class="panel cmd" data-component="CMP-10 // COMMAND_LINE" aria-label="Command line">
+      <div class="cmd-row">
+        <label for="cmdInput" class="micro cmd-label">COMMAND</label>
+        <div class="cmd-field">
+          <span class="cmd-prompt" aria-hidden="true">&gt;</span>
+          <input id="cmdInput" class="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="AAPL or HELP" aria-describedby="cmdStatus" />
+        </div>
+        <button type="button" id="cmdRun" class="btn-secondary">EXEC</button>
+        <span id="cmdStatus" class="cmd-status" role="status">READY</span>
+      </div>
+      <div class="fkeys" role="group" aria-label="Function keys">
+        <button type="button" class="fkey" id="f1">F1 HELP</button>
+        <button type="button" class="fkey" id="f2">F2 BUY</button>
+        <button type="button" class="fkey" id="f3">F3 SELL</button>
+        <button type="button" class="fkey" id="f4">F4 AAPL</button>
+        <button type="button" class="fkey" id="f5">F5 CHART</button>
+        <button type="button" class="fkey" id="f6">F6 TICKET</button>
+        <button type="button" class="fkey" id="f7">F7 NEWS</button>
+        <button type="button" class="fkey" id="f8">F8 CANCEL</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Help overlay -->
+  <div id="helpOverlay" class="help-overlay" hidden>
+    <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="panel-head">
+        <h2 id="helpTitle" class="help-title">FUNCTION KEY HELP</h2>
+        <button type="button" id="helpClose" class="btn-secondary">CLOSE</button>
+      </div>
+      <dl class="help-list">
+        <dt>F1</dt><dd>Open or close this help overlay. Escape also closes it.</dd>
+        <dt>F2 / F3</dt><dd>Set the order ticket side to BUY or SELL.</dd>
+        <dt>F4</dt><dd>Select AAPL: the watchlist, chart, order book, time and sales and ticket all re-key.</dd>
+        <dt>F5</dt><dd>Focus the chart timeframe tabs (1m / 5m / 1D).</dd>
+        <dt>F6</dt><dd>Focus the ticket quantity field.</dd>
+        <dt>F7</dt><dd>Jump to the news feed.</dd>
+        <dt>F8</dt><dd>Cancel-all: press once for the confirmation line, press again to confirm.</dd>
+      </dl>
+      <p class="micro">SIMULATED MARKET - SEEDED QUOTES. NO REAL MARKET DATA AND NO INVESTMENT ADVICE.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── Seeded random: every quote series is deterministic ─────────
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const SEED = 0x42C0DE;
+      const START_EQUITY = 250000;
+      const round2 = (v) => Math.round(v * 100) / 100;
+      const fmtMoney = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtPrice = (v) => Number(v).toFixed(2);
+      const fmtSigned = (v) => (v >= 0 ? '+' : '-') + Math.abs(v).toFixed(2);
+      const arrow = (v) => (v >= 0 ? '▲' : '▼');
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      // ── Quotes ─────────────────────────────────────────────────────
+      const CATALOG = [
+        { sym: 'AAPL', name: 'APPLE INC', price: 189.42, prevClose: 188.63, vol: 48.2 },
+        { sym: 'MSFT', name: 'MICROSOFT', price: 417.18, prevClose: 415.9, vol: 21.7 },
+        { sym: 'NVDA', name: 'NVIDIA', price: 121.36, prevClose: 122.8, vol: 310.4 },
+        { sym: 'TSLA', name: 'TESLA', price: 248.15, prevClose: 245.02, vol: 98.6 },
+        { sym: 'AMD', name: 'ADVANCED MICRO', price: 162.74, prevClose: 161.2, vol: 54.1 },
+        { sym: 'META', name: 'META PLATFORMS', price: 502.31, prevClose: 499.88, vol: 18.9 },
+      ];
+      const quotes = CATALOG.map((row, i) => {
+        const rng = mulberry32(SEED + i * 101 + 7);
+        const q = {
+          sym: row.sym,
+          name: row.name,
+          price: row.price,
+          prevClose: row.prevClose,
+          vol: row.vol,
+          rng,
+          lastDir: 'up',
+          series: [],
+        };
+        let p = row.prevClose;
+        for (let n = 0; n < 23; n++) {
+          p = Math.max(0.5, p + (rng() - 0.5) * row.prevClose * 0.004);
+          q.series.push(p);
+        }
+        q.series.push(row.price);
+        return q;
+      });
+      const quoteFor = (sym) => quotes.find((q) => q.sym === sym) || null;
+      const sessionRng = mulberry32(SEED);
+
+      // ── Market clock (deterministic prints) ────────────────────────
+      let clockSeconds = 9 * 3600 + 31 * 60 + 4;
+      function stampAt(total) {
+        const h = Math.floor(total / 3600) % 24;
+        const m = Math.floor(total / 60) % 60;
+        const s = total % 60;
+        return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+      }
+      function stamp() {
+        clockSeconds += 1;
+        return stampAt(clockSeconds);
+      }
+
+      // ── DOM refs (every id below exists in the markup) ─────────────
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        tapeTrack: $('tapeTrack'),
+        navValue: $('navValue'),
+        bpValue: $('bpValue'),
+        pnlValue: $('pnlValue'),
+        watchBody: $('watchBody'),
+        chartSvg: $('chartSvg'),
+        chartSymbol: $('chartSymbol'),
+        chartLast: $('chartLast'),
+        chartMeta: $('chartMeta'),
+        bookBody: $('bookBody'),
+        tasBody: $('tasBody'),
+        tasSymbol: $('tasSymbol'),
+        ticketForm: $('ticketForm'),
+        ticketSymbol: $('ticketSymbol'),
+        sideBuy: $('sideBuy'),
+        sideSell: $('sideSell'),
+        typeLimit: $('typeLimit'),
+        typeMarket: $('typeMarket'),
+        qtyInput: $('qtyInput'),
+        priceInput: $('priceInput'),
+        notionalValue: $('notionalValue'),
+        ticketBp: $('ticketBp'),
+        ticketError: $('ticketError'),
+        blotterBody: $('blotterBody'),
+        blotterEmpty: $('blotterEmpty'),
+        blotterTable: $('blotterTable'),
+        blotterCount: $('blotterCount'),
+        blotterStatus: $('blotterStatus'),
+        cmdInput: $('cmdInput'),
+        cmdRun: $('cmdRun'),
+        cmdStatus: $('cmdStatus'),
+        helpOverlay: $('helpOverlay'),
+        helpClose: $('helpClose'),
+      };
+
+      // ── State (page memory only) ───────────────────────────────────
+      const state = {
+        selected: 'AAPL',
+        timeframe: '1m',
+        side: 'BUY',
+        orderType: 'LIMIT',
+        tick: 0,
+        cash: START_EQUITY,
+        positions: [],
+        tas: [],
+        candles: [],
+        pendingCancel: false,
+        cancelTimer: 0,
+        flashTimers: new Map(),
+      };
+      const TF = {
+        '1m': { count: 40, step: 0.0012 },
+        '5m': { count: 24, step: 0.0035 },
+        '1D': { count: 14, step: 0.011 },
+      };
+
+      // ── Inline SVG helper ─────────────────────────────────────────
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function svgEl(name, attrs) {
+        const el = document.createElementNS(SVG_NS, name);
+        if (attrs) {
+          for (const key of Object.keys(attrs)) el.setAttribute(key, String(attrs[key]));
+        }
+        return el;
+      }
+
+      // ── Ticker tape ───────────────────────────────────────────────
+      function tapeCell(q, duplicate) {
+        const cell = document.createElement('span');
+        cell.className = 'tape-cell';
+        if (duplicate) cell.setAttribute('aria-hidden', 'true');
+        const sym = document.createElement('span');
+        sym.className = 'tape-sym';
+        sym.textContent = q.sym;
+        const last = document.createElement('span');
+        last.textContent = fmtPrice(q.price);
+        const delta = q.price - q.prevClose;
+        const chg = document.createElement('span');
+        chg.className = 'tape-chg ' + (delta >= 0 ? 'up' : 'down');
+        chg.textContent = arrow(delta) + ' ' + fmtSigned(delta);
+        cell.append(sym, last, chg);
+        return cell;
+      }
+      function renderTicker() {
+        if (!els.tapeTrack) return;
+        const frag = document.createDocumentFragment();
+        for (const q of quotes) frag.appendChild(tapeCell(q, false));
+        for (const q of quotes) frag.appendChild(tapeCell(q, true));
+        els.tapeTrack.replaceChildren(frag);
+      }
+
+      // ── Watchlist ────────────────────────────────────────────────
+      function sparkline(q) {
+        const svg = svgEl('svg', { viewBox: '0 0 60 16', width: 60, height: 16, class: 'spark', 'aria-hidden': 'true' });
+        const min = Math.min.apply(null, q.series);
+        const max = Math.max.apply(null, q.series);
+        const span = (max - min) || 1;
+        const last = q.series.length - 1;
+        const points = q.series
+          .map((p, i) => ((i / (last || 1)) * 60).toFixed(1) + ',' + (14 - ((p - min) / span) * 12).toFixed(1))
+          .join(' ');
+        const up = q.series[last] >= q.series[0];
+        svg.appendChild(svgEl('polyline', { points, fill: 'none', stroke: up ? '#2bd96b' : '#ff4d4d', 'stroke-width': 1 }));
+        return svg;
+      }
+      function renderWatch() {
+        if (!els.watchBody) return;
+        els.watchBody.replaceChildren();
+        for (const q of quotes) {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-symbol', q.sym);
+          if (q.sym === state.selected) tr.classList.add('selected');
+
+          const symTd = document.createElement('td');
+          const symBtn = document.createElement('button');
+          symBtn.type = 'button';
+          symBtn.className = 'sym-btn';
+          symBtn.textContent = q.sym;
+          symBtn.setAttribute('aria-pressed', String(q.sym === state.selected));
+          symBtn.addEventListener('click', () => selectSymbol(q.sym, 'watchlist'));
+          symTd.appendChild(symBtn);
+          tr.appendChild(symTd);
+
+          const lastTd = document.createElement('td');
+          lastTd.className = 'num-cell';
+          const flash = document.createElement('span');
+          flash.className = 'flash';
+          flash.setAttribute('aria-hidden', 'true');
+          const val = document.createElement('span');
+          val.className = 'val';
+          val.textContent = fmtPrice(q.price);
+          lastTd.append(flash, val);
+          tr.appendChild(lastTd);
+
+          const delta = q.price - q.prevClose;
+          const chgTd = document.createElement('td');
+          chgTd.className = delta >= 0 ? 'up' : 'down';
+          chgTd.textContent = arrow(delta) + ' ' + fmtSigned(delta);
+          tr.appendChild(chgTd);
+
+          const pctTd = document.createElement('td');
+          pctTd.className = delta >= 0 ? 'up' : 'down';
+          pctTd.textContent = fmtSigned((delta / q.prevClose) * 100) + '%';
+          tr.appendChild(pctTd);
+
+          const volTd = document.createElement('td');
+          volTd.textContent = q.vol.toFixed(1) + 'M';
+          tr.appendChild(volTd);
+
+          const sparkTd = document.createElement('td');
+          sparkTd.appendChild(sparkline(q));
+          tr.appendChild(sparkTd);
+
+          tr.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('button')) return;
+            selectSymbol(q.sym, 'watchlist');
+          });
+          els.watchBody.appendChild(tr);
+        }
+      }
+      function flashCell(cell, dir) {
+        if (!cell) return;
+        const flash = cell.querySelector('.flash');
+        if (!flash) return;
+        flash.classList.remove('up', 'down');
+        void flash.offsetWidth;
+        flash.classList.add(dir);
+        const existing = state.flashTimers.get(flash);
+        if (existing) clearTimeout(existing);
+        state.flashTimers.set(
+          flash,
+          setTimeout(() => {
+            flash.classList.remove('up', 'down');
+            state.flashTimers.delete(flash);
+          }, 300),
+        );
+      }
+      function updateWatchRow(q) {
+        if (!els.watchBody) return;
+        const row = els.watchBody.querySelector('tr[data-symbol="' + q.sym + '"]');
+        if (!row) return;
+        const cells = row.children;
+        const delta = q.price - q.prevClose;
+        const lastVal = cells[1].querySelector('.val');
+        if (lastVal) lastVal.textContent = fmtPrice(q.price);
+        flashCell(cells[1], q.lastDir);
+        cells[2].textContent = arrow(delta) + ' ' + fmtSigned(delta);
+        cells[2].className = delta >= 0 ? 'up' : 'down';
+        cells[3].textContent = fmtSigned((delta / q.prevClose) * 100) + '%';
+        cells[3].className = delta >= 0 ? 'up' : 'down';
+        const old = cells[5].querySelector('svg');
+        if (old) cells[5].replaceChild(sparkline(q), old);
+      }
+
+      // ── Chart ────────────────────────────────────────────────────
+      const CHART = { w: 600, h: 240, padL: 8, padR: 46, padT: 10, padB: 18 };
+      function buildCandles() {
+        const q = quoteFor(state.selected);
+        const tf = TF[state.timeframe];
+        if (!q || !tf) { state.candles = []; return; }
+        const rng = mulberry32((SEED ^ (q.sym.charCodeAt(0) * 131)) + tf.count * 17);
+        const candles = [];
+        let close = q.price * (1 - tf.step * tf.count * 0.35);
+        for (let i = 0; i < tf.count; i++) {
+          const open = close;
+          close = Math.max(0.5, open + (rng() - 0.48) * q.price * tf.step);
+          const high = Math.max(open, close) + rng() * q.price * tf.step * 0.45;
+          const low = Math.min(open, close) - rng() * q.price * tf.step * 0.45;
+          const volume = 20 + Math.round(rng() * 80);
+          candles.push({ open, close, high, low, volume });
+        }
+        const last = candles[candles.length - 1];
+        last.close = q.price;
+        last.high = Math.max(last.high, q.price);
+        last.low = Math.min(last.low, q.price);
+        state.candles = candles;
+      }
+      function drawChart() {
+        const svg = els.chartSvg;
+        if (!svg) return;
+        const candles = state.candles;
+        const plotW = CHART.w - CHART.padL - CHART.padR;
+        const plotH = CHART.h - CHART.padT - CHART.padB;
+        if (!candles.length || plotW <= 0 || plotH <= 0) {
+          svg.replaceChildren();
+          return;
+        }
+        let min = Infinity;
+        let max = -Infinity;
+        let maxVol = 1;
+        for (const c of candles) {
+          if (!Number.isFinite(c.low) || !Number.isFinite(c.high)) continue;
+          min = Math.min(min, c.low);
+          max = Math.max(max, c.high);
+          maxVol = Math.max(maxVol, c.volume);
+        }
+        if (!Number.isFinite(min) || !Number.isFinite(max)) {
+          svg.replaceChildren();
+          return;
+        }
+        const span = (max - min) || 1;
+        const y = (price) => CHART.padT + ((max - price) / span) * plotH;
+        const x = (i) => CHART.padL + ((i + 0.5) / candles.length) * plotW;
+        const slot = plotW / candles.length;
+        const bodyW = Math.max(2, slot * 0.55);
+        const nodes = [];
+
+        for (let g = 0; g <= 4; g++) {
+          const gy = CHART.padT + (g / 4) * plotH;
+          nodes.push(svgEl('line', { x1: CHART.padL, y1: gy, x2: CHART.w - CHART.padR, y2: gy, stroke: 'rgba(90,100,87,0.3)', 'stroke-width': 1 }));
+          const label = svgEl('text', { x: CHART.w - CHART.padR + 4, y: gy + 3, fill: '#9aa396', 'font-size': 10, 'font-family': 'JetBrains Mono, Consolas, monospace' });
+          label.textContent = (max - (g / 4) * span).toFixed(2);
+          nodes.push(label);
+        }
+
+        candles.forEach((c, i) => {
+          const vh = (c.volume / maxVol) * plotH * 0.18;
+          nodes.push(svgEl('rect', { x: x(i) - bodyW / 2, y: CHART.h - CHART.padB - vh, width: bodyW, height: vh, fill: 'rgba(154,163,150,0.22)' }));
+        });
+
+        candles.forEach((c, i) => {
+          const up = c.close >= c.open;
+          const colour = up ? '#2bd96b' : '#ff4d4d';
+          nodes.push(svgEl('line', { x1: x(i), y1: y(c.high), x2: x(i), y2: y(c.low), stroke: colour, 'stroke-width': 1 }));
+          const top = y(Math.max(c.open, c.close));
+          const height = Math.max(1, Math.abs(y(c.open) - y(c.close)));
+          nodes.push(svgEl('rect', {
+            x: x(i) - bodyW / 2,
+            y: top,
+            width: bodyW,
+            height,
+            fill: up ? 'rgba(43,217,107,0.35)' : 'rgba(255,77,77,0.35)',
+            stroke: colour,
+            'stroke-width': 1,
+          }));
+        });
+
+        const q = quoteFor(state.selected);
+        if (q) {
+          nodes.push(svgEl('line', { x1: CHART.padL, y1: y(q.price), x2: CHART.w - CHART.padR, y2: y(q.price), stroke: '#ffb000', 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+          const tag = svgEl('text', { x: CHART.w - CHART.padR + 4, y: y(q.price) + 3, fill: '#ffb000', 'font-size': 10, 'font-family': 'JetBrains Mono, Consolas, monospace' });
+          tag.textContent = fmtPrice(q.price);
+          nodes.push(tag);
+        }
+
+        svg.replaceChildren.apply(svg, nodes);
+        if (els.chartLast) els.chartLast.textContent = q ? fmtPrice(q.price) : '--';
+        if (els.chartSymbol) els.chartSymbol.textContent = state.selected;
+        if (els.chartMeta) els.chartMeta.textContent = state.timeframe.toUpperCase() + ' · ' + candles.length + ' CANDLES · SIMULATED';
+        svg.setAttribute('aria-label', 'Simulated candlestick chart for ' + state.selected + ' at ' + state.timeframe);
+      }
+
+      // ── Order book ──────────────────────────────────────────────
+      function bookRow(side, price, size, depth) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'book-row ' + (side === 'ASK' ? 'ask' : 'bid');
+        btn.setAttribute('data-price', fmtPrice(price));
+        btn.setAttribute('data-side', side);
+        btn.setAttribute('aria-label', side + ' ' + size + ' at ' + fmtPrice(price));
+        const bar = document.createElement('span');
+        bar.className = 'book-bar';
+        bar.setAttribute('aria-hidden', 'true');
+        bar.style.width = depth + '%';
+        const p = document.createElement('span');
+        p.className = 'book-price';
+        p.textContent = fmtPrice(price);
+        const s = document.createElement('span');
+        s.className = 'book-size';
+        s.textContent = String(size);
+        btn.append(bar, p, s);
+        btn.addEventListener('click', () => prefillTicket(side, price));
+        return btn;
+      }
+      function renderBook() {
+        const body = els.bookBody;
+        const q = quoteFor(state.selected);
+        if (!body || !q) return;
+        body.replaceChildren();
+        const levels = 5;
+        const rng = mulberry32(SEED + state.tick * 3 + q.sym.length);
+        const half = 0.01;
+        for (let i = levels; i >= 1; i--) {
+          body.appendChild(bookRow('ASK', q.price + half + (i - 1) * 0.05, 1 + Math.floor(rng() * 9) * 100, Math.round(20 + rng() * 70)));
+        }
+        const spreadRow = document.createElement('div');
+        spreadRow.className = 'book-spread';
+        const spreadL = document.createElement('span');
+        spreadL.textContent = 'SPREAD 0.02';
+        const spreadR = document.createElement('span');
+        spreadR.textContent = 'LAST ' + fmtPrice(q.price);
+        spreadRow.append(spreadL, spreadR);
+        body.appendChild(spreadRow);
+        for (let i = 1; i <= levels; i++) {
+          body.appendChild(bookRow('BID', q.price - half - (i - 1) * 0.05, 1 + Math.floor(rng() * 9) * 100, Math.round(20 + rng() * 70)));
+        }
+      }
+
+      // ── Time & sales ───────────────────────────────────────────
+      function appendTas(sym, price, size, side, time) {
+        state.tas.unshift({ sym, price, size, side, time: time || stamp() });
+        if (state.tas.length > 80) state.tas.pop();
+        renderTas();
+      }
+      function seedTas(sym) {
+        if (state.tas.some((r) => r.sym === sym)) return;
+        const q = quoteFor(sym);
+        if (!q) return;
+        const rng = mulberry32(SEED + sym.length * 37 + sym.charCodeAt(0));
+        let price = q.price;
+        const rows = [];
+        for (let i = 0; i < 10; i++) {
+          price = Math.max(0.5, price + (rng() - 0.5) * 0.4);
+          rows.push({
+            sym,
+            price,
+            size: Math.round(1 + rng() * 300),
+            side: rng() > 0.5 ? 'BUY' : 'SELL',
+            time: stampAt(clockSeconds - i * 3),
+          });
+        }
+        state.tas.push.apply(state.tas, rows);
+      }
+      function renderTas() {
+        const body = els.tasBody;
+        if (!body) return;
+        body.replaceChildren();
+        const rows = state.tas.filter((r) => r.sym === state.selected).slice(0, 14);
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          const t = document.createElement('td');
+          t.textContent = r.time;
+          const p = document.createElement('td');
+          p.textContent = typeof r.price === 'number' ? fmtPrice(r.price) : String(r.price);
+          p.className = r.side === 'BUY' ? 'up' : r.side === 'SELL' ? 'down' : '';
+          const s = document.createElement('td');
+          s.textContent = String(r.size);
+          const sd = document.createElement('td');
+          sd.textContent = r.side;
+          tr.append(t, p, s, sd);
+          body.appendChild(tr);
+        }
+        if (els.tasSymbol) els.tasSymbol.textContent = state.selected + ' // ' + rows.length + ' PRINTS';
+      }
+
+      // ── Order ticket ──────────────────────────────────────────
+      function setSide(side) {
+        state.side = side;
+        if (els.sideBuy) els.sideBuy.setAttribute('aria-pressed', String(side === 'BUY'));
+        if (els.sideSell) els.sideSell.setAttribute('aria-pressed', String(side === 'SELL'));
+        updateNotional();
+      }
+      function setOrderType(type) {
+        state.orderType = type;
+        if (els.typeLimit) els.typeLimit.setAttribute('aria-pressed', String(type === 'LIMIT'));
+        if (els.typeMarket) els.typeMarket.setAttribute('aria-pressed', String(type === 'MARKET'));
+        if (els.priceInput) els.priceInput.disabled = type === 'MARKET';
+        updateNotional();
+      }
+      function ticketPrice() {
+        const q = quoteFor(state.selected);
+        if (!q) return 0;
+        if (state.orderType === 'MARKET') return q.price;
+        const p = els.priceInput ? Number(els.priceInput.value) : NaN;
+        return Number.isFinite(p) && p > 0 ? p : 0;
+      }
+      function updateNotional() {
+        const qty = els.qtyInput ? Number(els.qtyInput.value) : 0;
+        const notional = Number.isFinite(qty) && qty > 0 ? qty * ticketPrice() : 0;
+        if (els.notionalValue) els.notionalValue.textContent = fmtMoney(notional);
+        if (els.ticketBp) els.ticketBp.textContent = fmtMoney(state.cash);
+      }
+      function prefillTicket(bookSide, price) {
+        setSide(bookSide === 'ASK' ? 'BUY' : 'SELL');
+        setOrderType('LIMIT');
+        if (els.priceInput) els.priceInput.value = fmtPrice(price);
+        updateNotional();
+        if (els.cmdStatus) els.cmdStatus.textContent = 'TICKET PRE-FILLED: ' + state.side + ' ' + state.selected + ' @ ' + fmtPrice(price);
+        if (els.qtyInput) els.qtyInput.focus();
+      }
+      function showTicketError(message) {
+        if (!els.ticketError) return;
+        els.ticketError.textContent = message;
+        els.ticketError.hidden = false;
+      }
+      function clearTicketError() {
+        if (!els.ticketError) return;
+        els.ticketError.textContent = '';
+        els.ticketError.hidden = true;
+      }
+      function submitOrder(event) {
+        if (event) event.preventDefault();
+        const q = quoteFor(state.selected);
+        if (!q) return;
+        const qty = els.qtyInput ? Number(els.qtyInput.value) : NaN;
+        const price = ticketPrice();
+        const notional = qty * price;
+        const REJECT = 'ORDER REJECTED - quantity must be a positive whole number and notional must not exceed buying power.';
+        if (!Number.isInteger(qty) || qty <= 0 || !(price > 0) || !(notional > 0) || notional > state.cash) {
+          showTicketError(REJECT);
+          if (els.qtyInput) els.qtyInput.focus();
+          return;
+        }
+        clearTicketError();
+        const signed = state.side === 'BUY' ? qty : -qty;
+        const existing = state.positions.find((p) => p.sym === q.sym);
+        if (existing) {
+          const totalQty = existing.qty + signed;
+          if (totalQty === 0) {
+            state.positions = state.positions.filter((p) => p !== existing);
+          } else {
+            existing.avgCost = (existing.avgCost * existing.qty + price * signed) / totalQty;
+            existing.qty = totalQty;
+          }
+        } else {
+          state.positions.push({ sym: q.sym, qty: signed, avgCost: price });
+        }
+        state.cash += state.side === 'BUY' ? -notional : notional;
+        appendTas(q.sym, price, qty, state.side);
+        renderBlotter();
+        updateAccount();
+        updateNotional();
+        if (els.blotterStatus) els.blotterStatus.textContent = 'FILLED: ' + state.side + ' ' + qty + ' ' + q.sym + ' AT ' + fmtPrice(price);
+        if (els.cmdStatus) els.cmdStatus.textContent = 'ORDER FILLED: ' + state.side + ' ' + qty + ' ' + q.sym + ' @ ' + fmtPrice(price);
+      }
+
+      // ── Blotter ──────────────────────────────────────────────
+      function positionValue() {
+        let total = 0;
+        for (const pos of state.positions) {
+          const q = quoteFor(pos.sym);
+          const last = q ? q.price : pos.avgCost;
+          total += pos.qty * last;
+        }
+        return total;
+      }
+      function renderBlotter() {
+        const body = els.blotterBody;
+        if (!body) return;
+        body.replaceChildren();
+        const has = state.positions.length > 0;
+        if (els.blotterEmpty) els.blotterEmpty.hidden = has;
+        if (els.blotterTable) els.blotterTable.hidden = !has;
+        if (els.blotterCount) els.blotterCount.textContent = state.positions.length + (state.positions.length === 1 ? ' POSITION' : ' POSITIONS');
+        for (const pos of state.positions) {
+          const q = quoteFor(pos.sym);
+          const last = q ? q.price : pos.avgCost;
+          const pnl = (last - pos.avgCost) * pos.qty;
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-symbol', pos.sym);
+          const cells = [
+            pos.sym,
+            (pos.qty > 0 ? '+' : '') + pos.qty,
+            fmtPrice(pos.avgCost),
+            fmtPrice(last),
+            (pnl >= 0 ? '▲ +' : '▼ -') + Math.abs(pnl).toFixed(2),
+            fmtMoney(Math.abs(pos.qty) * last),
+          ];
+          cells.forEach((text, i) => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            if (i === 4) td.className = pnl >= 0 ? 'up' : 'down';
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        }
+      }
+
+      // ── Account header ──────────────────────────────────────
+      function updateAccount() {
+        const equity = state.cash + positionValue();
+        const pnl = equity - START_EQUITY;
+        if (els.navValue) els.navValue.textContent = fmtMoney(equity);
+        if (els.bpValue) els.bpValue.textContent = fmtMoney(state.cash);
+        if (els.pnlValue) {
+          els.pnlValue.textContent = arrow(pnl) + ' ' + (pnl >= 0 ? '+' : '-') + fmtMoney(Math.abs(pnl));
+          els.pnlValue.className = 'account-value ' + (pnl >= 0 ? 'up' : 'down');
+        }
+        if (els.ticketBp) els.ticketBp.textContent = fmtMoney(state.cash);
+      }
+
+      // ── Selection / linkage ─────────────────────────────────
+      function selectSymbol(sym, source) {
+        const q = quoteFor(sym);
+        if (!q) {
+          if (els.cmdStatus) els.cmdStatus.textContent = 'SYMBOL NOT FOUND';
+          return;
+        }
+        state.selected = sym;
+        state.timeframe = '1m';
+        if (els.ticketSymbol) els.ticketSymbol.textContent = sym;
+        if (els.priceInput) els.priceInput.value = fmtPrice(q.price);
+        for (const btn of Array.from(document.querySelectorAll('.tf-btn'))) {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tf') === '1m'));
+        }
+        for (const btn of Array.from(document.querySelectorAll('.sym-btn'))) {
+          btn.setAttribute('aria-pressed', String(btn.textContent === sym));
+        }
+        for (const row of Array.from(document.querySelectorAll('#watchBody tr'))) {
+          row.classList.toggle('selected', row.getAttribute('data-symbol') === sym);
+        }
+        seedTas(sym);
+        buildCandles();
+        drawChart();
+        renderBook();
+        renderTas();
+        updateNotional();
+        clearTicketError();
+        if (source === 'cmd' && els.cmdStatus) els.cmdStatus.textContent = sym + ' LOADED';
+      }
+      function setTimeframe(tf) {
+        if (!TF[tf]) return;
+        state.timeframe = tf;
+        for (const btn of Array.from(document.querySelectorAll('.tf-btn'))) {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tf') === tf));
+        }
+        buildCandles();
+        drawChart();
+      }
+
+      // ── Command line ────────────────────────────────────────
+      function runCommand() {
+        if (!els.cmdInput) return;
+        const raw = els.cmdInput.value.trim().toUpperCase();
+        if (!raw) return;
+        if (raw === 'HELP') {
+          openHelp();
+          if (els.cmdStatus) els.cmdStatus.textContent = 'HELP';
+        } else if (quoteFor(raw)) {
+          selectSymbol(raw, 'cmd');
+        } else {
+          if (els.cmdStatus) els.cmdStatus.textContent = 'SYMBOL NOT FOUND';
+        }
+        els.cmdInput.value = '';
+      }
+
+      // ── Function keys ──────────────────────────────────────
+      function cancelAll() {
+        if (state.pendingCancel) {
+          state.pendingCancel = false;
+          if (state.cancelTimer) {
+            clearTimeout(state.cancelTimer);
+            state.cancelTimer = 0;
+          }
+          const q = quoteFor(state.selected);
+          if (els.qtyInput) els.qtyInput.value = '10';
+          if (els.priceInput && q) els.priceInput.value = fmtPrice(q.price);
+          setSide('BUY');
+          setOrderType('LIMIT');
+          appendTas(state.selected, q ? q.price : '--', '--', 'CANCEL');
+          if (els.cmdStatus) els.cmdStatus.textContent = 'ALL WORKING ORDERS CANCELLED';
+          return;
+        }
+        state.pendingCancel = true;
+        if (els.cmdStatus) els.cmdStatus.textContent = 'CANCEL ALL ORDERS: press F8 again to confirm (working orders are cancelled)';
+        state.cancelTimer = setTimeout(() => {
+          state.pendingCancel = false;
+          state.cancelTimer = 0;
+          if (els.cmdStatus) els.cmdStatus.textContent = 'CANCEL WINDOW EXPIRED';
+        }, 5000);
+      }
+      let helpReturnFocus = null;
+      function openHelp() {
+        if (!els.helpOverlay) return;
+        helpReturnFocus = document.activeElement;
+        els.helpOverlay.hidden = false;
+        if (els.helpClose) els.helpClose.focus();
+      }
+      function closeHelp() {
+        if (!els.helpOverlay) return;
+        els.helpOverlay.hidden = true;
+        if (helpReturnFocus && typeof helpReturnFocus.focus === 'function') helpReturnFocus.focus();
+      }
+
+      // ── Tick loop: one seeded step every 1.8 s ──────────────
+      function tick() {
+        state.tick += 1;
+        const q = quotes[state.tick % quotes.length];
+        const drift = (sessionRng() - 0.48) * q.price * 0.0018;
+        const next = Math.max(0.01, round2(q.price + drift));
+        q.lastDir = next >= q.price ? 'up' : 'down';
+        q.price = next;
+        q.series.push(next);
+        if (q.series.length > 24) q.series.shift();
+        updateWatchRow(q);
+        if (q.sym === state.selected) {
+          if (state.candles.length) {
+            const last = state.candles[state.candles.length - 1];
+            last.close = next;
+            last.high = Math.max(last.high, next);
+            last.low = Math.min(last.low, next);
+            last.volume += 5;
+          }
+          drawChart();
+          renderBook();
+        }
+        appendTas(q.sym, next, 10 + Math.floor(sessionRng() * 90) * 5, q.lastDir === 'up' ? 'BUY' : 'SELL');
+        if (state.positions.length) renderBlotter();
+        updateAccount();
+        renderTicker();
+      }
+
+      // ── Wiring ────────────────────────────────────────────
+      if (els.sideBuy) els.sideBuy.addEventListener('click', () => setSide('BUY'));
+      if (els.sideSell) els.sideSell.addEventListener('click', () => setSide('SELL'));
+      if (els.typeLimit) els.typeLimit.addEventListener('click', () => setOrderType('LIMIT'));
+      if (els.typeMarket) els.typeMarket.addEventListener('click', () => setOrderType('MARKET'));
+      if (els.qtyInput) els.qtyInput.addEventListener('input', updateNotional);
+      if (els.priceInput) els.priceInput.addEventListener('input', updateNotional);
+      if (els.ticketForm) els.ticketForm.addEventListener('submit', submitOrder);
+      if (els.cmdRun) els.cmdRun.addEventListener('click', runCommand);
+      if (els.cmdInput) {
+        els.cmdInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            runCommand();
+          }
+        });
+      }
+      for (const btn of Array.from(document.querySelectorAll('.tf-btn'))) {
+        btn.addEventListener('click', () => setTimeframe(btn.getAttribute('data-tf')));
+      }
+      const fkey = (id, fn) => {
+        const el = $(id);
+        if (el) el.addEventListener('click', fn);
+      };
+      fkey('f1', openHelp);
+      fkey('f2', () => setSide('BUY'));
+      fkey('f3', () => setSide('SELL'));
+      fkey('f4', () => selectSymbol('AAPL', 'cmd'));
+      fkey('f5', () => {
+        const first = document.querySelector('.tf-btn');
+        if (first) first.focus();
+      });
+      fkey('f6', () => {
+        if (els.qtyInput) els.qtyInput.focus();
+      });
+      fkey('f7', () => {
+        const news = document.querySelector('.area-news');
+        if (!news) return;
+        news.setAttribute('tabindex', '-1');
+        news.focus();
+      });
+      fkey('f8', cancelAll);
+      if (els.helpClose) els.helpClose.addEventListener('click', closeHelp);
+      if (els.helpOverlay) {
+        els.helpOverlay.addEventListener('click', (event) => {
+          if (event.target === els.helpOverlay) closeHelp();
+        });
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'F1') {
+          event.preventDefault();
+          openHelp();
+        } else if (event.key === 'F8') {
+          event.preventDefault();
+          cancelAll();
+        } else if (event.key === 'Escape' && els.helpOverlay && !els.helpOverlay.hidden) {
+          closeHelp();
+        }
+      });
+
+      // ── Init ─────────────────────────────────────────────
+      renderTicker();
+      renderWatch();
+      seedTas(state.selected);
+      if (els.priceInput) els.priceInput.value = fmtPrice(quoteFor(state.selected).price);
+      buildCandles();
+      drawChart();
+      renderBook();
+      renderTas();
+      renderBlotter();
+      updateAccount();
+      updateNotional();
+      setInterval(tick, 1800);
+    })();
+  </script>
+</body>
+</html>

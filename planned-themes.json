@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "trading_terminal_ui",
-      "title": "Trading Terminal",
-      "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",
-      "density": "enterprise",
-      "tags": [
-        "finance",
-        "market",
-        "terminal"
-      ],
-      "palette": [
-        "#050505",
-        "#101410",
-        "#2BD96B",
-        "#FF4D4D",
-        "#FFB000"
-      ],
-      "components": [
-        "TICKER_TAPE",
-        "PRICE_CHART",
-        "ORDER_BOOK",
-        "POSITIONS_BLOTTER",
-        "COMMAND_LINE"
-      ],
-      "order": 5
-    },
-    {
       "id": "synth_hardware_ui",
       "title": "Analog Synth Panel",
       "subtitle": "Hardware analogue synth front panel: oscillators, filter, envelopes, patch bay, keyboard and a small oscilloscope.",

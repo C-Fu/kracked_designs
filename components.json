@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 27,
-    "components": 299,
-    "readmeEntries": 289,
-    "htmlHooks": 76,
-    "matched": 66,
+    "themes": 28,
+    "components": 309,
+    "readmeEntries": 299,
+    "htmlHooks": 86,
+    "matched": 76,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -225,6 +225,14 @@
         "readmeEntries": 11,
         "htmlHooks": 11,
         "matched": 11,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "trading_terminal_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -5916,6 +5924,226 @@
         {
           "kind": "html",
           "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-01",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // TICKER_TAPE"
+      },
+      "name": "Ticker tape",
+      "description": "Full-width marquee of symbol, last and signed change; the duplicate half is hidden from assistive technology. Becomes a static horizontal scroll under reduced motion and below 640px.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-02",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // ACCOUNT_HEADER"
+      },
+      "name": "Account header",
+      "description": "The page's single `h1`, NAV, buying power, day P&L and the seeded-session label. NAV and P&L are recomputed from cash plus marked positions after every tick and fill.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-03",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // WATCHLIST"
+      },
+      "name": "Watchlist",
+      "description": "Six symbols with last, change, percent, volume and a sparkline; the selected row carries an amber edge and `aria-pressed` on its symbol button. Clicking a row selects the symbol across the chart, book, prints and ticket.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-04",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // PRICE_CHART"
+      },
+      "name": "Price chart",
+      "description": "Inline SVG candles with volume bars, four horizontal price rules and a dashed last-price line. Timeframe tabs (1m/5m/1D) redraw candle density; the latest candle follows every tick for the selected symbol.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-05",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // ORDER_BOOK"
+      },
+      "name": "Order book",
+      "description": "Five ask and five bid levels with depth bars and a spread row carrying the last price. Clicking a level pre-fills the ticket's side and limit price and focuses quantity.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-06",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TIME_AND_SALES"
+      },
+      "name": "Time and sales",
+      "description": "Newest-first prints (time, price, size, side) filtered to the selected symbol, with the price coloured by side. Appends on every tick and on every fill; re-keyed when the symbol changes.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-07",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // ORDER_TICKET"
+      },
+      "name": "Order ticket",
+      "description": "Side and order-type segmented controls, quantity and limit inputs, live notional and buying power. `SUBMIT ORDER` is the single primary action; invalid input shows the documented rejection line in an alert region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-08",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // POSITIONS_BLOTTER"
+      },
+      "name": "Positions blotter",
+      "description": "Starts at `NO POSITIONS` with the documented body copy; a fill replaces it with a marked table of position, average cost, last, P&L and exposure. Fills announce through a polite live region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-09",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // NEWS_FEED"
+      },
+      "name": "News feed",
+      "description": "Static simulated headlines with ticker code and timestamp; the focus target of the F7 key.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "trading_terminal_ui#CMP-10",
+      "folder": "trading_terminal_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // COMMAND_LINE"
+      },
+      "name": "Command line",
+      "description": "Labelled `>` prompt with `EXEC`, a `role=\"status\"` echo and eight real function-key buttons. `AAPL` or F4 selects a symbol, unknown input echoes `SYMBOL NOT FOUND`, F1 opens the help dialog and F8 runs the two-step cancel-all confirmation.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "trading_terminal_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "trading_terminal_ui/index.html"
         }
       ]
     }

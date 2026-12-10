@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 27,
-    "live": 27,
+    "entries": 28,
+    "live": 28,
     "seeds": 0,
-    "pages": 31,
-    "componentCount": 299
+    "pages": 32,
+    "componentCount": 309
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1067,6 +1067,43 @@
           "default": true,
           "url": "nuclear_control_ui/index.html",
           "previewUrl": "index.html#/nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "trading_terminal_ui",
+      "folder": "trading_terminal_ui",
+      "title": "Trading Terminal",
+      "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",
+      "density": "enterprise",
+      "tags": [
+        "finance",
+        "market",
+        "terminal",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#050505",
+        "#101410",
+        "#FFB000",
+        "#2BD96B"
+      ],
+      "prompt": "Generate a multi-panel trading terminal as one self-contained HTML page: a ticker tape, watchlist, candlestick chart, order book ladder, time and sales prints, an order ticket, a positions blotter, a news feed and a command line with function keys on a near-black amber-and-green grid, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "trading_terminal_ui/index.html",
+      "previewUrl": "index.html#/trading_terminal_ui/index.html",
+      "readme": "trading_terminal_ui/README.md",
+      "themePage": "trading_terminal_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Trading Terminal",
+          "variant": "default",
+          "default": true,
+          "url": "trading_terminal_ui/index.html",
+          "previewUrl": "index.html#/trading_terminal_ui/index.html"
         }
       ]
     }
