@@ -1100,6 +1100,7 @@
 
       function selectTarget(cs, origin) {
         if (!findTarget(cs)) return;
+        if (state.armedDrop && state.armedDrop !== cs) cancelDrop();
         state.selected = cs;
         renderTargets();
         renderStrips();
@@ -1286,7 +1287,7 @@
 
       function armDrop() {
         if (!state.selected) return;
-        state.armedDrop = true;
+        state.armedDrop = state.selected;
         if (dropConfirm) dropConfirm.hidden = false;
         if (dropBtn) dropBtn.hidden = true;
       }
@@ -1298,8 +1299,8 @@
       }
 
       function confirmDrop() {
-        if (!state.armedDrop || !state.selected) return;
-        var cs = state.selected;
+        if (!state.armedDrop) return;
+        var cs = state.armedDrop;
         for (var i = 0; i < targets.length; i++) {
           if (targets[i].cs === cs) {
             targets.splice(i, 1);
