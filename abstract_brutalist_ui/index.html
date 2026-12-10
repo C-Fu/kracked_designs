@@ -838,6 +838,8 @@
 
       var SCALES = { s: 0.75, m: 1, l: 1.2, xl: 1.45 };
 
+      var currentScale = 'm';
+
       var VARIANTS = {
         teal: {
           word: 'FORM',
@@ -922,11 +924,16 @@
           if (scaleError) scaleError.hidden = true;
         } else {
           xl.setAttribute('title', 'XL needs a viewport at least 480px wide - the poster stays clamped to 56-160px.');
+          if (currentScale === 'xl') {
+            setScale('l');
+            announce('XL is unavailable below 480px - type scale clamped to L.');
+          }
         }
       }
 
       function setScale(key) {
         var value = SCALES[key] || 1;
+        currentScale = key;
         stage.style.setProperty('--poster-scale', String(value));
         specimen.style.setProperty('--poster-scale', String(value));
         for (var i = 0; i < scaleButtons.length; i++) {
