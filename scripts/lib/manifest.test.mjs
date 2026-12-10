@@ -118,7 +118,7 @@ test('rejects non-POSIX paths in pages and references', () => {
 
 test('loadManifest reads and validates mockups.json from the repo root', async () => {
   const m = await loadManifest(root);
-  assert.equal(m.mockups.length, 22); // Phase 2: 21 built themes + 1 seed
+  assert.equal(m.mockups.length, realManifest.mockups.length); // the loader agrees with the in-file parse
   assert.ok(m.mockups.every((e) => e.folder.endsWith('_ui')));
 });
 

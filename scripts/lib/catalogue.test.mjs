@@ -81,7 +81,16 @@ test('envelope shape, values and key order (D-01..D-04, D-14)', () => {
 
 test('counts on the real manifest and for a synthetic draft (D-02, A1)', () => {
   const out = buildCatalogue(realManifest, realComponentCount);
-  assert.deepEqual(out.counts, { entries: 22, live: 21, seeds: 1, pages: 25, componentCount: realComponentCount });
+  // Every count is an independent sum over the real manifest, so a promotion
+  // moves the expectation with it and only a real divergence can fail here.
+  const liveEntries = realManifest.mockups.filter((e) => e.status !== 'seed' && e.pages.length > 0);
+  assert.deepEqual(out.counts, {
+    entries: realManifest.mockups.length,
+    live: liveEntries.length,
+    seeds: realManifest.mockups.filter((e) => e.status === 'seed').length,
+    pages: liveEntries.reduce((sum, e) => sum + e.pages.length, 0),
+    componentCount: realComponentCount,
+  });
 
   const withDraft = buildCatalogue(manifestWith(
     entry({ id: 'live_ui', folder: 'live_ui', order: 1 }),

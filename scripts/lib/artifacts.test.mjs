@@ -13,7 +13,7 @@ import { expectedArtifacts, checkArtifacts, writeArtifacts } from './artifacts.m
 import { buildComponentIndex, loadComponentCorpus } from './components.mjs';
 import { loadManifest } from './manifest.mjs';
 import { loadReadmeCorpus } from './reader.mjs';
-import { loadThemes } from './themes.mjs';
+import { loadThemes, liveThemeFolders } from './themes.mjs';
 
 const execFileAsync = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -363,10 +363,10 @@ test('cross-page invariant: all 24 pages bake their reachable set and both JSON 
     const anchorKeys = new Set([...html.matchAll(/<a [^>]*data-readme="([^"]+)"/g)].map((m) => m[1]));
     if (artifact.path === 'index.html') {
       assert.equal(classicScripts, 2, 'root: reader + catalogue');
-      assert.equal(templateKeys.length, 23, 'root bakes 23 READMEs');
+      assert.equal(templateKeys.length, Object.keys(readmes).length, 'root bakes the whole README corpus');
     } else if (artifact.path === 'components.html') {
       assert.equal(classicScripts, 2, 'components: reader + filter');
-      assert.equal(templateKeys.length, 21, 'components bakes 21 READMEs');
+      assert.equal(templateKeys.length, liveThemeFolders(manifest).length, 'components bakes one README per live theme');
     } else if (artifact.path === 'theme-preview.html') {
       assert.equal(classicScripts, 2, 'theme-preview: pre-paint head + route');
       assert.equal(templateKeys.length, 0, 'theme-preview bakes no READMEs');

@@ -752,7 +752,11 @@ test('real data: 21 options, 21 theme blocks, deterministic bytes', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
   const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
   const html = renderThemePreview(manifest, themeFile);
-  assert.equal([...html.matchAll(/<option value="/g)].length, 21, '21 theme options');
+  assert.equal(
+    [...html.matchAll(/<option value="/g)].length,
+    themeEntries(manifest, themeFile).length,
+    'one theme option per live theme',
+  );
   for (const entry of themeEntries(manifest, themeFile)) {
     assert.ok(html.includes(`:root[data-theme="${entry.key}"]`), `CSS block for ${entry.key}`);
   }

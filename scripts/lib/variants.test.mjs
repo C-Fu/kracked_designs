@@ -12,7 +12,7 @@ import { renderCatalogueJson } from './catalogue.mjs';
 import { loadReferenceAssets } from './references.mjs';
 import { expectedArtifacts, checkArtifacts, ROOT_GENERATED_NAMES } from './artifacts.mjs';
 import { buildComponentIndex } from './components.mjs';
-import { loadThemes } from './themes.mjs';
+import { loadThemes, liveThemeFolders } from './themes.mjs';
 import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -72,7 +72,7 @@ test('real-manifest live set: every root artifact plus 21 variants in manifest o
     .sort((a, b) => a.order - b.order)
     .map((e) => `${e.folder}/variants.html`);
   assert.equal(artifacts.length, ROOT_GENERATED_NAMES.size + expectedThemes.length);
-  assert.equal(expectedThemes.length, 21);
+  assert.equal(expectedThemes.length, liveThemeFolders(realManifest).length);
   assert.deepEqual(artifacts.map((a) => a.path), [
     'index.html',
     'catalogue.json',
@@ -491,7 +491,7 @@ test('real-manifest card and noscript variants hrefs set-equal the 21 generated 
     .map((a) => a.path)
     .filter((p) => p.endsWith('/variants.html'))
     .sort();
-  assert.equal(expectedVariants.length, 21);
+  assert.equal(expectedVariants.length, liveThemeFolders(realManifest).length);
 
   const gridStart = html.indexOf('<main class="grid" id="grid">');
   assert.ok(gridStart >= 0);
@@ -505,8 +505,8 @@ test('real-manifest card and noscript variants hrefs set-equal the 21 generated 
   const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)[0];
   const noscriptHrefs = [...noscript.matchAll(/href="([^"]*\/variants\.html)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(noscriptHrefs, expectedVariants, 'noscript variants hrefs equal the generated targets');
-  assert.equal(countOf(noscript, '>Variants</a>'), 21, 'one visible Variants link per live theme in noscript');
-  assert.equal(matchesOf(noscript, /aria-label="Open [^"]* variants"/g).length, 21, 'theme-named aria-labels in noscript');
+  assert.equal(countOf(noscript, '>Variants</a>'), expectedVariants.length, 'one visible Variants link per live theme in noscript');
+  assert.equal(matchesOf(noscript, /aria-label="Open [^"]* variants"/g).length, expectedVariants.length, 'theme-named aria-labels in noscript');
 
   const seed = realManifest.mockups.find((e) => e.status === 'seed');
   assert.ok(seed, 'real manifest has a seed entry');
@@ -648,7 +648,7 @@ test('reference data never leaks into the catalogue: no basename, no references 
   }
   assert.ok(!json.includes('"references"'), 'no references key in catalogue.json');
   const grid = html.slice(html.indexOf('<main class="grid" id="grid">'), html.indexOf('</main>'));
-  assert.equal([...grid.matchAll(/href="[^"]*\/variants\.html"/g)].length, 21, '21 card variants anchors');
+  assert.equal([...grid.matchAll(/href="[^"]*\/variants\.html"/g)].length, liveThemeFolders(realManifest).length, 'one card variants anchor per live theme');
 });
 
 test('the back link is owned by the shared rule, not VARIANTS_CSS (Phase 29)', () => {

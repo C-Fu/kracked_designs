@@ -213,7 +213,9 @@ test('real corpus: 23 manifest-ordered templates with page-relative raw paths, a
   const { manifest, corpus } = realReadmeCorpus();
   const html = renderCatalogue(manifest, corpus);
   const keys = expectedRootKeys(manifest);
-  assert.equal(keys.length, 23);
+  // root + references + one template per live theme. Derived from the real
+  // manifest, not from expectedRootKeys itself (which keys already is).
+  assert.equal(keys.length, 2 + liveThemeFolders(manifest).length);
 
   const tags = [...html.matchAll(/<template data-readme="([^"]+)" data-readme-title="[^"]*" data-readme-raw="([^"]*)">/g)];
   assert.deepEqual(tags.map((m) => m[1]), keys, 'manifest order: root, references, themes by order');
@@ -275,7 +277,7 @@ test('real corpus: counts and duplicate ids are scoped to the chrome slice; per-
   assert.equal(countOf(chrome, '<h1'), 1, 'one chrome h1');
 
   const slices = templateSlices(html).filter((s) => !['root', 'references'].includes(s.key));
-  assert.equal(slices.length, 21);
+  assert.equal(slices.length, liveThemeFolders(manifest).length);
   for (const slice of slices) {
     assert.equal(countOf(slice.html, 'id="original-prompt"'), 1, `${slice.key} has one original-prompt heading`);
   }

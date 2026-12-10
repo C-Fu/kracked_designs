@@ -25,6 +25,7 @@ import {
   validateThemeFile,
   loadThemes,
   themeEntries,
+  liveThemeFolders,
   canonicalTokenValue,
   colorSchemeFor,
   renderDeclarations,
@@ -576,7 +577,7 @@ function completeThemeFile(manifest) {
 test('theme file coverage is exact against the real manifest', () => {
   const file = completeThemeFile(realManifest);
   assert.equal(validateThemeFile(file, realManifest), true);
-  assert.equal(Object.keys(file.themes).length, 21);
+  assert.equal(Object.keys(file.themes).length, liveThemeFolders(realManifest).length);
   assert.ok(!('abstract_brutalist_ui' in file.themes));
 });
 
@@ -670,7 +671,7 @@ function fakeEntry(folder, order, overrides = {}) {
 test('theme entries are manifest ordered and predicate exact', () => {
   const file = completeThemeFile(realManifest);
   const entries = themeEntries(realManifest, file);
-  assert.equal(entries.length, 21);
+  assert.equal(entries.length, liveThemeFolders(realManifest).length);
   assert.ok(!entries.some((entry) => entry.key === 'abstract_brutalist_ui'));
   const expectedKeys = [...realManifest.mockups]
     .filter((entry) => entry.status !== 'seed' && entry.pages.length > 0)
@@ -734,7 +735,7 @@ test('theme css structure: :root fallback then one block per theme', () => {
   const file = completeThemeFile(realManifest);
   const css = renderThemeCss(realManifest, file);
   const blocks = cssBlocks(css);
-  assert.equal(blocks.length, 22);
+  assert.equal(blocks.length, 1 + Object.keys(file.themes).length);
   assert.equal(blocks[0].header, ':root {');
   assert.equal(blocks[1].header, `:root[data-theme="${file.defaultTheme}"] {`);
   for (const block of blocks) {
@@ -1168,7 +1169,7 @@ test('effect css: neutral file emits nothing, one themed theme completes every b
   file.themes[themedKey] = { ...file.themes[themedKey], effects: { crt: { scanlines: 0.6 } } };
   const css = renderThemeCss(realManifest, file);
   const blocks = cssBlocks(css);
-  assert.equal(blocks.length, 22);
+  assert.equal(blocks.length, 1 + Object.keys(file.themes).length);
   for (const block of blocks) {
     assert.equal(block.lines.filter((line) => line.startsWith('  --kd-')).length, 10, block.header);
     assert.ok(

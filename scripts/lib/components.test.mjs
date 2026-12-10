@@ -22,6 +22,7 @@ import {
 } from './components.mjs';
 import { expectedArtifacts, ROOT_GENERATED_NAMES } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
+import { liveThemeFolders } from './themes.mjs';
 import { collectFindings } from './validate.mjs';
 import { GENERATED_MARK } from './render.mjs';
 import { READER_CORE_JS, READER_CORE_JS_MERGED, README_ROUTE_JS, inlineScript } from './reader.mjs';
@@ -449,8 +450,8 @@ test('real corpus: frozen envelope counts, coverage lists, and spot-checked reco
   const index = buildComponentIndex(manifest, corpus);
 
   assert.deepEqual(index.counts, {
-    themes: 22,
-    components: 244,
+    themes: manifest.mockups.length,
+    components: 244, // the one literal component milestone fact
     readmeEntries: 234,
     htmlHooks: 21,
     matched: 11,
@@ -623,17 +624,18 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
 
   // Template / anchor contract: the baked set is exactly the linked README set.
   const templateKeys = [...html.matchAll(/<template data-readme="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(templateKeys.length, 21);
+  assert.equal(templateKeys.length, liveThemeFolders(manifest).length);
   const expectedKeys = Object.keys(index.coverage.themes).filter((folder) => index.readmePresent[folder]);
   assert.deepEqual(templateKeys, expectedKeys, 'manifest order, exactly the README-bearing live themes');
   const anchorTags = [...html.matchAll(/<a [^>]*data-readme="([^"]+)"[^>]*>/g)];
-  assert.equal(anchorTags.length, 255, 'every README link is enhanced');
+  // One header anchor per linked theme plus one anchor per README component row.
+  assert.equal(anchorTags.length, templateKeys.length + index.counts.readmeEntries, 'every README link is enhanced');
   const anchorKeys = new Set(anchorTags.map((m) => m[1]));
   assert.deepEqual([...anchorKeys].sort(), [...templateKeys].sort(), 'anchor set equals template set');
   for (const m of anchorTags) assert.ok(m[0].includes(`href="${m[1]}/README.md"`), `anchor ${m[1]} keeps its raw href`);
   const recordBearing = expectedKeys.filter((folder) => index.components.some((r) => r.folder === folder));
-  assert.equal(recordBearing.length, 21);
-  assert.ok(recordBearing.every((folder) => templateKeys.includes(folder)), 'the 21 record-bearing folders are a subset');
+  assert.deepEqual(recordBearing, expectedKeys, 'every linked theme is record-bearing');
+  assert.ok(recordBearing.every((folder) => templateKeys.includes(folder)), 'record-bearing folders are a subset');
   // Header-only (zero-record) but still linked themes: none after the backfill.
   assert.deepEqual(
     expectedKeys.filter((folder) => !recordBearing.includes(folder)),
@@ -755,7 +757,9 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   }
 
   assert.ok(
-    html.includes('244 components indexed · 11 matched · 223 README-only · 10 HTML-only · 0 ambiguous'),
+    html.includes(
+      `${index.counts.components} components indexed · ${index.counts.matched} matched · ${index.counts.readmeOnly} README-only · ${index.counts.htmlOnly} HTML-only · ${index.counts.ambiguous} ambiguous`,
+    ),
   );
   assert.ok(
     html.includes('7 HTML hooks · 4 matched · 8 README-only · 3 HTML-only · 0 ambiguous'),

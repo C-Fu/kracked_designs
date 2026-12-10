@@ -32,6 +32,7 @@ import {
   pageTheme,
   renderPageEffectCss,
   renderPageThemeCss,
+  themeEntries,
 } from './themes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -266,7 +267,11 @@ test('root and components wiring: :root default block, no data-theme, preview un
   // (the GEN-01 artifact drift gate), executed by plan 04's single byte-moving event.
   const preview = renderThemePreview(ctx.manifest, ctx.themeFile);
   assert.equal(renderThemePreview(ctx.manifest, ctx.themeFile), preview, 'theme preview renders deterministically');
-  assert.equal(preview.split(':root[data-theme="').length - 1, 21, 'the preview keeps all 21 blocks');
+  assert.equal(
+    preview.split(':root[data-theme="').length - 1,
+    themeEntries(ctx.manifest, ctx.themeFile).length,
+    'the preview keeps one block per live theme',
+  );
 });
 
 test('isolation matrix: every page ships one exact self-contained slice, or none', async () => {
@@ -293,7 +298,11 @@ test('isolation matrix: every page ships one exact self-contained slice, or none
 
   const preview = themed.get('theme-preview.html');
   assertSelfContained(styleContent(preview), 'theme-preview.html');
-  assert.equal(preview.split(':root[data-theme="').length - 1, 21, 'preview keeps all 21 blocks');
+  assert.equal(
+    preview.split(':root[data-theme="').length - 1,
+    themeEntries(ctx.manifest, ctx.themeFile).length,
+    'preview keeps one block per live theme',
+  );
 });
 
 test('vocabulary: every declared custom property is engine-owned or a documented data alias', async () => {
