@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 28,
-    "live": 28,
+    "entries": 29,
+    "live": 29,
     "seeds": 0,
-    "pages": 32,
-    "componentCount": 309
+    "pages": 33,
+    "componentCount": 319
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1104,6 +1104,43 @@
           "default": true,
           "url": "trading_terminal_ui/index.html",
           "previewUrl": "index.html#/trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "synth_hardware_ui",
+      "folder": "synth_hardware_ui",
+      "title": "Analog Polysynth Panel",
+      "subtitle": "Analog polysynth front panel: oscillators, filter, envelopes, LFO, mixer, patch bay, scope, preset browser and keyboard.",
+      "density": "enterprise",
+      "tags": [
+        "audio",
+        "synthesizer",
+        "hardware",
+        "light",
+        "instrument"
+      ],
+      "palette": [
+        "#F2EDE3",
+        "#E9E1D3",
+        "#A63A1C",
+        "#8A5A00"
+      ],
+      "prompt": "Generate an analog polysynth front panel as one self-contained HTML page: two oscillators with waveform and tuning controls, a resonant filter, envelope faders with live curve previews, an LFO, a mixer, a patch bay with draggable cables, a live oscilloscope, a preset browser and a playable 25-key keyboard with arpeggiator, all in cream-and-walnut hardware styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "synth_hardware_ui/index.html",
+      "previewUrl": "index.html#/synth_hardware_ui/index.html",
+      "readme": "synth_hardware_ui/README.md",
+      "themePage": "synth_hardware_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Analog Polysynth Panel",
+          "variant": "default",
+          "default": true,
+          "url": "synth_hardware_ui/index.html",
+          "previewUrl": "index.html#/synth_hardware_ui/index.html"
         }
       ]
     }

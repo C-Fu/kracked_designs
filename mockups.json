@@ -1039,6 +1039,39 @@
       "references": [],
       "order": 28,
       "status": "live"
+    },
+    {
+      "id": "synth_hardware_ui",
+      "folder": "synth_hardware_ui",
+      "title": "Analog Polysynth Panel",
+      "subtitle": "Analog polysynth front panel: oscillators, filter, envelopes, LFO, mixer, patch bay, scope, preset browser and keyboard.",
+      "density": "enterprise",
+      "tags": [
+        "audio",
+        "synthesizer",
+        "hardware",
+        "light",
+        "instrument"
+      ],
+      "palette": [
+        "#F2EDE3",
+        "#E9E1D3",
+        "#A63A1C",
+        "#8A5A00"
+      ],
+      "prompt": "Generate an analog polysynth front panel as one self-contained HTML page: two oscillators with waveform and tuning controls, a resonant filter, envelope faders with live curve previews, an LFO, a mixer, a patch bay with draggable cables, a live oscilloscope, a preset browser and a playable 25-key keyboard with arpeggiator, all in cream-and-walnut hardware styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Analog Polysynth Panel",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 29,
+      "status": "live"
     }
   ]
 }

@@ -409,9 +409,8 @@ test('plannedEntries breaks a cross-source order tie by id, deterministically', 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
 
-/** The 10 pinned concepts in build order - a typo'd id fails here, not just FOLDER_RE. */
+/** The 9 pinned concepts in build order - a typo'd id fails here, not just FOLDER_RE. */
 const REQUIRED_IDS = [
-  'synth_hardware_ui',
   'drum_machine_ui',
   'watchmaker_ui',
   'coffee_bar_ui',
@@ -423,11 +422,11 @@ const REQUIRED_IDS = [
   'art_deco_ui',
 ];
 
-test('the shipped planned-themes.json holds exactly the 10 pinned concepts', async () => {
+test('the shipped planned-themes.json holds exactly the 9 pinned concepts', async () => {
   const file = await loadPlanned(root);
-  assert.equal(file.planned.length, 10);
+  assert.equal(file.planned.length, 9);
   assert.deepEqual(file.planned.map((r) => r.id).sort(), [...REQUIRED_IDS].sort());
-  assert.deepEqual(file.planned.map((r) => r.order), Array.from({ length: 10 }, (_, i) => i + 7));
+  assert.deepEqual(file.planned.map((r) => r.order), Array.from({ length: 9 }, (_, i) => i + 8));
 });
 
 test('no planned row stores a status and the raw file is BOM-free LF ending in one newline', async () => {
@@ -470,10 +469,10 @@ test('no planned id is a manifest folder or an existing _ui folder on disk', asy
   }
 });
 
-test('plannedEntries returns the 10-item shelf with no seed left after the promotion', async () => {
+test('plannedEntries returns the 9-item shelf with no seed left after the promotions', async () => {
   const file = await loadPlanned(root);
   const items = plannedEntries(realManifest, file);
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 9);
   const seeds = items.filter((item) => item.id === 'abstract_brutalist_ui');
   assert.equal(seeds.length, 0, 'the promoted theme left the shelf');
   for (const item of items) {

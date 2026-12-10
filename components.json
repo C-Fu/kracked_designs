@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 28,
-    "components": 309,
-    "readmeEntries": 299,
-    "htmlHooks": 86,
-    "matched": 76,
+    "themes": 29,
+    "components": 319,
+    "readmeEntries": 309,
+    "htmlHooks": 96,
+    "matched": 86,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -230,6 +230,14 @@
         "ambiguous": 0
       },
       "trading_terminal_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "synth_hardware_ui": {
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
@@ -6144,6 +6152,226 @@
         {
           "kind": "html",
           "file": "trading_terminal_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-01",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // BRAND_HEADER"
+      },
+      "name": "Brand header",
+      "description": "Header plate with the wordmark (the page's single `h1`), the `KD-8 POLYPHONIC` model line, a serial plate, the power LED and the preset name display that follows the browser.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-02",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // OSCILLATOR_BANK"
+      },
+      "name": "Oscillator bank",
+      "description": "Two oscillators (A/B), each with sine/triangle/saw/square segmented waveform buttons, an octave stepper, a tune knob and a pulse-width knob. Waveform and tuning changes drive the scope shape.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-03",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // FILTER_SECTION"
+      },
+      "name": "Filter section",
+      "description": "Cutoff, resonance, envelope-amount and key-track knobs plus LP/HP/BP type buttons. Drives the scope brightness, ripple and shape.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-04",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // ADSR_ENVELOPES"
+      },
+      "name": "ADSR envelopes",
+      "description": "Amp and filter envelopes, four vertical faders each, with a live SVG curve preview per envelope rebuilt on every fader move.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-05",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // LFO_SECTION"
+      },
+      "name": "LFO section",
+      "description": "Rate and depth knobs, sine/triangle/square/ramp shape buttons, pitch/filter/amp destination toggles and a rate LED whose blink speed follows the rate knob (never above 3 Hz).",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-06",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // MIXER"
+      },
+      "name": "Mixer",
+      "description": "Four channel sliders (OSC A, OSC B, noise, external input) with level meters; the levels scale the scope amplitude.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-07",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PATCH_BAY"
+      },
+      "name": "Patch bay",
+      "description": "Eight output jacks, eight input jacks, an SVG cable layer and a numbered connection status list. Press a source jack then a destination jack to connect; clicking a patched jack removes the cable; the two-step `CLEAR PATCH BAY` confirmation is text-labelled, hatched and outlined - never colour-only.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-08",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // OUTPUT_SCOPE"
+      },
+      "name": "Output scope",
+      "description": "SVG graticule with a phosphor trace, a frequency/amplitude/shape readout, a changing `aria-label` and a HOLD toggle that freezes redraws.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-09",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // PRESET_BROWSER"
+      },
+      "name": "Preset browser",
+      "description": "Bank A-H tabs, patch chips, a name field, `LOAD` and the single primary CTA `SAVE PATCH`. Banks are memory-only; an empty bank shows the `NO PATCHES IN BANK` state, and an invalid name shows the error line.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "synth_hardware_ui#CMP-10",
+      "folder": "synth_hardware_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // KEYBOARD"
+      },
+      "name": "Keyboard",
+      "description": "25 keys C4-C6, an octave switch, a velocity strip and the arpeggiator toggle with a tempo knob. Pointer-down lights a key and sets the scope frequency; the arp steps through held notes at the tempo BPM, and under reduced motion it steps only on key press. Knob, fader, toggle, LED and jack are shared CSS+JS primitives documented above rather than separate page regions.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "synth_hardware_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "synth_hardware_ui/index.html"
         }
       ]
     }

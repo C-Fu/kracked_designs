@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analog Polysynth Panel // KD-8</title>
+  <meta name="description" content="A hardware analogue polysynth front panel: two oscillators, a resonant filter, ADSR envelopes with live curve previews, an LFO, a mixer, a patch bay with cables, an oscilloscope, a preset browser and a playable keyboard. A simulated design study with no audio." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Chivo+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', '"Segoe UI"', 'sans-serif'],
+            mono: ['"Chivo Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            face: '#F2EDE3',
+            panel: '#E9E1D3',
+            rule: '#7A7060',
+            ink: '#1A1A1A',
+            dim: '#5C5650',
+            orange: '#A63A1C',
+            amber: '#8A5A00',
+            walnut: '#4A2E1E',
+            led: '#F5A623',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ── The 10-token theme palette (themes.json contract) ─────── */
+    :root {
+      --kd-background: #F2EDE3;
+      --kd-surface: #E9E1D3;
+      --kd-border: #7A7060;
+      --kd-text: #1A1A1A;
+      --kd-text-muted: #5C5650;
+      --kd-accent: #A63A1C;
+      --kd-accent-alt: #8A5A00;
+      --kd-radius: 2px;
+      --kd-font-sans: 'Space Grotesk', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'Chivo Mono', Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --walnut: #4A2E1E;
+      --led: #F5A623;
+      --alu-light: #D8D2C6;
+      --alu-dark: #B8B2A6;
+      --cable-a: #A63A1C;
+      --cable-b: #8A5A00;
+      --cable-c: #1F5C63;
+      --rule-soft: rgba(122, 112, 96, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── The four-size type scale: 10 / 12 / 16 / 28 ───────────── */
+    .micro {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--kd-text-muted);
+    }
+    .legend { font-size: 12px; line-height: 1.4; margin: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--kd-font-mono); }
+    .dim { color: var(--kd-text-muted); }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
+
+    /* ── Chassis: aluminium frame, walnut cheeks, cream faceplate ── */
+    .chassis {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 2px 8px rgba(26, 26, 26, 0.22);
+    }
+    .cheek {
+      display: none;
+      flex: 0 0 28px;
+      position: relative;
+      background: repeating-linear-gradient(90deg, var(--walnut) 0 6px, #543626 6px 9px, #452A1B 9px 14px);
+      box-shadow: inset 0 0 0 1px #2F1C11;
+      border-radius: var(--kd-radius);
+    }
+    .cheek::before,
+    .cheek::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #C9B79B, #6B5946);
+      box-shadow: inset 0 0 0 1px #3A2A1B;
+    }
+    .cheek::before { top: 16px; }
+    .cheek::after { bottom: 16px; }
+    .cheek-left { margin-right: -1px; }
+    .cheek-right { margin-left: -1px; }
+    @media (min-width: 1200px) {
+      .cheek { display: block; }
+    }
+
+    /* ── Shared blocks ─────────────────────────────────────────── */
+    .bay-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .bay-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .bay { background: var(--kd-surface); }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .btn-primary {
+      min-height: 44px;
+      border-color: var(--kd-accent);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #8F3016; color: var(--kd-background); }
+    .btn-danger {
+      border: 2px solid var(--kd-accent-alt);
+      background: repeating-linear-gradient(45deg, rgba(138, 90, 0, 0.16) 0 6px, transparent 6px 12px);
+      color: var(--kd-text);
+      font-weight: 600;
+    }
+    .btn-danger:hover { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+
+    /* ── Segmented switches ──────────────────────────────────── */
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      overflow: hidden;
+      background: var(--kd-background);
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 0;
+      border-right: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn:hover { background: rgba(166, 58, 28, 0.12); }
+    .seg-btn[aria-pressed="true"] { background: var(--kd-accent); color: var(--kd-background); }
+    .seg-btn[aria-pressed="true"]:hover { background: var(--kd-accent); }
+    .seg-btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: -2px; }
+
+    /* ── Toggle with a lamp dot ──────────────────────────────── */
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .toggle-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--kd-border); background: transparent; }
+    .toggle[aria-pressed="true"] { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .toggle[aria-pressed="true"] .toggle-dot { background: var(--led); border-color: var(--led); box-shadow: 0 0 6px rgba(245, 166, 35, 0.75); }
+
+    /* ── LEDs ─────────────────────────────────────────────────── */
+    .led {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--led);
+      box-shadow: 0 0 6px 2px rgba(245, 166, 35, 0.55), inset 0 0 0 1px rgba(26, 26, 26, 0.35);
+    }
+    .led-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kd-text); }
+    .rate-led { animation: led-pulse 1s steps(2, jump-none) infinite; }
+    @keyframes led-pulse { 50% { opacity: 0.3; } }
+
+    /* ── CMP-01 brand header ─────────────────────────────────── */
+    .brand-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--kd-border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 70%);
+    }
+    .brand-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-wordmark {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .brand-model { display: flex; align-items: baseline; gap: 8px; }
+    .brand-model strong { font-size: 16px; line-height: 1.2; letter-spacing: 0.06em; }
+    .brand-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .serial-plate {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+    }
+    .power-led { display: inline-flex; align-items: center; gap: 6px; }
+    .preset-block { flex: 1 1 260px; }
+    .preset-display {
+      margin: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: inset 0 1px 3px rgba(26, 26, 26, 0.18);
+      font-family: var(--kd-font-mono);
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 639px) {
+      .brand-header { row-gap: 8px; }
+      .preset-block { flex: 1 1 100%; }
+      .preset-display { font-size: 28px; }
+    }
+
+    /* ── Control deck ─────────────────────────────────────────── */
+    .deck {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px;
+    }
+    @media (max-width: 1023px) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 639px) { .deck { grid-template-columns: minmax(0, 1fr); } }
+    .bay {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* ── Knobs ────────────────────────────────────────────────── */
+    .knob-row { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    .knob-group { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .knob {
+      position: relative;
+      display: block;
+      width: 44px;
+      height: 44px;
+      --knob-angle: 0deg;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+    .knob input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .knob-cap {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid var(--kd-border);
+      background: radial-gradient(circle at 50% 36%, #FBF7EE, #D9D2C4 62%, #B8B2A6 100%);
+      box-shadow: 0 1px 2px rgba(26, 26, 26, 0.4), inset 0 -1px 2px rgba(26, 26, 26, 0.25);
+      transform: rotate(var(--knob-angle));
+      transition: transform 120ms ease-out;
+    }
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      width: 2px;
+      height: 10px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: var(--kd-text);
+    }
+    .knob input:focus-visible + .knob-cap { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .knob-label { text-align: center; }
+    .knob-value { font-family: var(--kd-font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { .knob-cap { transition: none; } }
+
+    /* ── Range inputs (faders, sliders) ──────────────────────── */
+    input[type="range"] { accent-color: var(--kd-accent); }
+    input[type="range"]:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .fader-shell { position: relative; display: block; width: 44px; height: 112px; }
+    .fader-shell::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      bottom: 6px;
+      width: 6px;
+      margin-left: -3px;
+      border: 1px solid var(--kd-border);
+      border-radius: 2px;
+      background: linear-gradient(180deg, #D9D2C4, #F4EFE4);
+      box-shadow: inset 0 1px 2px rgba(26, 26, 26, 0.35);
+    }
+    .fader-shell input.fader {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 112px;
+      height: 44px;
+      margin: 0;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+    .fader-group { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .fader-label { text-align: center; }
+    .mixer-channel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .mixer-slider { width: 100%; min-height: 32px; margin: 0; }
+    .meter { display: block; height: 6px; border: 1px solid var(--kd-border); background: var(--kd-background); }
+    .meter-fill { display: block; height: 100%; background: var(--kd-accent); }
+
+    /* ── Steppers / octave ───────────────────────────────────── */
+    .stepper { display: inline-flex; align-items: center; gap: 4px; }
+    .stepper output { font-family: var(--kd-font-mono); font-size: 12px; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+    .step-btn { min-width: 32px; padding: 4px 8px; }
+
+    /* ── Oscillator blocks ──────────────────────────────────── */
+    .osc-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .osc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+    /* ── Envelopes ──────────────────────────────────────────── */
+    .env-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--rule-soft);
+      border-radius: var(--kd-radius);
+      background: rgba(242, 237, 227, 0.5);
+      min-width: 0;
+    }
+    .env-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+    .env-preview { display: block; width: 120px; max-width: 100%; height: 44px; border: 1px solid var(--kd-border); background: var(--kd-background); }
+    .env-path { fill: none; stroke: var(--kd-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .fader-strip { display: flex; gap: 4px; justify-content: space-between; }
+    @media (max-width: 639px) {
+      .fader-strip {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 4px;
+      }
+      .fader-strip .fader-group { flex: 0 0 auto; scroll-snap-align: start; }
+    }
+
+    /* ── Patch bay ──────────────────────────────────────────── */
+    .patch-bay {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--kd-border);
+      background: var(--kd-background);
+    }
+    .patch-body {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      padding: 8px 0;
+    }
+    .jack-column { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 1024px) { .jack-column { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+    @media (max-width: 639px) {
+      .patch-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 12px;
+      }
+      .jack-column { display: flex; flex-wrap: nowrap; gap: 4px; min-width: max-content; }
+      .jack { flex: 0 0 56px; }
+    }
+    .jack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      cursor: pointer;
+      border-radius: var(--kd-radius);
+    }
+    .jack-hole {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--kd-border);
+      background: radial-gradient(circle at 50% 38%, #14110E 0 6px, #3A332B 7px, #1A1A1A 8px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .jack[data-jack="in"] .jack-hole { background: radial-gradient(circle at 50% 38%, #2A1D10 0 6px, #6B4A1E 7px, #1A1A1A 8px); }
+    .jack.connected .jack-hole { border-color: var(--kd-accent); }
+    .jack.armed .jack-hole { box-shadow: 0 0 0 3px var(--kd-accent); }
+    .jack.can-connect .jack-hole { box-shadow: 0 0 0 2px var(--kd-accent-alt); }
+    .jack-name { text-align: center; white-space: nowrap; }
+    .jack:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .cable-layer { position: absolute; inset: 0; pointer-events: none; }
+    .cable-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .cable { fill: none; stroke-width: 3; stroke-linecap: round; opacity: 0.92; }
+    .cable-0 { stroke: var(--cable-a); }
+    .cable-1 { stroke: var(--cable-b); }
+    .cable-2 { stroke: var(--cable-c); }
+    .cable-ghost { stroke: var(--kd-text-muted); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.8; }
+    .cable-label { font-family: var(--kd-font-mono); font-size: 10px; fill: var(--kd-text); paint-order: stroke; stroke: var(--kd-background); stroke-width: 3px; }
+    .patch-status {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 96px;
+      overflow-y: auto;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .patch-status li { padding: 2px 0; border-bottom: 1px dashed var(--rule-soft); color: var(--kd-text-muted); }
+    .patch-status li:first-child { color: var(--kd-text); }
+    .clear-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background: rgba(138, 90, 0, 0.08);
+    }
+    .confirm-row[hidden] { display: none; }
+    .confirm-copy { flex: 1 1 240px; min-width: 0; }
+    .warn-icon { width: 14px; height: 14px; flex: none; }
+
+    /* ── Scope ─────────────────────────────────────────────── */
+    .scope-well {
+      padding: 4px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-text);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    .scope-svg { display: block; width: 100%; height: auto; aspect-ratio: 8 / 3; min-height: 120px; }
+    .scope-trace { fill: none; stroke: var(--led); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .scope-axis { stroke: rgba(242, 237, 227, 0.25); stroke-width: 1; }
+    .scope-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+    .scope-readout output { font-family: var(--kd-font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--kd-text); }
+
+    /* ── Preset browser ─────────────────────────────────────── */
+    .preset-browser {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--kd-border);
+      background: var(--kd-background);
+    }
+    .bank-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .bank-tab {
+      min-width: 44px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .bank-tab[aria-pressed="true"] { background: var(--kd-text); color: var(--kd-background); border-color: var(--kd-text); }
+    .patch-chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 32px; }
+    .chip {
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--kd-accent); }
+    .chip[aria-pressed="true"] { border-color: var(--kd-accent); background: var(--kd-accent); color: var(--kd-background); }
+    .bank-empty {
+      padding: 8px 12px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      text-align: center;
+    }
+    .bank-empty[hidden] { display: none; }
+    .preset-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .text-input {
+      min-height: 32px;
+      min-width: 0;
+      flex: 1 1 140px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .text-input:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .error-line {
+      margin: 0;
+      color: var(--kd-accent);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .error-line[hidden] { display: none; }
+
+    /* ── Keyboard footer ───────────────────────────────────── */
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--kd-border);
+      background: var(--kd-background);
+    }
+    .keyboard-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
+    .tool-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .velocity-strip { display: flex; gap: 2px; }
+    .vel-cell { width: 8px; height: 14px; border: 1px solid var(--kd-border); background: transparent; }
+    .vel-cell.on { background: var(--kd-accent); }
+    .velocity-input { width: 96px; min-height: 32px; margin: 0; }
+    .keys-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .keys { display: flex; gap: 2px; min-width: 700px; }
+    .key {
+      flex: 1 0 28px;
+      min-width: 28px;
+      height: 88px;
+      padding: 0 2px 6px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      border: 1px solid var(--kd-border);
+      border-radius: 0 0 var(--kd-radius) var(--kd-radius);
+      background: linear-gradient(180deg, #FBF8F1, #E4DCCB);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .key-black { background: linear-gradient(180deg, #3B3630, #1A1A1A); color: var(--kd-background); flex-grow: 0.7; }
+    .key[aria-pressed="true"] { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-background); }
+    .key.arp-light { background: var(--led); border-color: var(--led); color: var(--kd-text); }
+    .key:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    /* ── Reduced motion: keep the information, drop the motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .rate-led { animation: none; opacity: 1; }
+      .knob-cap { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#deck">Skip to control deck</a>
+
+  <div class="chassis">
+    <div class="cheek cheek-left" aria-hidden="true"></div>
+
+    <div class="panel">
+
+      <!-- ═══ CMP-01 BRAND_HEADER ═══════════════════════════════ -->
+      <header class="brand-header" data-component="CMP-01 // BRAND_HEADER" aria-label="Brand header">
+        <div class="brand-id">
+          <p class="micro">Kracked Designs // Instruments Division</p>
+          <h1 class="brand-wordmark">ANALOG POLYSYNTH</h1>
+          <p class="brand-model legend"><strong>KD-8</strong> <span class="dim">POLYPHONIC</span></p>
+        </div>
+        <div class="brand-block">
+          <span class="serial-plate num">SER. KD8-0043-2026</span>
+          <span class="power-led"><span class="led" aria-hidden="true"></span><span class="led-label">Power</span></span>
+        </div>
+        <div class="brand-block preset-block">
+          <p class="micro">Preset display</p>
+          <p id="presetDisplay" class="preset-display" aria-live="polite">INIT PATCH</p>
+        </div>
+      </header>
+
+      <main id="deck" class="deck">
+
+        <!-- ═══ CMP-02 OSCILLATOR_BANK ═══════════════════════════ -->
+        <section class="bay" data-component="CMP-02 // OSCILLATOR_BANK" aria-label="Oscillator bank">
+          <div class="bay-head">
+            <h2 class="bay-title">Oscillator bank</h2>
+            <span class="micro">2 VCO // 4 waves</span>
+          </div>
+
+          <div class="osc-block">
+            <div class="osc-head"><span class="micro">OSC A</span><span class="micro num">OCT <output id="oscAOct">0</output></span></div>
+            <div class="seg" role="group" aria-label="Oscillator A waveform">
+              <button type="button" class="seg-btn" data-wave="a" data-shape="sine" aria-pressed="false">SIN</button>
+              <button type="button" class="seg-btn" data-wave="a" data-shape="tri" aria-pressed="false">TRI</button>
+              <button type="button" class="seg-btn" data-wave="a" data-shape="saw" aria-pressed="true">SAW</button>
+              <button type="button" class="seg-btn" data-wave="a" data-shape="square" aria-pressed="false">SQR</button>
+            </div>
+            <div class="stepper">
+              <span class="micro">Octave</span>
+              <button type="button" class="btn step-btn" data-octave-target="a" data-delta="-1" aria-label="Oscillator A octave down">&minus;</button>
+              <button type="button" class="btn step-btn" data-octave-target="a" data-delta="1" aria-label="Oscillator A octave up">+</button>
+            </div>
+            <div class="knob-row">
+              <div class="knob-group">
+                <label class="knob" for="knobOscATune">
+                  <input id="knobOscATune" type="range" min="0" max="100" value="50" data-group="osc-a" data-field="tune" data-label="Oscillator A tune" aria-valuetext="Oscillator A tune 50 percent" />
+                  <span class="knob-cap" aria-hidden="true"></span>
+                </label>
+                <span class="micro knob-label" aria-hidden="true">Tune</span>
+                <output class="knob-value" data-readout-for="knobOscATune">50</output>
+              </div>
+              <div class="knob-group">
+                <label class="knob" for="knobOscAPw">
+                  <input id="knobOscAPw" type="range" min="0" max="100" value="50" data-group="osc-a" data-field="pw" data-label="Oscillator A pulse width" aria-valuetext="Oscillator A pulse width 50 percent" />
+                  <span class="knob-cap" aria-hidden="true"></span>
+                </label>
+                <span class="micro knob-label" aria-hidden="true">Width</span>
+                <output class="knob-value" data-readout-for="knobOscAPw">50</output>
+              </div>
+            </div>
+          </div>
+
+          <div class="osc-block">
+            <div class="osc-head"><span class="micro">OSC B</span><span class="micro num">OCT <output id="oscBOct">0</output></span></div>
+            <div class="seg" role="group" aria-label="Oscillator B waveform">
+              <button type="button" class="seg-btn" data-wave="b" data-shape="sine" aria-pressed="false">SIN</button>
+              <button type="button" class="seg-btn" data-wave="b" data-shape="tri" aria-pressed="false">TRI</button>
+              <button type="button" class="seg-btn" data-wave="b" data-shape="saw" aria-pressed="false">SAW</button>
+              <button type="button" class="seg-btn" data-wave="b" data-shape="square" aria-pressed="true">SQR</button>
+            </div>
+            <div class="stepper">
+              <span class="micro">Octave</span>
+              <button type="button" class="btn step-btn" data-octave-target="b" data-delta="-1" aria-label="Oscillator B octave down">&minus;</button>
+              <button type="button" class="btn step-btn" data-octave-target="b" data-delta="1" aria-label="Oscillator B octave up">+</button>
+            </div>
+            <div class="knob-row">
+              <div class="knob-group">
+                <label class="knob" for="knobOscBTune">
+                  <input id="knobOscBTune" type="range" min="0" max="100" value="50" data-group="osc-b" data-field="tune" data-label="Oscillator B tune" aria-valuetext="Oscillator B tune 50 percent" />
+                  <span class="knob-cap" aria-hidden="true"></span>
+                </label>
+                <span class="micro knob-label" aria-hidden="true">Tune</span>
+                <output class="knob-value" data-readout-for="knobOscBTune">50</output>
+              </div>
+              <div class="knob-group">
+                <label class="knob" for="knobOscBPw">
+                  <input id="knobOscBPw" type="range" min="0" max="100" value="50" data-group="osc-b" data-field="pw" data-label="Oscillator B pulse width" aria-valuetext="Oscillator B pulse width 50 percent" />
+                  <span class="knob-cap" aria-hidden="true"></span>
+                </label>
+                <span class="micro knob-label" aria-hidden="true">Width</span>
+                <output class="knob-value" data-readout-for="knobOscBPw">50</output>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ CMP-03 FILTER_SECTION ════════════════════════════ -->
+        <section class="bay" data-component="CMP-03 // FILTER_SECTION" aria-label="Filter section">
+          <div class="bay-head">
+            <h2 class="bay-title">Filter section</h2>
+            <span class="micro">24 dB/oct ladder</span>
+          </div>
+          <div class="seg" role="group" aria-label="Filter type">
+            <button type="button" class="seg-btn" data-filter-type="lp" aria-pressed="true">LP</button>
+            <button type="button" class="seg-btn" data-filter-type="hp" aria-pressed="false">HP</button>
+            <button type="button" class="seg-btn" data-filter-type="bp" aria-pressed="false">BP</button>
+          </div>
+          <div class="knob-row">
+            <div class="knob-group">
+              <label class="knob" for="knobFilterCutoff">
+                <input id="knobFilterCutoff" type="range" min="0" max="100" value="62" data-group="filter" data-field="cutoff" data-label="Filter cutoff" aria-valuetext="Filter cutoff 62 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Cutoff</span>
+              <output class="knob-value" data-readout-for="knobFilterCutoff">62</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobFilterResonance">
+                <input id="knobFilterResonance" type="range" min="0" max="100" value="34" data-group="filter" data-field="resonance" data-label="Filter resonance" aria-valuetext="Filter resonance 34 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Resonance</span>
+              <output class="knob-value" data-readout-for="knobFilterResonance">34</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobFilterEnv">
+                <input id="knobFilterEnv" type="range" min="0" max="100" value="40" data-group="filter" data-field="envAmount" data-label="Filter envelope amount" aria-valuetext="Filter envelope amount 40 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Env amt</span>
+              <output class="knob-value" data-readout-for="knobFilterEnv">40</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobFilterKey">
+                <input id="knobFilterKey" type="range" min="0" max="100" value="50" data-group="filter" data-field="keyTrack" data-label="Filter key track" aria-valuetext="Filter key track 50 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Key trk</span>
+              <output class="knob-value" data-readout-for="knobFilterKey">50</output>
+            </div>
+          </div>
+          <p id="filterTypeLine" class="micro">Mode: low-pass // cutoff 62%</p>
+        </section>
+
+        <!-- ═══ CMP-04 ADSR_ENVELOPES ════════════════════════════ -->
+        <section class="bay" data-component="CMP-04 // ADSR_ENVELOPES" aria-label="ADSR envelopes">
+          <div class="bay-head">
+            <h2 class="bay-title">ADSR envelopes</h2>
+            <span class="micro">8 faders // live curves</span>
+          </div>
+          <div class="env-group">
+            <div class="env-head">
+              <span class="micro">Amp envelope</span>
+              <svg class="env-preview" viewBox="0 0 160 64" role="img" aria-label="Amp envelope curve preview">
+                <path id="ampEnvPath" class="env-path" d="" />
+              </svg>
+            </div>
+            <div class="fader-strip">
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">A</span>
+                <span class="fader-shell">
+                  <input id="adsrAmpA" class="fader" type="range" min="0" max="100" value="20" data-group="adsr-amp" data-field="a" data-label="Amp attack" aria-valuetext="Amp attack 20 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrAmpA">20</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">D</span>
+                <span class="fader-shell">
+                  <input id="adsrAmpD" class="fader" type="range" min="0" max="100" value="40" data-group="adsr-amp" data-field="d" data-label="Amp decay" aria-valuetext="Amp decay 40 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrAmpD">40</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">S</span>
+                <span class="fader-shell">
+                  <input id="adsrAmpS" class="fader" type="range" min="0" max="100" value="65" data-group="adsr-amp" data-field="s" data-label="Amp sustain" aria-valuetext="Amp sustain 65 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrAmpS">65</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">R</span>
+                <span class="fader-shell">
+                  <input id="adsrAmpR" class="fader" type="range" min="0" max="100" value="30" data-group="adsr-amp" data-field="r" data-label="Amp release" aria-valuetext="Amp release 30 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrAmpR">30</output>
+              </div>
+            </div>
+          </div>
+          <div class="env-group">
+            <div class="env-head">
+              <span class="micro">Filter envelope</span>
+              <svg class="env-preview" viewBox="0 0 160 64" role="img" aria-label="Filter envelope curve preview">
+                <path id="filterEnvPath" class="env-path" d="" />
+              </svg>
+            </div>
+            <div class="fader-strip">
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">A</span>
+                <span class="fader-shell">
+                  <input id="adsrFilterA" class="fader" type="range" min="0" max="100" value="10" data-group="adsr-filter" data-field="a" data-label="Filter attack" aria-valuetext="Filter attack 10 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrFilterA">10</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">D</span>
+                <span class="fader-shell">
+                  <input id="adsrFilterD" class="fader" type="range" min="0" max="100" value="30" data-group="adsr-filter" data-field="d" data-label="Filter decay" aria-valuetext="Filter decay 30 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrFilterD">30</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">S</span>
+                <span class="fader-shell">
+                  <input id="adsrFilterS" class="fader" type="range" min="0" max="100" value="40" data-group="adsr-filter" data-field="s" data-label="Filter sustain" aria-valuetext="Filter sustain 40 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrFilterS">40</output>
+              </div>
+              <div class="fader-group">
+                <span class="micro fader-label" aria-hidden="true">R</span>
+                <span class="fader-shell">
+                  <input id="adsrFilterR" class="fader" type="range" min="0" max="100" value="25" data-group="adsr-filter" data-field="r" data-label="Filter release" aria-valuetext="Filter release 25 percent" />
+                </span>
+                <output class="knob-value" data-readout-for="adsrFilterR">25</output>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ CMP-05 LFO_SECTION ═══════════════════════════════ -->
+        <section class="bay" data-component="CMP-05 // LFO_SECTION" aria-label="LFO section">
+          <div class="bay-head">
+            <h2 class="bay-title">LFO section</h2>
+            <span class="stepper"><span id="rateLed" class="led rate-led" aria-hidden="true"></span><span class="micro">Rate LED</span></span>
+          </div>
+          <div class="seg" role="group" aria-label="LFO shape">
+            <button type="button" class="seg-btn" data-lfo-shape="sine" aria-pressed="true">SIN</button>
+            <button type="button" class="seg-btn" data-lfo-shape="tri" aria-pressed="false">TRI</button>
+            <button type="button" class="seg-btn" data-lfo-shape="square" aria-pressed="false">SQR</button>
+            <button type="button" class="seg-btn" data-lfo-shape="ramp" aria-pressed="false">RMP</button>
+          </div>
+          <div class="knob-row">
+            <div class="knob-group">
+              <label class="knob" for="knobLfoRate">
+                <input id="knobLfoRate" type="range" min="0" max="100" value="30" data-group="lfo" data-field="rate" data-label="LFO rate" aria-valuetext="LFO rate 30 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Rate</span>
+              <output class="knob-value" data-readout-for="knobLfoRate">30</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobLfoDepth">
+                <input id="knobLfoDepth" type="range" min="0" max="100" value="20" data-group="lfo" data-field="depth" data-label="LFO depth" aria-valuetext="LFO depth 20 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Depth</span>
+              <output class="knob-value" data-readout-for="knobLfoDepth">20</output>
+            </div>
+          </div>
+          <div class="knob-row" role="group" aria-label="LFO destinations">
+            <button type="button" class="toggle" data-lfo-dest="pitch" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>PITCH</button>
+            <button type="button" class="toggle" data-lfo-dest="filter" aria-pressed="true"><span class="toggle-dot" aria-hidden="true"></span>FILTER</button>
+            <button type="button" class="toggle" data-lfo-dest="amp" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>AMP</button>
+          </div>
+        </section>
+
+        <!-- ═══ CMP-06 MIXER ═════════════════════════════════════ -->
+        <section class="bay" data-component="CMP-06 // MIXER" aria-label="Mixer">
+          <div class="bay-head">
+            <h2 class="bay-title">Mixer</h2>
+            <span class="micro">4 channels</span>
+          </div>
+          <div class="mixer-row">
+            <div class="mixer-channel">
+              <label class="micro" for="mixOscA">OSC A</label>
+              <input id="mixOscA" class="mixer-slider" type="range" min="0" max="100" value="70" data-group="mixer" data-field="oscA" data-label="Oscillator A level" aria-valuetext="Oscillator A level 70 percent" />
+              <span class="meter" aria-hidden="true"><span class="meter-fill" data-meter-for="mixOscA" style="width: 70%"></span></span>
+              <output class="knob-value" data-readout-for="mixOscA">70</output>
+            </div>
+            <div class="mixer-channel">
+              <label class="micro" for="mixOscB">OSC B</label>
+              <input id="mixOscB" class="mixer-slider" type="range" min="0" max="100" value="55" data-group="mixer" data-field="oscB" data-label="Oscillator B level" aria-valuetext="Oscillator B level 55 percent" />
+              <span class="meter" aria-hidden="true"><span class="meter-fill" data-meter-for="mixOscB" style="width: 55%"></span></span>
+              <output class="knob-value" data-readout-for="mixOscB">55</output>
+            </div>
+            <div class="mixer-channel">
+              <label class="micro" for="mixNoise">NOISE</label>
+              <input id="mixNoise" class="mixer-slider" type="range" min="0" max="100" value="15" data-group="mixer" data-field="noise" data-label="Noise level" aria-valuetext="Noise level 15 percent" />
+              <span class="meter" aria-hidden="true"><span class="meter-fill" data-meter-for="mixNoise" style="width: 15%"></span></span>
+              <output class="knob-value" data-readout-for="mixNoise">15</output>
+            </div>
+            <div class="mixer-channel">
+              <label class="micro" for="mixExt">EXT IN</label>
+              <input id="mixExt" class="mixer-slider" type="range" min="0" max="100" value="10" data-group="mixer" data-field="ext" data-label="External input level" aria-valuetext="External input level 10 percent" />
+              <span class="meter" aria-hidden="true"><span class="meter-fill" data-meter-for="mixExt" style="width: 10%"></span></span>
+              <output class="knob-value" data-readout-for="mixExt">10</output>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ CMP-08 OUTPUT_SCOPE ══════════════════════════════ -->
+        <section class="bay" data-component="CMP-08 // OUTPUT_SCOPE" aria-label="Output scope">
+          <div class="bay-head">
+            <h2 class="bay-title">Output scope</h2>
+            <button type="button" id="holdBtn" class="btn" aria-pressed="false">HOLD</button>
+          </div>
+          <div class="scope-well">
+            <svg id="scopeSvg" class="scope-svg" viewBox="0 0 320 120" preserveAspectRatio="none" role="img" aria-label="Oscilloscope trace: saw wave at 440 hertz, amplitude 70 percent, low-pass filter">
+              <defs>
+                <pattern id="scopeGrid" width="32" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M32 0 H0 V30" fill="none" stroke="rgba(242,237,227,0.12)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="320" height="120" fill="url(#scopeGrid)" />
+              <line class="scope-axis" x1="0" y1="60" x2="320" y2="60" />
+              <line class="scope-axis" x1="160" y1="0" x2="160" y2="120" />
+              <path id="scopePath" class="scope-trace" d="" />
+            </svg>
+          </div>
+          <div class="scope-readout">
+            <span class="micro">Freq <output id="scopeFreq">440 Hz</output></span>
+            <span class="micro">Amp <output id="scopeAmp">70%</output></span>
+            <span class="micro">Shape <output id="scopeShape">SAW</output></span>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ═══ CMP-07 PATCH_BAY ══════════════════════════════════ -->
+      <section class="patch-bay" data-component="CMP-07 // PATCH_BAY" aria-label="Patch bay">
+        <div class="bay-head">
+          <h2 class="bay-title">Patch bay</h2>
+          <span class="micro">8 sources // 8 destinations</span>
+        </div>
+        <div id="patchBody" class="patch-body">
+          <div class="jack-column" role="group" aria-label="Output jacks">
+            <button type="button" class="jack" data-jack="out" data-jack-id="lfo" aria-label="Output jack: LFO"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">LFO</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="env-a" aria-label="Output jack: Envelope A"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">ENV A</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="env-f" aria-label="Output jack: Envelope F"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">ENV F</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="osc-a" aria-label="Output jack: Oscillator A"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">OSC A</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="osc-b" aria-label="Output jack: Oscillator B"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">OSC B</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="noise" aria-label="Output jack: Noise"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">NOISE</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="velocity" aria-label="Output jack: Velocity"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">VEL</span></button>
+            <button type="button" class="jack" data-jack="out" data-jack-id="arp" aria-label="Output jack: Arpeggiator"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">ARP</span></button>
+          </div>
+          <div class="cable-layer" aria-hidden="true"><svg id="cableSvg" class="cable-svg"></svg></div>
+          <div class="jack-column" role="group" aria-label="Input jacks">
+            <button type="button" class="jack" data-jack="in" data-jack-id="cutoff" aria-label="Input jack: Cutoff"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">CUTOFF</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="resonance" aria-label="Input jack: Resonance"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">RES</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="pitch" aria-label="Input jack: Pitch"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">PITCH</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="pwm" aria-label="Input jack: Pulse width"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">PWM</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="amp" aria-label="Input jack: Amplifier"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">AMP</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="filter-env" aria-label="Input jack: Filter envelope"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">FILT ENV</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="lfo-rate" aria-label="Input jack: LFO rate"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">LFO RATE</span></button>
+            <button type="button" class="jack" data-jack="in" data-jack-id="mix" aria-label="Input jack: Mix"><span class="jack-hole" aria-hidden="true"></span><span class="jack-name micro">MIX</span></button>
+          </div>
+        </div>
+        <ol id="patchStatus" class="patch-status" aria-live="polite">
+          <li>NO CABLES PATCHED // press a source jack to begin</li>
+        </ol>
+        <div class="clear-zone">
+          <button type="button" id="clearTrigger" class="btn">CLEAR PATCH BAY</button>
+          <div id="clearConfirm" class="confirm-row" hidden aria-live="polite">
+            <p class="legend confirm-copy">CLEAR PATCH BAY: all cables are removed. Confirm to continue.</p>
+            <button type="button" id="confirmClear" class="btn btn-danger">
+              <svg class="warn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14.5H1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M8 5.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="8" cy="12" r="0.9" fill="currentColor" /></svg>
+              CONFIRM CLEAR
+            </button>
+            <button type="button" id="keepCables" class="btn">KEEP CABLES</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-09 PRESET_BROWSER ═════════════════════════════ -->
+      <section class="preset-browser" data-component="CMP-09 // PRESET_BROWSER" aria-label="Preset browser">
+        <div class="bay-head">
+          <h2 class="bay-title">Preset browser</h2>
+          <span class="micro">Memory only // 8 banks</span>
+        </div>
+        <div class="bank-tabs" role="group" aria-label="Preset banks">
+          <button type="button" class="bank-tab" data-bank="A" aria-pressed="true">A</button>
+          <button type="button" class="bank-tab" data-bank="B" aria-pressed="false">B</button>
+          <button type="button" class="bank-tab" data-bank="C" aria-pressed="false">C</button>
+          <button type="button" class="bank-tab" data-bank="D" aria-pressed="false">D</button>
+          <button type="button" class="bank-tab" data-bank="E" aria-pressed="false">E</button>
+          <button type="button" class="bank-tab" data-bank="F" aria-pressed="false">F</button>
+          <button type="button" class="bank-tab" data-bank="G" aria-pressed="false">G</button>
+          <button type="button" class="bank-tab" data-bank="H" aria-pressed="false">H</button>
+        </div>
+        <div id="patchChips" class="patch-chips" role="group" aria-label="Patches in the selected bank"></div>
+        <div id="bankEmpty" class="bank-empty" hidden>
+          <p class="legend"><strong>NO PATCHES IN BANK</strong></p>
+          <p class="micro">Turn a knob, patch a cable, then save the result as the first patch in this bank.</p>
+        </div>
+        <div class="preset-controls">
+          <label class="micro" for="patchNameInput">Patch name</label>
+          <input id="patchNameInput" class="text-input" type="text" maxlength="12" value="INIT PATCH" autocomplete="off" />
+          <button type="button" id="loadBtn" class="btn">LOAD</button>
+          <button type="button" id="saveBtn" class="btn btn-primary">SAVE PATCH</button>
+        </div>
+        <p id="patchError" class="error-line" hidden>PATCH NOT SAVED &mdash; give it a name first (2&ndash;12 characters).</p>
+      </section>
+
+      <!-- ═══ CMP-10 KEYBOARD ═══════════════════════════════════ -->
+      <footer class="keyboard" data-component="CMP-10 // KEYBOARD" aria-label="Keyboard">
+        <div class="bay-head">
+          <h2 class="bay-title">Keyboard</h2>
+          <span class="micro">25 keys // playable</span>
+        </div>
+        <div class="keyboard-tools">
+          <div class="tool-block">
+            <span class="micro">Octave</span>
+            <div class="stepper">
+              <button type="button" id="octDown" class="btn step-btn" aria-label="Octave down">&minus;</button>
+              <output id="octaveDisplay" class="num">4</output>
+              <button type="button" id="octUp" class="btn step-btn" aria-label="Octave up">+</button>
+            </div>
+          </div>
+          <div class="tool-block">
+            <label class="micro" for="velocityInput">Velocity</label>
+            <input id="velocityInput" class="velocity-input" type="range" min="0" max="100" value="80" aria-valuetext="Velocity 80 percent" />
+            <div id="velocityStrip" class="velocity-strip" aria-hidden="true">
+              <span class="vel-cell"></span><span class="vel-cell"></span><span class="vel-cell"></span><span class="vel-cell"></span>
+              <span class="vel-cell"></span><span class="vel-cell"></span><span class="vel-cell"></span><span class="vel-cell"></span>
+            </div>
+          </div>
+          <div class="tool-block">
+            <span class="micro">Arpeggiator</span>
+            <div class="knob-row">
+              <button type="button" id="arpToggle" class="toggle" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>ARP</button>
+              <div class="knob-group">
+                <label class="knob" for="tempoKnob">
+                  <input id="tempoKnob" type="range" min="60" max="180" value="120" aria-valuetext="Tempo 120 BPM" />
+                  <span class="knob-cap" aria-hidden="true"></span>
+                </label>
+                <span class="micro knob-label" aria-hidden="true">Tempo</span>
+                <output id="tempoDisplay" class="knob-value">120 BPM</output>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="keys-scroll">
+          <div class="keys" role="group" aria-label="Playable keys">
+            <button type="button" class="key" data-offset="0" aria-pressed="false">C4</button>
+            <button type="button" class="key key-black" data-offset="1" aria-pressed="false">C&#9839;4</button>
+            <button type="button" class="key" data-offset="2" aria-pressed="false">D4</button>
+            <button type="button" class="key key-black" data-offset="3" aria-pressed="false">D&#9839;4</button>
+            <button type="button" class="key" data-offset="4" aria-pressed="false">E4</button>
+            <button type="button" class="key" data-offset="5" aria-pressed="false">F4</button>
+            <button type="button" class="key key-black" data-offset="6" aria-pressed="false">F&#9839;4</button>
+            <button type="button" class="key" data-offset="7" aria-pressed="false">G4</button>
+            <button type="button" class="key key-black" data-offset="8" aria-pressed="false">G&#9839;4</button>
+            <button type="button" class="key" data-offset="9" aria-pressed="false">A4</button>
+            <button type="button" class="key key-black" data-offset="10" aria-pressed="false">A&#9839;4</button>
+            <button type="button" class="key" data-offset="11" aria-pressed="false">B4</button>
+            <button type="button" class="key" data-offset="12" aria-pressed="false">C5</button>
+            <button type="button" class="key key-black" data-offset="13" aria-pressed="false">C&#9839;5</button>
+            <button type="button" class="key" data-offset="14" aria-pressed="false">D5</button>
+            <button type="button" class="key key-black" data-offset="15" aria-pressed="false">D&#9839;5</button>
+            <button type="button" class="key" data-offset="16" aria-pressed="false">E5</button>
+            <button type="button" class="key" data-offset="17" aria-pressed="false">F5</button>
+            <button type="button" class="key key-black" data-offset="18" aria-pressed="false">F&#9839;5</button>
+            <button type="button" class="key" data-offset="19" aria-pressed="false">G5</button>
+            <button type="button" class="key key-black" data-offset="20" aria-pressed="false">G&#9839;5</button>
+            <button type="button" class="key" data-offset="21" aria-pressed="false">A5</button>
+            <button type="button" class="key key-black" data-offset="22" aria-pressed="false">A&#9839;5</button>
+            <button type="button" class="key" data-offset="23" aria-pressed="false">B5</button>
+            <button type="button" class="key" data-offset="24" aria-pressed="false">C6</button>
+          </div>
+        </div>
+        <p class="micro">Visual only // no audio is produced // all state lives in page memory.</p>
+      </footer>
+
+    </div>
+
+    <div class="cheek cheek-right" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ── Helpers ──────────────────────────────────────────────
+      const $ = (id) => document.getElementById(id);
+      const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+      const setText = (element, text) => { if (element) element.textContent = text; };
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      // ── State (page memory only) ────────────────────────────
+      const state = {
+        osc: {
+          a: { wave: 'saw', octave: 0, tune: 50, pw: 50 },
+          b: { wave: 'square', octave: 0, tune: 50, pw: 50 },
+        },
+        filter: { type: 'lp', cutoff: 62, resonance: 34, envAmount: 40, keyTrack: 50 },
+        lfo: { shape: 'sine', rate: 30, depth: 20, dest: { pitch: false, filter: true, amp: false } },
+        mixer: { oscA: 70, oscB: 55, noise: 15, ext: 10 },
+        adsr: {
+          amp: { a: 20, d: 40, s: 65, r: 30 },
+          filter: { a: 10, d: 30, s: 40, r: 25 },
+        },
+        octave: 4,
+        currentOffset: 9,
+        velocity: 80,
+        bpm: 120,
+        arp: false,
+        hold: false,
+        held: new Set(),
+        banks: { A: [], B: [], C: [], D: [], E: [], F: [], G: [], H: [] },
+        bank: 'A',
+        selectedPatch: null,
+        routes: new Map(),
+        routeSeq: 0,
+        armed: null,
+        ghost: null,
+      };
+
+      // ── Target resolution for the generic knob/fader wiring ──
+      function targetFor(group) {
+        if (group === 'osc-a') return state.osc.a;
+        if (group === 'osc-b') return state.osc.b;
+        if (group === 'filter' || group === 'lfo' || group === 'mixer') return state[group];
+        if (group === 'adsr-amp') return state.adsr.amp;
+        if (group === 'adsr-filter') return state.adsr.filter;
+        return null;
+      }
+
+      function rotateKnob(input) {
+        const knob = input.closest('.knob');
+        if (!knob) return;
+        const min = Number(input.min) || 0;
+        const max = Number(input.max) || 100;
+        const span = max - min || 1;
+        const fraction = (Number(input.value) - min) / span;
+        knob.style.setProperty('--knob-angle', (fraction * 270 - 135).toFixed(1) + 'deg');
+      }
+
+      // ── Oscilloscope ────────────────────────────────────────
+      const WAVE = {
+        sine: (p) => Math.sin(p * Math.PI * 2),
+        tri: (p) => 1 - 4 * Math.abs(p - 0.5),
+        saw: (p) => 2 * (p - Math.floor(p)) - 1,
+        square: (p) => (((p % 1) + 1) % 1) < 0.5 ? 1 : -1,
+      };
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+      function currentFrequency() {
+        const midi = (state.octave + 1) * 12 + state.currentOffset;
+        const tune = (state.osc.a.tune - 50) / 100;
+        return 440 * Math.pow(2, (midi - 69) / 12 + tune / 12);
+      }
+
+      function routeEffect() {
+        const effect = { amp: 0, wobble: 0 };
+        for (const route of state.routes.values()) {
+          if (route.in === 'cutoff' || route.in === 'lfo-rate' || route.in === 'resonance' || route.in === 'filter-env') effect.wobble += 0.08;
+          if (route.in === 'amp' || route.in === 'mix') effect.amp += 0.06;
+          if (route.in === 'pitch' || route.in === 'pwm') effect.wobble += 0.04;
+        }
+        return effect;
+      }
+
+      function drawScope() {
+        const path = $('scopePath');
+        if (!path) return;
+        if (state.hold) return;
+        const width = 320;
+        const height = 120;
+        const mid = height / 2;
+        const points = 160;
+        const waveA = WAVE[state.osc.a.wave] || WAVE.saw;
+        const waveB = WAVE[state.osc.b.wave] || WAVE.square;
+        const ampA = state.mixer.oscA / 100;
+        const ampB = state.mixer.oscB / 100;
+        const noise = state.mixer.noise / 100;
+        const ext = state.mixer.ext / 100;
+        const cutoff = state.filter.cutoff / 100;
+        const resonance = state.filter.resonance / 100;
+        const lfoDepth = state.lfo.depth / 100;
+        const cycles = 1 + (state.osc.a.tune + state.osc.b.tune) / 200;
+        const patch = routeEffect();
+        const amplitude = clamp(0.2 + ampA * 0.55 + ampB * 0.35 + patch.amp, 0.1, 1);
+        let d = '';
+        for (let i = 0; i <= points; i++) {
+          const p = i / points;
+          const wobble =
+            Math.sin(p * Math.PI * 2 * (1 + state.lfo.rate / 50)) *
+            lfoDepth * 0.35 * (state.lfo.dest.filter ? 1 : 0.35) + patch.wobble;
+          const phase = p * cycles + wobble;
+          let value = waveA(phase) * ampA + waveB(phase * 1.01 + 0.05) * ampB * 0.8;
+          const grain = Math.sin(i * 12.9898) * 43758.5453;
+          value += (grain - Math.floor(grain)) * noise * 0.5 - 0.25 * noise;
+          if (ext > 0.2) value += Math.sin(p * Math.PI * 2 * 3) * ext * 0.15;
+          if (cutoff < 0.6) value = value * (0.55 + cutoff * 0.75);
+          if (resonance > 0.35) value += Math.sin(p * Math.PI * 2 * 7) * (resonance - 0.35) * 0.6;
+          if (state.filter.type === 'hp') value = value * 0.6 + Math.sin(p * Math.PI * 2) * 0.25;
+          if (state.filter.type === 'bp') value = Math.sin(p * Math.PI * 2 * 2) * value * 1.4;
+          const y = mid - clamp(value * amplitude, -1, 1) * (mid - 10);
+          d += (i === 0 ? 'M' : 'L') + ((i / points) * width).toFixed(1) + ' ' + y.toFixed(1) + ' ';
+        }
+        path.setAttribute('d', d.trim());
+        const hz = Math.round(currentFrequency());
+        setText($('scopeFreq'), hz + ' Hz');
+        setText($('scopeAmp'), Math.round(amplitude * 100) + '%');
+        setText($('scopeShape'), state.osc.a.wave.toUpperCase());
+        const svg = $('scopeSvg');
+        if (svg) {
+          svg.setAttribute(
+            'aria-label',
+            'Oscilloscope trace: ' + state.osc.a.wave + ' wave at ' + hz + ' hertz, amplitude ' +
+            Math.round(amplitude * 100) + ' percent, ' + state.filter.type.toUpperCase() + ' filter',
+          );
+        }
+      }
+
+      let scopePending = false;
+      function scheduleScope() {
+        if (scopePending) return;
+        scopePending = true;
+        requestAnimationFrame(() => {
+          scopePending = false;
+          drawScope();
+        });
+      }
+
+      // ── Envelope curve previews ────────────────────────────
+      function drawEnvelope(kind) {
+        const path = $(kind === 'amp' ? 'ampEnvPath' : 'filterEnvPath');
+        if (!path) return;
+        const values = state.adsr[kind];
+        const left = 4;
+        const right = 156;
+        const top = 6;
+        const bottom = 58;
+        const span = right - left;
+        const attackX = left + span * (0.05 + (values.a / 100) * 0.25);
+        const decayX = attackX + span * (0.05 + (values.d / 100) * 0.2);
+        const sustainX = decayX + span * 0.18;
+        const releaseX = sustainX + span * (0.05 + (values.r / 100) * 0.22);
+        const sustainY = bottom - (bottom - top) * (values.s / 100);
+        const d = [
+          'M ' + left + ' ' + bottom,
+          'Q ' + ((left + attackX) / 2).toFixed(1) + ' ' + top + ' ' + attackX.toFixed(1) + ' ' + top,
+          'Q ' + ((attackX + decayX) / 2).toFixed(1) + ' ' + sustainY.toFixed(1) + ' ' + decayX.toFixed(1) + ' ' + sustainY.toFixed(1),
+          'L ' + sustainX.toFixed(1) + ' ' + sustainY.toFixed(1),
+          'Q ' + ((sustainX + releaseX) / 2).toFixed(1) + ' ' + bottom + ' ' + releaseX.toFixed(1) + ' ' + bottom,
+        ].join(' ');
+        path.setAttribute('d', d);
+      }
+
+      // ── LFO rate LED ──────────────────────────────────────
+      function updateRateLed() {
+        const led = $('rateLed');
+        if (!led) return;
+        const hz = 0.2 + (state.lfo.rate / 100) * 2.8;
+        led.style.animationDuration = (1 / hz).toFixed(2) + 's';
+      }
+
+      // ── Generic parameter sync ─────────────────────────────
+      function syncParam(input) {
+        const group = input.dataset.group;
+        const field = input.dataset.field;
+        if (!group || !field) return;
+        const target = targetFor(group);
+        if (target && Object.prototype.hasOwnProperty.call(target, field)) target[field] = Number(input.value);
+        const label = input.dataset.label || field;
+        input.setAttribute('aria-valuetext', label + ' ' + input.value + ' percent');
+        rotateKnob(input);
+        const readout = document.querySelector('[data-readout-for="' + input.id + '"]');
+        if (readout) readout.textContent = input.value;
+        if (group === 'mixer') {
+          const meter = document.querySelector('[data-meter-for="' + input.id + '"]');
+          if (meter) meter.style.width = input.value + '%';
+        }
+        if (group === 'lfo') updateRateLed();
+        if (group === 'adsr-amp') drawEnvelope('amp');
+        if (group === 'adsr-filter') drawEnvelope('filter');
+        if (group === 'filter') renderFilterLine();
+        scheduleScope();
+      }
+
+      function renderFilterLine() {
+        const names = { lp: 'low-pass', hp: 'high-pass', bp: 'band-pass' };
+        setText($('filterTypeLine'), 'Mode: ' + (names[state.filter.type] || state.filter.type) + ' // cutoff ' + state.filter.cutoff + '%');
+      }
+
+      // ── Knob pointer drag (vertical) ───────────────────────
+      for (const knob of $$('.knob')) {
+        const input = knob.querySelector('input[type="range"]');
+        if (!input) continue;
+        let drag = null;
+        knob.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          event.preventDefault();
+          input.focus();
+          drag = { y: event.clientY, value: Number(input.value) };
+          if (knob.setPointerCapture) knob.setPointerCapture(event.pointerId);
+        });
+        knob.addEventListener('pointermove', (event) => {
+          if (!drag) return;
+          const delta = Math.round((drag.y - event.clientY) / 2);
+          input.value = String(clamp(drag.value + delta, Number(input.min), Number(input.max)));
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        const endDrag = () => { drag = null; };
+        knob.addEventListener('pointerup', endDrag);
+        knob.addEventListener('pointercancel', endDrag);
+      }
+
+      // ── Segmented selections ──────────────────────────────
+      function setWave(which, shape) {
+        state.osc[which].wave = shape;
+        for (const btn of $$('.seg-btn[data-wave="' + which + '"]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.shape === shape));
+        }
+        scheduleScope();
+      }
+
+      function setFilterType(type) {
+        state.filter.type = type;
+        for (const btn of $$('.seg-btn[data-filter-type]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.filterType === type));
+        }
+        renderFilterLine();
+        scheduleScope();
+      }
+
+      function setLfoShape(shape) {
+        state.lfo.shape = shape;
+        for (const btn of $$('.seg-btn[data-lfo-shape]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.lfoShape === shape));
+        }
+        scheduleScope();
+      }
+
+      for (const btn of $$('.seg-btn[data-wave]')) {
+        btn.addEventListener('click', () => setWave(btn.dataset.wave, btn.dataset.shape));
+      }
+      for (const btn of $$('.seg-btn[data-filter-type]')) {
+        btn.addEventListener('click', () => setFilterType(btn.dataset.filterType));
+      }
+      for (const btn of $$('.seg-btn[data-lfo-shape]')) {
+        btn.addEventListener('click', () => setLfoShape(btn.dataset.lfoShape));
+      }
+      for (const btn of $$('[data-lfo-dest]')) {
+        btn.addEventListener('click', () => {
+          const dest = btn.dataset.lfoDest;
+          state.lfo.dest[dest] = !state.lfo.dest[dest];
+          btn.setAttribute('aria-pressed', String(state.lfo.dest[dest]));
+          scheduleScope();
+        });
+      }
+      for (const btn of $$('[data-octave-target]')) {
+        btn.addEventListener('click', () => {
+          const osc = state.osc[btn.dataset.octaveTarget];
+          if (!osc) return;
+          osc.octave = clamp(osc.octave + Number(btn.dataset.delta), -2, 2);
+          setText($(btn.dataset.octaveTarget === 'a' ? 'oscAOct' : 'oscBOct'), (osc.octave > 0 ? '+' : '') + osc.octave);
+          scheduleScope();
+        });
+      }
+
+      // ── Patch bay ─────────────────────────────────────────
+      function jackCenter(element, layer) {
+        const r = element.getBoundingClientRect();
+        const l = layer.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - l.left, y: r.top + r.height / 2 - l.top };
+      }
+
+      function appendCable(svg, a, b, className, labelText) {
+        const dx = Math.max(28, Math.abs(b.x - a.x) * 0.4);
+        const c1 = { x: a.x + dx, y: a.y };
+        const c2 = { x: b.x - dx, y: b.y };
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute(
+          'd',
+          'M ' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) +
+          ' C ' + c1.x.toFixed(1) + ' ' + c1.y.toFixed(1) +
+          ', ' + c2.x.toFixed(1) + ' ' + c2.y.toFixed(1) +
+          ', ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1),
+        );
+        path.setAttribute('class', 'cable ' + className);
+        svg.appendChild(path);
+        if (labelText) {
+          const mx = (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8;
+          const my = (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8;
+          const text = document.createElementNS(SVG_NS, 'text');
+          text.setAttribute('x', mx.toFixed(1));
+          text.setAttribute('y', (my - 4).toFixed(1));
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('class', 'cable-label');
+          text.textContent = labelText;
+          svg.appendChild(text);
+        }
+      }
+
+      function renderCables() {
+        const svg = $('cableSvg');
+        const layer = svg ? svg.parentElement : null;
+        if (!svg || !layer) return;
+        const rect = layer.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        svg.setAttribute('viewBox', '0 0 ' + Math.round(rect.width) + ' ' + Math.round(rect.height));
+        svg.setAttribute('width', String(Math.round(rect.width)));
+        svg.setAttribute('height', String(Math.round(rect.height)));
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        let index = 0;
+        for (const route of state.routes.values()) {
+          const from = document.querySelector('.jack[data-jack="out"][data-jack-id="' + route.out + '"]');
+          const to = document.querySelector('.jack[data-jack="in"][data-jack-id="' + route.in + '"]');
+          if (!from || !to) continue;
+          appendCable(svg, jackCenter(from, layer), jackCenter(to, layer), 'cable-' + (index % 3), String(route.id));
+          index += 1;
+        }
+        if (state.armed && state.ghost) {
+          const from = document.querySelector('.jack[data-jack="out"][data-jack-id="' + state.armed + '"]');
+          if (from) appendCable(svg, jackCenter(from, layer), state.ghost, 'cable-ghost', '');
+        }
+      }
+
+      let cablesPending = false;
+      function scheduleCables() {
+        if (cablesPending) return;
+        cablesPending = true;
+        requestAnimationFrame(() => {
+          cablesPending = false;
+          renderCables();
+        });
+      }
+
+      function renderJacks() {
+        const targets = new Set([...state.routes.values()].map((route) => route.in));
+        for (const jack of $$('.jack')) {
+          const kind = jack.dataset.jack;
+          const id = jack.dataset.jackId;
+          jack.classList.toggle('connected', kind === 'out' ? state.routes.has(id) : targets.has(id));
+          jack.classList.toggle('armed', kind === 'out' && state.armed === id);
+          jack.classList.toggle('can-connect', kind === 'in' && state.armed !== null);
+        }
+      }
+
+      function appendStatus(message) {
+        const list = $('patchStatus');
+        if (!list) return;
+        const item = document.createElement('li');
+        item.textContent = message;
+        list.prepend(item);
+        while (list.children.length > 12) list.lastElementChild.remove();
+      }
+
+      function connectRoute(outId, inId) {
+        for (const [existingOut, route] of [...state.routes]) {
+          if (existingOut === outId || route.in === inId) removeRoute(existingOut);
+        }
+        state.routeSeq += 1;
+        state.routes.set(outId, { out: outId, in: inId, id: state.routeSeq });
+        appendStatus('#' + state.routeSeq + ' ' + outId.toUpperCase() + ' \u2192 ' + inId.toUpperCase() + ' connected');
+        renderJacks();
+        scheduleCables();
+        scheduleScope();
+      }
+
+      function removeRoute(outId) {
+        const route = state.routes.get(outId);
+        if (!route) return;
+        state.routes.delete(outId);
+        appendStatus('#' + route.id + ' ' + route.out.toUpperCase() + ' \u2192 ' + route.in.toUpperCase() + ' removed');
+        renderJacks();
+        scheduleCables();
+        scheduleScope();
+      }
+
+      function onJack(jack) {
+        const kind = jack.dataset.jack;
+        const id = jack.dataset.jackId;
+        if (kind === 'out') {
+          if (state.routes.has(id)) { removeRoute(id); return; }
+          state.armed = state.armed === id ? null : id;
+          state.ghost = null;
+          renderJacks();
+          return;
+        }
+        if (state.armed !== null) {
+          connectRoute(state.armed, id);
+          state.armed = null;
+          state.ghost = null;
+          renderJacks();
+          return;
+        }
+        for (const [outId, route] of [...state.routes]) {
+          if (route.in === id) { removeRoute(outId); return; }
+        }
+      }
+
+      const jackButtons = $$('.jack');
+      for (const jack of jackButtons) {
+        jack.addEventListener('click', () => onJack(jack));
+        jack.addEventListener('keydown', (event) => {
+          const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
+          if (!keys.includes(event.key)) return;
+          event.preventDefault();
+          const index = jackButtons.indexOf(jack);
+          const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+          jackButtons[(index + step + jackButtons.length) % jackButtons.length].focus();
+        });
+      }
+
+      const patchBody = $('patchBody');
+      if (patchBody) {
+        patchBody.addEventListener('pointermove', (event) => {
+          if (!state.armed) return;
+          const svg = $('cableSvg');
+          const layer = svg ? svg.parentElement : null;
+          if (!layer) return;
+          const rect = layer.getBoundingClientRect();
+          state.ghost = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+          scheduleCables();
+        });
+        patchBody.addEventListener('pointerleave', () => {
+          state.ghost = null;
+          scheduleCables();
+        });
+        patchBody.addEventListener('scroll', scheduleCables, { passive: true });
+      }
+      window.addEventListener('resize', scheduleCables);
+
+      // ── Clear patch bay (two-step) ────────────────────────
+      const clearTrigger = $('clearTrigger');
+      const clearConfirm = $('clearConfirm');
+      const confirmClear = $('confirmClear');
+      const keepCables = $('keepCables');
+
+      function openClear() {
+        if (!clearConfirm || !confirmClear) return;
+        clearConfirm.hidden = false;
+        confirmClear.focus();
+      }
+      function closeClear() {
+        if (!clearConfirm || !clearTrigger) return;
+        clearConfirm.hidden = true;
+        clearTrigger.focus();
+      }
+      if (clearTrigger) clearTrigger.addEventListener('click', openClear);
+      if (keepCables) keepCables.addEventListener('click', closeClear);
+      if (confirmClear) {
+        confirmClear.addEventListener('click', () => {
+          state.routes.clear();
+          state.armed = null;
+          state.ghost = null;
+          appendStatus('PATCH BAY CLEARED // all cables removed');
+          renderJacks();
+          scheduleCables();
+          scheduleScope();
+          closeClear();
+        });
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        if (clearConfirm && !clearConfirm.hidden) { closeClear(); return; }
+        if (state.armed !== null) {
+          state.armed = null;
+          state.ghost = null;
+          renderJacks();
+          scheduleCables();
+        }
+      });
+
+      // ── Presets ──────────────────────────────────────────
+      function snapshot() {
+        const snap = {
+          knobs: {},
+          waves: { a: state.osc.a.wave, b: state.osc.b.wave },
+          filterType: state.filter.type,
+          lfoShape: state.lfo.shape,
+        };
+        for (const input of $$('input[data-group]')) snap.knobs[input.id] = input.value;
+        return snap;
+      }
+
+      function applySnapshot(snap) {
+        if (!snap) return;
+        for (const [id, value] of Object.entries(snap.knobs || {})) {
+          const input = $(id);
+          if (!input) continue;
+          input.value = value;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (snap.waves) { setWave('a', snap.waves.a); setWave('b', snap.waves.b); }
+        if (snap.filterType) setFilterType(snap.filterType);
+        if (snap.lfoShape) setLfoShape(snap.lfoShape);
+      }
+
+      function renderBank() {
+        const chips = $('patchChips');
+        if (!chips) return;
+        while (chips.firstChild) chips.removeChild(chips.firstChild);
+        const bank = state.banks[state.bank];
+        bank.forEach((patch, index) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.textContent = patch.name;
+          chip.setAttribute('aria-pressed', String(state.selectedPatch === index));
+          chip.addEventListener('click', () => {
+            state.selectedPatch = index;
+            setText($('presetDisplay'), patch.name);
+            renderBank();
+          });
+          chips.appendChild(chip);
+        });
+        const empty = $('bankEmpty');
+        if (empty) empty.hidden = bank.length !== 0;
+        for (const tab of $$('.bank-tab')) tab.setAttribute('aria-pressed', String(tab.dataset.bank === state.bank));
+      }
+
+      for (const tab of $$('.bank-tab')) {
+        tab.addEventListener('click', () => {
+          state.bank = tab.dataset.bank;
+          state.selectedPatch = null;
+          renderBank();
+        });
+      }
+
+      const saveBtn = $('saveBtn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const nameInput = $('patchNameInput');
+          const name = nameInput ? nameInput.value.trim() : '';
+          const error = $('patchError');
+          if (name.length < 2 || name.length > 12) {
+            if (error) error.hidden = false;
+            return;
+          }
+          if (error) error.hidden = true;
+          const bank = state.banks[state.bank];
+          bank.push({ name, snap: snapshot() });
+          state.selectedPatch = bank.length - 1;
+          setText($('presetDisplay'), name);
+          renderBank();
+        });
+      }
+
+      const loadBtn = $('loadBtn');
+      if (loadBtn) {
+        loadBtn.addEventListener('click', () => {
+          const bank = state.banks[state.bank];
+          if (state.selectedPatch === null || !bank[state.selectedPatch]) return;
+          applySnapshot(bank[state.selectedPatch].snap);
+          setText($('presetDisplay'), bank[state.selectedPatch].name);
+        });
+      }
+
+      // ── Keyboard ─────────────────────────────────────────
+      const keyButtons = $$('.key');
+
+      function syncKeys() {
+        for (const key of keyButtons) {
+          const offset = Number(key.dataset.offset);
+          const name = NOTE_NAMES[offset % 12];
+          const octave = state.octave + Math.floor(offset / 12);
+          key.textContent = name.replace('#', '\u266f') + octave;
+          key.setAttribute('aria-label', name.replace('#', ' sharp') + ' ' + octave);
+          key.classList.toggle('key-black', name.includes('#'));
+        }
+        setText($('octaveDisplay'), String(state.octave));
+      }
+
+      function addHeld(key) {
+        const offset = Number(key.dataset.offset);
+        state.held.add(offset);
+        state.currentOffset = offset;
+        key.setAttribute('aria-pressed', 'true');
+        scheduleScope();
+      }
+
+      function removeHeld(key) {
+        const offset = Number(key.dataset.offset);
+        state.held.delete(offset);
+        key.setAttribute('aria-pressed', 'false');
+      }
+
+      for (const key of keyButtons) {
+        key.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          key.focus();
+          addHeld(key);
+        });
+        key.addEventListener('pointerup', () => removeHeld(key));
+        key.addEventListener('pointerleave', () => removeHeld(key));
+        key.addEventListener('click', (event) => {
+          if (event.detail !== 0) return;
+          if (state.held.has(Number(key.dataset.offset))) removeHeld(key);
+          else addHeld(key);
+        });
+      }
+
+      const octDown = $('octDown');
+      if (octDown) octDown.addEventListener('click', () => { state.octave = clamp(state.octave - 1, 1, 7); syncKeys(); scheduleScope(); });
+      const octUp = $('octUp');
+      if (octUp) octUp.addEventListener('click', () => { state.octave = clamp(state.octave + 1, 1, 7); syncKeys(); scheduleScope(); });
+
+      // ── Arpeggiator ─────────────────────────────────────
+      let arpTimer = null;
+      let arpTick = 0;
+
+      function clearKeyLight() {
+        for (const key of keyButtons) key.classList.remove('arp-light');
+      }
+
+      function updateArp() {
+        if (arpTimer) { clearInterval(arpTimer); arpTimer = null; }
+        clearKeyLight();
+        if (!state.arp || reducedMotion()) return;
+        const interval = Math.max(333, Math.round(60000 / state.bpm));
+        arpTimer = setInterval(() => {
+          const offsets = [...state.held].sort((a, b) => a - b);
+          if (!offsets.length) { clearKeyLight(); return; }
+          arpTick = (arpTick + 1) % offsets.length;
+          clearKeyLight();
+          const key = keyButtons.find((button) => Number(button.dataset.offset) === offsets[arpTick]);
+          if (key) key.classList.add('arp-light');
+        }, interval);
+      }
+
+      const arpToggle = $('arpToggle');
+      if (arpToggle) {
+        arpToggle.addEventListener('click', () => {
+          state.arp = !state.arp;
+          arpToggle.setAttribute('aria-pressed', String(state.arp));
+          updateArp();
+        });
+      }
+
+      const tempoKnob = $('tempoKnob');
+      if (tempoKnob) {
+        tempoKnob.addEventListener('input', () => {
+          state.bpm = Number(tempoKnob.value);
+          tempoKnob.setAttribute('aria-valuetext', 'Tempo ' + state.bpm + ' BPM');
+          setText($('tempoDisplay'), state.bpm + ' BPM');
+          rotateKnob(tempoKnob);
+          updateArp();
+        });
+      }
+
+      const velocityInput = $('velocityInput');
+      function renderVelocity() {
+        const cells = $$('#velocityStrip .vel-cell');
+        const lit = Math.round((state.velocity / 100) * cells.length);
+        cells.forEach((cell, index) => cell.classList.toggle('on', index < lit));
+      }
+      if (velocityInput) {
+        velocityInput.addEventListener('input', () => {
+          state.velocity = Number(velocityInput.value);
+          velocityInput.setAttribute('aria-valuetext', 'Velocity ' + state.velocity + ' percent');
+          renderVelocity();
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (arpTimer) { clearInterval(arpTimer); arpTimer = null; }
+        } else {
+          updateArp();
+        }
+      });
+
+      // ── Scope hold ──────────────────────────────────────
+      const holdBtn = $('holdBtn');
+      if (holdBtn) {
+        holdBtn.addEventListener('click', () => {
+          state.hold = !state.hold;
+          holdBtn.setAttribute('aria-pressed', String(state.hold));
+          if (!state.hold) scheduleScope();
+        });
+      }
+
+      // ── Boot ────────────────────────────────────────────
+      for (const input of $$('input[data-group]')) {
+        input.addEventListener('input', () => syncParam(input));
+        syncParam(input);
+      }
+      syncKeys();
+      renderVelocity();
+      drawEnvelope('amp');
+      drawEnvelope('filter');
+      updateRateLed();
+
+      state.banks.A.push({ name: 'INIT PATCH', snap: snapshot() });
+      const padSnap = snapshot();
+      padSnap.knobs.knobFilterCutoff = '78';
+      padSnap.knobs.knobLfoDepth = '45';
+      padSnap.knobs.adsrAmpR = '55';
+      padSnap.waves = { a: 'tri', b: 'sine' };
+      state.banks.A.push({ name: 'GLASS PAD', snap: padSnap });
+      state.selectedPatch = 0;
+      renderBank();
+      renderJacks();
+      updateArp();
+      scheduleCables();
+      scheduleScope();
+    })();
+  </script>
+</body>
+</html>

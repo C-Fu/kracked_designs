@@ -2,31 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "synth_hardware_ui",
-      "title": "Analog Synth Panel",
-      "subtitle": "Hardware analogue synth front panel: oscillators, filter, envelopes, patch bay, keyboard and a small oscilloscope.",
-      "density": "enterprise",
-      "tags": [
-        "audio",
-        "synthesizer",
-        "hardware"
-      ],
-      "palette": [
-        "#F2EDE3",
-        "#1A1A1A",
-        "#E8542F",
-        "#F5A623"
-      ],
-      "components": [
-        "OSCILLATOR_BANK",
-        "FILTER_SECTION",
-        "ADSR_ENVELOPES",
-        "PATCH_BAY",
-        "OUTPUT_SCOPE"
-      ],
-      "order": 7
-    },
-    {
       "id": "drum_machine_ui",
       "title": "TR-Style Drum Machine",
       "subtitle": "808/909-inspired rhythm composer: 16-step grid across 12 voices, transport, accent track and a pattern bank.",

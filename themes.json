@@ -600,6 +600,27 @@
           "scanlines": 0.25
         }
       }
+    },
+    "synth_hardware_ui": {
+      "background": "#f2ede3",
+      "surface": "#e9e1d3",
+      "border": "#7a7060",
+      "text": "#1a1a1a",
+      "textMuted": "#5c5650",
+      "accent": "#a63a1c",
+      "accentAlt": "#8a5a00",
+      "radius": "2px",
+      "fontSans": "\"Space Grotesk\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"Chivo Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05
+        }
+      }
     }
   }
 }
