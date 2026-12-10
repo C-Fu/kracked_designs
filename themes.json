@@ -739,6 +739,27 @@
           "intensity": 0.2
         }
       }
+    },
+    "system7_ui": {
+      "background": "#dddddd",
+      "surface": "#ffffff",
+      "border": "#000000",
+      "text": "#000000",
+      "textMuted": "#4a4a4a",
+      "accent": "#3f48cc",
+      "accentAlt": "#8a0000",
+      "radius": "0",
+      "fontSans": "Tahoma, Geneva, Verdana, sans-serif",
+      "fontMono": "Silkscreen, \"Courier New\", monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.05
+        }
+      }
     }
   }
 }

@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 34,
-    "components": 365,
-    "readmeEntries": 355,
-    "htmlHooks": 142,
-    "matched": 132,
+    "themes": 35,
+    "components": 374,
+    "readmeEntries": 364,
+    "htmlHooks": 151,
+    "matched": 141,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -278,6 +278,14 @@
         "ambiguous": 0
       },
       "botanical_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "system7_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -7424,6 +7432,204 @@
         {
           "kind": "html",
           "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-01",
+      "folder": "system7_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // MENU_BAR"
+      },
+      "name": "Menu bar",
+      "description": "The fixed 26px bar: Apple menu, File, Edit, View, Special and Window titles, the Finder app name and the live clock. Two rows on narrow screens.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-02",
+      "folder": "system7_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // DESKTOP_ICONS"
+      },
+      "name": "Desktop icons",
+      "description": "Hard Disk, Applications and Trash (with a live item count) as pixel-art buttons; a right rail on desktop, a bottom dock at 320px.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-03",
+      "folder": "system7_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // WINDOW_CHROME"
+      },
+      "name": "Window chrome",
+      "description": "The shared title bar: pinstripe fill, close box, zoom box, title plate, drag surface, keyboard move affordance and the inactive-window treatment.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-04",
+      "folder": "system7_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // DIALOG_BOX"
+      },
+      "name": "Dialog box",
+      "description": "The generic modal notice with a bomb glyph, a title, a message and one Continue button; focus is trapped and restored, Escape closes.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-05",
+      "folder": "system7_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // FINDER_WINDOW"
+      },
+      "name": "Finder window",
+      "description": "The list view of mockup \"files\" with name/size/kind columns, a toolbar and a status line; rows select, open on double click and drop the size column at 320px.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-06",
+      "folder": "system7_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // ALERT_PANEL"
+      },
+      "name": "Alert panel",
+      "description": "The destructive confirmation: warning triangle, hatched 2px maroon-outlined confirm, specific verbs, Escape to cancel and an `aria-live` outcome line.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-07",
+      "folder": "system7_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // CONTROL_PANEL"
+      },
+      "name": "Control panel",
+      "description": "Desktop pattern radios, 12/24-hour clock radios and a visual-only sound toggle in a small draggable window.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-08",
+      "folder": "system7_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // ABOUT_THIS_MACINTOSH"
+      },
+      "name": "About This Macintosh",
+      "description": "The specs box with the page's only `h1` wordmark, a model/memory table and a memory-used meter.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "system7_ui#CMP-09",
+      "folder": "system7_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // MENU_DROPDOWN"
+      },
+      "name": "Menu dropdown",
+      "description": "The single opened menu panel - rebuilt per menu, keyboard navigable (arrows, Home/End, Enter, Escape) and hover-switchable while open. Six stateful behaviours ship: window management (drag with pointer capture, raise, close, zoom, resize, keyboard move, Window menu), menu dropdowns, desktop icon selection, the alert dialog with focus trap, the control panel, and the About box's memory meter.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "system7_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "system7_ui/index.html"
         }
       ]
     }

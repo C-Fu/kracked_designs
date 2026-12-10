@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "system7_ui",
-      "title": "System 7 Desktop",
-      "subtitle": "Classic Mac System 7 desktop: menu bar, draggable Finder windows, dialogs and a control panel.",
-      "density": "consumer",
-      "tags": [
-        "retro",
-        "desktop",
-        "macintosh"
-      ],
-      "palette": [
-        "#FFFFFF",
-        "#000000",
-        "#A8A8A8",
-        "#3F48CC"
-      ],
-      "components": [
-        "MENU_BAR",
-        "DESKTOP_ICONS",
-        "WINDOW_CHROME",
-        "DIALOG_BOX",
-        "FINDER_WINDOW",
-        "ALERT_PANEL"
-      ],
-      "order": 13
-    },
-    {
       "id": "evangelion_ui",
       "title": "NERV Command Console",
       "subtitle": "NERV operations console: MAGI triad, sync ratio, EVA status, umbilical timer, target map and launch sequence.",

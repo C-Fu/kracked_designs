@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 34,
-    "live": 34,
+    "entries": 35,
+    "live": 35,
     "seeds": 0,
-    "pages": 38,
-    "componentCount": 365
+    "pages": 39,
+    "componentCount": 374
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1326,6 +1326,42 @@
           "default": true,
           "url": "botanical_ui/index.html",
           "previewUrl": "index.html#/botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "system7_ui",
+      "folder": "system7_ui",
+      "title": "System 7 Desktop",
+      "subtitle": "Classic Mac System 7 desktop: menu bar, draggable Finder windows, dialogs and a control panel.",
+      "density": "consumer",
+      "tags": [
+        "retro",
+        "desktop",
+        "macintosh",
+        "light"
+      ],
+      "palette": [
+        "#DDDDDD",
+        "#FFFFFF",
+        "#000000",
+        "#3F48CC"
+      ],
+      "prompt": "Generate a classic Macintosh System 7 desktop interface as one self-contained HTML page: a menubar with dropdown menus, a dithered desktop with draggable Finder windows (close, zoom, resize), desktop icons with selection, an alert dialog, a control panel and an About This Macintosh box, in platinum greys with 1-bit pinstripe window chrome and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "system7_ui/index.html",
+      "previewUrl": "index.html#/system7_ui/index.html",
+      "readme": "system7_ui/README.md",
+      "themePage": "system7_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "System 7 Desktop",
+          "variant": "default",
+          "default": true,
+          "url": "system7_ui/index.html",
+          "previewUrl": "index.html#/system7_ui/index.html"
         }
       ]
     }

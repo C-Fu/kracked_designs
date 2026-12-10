@@ -1237,6 +1237,38 @@
       "references": [],
       "order": 34,
       "status": "live"
+    },
+    {
+      "id": "system7_ui",
+      "folder": "system7_ui",
+      "title": "System 7 Desktop",
+      "subtitle": "Classic Mac System 7 desktop: menu bar, draggable Finder windows, dialogs and a control panel.",
+      "density": "consumer",
+      "tags": [
+        "retro",
+        "desktop",
+        "macintosh",
+        "light"
+      ],
+      "palette": [
+        "#DDDDDD",
+        "#FFFFFF",
+        "#000000",
+        "#3F48CC"
+      ],
+      "prompt": "Generate a classic Macintosh System 7 desktop interface as one self-contained HTML page: a menubar with dropdown menus, a dithered desktop with draggable Finder windows (close, zoom, resize), desktop icons with selection, an alert dialog, a control panel and an About This Macintosh box, in platinum greys with 1-bit pinstripe window chrome and clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "System 7 Desktop",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 35,
+      "status": "live"
     }
   ]
 }

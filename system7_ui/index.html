@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System 7 Desktop // Macintosh</title>
+  <meta name="description" content="A classic Macintosh System 7 desktop simulation: menu bar, draggable Finder windows, desktop icons, alert dialogs and a control panel, in platinum greys with 1-bit pinstripe chrome.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            platinum: '#DDDDDD',
+            ink: '#000000',
+            indigo: '#3F48CC',
+            maroon: '#8A0000',
+            paper: '#FFFFFF'
+          },
+          fontFamily: {
+            sans: ['Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+            pixel: ['Silkscreen', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ===================================================================== */
+    /* 1. SYSTEM 7 PLATINUM TOKENS                                           */
+    /* ===================================================================== */
+    :root {
+      --kd-background: #dddddd;
+      --kd-surface: #ffffff;
+      --kd-border: #000000;
+      --kd-text: #000000;
+      --kd-text-muted: #4a4a4a;
+      --kd-accent: #3f48cc;
+      --kd-accent-alt: #8a0000;
+      --kd-radius: 0;
+      --kd-font-sans: Tahoma, Geneva, Verdana, sans-serif;
+      --kd-font-mono: Silkscreen, "Courier New", monospace;
+      /* Decorative dither grey: pattern fills only, never text. */
+      --mac-grey: #a8a8a8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+    button { font-family: inherit; }
+    [hidden] { display: none !important; }
+
+    .micro { font-family: var(--kd-font-mono); font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .body { font-size: 14px; font-weight: 400; line-height: 1.4; margin: 0; }
+    .heading { font-size: 18px; font-weight: 700; line-height: 1.2; margin: 0 0 4px; }
+    .display { font-family: var(--kd-font-mono); font-size: 28px; font-weight: 700; line-height: 1.1; margin: 0; }
+
+    .screen { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+    @keyframes kd-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .blink { animation: kd-blink 1s steps(1, end) infinite; }
+
+    /* ===================================================================== */
+    /* 2. MENU BAR                                                           */
+    /* ===================================================================== */
+    .menubar {
+      position: relative;
+      z-index: 1000;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+      height: 26px;
+      padding: 0 8px;
+      background: var(--kd-surface);
+      border-bottom: 1px solid var(--kd-border);
+      flex: none;
+    }
+    .menubar-left { display: flex; align-items: center; gap: 2px; min-width: 0; }
+    .menubar-right { display: flex; align-items: center; gap: 12px; }
+    .menu-title {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 4px 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .menu-title:hover, .menu-title[aria-expanded="true"] { background: var(--kd-accent); color: #ffffff; }
+    .menu-title:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .apple-title { display: inline-flex; align-items: center; padding: 2px 6px; }
+    .apple-glyph { width: 14px; height: 16px; display: block; }
+    .app-name { color: var(--kd-text); }
+    .clock { color: var(--kd-text); min-width: 62px; text-align: right; }
+
+    .menu-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 190px;
+      max-width: calc(100vw - 16px);
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      box-shadow: 2px 2px 0 var(--kd-border);
+      padding: 2px;
+      z-index: 1001;
+    }
+    .menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 4px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-item:hover, .menu-item:focus-visible { background: var(--kd-accent); color: #ffffff; outline: none; }
+    .menu-rule { border-top: 1px solid var(--kd-border); margin: 2px 0; }
+
+    /* ===================================================================== */
+    /* 3. DESKTOP GROUND: 50% DITHER, SWAPPABLE PATTERNS                      */
+    /* ===================================================================== */
+    .desktop {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background-color: var(--kd-background);
+    }
+    .desktop.pattern-dither {
+      background-image: repeating-conic-gradient(rgba(0, 0, 0, 0.16) 0% 25%, transparent 0% 50%);
+      background-size: 4px 4px;
+    }
+    .desktop.pattern-grey { background-color: var(--mac-grey); }
+    .desktop.pattern-white { background-color: var(--kd-surface); }
+
+    /* ===================================================================== */
+    /* 4. WINDOWS: PINSTRIPED CHROME, DOUBLE 1-BIT OUTLINE                    */
+    /* ===================================================================== */
+    .window {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      box-shadow: 0 0 0 1px var(--kd-surface), 0 0 0 2px var(--kd-border);
+      overflow: hidden;
+    }
+    .window-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 22px;
+      padding: 2px 4px;
+      background-color: var(--kd-surface);
+      background-image: repeating-linear-gradient(to bottom, var(--kd-border) 0 1px, transparent 1px 3px);
+      border-bottom: 1px solid var(--kd-border);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.is-dragging .window-titlebar { cursor: grabbing; }
+    .window-titlebar:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: -2px; }
+    .window.inactive .window-titlebar { background-image: none; background-color: var(--kd-background); }
+    .window.inactive .window-title { color: var(--kd-text-muted); }
+    .window-title {
+      flex: 1;
+      text-align: center;
+      background: var(--kd-surface);
+      padding: 0 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .window.inactive .window-title { background: var(--kd-background); }
+
+    .chrome-btn {
+      position: relative;
+      width: 13px;
+      height: 13px;
+      min-width: 13px;
+      padding: 0;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      cursor: pointer;
+    }
+    .chrome-btn:active { background: var(--kd-background); }
+    .chrome-btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .chrome-btn.zoom::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--kd-border); }
+    .chrome-spacer { width: 13px; min-width: 13px; }
+
+    .window-body { flex: 1; min-height: 0; overflow: auto; position: relative; }
+
+    .resize-grip {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      touch-action: none;
+      background-image: repeating-linear-gradient(135deg, var(--kd-border) 0 1px, transparent 1px 3px);
+      background-color: var(--kd-surface);
+      z-index: 5;
+    }
+
+    /* Finder window contents */
+    .finder-body { display: flex; flex-direction: column; overflow: hidden; }
+    .finder-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 8px;
+      border-bottom: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      flex: none;
+    }
+    .finder-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      overflow: auto;
+      background: var(--kd-surface);
+    }
+    .finder-list::-webkit-scrollbar { width: 13px; }
+    .finder-list::-webkit-scrollbar-track { background: var(--kd-background); border-left: 1px solid var(--kd-border); }
+    .finder-list::-webkit-scrollbar-thumb { background: var(--kd-surface); border: 1px solid var(--kd-border); }
+    .finder-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      border: 0;
+      border-bottom: 1px dotted var(--mac-grey);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 4px 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .finder-row:hover { background: var(--kd-background); }
+    .finder-row.selected, .finder-row.selected:hover { background: var(--kd-accent); color: #ffffff; }
+    .finder-row:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: -2px; }
+    .finder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .finder-size { width: 44px; text-align: right; flex: none; }
+    .finder-kind { width: 84px; text-align: right; flex: none; }
+    .finder-icon {
+      position: relative;
+      width: 16px;
+      height: 13px;
+      flex: none;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+    }
+    .finder-row.selected .finder-icon { background: var(--kd-surface); }
+    .finder-icon.folder { height: 10px; margin-top: 3px; background: var(--kd-background); }
+    .finder-icon.folder::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: -1px;
+      width: 7px;
+      height: 3px;
+      border: 1px solid var(--kd-border);
+      border-bottom: 0;
+      background: var(--kd-background);
+    }
+    .finder-icon.application { box-shadow: inset 0 0 0 2px var(--kd-background), inset 0 0 0 3px var(--kd-border); }
+    .finder-icon.archive { background-image: repeating-linear-gradient(to bottom, var(--kd-border) 0 1px, var(--kd-surface) 1px 3px); }
+    .finder-status {
+      flex: none;
+      padding: 3px 8px;
+      border-top: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      color: var(--kd-text-muted);
+    }
+
+    /* About This Macintosh */
+    .about-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .about-sub { margin: 0; }
+    .about-specs { width: 100%; border-collapse: collapse; }
+    .about-specs th { text-align: left; font-weight: 400; color: var(--kd-text-muted); padding: 1px 8px 1px 0; white-space: nowrap; }
+    .about-specs td { text-align: right; padding: 1px 0; }
+    .memory-meter {
+      height: 12px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      padding: 2px;
+    }
+    .memory-meter span { display: block; height: 100%; background: var(--kd-accent); }
+    .about-note { color: var(--kd-text-muted); margin: 0; }
+
+    /* Control panel */
+    .control-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .control-group { border: 1px solid var(--kd-border); margin: 0; padding: 6px 12px 12px; }
+    .control-group legend { padding: 0 4px; }
+    .radio-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+    .radio-row input { accent-color: var(--kd-accent); width: 14px; height: 14px; margin: 0; flex: none; }
+    .control-hint { color: var(--kd-text-muted); margin: 4px 0 0; }
+
+    /* ===================================================================== */
+    /* 5. DESKTOP ICONS                                                      */
+    /* ===================================================================== */
+    .icon-rail {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 500;
+    }
+    .desk-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 88px;
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      cursor: pointer;
+    }
+    .icon-art { width: 32px; height: 32px; display: block; }
+    .icon-label { padding: 1px 4px; color: var(--kd-text); background: transparent; text-align: center; }
+    .desk-icon.selected .icon-label { background: var(--kd-accent); color: #ffffff; }
+    .desk-icon:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .trash-count { display: inline-block; min-width: 10px; }
+
+    /* ===================================================================== */
+    /* 6. MODALS: DIALOG BOX + ALERT PANEL                                    */
+    /* ===================================================================== */
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 2000;
+    }
+    .modal-panel {
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      box-shadow: 0 0 0 1px var(--kd-surface), 0 0 0 2px var(--kd-border);
+      padding: 16px;
+      width: min(440px, 100%);
+    }
+    .dialog-row, .alert-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+    .dialog-icon, .alert-icon { flex: none; width: 36px; height: 36px; display: block; }
+    .dialog-actions, .alert-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      font-family: var(--kd-font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      min-height: 24px;
+      padding: 4px 16px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--kd-background); }
+    .btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .btn.default { outline: 2px solid var(--kd-border); outline-offset: -5px; }
+    .btn-destructive {
+      border: 2px solid var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      font-weight: 700;
+      background-color: var(--kd-surface);
+      background-image: repeating-linear-gradient(135deg, rgba(138, 0, 0, 0.14) 0 2px, transparent 2px 6px);
+    }
+    .btn-destructive:hover { background-color: var(--kd-background); }
+
+    .outcome-note {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 600;
+      max-width: calc(100% - 24px);
+      padding: 4px 8px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      box-shadow: 2px 2px 0 var(--kd-border);
+      color: var(--kd-text);
+    }
+
+    /* ===================================================================== */
+    /* 7. RESPONSIVE: 320PX RULES                                            */
+    /* ===================================================================== */
+    @media (max-width: 899px) {
+      .desk-icon { width: 72px; }
+      .finder-kind { width: 64px; }
+    }
+    @media (max-width: 479px) {
+      .menubar { height: auto; flex-wrap: wrap; padding: 2px 4px; gap: 0; }
+      .menubar-left { flex-wrap: wrap; width: 100%; }
+      .menu-title { padding: 3px 4px; }
+      .menubar-right { width: 100%; justify-content: space-between; border-top: 1px solid var(--kd-border); padding: 1px 0; }
+      .icon-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 0;
+        padding: 2px;
+        background: var(--kd-surface);
+        border-top: 1px solid var(--kd-border);
+      }
+      .desk-icon { flex: 1; width: auto; }
+      .icon-art { width: 24px; height: 24px; }
+      .chrome-btn { width: 13px; height: 13px; }
+      .chrome-btn::before { content: ""; position: absolute; inset: -15px; }
+      .chrome-spacer { display: none; }
+      .finder-size { display: none; }
+      .modal-panel { width: min(320px, calc(100vw - 24px)); padding: 12px; }
+      .dialog-actions .btn, .alert-actions .btn { min-height: 44px; }
+      .window-titlebar { min-height: 28px; }
+    }
+
+    /* ===================================================================== */
+    /* 8. REDUCED MOTION + FOCUS DISCIPLINE                                  */
+    /* ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      .blink { animation: none; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="screen">
+
+    <!-- =================================================================== -->
+    <!-- MENU BAR (CMP-01) + the opened menu panel (CMP-09)                  -->
+    <!-- =================================================================== -->
+    <header class="menubar" data-component="CMP-01 // MENU_BAR" aria-label="Menu bar">
+      <div class="menubar-left" role="menubar" aria-label="Menus">
+        <button type="button" class="menu-title apple-title" data-menu="apple" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-label="Apple menu">
+          <svg class="apple-glyph" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M8 4 C7 2 5 2 4.5 3 C4 4 4.5 5 5 5.5 C4 5.5 2.5 7 2.5 9 C2.5 12 5 14 7 14 C7.5 14 8 13.6 8 13.6 C8 13.6 8.5 14 9 14 C11 14 13.5 12 13.5 9 C13.5 7 12 5.5 11 5.5 C11.5 5 12 4 11.5 3 C11 2 9 2 8 4 Z M8.5 1.5 C9.5 0.5 11 0.5 11.5 1 C11 2.5 9.5 3 8.5 2.8 C8.3 2.2 8.3 1.8 8.5 1.5 Z" fill="#000000"/>
+          </svg>
+        </button>
+        <button type="button" class="menu-title" data-menu="file" role="menuitem" aria-haspopup="true" aria-expanded="false">File</button>
+        <button type="button" class="menu-title" data-menu="edit" role="menuitem" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <button type="button" class="menu-title" data-menu="view" role="menuitem" aria-haspopup="true" aria-expanded="false">View</button>
+        <button type="button" class="menu-title" data-menu="special" role="menuitem" aria-haspopup="true" aria-expanded="false">Special</button>
+        <button type="button" class="menu-title" data-menu="window" role="menuitem" aria-haspopup="true" aria-expanded="false">Window</button>
+      </div>
+      <div class="menubar-right">
+        <span class="micro app-name">Finder</span>
+        <span class="micro clock" id="clock">12:00 PM</span>
+      </div>
+      <div class="menu-dropdown" id="menu-dropdown" data-component="CMP-09 // MENU_DROPDOWN" role="menu" aria-label="Menu dropdown" hidden></div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- DESKTOP: WINDOWS, ICONS, OUTCOME LINE                                -->
+    <!-- =================================================================== -->
+    <main class="desktop pattern-dither" id="desktop" aria-label="Desktop">
+
+      <!-- Finder window: WINDOW_CHROME title bar (CMP-03) + FINDER_WINDOW (CMP-05) -->
+      <section class="window" data-win="finder" role="dialog" aria-labelledby="finder-title">
+        <div class="window-titlebar" tabindex="0" data-component="CMP-03 // WINDOW_CHROME" aria-label="Window chrome">
+          <button type="button" class="chrome-btn close" data-close="finder" aria-label="Close window"></button>
+          <span class="window-title micro" id="finder-title">System 7 Mockups</span>
+          <button type="button" class="chrome-btn zoom" data-zoom="finder" aria-label="Zoom window"></button>
+        </div>
+        <div class="window-body finder-body" data-component="CMP-05 // FINDER_WINDOW" aria-label="Finder window">
+          <div class="finder-toolbar micro"><span>5 items</span><span>by Name</span></div>
+          <ul class="finder-list" id="finder-list" aria-label="Items in System 7 Mockups"></ul>
+          <div class="finder-status micro">33K in disk &middot; 24K available</div>
+        </div>
+        <div class="resize-grip" data-resize="finder" aria-hidden="true"></div>
+      </section>
+
+      <!-- About This Macintosh window (CMP-08) -->
+      <section class="window" data-win="about" role="dialog" aria-labelledby="about-title">
+        <div class="window-titlebar" tabindex="0">
+          <button type="button" class="chrome-btn close" data-close="about" aria-label="Close window"></button>
+          <span class="window-title micro" id="about-title">About This Macintosh</span>
+          <span class="chrome-spacer" aria-hidden="true"></span>
+        </div>
+        <div class="window-body about-body" data-component="CMP-08 // ABOUT_THIS_MACINTOSH" aria-label="About This Macintosh">
+          <h1 class="display">Macintosh<span class="blink" aria-hidden="true">_</span></h1>
+          <p class="body about-sub">System 7.5.5 &middot; Finder 7.1.4</p>
+          <table class="about-specs body">
+            <tbody>
+              <tr><th scope="row">Model</th><td>Macintosh LC</td></tr>
+              <tr><th scope="row">Memory</th><td>8 MB</td></tr>
+              <tr><th scope="row">Virtual memory</th><td>Off</td></tr>
+              <tr><th scope="row">Largest unused block</th><td>3,148K</td></tr>
+            </tbody>
+          </table>
+          <div class="memory-meter" role="meter" aria-valuemin="0" aria-valuemax="8" aria-valuenow="5" aria-label="Memory used: 5 of 8 megabytes">
+            <span style="width: 62%"></span>
+          </div>
+          <p class="micro about-note">5 MB used &middot; 3 MB available</p>
+        </div>
+        <div class="resize-grip" data-resize="about" aria-hidden="true"></div>
+      </section>
+
+      <!-- Control Panel window (CMP-07) -->
+      <section class="window" data-win="control" role="dialog" aria-labelledby="control-title" hidden>
+        <div class="window-titlebar" tabindex="0">
+          <button type="button" class="chrome-btn close" data-close="control" aria-label="Close window"></button>
+          <span class="window-title micro" id="control-title">Control Panel</span>
+          <span class="chrome-spacer" aria-hidden="true"></span>
+        </div>
+        <div class="window-body control-body" data-component="CMP-07 // CONTROL_PANEL" aria-label="Control panel">
+          <fieldset class="control-group">
+            <legend class="micro">Desktop Pattern</legend>
+            <label class="radio-row body"><input type="radio" name="desktop-pattern" value="dither" checked> Dither</label>
+            <label class="radio-row body"><input type="radio" name="desktop-pattern" value="grey"> Grey</label>
+            <label class="radio-row body"><input type="radio" name="desktop-pattern" value="white"> White</label>
+          </fieldset>
+          <fieldset class="control-group">
+            <legend class="micro">Clock</legend>
+            <label class="radio-row body"><input type="radio" name="clock-format" value="12" checked> 12-hour</label>
+            <label class="radio-row body"><input type="radio" name="clock-format" value="24"> 24-hour</label>
+          </fieldset>
+          <div class="control-group">
+            <button type="button" class="btn" id="sound-toggle" aria-pressed="true">Sound: On</button>
+            <p class="micro control-hint">Visual only &middot; this desktop plays no audio</p>
+          </div>
+        </div>
+        <div class="resize-grip" data-resize="control" aria-hidden="true"></div>
+      </section>
+
+      <!-- Desktop icons (CMP-02) -->
+      <aside class="icon-rail" id="desktop-icons" data-component="CMP-02 // DESKTOP_ICONS" aria-label="Desktop icons">
+        <button type="button" class="desk-icon" data-icon="harddisk" aria-pressed="false">
+          <svg class="icon-art" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="4" y="8" width="24" height="16" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+            <rect x="8" y="12" width="10" height="5" fill="#000000"/>
+            <rect x="8" y="20" width="16" height="2" fill="#000000"/>
+          </svg>
+          <span class="icon-label micro">Hard Disk</span>
+        </button>
+        <button type="button" class="desk-icon" data-icon="applications" aria-pressed="false">
+          <svg class="icon-art" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="5" y="5" width="22" height="20" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+            <rect x="5" y="5" width="22" height="4" fill="#000000"/>
+            <rect x="9" y="13" width="4" height="4" fill="#000000"/>
+            <rect x="15" y="13" width="4" height="4" fill="#000000"/>
+            <rect x="21" y="13" width="2" height="4" fill="#000000"/>
+            <rect x="9" y="19" width="4" height="2" fill="#000000"/>
+            <rect x="15" y="19" width="4" height="2" fill="#000000"/>
+          </svg>
+          <span class="icon-label micro">Applications</span>
+        </button>
+        <button type="button" class="desk-icon" data-icon="trash" aria-pressed="false">
+          <svg class="icon-art" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="6" y="6" width="20" height="3" fill="#000000"/>
+            <rect x="12" y="3" width="8" height="3" fill="#000000"/>
+            <path d="M8 10 H24 L22 28 H10 Z" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+            <rect x="13" y="14" width="2" height="10" fill="#000000"/>
+            <rect x="18" y="14" width="2" height="10" fill="#000000"/>
+          </svg>
+          <span class="icon-label micro">Trash <span class="trash-count" id="trash-count">3</span></span>
+        </button>
+      </aside>
+
+      <p class="outcome-note micro" id="outcome" role="status" aria-live="polite" hidden></p>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- DIALOG BOX (CMP-04): the generic modal alert                        -->
+    <!-- =================================================================== -->
+    <div class="modal-layer" id="dialog-box" data-component="CMP-04 // DIALOG_BOX" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-message" hidden>
+      <div class="modal-panel">
+        <div class="dialog-row">
+          <svg class="dialog-icon" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+            <circle cx="14" cy="19" r="9" fill="#8a0000"/>
+            <rect x="17" y="8" width="3" height="7" fill="#000000" transform="rotate(20 18 11)"/>
+            <rect x="22" y="6" width="5" height="3" fill="#000000"/>
+            <rect x="26" y="3" width="3" height="3" fill="#000000"/>
+          </svg>
+          <div>
+            <h2 class="heading" id="dialog-title">The item could not be opened.</h2>
+            <p class="body" id="dialog-message">Try opening it from the File menu.</p>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn default" id="dialog-continue">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ALERT PANEL (CMP-06): the destructive confirmation                  -->
+    <!-- =================================================================== -->
+    <div class="modal-layer" id="alert-panel" data-component="CMP-06 // ALERT_PANEL" role="alertdialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-body" hidden>
+      <div class="modal-panel">
+        <div class="alert-row">
+          <svg class="alert-icon" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M16 3 L30 28 H2 Z" fill="#ffffff" stroke="#8a0000" stroke-width="2"/>
+            <rect x="14" y="11" width="4" height="9" fill="#8a0000"/>
+            <rect x="14" y="23" width="4" height="3" fill="#8a0000"/>
+          </svg>
+          <div>
+            <h2 class="heading" id="alert-title">Permanently remove 3 items?</h2>
+            <p class="body" id="alert-body">The items in the Trash will be removed. This cannot be undone.</p>
+          </div>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="btn" id="alert-cancel">Don't Empty</button>
+          <button type="button" class="btn btn-destructive" id="alert-confirm">Empty Trash</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function $(selector, root) { return (root || document).querySelector(selector); }
+      function $$(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
+
+      /* ------------------------------------------------------------------ */
+      /* Clock: the page's single interval                                  */
+      /* ------------------------------------------------------------------ */
+      var clockEl = document.getElementById('clock');
+      var use24 = false;
+      var clockTimer = null;
+
+      function renderClock() {
+        if (!clockEl) return;
+        var now = new Date();
+        var hours = now.getHours();
+        var minutes = String(now.getMinutes()).padStart(2, '0');
+        var suffix = '';
+        if (use24) {
+          hours = String(hours).padStart(2, '0');
+        } else {
+          suffix = hours >= 12 ? ' PM' : ' AM';
+          hours = hours % 12 || 12;
+        }
+        clockEl.textContent = hours + ':' + minutes + suffix;
+      }
+      renderClock();
+      clockTimer = setInterval(renderClock, 1000);
+      window.addEventListener('pagehide', function () {
+        if (clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+      });
+
+      /* ------------------------------------------------------------------ */
+      /* Window state                                                       */
+      /* ------------------------------------------------------------------ */
+      var DESKTOP = document.getElementById('desktop');
+      var WINDOW_TITLES = { finder: 'System 7 Mockups', about: 'About This Macintosh', control: 'Control Panel' };
+      var INITIAL = {
+        finder: { x: 24, y: 28, w: 400, h: 320, open: true, zoomed: false },
+        about: { x: 460, y: 44, w: 300, h: 300, open: true, zoomed: false },
+        control: { x: 140, y: 150, w: 330, h: 320, open: false, zoomed: false }
+      };
+      var winState = {};
+      var zTop = 0;
+      Object.keys(INITIAL).forEach(function (id) {
+        var s = Object.assign({ z: ++zTop, saved: null }, INITIAL[id]);
+        winState[id] = s;
+      });
+
+      function desktopSize() {
+        return { w: DESKTOP ? DESKTOP.clientWidth : 1024, h: DESKTOP ? DESKTOP.clientHeight : 768 };
+      }
+      function clampWindow(id) {
+        var s = winState[id];
+        var size = desktopSize();
+        s.w = Math.max(240, Math.min(s.w, size.w - 8));
+        s.h = Math.max(160, Math.min(s.h, size.h - 8));
+        s.x = Math.max(0, Math.min(s.x, size.w - s.w));
+        s.y = Math.max(0, Math.min(s.y, size.h - 32));
+      }
+      function applyWindow(id) {
+        var el = document.querySelector('[data-win="' + id + '"]');
+        if (!el) return;
+        var s = winState[id];
+        el.hidden = !s.open;
+        el.style.left = s.x + 'px';
+        el.style.top = s.y + 'px';
+        el.style.width = s.w + 'px';
+        el.style.height = s.h + 'px';
+        el.style.zIndex = String(s.z);
+        el.classList.toggle('inactive', s.z !== zTop);
+      }
+      function applyAll() {
+        Object.keys(winState).forEach(function (id) { clampWindow(id); applyWindow(id); });
+      }
+      function narrowScreen() { return window.matchMedia('(max-width: 479px)').matches; }
+
+      function raiseWindow(id) {
+        var s = winState[id];
+        if (!s || !s.open) return;
+        if (s.z === zTop) return;
+        s.z = ++zTop;
+        applyAll();
+      }
+      function openWindow(id, options) {
+        var s = winState[id];
+        if (!s) return;
+        if (narrowScreen()) {
+          Object.keys(winState).forEach(function (other) {
+            if (other !== id) winState[other].open = false;
+          });
+        }
+        s.open = true;
+        s.z = ++zTop;
+        applyAll();
+        if (options && options.focus) {
+          var bar = document.querySelector('[data-win="' + id + '"] .window-titlebar');
+          if (bar) bar.focus();
+        }
+      }
+      function closeWindow(id) {
+        var s = winState[id];
+        if (!s) return;
+        s.open = false;
+        applyAll();
+      }
+      function frontWindowId() {
+        var best = null;
+        Object.keys(winState).forEach(function (id) {
+          var s = winState[id];
+          if (!s.open) return;
+          if (best === null || s.z > winState[best].z) best = id;
+        });
+        return best;
+      }
+      function toggleZoom(id) {
+        var s = winState[id];
+        if (!s) return;
+        var size = desktopSize();
+        s.zoomed = !s.zoomed;
+        if (s.zoomed) {
+          s.saved = { x: s.x, y: s.y, w: s.w, h: s.h };
+          s.x = 8;
+          s.y = 8;
+          s.w = size.w - 16;
+          s.h = size.h - 48;
+        } else if (s.saved) {
+          s.x = s.saved.x;
+          s.y = s.saved.y;
+          s.w = s.saved.w;
+          s.h = s.saved.h;
+          s.saved = null;
+        }
+        clampWindow(id);
+        applyWindow(id);
+      }
+
+      applyAll();
+      window.addEventListener('resize', applyAll);
+
+      /* Window controls: close / zoom / raise */
+      document.addEventListener('click', function (event) {
+        var closeBtn = event.target.closest('[data-close]');
+        if (closeBtn) { closeWindow(closeBtn.getAttribute('data-close')); return; }
+        var zoomBtn = event.target.closest('[data-zoom]');
+        if (zoomBtn) { toggleZoom(zoomBtn.getAttribute('data-zoom')); return; }
+      });
+      $$('.window').forEach(function (el) {
+        el.addEventListener('pointerdown', function () { raiseWindow(el.getAttribute('data-win')); }, true);
+      });
+
+      /* ------------------------------------------------------------------ */
+      /* Pointer drag on title bars (capture + clamping)                    */
+      /* ------------------------------------------------------------------ */
+      var drag = null;
+      $$('.window-titlebar').forEach(function (bar) {
+        var win = bar.closest('[data-win]');
+        if (!win) return;
+        var id = win.getAttribute('data-win');
+
+        bar.addEventListener('pointerdown', function (event) {
+          if (event.button !== 0) return;
+          if (event.target.closest('button')) return;
+          raiseWindow(id);
+          var s = winState[id];
+          drag = { id: id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origX: s.x, origY: s.y };
+          try { bar.setPointerCapture(event.pointerId); } catch (err) { /* unsupported pointer */ }
+          document.body.classList.add('is-dragging');
+          event.preventDefault();
+          /* preventDefault suppresses the implicit focus, so focus explicitly:
+             the keyboard alternative must work right after a mouse drag. */
+          bar.focus({ preventScroll: true });
+        });
+        bar.addEventListener('pointermove', function (event) {
+          if (!drag || drag.id !== id || event.pointerId !== drag.pointerId) return;
+          var s = winState[id];
+          s.x = drag.origX + (event.clientX - drag.startX);
+          s.y = drag.origY + (event.clientY - drag.startY);
+          clampWindow(id);
+          applyWindow(id);
+        });
+        function endDrag(event) {
+          if (!drag || drag.id !== id || event.pointerId !== drag.pointerId) return;
+          try { bar.releasePointerCapture(event.pointerId); } catch (err) { /* already released */ }
+          drag = null;
+          document.body.classList.remove('is-dragging');
+        }
+        bar.addEventListener('pointerup', endDrag);
+        bar.addEventListener('pointercancel', endDrag);
+        bar.addEventListener('lostpointercapture', function () {
+          if (drag && drag.id === id) { drag = null; document.body.classList.remove('is-dragging'); }
+        });
+
+        /* Keyboard alternative: drag is never the only path. */
+        bar.addEventListener('keydown', function (event) {
+          var s = winState[id];
+          if (!s) return;
+          var step = 8;
+          if (event.key === 'ArrowLeft') s.x -= step;
+          else if (event.key === 'ArrowRight') s.x += step;
+          else if (event.key === 'ArrowUp') s.y -= step;
+          else if (event.key === 'ArrowDown') s.y += step;
+          else if (event.key === 'Enter') { event.preventDefault(); raiseWindow(id); toggleZoom(id); return; }
+          else if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); closeWindow(id); return; }
+          else return;
+          event.preventDefault();
+          raiseWindow(id);
+          clampWindow(id);
+          applyWindow(id);
+        });
+      });
+
+      /* Resize grips */
+      var resize = null;
+      $$('.resize-grip').forEach(function (grip) {
+        var win = grip.closest('[data-win]');
+        if (!win) return;
+        var id = win.getAttribute('data-win');
+        grip.addEventListener('pointerdown', function (event) {
+          var s = winState[id];
+          resize = { id: id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, w: s.w, h: s.h };
+          try { grip.setPointerCapture(event.pointerId); } catch (err) { /* unsupported pointer */ }
+          event.preventDefault();
+        });
+        grip.addEventListener('pointermove', function (event) {
+          if (!resize || resize.id !== id || event.pointerId !== resize.pointerId) return;
+          var s = winState[id];
+          s.w = Math.max(240, resize.w + (event.clientX - resize.startX));
+          s.h = Math.max(160, resize.h + (event.clientY - resize.startY));
+          clampWindow(id);
+          applyWindow(id);
+        });
+        function endResize(event) {
+          if (!resize || resize.id !== id) return;
+          try { grip.releasePointerCapture(event.pointerId); } catch (err) { /* already released */ }
+          resize = null;
+        }
+        grip.addEventListener('pointerup', endResize);
+        grip.addEventListener('pointercancel', endResize);
+      });
+
+      /* ------------------------------------------------------------------ */
+      /* Menu bar dropdowns                                                 */
+      /* ------------------------------------------------------------------ */
+      var dropdown = document.getElementById('menu-dropdown');
+      var menuTitles = $$('.menu-title');
+      var openMenu = null;
+
+      var ICON_ACTIONS = {
+        harddisk: function () { openWindow('finder'); },
+        applications: function () { openWindow('control', { focus: true }); },
+        trash: function () { requestTrashEmpty(); }
+      };
+      var selectedIcon = null;
+      var iconButtons = $$('.desk-icon');
+
+      function selectIcon(button) {
+        iconButtons.forEach(function (b) {
+          var on = b === button;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        selectedIcon = button ? button.getAttribute('data-icon') : null;
+      }
+      function openSelectedIcon() {
+        if (selectedIcon && ICON_ACTIONS[selectedIcon]) ICON_ACTIONS[selectedIcon]();
+        else setOutcome('Select an icon first.');
+      }
+      function cycleIcon() {
+        var index = iconButtons.findIndex(function (b) { return b.classList.contains('selected'); });
+        var next = iconButtons[(index + 1) % iconButtons.length];
+        selectIcon(next);
+        next.focus();
+      }
+
+      function menuItems(name) {
+        if (name === 'apple') {
+          return [
+            { label: 'About This Macintosh\u2026', action: function () { openWindow('about', { focus: true }); } },
+            { label: 'Control Panel', action: function () { openWindow('control', { focus: true }); } },
+            { separator: true },
+            { label: 'Empty Trash\u2026', action: requestTrashEmpty },
+            { label: 'Restart\u2026', action: function () { openAlert('restart'); } }
+          ];
+        }
+        if (name === 'file') {
+          return [
+            { label: 'Open Selected', action: openSelectedIcon },
+            { label: 'Close Front Window', action: function () { var id = frontWindowId(); if (id) closeWindow(id); } },
+            { separator: true },
+            { label: 'Show Error Dialog', action: showOpenError }
+          ];
+        }
+        if (name === 'edit') {
+          return [
+            { label: 'Select Next Icon', action: cycleIcon },
+            { label: 'Clear Selection', action: function () { selectIcon(null); } }
+          ];
+        }
+        if (name === 'view') {
+          var pattern = DESKTOP ? (DESKTOP.classList.contains('pattern-grey') ? 'grey' : DESKTOP.classList.contains('pattern-white') ? 'white' : 'dither') : 'dither';
+          return [
+            { label: (pattern === 'dither' ? '\u2713 ' : '') + 'Dither Pattern', action: function () { setPattern('dither'); } },
+            { label: (pattern === 'grey' ? '\u2713 ' : '') + 'Grey Pattern', action: function () { setPattern('grey'); } },
+            { label: (pattern === 'white' ? '\u2713 ' : '') + 'White Pattern', action: function () { setPattern('white'); } },
+            { separator: true },
+            { label: 'Clean Up Windows', action: cleanUpWindows }
+          ];
+        }
+        if (name === 'special') {
+          return [
+            { label: 'Empty Trash\u2026', action: requestTrashEmpty },
+            { label: 'Restart\u2026', action: function () { openAlert('restart'); } }
+          ];
+        }
+        if (name === 'window') {
+          var items = Object.keys(winState)
+            .filter(function (id) { return winState[id].open; })
+            .sort(function (a, b) { return winState[b].z - winState[a].z; })
+            .map(function (id) {
+              return { label: WINDOW_TITLES[id], action: function () { openWindow(id, { focus: true }); } };
+            });
+          if (items.length === 0) items.push({ label: 'No Windows Open', action: function () { setOutcome('No windows are open.'); } });
+          return items;
+        }
+        return [];
+      }
+
+      function renderMenu(name) {
+        if (!dropdown) return;
+        dropdown.textContent = '';
+        menuItems(name).forEach(function (item) {
+          if (item.separator) {
+            var rule = document.createElement('div');
+            rule.className = 'menu-rule';
+            rule.setAttribute('role', 'separator');
+            dropdown.appendChild(rule);
+            return;
+          }
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'menu-item';
+          button.setAttribute('role', 'menuitem');
+          button.textContent = item.label;
+          button.addEventListener('click', function () {
+            closeMenu(false);
+            if (typeof item.action === 'function') item.action();
+          });
+          dropdown.appendChild(button);
+        });
+      }
+      function openMenuFor(name, titleEl) {
+        if (!dropdown) return;
+        openMenu = { name: name, titleEl: titleEl };
+        renderMenu(name);
+        dropdown.hidden = false;
+        menuTitles.forEach(function (t) { t.setAttribute('aria-expanded', String(t === titleEl)); });
+        if (titleEl) {
+          dropdown.style.left = Math.max(0, titleEl.offsetLeft) + 'px';
+          dropdown.style.top = (titleEl.offsetTop + titleEl.offsetHeight) + 'px';
+        }
+      }
+      function closeMenu(focusTitle) {
+        if (!dropdown || dropdown.hidden) return;
+        var opened = openMenu;
+        dropdown.hidden = true;
+        dropdown.textContent = '';
+        openMenu = null;
+        menuTitles.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+        if (focusTitle && opened && opened.titleEl) opened.titleEl.focus();
+      }
+      function focusFirstMenuItem() {
+        if (!dropdown) return;
+        var first = dropdown.querySelector('.menu-item');
+        if (first) first.focus();
+      }
+
+      menuTitles.forEach(function (titleEl) {
+        var name = titleEl.getAttribute('data-menu');
+        titleEl.addEventListener('click', function (event) {
+          event.stopPropagation();
+          if (openMenu && openMenu.name === name) closeMenu(false);
+          else openMenuFor(name, titleEl);
+        });
+        titleEl.addEventListener('mouseenter', function () {
+          if (openMenu && openMenu.name !== name) openMenuFor(name, titleEl);
+        });
+        titleEl.addEventListener('keydown', function (event) {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (!openMenu || openMenu.name !== name) openMenuFor(name, titleEl);
+            focusFirstMenuItem();
+          } else if (event.key === 'Escape') {
+            closeMenu(true);
+          }
+        });
+      });
+
+      if (dropdown) {
+        dropdown.addEventListener('keydown', function (event) {
+          var items = $$('.menu-item', dropdown);
+          var index = items.indexOf(document.activeElement);
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            items[Math.min(items.length - 1, index + 1)].focus();
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (index <= 0) { if (openMenu && openMenu.titleEl) openMenu.titleEl.focus(); }
+            else items[index - 1].focus();
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            items[0].focus();
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            items[items.length - 1].focus();
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            closeMenu(true);
+          }
+        });
+      }
+
+      document.addEventListener('pointerdown', function (event) {
+        if (!openMenu) return;
+        if (dropdown.contains(event.target) || event.target.closest('.menu-title')) return;
+        closeMenu(false);
+      });
+
+      /* ------------------------------------------------------------------ */
+      /* Desktop icons: select, open                                        */
+      /* ------------------------------------------------------------------ */
+      var lastTap = { id: null, time: 0 };
+      iconButtons.forEach(function (button) {
+        var id = button.getAttribute('data-icon');
+        button.addEventListener('click', function () {
+          selectIcon(button);
+          var now = Date.now();
+          if (lastTap.id === id && now - lastTap.time < 450) {
+            if (ICON_ACTIONS[id]) ICON_ACTIONS[id]();
+          }
+          lastTap = { id: id, time: now };
+        });
+        button.addEventListener('dblclick', function () {
+          if (ICON_ACTIONS[id]) ICON_ACTIONS[id]();
+        });
+        button.addEventListener('focus', function () { selectIcon(button); });
+        button.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (ICON_ACTIONS[id]) ICON_ACTIONS[id]();
+          }
+        });
+      });
+
+      /* Trash count */
+      var trashCount = 3;
+      function renderTrash() {
+        var badge = document.getElementById('trash-count');
+        if (!badge) return;
+        badge.textContent = String(trashCount);
+        badge.hidden = trashCount === 0;
+      }
+      renderTrash();
+
+      /* ------------------------------------------------------------------ */
+      /* Outcome line                                                       */
+      /* ------------------------------------------------------------------ */
+      var outcomeEl = document.getElementById('outcome');
+      function setOutcome(text) {
+        if (!outcomeEl) return;
+        outcomeEl.textContent = text;
+        outcomeEl.hidden = !text;
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Modal helpers: focus trap + restore                                */
+      /* ------------------------------------------------------------------ */
+      function trapFocus(layer, event) {
+        if (event.key !== 'Tab') return;
+        var focusables = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', layer)
+          .filter(function (el) { return !el.disabled && !el.hidden && el.offsetParent !== null; });
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+
+      /* Dialog box (CMP-04) */
+      var dialogLayer = document.getElementById('dialog-box');
+      var dialogTitle = document.getElementById('dialog-title');
+      var dialogMessage = document.getElementById('dialog-message');
+      var dialogContinue = document.getElementById('dialog-continue');
+      var dialogReturnFocus = null;
+      var dialogOnClose = null;
+
+      function showDialog(title, message, buttonLabel, onClose) {
+        if (!dialogLayer) return;
+        dialogReturnFocus = document.activeElement;
+        dialogTitle.textContent = title;
+        dialogMessage.textContent = message;
+        dialogContinue.textContent = buttonLabel || 'Continue';
+        dialogOnClose = typeof onClose === 'function' ? onClose : null;
+        dialogLayer.hidden = false;
+        dialogContinue.focus();
+      }
+      function closeDialog() {
+        if (!dialogLayer || dialogLayer.hidden) return;
+        dialogLayer.hidden = true;
+        var callback = dialogOnClose;
+        dialogOnClose = null;
+        if (dialogReturnFocus && typeof dialogReturnFocus.focus === 'function') dialogReturnFocus.focus();
+        dialogReturnFocus = null;
+        if (callback) callback();
+      }
+      function showOpenError() {
+        showDialog('The item could not be opened. (Type -37)', 'Try opening it from the File menu.', 'Continue');
+      }
+      if (dialogContinue) dialogContinue.addEventListener('click', closeDialog);
+      if (dialogLayer) {
+        dialogLayer.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { event.preventDefault(); closeDialog(); }
+          else trapFocus(dialogLayer, event);
+        });
+      }
+
+      /* Alert panel (CMP-06) */
+      var alertLayer = document.getElementById('alert-panel');
+      var alertTitle = document.getElementById('alert-title');
+      var alertBody = document.getElementById('alert-body');
+      var alertCancel = document.getElementById('alert-cancel');
+      var alertConfirm = document.getElementById('alert-confirm');
+      var alertMode = null;
+      var alertReturnFocus = null;
+
+      var ALERTS = {
+        trash: {
+          title: 'Permanently remove 3 items?',
+          body: 'The items in the Trash will be removed. This cannot be undone.',
+          cancel: "Don't Empty",
+          confirm: 'Empty Trash',
+          onConfirm: function () {
+            trashCount = 0;
+            renderTrash();
+            setOutcome('The Trash is empty.');
+          },
+          onCancel: function () { setOutcome('Nothing was removed.'); }
+        },
+        restart: {
+          title: 'Restart the Macintosh?',
+          body: 'Any open windows will be closed. This desktop keeps no state.',
+          cancel: 'Cancel',
+          confirm: 'Restart',
+          onConfirm: function () {
+            Object.keys(winState).forEach(closeWindow);
+            setOutcome('The Macintosh would restart here. Every window was closed - no state was saved.');
+          },
+          onCancel: function () { setOutcome('Restart cancelled.'); }
+        }
+      };
+
+      function openAlert(mode) {
+        var spec = ALERTS[mode];
+        if (!spec || !alertLayer) return;
+        alertMode = mode;
+        alertReturnFocus = document.activeElement;
+        alertTitle.textContent = spec.title;
+        alertBody.textContent = spec.body;
+        alertCancel.textContent = spec.cancel;
+        alertConfirm.textContent = spec.confirm;
+        alertLayer.hidden = false;
+        alertConfirm.focus();
+      }
+      function closeAlert(confirmed) {
+        if (!alertLayer || alertLayer.hidden) return;
+        alertLayer.hidden = true;
+        var spec = ALERTS[alertMode];
+        alertMode = null;
+        if (alertReturnFocus && typeof alertReturnFocus.focus === 'function') alertReturnFocus.focus();
+        alertReturnFocus = null;
+        if (!spec) return;
+        if (confirmed) spec.onConfirm();
+        else spec.onCancel();
+      }
+      function requestTrashEmpty() {
+        if (trashCount > 0) openAlert('trash');
+        else showDialog('The Trash is empty.', 'There are no items to remove.', 'Continue');
+      }
+      if (alertCancel) alertCancel.addEventListener('click', function () { closeAlert(false); });
+      if (alertConfirm) alertConfirm.addEventListener('click', function () { closeAlert(true); });
+      if (alertLayer) {
+        alertLayer.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { event.preventDefault(); closeAlert(false); }
+          else trapFocus(alertLayer, event);
+        });
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Finder window rows                                                */
+      /* ------------------------------------------------------------------ */
+      var FINDER_ROWS = [
+        { name: 'About This Macintosh', size: '12K', kind: 'application', action: function () { openWindow('about', { focus: true }); } },
+        { name: 'Control Panel', size: '8K', kind: 'application', action: function () { openWindow('control', { focus: true }); } },
+        { name: 'Trash', size: '3K', kind: 'folder', action: requestTrashEmpty },
+        { name: 'damaged_archive.sit', size: '8K', kind: 'archive', action: showOpenError },
+        { name: 'readme.txt', size: '2K', kind: 'document', action: function () { showDialog('System 7 Mockups', 'A simulated desktop: windows, menus and dialogs are real page state, but no file system is touched.', 'Continue'); } }
+      ];
+      var finderList = document.getElementById('finder-list');
+      var lastRowTap = { name: null, time: 0 };
+      function renderFinder() {
+        if (!finderList) return;
+        finderList.textContent = '';
+        FINDER_ROWS.forEach(function (row) {
+          var li = document.createElement('li');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'finder-row';
+          var icon = document.createElement('span');
+          icon.className = 'finder-icon ' + row.kind;
+          icon.setAttribute('aria-hidden', 'true');
+          var name = document.createElement('span');
+          name.className = 'finder-name';
+          name.textContent = row.name;
+          var size = document.createElement('span');
+          size.className = 'finder-size micro';
+          size.textContent = row.size;
+          var kind = document.createElement('span');
+          kind.className = 'finder-kind micro';
+          kind.textContent = row.kind;
+          button.appendChild(icon);
+          button.appendChild(name);
+          button.appendChild(size);
+          button.appendChild(kind);
+          button.addEventListener('click', function () {
+            $$('.finder-row', finderList).forEach(function (b) { b.classList.toggle('selected', b === button); });
+            var now = Date.now();
+            if (lastRowTap.name === row.name && now - lastRowTap.time < 450) row.action();
+            lastRowTap = { name: row.name, time: now };
+          });
+          button.addEventListener('dblclick', function () { row.action(); });
+          button.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') { event.preventDefault(); row.action(); }
+          });
+          li.appendChild(button);
+          finderList.appendChild(li);
+        });
+      }
+      renderFinder();
+
+      /* ------------------------------------------------------------------ */
+      /* Control panel                                                     */
+      /* ------------------------------------------------------------------ */
+      function setPattern(pattern) {
+        if (!DESKTOP) return;
+        DESKTOP.classList.remove('pattern-dither', 'pattern-grey', 'pattern-white');
+        DESKTOP.classList.add('pattern-' + pattern);
+        $$('input[name="desktop-pattern"]').forEach(function (input) { input.checked = input.value === pattern; });
+      }
+      $$('input[name="desktop-pattern"]').forEach(function (input) {
+        input.addEventListener('change', function () { setPattern(input.value); });
+      });
+      $$('input[name="clock-format"]').forEach(function (input) {
+        input.addEventListener('change', function () { use24 = input.value === '24'; renderClock(); });
+      });
+      var soundToggle = document.getElementById('sound-toggle');
+      if (soundToggle) {
+        soundToggle.addEventListener('click', function () {
+          var pressed = soundToggle.getAttribute('aria-pressed') === 'true';
+          soundToggle.setAttribute('aria-pressed', String(!pressed));
+          soundToggle.textContent = 'Sound: ' + (!pressed ? 'On' : 'Off');
+        });
+      }
+
+      function cleanUpWindows() {
+        Object.keys(winState).forEach(function (id) {
+          var s = winState[id];
+          var init = INITIAL[id];
+          s.x = init.x;
+          s.y = init.y;
+          s.w = init.w;
+          s.h = init.h;
+          s.zoomed = false;
+          s.saved = null;
+        });
+        applyAll();
+        setOutcome('Windows arranged.');
+      }
+    })();
+  </script>
+</body>
+</html>
