@@ -839,7 +839,6 @@
       let lastFrame = 0;
       let sweepAngle = 45;
       let lastWaterfall = 0;
-      let lastClock = 0;
       let resizeTimer = null;
 
       // ── Event log ────────────────────────────────────────────
@@ -1342,10 +1341,6 @@
           lastWaterfall = ts;
           drawWaterfallRow();
         }
-        if (ts - lastClock >= 1000) {
-          lastClock = ts;
-          updateClock();
-        }
       }
 
       function startLoop() {
@@ -1500,6 +1495,7 @@
 
       // ── Init ───────────────────────────────────────────────
       updateClock();
+      setInterval(updateClock, 1000);
       logEvent('SWEEP NOMINAL - 5 CONTACTS TRACKED');
       logEvent('WATERFALL GAIN CALIBRATED');
       logEvent('ANNUNCIATOR SELF-TEST CLEAR');
