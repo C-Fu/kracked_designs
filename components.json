@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 24,
-    "components": 269,
-    "readmeEntries": 259,
-    "htmlHooks": 46,
-    "matched": 36,
+    "themes": 25,
+    "components": 278,
+    "readmeEntries": 268,
+    "htmlHooks": 55,
+    "matched": 45,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -198,6 +198,14 @@
         "ambiguous": 0
       },
       "air_traffic_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "icu_monitor_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -5232,6 +5240,204 @@
         {
           "kind": "html",
           "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-01",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // PATIENT_HEADER"
+      },
+      "name": "Patient header",
+      "description": "Patient name, bed, MRN, age, category, monitor id, a simulated-physiology chip and a ticking clock.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-02",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // ECG_WAVEFORM"
+      },
+      "name": "ECG waveform",
+      "description": "Lead-II trace with NORMAL/BRADY/AFIB/VFIB rhythm buttons, 12.5/25/50 mm/s speed and ×0.5/×1/×2 gain, plus the docked HR numeric.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-03",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // SPO2_PLETH_WAVEFORM"
+      },
+      "name": "SpO2 pleth waveform",
+      "description": "Pulsatile plethysmograph that follows the rhythm's pulse rate, with the docked SpO2 numeric.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-04",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // RESPIRATION_WAVEFORM"
+      },
+      "name": "Respiration waveform",
+      "description": "Slow impedance respiration trace with the docked respiratory-rate numeric.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-05",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // VITAL_NUMERICS"
+      },
+      "name": "Vital numerics",
+      "description": "Six tiles (HR, SpO2, RR, NIBP, Temp, EtCO2) with units and colour roles; a breached parameter flips to alarm red with a HIGH/LOW text flag.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-06",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // ALARM_LIMITS_PANEL"
+      },
+      "name": "Alarm limits panel",
+      "description": "High/low sliders per parameter with live summaries; a high limit at or below the low limit is refused with a named message; below 900px the groups become an accordion with one parameter expanded.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-07",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // ALARM_STATUS_BAR"
+      },
+      "name": "Alarm status bar",
+      "description": "Active alarm list, the `SILENCE ALARM` primary action with a 120-second countdown, and `ACKNOWLEDGE`, which clears the list while leaving the breach indicators.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-08",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // TREND_GRAPH"
+      },
+      "name": "Trend graph",
+      "description": "Thirty-minute min/max band plus median line, one parameter at a time (HR/SpO2/RR), with a scrollable tab row on narrow screens.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "icu_monitor_ui#CMP-09",
+      "folder": "icu_monitor_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // INFUSION_PUMP_PANEL"
+      },
+      "name": "Infusion pump panel",
+      "description": "Three-pump table with drug, rate, volume remaining and status; the pump-2 rate stepper updates volume remaining over accelerated simulated minutes, and `STOP` requires the two-step confirmation.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "icu_monitor_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "icu_monitor_ui/index.html"
         }
       ]
     }

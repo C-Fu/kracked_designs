@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 24,
-    "live": 24,
+    "entries": 25,
+    "live": 25,
     "seeds": 0,
-    "pages": 28,
-    "componentCount": 269
+    "pages": 29,
+    "componentCount": 278
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -956,6 +956,43 @@
           "default": true,
           "url": "air_traffic_ui/index.html",
           "previewUrl": "index.html#/air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "icu_monitor_ui",
+      "folder": "icu_monitor_ui",
+      "title": "ICU Patient Monitor",
+      "subtitle": "Bedside multiparameter monitor: ECG, SpO2 and respiration waveforms, large numerics, alarm limits and trends.",
+      "density": "enterprise",
+      "tags": [
+        "medical",
+        "monitor",
+        "waveform",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#06090C",
+        "#14181C",
+        "#35E06A",
+        "#38BDF8"
+      ],
+      "prompt": "Generate a bedside ICU patient monitor as one self-contained HTML page: ECG, SpO2 pleth and respiration waveforms with large numerics, editable alarm limits, an alarm status bar with a silence countdown, a trend graph and an infusion pump panel on a clinical navy surface, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "icu_monitor_ui/index.html",
+      "previewUrl": "index.html#/icu_monitor_ui/index.html",
+      "readme": "icu_monitor_ui/README.md",
+      "themePage": "icu_monitor_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "ICU Patient Monitor",
+          "variant": "default",
+          "default": true,
+          "url": "icu_monitor_ui/index.html",
+          "previewUrl": "index.html#/icu_monitor_ui/index.html"
         }
       ]
     }

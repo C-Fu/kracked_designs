@@ -78,34 +78,6 @@
       "order": 5
     },
     {
-      "id": "icu_monitor_ui",
-      "title": "ICU Patient Monitor",
-      "subtitle": "Bedside multiparameter monitor: ECG, SpO2 and respiration waveforms, large numerics, alarm limits and trends.",
-      "density": "enterprise",
-      "tags": [
-        "medical",
-        "monitor",
-        "waveform"
-      ],
-      "palette": [
-        "#000000",
-        "#14181C",
-        "#35E06A",
-        "#38BDF8",
-        "#FACC15",
-        "#FF3B30"
-      ],
-      "components": [
-        "ECG_WAVEFORM",
-        "SPO2_PLETH_WAVEFORM",
-        "RESPIRATION_WAVEFORM",
-        "VITAL_NUMERICS",
-        "ALARM_LIMITS_PANEL",
-        "ALARM_STATUS_BAR"
-      ],
-      "order": 6
-    },
-    {
       "id": "synth_hardware_ui",
       "title": "Analog Synth Panel",
       "subtitle": "Hardware analogue synth front panel: oscillators, filter, envelopes, patch bay, keyboard and a small oscilloscope.",

@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICU Monitor // Bedside</title>
+  <meta name="description" content="Bedside ICU multiparameter patient monitor: ECG, SpO2 pleth and respiration waveforms with large numerics, editable alarm limits, an alarm status bar with a silence countdown, a trend graph and an infusion pump panel on a clinical navy surface. A simulated design study, not a medical device." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            screen: '#06090C',
+            bezel: '#14181C',
+            hairline: '#5A6B78',
+            ink: '#F2F6F8',
+            dim: '#A3B1BC',
+            ecg: '#35E06A',
+            spo2: '#38BDF8',
+            etco2: '#FACC15',
+            alarm: '#FF3B30',
+          },
+          borderRadius: {
+            bezel: '12px',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      /* The 10-token theme palette (themes.json contract). */
+      --kd-background: #06090C;
+      --kd-surface: #14181C;
+      --kd-border: #5A6B78;
+      --kd-text: #F2F6F8;
+      --kd-text-muted: #A3B1BC;
+      --kd-accent: #35E06A;
+      --kd-accent-alt: #38BDF8;
+      --kd-radius: 12px;
+      --kd-font-sans: 'Inter', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'JetBrains Mono', Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --alarm-red: #FF3B30;
+      --etco2-yellow: #FACC15;
+      --resp-white: #E8EEF2;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 0%, #0B1216 0%, var(--kd-background) 62%) fixed,
+        var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Faint clinical screen glow; pointer-transparent glass over the instruments. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 18%, rgba(53, 224, 106, 0.05), transparent 62%);
+    }
+    .mono { font-family: var(--kd-font-mono); }
+    .num { font-variant-numeric: tabular-nums; }
+    .micro {
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .unit { font-size: 12px; line-height: 1.4; color: var(--kd-text-muted); }
+    .display {
+      font-family: var(--kd-font-mono);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 40px;
+      line-height: 1.1;
+    }
+    @media (max-width: 639px) {
+      .display { font-size: 28px; }
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    button { font-family: inherit; }
+
+    /* ── Shell ─────────────────────────────────────────────────── */
+    .monitor-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .monitor-shell { padding: 16px 20px; }
+    }
+    .panel {
+      position: relative;
+      min-width: 0;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 12px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 8px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+    }
+    .panel-hint { color: var(--kd-text-muted); }
+
+    /* ── Patient header ───────────────────────────────────────── */
+    .patient-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+    }
+    .patient-id { min-width: 0; }
+    .patient-id h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+    .patient-sub { margin: 2px 0 0; color: var(--kd-text-muted); }
+    .header-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+    }
+    .chip b { color: var(--kd-text); font-weight: 600; }
+    .chip.is-honest { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .header-clock {
+      margin-left: auto;
+      font-family: var(--kd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      line-height: 1.2;
+      color: var(--kd-text-muted);
+    }
+    @media (max-width: 639px) {
+      .header-clock { margin-left: 0; }
+    }
+
+    /* ── Monitor grid ─────────────────────────────────────────── */
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .monitor-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+        align-items: start;
+      }
+    }
+    .wave-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .right-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .bottom-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    }
+
+    /* ── Waveform wells ───────────────────────────────────────── */
+    .wave-panel { padding: 8px 12px 10px; }
+    .wave-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-bottom: 6px;
+    }
+    .wave-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+    }
+    .wave-tag { color: var(--kd-text-muted); }
+    .beat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kd-accent);
+      box-shadow: 0 0 8px rgba(53, 224, 106, 0.8);
+      animation: beat-pulse 1s ease-in-out infinite;
+    }
+    @keyframes beat-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.72); }
+    }
+    .wave-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 8px;
+    }
+    .control-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .control-label { color: var(--kd-text-muted); }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg-btn {
+      min-height: 44px;
+      padding: 4px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 8px;
+      background: rgba(6, 9, 12, 0.6);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .seg-btn:hover { border-color: var(--kd-accent); color: var(--kd-text); }
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--kd-accent);
+      color: var(--kd-text);
+      background: rgba(53, 224, 106, 0.12);
+      box-shadow: inset 0 -2px 0 var(--kd-accent);
+    }
+    .seg-btn.is-alt[aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: inset 0 -2px 0 var(--kd-accent-alt);
+    }
+    .wave-well {
+      position: relative;
+      height: 100px;
+      border: 1px solid rgba(90, 107, 120, 0.35);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(90, 107, 120, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(90, 107, 120, 0.10) 1px, transparent 1px),
+        #04070A;
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      overflow: hidden;
+    }
+    .ecg-well { height: 150px; }
+    @media (max-width: 639px) {
+      .wave-well { height: 72px; min-height: 64px; }
+      .ecg-well { height: 96px; }
+    }
+    .wave-svg { display: block; width: 100%; height: 100%; }
+    .wave-numeric {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 2px 4px 2px 20px;
+      background: linear-gradient(90deg, transparent, #04070A 22%);
+      border-radius: 4px;
+    }
+    .wave-numeric .wave-value { color: var(--kd-accent); }
+    .wave-numeric .wave-value.is-alt { color: var(--kd-accent-alt); }
+    .wave-numeric .wave-value.is-white { color: var(--resp-white); }
+    @media (max-width: 639px) {
+      .wave-numeric { top: 4px; right: 4px; transform: none; }
+    }
+
+    /* ── Vital numerics ───────────────────────────────────────── */
+    .vital-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 899px) {
+      .vital-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .vital-tile {
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid rgba(90, 107, 120, 0.45);
+      border-radius: 8px;
+      background: rgba(6, 9, 12, 0.55);
+    }
+    .vital-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 14px;
+    }
+    .vital-label { color: var(--kd-text-muted); font-weight: 600; }
+    .vital-flag { color: var(--alarm-red); font-weight: 600; }
+    .vital-flag[hidden] { display: none; }
+    .vital-row { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+    .vital-value { color: var(--kd-text); overflow-wrap: anywhere; }
+    .vital-value.is-accent { color: var(--kd-accent); }
+    .vital-value.is-alt { color: var(--kd-accent-alt); }
+    .vital-value.is-yellow { color: var(--etco2-yellow); }
+    .vital-sub { color: var(--kd-text-muted); margin-top: 2px; }
+    .vital-tile.is-breach { border-color: var(--alarm-red); }
+    .vital-tile.is-breach .vital-value { color: var(--alarm-red); animation: breach-flash 1s steps(2, end) infinite; }
+    @keyframes breach-flash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ── Alarm limits ─────────────────────────────────────────── */
+    .limit-group { border-top: 1px solid rgba(90, 107, 120, 0.35); }
+    .limit-head {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border: 0;
+      background: none;
+      color: var(--kd-text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .limit-name { color: var(--kd-text); font-weight: 600; }
+    .limit-summary { color: var(--kd-text-muted); font-size: 12px; }
+    .limit-chevron { color: var(--kd-text-muted); transition: transform 0.15s ease; }
+    .limit-head[aria-expanded="true"] .limit-chevron { transform: rotate(180deg); }
+    .limit-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 0 10px;
+    }
+    .limit-body[hidden] { display: none; }
+    .limit-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 8px;
+    }
+    .limit-row label { color: var(--kd-text-muted); }
+    .limit-row input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      accent-color: var(--kd-accent);
+      background: transparent;
+      cursor: pointer;
+    }
+    .limit-value { font-variant-numeric: tabular-nums; text-align: right; color: var(--kd-text); font-size: 12px; }
+    .limit-msg {
+      min-height: 16px;
+      margin: 8px 0 0;
+      color: var(--alarm-red);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* ── Trend graph ──────────────────────────────���───────────── */
+    .trend-tabs { display: flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+    .trend-chart { min-width: 0; }
+    .trend-svg {
+      display: block;
+      width: 100%;
+      height: 140px;
+      background: #04070A;
+      border: 1px solid rgba(90, 107, 120, 0.35);
+      border-radius: 8px;
+    }
+    .trend-grid line { stroke: rgba(90, 107, 120, 0.25); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .trend-band { fill: rgba(53, 224, 106, 0.16); }
+    .trend-mid { fill: none; stroke: var(--kd-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .trend-svg.is-spo2 .trend-band { fill: rgba(56, 189, 248, 0.16); }
+    .trend-svg.is-spo2 .trend-mid { stroke: var(--kd-accent-alt); }
+    .trend-svg.is-rr .trend-band { fill: rgba(242, 246, 248, 0.12); }
+    .trend-svg.is-rr .trend-mid { stroke: var(--kd-text); }
+    .trend-axis { display: flex; justify-content: space-between; color: var(--kd-text-muted); margin-top: 4px; }
+    .trend-caption { margin: 4px 0 0; color: var(--kd-text-muted); }
+
+    /* ── Infusion pumps ──────────────────────────────────────── */
+    .pump-scroll { overflow-x: auto; border: 1px solid rgba(90, 107, 120, 0.35); border-radius: 8px; }
+    .pump-table {
+      width: 100%;
+      min-width: 460px;
+      border-collapse: collapse;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .pump-table th {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--kd-border);
+      background: #0A0F13;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-sans);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .pump-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid rgba(90, 107, 120, 0.25);
+      white-space: nowrap;
+    }
+    .pump-table tbody tr:last-child td { border-bottom: 0; }
+    .pump-drug { font-family: var(--kd-font-sans); font-weight: 600; }
+    .pump-status { color: var(--kd-accent); }
+    .pump-table tr.is-stopped .pump-status { color: var(--alarm-red); }
+    .pump-table tr.pump-selected td { background: rgba(53, 224, 106, 0.07); }
+    .pump-table tr.pump-selected td:first-child { box-shadow: inset 2px 0 0 var(--kd-accent); }
+    @media (max-width: 639px) {
+      .pump-table th:first-child,
+      .pump-table td:first-child { position: sticky; left: 0; z-index: 1; width: 32px; background: var(--kd-surface); }
+      .pump-table th:nth-child(2),
+      .pump-table td:nth-child(2) { position: sticky; left: 32px; z-index: 1; background: var(--kd-surface); }
+      .pump-table th { background: #0A0F13; }
+      .pump-table tr.pump-selected td:nth-child(-n+2) { background: #161E18; }
+    }
+    .pump-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 8px;
+    }
+    .stepper { display: inline-flex; align-items: center; gap: 4px; }
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: 8px;
+      background: rgba(6, 9, 12, 0.6);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .step-readout {
+      min-width: 76px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--kd-text);
+      font-size: 12px;
+    }
+    .stop-confirm {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--alarm-red);
+      border-radius: 8px;
+      background: rgba(255, 59, 48, 0.08);
+    }
+    .stop-confirm[hidden] { display: none; }
+    .stop-copy { margin: 0 0 8px; color: var(--kd-text); line-height: 1.5; }
+    .stop-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn-primary,
+    .btn-secondary {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border: 1px solid var(--kd-accent);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #6CEB94; }
+    .btn-secondary {
+      border: 1px solid var(--kd-border);
+      background: rgba(6, 9, 12, 0.6);
+      color: var(--kd-text);
+    }
+    .btn-secondary:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn-danger { border-color: var(--alarm-red); color: var(--alarm-red); }
+    .btn-danger-solid {
+      border-color: var(--alarm-red);
+      background: var(--alarm-red);
+      color: var(--kd-background);
+    }
+
+    /* ── Alarm status bar ────────────────────────────────────── */
+    .alarm-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      border-width: 2px;
+      background: var(--kd-surface);
+    }
+    .alarm-bar.is-alarm {
+      border-color: var(--alarm-red);
+      background: linear-gradient(180deg, rgba(255, 59, 48, 0.10), var(--kd-surface) 70%);
+    }
+    .alarm-bar.is-silenced { border-color: var(--kd-border); background: var(--kd-surface); }
+    .alarm-main { flex: 1 1 260px; min-width: 0; }
+    .alarm-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .alarm-heading { color: var(--kd-text-muted); }
+    .silence-label { color: var(--kd-accent-alt); font-size: 12px; }
+    .silence-label[hidden] { display: none; }
+    .alarm-quiet-title {
+      margin: 4px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      color: var(--kd-accent);
+    }
+    .alarm-quiet-body { margin: 2px 0 0; color: var(--kd-text-muted); line-height: 1.5; }
+    .alarm-quiet[hidden] { display: none; }
+    .alarm-list {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .alarm-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--alarm-red);
+    }
+    .alarm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--alarm-red);
+      flex: none;
+      animation: breach-flash 1s steps(2, end) infinite;
+    }
+    .alarm-row.sev-low .alarm-text { color: var(--kd-accent-alt); }
+    .alarm-row.sev-low .alarm-dot { background: var(--kd-accent-alt); }
+    .alarm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ── Reduced motion ─────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .beat-dot { animation: none; }
+      .vital-tile.is-breach .vital-value { animation: none; }
+      .alarm-dot { animation: none; }
+      .limit-chevron { transition: none; }
+    }
+    @media (max-width: 479px) {
+      .alarm-actions { flex: 1 1 100%; }
+      .alarm-actions .btn-primary { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="monitor-shell">
+
+    <header class="panel patient-header" data-component="CMP-01 // PATIENT_HEADER" aria-label="PATIENT_HEADER">
+      <div class="patient-id">
+        <h1>DOE, JANE A.</h1>
+        <p class="patient-sub micro">F 64Y · MRN 8841-22-B · MED-SURG ICU · ATTENDING R. OKAFOR</p>
+      </div>
+      <div class="header-chips micro">
+        <span class="chip">BED <b>4</b></span>
+        <span class="chip">MONITOR <b class="mono">MP-70</b></span>
+        <span class="chip">ADM <b class="mono">12/08</b></span>
+        <span class="chip is-honest">SIMULATED PHYSIOLOGY</span>
+      </div>
+      <span class="header-clock" id="monitor-clock" aria-hidden="true">--:--:--</span>
+    </header>
+
+    <div class="monitor-grid">
+
+      <div class="wave-stack">
+
+        <section class="panel wave-panel ecg-panel" data-component="CMP-02 // ECG_WAVEFORM" aria-label="ECG_WAVEFORM">
+          <div class="wave-head">
+            <h2 class="wave-title">ECG II</h2>
+            <span class="beat-dot" aria-hidden="true"></span>
+            <span class="wave-tag micro">LEAD II · <span id="speed-label">25 mm/s</span> · GAIN <span id="gain-label">×1</span></span>
+          </div>
+          <div class="wave-controls">
+            <div class="control-group">
+              <span class="control-label micro" id="rhythm-label">RHYTHM</span>
+              <div class="seg" role="group" aria-labelledby="rhythm-label">
+                <button class="seg-btn" type="button" data-rhythm="normal" aria-pressed="true">NORMAL</button>
+                <button class="seg-btn" type="button" data-rhythm="brady" aria-pressed="false">BRADY</button>
+                <button class="seg-btn" type="button" data-rhythm="afib" aria-pressed="false">AFIB</button>
+                <button class="seg-btn" type="button" data-rhythm="vfib" aria-pressed="false">VFIB</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label micro" id="speed-control-label">SPEED</span>
+              <div class="seg" role="group" aria-labelledby="speed-control-label">
+                <button class="seg-btn" type="button" data-speed="12.5" aria-pressed="false">12.5</button>
+                <button class="seg-btn" type="button" data-speed="25" aria-pressed="true">25</button>
+                <button class="seg-btn" type="button" data-speed="50" aria-pressed="false">50</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label micro" id="gain-control-label">GAIN</span>
+              <div class="seg" role="group" aria-labelledby="gain-control-label">
+                <button class="seg-btn" type="button" data-gain="0.5" aria-pressed="false">×0.5</button>
+                <button class="seg-btn" type="button" data-gain="1" aria-pressed="true">×1</button>
+                <button class="seg-btn" type="button" data-gain="2" aria-pressed="false">×2</button>
+              </div>
+            </div>
+          </div>
+          <div class="wave-well ecg-well">
+            <svg class="wave-svg" id="ecg-svg" viewBox="0 0 600 130" preserveAspectRatio="none" role="img" aria-label="ECG waveform, NORMAL rhythm, heart rate 72 bpm">
+              <path id="ecg-path" d="M0 70 L600 70" fill="none" stroke="var(--kd-accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"></path>
+            </svg>
+            <div class="wave-numeric">
+              <span class="display wave-value" id="dock-hr">72</span>
+              <span class="unit">bpm</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel wave-panel" data-component="CMP-03 // SPO2_PLETH_WAVEFORM" aria-label="SPO2_PLETH_WAVEFORM">
+          <div class="wave-head">
+            <h2 class="wave-title">SpO2 PLETH</h2>
+            <span class="wave-tag micro">PULSE OXIMETRY · PERFUSION INDEX 2.1</span>
+          </div>
+          <div class="wave-well">
+            <svg class="wave-svg" id="pleth-svg" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="SpO2 plethysmograph waveform, oxygen saturation 98 percent, pulse 76 per minute">
+              <path id="pleth-path" d="M0 48 L600 48" fill="none" stroke="var(--kd-accent-alt)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"></path>
+            </svg>
+            <div class="wave-numeric">
+              <span class="display wave-value is-alt" id="dock-spo2">98</span>
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel wave-panel" data-component="CMP-04 // RESPIRATION_WAVEFORM" aria-label="RESPIRATION_WAVEFORM">
+          <div class="wave-head">
+            <h2 class="wave-title">RESP</h2>
+            <span class="wave-tag micro">IMPEDANCE · LEAD II</span>
+          </div>
+          <div class="wave-well">
+            <svg class="wave-svg" id="resp-svg" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Respiration waveform, 16 breaths per minute">
+              <path id="resp-path" d="M0 45 L600 45" fill="none" stroke="var(--resp-white)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"></path>
+            </svg>
+            <div class="wave-numeric">
+              <span class="display wave-value is-white" id="dock-resp">16</span>
+              <span class="unit">rpm</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <aside class="right-rail">
+
+        <section class="panel vital-panel" data-component="CMP-05 // VITAL_NUMERICS" aria-label="VITAL_NUMERICS">
+          <div class="panel-head">
+            <h2 class="panel-title">VITAL NUMERICS</h2>
+            <span class="panel-hint micro">AUTO 1 s</span>
+          </div>
+          <div class="vital-grid">
+            <div class="vital-tile" id="tile-hr">
+              <div class="vital-top"><span class="vital-label micro">HR</span><span class="vital-flag micro" id="hr-flag" hidden></span></div>
+              <div class="vital-row"><span class="display vital-value is-accent" id="hr-value" aria-live="polite">72</span><span class="unit">bpm</span></div>
+              <div class="vital-sub micro" id="hr-sub">LIM 50–120</div>
+            </div>
+            <div class="vital-tile" id="tile-spo2">
+              <div class="vital-top"><span class="vital-label micro">SpO2</span><span class="vital-flag micro" id="spo2-flag" hidden></span></div>
+              <div class="vital-row"><span class="display vital-value is-alt" id="spo2-value" aria-live="polite">98</span><span class="unit">%</span></div>
+              <div class="vital-sub micro" id="spo2-sub">LIM 90–100</div>
+            </div>
+            <div class="vital-tile" id="tile-rr">
+              <div class="vital-top"><span class="vital-label micro">RR</span><span class="vital-flag micro" id="rr-flag" hidden></span></div>
+              <div class="vital-row"><span class="display vital-value" id="rr-value" aria-live="polite">16</span><span class="unit">rpm</span></div>
+              <div class="vital-sub micro" id="rr-sub">LIM 8–24</div>
+            </div>
+            <div class="vital-tile">
+              <div class="vital-top"><span class="vital-label micro">NIBP</span></div>
+              <div class="vital-row"><span class="display vital-value" id="nibp-value">118</span><span class="unit">mmHg</span></div>
+              <div class="vital-sub micro"><span id="nibp-dia">74</span> DIA · MAP 89</div>
+            </div>
+            <div class="vital-tile">
+              <div class="vital-top"><span class="vital-label micro">TEMP</span></div>
+              <div class="vital-row"><span class="display vital-value" id="temp-value">37.2</span><span class="unit">°C</span></div>
+              <div class="vital-sub micro">SKIN PROBE</div>
+            </div>
+            <div class="vital-tile">
+              <div class="vital-top"><span class="vital-label micro">EtCO2</span></div>
+              <div class="vital-row"><span class="display vital-value is-yellow" id="etco2-value">36</span><span class="unit">mmHg</span></div>
+              <div class="vital-sub micro">CAPNO · 30 MIN</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel limits-panel" data-component="CMP-06 // ALARM_LIMITS_PANEL" aria-label="ALARM_LIMITS_PANEL">
+          <div class="panel-head">
+            <h2 class="panel-title">ALARM LIMITS</h2>
+            <span class="panel-hint micro">PARAMETER · HIGH / LOW</span>
+          </div>
+
+          <div class="limit-group">
+            <button class="limit-head" type="button" id="limit-head-hr" aria-expanded="true" aria-controls="limit-body-hr">
+              <span class="limit-name micro">HR</span>
+              <span class="limit-summary mono" id="hr-summary">50–120 bpm</span>
+              <span class="limit-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="limit-body" id="limit-body-hr">
+              <div class="limit-row">
+                <label class="micro" for="hr-high">HIGH</label>
+                <input type="range" id="hr-high" min="60" max="200" step="5" value="120" aria-valuetext="HR high limit 120 bpm" />
+                <output class="limit-value" for="hr-high" id="hr-high-value">120</output>
+              </div>
+              <div class="limit-row">
+                <label class="micro" for="hr-low">LOW</label>
+                <input type="range" id="hr-low" min="20" max="100" step="5" value="50" aria-valuetext="HR low limit 50 bpm" />
+                <output class="limit-value" for="hr-low" id="hr-low-value">50</output>
+              </div>
+            </div>
+          </div>
+
+          <div class="limit-group">
+            <button class="limit-head" type="button" id="limit-head-spo2" aria-expanded="true" aria-controls="limit-body-spo2">
+              <span class="limit-name micro">SpO2</span>
+              <span class="limit-summary mono" id="spo2-summary">90–100 %</span>
+              <span class="limit-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="limit-body" id="limit-body-spo2">
+              <div class="limit-row">
+                <label class="micro" for="spo2-high">HIGH</label>
+                <input type="range" id="spo2-high" min="90" max="100" step="1" value="100" aria-valuetext="SpO2 high limit 100 percent" />
+                <output class="limit-value" for="spo2-high" id="spo2-high-value">100</output>
+              </div>
+              <div class="limit-row">
+                <label class="micro" for="spo2-low">LOW</label>
+                <input type="range" id="spo2-low" min="70" max="99" step="1" value="90" aria-valuetext="SpO2 low limit 90 percent" />
+                <output class="limit-value" for="spo2-low" id="spo2-low-value">90</output>
+              </div>
+            </div>
+          </div>
+
+          <div class="limit-group">
+            <button class="limit-head" type="button" id="limit-head-rr" aria-expanded="true" aria-controls="limit-body-rr">
+              <span class="limit-name micro">RR</span>
+              <span class="limit-summary mono" id="rr-summary">8–24 rpm</span>
+              <span class="limit-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="limit-body" id="limit-body-rr">
+              <div class="limit-row">
+                <label class="micro" for="rr-high">HIGH</label>
+                <input type="range" id="rr-high" min="12" max="40" step="1" value="24" aria-valuetext="RR high limit 24 breaths per minute" />
+                <output class="limit-value" for="rr-high" id="rr-high-value">24</output>
+              </div>
+              <div class="limit-row">
+                <label class="micro" for="rr-low">LOW</label>
+                <input type="range" id="rr-low" min="4" max="20" step="1" value="8" aria-valuetext="RR low limit 8 breaths per minute" />
+                <output class="limit-value" for="rr-low" id="rr-low-value">8</output>
+              </div>
+            </div>
+          </div>
+
+          <p class="limit-msg" id="limit-msg" role="status"></p>
+        </section>
+
+      </aside>
+    </div>
+
+    <div class="bottom-grid">
+
+      <section class="panel trend-panel" data-component="CMP-08 // TREND_GRAPH" aria-label="TREND_GRAPH">
+        <div class="panel-head">
+          <h2 class="panel-title">TREND // 30 MIN</h2>
+          <div class="trend-tabs" role="group" aria-label="Trend parameter">
+            <button class="seg-btn" type="button" data-trend="hr" aria-pressed="true">HR</button>
+            <button class="seg-btn" type="button" data-trend="spo2" aria-pressed="false">SpO2</button>
+            <button class="seg-btn" type="button" data-trend="rr" aria-pressed="false">RR</button>
+          </div>
+        </div>
+        <div class="trend-chart">
+          <svg class="trend-svg is-hr" id="trend-svg" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="HR min and max band over the last 30 minutes">
+            <g class="trend-grid" aria-hidden="true">
+              <line x1="0" y1="20" x2="600" y2="20"></line>
+              <line x1="0" y1="75" x2="600" y2="75"></line>
+              <line x1="0" y1="130" x2="600" y2="130"></line>
+            </g>
+            <path id="trend-band" class="trend-band" d=""></path>
+            <path id="trend-mid" class="trend-mid" d=""></path>
+          </svg>
+          <div class="trend-axis micro" aria-hidden="true"><span>30 MIN AGO</span><span>15 MIN</span><span>NOW</span></div>
+          <p class="trend-caption micro" id="trend-caption">HR · min/max band · last 30 min</p>
+        </div>
+      </section>
+
+      <section class="panel pump-panel" data-component="CMP-09 // INFUSION_PUMP_PANEL" aria-label="INFUSION_PUMP_PANEL">
+        <div class="panel-head">
+          <h2 class="panel-title">INFUSION PUMPS</h2>
+          <span class="panel-hint micro">SIM TIME ×5 · <span id="sim-label">SIM +0 MIN</span></span>
+        </div>
+        <div class="pump-scroll">
+          <table class="pump-table">
+            <thead>
+              <tr><th scope="col">PUMP</th><th scope="col">DRUG</th><th scope="col">RATE</th><th scope="col">VOL LEFT</th><th scope="col">STATUS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="pump-drug">Norepinephrine</td><td class="num">4.0 mL/h</td><td class="num">42.0 mL</td><td class="pump-status">INFUSING</td></tr>
+              <tr id="pump-row-2" class="pump-selected"><td class="num">2</td><td class="pump-drug">Propofol</td><td class="num"><span id="pump-rate-2">8.0</span> mL/h</td><td class="num"><span id="pump-vol-2">36.0</span> mL</td><td class="pump-status" id="pump-status-2">INFUSING</td></tr>
+              <tr><td class="num">3</td><td class="pump-drug">Heparin</td><td class="num">2.0 mL/h</td><td class="num">48.0 mL</td><td class="pump-status">INFUSING</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pump-controls">
+          <span class="control-label micro">PUMP 2 // PROPOFOL</span>
+          <div class="stepper">
+            <button class="step-btn" id="rate-down" type="button" aria-label="Decrease pump 2 rate">−</button>
+            <span class="step-readout mono" id="rate-readout" aria-live="polite">8.0 mL/h</span>
+            <button class="step-btn" id="rate-up" type="button" aria-label="Increase pump 2 rate">+</button>
+          </div>
+          <button class="btn-secondary btn-danger" id="stop-btn" type="button">STOP PUMP 2</button>
+        </div>
+        <div class="stop-confirm" id="stop-confirm" hidden>
+          <p class="stop-copy">STOP INFUSION: confirm to halt pump 2 (volume remaining is discarded)</p>
+          <div class="stop-buttons">
+            <button class="btn-primary btn-danger-solid" id="stop-confirm-btn" type="button">CONFIRM STOP</button>
+            <button class="btn-secondary" id="stop-cancel-btn" type="button">CANCEL</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="panel alarm-bar" id="alarm-bar" data-component="CMP-07 // ALARM_STATUS_BAR" aria-label="ALARM_STATUS_BAR">
+      <div class="alarm-main">
+        <div class="alarm-head">
+          <span class="micro alarm-heading">ALARM STATUS</span>
+          <span class="mono silence-label" id="silence-label" hidden></span>
+        </div>
+        <div class="alarm-quiet" id="alarm-quiet">
+          <p class="alarm-quiet-title" id="alarm-quiet-title">NO ACTIVE ALARMS</p>
+          <p class="alarm-quiet-body" id="alarm-quiet-body">All parameters within limits. Limits can be adjusted in the limits panel.</p>
+        </div>
+        <ul class="alarm-list" id="alarm-list" aria-label="Active alarms"></ul>
+      </div>
+      <div class="alarm-actions">
+        <button class="btn-primary" id="silence-btn" type="button">SILENCE ALARM</button>
+        <button class="btn-secondary" id="ack-btn" type="button">ACKNOWLEDGE</button>
+      </div>
+    </footer>
+
+    <p class="visually-hidden" id="announce" role="status" aria-live="polite"></p>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var W = 600;
+
+      function byId(id) { return document.getElementById(id); }
+      function setText(id, value) {
+        var node = byId(id);
+        if (node) node.textContent = String(value);
+      }
+      function mk(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var compactLimits = window.matchMedia('(max-width: 899px)');
+
+      /* ── State ─────────────────────────────────────────────── */
+      var state = {
+        rhythm: 'normal',
+        speed: 25,
+        gain: 1,
+        silencedUntil: 0,
+        silencePhase: '',
+        acked: {},
+        rate2: 8,
+        volume2: 36,
+        stopped2: false,
+        simMinutes: 0
+      };
+
+      var vitals = {
+        hr: { value: 72, unit: 'bpm', low: 50, high: 120 },
+        spo2: { value: 98, unit: '%', low: 90, high: 100 },
+        rr: { value: 16, unit: 'rpm', low: 8, high: 24 },
+        nibpSys: 118,
+        nibpDia: 74,
+        temp: 37.2,
+        etco2: 36
+      };
+
+      var RHYTHM_HR = { normal: 72, brady: 44, afib: 96, vfib: 0 };
+      var RHYTHM_PULSE = { normal: 76, brady: 46, afib: 98, vfib: 40 };
+      var RHYTHM_NAME = { normal: 'NORMAL', brady: 'BRADY', afib: 'AFIB', vfib: 'VFIB' };
+
+      /* ── Waveform engine ──────────────────────────────────── */
+      var waveDefs = [
+        { key: 'ecg', path: 'ecg-path', kind: 'ecg', base: 70, amp: 26 },
+        { key: 'pleth', path: 'pleth-path', kind: 'pleth', base: 48, amp: 18 },
+        { key: 'resp', path: 'resp-path', kind: 'resp', base: 45, amp: 18 }
+      ];
+      var waveState = {};
+
+      function sweepSeconds() { return 6 * (25 / state.speed); }
+      function pxPerSecond() { return W / sweepSeconds(); }
+
+      function bump(u, c, w) {
+        var d = u - c;
+        if (d > 0.5) d -= 1;
+        if (d < -0.5) d += 1;
+        return Math.exp(-(d * d) / (2 * w * w));
+      }
+
+      function ecgShape(u) {
+        if (state.rhythm === 'vfib') {
+          return 0.40 * Math.sin(u * Math.PI * 2 * 3)
+            + 0.24 * Math.sin(u * Math.PI * 2 * 5 + 1.1)
+            + 0.14 * Math.sin(u * Math.PI * 2 * 9 + 2.3);
+        }
+        var v = 0;
+        if (state.rhythm === 'afib') v += 0.05 * Math.sin(u * Math.PI * 2 * 12);
+        else v += 0.14 * bump(u, 0.10, 0.035);
+        v += 1.0 * bump(u, 0.22, 0.010);
+        v -= 0.16 * bump(u, 0.196, 0.012);
+        v -= 0.24 * bump(u, 0.246, 0.014);
+        v += 0.30 * bump(u, 0.38, 0.05);
+        return v;
+      }
+
+      function plethShape(u) {
+        var s = Math.sin(u * Math.PI * 2);
+        var v = Math.pow(0.5 + 0.5 * s, 1.6);
+        v -= 0.16 * bump(u, 0.32, 0.05);
+        v += 0.08 * bump(u, 0.40, 0.06);
+        return v;
+      }
+
+      function respShape(u) {
+        return Math.sin(u * Math.PI * 2) * 0.9 + 0.1 * Math.sin(u * Math.PI * 4);
+      }
+
+      function rateFor(def) {
+        if (def.kind === 'ecg') return state.rhythm === 'vfib' ? 40 : (vitals.hr.value || 72);
+        if (def.kind === 'pleth') return RHYTHM_PULSE[state.rhythm] || 76;
+        return vitals.rr.value || 16;
+      }
+
+      function buildWavePath(def) {
+        var rate = rateFor(def);
+        if (!(rate > 0)) rate = 60;
+        var period = pxPerSecond() * (60 / rate);
+        var beats = Math.round(W / period);
+        if (beats < 2) beats = 2;
+        if (beats > 30) beats = 30;
+        if (state.rhythm === 'afib' && def.kind === 'ecg' && beats % 2 === 1) beats += 1;
+        var unit = W / beats;
+        var parts = [];
+        for (var x = 0; x <= W; x += 2) {
+          var pos = x / unit;
+          var bi = Math.floor(pos);
+          var u = pos - bi;
+          var val;
+          if (def.kind === 'ecg') {
+            val = ecgShape(u);
+            if (state.rhythm === 'afib') val *= 0.82 + 0.18 * (bi % 2);
+          } else if (def.kind === 'pleth') {
+            val = plethShape(u);
+          } else {
+            val = respShape(u);
+          }
+          var y = def.base - val * def.amp * state.gain;
+          parts.push((x === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1));
+        }
+        return parts.join(' ');
+      }
+
+      function refreshWave(def, resetOffset) {
+        var path = byId(def.path);
+        if (!path) return;
+        path.setAttribute('d', buildWavePath(def));
+        var ws = waveState[def.key];
+        if (!ws) ws = waveState[def.key] = { offset: 0, len: 0, dash: 0, node: path };
+        ws.node = path;
+        var len = 0;
+        try { len = path.getTotalLength(); } catch (err) { len = 0; }
+        if (!(len > 0)) len = W * 2;
+        ws.len = len;
+        ws.dash = len / 2;
+        if (resetOffset) ws.offset = 0;
+        if (ws.offset <= -ws.dash) ws.offset += ws.dash;
+        path.setAttribute('stroke-dasharray', ws.dash.toFixed(1) + ' ' + len.toFixed(1));
+        path.setAttribute('stroke-dashoffset', ws.offset.toFixed(1));
+      }
+
+      function refreshAllWaves(resetOffset) {
+        for (var i = 0; i < waveDefs.length; i++) refreshWave(waveDefs[i], resetOffset);
+      }
+
+      var rafId = null;
+      var lastTs = 0;
+
+      function frame(ts) {
+        rafId = window.requestAnimationFrame(frame);
+        if (!lastTs) { lastTs = ts; return; }
+        var dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        if (dt > 0.25) dt = 0.25;
+        if (document.visibilityState !== 'visible' || reduceMotion.matches) return;
+        for (var i = 0; i < waveDefs.length; i++) {
+          var ws = waveState[waveDefs[i].key];
+          if (!ws || !ws.dash || !ws.node) continue;
+          ws.offset -= (ws.dash / sweepSeconds()) * dt;
+          if (ws.offset <= -ws.dash) ws.offset += ws.dash;
+          ws.node.setAttribute('stroke-dashoffset', ws.offset.toFixed(1));
+        }
+      }
+
+      function startLoop() {
+        if (rafId !== null) return;
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(frame);
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastTs = 0;
+      }
+
+      /* ── Numerics ─────────────────────────────────────────��─ */
+      function breachOf(key) {
+        var v = vitals[key];
+        if (!v) return null;
+        if (key === 'hr' && state.rhythm === 'vfib') return null;
+        if (v.value > v.high) return 'high';
+        if (v.value < v.low) return 'low';
+        return null;
+      }
+
+      function updateNumerics() {
+        var hrText = state.rhythm === 'vfib' ? '---' : String(vitals.hr.value);
+        setText('dock-hr', hrText);
+        setText('hr-value', hrText);
+        setText('dock-spo2', vitals.spo2.value);
+        setText('spo2-value', vitals.spo2.value);
+        setText('dock-resp', vitals.rr.value);
+        setText('rr-value', vitals.rr.value);
+        setText('nibp-value', vitals.nibpSys);
+        setText('nibp-dia', vitals.nibpDia);
+        setText('temp-value', vitals.temp.toFixed(1));
+        setText('etco2-value', vitals.etco2);
+
+        var ecgSvg = byId('ecg-svg');
+        if (ecgSvg) {
+          ecgSvg.setAttribute(
+            'aria-label',
+            'ECG waveform, ' + RHYTHM_NAME[state.rhythm] + ' rhythm, ' +
+              (state.rhythm === 'vfib' ? 'heart rate not measurable' : 'heart rate ' + vitals.hr.value + ' bpm')
+          );
+        }
+        var plethSvg = byId('pleth-svg');
+        if (plethSvg) {
+          plethSvg.setAttribute(
+            'aria-label',
+            'SpO2 plethysmograph waveform, oxygen saturation ' + vitals.spo2.value +
+              ' percent, pulse ' + (RHYTHM_PULSE[state.rhythm] || 76) + ' per minute'
+          );
+        }
+        var respSvg = byId('resp-svg');
+        if (respSvg) respSvg.setAttribute('aria-label', 'Respiration waveform, ' + vitals.rr.value + ' breaths per minute');
+
+        ['hr', 'spo2', 'rr'].forEach(function (key) {
+          var b = breachOf(key);
+          var tile = byId('tile-' + key);
+          var flag = byId(key + '-flag');
+          if (tile) tile.classList.toggle('is-breach', !!b);
+          if (flag) {
+            flag.hidden = !b;
+            flag.textContent = b ? (b === 'high' ? 'HIGH' : 'LOW') : '';
+          }
+          var v = vitals[key];
+          setText(key + '-sub', 'LIM ' + v.low + '\u2013' + v.high);
+          setText(key + '-summary', v.low + '\u2013' + v.high + ' ' + v.unit);
+        });
+      }
+
+      /* ── Alarm status bar ─────────────────────────────────── */
+      function alarmRows() {
+        var rows = [];
+        ['hr', 'spo2', 'rr'].forEach(function (key) {
+          var b = breachOf(key);
+          if (!b) return;
+          var v = vitals[key];
+          rows.push({
+            id: key,
+            severity: b === 'high' ? 'high' : 'low',
+            sig: key + ':' + b + ':' + v.value,
+            text: (b === 'high' ? 'HIGH ' : 'LOW ') + key.toUpperCase() + ' ' + v.value + ' ' + v.unit
+          });
+        });
+        if (state.rhythm === 'vfib') {
+          rows.push({ id: 'vfib', severity: 'critical', sig: 'vfib', text: 'VENTRICULAR FIBRILLATION' });
+        }
+        return rows;
+      }
+
+      function updateSilenceLabel() {
+        var label = byId('silence-label');
+        var bar = byId('alarm-bar');
+        if (state.silencePhase === 'counting') {
+          var remaining = Math.ceil((state.silencedUntil - Date.now()) / 1000);
+          if (remaining > 0) {
+            if (label) { label.textContent = 'SILENCED ' + remaining + ' s'; label.hidden = false; }
+            if (bar) bar.classList.add('is-silenced');
+            return;
+          }
+          state.silencePhase = 'expired';
+        }
+        if (state.silencePhase === 'expired') {
+          if (label) { label.textContent = 'SILENCE EXPIRED'; label.hidden = false; }
+          if (bar) bar.classList.remove('is-silenced');
+          return;
+        }
+        if (label) label.hidden = true;
+        if (bar) bar.classList.remove('is-silenced');
+      }
+
+      function renderAlarms() {
+        var bar = byId('alarm-bar');
+        var list = byId('alarm-list');
+        var quiet = byId('alarm-quiet');
+        var quietTitle = byId('alarm-quiet-title');
+        var quietBody = byId('alarm-quiet-body');
+        var rows = alarmRows();
+        var unacked = rows.filter(function (r) { return state.acked[r.id] !== r.sig; });
+        var active = unacked.length > 0;
+
+        if (bar) {
+          if (active) bar.setAttribute('role', 'alert');
+          else bar.removeAttribute('role');
+          bar.classList.toggle('is-alarm', active);
+        }
+        if (list) {
+          list.textContent = '';
+          for (var i = 0; i < unacked.length; i++) {
+            var li = mk('li', 'alarm-row sev-' + unacked[i].severity);
+            li.appendChild(mk('span', 'alarm-dot'));
+            li.appendChild(mk('span', 'alarm-text', unacked[i].text));
+            list.appendChild(li);
+          }
+        }
+        if (quiet) {
+          quiet.hidden = active;
+          if (!active) {
+            if (rows.length > 0) {
+              if (quietTitle) quietTitle.textContent = 'ALARMS ACKNOWLEDGED';
+              if (quietBody) {
+                quietBody.textContent = rows.length + (rows.length === 1 ? ' parameter remains' : ' parameters remain') +
+                  ' outside limits. Limit indicators stay lit until values recover.';
+              }
+            } else {
+              if (quietTitle) quietTitle.textContent = 'NO ACTIVE ALARMS';
+              if (quietBody) quietBody.textContent = 'All parameters within limits. Limits can be adjusted in the limits panel.';
+            }
+          }
+        }
+        updateSilenceLabel();
+      }
+
+      var announceTimer = null;
+      function announce(message) {
+        var node = byId('announce');
+        if (!node) return;
+        if (announceTimer !== null) window.clearTimeout(announceTimer);
+        announceTimer = window.setTimeout(function () {
+          node.textContent = message;
+          announceTimer = null;
+        }, 350);
+      }
+
+      /* ── Controls: rhythm, speed, gain ────────────────────── */
+      function setRhythm(rhythm) {
+        if (!RHYTHM_NAME[rhythm]) return;
+        state.rhythm = rhythm;
+        vitals.hr.value = RHYTHM_HR[rhythm];
+        var buttons = document.querySelectorAll('[data-rhythm]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-rhythm') === rhythm));
+        }
+        refreshAllWaves(true);
+        updateNumerics();
+        renderAlarms();
+        announce('Rhythm ' + RHYTHM_NAME[rhythm]);
+      }
+
+      function setSpeed(speed) {
+        state.speed = speed;
+        var buttons = document.querySelectorAll('[data-speed]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', String(Number(buttons[i].getAttribute('data-speed')) === speed));
+        }
+        setText('speed-label', speed + ' mm/s');
+        refreshAllWaves(true);
+        announce('Sweep speed ' + speed + ' millimetres per second');
+      }
+
+      function setGain(gain) {
+        state.gain = gain;
+        var buttons = document.querySelectorAll('[data-gain]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', String(Number(buttons[i].getAttribute('data-gain')) === gain));
+        }
+        setText('gain-label', '\u00d7' + gain);
+        refreshAllWaves(true);
+        announce('Gain times ' + gain);
+      }
+
+      function wireSegmented(attr, handler) {
+        var buttons = document.querySelectorAll('[' + attr + ']');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function (event) {
+            var raw = event.currentTarget.getAttribute(attr);
+            handler(attr === 'data-rhythm' ? raw : Number(raw));
+          });
+        }
+      }
+
+      /* ── Controls: alarm limits ───────────────────────────── */
+      var LIMITS = [
+        { key: 'hr', label: 'HR', unit: 'bpm' },
+        { key: 'spo2', label: 'SpO2', unit: '%' },
+        { key: 'rr', label: 'RR', unit: 'rpm' }
+      ];
+
+      function limitMessage(text) {
+        var node = byId('limit-msg');
+        if (node) node.textContent = text;
+      }
+
+      function applyLimit(def, which, input) {
+        var v = vitals[def.key];
+        var raw = Number(input.value);
+        var high = which === 'high' ? raw : v.high;
+        var low = which === 'low' ? raw : v.low;
+        if (high <= low) {
+          input.value = which === 'high' ? v.high : v.low;
+          limitMessage('LIMIT NOT APPLIED \u2014 high limit must be above the low limit.');
+          return;
+        }
+        v[which] = raw;
+        limitMessage('');
+        input.setAttribute('aria-valuetext', def.label + ' ' + which + ' limit ' + raw + ' ' + def.unit);
+        setText(def.key + '-' + which + '-value', raw);
+        updateNumerics();
+        renderAlarms();
+      }
+
+      function wireLimits() {
+        LIMITS.forEach(function (def) {
+          ['high', 'low'].forEach(function (which) {
+            var input = byId(def.key + '-' + which);
+            if (!input) return;
+            input.addEventListener('input', function () { applyLimit(def, which, input); });
+          });
+        });
+      }
+
+      function syncLimitAccordion() {
+        var heads = document.querySelectorAll('.limit-head');
+        var compact = compactLimits.matches;
+        for (var i = 0; i < heads.length; i++) {
+          var btn = heads[i];
+          var body = byId(btn.getAttribute('aria-controls'));
+          var open = !compact || i === 0;
+          btn.setAttribute('aria-expanded', String(open));
+          if (body) body.hidden = !open;
+        }
+      }
+
+      function wireLimitHeads() {
+        var heads = document.querySelectorAll('.limit-head');
+        for (var i = 0; i < heads.length; i++) {
+          heads[i].addEventListener('click', function (event) {
+            if (!compactLimits.matches) return;
+            var btn = event.currentTarget;
+            var body = byId(btn.getAttribute('aria-controls'));
+            var expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', String(!expanded));
+            if (body) body.hidden = expanded;
+          });
+        }
+        if (compactLimits.addEventListener) {
+          compactLimits.addEventListener('change', syncLimitAccordion);
+        }
+        syncLimitAccordion();
+      }
+
+      /* ── Alarm actions ────────────────────────────────────── */
+      function wireAlarmActions() {
+        var silenceBtn = byId('silence-btn');
+        if (silenceBtn) {
+          silenceBtn.addEventListener('click', function () {
+            state.silencedUntil = Date.now() + 120000;
+            state.silencePhase = 'counting';
+            updateSilenceLabel();
+            announce('Alarm silenced for 120 seconds');
+          });
+        }
+        var ackBtn = byId('ack-btn');
+        if (ackBtn) {
+          ackBtn.addEventListener('click', function () {
+            var rows = alarmRows();
+            for (var i = 0; i < rows.length; i++) state.acked[rows[i].id] = rows[i].sig;
+            renderAlarms();
+            announce(rows.length ? 'Alarms acknowledged' : 'No alarms to acknowledge');
+          });
+        }
+      }
+
+      /* ── Trend graph ──────────────────────────────────────── */
+      function lcg(seed) {
+        var s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function buildTrend(center, spread, seed) {
+        var rand = lcg(seed);
+        var pts = [];
+        for (var i = 0; i < 31; i++) {
+          var drift = Math.sin(i / 4.7) * spread * 0.9 + (rand() - 0.5) * spread;
+          var mid = center + drift;
+          var half = Math.abs(Math.sin(i / 3.1)) * spread * 0.6 + 1.2;
+          pts.push({ min: mid - half, max: mid + half });
+        }
+        return pts;
+      }
+
+      var TREND = {
+        hr: { label: 'HR', unit: 'bpm', data: buildTrend(74, 16, 7) },
+        spo2: { label: 'SpO2', unit: '%', data: buildTrend(97, 3, 11) },
+        rr: { label: 'RR', unit: 'rpm', data: buildTrend(16, 5, 13) }
+      };
+
+      function renderTrend(key) {
+        var t = TREND[key];
+        if (!t) return;
+        var svg = byId('trend-svg');
+        var band = byId('trend-band');
+        var mid = byId('trend-mid');
+        if (!svg || !band || !mid) return;
+
+        var mins = [];
+        var maxs = [];
+        var mids = [];
+        for (var i = 0; i < t.data.length; i++) {
+          mins.push(t.data[i].min);
+          maxs.push(t.data[i].max);
+          mids.push((t.data[i].min + t.data[i].max) / 2);
+        }
+        var lo = Math.min.apply(null, mins);
+        var hi = Math.max.apply(null, maxs);
+        var pad = (hi - lo) * 0.15 || 1;
+        lo -= pad;
+        hi += pad;
+
+        function x(i) { return 10 + (i * 580) / (t.data.length - 1); }
+        function y(v) { return 138 - ((v - lo) / (hi - lo)) * 118; }
+
+        var d = '';
+        for (var a = 0; a < t.data.length; a++) {
+          d += (a ? 'L' : 'M') + x(a).toFixed(1) + ' ' + y(t.data[a].max).toFixed(1) + ' ';
+        }
+        for (var b = t.data.length - 1; b >= 0; b--) {
+          d += 'L' + x(b).toFixed(1) + ' ' + y(t.data[b].min).toFixed(1) + ' ';
+        }
+        band.setAttribute('d', d + 'Z');
+
+        var m = '';
+        for (var c = 0; c < mids.length; c++) {
+          m += (c ? 'L' : 'M') + x(c).toFixed(1) + ' ' + y(mids[c]).toFixed(1) + ' ';
+        }
+        mid.setAttribute('d', m);
+
+        svg.setAttribute('class', 'trend-svg is-' + key);
+        svg.setAttribute(
+          'aria-label',
+          t.label + ' min and max band over the last 30 minutes, ' +
+            Math.round(Math.min.apply(null, mins)) + ' to ' + Math.round(Math.max.apply(null, maxs)) + ' ' + t.unit
+        );
+        setText(
+          'trend-caption',
+          t.label + ' \u00b7 min/max band \u00b7 last 30 min \u00b7 ' +
+            Math.round(Math.min.apply(null, mins)) + '\u2013' + Math.round(Math.max.apply(null, maxs)) + ' ' + t.unit
+        );
+      }
+
+      function wireTrend() {
+        var buttons = document.querySelectorAll('[data-trend]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function (event) {
+            var key = event.currentTarget.getAttribute('data-trend');
+            for (var j = 0; j < buttons.length; j++) {
+              buttons[j].setAttribute('aria-pressed', String(buttons[j].getAttribute('data-trend') === key));
+            }
+            renderTrend(key);
+          });
+        }
+        renderTrend('hr');
+      }
+
+      /* ── Infusion pump ────────────────────────────────────── */
+      function renderPump() {
+        setText('pump-rate-2', state.stopped2 ? '0.0' : state.rate2.toFixed(1));
+        setText('pump-vol-2', state.volume2.toFixed(1));
+        setText('pump-status-2', state.stopped2 ? 'STOPPED' : 'INFUSING');
+        setText('rate-readout', state.stopped2 ? '0.0 mL/h' : state.rate2.toFixed(1) + ' mL/h');
+        var row = byId('pump-row-2');
+        if (row) row.classList.toggle('is-stopped', state.stopped2);
+        var down = byId('rate-down');
+        var up = byId('rate-up');
+        if (down) down.disabled = state.stopped2;
+        if (up) up.disabled = state.stopped2;
+      }
+
+      function wirePump() {
+        var down = byId('rate-down');
+        var up = byId('rate-up');
+        if (down) {
+          down.addEventListener('click', function () {
+            state.rate2 = Math.max(0.5, state.rate2 - 0.5);
+            renderPump();
+          });
+        }
+        if (up) {
+          up.addEventListener('click', function () {
+            state.rate2 = Math.min(20, state.rate2 + 0.5);
+            renderPump();
+          });
+        }
+        var stopBtn = byId('stop-btn');
+        var confirmBox = byId('stop-confirm');
+        var confirmBtn = byId('stop-confirm-btn');
+        var cancelBtn = byId('stop-cancel-btn');
+        if (stopBtn && confirmBox) {
+          stopBtn.addEventListener('click', function () {
+            confirmBox.hidden = false;
+            stopBtn.hidden = true;
+          });
+        }
+        if (confirmBtn && confirmBox) {
+          confirmBtn.addEventListener('click', function () {
+            state.stopped2 = true;
+            confirmBox.hidden = true;
+            renderPump();
+            announce('Pump 2 stopped');
+          });
+        }
+        if (cancelBtn && confirmBox && stopBtn) {
+          cancelBtn.addEventListener('click', function () {
+            confirmBox.hidden = true;
+            stopBtn.hidden = false;
+          });
+        }
+        renderPump();
+      }
+
+      function simTick() {
+        if (document.visibilityState !== 'visible') return;
+        state.simMinutes += 5;
+        if (!state.stopped2) {
+          state.volume2 = Math.max(0, state.volume2 - (state.rate2 / 60) * 5);
+        }
+        setText('sim-label', 'SIM +' + state.simMinutes + ' MIN');
+        renderPump();
+      }
+
+      /* ── Clock ────────────────────────────────────────────── */
+      function tickClock() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var ss = String(now.getSeconds()).padStart(2, '0');
+        setText('monitor-clock', hh + ':' + mm + ':' + ss);
+        updateSilenceLabel();
+      }
+
+      /* ── Wiring ───────────────────────────────────────────── */
+      wireSegmented('data-rhythm', setRhythm);
+      wireSegmented('data-speed', setSpeed);
+      wireSegmented('data-gain', setGain);
+      wireLimits();
+      wireLimitHeads();
+      wireAlarmActions();
+      wireTrend();
+      wirePump();
+
+      refreshAllWaves(true);
+      updateNumerics();
+      renderAlarms();
+
+      tickClock();
+      window.setInterval(tickClock, 1000);
+      window.setInterval(simTick, 1000);
+
+      if (!reduceMotion.matches) startLoop();
+
+      if (reduceMotion.addEventListener) {
+        reduceMotion.addEventListener('change', function () {
+          if (reduceMotion.matches) stopLoop();
+          else if (document.visibilityState === 'visible') startLoop();
+        });
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          if (!reduceMotion.matches) startLoop();
+        } else {
+          stopLoop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

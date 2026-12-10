@@ -516,6 +516,27 @@
           "intensity": 0.15
         }
       }
+    },
+    "icu_monitor_ui": {
+      "background": "#06090c",
+      "surface": "#14181c",
+      "border": "#5a6b78",
+      "text": "#f2f6f8",
+      "textMuted": "#a3b1bc",
+      "accent": "#35e06a",
+      "accentAlt": "#38bdf8",
+      "radius": "12px",
+      "fontSans": "Inter, \"Segoe UI\", sans-serif",
+      "fontMono": "\"JetBrains Mono\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "glow": 0.5
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.2
+        }
+      }
     }
   }
 }

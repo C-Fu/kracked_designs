@@ -907,6 +907,39 @@
       "references": [],
       "order": 24,
       "status": "live"
+    },
+    {
+      "id": "icu_monitor_ui",
+      "folder": "icu_monitor_ui",
+      "title": "ICU Patient Monitor",
+      "subtitle": "Bedside multiparameter monitor: ECG, SpO2 and respiration waveforms, large numerics, alarm limits and trends.",
+      "density": "enterprise",
+      "tags": [
+        "medical",
+        "monitor",
+        "waveform",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#06090C",
+        "#14181C",
+        "#35E06A",
+        "#38BDF8"
+      ],
+      "prompt": "Generate a bedside ICU patient monitor as one self-contained HTML page: ECG, SpO2 pleth and respiration waveforms with large numerics, editable alarm limits, an alarm status bar with a silence countdown, a trend graph and an infusion pump panel on a clinical navy surface, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "ICU Patient Monitor",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 25,
+      "status": "live"
     }
   ]
 }
