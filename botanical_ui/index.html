@@ -1567,10 +1567,13 @@
         on($('care-list'), 'change', (event) => {
           const input = event.target.closest('input[data-task-id]');
           if (!input) return;
-          const task = tasks.find((t) => t.id === input.dataset.taskId);
+          const taskId = input.dataset.taskId;
+          const task = tasks.find((t) => t.id === taskId);
           if (task) task.done = input.checked;
           renderCareTasks();
           renderSummary();
+          const next = document.querySelector('#care-list input[data-task-id="' + taskId + '"]');
+          if (next) next.focus();
         });
         on($('calendar-view'), 'click', (event) => {
           const button = event.target.closest('[data-view]');
@@ -1581,8 +1584,11 @@
         on($('calendar-days'), 'click', (event) => {
           const button = event.target.closest('[data-day]');
           if (!button) return;
-          state.selectedDay = parseIso(button.dataset.day);
+          const day = button.dataset.day;
+          state.selectedDay = parseIso(day);
           renderCalendar();
+          const next = document.querySelector('#calendar-days [data-day="' + day + '"]');
+          if (next) next.focus();
         });
         on($('orientation-group'), 'click', (event) => {
           const button = event.target.closest('[data-orientation]');
