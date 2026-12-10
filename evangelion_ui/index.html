@@ -133,7 +133,7 @@
     /* ===================================================================== */
     /* 3. THREE-RAIL GRID                                                     */
     /* ===================================================================== */
-    .grid {
+    .console-grid {
       display: grid;
       grid-template-columns: 280px minmax(0, 1fr) 300px;
       gap: 16px;
@@ -430,13 +430,13 @@
     /* 15. RESPONSIVE                                                        */
     /* ===================================================================== */
     @media (max-width: 1099px) and (min-width: 720px) {
-      .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .console-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
       .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
       .banner-meta { margin-left: 0; }
     }
 
     @media (max-width: 719px) {
-      .grid { display: flex; flex-direction: column; padding: 8px; gap: 8px; }
+      .console-grid { display: flex; flex-direction: column; padding: 8px; gap: 8px; }
       .col { display: contents; }
       .sec-sync { order: 1; }
       .sec-eva { order: 2; }
@@ -502,7 +502,7 @@
     </header>
 
     <!-- ================= MAIN GRID ================= -->
-    <main class="grid">
+    <main class="console-grid">
       <!-- LEFT RAIL -->
       <div class="col col-left">
         <section class="panel sec-magi" data-component="CMP-02 // MAGI_TRIAD" aria-label="MAGI_TRIAD">
