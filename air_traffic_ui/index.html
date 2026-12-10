@@ -97,6 +97,20 @@
       outline-offset: 2px;
     }
     button { font-family: inherit; }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
 
     /* ── Shell ─────────────────────────────────────────────────── */
     .console-shell {
@@ -111,6 +125,12 @@
     }
     @media (min-width: 640px) {
       .console-shell { padding: 16px 20px; }
+    }
+    .console-shell > main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
     }
     .panel {
       position: relative;
@@ -676,6 +696,8 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to console</a>
+
   <div class="console-shell">
 
     <header class="panel sector-bar" data-component="CMP-01 // SECTOR_INFO_BAR" aria-label="SECTOR_INFO_BAR">
@@ -693,6 +715,8 @@
         <span class="chip">FL240–FL410</span>
       </div>
     </header>
+
+    <main id="main">
 
     <div class="main-grid">
 
@@ -890,6 +914,8 @@
       <button class="btn-secondary" type="submit">TRANSMIT</button>
       <p class="cmd-echo" id="command-echo" role="status">READY // ENTER CALLSIGN + FLIGHT LEVEL</p>
     </form>
+
+    </main>
 
   </div>
 

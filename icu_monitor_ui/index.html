@@ -108,6 +108,20 @@
     }
     :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
     button { font-family: inherit; }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
 
     /* ── Shell ─────────────────────────────────────────────────── */
     .monitor-shell {
@@ -122,6 +136,12 @@
     }
     @media (min-width: 640px) {
       .monitor-shell { padding: 16px 20px; }
+    }
+    .monitor-shell > main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
     }
     .panel {
       position: relative;
@@ -611,6 +631,8 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to monitor</a>
+
   <div class="monitor-shell">
 
     <header class="panel patient-header" data-component="CMP-01 // PATIENT_HEADER" aria-label="PATIENT_HEADER">
@@ -626,6 +648,8 @@
       </div>
       <span class="header-clock" id="monitor-clock" aria-hidden="true">--:--:--</span>
     </header>
+
+    <main id="main">
 
     <div class="monitor-grid">
 
@@ -902,6 +926,8 @@
         <button class="btn-secondary" id="ack-btn" type="button">ACKNOWLEDGE</button>
       </div>
     </footer>
+
+    </main>
 
     <p class="visually-hidden" id="announce" role="status" aria-live="polite"></p>
 
