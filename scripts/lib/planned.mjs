@@ -25,8 +25,20 @@ export const PLANNED_SCHEMA_VERSION = 1;
 /** The exact top-level key set. */
 export const PLANNED_FILE_KEYS = Object.freeze(['schemaVersion', 'planned']);
 
-/** The exact row key set - no stored status, ever. */
+/** The exact required row key set - no stored status, ever. */
 export const PLANNED_ROW_KEYS = Object.freeze(['id', 'title', 'subtitle', 'density', 'tags', 'palette', 'order']);
+
+/** Row keys a concept may declare beyond the required seven. */
+export const PLANNED_ROW_OPTIONAL_KEYS = Object.freeze(['components']);
+
+/** The exact row key set the validator allows: required plus optional. */
+const PLANNED_ROW_ALL_KEYS = [...PLANNED_ROW_KEYS, ...PLANNED_ROW_OPTIONAL_KEYS];
+
+/** The frozen empty planned file every renderer defaults to before data is loaded. */
+export const EMPTY_PLANNED_FILE = Object.freeze({
+  schemaVersion: PLANNED_SCHEMA_VERSION,
+  planned: Object.freeze([]),
+});
 
 /** Shelf status values: derived from the manifest, never stored in the file. */
 export const SHELF_STATUSES = Object.freeze(['Planned', 'Seeded', 'Building']);
@@ -87,6 +99,16 @@ function checkString(value, label, field) {
   }
 }
 
+/** An array field: every element a non-empty, control-free string. */
+function checkStringArray(value, label, field) {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item === 'string' && item.length > 0 && !CONTROL_RE.test(item))
+  ) {
+    throw invalid(`${label}: "${field}" must be an array of non-empty strings`);
+  }
+}
+
 /**
  * Validate the planned-themes.json shape: exact key sets, the pinned schema
  * version and per-row field grammars, then duplicate id (PLAN-03) and
@@ -122,7 +144,7 @@ export function validatePlannedShape(plannedFile) {
     }
     const missingRow = PLANNED_ROW_KEYS.filter((key) => !has(row, key));
     const extraRow = Object.keys(row)
-      .filter((key) => !PLANNED_ROW_KEYS.includes(key))
+      .filter((key) => !PLANNED_ROW_ALL_KEYS.includes(key))
       .sort();
     if (missingRow.length > 0 || extraRow.length > 0) {
       throw invalid(`${label}: missing [${missingRow.join(', ')}] extra [${extraRow.join(', ')}]`);
@@ -135,12 +157,8 @@ export function validatePlannedShape(plannedFile) {
         `${label}: "density" must be one of ${DENSITIES.join('|')} (got ${JSON.stringify(row.density)})`,
       );
     }
-    if (
-      !Array.isArray(row.tags) ||
-      !row.tags.every((tag) => typeof tag === 'string' && tag.length > 0 && !CONTROL_RE.test(tag))
-    ) {
-      throw invalid(`${label}: "tags" must be an array of non-empty strings`);
-    }
+    checkStringArray(row.tags, label, 'tags');
+    if (has(row, 'components')) checkStringArray(row.components, label, 'components');
     if (
       !Array.isArray(row.palette) ||
       row.palette.length < 1 ||
@@ -253,6 +271,7 @@ export function plannedEntries(manifest, plannedFile) {
       density: row.density,
       tags: [...row.tags],
       palette: [...row.palette],
+      components: Array.isArray(row.components) ? [...row.components] : [],
       order: row.order,
       status: 'Planned',
       source: 'planned',
@@ -271,6 +290,7 @@ export function plannedEntries(manifest, plannedFile) {
       density: entry.density,
       tags: Array.isArray(entry.tags) ? [...entry.tags] : [],
       palette: Array.isArray(entry.palette) ? [...entry.palette] : [],
+      components: [],
       order: entry.order,
       status: entry.status === 'seed' ? 'Seeded' : 'Building',
       source: 'manifest',

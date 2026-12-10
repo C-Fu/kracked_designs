@@ -7,8 +7,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  EMPTY_PLANNED_FILE,
   PLANNED_CODES,
   PLANNED_ROW_KEYS,
+  PLANNED_ROW_OPTIONAL_KEYS,
   SHELF_STATUSES,
   PlannedError,
   loadPlanned,
@@ -80,6 +82,19 @@ test('PLANNED_CODES pins the five named failures', () => {
 test('SHELF_STATUSES is the derived status vocabulary in display order', () => {
   assert.deepEqual([...SHELF_STATUSES], ['Planned', 'Seeded', 'Building']);
   assert.ok(Object.isFrozen(SHELF_STATUSES));
+});
+
+test('PLANNED_ROW_OPTIONAL_KEYS is the frozen optional set beside the required seven', () => {
+  assert.deepEqual([...PLANNED_ROW_OPTIONAL_KEYS], ['components']);
+  assert.ok(Object.isFrozen(PLANNED_ROW_OPTIONAL_KEYS));
+  assert.ok(!PLANNED_ROW_KEYS.includes('components'));
+});
+
+test('EMPTY_PLANNED_FILE is deeply frozen and needs no special-casing', () => {
+  assert.ok(Object.isFrozen(EMPTY_PLANNED_FILE));
+  assert.ok(Object.isFrozen(EMPTY_PLANNED_FILE.planned));
+  assert.equal(validatePlannedShape(EMPTY_PLANNED_FILE), true);
+  assert.deepEqual(plannedEntries(manifestWith(), EMPTY_PLANNED_FILE), []);
 });
 
 test('validatePlannedShape rejects null, arrays and non-objects', () => {
@@ -166,6 +181,28 @@ test('validatePlannedShape rejects tags that are not arrays of non-empty strings
   for (const tags of ['naval', ['naval', ''], ['naval', 7], null]) {
     assert.throws(() => validatePlannedShape(plannedFile(row({ tags }))), throwsWith(PLANNED_CODES.invalidData, 'tags'));
   }
+});
+
+test('validatePlannedShape accepts optional components: absent, empty or a string array', () => {
+  assert.equal(validatePlannedShape(plannedFile(row())), true);
+  assert.equal(validatePlannedShape(plannedFile(row({ components: [] }))), true);
+  assert.equal(validatePlannedShape(plannedFile(row({ components: ['A_B', 'C_D'] }))), true);
+});
+
+test('validatePlannedShape rejects malformed components as PLAN-01 naming the field', () => {
+  for (const components of ['x', [1], [''], ['a\u0000b'], null, {}]) {
+    assert.throws(
+      () => validatePlannedShape(plannedFile(row({ components }))),
+      throwsWith(PLANNED_CODES.invalidData, 'planned\\[0\\]', 'components'),
+    );
+  }
+});
+
+test('validatePlannedShape still rejects an unknown key beside valid components', () => {
+  assert.throws(
+    () => validatePlannedShape(plannedFile(row({ components: ['A'], extra: 1 }))),
+    throwsWith(PLANNED_CODES.invalidData, 'extra'),
+  );
 });
 
 test('validatePlannedShape requires 1-6 hex palette entries', () => {
@@ -326,6 +363,7 @@ test('plannedEntries returns fresh items with exactly the shelf fields', () => {
   const file = plannedFile(row({ id: 'a_ui', tags: ['x'], palette: ['#000000'] }));
   const items = plannedEntries(manifestWith(), file);
   assert.deepEqual(Object.keys(items[0]).sort(), [
+    'components',
     'density',
     'id',
     'order',
@@ -340,6 +378,24 @@ test('plannedEntries returns fresh items with exactly the shelf fields', () => {
   assert.notEqual(items[0].palette, file.planned[0].palette);
   items[0].tags.push('mutated');
   assert.deepEqual(file.planned[0].tags, ['x']);
+});
+
+test('plannedEntries copies row components and gives manifest-sourced items an empty list', () => {
+  const manifest = manifestWith(entry());
+  const file = plannedFile(
+    row({ id: 'a_ui', components: ['A_B', 'C_D'] }),
+    row({ id: 'b_ui', order: 2 }),
+  );
+  const items = plannedEntries(manifest, file);
+  const a = items.find((item) => item.id === 'a_ui');
+  const b = items.find((item) => item.id === 'b_ui');
+  const seed = items.find((item) => item.id === 'seed_ui');
+  assert.deepEqual(a.components, ['A_B', 'C_D']);
+  assert.notEqual(a.components, file.planned[0].components);
+  a.components.push('MUTATED');
+  assert.deepEqual(file.planned[0].components, ['A_B', 'C_D']);
+  assert.deepEqual(b.components, []);
+  assert.deepEqual(seed.components, []);
 });
 
 test('plannedEntries breaks a cross-source order tie by id, deterministically', () => {
@@ -389,6 +445,17 @@ test('no planned row stores a status and the raw file is BOM-free LF ending in o
   assert.ok(!raw.includes('\r'));
   assert.ok(raw.endsWith('\n') && !raw.endsWith('\n\n'));
   assert.notEqual(raw.charCodeAt(0), 0xfeff);
+});
+
+test('every shipped planned row declares a real component inventory', async () => {
+  const file = await loadPlanned(root);
+  for (const r of file.planned) {
+    assert.ok(Array.isArray(r.components), `${r.id} has no components array`);
+    assert.ok(r.components.length >= 2, `${r.id} declares ${r.components.length} components`);
+    for (const name of r.components) {
+      assert.match(name, /^[A-Z][A-Z0-9_]*$/, `${r.id}: ${JSON.stringify(name)}`);
+    }
+  }
 });
 
 test('validatePlannedFile passes on the shipped file and the shipped manifest', async () => {

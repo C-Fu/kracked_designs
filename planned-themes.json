@@ -17,6 +17,12 @@
         "#35FF9E",
         "#FFB000"
       ],
+      "components": [
+        "SONAR_WATERFALL",
+        "BEARING_SCOPE",
+        "CONTACT_TRACK_TABLE",
+        "ALERT_ANNUNCIATOR"
+      ],
       "order": 1
     },
     {
@@ -34,6 +40,12 @@
         "#1B2733",
         "#4FC3F7",
         "#FF5A36"
+      ],
+      "components": [
+        "MISSION_CLOCK",
+        "GROUND_TRACK_DISPLAY",
+        "GO_NO_GO_POLL",
+        "CAUTION_WARNING_PANEL"
       ],
       "order": 2
     },
@@ -53,6 +65,14 @@
         "#7CFF6B",
         "#FFB300"
       ],
+      "components": [
+        "REACTOR_CORE_MAP",
+        "POWER_OUTPUT_GAUGE",
+        "CONTROL_ROD_BANKS",
+        "SCRAM_PANEL",
+        "ANNUNCIATOR_MATRIX",
+        "STRIP_CHART_RECORDER"
+      ],
       "order": 3
     },
     {
@@ -70,6 +90,13 @@
         "#0A1A14",
         "#59FFA0",
         "#FFC24B"
+      ],
+      "components": [
+        "RADAR_SCOPE",
+        "DATA_BLOCK_TAGS",
+        "FLIGHT_STRIP_BAY",
+        "CONFLICT_ALERT_PANEL",
+        "COMMAND_INPUT"
       ],
       "order": 4
     },
@@ -89,6 +116,13 @@
         "#2BD96B",
         "#FF4D4D",
         "#FFB000"
+      ],
+      "components": [
+        "TICKER_TAPE",
+        "PRICE_CHART",
+        "ORDER_BOOK",
+        "POSITIONS_BLOTTER",
+        "COMMAND_LINE"
       ],
       "order": 5
     },
@@ -110,6 +144,14 @@
         "#FACC15",
         "#FF3B30"
       ],
+      "components": [
+        "ECG_WAVEFORM",
+        "SPO2_PLETH_WAVEFORM",
+        "RESPIRATION_WAVEFORM",
+        "VITAL_NUMERICS",
+        "ALARM_LIMITS_PANEL",
+        "ALARM_STATUS_BAR"
+      ],
       "order": 6
     },
     {
@@ -127,6 +169,13 @@
         "#1A1A1A",
         "#E8542F",
         "#F5A623"
+      ],
+      "components": [
+        "OSCILLATOR_BANK",
+        "FILTER_SECTION",
+        "ADSR_ENVELOPES",
+        "PATCH_BAY",
+        "OUTPUT_SCOPE"
       ],
       "order": 7
     },
@@ -146,6 +195,13 @@
         "#FF5A36",
         "#F7C948"
       ],
+      "components": [
+        "STEP_SEQUENCER_GRID",
+        "TRANSPORT_BAR",
+        "INSTRUMENT_MIXER",
+        "SOUND_EDITOR",
+        "VOICE_PADS"
+      ],
       "order": 8
     },
     {
@@ -163,6 +219,13 @@
         "#2B2118",
         "#B08D57",
         "#1F3A34"
+      ],
+      "components": [
+        "WATCH_FACE_HERO",
+        "MOVEMENT_EXPLODED_VIEW",
+        "CALIBER_SPEC_SHEET",
+        "SERVICE_TICKET_FORM",
+        "TIMING_REGULATION"
       ],
       "order": 9
     },
@@ -182,6 +245,14 @@
         "#C96F4A",
         "#7A8B63"
       ],
+      "components": [
+        "MENU_BOARD",
+        "DRINK_CARD",
+        "CUSTOMIZATION_SHEET",
+        "ORDER_TICKET",
+        "ORDER_STATUS_TRACKER",
+        "LOYALTY_STRIP"
+      ],
       "order": 10
     },
     {
@@ -199,6 +270,13 @@
         "#4A1F24",
         "#2F4A3A",
         "#C7A76A"
+      ],
+      "components": [
+        "STAFF_PICK_HERO",
+        "BOOK_GRID",
+        "GENRE_SHELF_NAV",
+        "BOOK_DETAIL_PANEL",
+        "BASKET"
       ],
       "order": 11
     },
@@ -218,6 +296,13 @@
         "#B4654A",
         "#9CAF88"
       ],
+      "components": [
+        "PLANT_COLLECTION_GRID",
+        "PLANT_DETAIL",
+        "CARE_TASKS",
+        "WATERING_CALENDAR",
+        "PROPAGATION_TRACKER"
+      ],
       "order": 12
     },
     {
@@ -235,6 +320,14 @@
         "#000000",
         "#A8A8A8",
         "#3F48CC"
+      ],
+      "components": [
+        "MENU_BAR",
+        "DESKTOP_ICONS",
+        "WINDOW_CHROME",
+        "DIALOG_BOX",
+        "FINDER_WINDOW",
+        "ALERT_PANEL"
       ],
       "order": 13
     },
@@ -254,6 +347,14 @@
         "#FF6E1E",
         "#41BB42"
       ],
+      "components": [
+        "ALERT_BANNER",
+        "MAGI_TRIAD",
+        "SYNC_RATIO_GAUGE",
+        "EVA_STATUS_PANEL",
+        "UMBILICAL_POWER_TIMER",
+        "TARGET_MAP"
+      ],
       "order": 14
     },
     {
@@ -272,6 +373,14 @@
         "#7A4B2A",
         "#2F5D5A"
       ],
+      "components": [
+        "GAUGE_CLUSTER",
+        "LEVER_BANK",
+        "GEAR_MECHANISM",
+        "CHRONOMETER",
+        "PIPE_NETWORK",
+        "TELEGRAPH_KEY"
+      ],
       "order": 15
     },
     {
@@ -289,6 +398,14 @@
         "#F2E8D5",
         "#C9A227",
         "#1F3D2B"
+      ],
+      "components": [
+        "DECO_HERO",
+        "SECTION_NAV",
+        "EDITORIAL_GRID",
+        "ARTICLE_CARD",
+        "PULL_QUOTE",
+        "ORNAMENT_SET"
       ],
       "order": 16
     }
