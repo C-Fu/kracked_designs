@@ -900,6 +900,7 @@
       function ticketRow(line) {
         const item = document.createElement('li');
         item.className = 'ticket-row';
+        item.dataset.lineKey = line.key;
 
         const main = document.createElement('div');
         main.className = 'row-main';
@@ -922,7 +923,7 @@
         minus.addEventListener('click', () => {
           if (line.qty > 1) {
             line.qty -= 1;
-            renderTicket();
+            syncRow();
           } else {
             removeLine(line);
           }
@@ -939,12 +940,18 @@
         plus.setAttribute('aria-label', 'Add one more ' + line.drink);
         plus.addEventListener('click', () => {
           line.qty += 1;
-          renderTicket();
+          syncRow();
         });
 
         const lineTotal = document.createElement('span');
         lineTotal.className = 't-label tnum w600';
         lineTotal.textContent = money(line.unit * line.qty);
+
+        function syncRow() {
+          qty.textContent = String(line.qty);
+          lineTotal.textContent = money(line.unit * line.qty);
+          renderTotals();
+        }
 
         const remove = document.createElement('button');
         remove.type = 'button';
@@ -966,21 +973,28 @@
         byId('undo-text').textContent = line.drink + ' removed.';
         byId('undo-row').hidden = false;
         renderTicket();
+        byId('undo-btn').focus();
       }
 
       byId('undo-btn').addEventListener('click', () => {
         if (!lastRemoved) return;
+        const restoredKey = lastRemoved.line.key;
         lines.splice(lastRemoved.index, 0, lastRemoved.line);
         lastRemoved = null;
         byId('undo-row').hidden = true;
         renderTicket();
+        const restored = byId('ticket-list').querySelector('[data-line-key="' + restoredKey + '"] .qty-btn');
+        if (restored) restored.focus();
       });
 
       function renderTicket() {
         const list = byId('ticket-list');
         list.textContent = '';
         for (const line of lines) list.appendChild(ticketRow(line));
+        renderTotals();
+      }
 
+      function renderTotals() {
         const count = lines.reduce((sum, line) => sum + line.qty, 0);
         const subtotal = lines.reduce((sum, line) => sum + line.unit * line.qty, 0);
         const tax = Math.round(subtotal * 0.0825 * 100) / 100;
