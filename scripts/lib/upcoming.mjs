@@ -10,9 +10,19 @@
  * inputs -> same bytes, LF only.
  */
 
-import { esc } from './html.mjs';
+import { esc, GENERATED_MARK } from './html.mjs';
 import { plannedEntries } from './planned.mjs';
-import { liveThemeMockups } from './themes.mjs';
+import { liveThemeMockups, renderPageThemeCss } from './themes.mjs';
+import {
+  READER_CSS,
+  READER_CORE_JS,
+  README_ROUTE_JS,
+  inlineScript,
+  readmeAnchorAttrs,
+  readmeTemplateEntries,
+  renderReaderShell,
+  renderTemplateStore,
+} from './reader.mjs';
 
 /**
  * Every `.shelf-*` rule, shared by both surfaces (40-UI-SPEC Reference
@@ -214,4 +224,73 @@ export function renderShelf(model, opts = {}) {
           .join('')}</ul>`;
 
   return [head, meter, strip, legend, grid].filter((block) => block !== '').join('\n');
+}
+
+/**
+ * Page-shell CSS for upcoming.html: tokens only, page-local rules only. The
+ * shelf rules come from SHELF_CSS; the drawer styles from READER_CSS.
+ */
+const PAGE_CSS = `*{box-sizing:border-box}
+body{margin:0;background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);line-height:1.5}
+a{color:var(--kd-accent)}
+a:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:4px}
+.page{max-width:1180px;margin:0 auto;padding:24px 24px 48px}
+h1{font-size:32px;font-weight:600;line-height:1.2;margin:16px 0 8px;overflow-wrap:break-word}
+.subtitle{font-size:16px;line-height:1.5;color:var(--kd-text-muted);margin:0 0 16px;overflow-wrap:break-word}
+.page-foot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:32px 0 0;font-size:14px;line-height:1.5}
+@media (max-width:640px){.page{padding:16px 16px 48px}}`;
+
+/**
+ * Render the full upcoming.html page: the detailed shelf, plus the README
+ * reader when - and only when - a Seeded card exists (its reference link is
+ * the only markdown link on the page). Keyless: always the default theme.
+ */
+export function renderUpcomingPage(manifest, plannedFile, themeFile, readmes = {}) {
+  const model = shelfModel(manifest, plannedFile);
+  const effectCss = renderPageThemeCss(themeFile);
+  const hasSeeded = model.items.some((item) => item.status === 'Seeded');
+  const entries = hasSeeded
+    ? readmeTemplateEntries(['references'], readmes, {
+        linkBaseFor: () => 'references',
+        rawFor: () => 'references/INDEX.md',
+      })
+    : [];
+  const baked = new Set(entries.map((e) => e.key));
+  const referenceAttrs = readmeAnchorAttrs('references', '', baked);
+  const readerRegion =
+    entries.length > 0
+      ? `${renderTemplateStore(entries)}
+${renderReaderShell()}
+${inlineScript(READER_CORE_JS, README_ROUTE_JS)}`
+      : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upcoming themes — kracked_designs</title>
+<meta name="description" content="The Upcoming shelf: planned, seeded and building themes for kracked_designs, with palettes, tags and planned components.">
+<!-- ${GENERATED_MARK} from planned-themes.json and mockups.json. Edit the data, not this file. -->
+<style>
+${PAGE_CSS}
+${effectCss ? `${effectCss}\n` : ''}${SHELF_CSS}
+${READER_CSS}
+</style>
+</head>
+<body>
+<main class="page">
+<p><a class="back" href="index.html"><span aria-hidden="true">&#8592;</span> Back to catalogue</a></p>
+<header>
+<h1 id="upcoming-heading">Upcoming themes</h1>
+<p class="subtitle">Every concept queued for the catalogue, with its palette, tags and planned components. Status follows the manifest - there are no dates here.</p>
+</header>
+<section class="shelf" aria-labelledby="upcoming-heading">
+${renderShelf(model, { detailed: true, referenceAttrs })}
+</section>
+<footer class="page-foot"><a href="index.html"><span aria-hidden="true">&#8592;</span> Back to catalogue</a><span aria-hidden="true">·</span><a href="planned-themes.json">planned-themes.json <span aria-hidden="true">&#8599;</span></a></footer>
+</main>
+${readerRegion}
+</body>
+</html>
+`;
 }

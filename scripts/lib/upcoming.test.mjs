@@ -1,8 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { SHELF_CSS, renderShelf, shelfModel } from './upcoming.mjs';
-import { EMPTY_PLANNED_FILE } from './planned.mjs';
+import { SHELF_CSS, renderShelf, renderUpcomingPage, shelfModel } from './upcoming.mjs';
+import { EMPTY_PLANNED_FILE, loadPlanned } from './planned.mjs';
+import { loadThemes } from './themes.mjs';
+import { GENERATED_MARK } from './html.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const countOf = (haystack, needle) => haystack.split(needle).length - 1;
+
+// The real shelf surfaces and the real default theme, read once.
+const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
+const realPlanned = await loadPlanned(root);
+const realThemeFile = await loadThemes(root);
 
 /** Minimal valid planned row, overridable per test. */
 function row(overrides = {}) {
@@ -304,4 +317,64 @@ test('rendering is deterministic and LF-only', () => {
   const second = renderShelf(model, { detailed: true, referenceAttrs: ' data-readme="references"' });
   assert.equal(first, second);
   assert.ok(!first.includes('\r'));
+});
+
+/* --------------------------------------------------------------------------
+ * The upcoming.html page shell.
+ * ------------------------------------------------------------------------ */
+
+const CORPUS = { references: '# Reference index\n\nSome documentation.\n' };
+
+test('upcoming page: generated mark in the head, keyless theme block, one h1 and the exact subtitle', () => {
+  const html = renderUpcomingPage(MANIFEST, PLANNED, realThemeFile, {});
+  const mark = html.indexOf(GENERATED_MARK);
+  assert.ok(mark >= 0 && mark < 2048, 'GENERATED_MARK inside the first 2048 chars');
+  assert.ok(html.includes(':root {'), 'the keyless default theme block');
+  assert.ok(!html.includes('data-theme'), 'never a keyed theme selector');
+  assert.equal(countOf(html, '<h1'), 1, 'exactly one h1');
+  assert.ok(html.includes('<h1 id="upcoming-heading">Upcoming themes</h1>'));
+  assert.ok(
+    html.includes(
+      '<p class="subtitle">Every concept queued for the catalogue, with its palette, tags and planned components. Status follows the manifest - there are no dates here.</p>',
+    ),
+    'exact subtitle',
+  );
+});
+
+test('upcoming page: every real shelf item id appears exactly once', () => {
+  const html = renderUpcomingPage(realManifest, realPlanned, realThemeFile, {});
+  const model = shelfModel(realManifest, realPlanned);
+  assert.ok(model.items.length > 0);
+  for (const item of model.items) {
+    assert.equal(countOf(html, `id="${item.id}"`), 1, `one anchor target per item: ${item.id}`);
+  }
+  assert.equal(countOf(html, 'class="shelf-card shelf-card-detailed"'), model.items.length);
+});
+
+test('upcoming page: the reader is composed only when a Seeded card exists', () => {
+  const withSeed = renderUpcomingPage(MANIFEST, PLANNED, realThemeFile, CORPUS);
+  assert.equal(countOf(withSeed, '<template data-readme='), 1, 'one baked template');
+  assert.equal(countOf(withSeed, '<script>'), 1, 'one classic script');
+  assert.ok(withSeed.includes('data-readme="references"'));
+
+  const noSeed = renderUpcomingPage(manifestWith(entry()), EMPTY_PLANNED_FILE, realThemeFile, CORPUS);
+  assert.equal(countOf(noSeed, '<template data-readme='), 0, 'no Seeded card, no template');
+  assert.equal(countOf(noSeed, '<script>'), 0, 'no Seeded card, no script');
+  assert.ok(!noSeed.includes('<dialog'));
+});
+
+test('upcoming page: the Seeded reference link points at the real file without a corpus', () => {
+  const html = renderUpcomingPage(MANIFEST, PLANNED, realThemeFile);
+  assert.ok(html.includes('<a class="shelf-ref" href="references/INDEX.md">Reference index'));
+  assert.ok(!html.includes('data-readme="references"'), 'no reader attributes without a baked corpus');
+});
+
+test('upcoming page: no grid hooks, no bare card token, LF only, deterministic', () => {
+  const first = renderUpcomingPage(MANIFEST, PLANNED, realThemeFile, CORPUS);
+  const second = renderUpcomingPage(MANIFEST, PLANNED, realThemeFile, CORPUS);
+  assert.equal(first, second);
+  assert.ok(!first.includes('\r'), 'LF only');
+  assert.ok(!first.includes('class="card"'), 'never the root card token');
+  assert.ok(!first.includes('data-folder'));
+  assert.ok(!first.includes('data-density'));
 });

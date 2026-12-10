@@ -22,6 +22,7 @@ import { checkArtifacts, expectedArtifacts, writeArtifacts } from './lib/artifac
 import { buildComponentIndex, loadComponentCorpus } from './lib/components.mjs';
 import { loadReadmeCorpus } from './lib/reader.mjs';
 import { loadThemes } from './lib/themes.mjs';
+import { loadPlanned, validatePlannedFile } from './lib/planned.mjs';
 import { loadReferenceAssets } from './lib/references.mjs';
 import {
   UsageError,
@@ -200,8 +201,10 @@ async function main() {
     const componentsIndex = buildComponentIndex(manifest, corpus);
     const readmes = await loadReadmeCorpus(root, manifest, corpus.readmeTexts);
     const themeFile = await loadThemes(root);
+    const plannedFile = await loadPlanned(root);
+    validatePlannedFile(plannedFile, manifest);
     const referenceAssets = await loadReferenceAssets(root, manifest);
-    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile, referenceAssets);
+    const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile, referenceAssets, plannedFile);
 
     if (values.check) {
       const findings = await checkArtifacts(root, artifacts, manifest);

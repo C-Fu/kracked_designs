@@ -22,16 +22,19 @@ import { renderCatalogueJson } from './catalogue.mjs';
 import { renderVariantsPage } from './variants.mjs';
 import { renderComponentsHtml, renderComponentsJson } from './components.mjs';
 import { renderThemePreview } from './theme-preview.mjs';
+import { renderUpcomingPage } from './upcoming.mjs';
+import { EMPTY_PLANNED_FILE } from './planned.mjs';
 
 // Root file names the generator owns, present and anticipated (A2): the
-// components.* names join the expected set in Phase 7 and the theme-preview
-// page joins in Phase 18 without scan changes.
-const ROOT_GENERATED_NAMES = new Set([
+// components.* names join the expected set in Phase 7, the theme-preview page
+// in Phase 18 and the Upcoming page in Phase 40, without scan changes.
+export const ROOT_GENERATED_NAMES = new Set([
   'index.html',
   'catalogue.json',
   'components.json',
   'components.html',
   'theme-preview.html',
+  'upcoming.html',
 ]);
 
 function catalogueRender(manifest, componentsIndex) {
@@ -58,16 +61,17 @@ function componentsRender(componentsIndex, kind, readmes, themeFile) {
  * loadThemes result; the theme-preview render closure reads it lazily so the
  * path list survives a missing file, exactly like `componentsIndex`.
  */
-export function expectedArtifacts(manifest, componentsIndex, readmes = {}, themeFile, referenceAssets = {}) {
+export function expectedArtifacts(manifest, componentsIndex, readmes = {}, themeFile, referenceAssets = {}, plannedFile = EMPTY_PLANNED_FILE) {
   const themes = [...manifest.mockups]
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
   return [
-    { path: 'index.html', render: (m) => renderCatalogue(m, readmes, themeFile) },
+    { path: 'index.html', render: (m) => renderCatalogue(m, readmes, themeFile, plannedFile) },
     { path: 'catalogue.json', render: (m) => catalogueRender(m, componentsIndex) },
     { path: 'components.json', render: () => componentsRender(componentsIndex, 'json') },
     { path: 'components.html', render: () => componentsRender(componentsIndex, 'html', readmes, themeFile) },
     { path: 'theme-preview.html', render: (m) => renderThemePreview(m, themeFile) },
+    { path: 'upcoming.html', render: (m) => renderUpcomingPage(m, plannedFile, themeFile, readmes) },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
       render: (m) => renderVariantsPage(m, entry, readmes, referenceAssets, themeFile),
