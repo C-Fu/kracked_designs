@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 23,
-    "live": 23,
+    "entries": 24,
+    "live": 24,
     "seeds": 0,
-    "pages": 27,
-    "componentCount": 260
+    "pages": 28,
+    "componentCount": 269
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -919,6 +919,43 @@
           "default": true,
           "url": "submarine_sonar_ui/index.html",
           "previewUrl": "index.html#/submarine_sonar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "air_traffic_ui",
+      "folder": "air_traffic_ui",
+      "title": "En-Route ATC Radar Scope",
+      "subtitle": "En-route controller workstation: radar scope with data blocks, paper flight strips, conflict alerts and Zulu clock.",
+      "density": "enterprise",
+      "tags": [
+        "aviation",
+        "radar",
+        "atc",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#04090B",
+        "#0A1A14",
+        "#59FFA0",
+        "#FFC24B"
+      ],
+      "prompt": "Generate an en-route air traffic control radar scope as one self-contained HTML page: a phosphor-green sweeping scope with aircraft targets and leader lines, paper flight strips, an amber conflict alert panel, departure and arrival lists, a weather overlay toggle and a Zulu clock, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "air_traffic_ui/index.html",
+      "previewUrl": "index.html#/air_traffic_ui/index.html",
+      "readme": "air_traffic_ui/README.md",
+      "themePage": "air_traffic_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "En-Route ATC Radar Scope",
+          "variant": "default",
+          "default": true,
+          "url": "air_traffic_ui/index.html",
+          "previewUrl": "index.html#/air_traffic_ui/index.html"
         }
       ]
     }

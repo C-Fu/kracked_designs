@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 23,
-    "components": 260,
-    "readmeEntries": 250,
-    "htmlHooks": 37,
-    "matched": 27,
+    "themes": 24,
+    "components": 269,
+    "readmeEntries": 259,
+    "htmlHooks": 46,
+    "matched": 36,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -190,6 +190,14 @@
         "ambiguous": 0
       },
       "submarine_sonar_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "air_traffic_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -5026,6 +5034,204 @@
         {
           "kind": "html",
           "file": "submarine_sonar_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-01",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // SECTOR_INFO_BAR"
+      },
+      "name": "Sector info bar",
+      "description": "Full-width header strip: the ticking Zulu clock and static date line, sector id and the traffic / runway / flight-level chips.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-02",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // RADAR_SCOPE"
+      },
+      "name": "Radar scope",
+      "description": "SVG scope well with range rings, sector boundary, waypoints, a coastline hint, a rotating sweep and focusable target buttons with leader lines and data blocks. Targets and strips share one selection; the sweep and drift pause when the document is hidden or motion is reduced.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-03",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // DATA_BLOCK_TAGS"
+      },
+      "name": "Data block tags",
+      "description": "Detail card for the selected track: callsign, type, altitude, ground speed, heading and squawk.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-04",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // FLIGHT_STRIP_BAY"
+      },
+      "name": "Flight strip bay",
+      "description": "Paper strip cards in arrival and overflight bays, each selectable with `aria-pressed`; a two-step drop-track control with inline confirmation sits below the bay.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-05",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // CONFLICT_ALERT_PANEL"
+      },
+      "name": "Conflict alert panel",
+      "description": "Predicted pair with a computed separation readout, the single primary `RESOLVE CONFLICT` action and a running event log.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-06",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // FREQUENCY_PANEL"
+      },
+      "name": "Frequency panel",
+      "description": "VHF frequency keys with pressed state, a transmit toggle and the selected track's squawk.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-07",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // DEPARTURE_ARRIVAL_LISTS"
+      },
+      "name": "Departure arrival lists",
+      "description": "Departures and arrivals tables; a callsign button links the row back to its strip and scope target.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-08",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // WEATHER_OVERLAY_TOGGLE"
+      },
+      "name": "Weather overlay toggle",
+      "description": "Scope-header toggle that shows and hides the hatched weather cells.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "air_traffic_ui#CMP-09",
+      "folder": "air_traffic_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // COMMAND_INPUT"
+      },
+      "name": "Command input",
+      "description": "Clearance command line (`AA123 FL350`) with an OK / error echo, a labelled input and `aria-describedby` feedback text.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "air_traffic_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "air_traffic_ui/index.html"
         }
       ]
     }

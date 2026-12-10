@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>En-Route ATC // Radar Scope</title>
+  <meta name="description" content="En-route air traffic control radar scope console: phosphor-green sweeping scope with aircraft targets, paper flight strips, an amber conflict alert panel, departure and arrival lists, a weather overlay toggle and a Zulu clock." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Segoe UI"', 'sans-serif'],
+            mono: ['"Share Tech Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            scope: '#04090B',
+            panel: '#0A1A14',
+            phosphor: '#59FFA0',
+            amber: '#FFC24B',
+            line: '#2E6B52',
+            muted: '#8FB3A3',
+            ink: '#E6FFF2',
+            paper: '#E8E4D8',
+            paperink: '#1B1B16',
+            alert: '#FF6B6B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      /* The 10-token theme palette (themes.json contract). */
+      --kd-background: #04090B;
+      --kd-surface: #0A1A14;
+      --kd-border: #2E6B52;
+      --kd-text: #E6FFF2;
+      --kd-text-muted: #8FB3A3;
+      --kd-accent: #59FFA0;
+      --kd-accent-alt: #FFC24B;
+      --kd-radius: 2px;
+      --kd-font-sans: 'Inter', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'Share Tech Mono', Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --paper: #E8E4D8;
+      --paper-ink: #1B1B16;
+      --alert-red: #FF6B6B;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Faint CRT scanlines over the whole console; pointer-transparent. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+      opacity: 0.5;
+    }
+    .mono { font-family: var(--kd-font-mono); }
+    .num { font-variant-numeric: tabular-nums; }
+    .micro {
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible {
+      outline: 2px solid var(--kd-accent-alt);
+      outline-offset: 2px;
+    }
+    button { font-family: inherit; }
+
+    /* ── Shell ─────────────────────────────────────────────────── */
+    .console-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .console-shell { padding: 16px 20px; }
+    }
+    .panel {
+      position: relative;
+      min-width: 0;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 8px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .panel-hint { color: var(--kd-text-muted); }
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      color: var(--kd-accent);
+      white-space: nowrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+    }
+    .chip b { color: var(--kd-text); font-weight: 600; }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn-primary,
+    .btn-secondary {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border: 1px solid var(--kd-accent);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      box-shadow: 0 0 10px rgba(89, 255, 160, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) { background: #7DFFB8; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      border: 1px solid var(--kd-border);
+      background: rgba(4, 9, 11, 0.55);
+      color: var(--kd-text);
+    }
+    .btn-secondary:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn-secondary[aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      background: rgba(255, 194, 75, 0.08);
+      color: var(--kd-accent-alt);
+    }
+    .btn-danger { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .btn-danger-solid {
+      border-color: var(--alert-red);
+      background: rgba(255, 107, 107, 0.16);
+      color: var(--alert-red);
+      box-shadow: none;
+    }
+    .btn-danger-solid:hover { background: rgba(255, 107, 107, 0.26); }
+
+    /* ── Sector info bar ──────────────────────────────────────── */
+    .sector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .sector-id { min-width: 0; }
+    .sector-id h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+    }
+    .sector-sub { margin: 2px 0 0; color: var(--kd-text-muted); }
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 0;
+    }
+    .clock-display {
+      font-family: var(--kd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      line-height: 1.2;
+      color: var(--kd-accent);
+      letter-spacing: 0.04em;
+    }
+    .clock-date { color: var(--kd-text-muted); }
+    .sector-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    @media (max-width: 639px) {
+      .sector-bar { flex-direction: column; align-items: stretch; }
+      .clock-block { align-items: flex-start; }
+    }
+
+    /* ── Main split ───────────────────────────────────────────── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+        align-items: start;
+      }
+    }
+    .right-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+    .right-rail > * { min-width: 0; }
+    .strip-panel { grid-column: 1 / -1; }
+    @media (min-width: 1024px) {
+      .right-rail { grid-template-columns: minmax(0, 1fr); }
+      .strip-panel { grid-column: auto; }
+    }
+    @media (max-width: 639px) {
+      .right-rail { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ── Scope ────────────────────────────────────────────────── */
+    .scope-panel { padding: 8px; }
+    .scope-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .scope-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 220px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    @media (min-width: 640px) {
+      .scope-wrap { aspect-ratio: 3 / 2; }
+    }
+    .scope {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .scope-rings circle {
+      fill: none;
+      stroke: rgba(46, 107, 82, 0.55);
+      stroke-width: 1;
+    }
+    .svg-label {
+      fill: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+    .sector-boundary {
+      fill: none;
+      stroke: var(--kd-border);
+      stroke-width: 1;
+      stroke-dasharray: 6 6;
+      opacity: 0.8;
+    }
+    .coastline {
+      fill: none;
+      stroke: rgba(46, 107, 82, 0.7);
+      stroke-width: 1.5;
+    }
+    .waypoint line { stroke: var(--kd-text-muted); stroke-width: 1; opacity: 0.8; }
+    .weather-cells { display: none; }
+    .weather-cells.is-on { display: inline; }
+    .sweep {
+      transform-origin: 300px 225px;
+      transform-box: view-box;
+      animation: sweep-rotate 8s linear infinite;
+    }
+    .bearing-line {
+      display: none;
+      stroke: var(--kd-accent);
+      stroke-width: 1.5;
+      opacity: 0.7;
+    }
+    @keyframes sweep-rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Targets ──────────────────────────────────────────────── */
+    .target-layer { position: absolute; inset: 0; }
+    .target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .target-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--kd-accent);
+      transform: rotate(45deg);
+      box-shadow: 0 0 6px rgba(89, 255, 160, 0.7);
+    }
+    .target-leader {
+      position: absolute;
+      left: calc(50% + 5px);
+      top: 50%;
+      width: 12px;
+      height: 1px;
+      background: var(--kd-accent);
+      opacity: 0.8;
+    }
+    .target-block {
+      position: absolute;
+      left: calc(50% + 17px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 1px 4px;
+      border: 1px solid rgba(46, 107, 82, 0.8);
+      border-radius: var(--kd-radius);
+      background: rgba(4, 9, 11, 0.78);
+      color: var(--kd-accent);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .tb-line { color: var(--kd-text-muted); }
+    .target.flip .target-leader { left: auto; right: calc(50% + 5px); }
+    .target.flip .target-block {
+      left: auto;
+      right: calc(50% + 17px);
+      align-items: flex-end;
+    }
+    .target.selected .target-dot {
+      background: var(--kd-accent);
+      box-shadow: 0 0 0 3px rgba(89, 255, 160, 0.25), 0 0 8px rgba(89, 255, 160, 0.8);
+    }
+    .target.selected .target-block {
+      border-color: var(--kd-accent);
+      color: var(--kd-text);
+    }
+    .target.conflict .target-dot { background: var(--kd-accent-alt); box-shadow: 0 0 8px rgba(255, 194, 75, 0.8); }
+    .target.conflict .target-block {
+      border-color: var(--kd-accent-alt);
+      color: var(--kd-accent-alt);
+      animation: conflict-blink 1s steps(1) infinite;
+    }
+    .target.centered .target-dot {
+      box-shadow: 0 0 0 5px rgba(89, 255, 160, 0.22), 0 0 10px rgba(89, 255, 160, 0.9);
+    }
+    @keyframes conflict-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.4; }
+    }
+    @media (max-width: 479px) {
+      .target-leader { width: 6px; }
+      .target-block { left: calc(50% + 11px); }
+      .target.flip .target-block { right: calc(50% + 11px); }
+    }
+    @media (max-width: 639px) {
+      .ring-label-10, .ring-label-30 { display: none; }
+    }
+
+    /* ── Empty scope state ───────────────────────────────────── */
+    .scope-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(4, 9, 11, 0.86);
+    }
+    .scope-empty[hidden] { display: none; }
+    .empty-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      color: var(--kd-accent-alt);
+    }
+    .empty-body { margin: 0; max-width: 42ch; color: var(--kd-text-muted); line-height: 1.5; }
+
+    /* ── Flight strips ───────────────────────────────────────── */
+    .strip-bays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .strip-bay { min-width: 0; }
+    .strip-bay-title {
+      display: block;
+      margin: 0 0 4px;
+      color: var(--kd-text-muted);
+    }
+    .strip-list { display: flex; flex-direction: column; gap: 4px; }
+    .strip {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 4px 6px;
+      border: 1px solid #9a967f;
+      border-left: 3px solid #9a967f;
+      border-radius: var(--kd-radius);
+      background: var(--paper);
+      color: var(--paper-ink);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+    }
+    .strip:hover { border-color: var(--paper-ink); }
+    .strip[aria-pressed="true"] {
+      border-left-color: var(--kd-accent);
+      box-shadow: inset 0 0 0 1px var(--kd-accent);
+    }
+    .strip-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .strip-cs { font-size: 16px; font-weight: 400; line-height: 1.2; letter-spacing: 0.04em; }
+    .strip-type { font-size: 10px; letter-spacing: 0.06em; color: #4a4a3c; }
+    .strip-route { display: block; font-size: 10px; letter-spacing: 0.04em; color: #33332a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strip-foot { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; letter-spacing: 0.04em; }
+    @media (min-width: 1024px) {
+      .strip-bays { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 639px) {
+      .strip-bays {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 4px;
+      }
+      .strip-bay { flex: 0 0 230px; scroll-snap-align: start; }
+    }
+    .strip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(46, 107, 82, 0.6);
+    }
+    .drop-confirm {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background: rgba(255, 194, 75, 0.06);
+    }
+    .drop-confirm[hidden] { display: none; }
+    .drop-copy { margin: 0 0 8px; color: var(--kd-accent-alt); line-height: 1.5; }
+    .drop-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ── Conflict panel ─────────────────────────────────────── */
+    .conflict-body { min-height: 52px; margin-bottom: 8px; }
+    .conflict-idle { margin: 0 0 2px; color: var(--kd-text); letter-spacing: 0.06em; }
+    .conflict-pair { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; color: var(--kd-accent-alt); }
+    .conflict-sep { margin: 4px 0 0; color: var(--kd-accent-alt); }
+    .event-log {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 8px 0 0;
+      border-top: 1px solid rgba(46, 107, 82, 0.6);
+      color: var(--kd-text-muted);
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+    }
+    .event-log li::before { content: "› "; color: var(--kd-accent); }
+    @media (max-width: 639px) {
+      .conflict-pair { flex-direction: column; gap: 2px; }
+    }
+
+    /* ── Data block ─────────────────────────────────────────── */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 8px;
+      margin: 0;
+    }
+    .data-grid div { min-width: 0; }
+    .data-grid dt { color: var(--kd-text-muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .data-grid dd {
+      margin: 0;
+      font-family: var(--kd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .db-callsign dd { font-size: 16px; line-height: 1.2; color: var(--kd-accent); }
+
+    /* ── Frequency panel ───────────────────────────────────── */
+    .freq-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .freq-row + .freq-row { margin-top: 6px; }
+    .freq-btn {
+      min-height: 44px;
+      padding: 4px 9px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: rgba(4, 9, 11, 0.55);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .freq-btn:hover { border-color: var(--kd-accent); }
+    .freq-btn[aria-pressed="true"] {
+      border-color: var(--kd-accent);
+      color: var(--kd-accent);
+      box-shadow: inset 0 -2px 0 var(--kd-accent);
+    }
+    .squawk-readout { color: var(--kd-text); }
+
+    /* ── Departure / arrival tables ─────────────────────────── */
+    .lists-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .lists-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .table-block { min-width: 0; }
+    .table-block h2 {
+      margin: 0 0 4px;
+      color: var(--kd-text-muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid rgba(46, 107, 82, 0.6);
+      border-radius: var(--kd-radius);
+    }
+    .flight-table {
+      width: 100%;
+      min-width: 420px;
+      border-collapse: collapse;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .flight-table thead th {
+      position: sticky;
+      top: 0;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--kd-border);
+      background: #081510;
+      color: var(--kd-text-muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .flight-table tbody td {
+      padding: 3px 8px;
+      border-bottom: 1px solid rgba(46, 107, 82, 0.25);
+      white-space: nowrap;
+    }
+    .flight-table tbody tr:last-child td { border-bottom: 0; }
+    .flight-table th:first-child,
+    .flight-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--kd-surface);
+    }
+    .row-link {
+      min-height: 32px;
+      padding: 2px 4px;
+      border: 0;
+      border-radius: var(--kd-radius);
+      background: transparent;
+      color: var(--kd-accent);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .row-link:hover { color: var(--kd-text); }
+    .status-ok { color: var(--kd-accent); }
+    .status-warn { color: var(--kd-accent-alt); }
+    .status-muted { color: var(--kd-text-muted); }
+
+    /* ── Command input ──────────────────────────────────────── */
+    .command-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .command-bar label { color: var(--kd-text-muted); }
+    .command-input {
+      flex: 1 1 200px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .command-input::placeholder { color: rgba(143, 179, 163, 0.7); }
+    .command-input:focus-visible { border-color: var(--kd-accent); }
+    .cmd-echo {
+      flex: 1 1 100%;
+      margin: 0;
+      min-height: 16px;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .cmd-echo.ok { color: var(--kd-accent); }
+    .cmd-echo.err { color: var(--kd-accent-alt); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sweep { animation: none; }
+      .bearing-line { display: inline; }
+      .target.conflict .target-block { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="console-shell">
+
+    <header class="panel sector-bar" data-component="CMP-01 // SECTOR_INFO_BAR" aria-label="SECTOR_INFO_BAR">
+      <div class="sector-id">
+        <h1>EN-ROUTE CONTROL // SECTOR 42-ZULU</h1>
+        <p class="sector-sub micro">KZLA ARTCC · HIGH SECTOR · SIMULATED TRAFFIC</p>
+      </div>
+      <div class="clock-block">
+        <span class="clock-display" id="zulu-clock" aria-hidden="true">00:00:00Z</span>
+        <span class="clock-date micro" id="clock-date">ZULU DATE</span>
+      </div>
+      <div class="sector-chips micro">
+        <span class="chip">TRAFFIC <b class="num" id="traffic-count">8</b></span>
+        <span class="chip">RWY 24L/24R</span>
+        <span class="chip">FL240–FL410</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+
+      <section class="panel scope-panel" data-component="CMP-02 // RADAR_SCOPE" aria-label="RADAR_SCOPE">
+        <div class="panel-head">
+          <span class="tag micro">SCOPE // 40 NM</span>
+          <div class="scope-tools">
+            <span class="panel-hint micro" id="scope-status">SWEEP // ACTIVE</span>
+            <button class="btn-secondary" id="weather-toggle" type="button" aria-pressed="false" data-component="CMP-08 // WEATHER_OVERLAY_TOGGLE" aria-label="WEATHER_OVERLAY_TOGGLE">WX CELLS</button>
+          </div>
+        </div>
+        <div class="scope-wrap" id="scope-wrap">
+          <svg class="scope" viewBox="0 0 600 450" role="img" aria-label="Simulated en-route radar scope with range rings, sector boundary, waypoints, a coastline hint and weather cells">
+            <defs>
+              <pattern id="wx-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,194,75,0.35)" stroke-width="1"></line>
+              </pattern>
+              <radialGradient id="scope-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(89,255,160,0.10)"></stop>
+                <stop offset="100%" stop-color="rgba(89,255,160,0)"></stop>
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="600" height="450" fill="#04090B"></rect>
+            <circle cx="300" cy="225" r="208" fill="url(#scope-glow)"></circle>
+            <g class="scope-rings" aria-hidden="true">
+              <circle cx="300" cy="225" r="52"></circle>
+              <circle cx="300" cy="225" r="104"></circle>
+              <circle cx="300" cy="225" r="156"></circle>
+              <circle cx="300" cy="225" r="208"></circle>
+              <line x1="300" y1="17" x2="300" y2="433" stroke="rgba(46,107,82,0.35)" stroke-width="1"></line>
+              <line x1="92" y1="225" x2="508" y2="225" stroke="rgba(46,107,82,0.35)" stroke-width="1"></line>
+            </g>
+            <g class="ring-labels" aria-hidden="true">
+              <text class="svg-label ring-label-10" x="300" y="179" text-anchor="middle">10 NM</text>
+              <text class="svg-label ring-label-20" x="300" y="127" text-anchor="middle">20 NM</text>
+              <text class="svg-label ring-label-30" x="300" y="75" text-anchor="middle">30 NM</text>
+              <text class="svg-label ring-label-40" x="300" y="23" text-anchor="middle">40 NM</text>
+            </g>
+            <polygon class="sector-boundary" points="70,90 520,55 560,300 430,415 130,385 45,230" aria-hidden="true"></polygon>
+            <path class="coastline" d="M0 402 Q90 384 160 408 T320 398 T470 418 T600 406" aria-hidden="true"></path>
+            <g class="waypoints" aria-hidden="true">
+              <g class="waypoint">
+                <line x1="193" y1="150" x2="207" y2="150"></line>
+                <line x1="200" y1="143" x2="200" y2="157"></line>
+                <text class="svg-label" x="212" y="154">KALDA</text>
+              </g>
+              <g class="waypoint">
+                <line x1="413" y1="180" x2="427" y2="180"></line>
+                <line x1="420" y1="173" x2="420" y2="187"></line>
+                <text class="svg-label" x="432" y="184">TRENT</text>
+              </g>
+              <g class="waypoint">
+                <line x1="293" y1="320" x2="307" y2="320"></line>
+                <line x1="300" y1="313" x2="300" y2="327"></line>
+                <text class="svg-label" x="312" y="324">JANUS</text>
+              </g>
+              <g class="waypoint">
+                <line x1="473" y1="360" x2="487" y2="360"></line>
+                <line x1="480" y1="353" x2="480" y2="367"></line>
+                <text class="svg-label" x="492" y="364">OCEANIC</text>
+              </g>
+            </g>
+            <g class="weather-cells" id="weather-cells" aria-hidden="true">
+              <path d="M120 104 q32 -26 66 -8 q28 15 13 41 q-17 28 -51 21 q-34 -7 -28 -54 Z" fill="url(#wx-hatch)" stroke="rgba(255,194,75,0.5)" stroke-width="1" stroke-dasharray="4 5"></path>
+              <path d="M404 300 q40 -22 74 2 q26 20 4 44 q-24 24 -56 10 q-30 -14 -22 -56 Z" fill="url(#wx-hatch)" stroke="rgba(255,194,75,0.5)" stroke-width="1" stroke-dasharray="4 5"></path>
+              <path d="M330 96 q24 -18 48 -2 q18 13 6 32 q-14 20 -38 12 q-22 -8 -16 -42 Z" fill="url(#wx-hatch)" stroke="rgba(255,194,75,0.5)" stroke-width="1" stroke-dasharray="4 5"></path>
+              <text class="svg-label" x="140" y="140">WX</text>
+              <text class="svg-label" x="424" y="334">WX</text>
+              <text class="svg-label" x="344" y="120">WX</text>
+            </g>
+            <g class="sweep" aria-hidden="true">
+              <path d="M300 225 L300 17 A208 208 0 0 1 447 78 Z" fill="rgba(89,255,160,0.10)"></path>
+              <line x1="300" y1="225" x2="300" y2="17" stroke="#59FFA0" stroke-width="1.5" opacity="0.8"></line>
+            </g>
+            <line class="bearing-line" x1="300" y1="225" x2="447" y2="78" aria-hidden="true"></line>
+          </svg>
+          <div class="target-layer" id="target-layer"></div>
+          <div class="scope-empty" id="scope-empty" hidden>
+            <p class="empty-title">NO TRAFFIC IN SECTOR</p>
+            <p class="empty-body">The scope is clear. Departures and arrivals lists are still live below.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right-rail">
+        <section class="panel strip-panel" data-component="CMP-04 // FLIGHT_STRIP_BAY" aria-label="FLIGHT_STRIP_BAY">
+          <div class="panel-head">
+            <span class="tag micro">STRIP BAY</span>
+            <span class="panel-hint micro" id="strip-count">8 ACTIVE</span>
+          </div>
+          <div class="strip-bays" id="strip-bays"></div>
+          <div class="strip-actions">
+            <span class="panel-hint micro" id="strip-selected">SELECTED // AA123</span>
+            <button class="btn-secondary btn-danger" id="drop-btn" type="button">DROP TRACK</button>
+          </div>
+          <div class="drop-confirm" id="drop-confirm" hidden>
+            <p class="drop-copy micro">DROP TRACK: select the strip, then confirm DROP to remove the target from scope.</p>
+            <div class="drop-buttons">
+              <button class="btn-primary btn-danger-solid" id="drop-confirm-btn" type="button">CONFIRM DROP</button>
+              <button class="btn-secondary" id="drop-cancel-btn" type="button">CANCEL</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel conflict-panel" data-component="CMP-05 // CONFLICT_ALERT_PANEL" aria-label="CONFLICT_ALERT_PANEL" aria-live="polite">
+          <div class="panel-head">
+            <span class="tag micro">CONFLICT</span>
+            <span class="panel-hint micro" id="conflict-count">0 PREDICTED</span>
+          </div>
+          <div class="conflict-body" id="conflict-body">
+            <p class="conflict-idle micro">NO PREDICTED CONFLICTS</p>
+            <p class="panel-hint micro">Separation monitor over the sector pair.</p>
+          </div>
+          <button class="btn-primary" id="resolve-btn" type="button" disabled>RESOLVE CONFLICT</button>
+          <ul class="event-log mono" id="conflict-events" aria-label="Conflict event log"></ul>
+        </section>
+
+        <section class="panel detail-panel" data-component="CMP-03 // DATA_BLOCK_TAGS" aria-label="DATA_BLOCK_TAGS">
+          <div class="panel-head">
+            <span class="tag micro">DATA BLOCK</span>
+            <span class="panel-hint micro" id="db-mode">TRACKED</span>
+          </div>
+          <dl class="data-grid mono">
+            <div class="db-callsign"><dt>Callsign</dt><dd id="db-callsign">AA123</dd></div>
+            <div><dt>Type</dt><dd id="db-type">B738</dd></div>
+            <div><dt>Altitude</dt><dd class="num" id="db-alt">FL350</dd></div>
+            <div><dt>Ground speed</dt><dd class="num" id="db-spd">410 KT</dd></div>
+            <div><dt>Heading</dt><dd class="num" id="db-hdg">042</dd></div>
+            <div><dt>Squawk</dt><dd class="num" id="db-sqk">4521</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel freq-panel" data-component="CMP-06 // FREQUENCY_PANEL" aria-label="FREQUENCY_PANEL">
+          <div class="panel-head">
+            <span class="tag micro">COMMS</span>
+            <span class="panel-hint micro" id="freq-readout">ACTIVE 128.450</span>
+          </div>
+          <div class="freq-row">
+            <button class="freq-btn" type="button" data-freq="128.450" aria-pressed="true">128.450</button>
+            <button class="freq-btn" type="button" data-freq="133.900" aria-pressed="false">133.900</button>
+            <button class="freq-btn" type="button" data-freq="121.500" aria-pressed="false">121.500</button>
+          </div>
+          <div class="freq-row">
+            <button class="btn-secondary" id="tx-toggle" type="button" aria-pressed="false">TX</button>
+            <span class="panel-hint micro">SQUAWK <b class="squawk-readout num" id="squawk-readout">4521</b></span>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel" data-component="CMP-07 // DEPARTURE_ARRIVAL_LISTS" aria-label="DEPARTURE_ARRIVAL_LISTS">
+      <div class="panel-head">
+        <span class="tag micro">DEP / ARR</span>
+        <span class="panel-hint micro">SELECT A CALLSIGN TO TRACK IT ON THE SCOPE</span>
+      </div>
+      <div class="lists-grid">
+        <div class="table-block">
+          <h2>Departures</h2>
+          <div class="table-scroll">
+            <table class="flight-table">
+              <thead>
+                <tr><th scope="col">CALLSIGN</th><th scope="col">DEST</th><th scope="col">ETD</th><th scope="col">STATUS</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><button class="row-link" type="button" data-callsign="AA123">AA123</button></td><td>KLAS</td><td class="num">12:04</td><td class="status-ok">CLIMBING</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="DL519">DL519</button></td><td>KSEA</td><td class="num">12:06</td><td class="status-ok">CLIMBING</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="FFT88">FFT88</button></td><td>KPHX</td><td class="num">12:12</td><td class="status-warn">HOLDING</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="N4772X">N4772X</button></td><td>KVNY</td><td class="num">12:15</td><td class="status-muted">TAXI</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-block">
+          <h2>Arrivals</h2>
+          <div class="table-scroll">
+            <table class="flight-table">
+              <thead>
+                <tr><th scope="col">CALLSIGN</th><th scope="col">ORIGIN</th><th scope="col">ETA</th><th scope="col">STATUS</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><button class="row-link" type="button" data-callsign="UA84">UA84</button></td><td>KPHX</td><td class="num">12:11</td><td class="status-ok">DESCENDING</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="BA117">BA117</button></td><td>EGLL</td><td class="num">12:26</td><td class="status-ok">ENROUTE</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="SW204">SW204</button></td><td>KDEN</td><td class="num">12:08</td><td class="status-warn">HOLD</td></tr>
+                <tr><td><button class="row-link" type="button" data-callsign="KLM611">KLM611</button></td><td>EHAM</td><td class="num">12:31</td><td class="status-muted">ENROUTE</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <form class="panel command-bar" id="command-form" data-component="CMP-09 // COMMAND_INPUT" aria-label="COMMAND_INPUT">
+      <label class="micro" for="command">CLEARANCE</label>
+      <input class="command-input" id="command" name="command" type="text" autocomplete="off" spellcheck="false" placeholder="AA123 FL350" aria-describedby="command-echo" />
+      <button class="btn-secondary" type="submit">TRANSMIT</button>
+      <p class="cmd-echo" id="command-echo" role="status">READY // ENTER CALLSIGN + FLIGHT LEVEL</p>
+    </form>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PAIR = ['AA123', 'UA84'];
+      var SEP_LIMIT_NM = 3;
+      var SCOPE_WIDTH_NM = 80;
+
+      var targets = [
+        { cs: 'AA123', type: 'B738', alt: 35000, spd: 410, hdg: 42, sqk: '4521', route: 'KLAX → KLAS', eta: '12:04Z', bay: 'over', x: 34, y: 28 },
+        { cs: 'UA84', type: 'A320', alt: 33000, spd: 380, hdg: 118, sqk: '7012', route: 'KPHX → KSFO', eta: '12:11Z', bay: 'arr', x: 52, y: 42 },
+        { cs: 'DL519', type: 'B739', alt: 36000, spd: 430, hdg: 275, sqk: '3345', route: 'KATL → KSEA', eta: '12:19Z', bay: 'over', x: 68, y: 22 },
+        { cs: 'SW204', type: 'B38M', alt: 31000, spd: 355, hdg: 190, sqk: '5510', route: 'KDEN → KLAX', eta: '12:08Z', bay: 'arr', x: 24, y: 62 },
+        { cs: 'BA117', type: 'B772', alt: 34000, spd: 400, hdg: 62, sqk: '2207', route: 'EGLL → KLAX', eta: '12:26Z', bay: 'arr', x: 74, y: 64 },
+        { cs: 'N4772X', type: 'PC12', alt: 28000, spd: 210, hdg: 340, sqk: '6104', route: 'KSNA → KVNY', eta: '11:58Z', bay: 'over', x: 44, y: 72 },
+        { cs: 'FFT88', type: 'A20N', alt: 37000, spd: 420, hdg: 155, sqk: '4120', route: 'KLAS → KPHX', eta: '12:15Z', bay: 'over', x: 58, y: 58 },
+        { cs: 'KLM611', type: 'B789', alt: 32000, spd: 390, hdg: 10, sqk: '8834', route: 'EHAM → KLAX', eta: '12:31Z', bay: 'arr', x: 18, y: 20 }
+      ];
+
+      var state = {
+        selected: 'AA123',
+        weather: false,
+        tx: false,
+        freq: '128.450',
+        conflictLatched: false,
+        resolved: false,
+        armedDrop: false,
+        driftP: 0
+      };
+      var frozenP = 0;
+      var events = [];
+      var rafId = null;
+      var lastTick = 0;
+      var driftStart = 0;
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function findTarget(cs) {
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].cs === cs) return targets[i];
+        }
+        return null;
+      }
+
+      function mk(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function setText(id, value) {
+        var node = byId(id);
+        if (node) node.textContent = value;
+      }
+
+      function flOf(target) {
+        return 'FL' + String(Math.round(target.alt / 100));
+      }
+
+      var scopeWrap = byId('scope-wrap');
+      var targetLayer = byId('target-layer');
+      var scopeEmpty = byId('scope-empty');
+      var stripBays = byId('strip-bays');
+      var stripCount = byId('strip-count');
+      var stripSelected = byId('strip-selected');
+      var dropBtn = byId('drop-btn');
+      var dropConfirm = byId('drop-confirm');
+      var dropConfirmBtn = byId('drop-confirm-btn');
+      var dropCancelBtn = byId('drop-cancel-btn');
+      var conflictBody = byId('conflict-body');
+      var conflictCount = byId('conflict-count');
+      var resolveBtn = byId('resolve-btn');
+      var conflictEvents = byId('conflict-events');
+      var weatherBtn = byId('weather-toggle');
+      var weatherCells = byId('weather-cells');
+      var txToggle = byId('tx-toggle');
+      var squawkReadout = byId('squawk-readout');
+      var freqReadout = byId('freq-readout');
+      var commandForm = byId('command-form');
+      var commandInput = byId('command');
+      var commandEcho = byId('command-echo');
+      var scopeStatus = byId('scope-status');
+      var zuluClock = byId('zulu-clock');
+      var clockDate = byId('clock-date');
+      var trafficCount = byId('traffic-count');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function offsetFor(target) {
+        if (PAIR.indexOf(target.cs) === -1) return { x: 0, y: 0 };
+        var other = findTarget(target.cs === PAIR[0] ? PAIR[1] : PAIR[0]);
+        if (!other) return { x: 0, y: 0 };
+        var p = (state.conflictLatched || state.resolved) ? frozenP : state.driftP;
+        var midX = (target.x + other.x) / 2;
+        var midY = (target.y + other.y) / 2;
+        var ox = (midX - target.x) * 0.9 * p;
+        var oy = (midY - target.y) * 0.9 * p;
+        if (state.resolved && target.cs === PAIR[0]) {
+          ox -= 6.5;
+          oy -= 1.5;
+        }
+        return { x: ox, y: oy };
+      }
+
+      function separationNm() {
+        if (!scopeWrap) return Infinity;
+        var a = findTarget(PAIR[0]);
+        var b = findTarget(PAIR[1]);
+        if (!a || !b) return Infinity;
+        var rect = scopeWrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return Infinity;
+        var oa = offsetFor(a);
+        var ob = offsetFor(b);
+        var ax = ((a.x + oa.x) / 100) * rect.width;
+        var ay = ((a.y + oa.y) / 100) * rect.height;
+        var bx = ((b.x + ob.x) / 100) * rect.width;
+        var by = ((b.y + ob.y) / 100) * rect.height;
+        var dist = Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+        return dist / (rect.width / SCOPE_WIDTH_NM);
+      }
+
+      function applyDriftTransforms() {
+        if (!targetLayer || !scopeWrap) return;
+        var rect = scopeWrap.getBoundingClientRect();
+        var nodes = targetLayer.querySelectorAll('.target');
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          var target = findTarget(node.getAttribute('data-callsign'));
+          if (!target) continue;
+          var off = offsetFor(target);
+          var dx = (off.x / 100) * rect.width;
+          var dy = (off.y / 100) * rect.height;
+          node.style.transform = 'translate(-50%, -50%) translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+        }
+      }
+
+      function isConflictTarget(cs) {
+        return PAIR.indexOf(cs) !== -1 && state.conflictLatched && !state.resolved;
+      }
+
+      function renderTargets() {
+        if (!targetLayer) return;
+        targetLayer.textContent = '';
+        for (var i = 0; i < targets.length; i++) {
+          var t = targets[i];
+          var btn = mk('button', 'target');
+          btn.type = 'button';
+          btn.setAttribute('data-callsign', t.cs);
+          btn.setAttribute('aria-label', t.cs + ', flight level ' + Math.round(t.alt / 100));
+          btn.setAttribute('aria-pressed', String(state.selected === t.cs));
+          btn.style.left = t.x + '%';
+          btn.style.top = t.y + '%';
+          if (t.x > 55) btn.classList.add('flip');
+          if (state.selected === t.cs) btn.classList.add('selected');
+          if (isConflictTarget(t.cs)) btn.classList.add('conflict');
+          var dot = mk('span', 'target-dot');
+          dot.setAttribute('aria-hidden', 'true');
+          var leader = mk('span', 'target-leader');
+          leader.setAttribute('aria-hidden', 'true');
+          var block = mk('span', 'target-block');
+          block.setAttribute('aria-hidden', 'true');
+          block.appendChild(mk('span', 'tb-cs', t.cs));
+          block.appendChild(mk('span', 'tb-line', flOf(t) + ' · ' + t.spd + 'KT'));
+          btn.appendChild(dot);
+          btn.appendChild(leader);
+          btn.appendChild(block);
+          btn.addEventListener('click', makeSelectHandler(t.cs, 'target'));
+          targetLayer.appendChild(btn);
+        }
+        applyDriftTransforms();
+      }
+
+      function makeSelectHandler(cs, origin) {
+        return function () { selectTarget(cs, origin); };
+      }
+
+      function selectTarget(cs, origin) {
+        if (!findTarget(cs)) return;
+        state.selected = cs;
+        renderTargets();
+        renderStrips();
+        renderDataBlock();
+        renderFreq();
+        if (origin === 'strip' && targetLayer) {
+          var btn = targetLayer.querySelector('[data-callsign="' + cs + '"]');
+          if (btn) {
+            btn.classList.add('centered');
+            btn.focus();
+            if (btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            window.setTimeout(function () { btn.classList.remove('centered'); }, 1400);
+          }
+        }
+      }
+
+      function renderStrips() {
+        if (!stripBays) return;
+        stripBays.textContent = '';
+        var bays = [
+          { id: 'arr', title: 'BAY 1 // ARRIVAL' },
+          { id: 'over', title: 'BAY 2 // OVERFLIGHT' }
+        ];
+        for (var b = 0; b < bays.length; b++) {
+          var bay = mk('div', 'strip-bay');
+          bay.appendChild(mk('span', 'strip-bay-title micro', bays[b].title));
+          var list = mk('div', 'strip-list');
+          for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            if (t.bay !== bays[b].id) continue;
+            var strip = mk('button', 'strip');
+            strip.type = 'button';
+            strip.setAttribute('data-callsign', t.cs);
+            strip.setAttribute('aria-pressed', String(state.selected === t.cs));
+            var top = mk('span', 'strip-top');
+            top.appendChild(mk('span', 'strip-cs', t.cs));
+            top.appendChild(mk('span', 'strip-type', t.type));
+            strip.appendChild(top);
+            strip.appendChild(mk('span', 'strip-route', t.route));
+            var foot = mk('span', 'strip-foot');
+            foot.appendChild(mk('span', 'num', flOf(t)));
+            foot.appendChild(mk('span', 'num', t.eta));
+            strip.appendChild(foot);
+            strip.addEventListener('click', makeSelectHandler(t.cs, 'strip'));
+            list.appendChild(strip);
+          }
+          bay.appendChild(list);
+          stripBays.appendChild(bay);
+        }
+        if (stripCount) stripCount.textContent = targets.length + ' ACTIVE';
+        if (stripSelected) stripSelected.textContent = 'SELECTED // ' + (state.selected || 'NONE');
+        if (dropBtn) dropBtn.disabled = state.selected === null;
+      }
+
+      function renderDataBlock() {
+        var t = state.selected === null ? null : findTarget(state.selected);
+        var mode = byId('db-mode');
+        if (!t) {
+          setText('db-callsign', '—');
+          setText('db-type', '—');
+          setText('db-alt', '—');
+          setText('db-spd', '—');
+          setText('db-hdg', '—');
+          setText('db-sqk', '—');
+          if (mode) mode.textContent = 'NO TARGET';
+          if (squawkReadout) squawkReadout.textContent = '----';
+          return;
+        }
+        setText('db-callsign', t.cs);
+        setText('db-type', t.type);
+        setText('db-alt', flOf(t));
+        setText('db-spd', t.spd + ' KT');
+        setText('db-hdg', String(t.hdg).padStart(3, '0'));
+        setText('db-sqk', t.sqk);
+        if (mode) mode.textContent = 'TRACKED';
+        if (squawkReadout) squawkReadout.textContent = t.sqk;
+      }
+
+      function renderFreq() {
+        var nodes = document.querySelectorAll('.freq-btn');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].setAttribute('aria-pressed', String(nodes[i].getAttribute('data-freq') === state.freq));
+        }
+        if (freqReadout) freqReadout.textContent = 'ACTIVE ' + state.freq;
+      }
+
+      function logEvent(message) {
+        var stamp = '';
+        if (zuluClock) stamp = zuluClock.textContent + ' ';
+        events.push(stamp + message);
+        if (events.length > 4) events.shift();
+        if (!conflictEvents) return;
+        conflictEvents.textContent = '';
+        for (var i = 0; i < events.length; i++) {
+          conflictEvents.appendChild(mk('li', '', events[i]));
+        }
+      }
+
+      function renderConflict() {
+        if (!conflictBody) return;
+        conflictBody.textContent = '';
+        var latched = state.conflictLatched && !state.resolved && findTarget(PAIR[0]) && findTarget(PAIR[1]);
+        if (latched) {
+          var sep = separationNm();
+          var pair = mk('div', 'conflict-pair mono');
+          pair.appendChild(mk('span', 'pair-cs', PAIR[0] + ' ' + flOf(findTarget(PAIR[0]))));
+          pair.appendChild(mk('span', 'pair-sep', '↔'));
+          pair.appendChild(mk('span', 'pair-cs', PAIR[1] + ' ' + flOf(findTarget(PAIR[1]))));
+          conflictBody.appendChild(pair);
+          conflictBody.appendChild(mk('p', 'conflict-sep mono num', 'SEPARATION ' + sep.toFixed(1) + ' NM'));
+          conflictBody.appendChild(mk('p', 'panel-hint micro', 'PREDICTED LOSS OF SEPARATION — RESOLVE ISSUES A HEADING CHANGE.'));
+          if (conflictCount) conflictCount.textContent = '1 PREDICTED';
+          if (resolveBtn) resolveBtn.disabled = false;
+        } else {
+          conflictBody.appendChild(mk('p', 'conflict-idle micro', 'NO PREDICTED CONFLICTS'));
+          conflictBody.appendChild(mk('p', 'panel-hint micro', 'Separation monitor over the sector pair.'));
+          if (conflictCount) conflictCount.textContent = '0 PREDICTED';
+          if (resolveBtn) resolveBtn.disabled = true;
+        }
+        updateConflictClasses();
+      }
+
+      function updateConflictClasses() {
+        if (!targetLayer) return;
+        var nodes = targetLayer.querySelectorAll('.target');
+        for (var i = 0; i < nodes.length; i++) {
+          var cs = nodes[i].getAttribute('data-callsign');
+          if (isConflictTarget(cs)) nodes[i].classList.add('conflict');
+          else nodes[i].classList.remove('conflict');
+        }
+      }
+
+      function evaluateConflict() {
+        if (state.conflictLatched || state.resolved) return;
+        var sep = separationNm();
+        if (sep < SEP_LIMIT_NM) {
+          state.conflictLatched = true;
+          frozenP = state.driftP;
+          applyDriftTransforms();
+          renderConflict();
+          logEvent('CONFLICT ' + PAIR[0] + ' / ' + PAIR[1] + ' — ' + sep.toFixed(1) + ' NM');
+          stopDrift();
+        }
+      }
+
+      function resolveConflict() {
+        if (!state.conflictLatched || state.resolved) return;
+        var a = findTarget(PAIR[0]);
+        if (!a) return;
+        state.resolved = true;
+        state.conflictLatched = false;
+        a.hdg = 270;
+        renderTargets();
+        renderStrips();
+        renderDataBlock();
+        renderConflict();
+        logEvent('RESOLVE ' + PAIR[0] + ' turn left heading 270 — separation restored');
+      }
+
+      function driftFrame(ts) {
+        rafId = window.requestAnimationFrame(driftFrame);
+        if (ts - lastTick < 500) return;
+        lastTick = ts;
+        if (document.visibilityState !== 'visible' || reduceMotion.matches || state.conflictLatched || state.resolved) return;
+        var phase = ((ts - driftStart) % 20000) / 20000;
+        state.driftP = Math.sin(Math.PI * phase);
+        applyDriftTransforms();
+        evaluateConflict();
+      }
+
+      function startDrift() {
+        if (rafId !== null || reduceMotion.matches || state.conflictLatched || state.resolved) return;
+        driftStart = window.performance.now() - (Math.asin(Math.max(-1, Math.min(1, state.driftP))) / Math.PI) * 20000;
+        lastTick = 0;
+        rafId = window.requestAnimationFrame(driftFrame);
+      }
+
+      function stopDrift() {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function armDrop() {
+        if (!state.selected) return;
+        state.armedDrop = true;
+        if (dropConfirm) dropConfirm.hidden = false;
+        if (dropBtn) dropBtn.hidden = true;
+      }
+
+      function cancelDrop() {
+        state.armedDrop = false;
+        if (dropConfirm) dropConfirm.hidden = true;
+        if (dropBtn) dropBtn.hidden = false;
+      }
+
+      function confirmDrop() {
+        if (!state.armedDrop || !state.selected) return;
+        var cs = state.selected;
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].cs === cs) {
+            targets.splice(i, 1);
+            break;
+          }
+        }
+        state.armedDrop = false;
+        if (dropConfirm) dropConfirm.hidden = true;
+        if (dropBtn) dropBtn.hidden = false;
+        state.selected = targets.length ? targets[0].cs : null;
+        renderAll();
+        logEvent('DROP ' + cs + ' removed from scope');
+      }
+
+      function renderAll() {
+        renderTargets();
+        renderStrips();
+        renderDataBlock();
+        renderFreq();
+        renderConflict();
+        if (trafficCount) trafficCount.textContent = String(targets.length);
+        if (scopeEmpty) scopeEmpty.hidden = targets.length > 0;
+        if (scopeStatus) {
+          scopeStatus.textContent = reduceMotion.matches ? 'SWEEP // STATIC' : 'SWEEP // ACTIVE';
+        }
+      }
+
+      function updateClock() {
+        var now = new Date();
+        var hh = String(now.getUTCHours()).padStart(2, '0');
+        var mm = String(now.getUTCMinutes()).padStart(2, '0');
+        var ss = String(now.getUTCSeconds()).padStart(2, '0');
+        if (zuluClock) zuluClock.textContent = hh + ':' + mm + ':' + ss + 'Z';
+      }
+
+      function updateDate() {
+        var now = new Date();
+        var months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        var label = String(now.getUTCDate()).padStart(2, '0') + ' ' + months[now.getUTCMonth()] + ' ' + now.getUTCFullYear() + ' · ZULU';
+        if (clockDate) clockDate.textContent = label;
+      }
+
+      function submitCommand(event) {
+        event.preventDefault();
+        if (!commandInput || !commandEcho) return;
+        var raw = commandInput.value.trim();
+        var match = raw.match(/^([A-Z0-9]{2,8})\s+FL\s?(\d{2,3})$/i);
+        var target = match ? findTarget(match[1].toUpperCase()) : null;
+        var level = match ? parseInt(match[2], 10) : NaN;
+        if (!match || !target || level < 100 || level > 450) {
+          commandEcho.textContent = 'CLEARANCE NOT UNDERSTOOD — try “AA123 FL350” (callsign + flight level).';
+          commandEcho.className = 'cmd-echo err';
+          return;
+        }
+        target.alt = level * 100;
+        commandEcho.textContent = 'OK ' + target.cs + ' FL' + level;
+        commandEcho.className = 'cmd-echo ok';
+        commandInput.value = '';
+        renderTargets();
+        renderStrips();
+        renderDataBlock();
+      }
+
+      /* ── Wiring ─────────────────────────────────────────────── */
+      updateDate();
+      updateClock();
+      window.setInterval(updateClock, 1000);
+
+      renderAll();
+
+      if (reduceMotion.matches) {
+        state.driftP = 1;
+        applyDriftTransforms();
+        evaluateConflict();
+      } else {
+        startDrift();
+      }
+
+      if (reduceMotion.addEventListener) {
+        reduceMotion.addEventListener('change', function () {
+          if (reduceMotion.matches) {
+            stopDrift();
+            state.driftP = 1;
+            applyDriftTransforms();
+            evaluateConflict();
+            if (scopeStatus) scopeStatus.textContent = 'SWEEP // STATIC';
+          } else if (scopeStatus) {
+            scopeStatus.textContent = 'SWEEP // ACTIVE';
+          }
+        });
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          if (scopeStatus) scopeStatus.textContent = reduceMotion.matches ? 'SWEEP // STATIC' : 'SWEEP // ACTIVE';
+          startDrift();
+        } else {
+          stopDrift();
+          if (scopeStatus) scopeStatus.textContent = 'SWEEP // PAUSED';
+        }
+      });
+
+      window.addEventListener('resize', applyDriftTransforms);
+
+      if (weatherBtn && weatherCells) {
+        weatherBtn.addEventListener('click', function () {
+          state.weather = !state.weather;
+          weatherBtn.setAttribute('aria-pressed', String(state.weather));
+          if (state.weather) weatherCells.classList.add('is-on');
+          else weatherCells.classList.remove('is-on');
+        });
+      }
+
+      if (txToggle) {
+        txToggle.addEventListener('click', function () {
+          state.tx = !state.tx;
+          txToggle.setAttribute('aria-pressed', String(state.tx));
+        });
+      }
+
+      var freqButtons = document.querySelectorAll('.freq-btn');
+      for (var f = 0; f < freqButtons.length; f++) {
+        freqButtons[f].addEventListener('click', function (event) {
+          var value = event.currentTarget.getAttribute('data-freq');
+          if (!value) return;
+          state.freq = value;
+          renderFreq();
+        });
+      }
+
+      if (resolveBtn) resolveBtn.addEventListener('click', resolveConflict);
+      if (dropBtn) dropBtn.addEventListener('click', armDrop);
+      if (dropConfirmBtn) dropConfirmBtn.addEventListener('click', confirmDrop);
+      if (dropCancelBtn) dropCancelBtn.addEventListener('click', cancelDrop);
+      if (commandForm) commandForm.addEventListener('submit', submitCommand);
+
+      var rowLinks = document.querySelectorAll('.row-link');
+      for (var r = 0; r < rowLinks.length; r++) {
+        rowLinks[r].addEventListener('click', function (event) {
+          var cs = event.currentTarget.getAttribute('data-callsign');
+          if (cs) selectTarget(cs, 'row');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

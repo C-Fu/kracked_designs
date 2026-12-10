@@ -874,6 +874,39 @@
       "references": [],
       "order": 23,
       "status": "live"
+    },
+    {
+      "id": "air_traffic_ui",
+      "folder": "air_traffic_ui",
+      "title": "En-Route ATC Radar Scope",
+      "subtitle": "En-route controller workstation: radar scope with data blocks, paper flight strips, conflict alerts and Zulu clock.",
+      "density": "enterprise",
+      "tags": [
+        "aviation",
+        "radar",
+        "atc",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#04090B",
+        "#0A1A14",
+        "#59FFA0",
+        "#FFC24B"
+      ],
+      "prompt": "Generate an en-route air traffic control radar scope as one self-contained HTML page: a phosphor-green sweeping scope with aircraft targets and leader lines, paper flight strips, an amber conflict alert panel, departure and arrival lists, a weather overlay toggle and a Zulu clock, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "En-Route ATC Radar Scope",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 24,
+      "status": "live"
     }
   ]
 }

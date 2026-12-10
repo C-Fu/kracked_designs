@@ -494,6 +494,28 @@
           "vignette": 0.15
         }
       }
+    },
+    "air_traffic_ui": {
+      "background": "#04090b",
+      "surface": "#0a1a14",
+      "border": "#2e6b52",
+      "text": "#e6fff2",
+      "textMuted": "#8fb3a3",
+      "accent": "#59ffa0",
+      "accentAlt": "#ffc24b",
+      "radius": "2px",
+      "fontSans": "Inter, \"Segoe UI\", sans-serif",
+      "fontMono": "\"Share Tech Mono\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.5,
+          "glow": 0.3
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.15
+        }
+      }
     }
   }
 }

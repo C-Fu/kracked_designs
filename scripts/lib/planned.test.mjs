@@ -409,11 +409,10 @@ test('plannedEntries breaks a cross-source order tie by id, deterministically', 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const realManifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
 
-/** The 15 pinned concepts in build order - a typo'd id fails here, not just FOLDER_RE. */
+/** The 14 pinned concepts in build order - a typo'd id fails here, not just FOLDER_RE. */
 const REQUIRED_IDS = [
   'mission_control_ui',
   'nuclear_control_ui',
-  'air_traffic_ui',
   'trading_terminal_ui',
   'icu_monitor_ui',
   'synth_hardware_ui',
@@ -428,11 +427,11 @@ const REQUIRED_IDS = [
   'art_deco_ui',
 ];
 
-test('the shipped planned-themes.json holds exactly the 15 pinned concepts', async () => {
+test('the shipped planned-themes.json holds exactly the 14 pinned concepts', async () => {
   const file = await loadPlanned(root);
-  assert.equal(file.planned.length, 15);
+  assert.equal(file.planned.length, 14);
   assert.deepEqual(file.planned.map((r) => r.id).sort(), [...REQUIRED_IDS].sort());
-  assert.deepEqual(file.planned.map((r) => r.order), Array.from({ length: 15 }, (_, i) => i + 2));
+  assert.deepEqual(file.planned.map((r) => r.order), [2, 3, ...Array.from({ length: 12 }, (_, i) => i + 5)]);
 });
 
 test('no planned row stores a status and the raw file is BOM-free LF ending in one newline', async () => {
@@ -475,10 +474,10 @@ test('no planned id is a manifest folder or an existing _ui folder on disk', asy
   }
 });
 
-test('plannedEntries returns the 15-item shelf with no seed left after the promotion', async () => {
+test('plannedEntries returns the 14-item shelf with no seed left after the promotion', async () => {
   const file = await loadPlanned(root);
   const items = plannedEntries(realManifest, file);
-  assert.equal(items.length, 15);
+  assert.equal(items.length, 14);
   const seeds = items.filter((item) => item.id === 'abstract_brutalist_ui');
   assert.equal(seeds.length, 0, 'the promoted theme left the shelf');
   for (const item of items) {

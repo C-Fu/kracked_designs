@@ -52,31 +52,6 @@
       "order": 3
     },
     {
-      "id": "air_traffic_ui",
-      "title": "En-Route ATC Radar Scope",
-      "subtitle": "En-route controller workstation: radar scope with data blocks, paper flight strips, conflict alerts and Zulu clock.",
-      "density": "enterprise",
-      "tags": [
-        "aviation",
-        "radar",
-        "atc"
-      ],
-      "palette": [
-        "#04090B",
-        "#0A1A14",
-        "#59FFA0",
-        "#FFC24B"
-      ],
-      "components": [
-        "RADAR_SCOPE",
-        "DATA_BLOCK_TAGS",
-        "FLIGHT_STRIP_BAY",
-        "CONFLICT_ALERT_PANEL",
-        "COMMAND_INPUT"
-      ],
-      "order": 4
-    },
-    {
       "id": "trading_terminal_ui",
       "title": "Trading Terminal",
       "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",

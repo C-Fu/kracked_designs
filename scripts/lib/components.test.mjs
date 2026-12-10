@@ -450,11 +450,11 @@ test('real corpus: frozen envelope counts, coverage lists, and spot-checked reco
   const index = buildComponentIndex(manifest, corpus);
 
   assert.deepEqual(index.counts, {
-    themes: 23, // KEEP: one milestone fact - 23 live folders after the Phase 41 promotions
-    components: 260, // the one literal component milestone fact
-    readmeEntries: 250,
-    htmlHooks: 37,
-    matched: 27,
+    themes: 24, // KEEP: one milestone fact - 24 live folders after the Phase 42 promotions
+    components: 269, // the one literal component milestone fact
+    readmeEntries: 259,
+    htmlHooks: 46,
+    matched: 36,
     readmeOnly: 223,
     htmlOnly: 10,
     ambiguous: 0,
