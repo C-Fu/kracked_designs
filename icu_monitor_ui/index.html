@@ -1078,6 +1078,12 @@
         ws.dash = len / 2;
         if (resetOffset) ws.offset = 0;
         if (ws.offset <= -ws.dash) ws.offset += ws.dash;
+        if (reduceMotion.matches) {
+          // Static frame: no dash window, so each trace paints fully drawn.
+          path.removeAttribute('stroke-dasharray');
+          path.removeAttribute('stroke-dashoffset');
+          return;
+        }
         path.setAttribute('stroke-dasharray', ws.dash.toFixed(1) + ' ' + len.toFixed(1));
         path.setAttribute('stroke-dashoffset', ws.offset.toFixed(1));
       }
@@ -1601,8 +1607,13 @@
 
       if (reduceMotion.addEventListener) {
         reduceMotion.addEventListener('change', function () {
-          if (reduceMotion.matches) stopLoop();
-          else if (document.visibilityState === 'visible') startLoop();
+          if (reduceMotion.matches) {
+            stopLoop();
+            refreshAllWaves(false);
+          } else {
+            refreshAllWaves(false);
+            if (document.visibilityState === 'visible') startLoop();
+          }
         });
       }
 
