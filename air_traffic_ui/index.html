@@ -1059,7 +1059,8 @@
       }
 
       function isConflictTarget(cs) {
-        return PAIR.indexOf(cs) !== -1 && state.conflictLatched && !state.resolved;
+        return PAIR.indexOf(cs) !== -1 && state.conflictLatched && !state.resolved
+          && !!findTarget(PAIR[0]) && !!findTarget(PAIR[1]);
       }
 
       function renderTargets() {
@@ -1310,6 +1311,11 @@
         state.armedDrop = false;
         if (dropConfirm) dropConfirm.hidden = true;
         if (dropBtn) dropBtn.hidden = false;
+        if (PAIR.indexOf(cs) !== -1) {
+          // Dropping a pair member ends the conflict: no stuck blink, no stale latch.
+          state.conflictLatched = false;
+          state.resolved = true;
+        }
         state.selected = targets.length ? targets[0].cs : null;
         renderAll();
         logEvent('DROP ' + cs + ' removed from scope');
