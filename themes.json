@@ -788,6 +788,28 @@
           "intensity": 0.4
         }
       }
+    },
+    "steampunk_ui": {
+      "background": "#e9dcc3",
+      "surface": "#f5ebd7",
+      "border": "#6b4a2f",
+      "text": "#2b1d12",
+      "textMuted": "#5a3f26",
+      "accent": "#6e3f1f",
+      "accentAlt": "#2f5d5a",
+      "radius": "3px",
+      "fontSans": "\"IM Fell English\", Georgia, serif",
+      "fontMono": "Cinzel, Georgia, serif",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.1
+        }
+      }
     }
   }
 }

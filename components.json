@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 36,
-    "components": 383,
-    "readmeEntries": 373,
-    "htmlHooks": 160,
-    "matched": 150,
+    "themes": 37,
+    "components": 392,
+    "readmeEntries": 382,
+    "htmlHooks": 169,
+    "matched": 159,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -294,6 +294,14 @@
         "ambiguous": 0
       },
       "evangelion_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "steampunk_ui": {
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
@@ -7836,6 +7844,204 @@
         {
           "kind": "html",
           "file": "evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-01",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // GAUGE_CLUSTER"
+      },
+      "name": "Gauge cluster",
+      "description": "Four brass-bezelled dials - pressure, temperature, vacuum and revolutions - each a `role=\"meter\"` with `aria-valuemin/max/now` and a visible text readout; needles ease to their angle over 400ms.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-02",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // LEVER_BANK"
+      },
+      "name": "Lever bank",
+      "description": "Three lever buttons that cycle 0-3 with `aria-pressed` and spoken position, driving every gauge and the gear speed from one state model; the `Emergency Release` trigger opens a text-led confirmation.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-03",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // GEAR_MECHANISM"
+      },
+      "name": "Gear mechanism",
+      "description": "An inline SVG gear pair whose rotation duration follows RPM and stops at rest; it is `aria-hidden` ornament, with the speed written out beside it.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-04",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CHRONOMETER"
+      },
+      "name": "Chronometer",
+      "description": "A roman-numeral clock at the live time with hour, minute and patina second hands, a `<time>` text equivalent, and a pendulum button that freezes and resumes the single interval.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-05",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // PIPE_NETWORK"
+      },
+      "name": "Pipe network",
+      "description": "Two valve-wheel buttons with `aria-pressed`; an open valve glows its pipe patina with a 3s dash flow and adds five to the pressure dial, and the strip reports the combined state in words.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-06",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TELEGRAPH_KEY"
+      },
+      "name": "Telegraph key",
+      "description": "A hold-to-key button (pointer, Enter or Space) that records a dash over 250ms or a dot on release; after 900ms of quiet a small table decodes `SOS`, `CQ` or `OK` onto a 40-character tape, unknown sequences become `?`, and the tape is an `aria-live` region with a clear control.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-07",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // ENGRAVED_PLAQUES"
+      },
+      "name": "Engraved plaques",
+      "description": "Seven nameplate buttons with `aria-controls` that scroll to and spotlight their instrument, flashing its frame once - the page's legend.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-08",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // STEAM_VALVE"
+      },
+      "name": "Steam valve",
+      "description": "A labelled range input that raises pressure with a text readout; above 80 the steam puff animates and the hiss indicator lights, `Release Steam` is the one primary CTA, and past the red line a patina-outlined alert explains the state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "steampunk_ui#CMP-09",
+      "folder": "steampunk_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // MASTHEAD_PLAQUE"
+      },
+      "name": "Masthead plaque",
+      "description": "The cabinet's single `h1` on the one dark leather panel: the title, the console number and the roman date, framed by a brass rule with the engraved label in paper on ink.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "steampunk_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "steampunk_ui/index.html"
         }
       ]
     }

@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Observatory // Pneumatic Console No. 7</title>
+  <meta name="description" content="A Victorian steampunk instrument cabinet: needle gauge clusters, a lever bank driving the gauges and a gear train, a roman-numeral chronometer, a steam valve slider, a Morse telegraph key with paper tape, a pipe network with flow valves and engraved plaque navigation, in aged ledger paper and brass. A simulated console - no real machinery." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            age: '#E9DCC3',
+            stock: '#F5EBD7',
+            brass: '#B08D57',
+            copper: '#6E3F1F',
+            patina: '#2F5D5A',
+            ink: '#2B1D12',
+          },
+          fontFamily: {
+            ledger: ['"IM Fell English"', 'Georgia', 'serif'],
+            engrave: ['Cinzel', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #E9DCC3;
+      --kd-surface: #F5EBD7;
+      --kd-border: #6B4A2F;
+      --kd-text: #2B1D12;
+      --kd-text-muted: #5A3F26;
+      --kd-accent: #6E3F1F;
+      --kd-accent-alt: #2F5D5A;
+      --kd-radius: 3px;
+      --kd-font-sans: 'IM Fell English', Georgia, serif;
+      --kd-font-mono: Cinzel, Georgia, serif;
+      /* In-page non-token colours (documented in the README). */
+      --brass-1: #B08D57;
+      --brass-2: #E0C48A;
+      --brass-3: #7A4B2A;
+      --brass-rule: linear-gradient(90deg, #B08D57, #E0C48A, #7A4B2A);
+      --oxide-red: #8A2B1D;
+      /* Runtime knobs (state, never colour). */
+      --gear-duration: 6s;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 31px, rgba(107, 74, 47, 0.06) 31px 32px),
+        var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, dl, dt, dd, figure { margin: 0; }
+    ul, ol { padding: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    /* ── The four-size / two-weight type scale ────────────────────────
+       13px plate label · 16px ledger body · 22px section engraving ·
+       34px masthead (22px at 320). Weights 400 and 600 only.        */
+    .plate-label {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .ledger {
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .engraving {
+      font-family: var(--kd-font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .masthead-title {
+      font-family: var(--kd-font-mono);
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+    }
+    .muted { color: var(--kd-text-muted); }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 16px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
+
+    /* ── The cabinet frame ─────────────────────────────────────────── */
+    .cabinet {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ── Masthead plaque: the one dark leather panel ───────────────── */
+    .masthead-frame {
+      background: var(--brass-rule);
+      padding: 3px;
+      border-radius: var(--kd-radius);
+    }
+    .masthead {
+      background: var(--kd-text);
+      color: var(--kd-background);
+      border-radius: 2px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .masthead-kicker { color: var(--kd-background); }
+    .masthead-title { margin: 8px 0; }
+    .masthead-meta { color: var(--kd-background); }
+    .masthead-rule {
+      height: 2px;
+      width: min(100%, 320px);
+      margin: 16px auto 0;
+      background: var(--brass-rule);
+    }
+
+    /* ── Cabinet grid ──────────────────────────────────────────────── */
+    .cabinet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .cabinet-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+    /* ── One instrument bay ────────────────────────────────────────── */
+    .bay {
+      position: relative;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      padding: 16px;
+      min-width: 0;
+      transition: outline-color 200ms ease-out;
+      outline: 3px solid transparent;
+      outline-offset: 2px;
+    }
+    .bay.flash { outline-color: var(--kd-accent-alt); }
+    .bay-head {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .bay-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--brass-rule);
+    }
+    .bay-head .plate-label { color: var(--kd-text-muted); }
+
+    /* ── Gauge cluster ─────────────────────────────────────────────── */
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .gauge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .dial-bezel {
+      width: 100%;
+      max-width: 160px;
+      aspect-ratio: 1 / 1;
+      padding: 3px;
+      border-radius: 50%;
+      background: var(--brass-rule);
+    }
+    .dial {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--kd-surface);
+    }
+    .dial-face { fill: var(--kd-surface); stroke: var(--kd-border); stroke-width: 2; }
+    .dial-ticks { fill: none; stroke: var(--kd-border); stroke-width: 6; stroke-dasharray: 2 15; }
+    .dial-redline { fill: none; stroke: var(--oxide-red); stroke-width: 4; }
+    .dial-hub { fill: var(--kd-accent); }
+    .needle {
+      transform-box: view-box;
+      transform-origin: 80px 80px;
+      transition: transform 400ms ease-out;
+    }
+    .needle-line { stroke: var(--kd-accent); stroke-width: 2; stroke-linecap: round; }
+    .gauge-name { text-align: center; }
+    .gauge-readout { text-align: center; min-height: 1.5em; }
+
+    /* ── Lever bank ───────────────────────────────────────────────── */
+    .levers {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .lever {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      color: var(--kd-text);
+    }
+    .lever:hover { border-color: var(--kd-accent); }
+    .lever-slot {
+      position: relative;
+      width: 16px;
+      height: 96px;
+      overflow: visible;
+      background: linear-gradient(180deg, var(--kd-background), var(--kd-surface));
+      border: 1px solid var(--kd-border);
+      border-radius: 8px;
+    }
+    .lever-handle {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--pos, 0) * 22px + 4px);
+      transform: translateX(-50%);
+      width: 44px;
+      height: 16px;
+      background: var(--kd-text-muted);
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      transition: bottom 200ms ease-out, background-color 200ms ease-out;
+    }
+    .lever[aria-pressed="true"] .lever-handle { background: var(--kd-accent); }
+    .lever-pos { font-variant-numeric: tabular-nums; }
+    .lever-note { margin-top: 8px; min-height: 1.5em; }
+
+    .danger-trigger {
+      margin-top: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--kd-text);
+      border: 2px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .danger-trigger:hover { background: var(--kd-background); }
+
+    /* ── Gear mechanism ───────────────────────────────────────────── */
+    .gear-svg {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      height: auto;
+    }
+    .gear { transform-box: fill-box; transform-origin: center; }
+    .gear-teeth { fill: none; stroke: var(--kd-accent); stroke-width: 8; stroke-dasharray: 6 7; }
+    .gear-body { fill: none; stroke: var(--kd-border); stroke-width: 2; }
+    .gear-hub { fill: var(--kd-accent); }
+    .gear-spoke { stroke: var(--kd-border); stroke-width: 2; }
+    .gear-svg.spinning .gear-a { animation: gear-spin var(--gear-duration) linear infinite; }
+    .gear-svg.spinning .gear-b { animation: gear-spin calc(var(--gear-duration) * 1.6) linear infinite reverse; }
+    @keyframes gear-spin { to { transform: rotate(360deg); } }
+    .gear-readout { margin-top: 8px; }
+
+    /* ── Chronometer ──────────────────────────────────────────────── */
+    .clock-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .clock { width: 160px; height: 160px; }
+    .clock-face { fill: var(--kd-surface); stroke: var(--kd-border); stroke-width: 2; }
+    .clock-ring { fill: none; stroke: var(--kd-border); stroke-width: 1; }
+    .clock-numeral {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      fill: var(--kd-text);
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .hand { transform-box: view-box; transform-origin: 80px 80px; transition: transform 200ms ease-out; }
+    .hand line { stroke: var(--kd-text); stroke-width: 3; stroke-linecap: round; }
+    .hand-minute line { stroke-width: 2; }
+    .hand-second line { stroke: var(--kd-accent-alt); stroke-width: 1; }
+    .clock-hub { fill: var(--kd-accent); }
+    .clock-time { font-variant-numeric: tabular-nums; }
+    .pendulum {
+      position: relative;
+      width: 2px;
+      height: 48px;
+      background: var(--kd-border);
+      transform-origin: top center;
+      animation: pendulum-swing 2s ease-in-out infinite;
+    }
+    .pendulum-bob {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--kd-accent);
+    }
+    .pendulum.held { animation-play-state: paused; }
+    @keyframes pendulum-swing {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(12deg); }
+    }
+
+    /* ── Controls ─────────────────────────────────────────────────── */
+    .control {
+      min-height: 44px;
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--kd-text);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .control:hover { border-color: var(--kd-accent); }
+    .cta {
+      min-height: 44px;
+      padding: 8px 16px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      border: 1px solid var(--kd-accent);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── Steam valve ──────────────────────────────────────────────── */
+    .valve-field { display: flex; flex-direction: column; gap: 8px; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: 4px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: var(--kd-accent);
+      border: 2px solid var(--kd-surface);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: 4px;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--kd-accent);
+      border: 2px solid var(--kd-surface);
+    }
+    .steam { position: relative; height: 48px; overflow: hidden; }
+    .steam::before,
+    .steam::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      opacity: 0;
+    }
+    .steam::before { left: 36%; }
+    .steam::after { left: 56%; width: 20px; height: 20px; }
+    .steam.active::before { animation: steam-rise 1.6s ease-out infinite; }
+    .steam.active::after { animation: steam-rise 1.6s ease-out 0.8s infinite; }
+    .steam.burst::before { animation: steam-rise 1.6s ease-out 1; }
+    @keyframes steam-rise {
+      0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+      30% { opacity: 0.8; }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.3); }
+    }
+    .alert {
+      margin-top: 8px;
+      padding: 8px 16px;
+      background: var(--kd-background);
+      border: 2px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+    }
+    .alert-title { color: var(--kd-accent-alt); }
+    .valve-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .valve-note { min-height: 1.5em; margin-top: 8px; }
+
+    /* ── Telegraph ────────────────────────────────────────────────── */
+    .telegraph-key {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 16px;
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      border: 2px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      touch-action: none;
+      user-select: none;
+    }
+    .telegraph-key:active,
+    .telegraph-key.held { background: var(--kd-accent); color: var(--kd-background); border-color: var(--kd-accent); }
+    .telegraph-help { margin-top: 8px; color: var(--kd-text-muted); }
+    .tape {
+      min-height: 48px;
+      margin-top: 8px;
+      padding: 8px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      overflow-wrap: anywhere;
+    }
+    .telegraph-actions { margin-top: 8px; }
+
+    /* ── Engraved plaques ─────────────────────────────────────────── */
+    .plaque-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .plaque {
+      min-height: 44px;
+      padding: 8px;
+      background: linear-gradient(180deg, var(--kd-surface), var(--kd-background));
+      color: var(--kd-text);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .plaque:hover { border-color: var(--kd-accent); }
+
+    /* ── Pipe network ─────────────────────────────────────────────── */
+    .pipe-body { display: flex; align-items: center; gap: 8px; }
+    .pipe-run { flex: 1 1 auto; min-width: 0; width: 100%; height: 40px; }
+    .pipe {
+      fill: none;
+      stroke: var(--kd-border);
+      stroke-width: 10;
+    }
+    .pipe-flange { fill: var(--kd-border); }
+    .pipe.flowing {
+      stroke: var(--kd-accent-alt);
+      stroke-dasharray: 12 8;
+      animation: pipe-flow 3s linear infinite;
+    }
+    @keyframes pipe-flow { to { stroke-dashoffset: -40; } }
+    .valve-wheel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px;
+      background: transparent;
+      border: 0;
+      color: var(--kd-text);
+    }
+    .valve-wheel svg { width: 44px; height: 44px; }
+    .wheel-rim { fill: none; stroke: var(--kd-border); stroke-width: 3; }
+    .valve-wheel[aria-pressed="true"] .wheel-rim { stroke: var(--kd-accent-alt); }
+    .wheel-hub { fill: var(--kd-accent); }
+    .wheel-spoke { stroke: var(--kd-border); stroke-width: 2; }
+    .valve-wheel[aria-pressed="true"] .wheel-spoke { stroke: var(--kd-accent-alt); }
+
+    /* ── Emergency-release confirmation ───────────────────────────── */
+    .confirm-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(43, 29, 18, 0.55);
+    }
+    .confirm-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .confirm-card p { margin-top: 8px; }
+    .confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .release-confirm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      color: var(--kd-text);
+      border: 2px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(47, 93, 90, 0.18) 6px 12px);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .warn-glyph { font-family: var(--kd-font-sans); font-size: 16px; font-weight: 400; line-height: 1.5; }
+
+    /* ── Wide cabinet ─────────────────────────────────────────────── */
+    @media (min-width: 960px) {
+      .cabinet-grid { grid-template-columns: 1.15fr 1fr; }
+    }
+
+    /* ── Narrow cabinet (320px floor) ─────────────────────────────── */
+    @media (max-width: 559px) {
+      .cabinet { padding: 16px; }
+      .masthead-title { font-size: 22px; }
+      .levers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gauge-grid { gap: 8px; }
+      .pipe-run { display: none; }
+      .pipe-body::after {
+        content: "";
+        flex: 1 1 auto;
+        height: 24px;
+        border-top: 2px solid var(--brass-1);
+        border-bottom: 2px solid var(--brass-3);
+      }
+    }
+
+    /* ── Reduced motion ──────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .gear-svg.spinning .gear-a,
+      .gear-svg.spinning .gear-b,
+      .pendulum { animation: none; }
+      .steam.active::before,
+      .steam.active::after,
+      .steam.burst::before { animation: none; opacity: 0.5; transform: translateY(-16px); }
+      .pipe.flowing { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#gauge-cluster">Skip to the gauge cluster</a>
+
+  <div class="cabinet">
+    <header class="masthead-frame" data-component="CMP-09 // MASTHEAD_PLAQUE" aria-label="MASTHEAD_PLAQUE">
+      <div class="masthead">
+        <p class="plate-label masthead-kicker">Pneumatic Console No. 7</p>
+        <h1 class="masthead-title">The Observatory</h1>
+        <p class="ledger masthead-meta">MDCCCLXXXIX &middot; Brass, leather and glass</p>
+        <div class="masthead-rule" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <main class="cabinet-grid">
+      <div class="cabinet-col">
+
+        <!-- ── CMP-01: needle gauges ─────────────────────────────── -->
+        <section class="bay" id="gauge-cluster" tabindex="-1" data-component="CMP-01 // GAUGE_CLUSTER" aria-label="GAUGE_CLUSTER">
+          <div class="bay-head">
+            <h2 class="engraving">Gauge Cluster</h2>
+            <span class="plate-label" id="gauge-note">Four dials</span>
+          </div>
+          <div class="gauge-grid">
+            <div class="gauge" id="gauge-pressure">
+              <div class="dial-bezel" id="meter-pressure" role="meter" aria-label="Pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 psi">
+                <svg viewBox="0 0 160 160" class="dial" aria-hidden="true" focusable="false">
+                  <circle cx="80" cy="80" r="74" class="dial-face" />
+                  <circle cx="80" cy="80" r="64" class="dial-ticks" />
+                  <path d="M 130.2 109 A 58 58 0 0 1 109 130.2" class="dial-redline" />
+                  <g class="needle" id="needle-pressure"><line x1="80" y1="80" x2="80" y2="26" class="needle-line" /></g>
+                  <circle cx="80" cy="80" r="5" class="dial-hub" />
+                </svg>
+              </div>
+              <p class="plate-label gauge-name">Pressure</p>
+              <p class="ledger gauge-readout" id="readout-pressure">Pressure: 0 psi</p>
+            </div>
+            <div class="gauge" id="gauge-temperature">
+              <div class="dial-bezel" id="meter-temperature" role="meter" aria-label="Temperature" aria-valuemin="0" aria-valuemax="120" aria-valuenow="20" aria-valuetext="20 degrees">
+                <svg viewBox="0 0 160 160" class="dial" aria-hidden="true" focusable="false">
+                  <circle cx="80" cy="80" r="74" class="dial-face" />
+                  <circle cx="80" cy="80" r="64" class="dial-ticks" />
+                  <path d="M 130.2 109 A 58 58 0 0 1 109 130.2" class="dial-redline" />
+                  <g class="needle" id="needle-temperature"><line x1="80" y1="80" x2="80" y2="26" class="needle-line" /></g>
+                  <circle cx="80" cy="80" r="5" class="dial-hub" />
+                </svg>
+              </div>
+              <p class="plate-label gauge-name">Temperature</p>
+              <p class="ledger gauge-readout" id="readout-temperature">Temperature: 20 deg</p>
+            </div>
+            <div class="gauge" id="gauge-vacuum">
+              <div class="dial-bezel" id="meter-vacuum" role="meter" aria-label="Vacuum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 inches of mercury">
+                <svg viewBox="0 0 160 160" class="dial" aria-hidden="true" focusable="false">
+                  <circle cx="80" cy="80" r="74" class="dial-face" />
+                  <circle cx="80" cy="80" r="64" class="dial-ticks" />
+                  <path d="M 130.2 109 A 58 58 0 0 1 109 130.2" class="dial-redline" />
+                  <g class="needle" id="needle-vacuum"><line x1="80" y1="80" x2="80" y2="26" class="needle-line" /></g>
+                  <circle cx="80" cy="80" r="5" class="dial-hub" />
+                </svg>
+              </div>
+              <p class="plate-label gauge-name">Vacuum</p>
+              <p class="ledger gauge-readout" id="readout-vacuum">Vacuum: 80 inHg</p>
+            </div>
+            <div class="gauge" id="gauge-rpm">
+              <div class="dial-bezel" id="meter-rpm" role="meter" aria-label="Revolutions" aria-valuemin="0" aria-valuemax="400" aria-valuenow="20" aria-valuetext="20 rpm">
+                <svg viewBox="0 0 160 160" class="dial" aria-hidden="true" focusable="false">
+                  <circle cx="80" cy="80" r="74" class="dial-face" />
+                  <circle cx="80" cy="80" r="64" class="dial-ticks" />
+                  <path d="M 130.2 109 A 58 58 0 0 1 109 130.2" class="dial-redline" />
+                  <g class="needle" id="needle-rpm"><line x1="80" y1="80" x2="80" y2="26" class="needle-line" /></g>
+                  <circle cx="80" cy="80" r="5" class="dial-hub" />
+                </svg>
+              </div>
+              <p class="plate-label gauge-name">Revolutions</p>
+              <p class="ledger gauge-readout" id="readout-rpm">Revolutions: 20 rpm</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── CMP-02: levers + emergency release ────────────────── -->
+        <section class="bay" id="lever-bank" tabindex="-1" data-component="CMP-02 // LEVER_BANK" aria-label="LEVER_BANK">
+          <div class="bay-head">
+            <h2 class="engraving">Lever Bank</h2>
+            <span class="plate-label">Three levers</span>
+          </div>
+          <div class="levers" role="group" aria-label="Lever bank">
+            <button type="button" class="lever" data-lever="0" aria-pressed="false" aria-label="Lever 1: feed, position 0 of 3" style="--pos: 0">
+              <span class="lever-slot" aria-hidden="true"><span class="lever-handle"></span></span>
+              <span class="plate-label">Feed</span>
+              <span class="ledger lever-pos">0 / 3</span>
+            </button>
+            <button type="button" class="lever" data-lever="1" aria-pressed="false" aria-label="Lever 2: heat, position 0 of 3" style="--pos: 0">
+              <span class="lever-slot" aria-hidden="true"><span class="lever-handle"></span></span>
+              <span class="plate-label">Heat</span>
+              <span class="ledger lever-pos">0 / 3</span>
+            </button>
+            <button type="button" class="lever" data-lever="2" aria-pressed="false" aria-label="Lever 3: governor, position 0 of 3" style="--pos: 0">
+              <span class="lever-slot" aria-hidden="true"><span class="lever-handle"></span></span>
+              <span class="plate-label">Governor</span>
+              <span class="ledger lever-pos">0 / 3</span>
+            </button>
+          </div>
+          <p class="ledger lever-note" id="lever-note">All levers at rest.</p>
+          <button type="button" class="danger-trigger" id="release-trigger">Emergency Release</button>
+        </section>
+
+        <!-- ── CMP-03: gear train ────────────────────────────────── -->
+        <section class="bay" id="gear-mechanism" tabindex="-1" data-component="CMP-03 // GEAR_MECHANISM" aria-label="GEAR_MECHANISM">
+          <div class="bay-head">
+            <h2 class="engraving">Gear Mechanism</h2>
+            <span class="plate-label" id="gear-speed">At rest</span>
+          </div>
+          <svg viewBox="0 0 240 140" class="gear-svg" id="gear-svg" aria-hidden="true" focusable="false">
+            <g class="gear gear-a">
+              <circle cx="75" cy="70" r="38" class="gear-teeth" />
+              <circle cx="75" cy="70" r="30" class="gear-body" />
+              <line x1="75" y1="40" x2="75" y2="100" class="gear-spoke" />
+              <line x1="45" y1="70" x2="105" y2="70" class="gear-spoke" />
+              <line x1="54" y1="49" x2="96" y2="91" class="gear-spoke" />
+              <line x1="96" y1="49" x2="54" y2="91" class="gear-spoke" />
+              <circle cx="75" cy="70" r="10" class="gear-hub" />
+            </g>
+            <g class="gear gear-b">
+              <circle cx="139" cy="70" r="26" class="gear-teeth" />
+              <circle cx="139" cy="70" r="18" class="gear-body" />
+              <line x1="139" y1="52" x2="139" y2="88" class="gear-spoke" />
+              <line x1="121" y1="70" x2="157" y2="70" class="gear-spoke" />
+              <line x1="127" y1="58" x2="151" y2="82" class="gear-spoke" />
+              <line x1="151" y1="58" x2="127" y2="82" class="gear-spoke" />
+              <circle cx="139" cy="70" r="7" class="gear-hub" />
+            </g>
+          </svg>
+          <p class="ledger gear-readout" id="gear-readout">RPM 0 - the train is at rest.</p>
+        </section>
+
+      </div>
+
+      <div class="cabinet-col">
+
+        <!-- ── CMP-04: chronometer ──────────────────────────────── -->
+        <section class="bay" id="chronometer" tabindex="-1" data-component="CMP-04 // CHRONOMETER" aria-label="CHRONOMETER">
+          <div class="bay-head">
+            <h2 class="engraving">Chronometer</h2>
+            <span class="plate-label">Local mean time</span>
+          </div>
+          <div class="clock-wrap">
+            <svg viewBox="0 0 160 160" class="clock" aria-hidden="true" focusable="false">
+              <circle cx="80" cy="80" r="74" class="clock-face" />
+              <circle cx="80" cy="80" r="70" class="clock-ring" />
+              <text x="80" y="20" class="clock-numeral">XII</text>
+              <text x="110" y="28" class="clock-numeral">I</text>
+              <text x="132" y="50" class="clock-numeral">II</text>
+              <text x="140" y="80" class="clock-numeral">III</text>
+              <text x="132" y="110" class="clock-numeral">IV</text>
+              <text x="110" y="132" class="clock-numeral">V</text>
+              <text x="80" y="140" class="clock-numeral">VI</text>
+              <text x="50" y="132" class="clock-numeral">VII</text>
+              <text x="28" y="110" class="clock-numeral">VIII</text>
+              <text x="20" y="80" class="clock-numeral">IX</text>
+              <text x="28" y="50" class="clock-numeral">X</text>
+              <text x="50" y="28" class="clock-numeral">XI</text>
+              <g class="hand hand-hour" id="hand-hour"><line x1="80" y1="80" x2="80" y2="46" /></g>
+              <g class="hand hand-minute" id="hand-minute"><line x1="80" y1="80" x2="80" y2="34" /></g>
+              <g class="hand hand-second" id="hand-second"><line x1="80" y1="80" x2="80" y2="28" /></g>
+              <circle cx="80" cy="80" r="4" class="clock-hub" />
+            </svg>
+            <p class="ledger clock-time"><time id="clock-text">--:--:--</time></p>
+            <button type="button" class="control" id="pendulum-btn" aria-pressed="false">Stop pendulum</button>
+            <div class="pendulum" id="pendulum" aria-hidden="true"><span class="pendulum-bob"></span></div>
+          </div>
+        </section>
+
+        <!-- ── CMP-08: steam valve ──────────────────────────────── -->
+        <section class="bay" id="steam-valve" tabindex="-1" data-component="CMP-08 // STEAM_VALVE" aria-label="STEAM_VALVE">
+          <div class="bay-head">
+            <h2 class="engraving">Steam Valve</h2>
+            <span class="plate-label" id="hiss">Hiss: quiet</span>
+          </div>
+          <div class="valve-field">
+            <label class="plate-label" for="valve-range">Valve opening</label>
+            <input type="range" id="valve-range" min="0" max="100" step="1" value="20" aria-describedby="valve-readout" />
+            <p class="ledger" id="valve-readout">Pressure: 22 psi</p>
+          </div>
+          <div class="steam" id="steam-puff" aria-hidden="true"></div>
+          <div class="alert" id="pressure-alert" hidden>
+            <p class="plate-label alert-title">Pressure past the red line.</p>
+            <p class="ledger">Open the valve before releasing steam.</p>
+          </div>
+          <div class="valve-actions">
+            <button type="button" class="cta" id="release-steam">Release Steam</button>
+          </div>
+          <p class="ledger valve-note" id="valve-note" aria-live="polite"></p>
+        </section>
+
+        <!-- ── CMP-06: telegraph + tape ─────────────────────────── -->
+        <section class="bay" id="telegraph-key" tabindex="-1" data-component="CMP-06 // TELEGRAPH_KEY" aria-label="TELEGRAPH_KEY">
+          <div class="bay-head">
+            <h2 class="engraving">Telegraph</h2>
+            <span class="plate-label">Morse</span>
+          </div>
+          <button type="button" class="telegraph-key" id="telegraph-key-btn" aria-describedby="telegraph-help">Key</button>
+          <p class="ledger telegraph-help" id="telegraph-help">Hold for a dash, tap for a dot. A pause decodes the word.</p>
+          <div class="tape ledger" id="telegraph-tape" aria-live="polite">The tape is blank. Key a message.</div>
+          <div class="telegraph-actions">
+            <button type="button" class="control" id="tape-clear">Clear tape</button>
+          </div>
+        </section>
+
+        <!-- ── CMP-07: engraved plaques ─────────────────────────── -->
+        <section class="bay" id="engraved-plaques" tabindex="-1" data-component="CMP-07 // ENGRAVED_PLAQUES" aria-label="ENGRAVED_PLAQUES">
+          <div class="bay-head">
+            <h2 class="engraving">Engraved Plaques</h2>
+            <span class="plate-label">Legend</span>
+          </div>
+          <div class="plaque-list">
+            <button type="button" class="plaque" data-target="gauge-cluster" aria-controls="gauge-cluster">Gauges</button>
+            <button type="button" class="plaque" data-target="lever-bank" aria-controls="lever-bank">Levers</button>
+            <button type="button" class="plaque" data-target="gear-mechanism" aria-controls="gear-mechanism">Gears</button>
+            <button type="button" class="plaque" data-target="chronometer" aria-controls="chronometer">Chronometer</button>
+            <button type="button" class="plaque" data-target="steam-valve" aria-controls="steam-valve">Steam valve</button>
+            <button type="button" class="plaque" data-target="telegraph-key" aria-controls="telegraph-key">Telegraph</button>
+            <button type="button" class="plaque" data-target="pipe-network" aria-controls="pipe-network">Pipes</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ── CMP-05: pipe network ─────────────────────────────────── -->
+    <section class="bay" id="pipe-network" tabindex="-1" data-component="CMP-05 // PIPE_NETWORK" aria-label="PIPE_NETWORK" style="margin-top: 24px">
+      <div class="bay-head">
+        <h2 class="engraving">Pipe Network</h2>
+        <span class="plate-label" id="pipe-status">Both valves closed</span>
+      </div>
+      <div class="pipe-body">
+        <button type="button" class="valve-wheel" data-pipe="0" aria-pressed="false" aria-label="Valve A: closed">
+          <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+            <circle cx="22" cy="22" r="16" class="wheel-rim" />
+            <line x1="22" y1="6" x2="22" y2="38" class="wheel-spoke" />
+            <line x1="6" y1="22" x2="38" y2="22" class="wheel-spoke" />
+            <line x1="10.7" y1="10.7" x2="33.3" y2="33.3" class="wheel-spoke" />
+            <line x1="33.3" y1="10.7" x2="10.7" y2="33.3" class="wheel-spoke" />
+            <circle cx="22" cy="22" r="4" class="wheel-hub" />
+          </svg>
+          <span class="plate-label">A</span>
+        </button>
+        <svg viewBox="0 0 480 40" class="pipe-run" aria-hidden="true" focusable="false">
+          <rect x="236" y="8" width="8" height="24" class="pipe-flange" />
+          <path d="M 0 20 H 240" class="pipe" id="pipe-0" />
+          <path d="M 240 20 H 480" class="pipe" id="pipe-1" />
+          <rect x="0" y="8" width="6" height="24" class="pipe-flange" />
+          <rect x="474" y="8" width="6" height="24" class="pipe-flange" />
+        </svg>
+        <button type="button" class="valve-wheel" data-pipe="1" aria-pressed="false" aria-label="Valve B: closed">
+          <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+            <circle cx="22" cy="22" r="16" class="wheel-rim" />
+            <line x1="22" y1="6" x2="22" y2="38" class="wheel-spoke" />
+            <line x1="6" y1="22" x2="38" y2="22" class="wheel-spoke" />
+            <line x1="10.7" y1="10.7" x2="33.3" y2="33.3" class="wheel-spoke" />
+            <line x1="33.3" y1="10.7" x2="10.7" y2="33.3" class="wheel-spoke" />
+            <circle cx="22" cy="22" r="4" class="wheel-hub" />
+          </svg>
+          <span class="plate-label">B</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Emergency-release confirmation ──────────────────────────── -->
+  <div class="confirm-layer" id="release-confirm" hidden>
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="release-title" aria-describedby="release-body">
+      <h2 class="engraving" id="release-title">Emergency Release</h2>
+      <p class="ledger" id="release-body">All levers drop to zero. Proceed?</p>
+      <div class="confirm-actions">
+        <button type="button" class="control" id="release-cancel">Cancel</button>
+        <button type="button" class="release-confirm-btn" id="release-ok">
+          <span class="warn-glyph" aria-hidden="true">&#9888;</span>
+          Release
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var $ = function (id) { return document.getElementById(id); };
+      var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+      /* ── One page-memory state model ───────────────────────────── */
+      var state = {
+        levers: [0, 0, 0],
+        valve: 20,
+        pipes: [false, false],
+        frozen: false,
+        tape: '',
+        morse: ''
+      };
+
+      var LEVER_NAMES = ['feed', 'heat', 'governor'];
+      var GAUGES = [
+        { key: 'pressure', label: 'Pressure', unit: 'psi', max: 100 },
+        { key: 'temperature', label: 'Temperature', unit: 'deg', max: 120 },
+        { key: 'vacuum', label: 'Vacuum', unit: 'inHg', max: 100 },
+        { key: 'rpm', label: 'Revolutions', unit: 'rpm', max: 400 }
+      ];
+
+      function leverSum() {
+        return state.levers[0] + state.levers[1] + state.levers[2];
+      }
+
+      function readings() {
+        var sum = leverSum();
+        var flow = state.pipes[0] || state.pipes[1] ? 5 : 0;
+        return {
+          pressure: Math.min(100, sum * 10 + Math.round(state.valve / 5) + flow),
+          temperature: Math.min(120, state.levers[1] * 30 + 20),
+          vacuum: Math.max(10, 80 - state.levers[0] * 15 - (state.pipes[0] ? 10 : 0)),
+          rpm: Math.min(400, sum * 40 + state.valve)
+        };
+      }
+
+      /* ── Gauges: one value -> needle -> meter -> text chain ───── */
+      function renderGauges(r) {
+        GAUGES.forEach(function (g) {
+          var value = r[g.key];
+          var pct = Math.max(0, Math.min(1, value / g.max));
+          var angle = -120 + pct * 240;
+          var needle = $('needle-' + g.key);
+          var meter = $('meter-' + g.key);
+          var out = $('readout-' + g.key);
+          if (needle) needle.style.transform = 'rotate(' + angle + 'deg)';
+          if (meter) {
+            meter.setAttribute('aria-valuenow', String(value));
+            meter.setAttribute('aria-valuetext', value + ' ' + g.unit);
+          }
+          if (out) out.textContent = g.label + ': ' + value + ' ' + g.unit;
+        });
+      }
+
+      /* ── Gear train: RPM owns the rotation speed ──────────────── */
+      function renderGears(rpm) {
+        var svg = $('gear-svg');
+        var speed = $('gear-speed');
+        var readout = $('gear-readout');
+        var duration = rpm === 0 ? 0 : Math.max(0.6, 14 - rpm / 30);
+        if (svg) {
+          svg.style.setProperty('--gear-duration', duration + 's');
+          svg.classList.toggle('spinning', rpm > 0);
+        }
+        if (speed) speed.textContent = rpm === 0 ? 'At rest' : Math.round(rpm) + ' rpm';
+        if (readout) {
+          readout.textContent = rpm === 0
+            ? 'RPM 0 - the train is at rest.'
+            : 'RPM ' + Math.round(rpm) + ' - the train turns with the levers.';
+        }
+      }
+
+      /* ── Levers: click cycles 0 -> 1 -> 2 -> 3 -> 0 ────────────── */
+      function renderLevers() {
+        var buttons = document.querySelectorAll('.lever');
+        Array.prototype.forEach.call(buttons, function (btn) {
+          var i = Number(btn.getAttribute('data-lever'));
+          var pos = state.levers[i];
+          btn.setAttribute('aria-pressed', pos > 0 ? 'true' : 'false');
+          btn.setAttribute('aria-label', 'Lever ' + (i + 1) + ': ' + LEVER_NAMES[i] + ', position ' + pos + ' of 3');
+          btn.style.setProperty('--pos', String(pos));
+          var posText = btn.querySelector('.lever-pos');
+          if (posText) posText.textContent = pos + ' / 3';
+        });
+        var note = $('lever-note');
+        if (note) {
+          var sum = leverSum();
+          note.textContent = sum === 0 ? 'All levers at rest.' : 'Lever tension: ' + sum + ' of 9.';
+        }
+      }
+
+      /* ── Steam valve: range -> pressure, puff and hiss ────────── */
+      function renderValve() {
+        var input = $('valve-range');
+        if (input && Number(input.value) !== state.valve) input.value = String(state.valve);
+        var r = readings();
+        var readout = $('valve-readout');
+        if (readout) readout.textContent = 'Pressure: ' + r.pressure + ' psi';
+        var hot = state.valve > 80;
+        var hiss = $('hiss');
+        if (hiss) hiss.textContent = hot ? 'Hiss: venting' : 'Hiss: quiet';
+        var puff = $('steam-puff');
+        if (puff) puff.classList.toggle('active', hot);
+        var alert = $('pressure-alert');
+        if (alert) alert.hidden = r.pressure <= 80;
+      }
+
+      /* ── Pipes: two wheels, flow classes, gauge boost ─────────── */
+      function renderPipes() {
+        Array.prototype.forEach.call(document.querySelectorAll('.valve-wheel'), function (wheel) {
+          var i = Number(wheel.getAttribute('data-pipe'));
+          var open = state.pipes[i];
+          wheel.setAttribute('aria-pressed', open ? 'true' : 'false');
+          wheel.setAttribute('aria-label', 'Valve ' + (i === 0 ? 'A' : 'B') + ': ' + (open ? 'open' : 'closed'));
+        });
+        for (var i = 0; i < 2; i++) {
+          var pipe = $('pipe-' + i);
+          if (pipe) pipe.classList.toggle('flowing', state.pipes[i]);
+        }
+        var status = $('pipe-status');
+        if (status) {
+          var openCount = (state.pipes[0] ? 1 : 0) + (state.pipes[1] ? 1 : 0);
+          status.textContent = openCount === 0 ? 'Both valves closed' : openCount === 2 ? 'Both valves open' : 'One valve open';
+        }
+      }
+
+      function renderAll() {
+        var r = readings();
+        renderGauges(r);
+        renderGears(r.rpm);
+        renderLevers();
+        renderValve();
+        renderPipes();
+      }
+
+      /* ── Steam burst: one-shot puff, restarted cleanly ────────── */
+      function burst() {
+        var puff = $('steam-puff');
+        if (!puff) return;
+        puff.classList.remove('burst');
+        void puff.offsetWidth;
+        puff.classList.add('burst');
+        setTimeout(function () { puff.classList.remove('burst'); }, 1600);
+      }
+
+      /* ── Emergency release: text-led confirmation ─────────────── */
+      var confirmLayer = $('release-confirm');
+      var releaseTrigger = $('release-trigger');
+      var releaseCancel = $('release-cancel');
+      var releaseOk = $('release-ok');
+
+      function openConfirm() {
+        if (!confirmLayer) return;
+        confirmLayer.hidden = false;
+        if (releaseOk) releaseOk.focus();
+      }
+      function closeConfirm() {
+        if (!confirmLayer) return;
+        confirmLayer.hidden = true;
+        if (releaseTrigger) releaseTrigger.focus();
+      }
+      if (releaseTrigger) releaseTrigger.addEventListener('click', openConfirm);
+      if (releaseCancel) releaseCancel.addEventListener('click', closeConfirm);
+      if (releaseOk) {
+        releaseOk.addEventListener('click', function () {
+          state.levers = [0, 0, 0];
+          renderAll();
+          burst();
+          var note = $('lever-note');
+          if (note) note.textContent = 'Levers released.';
+          closeConfirm();
+        });
+      }
+      document.addEventListener('keydown', function (event) {
+        if (!confirmLayer || confirmLayer.hidden) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeConfirm();
+          return;
+        }
+        if (event.key === 'Tab') {
+          var focusables = [releaseCancel, releaseOk].filter(Boolean);
+          if (focusables.length === 0) return;
+          event.preventDefault();
+          var index = focusables.indexOf(document.activeElement);
+          var step = event.shiftKey ? -1 : 1;
+          var next = index === -1 ? 0 : (index + step + focusables.length) % focusables.length;
+          focusables[next].focus();
+        }
+      });
+      if (confirmLayer) {
+        confirmLayer.addEventListener('click', function (event) {
+          if (event.target === confirmLayer) closeConfirm();
+        });
+      }
+
+      /* ── Telegraph key: hold -> dot or dash -> decode ─────────── */
+      var keyButton = $('telegraph-key-btn');
+      var tapeEl = $('telegraph-tape');
+      var clearButton = $('tape-clear');
+      var heldAt = 0;
+      var idleTimer = null;
+      var CODES = { '...---...': 'SOS', '-.-.--.-': 'CQ', '----.-': 'OK' };
+
+      function renderTape() {
+        if (!tapeEl) return;
+        tapeEl.textContent = state.tape || 'The tape is blank. Key a message.';
+      }
+
+      function decodeMorse() {
+        idleTimer = null;
+        if (!state.morse) return;
+        var word = CODES[state.morse] || '?';
+        state.morse = '';
+        state.tape = (state.tape ? state.tape + ' ' : '') + word;
+        if (state.tape.length > 40) state.tape = state.tape.slice(-40);
+        renderTape();
+      }
+
+      function startKey(event) {
+        if (event.repeat) return;
+        if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+        if (event.type === 'keydown') event.preventDefault();
+        keyButton.classList.add('held');
+        heldAt = Date.now();
+      }
+
+      function endKey(event) {
+        if (event.type === 'keyup' && event.key !== 'Enter' && event.key !== ' ') return;
+        keyButton.classList.remove('held');
+        if (!heldAt) return;
+        var held = Date.now() - heldAt;
+        heldAt = 0;
+        state.morse += held > 250 ? '-' : '.';
+        if (state.morse.length > 24) state.morse = state.morse.slice(-24);
+        if (idleTimer !== null) clearTimeout(idleTimer);
+        idleTimer = setTimeout(decodeMorse, 900);
+      }
+
+      if (keyButton) {
+        keyButton.addEventListener('pointerdown', startKey);
+        keyButton.addEventListener('pointerup', endKey);
+        keyButton.addEventListener('pointerleave', endKey);
+        keyButton.addEventListener('keydown', startKey);
+        keyButton.addEventListener('keyup', endKey);
+      }
+      if (clearButton) {
+        clearButton.addEventListener('click', function () {
+          state.morse = '';
+          state.tape = '';
+          if (idleTimer !== null) { clearTimeout(idleTimer); idleTimer = null; }
+          renderTape();
+        });
+      }
+
+      /* ── Chronometer: one interval, owned and cleared ─────────── */
+      var clockText = $('clock-text');
+      var handHour = $('hand-hour');
+      var handMinute = $('hand-minute');
+      var handSecond = $('hand-second');
+      var pendulumButton = $('pendulum-btn');
+      var pendulum = $('pendulum');
+      var clockTimer = null;
+
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+      function setHand(el, deg) { if (el) el.style.transform = 'rotate(' + deg + 'deg)'; }
+
+      function tick() {
+        var now = new Date();
+        var s = now.getSeconds();
+        var m = now.getMinutes();
+        var h = now.getHours();
+        setHand(handHour, ((h % 12) + m / 60) * 30);
+        setHand(handMinute, m * 6 + s * 0.1);
+        setHand(handSecond, s * 6);
+        if (clockText) {
+          var text = pad(h) + ':' + pad(m) + ':' + pad(s);
+          clockText.textContent = text;
+          clockText.setAttribute('datetime', text);
+        }
+      }
+      function startClock() {
+        if (clockTimer !== null) return;
+        tick();
+        clockTimer = setInterval(tick, 1000);
+      }
+      function stopClock() {
+        if (clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+      }
+      if (pendulumButton) {
+        pendulumButton.addEventListener('click', function () {
+          state.frozen = !state.frozen;
+          pendulumButton.setAttribute('aria-pressed', state.frozen ? 'true' : 'false');
+          pendulumButton.textContent = state.frozen ? 'Start pendulum' : 'Stop pendulum';
+          if (pendulum) pendulum.classList.toggle('held', state.frozen);
+          if (state.frozen) stopClock(); else startClock();
+        });
+      }
+      window.addEventListener('pagehide', stopClock);
+
+      /* ── Plaques: spotlight and scroll to the instrument ──────── */
+      Array.prototype.forEach.call(document.querySelectorAll('.plaque'), function (plaque) {
+        plaque.addEventListener('click', function () {
+          var id = plaque.getAttribute('data-target');
+          var target = id ? $(id) : null;
+          if (!target) return;
+          var behavior = motionQuery && motionQuery.matches ? 'auto' : 'smooth';
+          target.scrollIntoView({ behavior: behavior, block: 'center' });
+          target.classList.remove('flash');
+          void target.offsetWidth;
+          target.classList.add('flash');
+          setTimeout(function () { target.classList.remove('flash'); }, 1200);
+          if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+        });
+      });
+
+      /* ── Wiring ───────────────────────────────────────────────── */
+      Array.prototype.forEach.call(document.querySelectorAll('.lever'), function (btn) {
+        btn.addEventListener('click', function () {
+          var i = Number(btn.getAttribute('data-lever'));
+          state.levers[i] = (state.levers[i] + 1) % 4;
+          renderAll();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.valve-wheel'), function (wheel) {
+        wheel.addEventListener('click', function () {
+          var i = Number(wheel.getAttribute('data-pipe'));
+          state.pipes[i] = !state.pipes[i];
+          renderAll();
+        });
+      });
+      var valveInput = $('valve-range');
+      if (valveInput) {
+        valveInput.addEventListener('input', function () {
+          state.valve = Number(valveInput.value) || 0;
+          renderAll();
+        });
+      }
+      var releaseSteam = $('release-steam');
+      if (releaseSteam) {
+        releaseSteam.addEventListener('click', function () {
+          state.valve = 0;
+          renderAll();
+          burst();
+          var note = $('valve-note');
+          if (note) note.textContent = 'Steam released. Valve closed.';
+        });
+      }
+
+      renderAll();
+      renderTape();
+      startClock();
+    })();
+  </script>
+</body>
+</html>

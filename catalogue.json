@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 36,
-    "live": 36,
+    "entries": 37,
+    "live": 37,
     "seeds": 0,
-    "pages": 40,
-    "componentCount": 383
+    "pages": 41,
+    "componentCount": 392
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1398,6 +1398,42 @@
           "default": true,
           "url": "evangelion_ui/index.html",
           "previewUrl": "index.html#/evangelion_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "steampunk_ui",
+      "folder": "steampunk_ui",
+      "title": "Steampunk Instrument Console",
+      "subtitle": "Victorian brass-and-copper instrument cabinet: needle gauges, lever bank, rotating gears and engraved plaques.",
+      "density": "consumer",
+      "tags": [
+        "victorian",
+        "steampunk",
+        "instruments",
+        "light"
+      ],
+      "palette": [
+        "#E9DCC3",
+        "#F5EBD7",
+        "#6E3F1F",
+        "#2F5D5A"
+      ],
+      "prompt": "Generate a Victorian steampunk instrument cabinet as one self-contained HTML page: needle gauge clusters, a lever bank driving the gauges and a gear train, a roman-numeral chronometer, a steam valve slider, a Morse telegraph key with paper tape, a pipe network with flow valves and engraved plaque navigation, in aged ledger paper and brass with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "steampunk_ui/index.html",
+      "previewUrl": "index.html#/steampunk_ui/index.html",
+      "readme": "steampunk_ui/README.md",
+      "themePage": "steampunk_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Steampunk Instrument Console",
+          "variant": "default",
+          "default": true,
+          "url": "steampunk_ui/index.html",
+          "previewUrl": "index.html#/steampunk_ui/index.html"
         }
       ]
     }

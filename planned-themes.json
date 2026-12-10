@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "steampunk_ui",
-      "title": "Steampunk Instrument Console",
-      "subtitle": "Victorian brass-and-copper instrument cabinet: needle gauges, lever bank, rotating gears and engraved plaques.",
-      "density": "consumer",
-      "tags": [
-        "victorian",
-        "steampunk",
-        "instruments"
-      ],
-      "palette": [
-        "#2A211B",
-        "#B08D57",
-        "#7A4B2A",
-        "#2F5D5A"
-      ],
-      "components": [
-        "GAUGE_CLUSTER",
-        "LEVER_BANK",
-        "GEAR_MECHANISM",
-        "CHRONOMETER",
-        "PIPE_NETWORK",
-        "TELEGRAPH_KEY"
-      ],
-      "order": 15
-    },
-    {
       "id": "art_deco_ui",
       "title": "Art-Deco Editorial",
       "subtitle": "Art-deco editorial page: ornamental hero frame, masthead, pull quotes and a geometric gallery.",

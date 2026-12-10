@@ -1301,6 +1301,38 @@
       "references": [],
       "order": 36,
       "status": "live"
+    },
+    {
+      "id": "steampunk_ui",
+      "folder": "steampunk_ui",
+      "title": "Steampunk Instrument Console",
+      "subtitle": "Victorian brass-and-copper instrument cabinet: needle gauges, lever bank, rotating gears and engraved plaques.",
+      "density": "consumer",
+      "tags": [
+        "victorian",
+        "steampunk",
+        "instruments",
+        "light"
+      ],
+      "palette": [
+        "#E9DCC3",
+        "#F5EBD7",
+        "#6E3F1F",
+        "#2F5D5A"
+      ],
+      "prompt": "Generate a Victorian steampunk instrument cabinet as one self-contained HTML page: needle gauge clusters, a lever bank driving the gauges and a gear train, a roman-numeral chronometer, a steam valve slider, a Morse telegraph key with paper tape, a pipe network with flow valves and engraved plaque navigation, in aged ledger paper and brass with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Steampunk Instrument Console",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 37,
+      "status": "live"
     }
   ]
 }
