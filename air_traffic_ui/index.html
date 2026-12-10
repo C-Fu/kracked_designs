@@ -1065,6 +1065,9 @@
 
       function renderTargets() {
         if (!targetLayer) return;
+        var focused = document.activeElement;
+        var focusCs = focused && focused.getAttribute && targetLayer.contains(focused)
+          ? focused.getAttribute('data-callsign') : null;
         targetLayer.textContent = '';
         for (var i = 0; i < targets.length; i++) {
           var t = targets[i];
@@ -1093,6 +1096,10 @@
           targetLayer.appendChild(btn);
         }
         applyDriftTransforms();
+        if (focusCs) {
+          var refound = targetLayer.querySelector('[data-callsign="' + focusCs + '"]');
+          if (refound) refound.focus();
+        }
       }
 
       function makeSelectHandler(cs, origin) {
@@ -1120,6 +1127,9 @@
 
       function renderStrips() {
         if (!stripBays) return;
+        var focused = document.activeElement;
+        var focusCs = focused && focused.getAttribute && stripBays.contains(focused)
+          ? focused.getAttribute('data-callsign') : null;
         stripBays.textContent = '';
         var bays = [
           { id: 'arr', title: 'BAY 1 // ARRIVAL' },
@@ -1154,6 +1164,10 @@
         if (stripCount) stripCount.textContent = targets.length + ' ACTIVE';
         if (stripSelected) stripSelected.textContent = 'SELECTED // ' + (state.selected || 'NONE');
         if (dropBtn) dropBtn.disabled = state.selected === null;
+        if (focusCs) {
+          var refound = stripBays.querySelector('[data-callsign="' + focusCs + '"]');
+          if (refound) refound.focus();
+        }
       }
 
       function renderDataBlock() {

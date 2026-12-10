@@ -1237,6 +1237,9 @@
         const body = els.bookBody;
         const q = quoteFor(state.selected);
         if (!body || !q) return;
+        // Never rebuild the ladder out from under keyboard focus: the tick would
+        // otherwise destroy the focused row every 1.8 s.
+        if (body.contains(document.activeElement)) return;
         body.replaceChildren();
         const levels = 5;
         const rng = mulberry32(SEED + state.tick * 3 + q.sym.length);
