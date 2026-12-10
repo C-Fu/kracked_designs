@@ -24,7 +24,7 @@ Every mockup below must meet the house floor: one self-contained HTML file (Tail
 
 - [x] **MOCK-01**: Pilot pair: `abstract_brutalist_ui` is promoted from seed to a live mockup and `submarine_sonar_ui` is authored and promoted from planned; both land with their full catalogue entry and drain the shelf in one atomic commit each
 - [x] **MOCK-02**: Enterprise consoles batch: `mission_control_ui`, `nuclear_control_ui`, `air_traffic_ui`, `trading_terminal_ui`, `icu_monitor_ui` each ship under the house floor and are promoted atomically
-- [ ] **MOCK-03**: Hardware instruments batch: `synth_hardware_ui`, `drum_machine_ui`, `watchmaker_ui` ship under the house floor and are promoted atomically
+- [x] **MOCK-03**: Hardware instruments batch: `synth_hardware_ui`, `drum_machine_ui`, `watchmaker_ui` ship under the house floor and are promoted atomically
 - [ ] **MOCK-04**: Consumer/editorial batch: `coffee_bar_ui`, `bookshop_ui`, `botanical_ui` ship under the house floor, with their light-theme contrast proven, and are promoted atomically
 - [ ] **MOCK-05**: Retro/period batch: `system7_ui`, `evangelion_ui`, `steampunk_ui`, `art_deco_ui` ship under the house floor and are promoted atomically
 
@@ -81,7 +81,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | SHELF-08 | Phase 40 | Complete |
 | MOCK-01 | Phase 41 | Complete |
 | MOCK-02 | Phase 42 | Complete |
-| MOCK-03 | Phase 43 | Pending |
+| MOCK-03 | Phase 43 | Complete |
 | MOCK-04 | Phase 44 | Pending |
 | MOCK-05 | Phase 45 | Pending |
 | ACCEPT-01 | Phase 46 | Pending |
