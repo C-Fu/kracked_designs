@@ -1,4 +1,4 @@
-# UI-audit captures ? never commit
+# Screenshot files — never commit binary assets
 *.png
 *.webp
 *.jpg
@@ -6,4 +6,3 @@
 *.gif
 *.bmp
 *.tiff
-interaction/

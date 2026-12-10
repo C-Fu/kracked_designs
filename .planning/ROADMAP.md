@@ -167,7 +167,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 | 41. Pilot Pair | 3/3 | Complete    | 2026-12-10 |
 | 42. Enterprise Consoles Batch | 6/6 | Complete    | 2026-12-10 |
 | 43. Hardware Instruments Batch | 4/4 | Complete    | 2026-12-10 |
-| 44. Consumer/Editorial Batch | 0/TBD | Not started | - |
+| 44. Consumer/Editorial Batch | 4/4 | Complete    | 2026-12-10 |
 | 45. Retro/Period Batch | 0/TBD | Not started | - |
 | 46. v2.3 Acceptance | 0/TBD | Not started | - |
 
@@ -268,7 +268,11 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   2. Their light-theme palettes pass both zero-exemption contrast gates (the 8-pair token matrix and the composited overlay worst case) with engine-math proof.
   3. Each theme is promoted in its own atomic commit and drains its planned row, so the shelf shrinks by three.
   4. Every theme passes its per-theme gates (`validate --strict`, `generate --check`, full suite) the moment it lands, with zero console errors in the iframe preview.
-**Plans**: TBD
+**Plans:** 4/4 plans complete
+- [x] 44-01-PLAN.md — coffee_bar_ui authored and promoted from planned (light-theme contrast proof)
+- [x] 44-02-PLAN.md — bookshop_ui authored and promoted from planned (light-theme contrast proof)
+- [x] 44-03-PLAN.md — botanical_ui authored and promoted from planned (light-theme contrast proof)
+- [x] 44-04-PLAN.md — phase-close audit, three-theme variety record and updated Phase 46 baseline ledger
 **UI hint**: yes
 
 ### Phase 45: Retro/Period Batch (4)
