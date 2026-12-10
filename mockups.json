@@ -1204,6 +1204,39 @@
       "references": [],
       "order": 33,
       "status": "live"
+    },
+    {
+      "id": "botanical_ui",
+      "folder": "botanical_ui",
+      "title": "Plant Care Companion",
+      "subtitle": "Plant-care companion: collection grid, plant detail, care tasks, watering calendar, light conditions, species encyclopedia, propagation and nursery.",
+      "density": "consumer",
+      "tags": [
+        "nature",
+        "plants",
+        "app",
+        "light",
+        "dashboard"
+      ],
+      "palette": [
+        "#F3EFE3",
+        "#FAF7EC",
+        "#99452E",
+        "#5A7048"
+      ],
+      "prompt": "Generate a plant-care companion app as one self-contained HTML page: a plant collection grid, a plant detail panel, today's care tasks with a progress ring, a watering calendar, light-condition controls, a species encyclopedia, a propagation tracker and a nursery shop, in sage-green botanical paper styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Plant Care Companion",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 34,
+      "status": "live"
     }
   ]
 }

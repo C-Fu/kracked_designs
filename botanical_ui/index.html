@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Care Companion // Leaf &amp; Light</title>
+  <meta name="description" content="A plant-care companion dashboard: a plant collection grid with a detail panel, today's care tasks with a progress ring, a watering calendar, light-condition controls, a species encyclopedia, a propagation tracker and a nursery shop, in sage-green botanical paper styling. A simulated care model with no storage and no backend." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F3EFE3',
+            paper: '#FAF7EC',
+            moss: '#75836A',
+            leaf: '#26351F',
+            sage: '#55654A',
+            terracotta: '#99452E',
+            fern: '#5A7048',
+          },
+          fontFamily: {
+            display: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Nunito+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #F3EFE3;
+      --kd-surface: #FAF7EC;
+      --kd-border: #75836A;
+      --kd-text: #26351F;
+      --kd-text-muted: #55654A;
+      --kd-accent: #99452E;
+      --kd-accent-alt: #5A7048;
+      --kd-radius: 12px;
+      --kd-font-sans: "Nunito Sans", system-ui, sans-serif;
+      --kd-font-mono: "IBM Plex Mono", Consolas, monospace;
+      --kd-font-display: "Fraunces", Georgia, serif;
+      /* In-page non-token colours (documented in the README): illustration fills only. */
+      --pot-fill: #B4654A;
+      --leaf-fill: #9CAF88;
+      --hairline: rgba(117, 131, 106, 0.35);
+      --paper-fibre: rgba(117, 131, 106, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 27px, var(--paper-fibre) 27px 28px),
+        radial-gradient(var(--paper-fibre) 0.6px, transparent 0.6px);
+      background-size: auto, 6px 6px;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure, fieldset { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    fieldset { padding: 0; border: 0; min-width: 0; }
+    legend { padding: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    strong { font-weight: 600; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    /* ── The four-role type scale: 13 / 16 / 24 / 40, weights 400 + 600 ── */
+    .t-label {
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .t-body { font-size: 16px; line-height: 1.5; }
+    .t-heading {
+      font-family: var(--kd-font-display);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .t-display {
+      font-family: var(--kd-font-display);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+    h2, h3 { font-weight: 600; }
+    .muted { color: var(--kd-text-muted); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .w600 { font-weight: 600; }
+    .accent { color: var(--kd-accent); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .app { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+    /* ── App header ────────────────────────────────────────────── */
+    .app-header {
+      padding: 8px 0 16px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .header-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-main > div { min-width: 0; }
+    .eyebrow { color: var(--kd-text-muted); margin-bottom: 4px; }
+    .header-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .season-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      color: var(--kd-text);
+      background: var(--kd-surface);
+    }
+
+    /* ── Buttons ───────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--kd-text); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kd-text); border-color: var(--kd-text); }
+    .btn-destructive {
+      border: 2px solid var(--kd-accent-alt);
+      font-weight: 600;
+      background:
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kd-accent-alt) 16%, transparent) 0 6px, transparent 6px 12px),
+        var(--kd-surface);
+    }
+    .warning-icon { flex: 0 0 auto; color: var(--kd-text); }
+
+    /* ── Care band: today's summary + progress ring + season ──── */
+    .care-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .care-summary { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 320px; }
+    .care-line { font-weight: 600; }
+    .season-control { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; min-width: 0; }
+    .season-control .segmented { align-self: flex-start; }
+    .care-ring-side { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
+    .hero-leaf { width: 72px; height: 72px; color: var(--kd-accent-alt); animation: leaf-breathe 7s ease-in-out infinite; transform-origin: 50% 80%; }
+    @keyframes leaf-breathe {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.04); }
+    }
+
+    /* ── Progress ring ─────────────────────────────────────────── */
+    .ring-wrap { position: relative; width: 120px; height: 120px; flex: 0 0 auto; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--kd-border); opacity: 0.35; stroke-width: 10; }
+    .ring-fill {
+      fill: none;
+      stroke: var(--kd-accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 400ms ease;
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────── */
+    .dash-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+    .dash-left, .dash-rail { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+    .panel {
+      min-width: 0;
+      padding: 16px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .prop-nursery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+    .app-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--kd-border); }
+
+    /* ── Plant collection grid ─────────────────────────────────── */
+    .plant-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+    .plant-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 12px;
+      text-align: left;
+      color: var(--kd-text);
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .plant-card:hover { border-color: var(--kd-text); }
+    .plant-card[aria-pressed="true"] {
+      background: var(--kd-surface);
+      border-color: var(--kd-accent-alt);
+      box-shadow: inset 0 0 0 1px var(--kd-accent-alt);
+    }
+    .plant-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+    .plant-card-body > span { overflow-wrap: anywhere; }
+    .plant-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .leaf-svg { flex: 0 0 auto; }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 6px;
+      border: 1px solid var(--kd-text-muted);
+      border-radius: 999px;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .health-pill.is-thriving { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+
+    /* ── Plant detail ──────────────────────────────────────────── */
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .detail-illustration { display: flex; justify-content: center; padding: 8px 0; }
+    .detail-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 1px solid var(--kd-border);
+      border-bottom: 1px solid var(--kd-border);
+      padding: 8px 0;
+      margin: 8px 0;
+    }
+    .detail-facts > div { display: flex; justify-content: space-between; gap: 8px; }
+    .detail-notes { margin: 8px 0 16px; }
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .remove-confirm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 8px;
+      border: 2px solid var(--kd-accent-alt);
+      border-radius: var(--kd-radius);
+      background:
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kd-accent-alt) 12%, transparent) 0 6px, transparent 6px 12px),
+        var(--kd-background);
+    }
+    .remove-confirm p { flex: 1 1 180px; min-width: 0; }
+
+    /* ── Care tasks ────────────────────────────────────────────── */
+    .task-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--hairline);
+    }
+    .task-row:last-child { border-bottom: 0; }
+    .task-label { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; cursor: pointer; }
+    .task-check { width: 20px; height: 20px; accent-color: var(--kd-accent-alt); flex: 0 0 auto; }
+    .task-label .t-body { overflow-wrap: anywhere; }
+    .task-done .t-body { color: var(--kd-text-muted); text-decoration: line-through; }
+
+    /* ── Segmented controls ───────────────────────────────────── */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+    .segmented button {
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: calc(var(--kd-radius) - 4px);
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .segmented button[aria-pressed="true"] {
+      color: var(--kd-text);
+      background: var(--kd-surface);
+      border-bottom-color: var(--kd-accent-alt);
+      font-weight: 600;
+    }
+
+    /* ── Watering calendar ─────────────────────────────────────── */
+    .calendar-days { display: grid; gap: 4px; margin-top: 8px; }
+    .calendar-days.is-week { display: flex; }
+    .calendar-days.is-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 56px;
+      min-width: 0;
+      padding: 4px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      flex: 1 1 0;
+    }
+    .calendar-days.is-week .cal-day { flex: 1 1 0; min-width: 0; }
+    .cal-day[aria-pressed="true"] { border-color: var(--kd-accent-alt); box-shadow: inset 0 0 0 1px var(--kd-accent-alt); background: var(--kd-surface); }
+    .cal-day[aria-current="date"] .cal-num { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .cal-day.is-today-marker { outline: 0; }
+    .cal-num { font-size: 16px; line-height: 1.2; }
+    .cal-due { display: inline-flex; align-items: center; gap: 2px; color: var(--kd-text); }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--kd-accent); display: inline-block; }
+    .cal-blank { min-height: 56px; }
+    .calendar-note { margin-top: 8px; min-height: 24px; }
+
+    /* ── Light conditions ─────────────────────────────────────── */
+    .orient-field { margin-top: 8px; }
+    .light-meter { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .meter-track {
+      position: relative;
+      flex: 1 1 auto;
+      height: 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      background: var(--kd-background);
+      overflow: hidden;
+    }
+    .meter-fill {
+      display: block;
+      height: 100%;
+      width: 50%;
+      background: var(--kd-accent-alt);
+      transition: width 400ms ease;
+    }
+    .light-note { margin-top: 8px; min-height: 48px; }
+
+    /* ── Encyclopedia ─────────────────────────────────────────── */
+    .search-row { display: flex; gap: 8px; margin-top: 8px; }
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      padding: 8px 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      background: var(--kd-background);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .chip[aria-pressed="true"] {
+      color: var(--kd-text);
+      border-color: var(--kd-accent-alt);
+      box-shadow: inset 0 0 0 1px var(--kd-accent-alt);
+      background: var(--kd-surface);
+      font-weight: 600;
+    }
+    .species-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+    .species-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+    .species-card p { overflow-wrap: anywhere; }
+    .species-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+    .empty-note {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      text-align: center;
+    }
+
+    /* ── Propagation tracker ──────────────────────────────────── */
+    .prop-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .prop-row {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--hairline);
+      min-width: 0;
+    }
+    .prop-row:last-child { border-bottom: 0; }
+    .prop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+      border-radius: var(--kd-radius);
+      border: 1px solid var(--kd-border);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .prop-bar {
+      height: 8px;
+      margin: 8px 0 4px;
+      border-radius: 999px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      overflow: hidden;
+    }
+    .prop-fill { display: block; height: 100%; background: var(--kd-accent); transition: width 400ms ease; }
+    .prop-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .inline-error {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-accent);
+      border-left-width: 4px;
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+
+    /* ── Nursery shop ─────────────────────────────────────────── */
+    .nursery-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+    .nursery-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+    .nursery-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .nursery-card .btn { align-self: flex-start; margin-top: 4px; }
+
+    /* ── Toast ───────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      background: var(--kd-text);
+      color: var(--kd-background);
+      border-radius: var(--kd-radius);
+      box-shadow: 0 8px 24px rgba(38, 53, 31, 0.28);
+    }
+    .toast p { flex: 1 1 180px; min-width: 0; }
+    .toast .btn { background: transparent; color: var(--kd-background); border-color: var(--kd-background); }
+    .toast .btn:hover { background: var(--kd-background); color: var(--kd-text); }
+
+    /* ── Breakpoints ─────────────────────────────────────────── */
+    @media (min-width: 720px) {
+      .plant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .species-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nursery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: minmax(0, 1fr); }
+      .app { padding: 24px; }
+    }
+    @media (min-width: 1100px) {
+      .dash-main { grid-template-columns: 1.5fr 1fr; align-items: start; }
+      .plant-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .prop-nursery { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .species-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: 140px minmax(0, 1fr); align-items: start; }
+      .detail-illustration { justify-content: flex-start; }
+    }
+    @media (max-width: 719px) {
+      .plant-card { flex-direction: row; align-items: center; }
+      .calendar-days.is-week { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+      .calendar-days.is-week .cal-day { flex: 0 0 64px; scroll-snap-align: start; }
+      .nursery-grid { grid-template-columns: minmax(0, 1fr); }
+      .ring-wrap { width: 92px; height: 92px; }
+      .ring-label { padding: 16px; }
+      .hero-leaf { width: 56px; height: 56px; }
+      .btn, .segmented button, .chip { min-height: 44px; }
+    }
+
+    /* ─��� Motion contract ─────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .hero-leaf { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the dashboard</a>
+  <div class="app">
+    <header data-component="CMP-01 // APP_HEADER" aria-label="App header" class="app-header">
+      <div class="header-main">
+        <div>
+          <p class="t-label eyebrow">Leaf &amp; Light · Plant care companion</p>
+          <h1 class="t-display" id="greeting">Good morning, Fen</h1>
+        </div>
+        <div class="header-tools">
+          <p class="t-label season-chip" id="season-chip" aria-live="polite">Winter</p>
+          <button type="button" id="add-plant" class="btn">Add plant</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="care-band" aria-label="Today's care summary">
+        <div class="care-summary">
+          <p class="t-label muted" id="today-label">Friday 11 December</p>
+          <p class="t-body care-line" id="care-summary-line" aria-live="polite">2 plants want water · 3 care tasks left</p>
+          <div class="season-control">
+            <fieldset>
+              <legend class="t-label muted">Season tips</legend>
+              <div class="segmented" id="season-group" role="group" aria-label="Season"></div>
+            </fieldset>
+            <p class="t-body" id="season-tip" aria-live="polite">Water less often; let the top two centimetres of soil dry out first.</p>
+          </div>
+        </div>
+        <div class="care-ring-side">
+          <svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <path d="M60 8 C30 34 18 64 34 88 C46 106 74 106 86 88 C102 64 90 34 60 8 Z" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M60 18 L60 102" stroke="currentColor" stroke-width="1.5" />
+            <path d="M60 40 C50 44 44 50 42 58" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M60 40 C70 44 76 50 78 58" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M60 58 C50 62 44 68 42 76" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M60 58 C70 62 76 68 78 76" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M60 76 C52 80 48 84 46 90" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M60 76 C68 80 72 84 74 90" fill="none" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <div class="ring-wrap" id="care-ring" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" aria-valuetext="1 of 4 care tasks done" aria-label="Care tasks completed">
+            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle class="ring-track" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <span class="ring-label t-label tnum" id="ring-text">1 of 4</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="dash-main">
+        <div class="dash-left">
+          <section data-component="CMP-02 // PLANT_COLLECTION_GRID" aria-label="Plant collection grid" class="panel">
+            <div class="panel-head">
+              <h2 class="t-heading">Your collection</h2>
+              <p class="t-label muted tnum" id="collection-count" aria-live="polite">6 plants</p>
+            </div>
+            <div class="plant-grid" id="plant-grid"></div>
+            <div class="empty-note" id="collection-empty" hidden>
+              <p class="t-body">Your shelf is empty.</p>
+              <p class="t-label muted">Add a plant to start the collection.</p>
+            </div>
+          </section>
+
+          <aside data-component="CMP-03 // PLANT_DETAIL" aria-label="Plant detail" class="panel">
+            <div class="panel-head">
+              <h2 class="t-heading" id="detail-name" tabindex="-1">Monstera</h2>
+              <p class="t-label muted" id="detail-latin">Monstera deliciosa</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-illustration" id="detail-leaf" aria-hidden="true"></div>
+              <div>
+                <dl class="detail-facts">
+                  <div><dt class="t-label muted">Light</dt><dd class="t-body" id="detail-light">Bright indirect</dd></div>
+                  <div><dt class="t-label muted">Water</dt><dd class="t-body tnum" id="detail-water">Every 7 days</dd></div>
+                  <div><dt class="t-label muted">Humidity</dt><dd class="t-body tnum" id="detail-humidity">60%</dd></div>
+                  <div><dt class="t-label muted">Pot</dt><dd class="t-body tnum" id="detail-pot">24 cm</dd></div>
+                  <div><dt class="t-label muted">Health</dt><dd class="t-body" id="detail-health">Thriving</dd></div>
+                </dl>
+                <p class="t-body detail-notes" id="detail-notes">Climbing pole added in spring.</p>
+                <div class="detail-actions">
+                  <button type="button" id="water-now" class="btn btn-primary">Water now</button>
+                  <button type="button" id="remove-plant" class="btn">Remove plant</button>
+                </div>
+                <div class="remove-confirm" id="remove-confirm" aria-live="polite" hidden>
+                  <svg class="warning-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                    <path d="M12 3 23 21H1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M12 10v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="12" cy="18" r="1.2" fill="currentColor" />
+                  </svg>
+                  <p class="t-body" id="remove-message">Remove Monstera from your collection?</p>
+                  <button type="button" id="remove-cancel" class="btn">Cancel</button>
+                  <button type="button" id="remove-do" class="btn btn-destructive">Remove</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <aside class="dash-rail">
+          <section data-component="CMP-04 // CARE_TASKS" aria-label="Care tasks" class="panel">
+            <div class="panel-head">
+              <h2 class="t-heading">Care tasks</h2>
+              <p class="t-label muted tnum" id="task-count" aria-live="polite">1 of 4 done</p>
+            </div>
+            <ul class="task-list" id="care-list"></ul>
+          </section>
+
+          <section data-component="CMP-05 // WATERING_CALENDAR" aria-label="Watering calendar" class="panel">
+            <div class="panel-head">
+              <h2 class="t-heading">Watering calendar</h2>
+              <div class="segmented" id="calendar-view" role="group" aria-label="Calendar view">
+                <button type="button" data-view="week" aria-pressed="true">Week</button>
+                <button type="button" data-view="month" aria-pressed="false">Month</button>
+              </div>
+            </div>
+            <p class="t-label muted" id="calendar-month">Week of 8 - 14 December</p>
+            <div id="calendar-days" class="calendar-days is-week"></div>
+            <p class="t-body calendar-note" id="calendar-note" aria-live="polite">Select a day to see what is due.</p>
+          </section>
+
+          <section data-component="CMP-06 // LIGHT_CONDITIONS" aria-label="Light conditions" class="panel">
+            <h2 class="t-heading">Light conditions</h2>
+            <fieldset class="orient-field">
+              <legend class="t-label muted">Window orientation</legend>
+              <div class="segmented" id="orientation-group" role="group" aria-label="Window orientation"></div>
+            </fieldset>
+            <div class="light-meter">
+              <div class="meter-track" aria-hidden="true"><span class="meter-fill" id="meter-fill"></span></div>
+              <p class="t-label tnum" id="light-lux" aria-live="polite">1,200 lux</p>
+            </div>
+            <p class="t-body light-note" id="light-note">Gentle morning sun. Good for most foliage - watch the leaves for fading.</p>
+          </section>
+        </aside>
+      </div>
+
+      <section data-component="CMP-07 // SPECIES_ENCYCLOPEDIA" aria-label="Species encyclopedia" class="panel" style="margin-top: 24px;">
+        <div class="panel-head">
+          <h2 class="t-heading">Species encyclopedia</h2>
+          <p class="t-label muted tnum" id="species-count" aria-live="polite">8 species</p>
+        </div>
+        <div class="search-row">
+          <label class="sr-only" for="species-search">Search species</label>
+          <input id="species-search" class="search-input" type="search" placeholder="Search by common or Latin name" autocomplete="off" />
+          <button type="button" id="species-clear" class="btn" hidden>Clear</button>
+        </div>
+        <div class="chips" id="species-chips" role="group" aria-label="Species categories"></div>
+        <ul class="species-grid" id="species-list"></ul>
+        <div class="empty-note" id="species-empty" hidden>
+          <p class="t-body">No plants match.</p>
+          <p class="t-label muted">Try a common name, or clear the filter.</p>
+        </div>
+      </section>
+
+      <div class="prop-nursery">
+        <section data-component="CMP-08 // PROPAGATION_TRACKER" aria-label="Propagation tracker" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">Propagation tracker</h2>
+            <p class="t-label muted">Two jars on the sill</p>
+          </div>
+          <div class="inline-error" id="prop-error" role="alert" hidden></div>
+          <ul class="prop-list" id="propagation-list"></ul>
+        </section>
+
+        <section data-component="CMP-09 // NURSERY_SHOP" aria-label="Nursery shop" class="panel">
+          <div class="panel-head">
+            <h2 class="t-heading">Nursery shop</h2>
+            <p class="t-label muted tnum" id="tray-count" aria-live="polite">Tray: 0</p>
+          </div>
+          <ul class="nursery-grid" id="nursery-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p class="t-label muted">Leaf &amp; Light · a design study, not plant-care advice · all state lives in this page</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <p class="t-body" id="toast-message"></p>
+    <button type="button" id="toast-undo" class="btn">Undo</button>
+    <button type="button" id="toast-dismiss" class="btn">Dismiss</button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ── Small helpers ──────────────────────────────────────────────
+      const $ = (id) => document.getElementById(id);
+      const on = (el, type, fn) => { if (el) el.addEventListener(type, fn); };
+      const NS = 'http://www.w3.org/2000/svg';
+      const DAY = 86400000;
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      const TODAY = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+      const addDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+      const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      const parseIso = (value) => {
+        const parts = String(value || '').split('-').map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      };
+      const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const fmtShort = (d) => d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+      const fmtLong = (d) => WEEKDAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_LONG[d.getMonth()];
+
+      // ── The one small in-memory state model ────────────────────────
+      const plants = [
+        { id: 'monstera', name: 'Monstera', species: 'Monstera deliciosa', family: 'Foliage', light: 'Bright indirect', waterEvery: 7, humidity: 60, pot: '24 cm', health: 84, lastWatered: addDays(TODAY, -7), note: 'Climbing pole added in spring.', shape: 'heart', veins: 6 },
+        { id: 'snake', name: 'Snake Plant', species: 'Dracaena trifasciata', family: 'Succulent', light: 'Low to bright', waterEvery: 14, humidity: 30, pot: '18 cm', health: 92, lastWatered: addDays(TODAY, -3), note: 'Tolerates the dark hallway.', shape: 'strap', veins: 4 },
+        { id: 'fig', name: 'Fiddle Fig', species: 'Ficus lyrata', family: 'Foliage', light: 'Bright indirect', waterEvery: 10, humidity: 50, pot: '28 cm', health: 46, lastWatered: addDays(TODAY, -12), note: 'Dropped two leaves after the move.', shape: 'oval', veins: 7 },
+        { id: 'pilea', name: 'Pilea', species: 'Pilea peperomioides', family: 'Foliage', light: 'Bright indirect', waterEvery: 8, humidity: 45, pot: '14 cm', health: 78, lastWatered: addDays(TODAY, -8), note: 'Three pups in the same pot.', shape: 'round', veins: 5 },
+        { id: 'calathea', name: 'Calathea', species: 'Calathea orbifolia', family: 'Foliage', light: 'Medium indirect', waterEvery: 5, humidity: 70, pot: '20 cm', health: 58, lastWatered: addDays(TODAY, -6), note: 'Crisp edges - wants more humidity.', shape: 'feather', veins: 9 },
+        { id: 'pearls', name: 'String of Pearls', species: 'Curio rowleyanus', family: 'Trailing', light: 'Bright direct', waterEvery: 12, humidity: 25, pot: '12 cm', health: 88, lastWatered: addDays(TODAY, -2), note: 'Trailing over the shelf edge.', shape: 'pointed', veins: 3 },
+      ];
+
+      const tasks = [
+        { id: 'water-monstera', label: 'Water Monstera', kind: 'water', plantId: 'monstera', done: false },
+        { id: 'mist-calathea', label: 'Mist Calathea', kind: 'mist', plantId: 'calathea', done: false },
+        { id: 'rotate-fig', label: 'Rotate Fiddle Fig', kind: 'rotate', plantId: 'fig', done: false },
+        { id: 'fertilize-pilea', label: 'Fertilize Pilea', kind: 'fertilize', plantId: 'pilea', done: true },
+      ];
+
+      const cuttings = [
+        { id: 'monstera-top', name: 'Monstera top cutting', stage: 'cut', weeks: 1 },
+        { id: 'pothos-vine', name: 'Pothos vine cutting', stage: 'rooting', weeks: 3 },
+      ];
+
+      const SEASONS = {
+        Spring: 'Growth season: feed every two weeks and repot anything root-bound.',
+        Summer: 'Check soil twice a week - plants drink fastest in the heat.',
+        Autumn: 'Ease off the fertiliser and move plants toward the brightest window.',
+        Winter: 'Water less often; let the top two centimetres of soil dry out first.',
+      };
+      const SEASON_ORDER = ['Spring', 'Summer', 'Autumn', 'Winter'];
+
+      const ORIENTATIONS = {
+        N: { level: 1, lux: 300, note: 'Low, even light. Suits ferns and snake plants; move flowering plants closer to a window.' },
+        E: { level: 2, lux: 1200, note: 'Gentle morning sun. Good for most foliage - watch the leaves for fading.' },
+        S: { level: 4, lux: 4200, note: 'Bright direct light. Shade the calathea and rotate the fiddle-leaf weekly.' },
+        W: { level: 3, lux: 2400, note: 'Warm afternoon light. Water more often in summer; leaves may scorch in July.' },
+      };
+
+      const SPECIES = [
+        { name: 'Monstera', latin: 'Monstera deliciosa', cat: 'Foliage', light: 'Bright indirect', water: 'Weekly', pets: false },
+        { name: 'Snake Plant', latin: 'Dracaena trifasciata', cat: 'Succulent', light: 'Low to bright', water: 'Every 2-3 weeks', pets: false },
+        { name: 'Calathea', latin: 'Calathea orbifolia', cat: 'Foliage', light: 'Medium indirect', water: 'Keep moist', pets: true },
+        { name: 'Pilea', latin: 'Pilea peperomioides', cat: 'Foliage', light: 'Bright indirect', water: 'Weekly', pets: true },
+        { name: 'String of Pearls', latin: 'Curio rowleyanus', cat: 'Trailing', light: 'Bright direct', water: 'Every 2 weeks', pets: false },
+        { name: 'Peace Lily', latin: 'Spathiphyllum wallisii', cat: 'Flowering', light: 'Medium indirect', water: 'Weekly', pets: false },
+        { name: 'Hoya', latin: 'Hoya carnosa', cat: 'Trailing', light: 'Bright indirect', water: 'Every 10 days', pets: true },
+        { name: 'Jade', latin: 'Crassula ovata', cat: 'Succulent', light: 'Bright direct', water: 'Every 3 weeks', pets: false },
+      ];
+      const CATEGORIES = ['All', 'Foliage', 'Succulent', 'Flowering', 'Trailing'];
+
+      const NURSERY = [
+        { id: 'monstera-plant', name: 'Monstera deliciosa', kind: 'Plant', detail: '24 cm pot', price: '$24' },
+        { id: 'terracotta-pot', name: 'Terracotta pot', kind: 'Pot', detail: '18 cm, unglazed', price: '$12' },
+        { id: 'aroid-soil', name: 'Aroid soil mix', kind: 'Soil', detail: '2 L bag', price: '$9' },
+        { id: 'brass-mister', name: 'Brass mister', kind: 'Tool', detail: '300 ml', price: '$18' },
+      ];
+
+      const ADDABLE = [
+        { id: 'pothos', name: 'Pothos', species: 'Epipremnum aureum', family: 'Foliage', light: 'Low to bright indirect', waterEvery: 9, humidity: 45, pot: '16 cm', health: 74, lastWatered: addDays(TODAY, -3), note: 'Fresh from the nursery tray.', shape: 'heart', veins: 6 },
+        { id: 'fern', name: 'Boston Fern', species: 'Nephrolepis exaltata', family: 'Foliage', light: 'Medium indirect', waterEvery: 5, humidity: 70, pot: '20 cm', health: 66, lastWatered: addDays(TODAY, -2), note: 'Loves a steamy room.', shape: 'feather', veins: 9 },
+        { id: 'zz', name: 'ZZ Plant', species: 'Zamioculcas zamiifolia', family: 'Succulent', light: 'Low light', waterEvery: 16, humidity: 35, pot: '18 cm', health: 88, lastWatered: addDays(TODAY, -5), note: 'Nearly unkillable.', shape: 'oval', veins: 4 },
+      ];
+
+      const state = {
+        selectedPlantId: 'monstera',
+        selectedDay: TODAY,
+        calendarView: 'week',
+        orientation: 'E',
+        season: 'Winter',
+        query: '',
+        category: 'All',
+        removeOpen: false,
+        discardId: null,
+        addIndex: 0,
+        lastWatering: null,
+        tray: new Set(),
+      };
+
+      const plantById = (id) => plants.find((p) => p.id === id) || null;
+      const nextWatering = (p) => addDays(p.lastWatered, p.waterEvery);
+      const isDue = (p) => nextWatering(p).getTime() <= TODAY.getTime();
+      const daysUntil = (p) => Math.round((nextWatering(p).getTime() - TODAY.getTime()) / DAY);
+      const healthLabel = (h) => (h >= 75 ? 'Thriving' : h >= 50 ? 'Doing fine' : 'Needs attention');
+      const healthClass = (h) => (h >= 75 ? 'is-thriving' : h >= 50 ? 'is-fine' : 'is-attention');
+
+      // ── Generated leaf illustration (shape + vein count per plant) ──
+      const LEAF_SHAPES = {
+        heart: 'M32 6 C14 18 8 34 18 46 C25 54 39 54 46 46 C56 34 50 18 32 6 Z',
+        oval: 'M32 6 C20 16 14 30 18 42 C21 52 43 52 46 42 C50 30 44 16 32 6 Z',
+        strap: 'M32 4 C24 16 22 34 26 52 C28 58 36 58 38 52 C42 34 40 16 32 4 Z',
+        round: 'M32 8 C18 8 10 20 12 32 C14 46 26 54 34 52 C46 48 52 34 48 22 C45 12 40 8 32 8 Z',
+        feather: 'M32 4 C22 18 18 36 24 54 C27 60 37 60 40 54 C46 36 42 18 32 4 Z',
+        pointed: 'M32 4 C18 20 12 36 20 50 C25 58 39 58 44 50 C52 36 46 20 32 4 Z',
+      };
+      function buildLeaf(plant, size, withPot) {
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 64 64');
+        svg.setAttribute('width', String(size || 44));
+        svg.setAttribute('height', String(size || 44));
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.setAttribute('class', 'leaf-svg');
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', LEAF_SHAPES[plant.shape] || LEAF_SHAPES.oval);
+        path.setAttribute('fill', 'var(--leaf-fill)');
+        path.setAttribute('stroke', 'var(--kd-text)');
+        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.append(path);
+        const midrib = document.createElementNS(NS, 'path');
+        midrib.setAttribute('d', 'M32 12 L32 52');
+        midrib.setAttribute('stroke', 'var(--kd-text)');
+        midrib.setAttribute('stroke-width', '1');
+        svg.append(midrib);
+        const veins = Math.max(2, Math.min(10, plant.veins || 4));
+        for (let i = 0; i < veins; i += 1) {
+          const y = 16 + i * (30 / veins);
+          const spread = 9 - i * 0.6;
+          for (const side of [-1, 1]) {
+            const vein = document.createElementNS(NS, 'path');
+            vein.setAttribute('d', 'M32 ' + y + ' C' + (32 + side * spread) + ' ' + (y + 2) + ' ' + (32 + side * (spread + 2)) + ' ' + (y + 5) + ' ' + (32 + side * (spread + 3)) + ' ' + (y + 7));
+            vein.setAttribute('fill', 'none');
+            vein.setAttribute('stroke', 'var(--kd-text)');
+            vein.setAttribute('stroke-width', '0.8');
+            svg.append(vein);
+          }
+        }
+        if (withPot) {
+          const pot = document.createElementNS(NS, 'path');
+          pot.setAttribute('d', 'M18 52 L46 52 L42 62 L22 62 Z');
+          pot.setAttribute('fill', 'var(--pot-fill)');
+          pot.setAttribute('stroke', 'var(--kd-text)');
+          pot.setAttribute('stroke-width', '1.2');
+          svg.append(pot);
+        }
+        return svg;
+      }
+
+      // ── Collection + detail ──────────────────────────────────────
+      function renderCollection() {
+        const grid = $('plant-grid');
+        const count = $('collection-count');
+        const empty = $('collection-empty');
+        if (!grid) return;
+        grid.textContent = '';
+        for (const plant of plants) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'plant-card';
+          card.dataset.plantId = plant.id;
+          card.dataset.component = 'CMP-02 // PLANT_COLLECTION_GRID';
+          card.setAttribute('aria-pressed', plant.id === state.selectedPlantId ? 'true' : 'false');
+          card.append(buildLeaf(plant, 44, false));
+          const body = document.createElement('span');
+          body.className = 'plant-card-body';
+          const name = document.createElement('span');
+          name.className = 't-body w600';
+          name.textContent = plant.name;
+          const species = document.createElement('span');
+          species.className = 't-label muted';
+          species.textContent = plant.species;
+          const foot = document.createElement('span');
+          foot.className = 'plant-card-foot';
+          const pill = document.createElement('span');
+          pill.className = 'health-pill ' + healthClass(plant.health);
+          pill.textContent = healthLabel(plant.health);
+          const next = document.createElement('span');
+          next.className = 't-label muted tnum';
+          const delta = daysUntil(plant);
+          next.textContent = delta < 0 ? Math.abs(delta) + ' days overdue' : delta === 0 ? 'Water today' : 'in ' + delta + ' days';
+          foot.append(pill, next);
+          body.append(name, species, foot);
+          card.append(body);
+          grid.append(card);
+        }
+        if (count) count.textContent = plants.length + (plants.length === 1 ? ' plant' : ' plants');
+        if (empty) empty.hidden = plants.length !== 0;
+      }
+
+      function renderDetail() {
+        const plant = plantById(state.selectedPlantId);
+        const name = $('detail-name');
+        const body = $('detail-actions-placeholder');
+        const waterBtn = $('water-now');
+        if (!plant) {
+          if (name) name.textContent = 'No plant selected';
+          return;
+        }
+        const fields = {
+          'detail-name': plant.name,
+          'detail-latin': plant.species,
+          'detail-light': plant.light,
+          'detail-water': 'Every ' + plant.waterEvery + ' days',
+          'detail-humidity': plant.humidity + '%',
+          'detail-pot': plant.pot,
+          'detail-health': healthLabel(plant.health) + ' (' + plant.health + '/100)',
+          'detail-notes': plant.note,
+        };
+        for (const [id, value] of Object.entries(fields)) {
+          const el = $(id);
+          if (el) el.textContent = value;
+        }
+        const leafHost = $('detail-leaf');
+        if (leafHost) {
+          leafHost.textContent = '';
+          leafHost.append(buildLeaf(plant, 96, true));
+        }
+        const watered = sameDay(plant.lastWatered, TODAY);
+        if (waterBtn) {
+          waterBtn.disabled = watered;
+          waterBtn.textContent = watered ? 'Watered today' : 'Water now';
+        }
+        const removeBtn = $('remove-plant');
+        if (removeBtn) removeBtn.disabled = plants.length <= 1;
+        const message = $('remove-message');
+        if (message) message.textContent = 'Remove ' + plant.name + ' from your collection?';
+        void body;
+      }
+
+      function selectPlant(id, focusHeading) {
+        if (!plantById(id)) return;
+        state.selectedPlantId = id;
+        state.removeOpen = false;
+        const confirm = $('remove-confirm');
+        if (confirm) confirm.hidden = true;
+        renderCollection();
+        renderDetail();
+        if (focusHeading) {
+          const heading = $('detail-name');
+          if (heading) heading.focus();
+        }
+      }
+
+      // ── Care tasks + progress ring ───────────────────────────────
+      const RING_C = 2 * Math.PI * 52;
+      function activeTasks() {
+        return tasks.filter((task) => !task.plantId || plantById(task.plantId));
+      }
+      function renderRing(done, total) {
+        const ring = $('care-ring');
+        const fill = $('ring-fill');
+        const text = $('ring-text');
+        if (ring) {
+          ring.setAttribute('aria-valuemax', String(total));
+          ring.setAttribute('aria-valuenow', String(done));
+          ring.setAttribute('aria-valuetext', done + ' of ' + total + ' care tasks done');
+        }
+        if (text) text.textContent = done + ' of ' + total;
+        if (fill) {
+          fill.style.strokeDasharray = String(RING_C);
+          fill.style.strokeDashoffset = String(RING_C * (1 - (total ? done / total : 0)));
+        }
+      }
+      function renderCareTasks() {
+        const host = $('care-list');
+        if (!host) return;
+        host.textContent = '';
+        const list = activeTasks();
+        for (const task of list) {
+          const li = document.createElement('li');
+          li.className = 'task-row' + (task.done ? ' task-done' : '');
+          const label = document.createElement('label');
+          label.className = 'task-label';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.className = 'task-check';
+          input.checked = task.done;
+          input.dataset.taskId = task.id;
+          const text = document.createElement('span');
+          text.className = 't-body';
+          text.textContent = task.label;
+          label.append(input, text);
+          const kind = document.createElement('span');
+          kind.className = 't-label muted';
+          kind.textContent = task.kind;
+          li.append(label, kind);
+          host.append(li);
+        }
+        const done = list.filter((task) => task.done).length;
+        renderRing(done, list.length);
+        const count = $('task-count');
+        if (count) count.textContent = done + ' of ' + list.length + ' done';
+      }
+      function renderSummary() {
+        const due = plants.filter(isDue).length;
+        const left = activeTasks().filter((task) => !task.done).length;
+        const line = $('care-summary-line');
+        if (line) {
+          line.textContent =
+            (due === 1 ? '1 plant wants water' : due + ' plants want water') +
+            ' · ' +
+            (left === 1 ? '1 care task left' : left + ' care tasks left');
+        }
+      }
+
+      // ── Watering calendar ────────────────────────────────────────
+      function dueOn(date) {
+        return plants.filter((p) => sameDay(nextWatering(p), date));
+      }
+      function dayButton(date, showWeekday) {
+        const due = dueOn(date);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cal-day';
+        button.dataset.day = iso(date);
+        if (sameDay(date, TODAY)) button.setAttribute('aria-current', 'date');
+        button.setAttribute('aria-pressed', sameDay(date, state.selectedDay) ? 'true' : 'false');
+        const dueLabel = due.length === 0 ? 'no plants due' : due.length === 1 ? '1 plant due' : due.length + ' plants due';
+        button.setAttribute('aria-label', WEEKDAYS_SHORT[date.getDay()] + ' ' + date.getDate() + ' ' + MONTHS_SHORT[date.getMonth()] + ', ' + dueLabel);
+        if (showWeekday) {
+          const weekday = document.createElement('span');
+          weekday.className = 't-label muted';
+          weekday.textContent = WEEKDAYS_SHORT[date.getDay()];
+          button.append(weekday);
+        }
+        const num = document.createElement('span');
+        num.className = 'cal-num tnum';
+        num.textContent = String(date.getDate());
+        button.append(num);
+        if (due.length > 0) {
+          const marker = document.createElement('span');
+          marker.className = 'cal-due t-label tnum';
+          const dot = document.createElement('span');
+          dot.className = 'cal-dot';
+          marker.append(dot, document.createTextNode(String(due.length)));
+          button.append(marker);
+        }
+        return button;
+      }
+      function renderCalendar() {
+        const host = $('calendar-days');
+        if (!host) return;
+        host.textContent = '';
+        host.className = 'calendar-days ' + (state.calendarView === 'week' ? 'is-week' : 'is-month');
+        const monthLabel = $('calendar-month');
+        if (state.calendarView === 'week') {
+          const start = addDays(TODAY, -((TODAY.getDay() + 6) % 7));
+          for (let i = 0; i < 7; i += 1) host.append(dayButton(addDays(start, i), true));
+          if (monthLabel) monthLabel.textContent = 'Week of ' + fmtShort(start) + ' - ' + fmtShort(addDays(start, 6));
+        } else {
+          const year = TODAY.getFullYear();
+          const month = TODAY.getMonth();
+          const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          for (let i = 0; i < lead; i += 1) {
+            const blank = document.createElement('span');
+            blank.className = 'cal-blank';
+            host.append(blank);
+          }
+          for (let d = 1; d <= daysInMonth; d += 1) host.append(dayButton(new Date(year, month, d), false));
+          if (monthLabel) monthLabel.textContent = MONTHS_LONG[month] + ' ' + year;
+        }
+        for (const button of document.querySelectorAll('#calendar-view [data-view]')) {
+          button.setAttribute('aria-pressed', button.dataset.view === state.calendarView ? 'true' : 'false');
+        }
+        const note = $('calendar-note');
+        if (note) {
+          const due = dueOn(state.selectedDay);
+          note.textContent = fmtLong(state.selectedDay) + ' - ' + (due.length === 0 ? 'nothing due. Water when the top soil is dry.' : due.length + (due.length === 1 ? ' due: ' : ' due: ') + due.map((p) => p.name).join(', ') + '.');
+        }
+      }
+
+      // ── Light conditions ────────────────────────────────────────
+      function renderOrientationButtons() {
+        const host = $('orientation-group');
+        if (!host) return;
+        host.textContent = '';
+        for (const key of ['N', 'E', 'S', 'W']) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.orientation = key;
+          button.textContent = key;
+          button.setAttribute('aria-pressed', key === state.orientation ? 'true' : 'false');
+          host.append(button);
+        }
+      }
+      function renderLight() {
+        const data = ORIENTATIONS[state.orientation];
+        for (const button of document.querySelectorAll('#orientation-group [data-orientation]')) {
+          button.setAttribute('aria-pressed', button.dataset.orientation === state.orientation ? 'true' : 'false');
+        }
+        const lux = $('light-lux');
+        if (lux) lux.textContent = data.lux.toLocaleString('en-US') + ' lux';
+        const fill = $('meter-fill');
+        if (fill) fill.style.width = (data.level / 4) * 100 + '%';
+        const note = $('light-note');
+        if (note) note.textContent = data.note;
+      }
+
+      // ── Season tips ─────────────────────────────────────────────
+      function renderSeasonControls() {
+        const host = $('season-group');
+        if (!host) return;
+        host.textContent = '';
+        for (const season of SEASON_ORDER) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.season = season;
+          button.textContent = season;
+          button.setAttribute('aria-pressed', season === state.season ? 'true' : 'false');
+          host.append(button);
+        }
+      }
+      function renderSeason() {
+        for (const button of document.querySelectorAll('#season-group [data-season]')) {
+          button.setAttribute('aria-pressed', button.dataset.season === state.season ? 'true' : 'false');
+        }
+        const chip = $('season-chip');
+        if (chip) chip.textContent = state.season;
+        const tip = $('season-tip');
+        if (tip) tip.textContent = SEASONS[state.season];
+      }
+
+      // ── Encyclopedia ────────────────────────────────────────────
+      function renderCategoryChips() {
+        const host = $('species-chips');
+        if (!host) return;
+        host.textContent = '';
+        for (const cat of CATEGORIES) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.dataset.category = cat;
+          chip.textContent = cat;
+          chip.setAttribute('aria-pressed', cat === state.category ? 'true' : 'false');
+          host.append(chip);
+        }
+      }
+      function renderEncyclopedia() {
+        const list = $('species-list');
+        if (!list) return;
+        const query = state.query.trim().toLowerCase();
+        const shown = SPECIES.filter(
+          (s) =>
+            (state.category === 'All' || s.cat === state.category) &&
+            (!query || (s.name + ' ' + s.latin).toLowerCase().includes(query)),
+        );
+        list.textContent = '';
+        for (const species of shown) {
+          const li = document.createElement('li');
+          li.className = 'species-card';
+          const name = document.createElement('p');
+          name.className = 't-body w600';
+          name.textContent = species.name;
+          const latin = document.createElement('p');
+          latin.className = 't-label muted';
+          latin.textContent = species.latin;
+          const meta = document.createElement('div');
+          meta.className = 'species-meta';
+          const cat = document.createElement('span');
+          cat.className = 'badge';
+          cat.textContent = species.cat;
+          const light = document.createElement('span');
+          light.className = 't-label muted';
+          light.textContent = species.light;
+          const water = document.createElement('span');
+          water.className = 't-label muted';
+          water.textContent = species.water;
+          const pets = document.createElement('span');
+          pets.className = 't-label muted';
+          pets.textContent = species.pets ? 'Pet-safe' : 'Keep from pets';
+          meta.append(cat, light, water, pets);
+          li.append(name, latin, meta);
+          list.append(li);
+        }
+        const empty = $('species-empty');
+        if (empty) empty.hidden = shown.length !== 0;
+        const count = $('species-count');
+        if (count) count.textContent = shown.length + (shown.length === 1 ? ' species' : ' species');
+        for (const chip of document.querySelectorAll('#species-chips [data-category]')) {
+          chip.setAttribute('aria-pressed', chip.dataset.category === state.category ? 'true' : 'false');
+        }
+        const clear = $('species-clear');
+        if (clear) clear.hidden = query.length === 0 && state.category === 'All';
+      }
+
+      // ── Propagation tracker ─────────────────────────────────────
+      const STAGE_PROGRESS = { cut: 15, rooting: 55, potted: 100 };
+      const STAGE_LABEL = { cut: 'Cut', rooting: 'Rooting', potted: 'Potted' };
+      function focusProp(id, action) {
+        const el = document.querySelector('[data-prop-action="' + action + '"][data-cutting-id="' + id + '"]');
+        if (el) el.focus();
+      }
+      function renderPropagation() {
+        const list = $('propagation-list');
+        if (!list) return;
+        list.textContent = '';
+        for (const cutting of cuttings) {
+          const li = document.createElement('li');
+          li.className = 'prop-row';
+          const head = document.createElement('div');
+          head.className = 'prop-head';
+          const name = document.createElement('h3');
+          name.className = 't-body w600';
+          name.textContent = cutting.name;
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = STAGE_LABEL[cutting.stage];
+          head.append(name, badge);
+          const bar = document.createElement('div');
+          bar.className = 'prop-bar';
+          bar.setAttribute('role', 'progressbar');
+          bar.setAttribute('aria-valuemin', '0');
+          bar.setAttribute('aria-valuemax', '100');
+          bar.setAttribute('aria-valuenow', String(STAGE_PROGRESS[cutting.stage]));
+          bar.setAttribute('aria-label', cutting.name + ' rooting progress');
+          const fill = document.createElement('span');
+          fill.className = 'prop-fill';
+          fill.style.width = STAGE_PROGRESS[cutting.stage] + '%';
+          bar.append(fill);
+          const weeks = document.createElement('p');
+          weeks.className = 't-label muted tnum';
+          weeks.textContent = cutting.stage === 'potted' ? 'Potted up' : cutting.weeks + (cutting.weeks === 1 ? ' week in water' : ' weeks in water');
+          const actions = document.createElement('div');
+          actions.className = 'prop-actions';
+          if (cutting.stage !== 'potted') {
+            const week = document.createElement('button');
+            week.type = 'button';
+            week.className = 'btn';
+            week.dataset.propAction = 'week';
+            week.dataset.cuttingId = cutting.id;
+            week.textContent = 'Log a week';
+            actions.append(week);
+          }
+          const advance = document.createElement('button');
+          advance.type = 'button';
+          advance.className = 'btn';
+          advance.dataset.propAction = 'advance';
+          advance.dataset.cuttingId = cutting.id;
+          advance.textContent = cutting.stage === 'potted' ? 'Potted' : 'Advance stage';
+          advance.disabled = cutting.stage === 'potted';
+          actions.append(advance);
+          const discard = document.createElement('button');
+          discard.type = 'button';
+          discard.className = 'btn';
+          discard.dataset.propAction = 'discard';
+          discard.dataset.cuttingId = cutting.id;
+          discard.textContent = 'Discard cutting';
+          actions.append(discard);
+          li.append(head, bar, weeks, actions);
+          if (state.discardId === cutting.id) {
+            const confirm = document.createElement('div');
+            confirm.className = 'remove-confirm';
+            confirm.setAttribute('aria-live', 'polite');
+            const icon = document.createElementNS(NS, 'svg');
+            icon.setAttribute('viewBox', '0 0 24 24');
+            icon.setAttribute('width', '20');
+            icon.setAttribute('height', '20');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.setAttribute('focusable', 'false');
+            icon.setAttribute('class', 'warning-icon');
+            const triangle = document.createElementNS(NS, 'path');
+            triangle.setAttribute('d', 'M12 3 23 21H1z');
+            triangle.setAttribute('fill', 'none');
+            triangle.setAttribute('stroke', 'currentColor');
+            triangle.setAttribute('stroke-width', '2');
+            triangle.setAttribute('stroke-linejoin', 'round');
+            const bang = document.createElementNS(NS, 'path');
+            bang.setAttribute('d', 'M12 10v5');
+            bang.setAttribute('stroke', 'currentColor');
+            bang.setAttribute('stroke-width', '2');
+            bang.setAttribute('stroke-linecap', 'round');
+            const dot = document.createElementNS(NS, 'circle');
+            dot.setAttribute('cx', '12');
+            dot.setAttribute('cy', '18');
+            dot.setAttribute('r', '1.2');
+            dot.setAttribute('fill', 'currentColor');
+            icon.append(triangle, bang, dot);
+            const message = document.createElement('p');
+            message.className = 't-body';
+            message.textContent = 'Discard ' + cutting.name + '?';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'btn';
+            cancel.dataset.propAction = 'cancel';
+            cancel.dataset.cuttingId = cutting.id;
+            cancel.textContent = 'Cancel';
+            const doDiscard = document.createElement('button');
+            doDiscard.type = 'button';
+            doDiscard.className = 'btn btn-destructive';
+            doDiscard.dataset.propAction = 'confirm';
+            doDiscard.dataset.cuttingId = cutting.id;
+            doDiscard.textContent = 'Discard';
+            confirm.append(icon, message, cancel, doDiscard);
+            li.append(confirm);
+          }
+          list.append(li);
+        }
+        const errorBox = $('prop-error');
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.hidden = !state.propErrorId;
+          if (state.propErrorId) {
+            const first = document.createElement('p');
+            first.className = 't-body';
+            first.textContent = "This cutting isn't ready to pot yet.";
+            const second = document.createElement('p');
+            second.className = 't-label muted';
+            second.textContent = 'Advance it to Rooting first.';
+            errorBox.append(first, second);
+          }
+        }
+      }
+
+      // ── Nursery shop ────────────────────────────────────────────
+      function renderNursery() {
+        const host = $('nursery-list');
+        if (!host) return;
+        host.textContent = '';
+        for (const item of NURSERY) {
+          const li = document.createElement('li');
+          li.className = 'nursery-card';
+          const head = document.createElement('div');
+          head.className = 'nursery-card-head';
+          const name = document.createElement('p');
+          name.className = 't-body w600';
+          name.textContent = item.name;
+          const price = document.createElement('p');
+          price.className = 't-label tnum accent';
+          price.textContent = item.price;
+          head.append(name, price);
+          const detail = document.createElement('p');
+          detail.className = 't-label muted';
+          detail.textContent = item.kind + ' · ' + item.detail;
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.className = 'btn';
+          add.dataset.trayId = item.id;
+          add.textContent = state.tray.has(item.id) ? 'In tray' : 'Add to tray';
+          add.disabled = state.tray.has(item.id);
+          li.append(head, detail, add);
+          host.append(li);
+        }
+        const tray = $('tray-count');
+        if (tray) tray.textContent = 'Tray: ' + state.tray.size;
+      }
+
+      // ── Toast + the watering cascade ────────────────────────────
+      function showToast(message, canUndo) {
+        const toast = $('toast');
+        const msg = $('toast-message');
+        const undo = $('toast-undo');
+        if (!toast || !msg) return;
+        msg.textContent = message;
+        if (undo) undo.hidden = !canUndo;
+        toast.hidden = false;
+      }
+      function hideToast() {
+        const toast = $('toast');
+        if (toast) toast.hidden = true;
+      }
+      function renderAll() {
+        renderCollection();
+        renderDetail();
+        renderCareTasks();
+        renderCalendar();
+        renderSummary();
+      }
+      function waterSelected() {
+        const plant = plantById(state.selectedPlantId);
+        if (!plant || sameDay(plant.lastWatered, TODAY)) return;
+        const matching = tasks.find((task) => task.plantId === plant.id && task.kind === 'water');
+        state.lastWatering = {
+          plantId: plant.id,
+          lastWatered: plant.lastWatered,
+          health: plant.health,
+          taskId: matching ? matching.id : null,
+          taskDone: matching ? matching.done : null,
+        };
+        plant.lastWatered = TODAY;
+        plant.health = Math.min(100, plant.health + 6);
+        if (matching && !matching.done) matching.done = true;
+        renderAll();
+        showToast('Watered ' + plant.name + '. Next water in ' + plant.waterEvery + ' days.', true);
+      }
+      function undoWatering() {
+        const snapshot = state.lastWatering;
+        if (!snapshot) return;
+        const plant = plantById(snapshot.plantId);
+        if (!plant) return;
+        plant.lastWatered = snapshot.lastWatered;
+        plant.health = snapshot.health;
+        if (snapshot.taskId) {
+          const task = tasks.find((t) => t.id === snapshot.taskId);
+          if (task && snapshot.taskDone !== null) task.done = snapshot.taskDone;
+        }
+        state.lastWatering = null;
+        hideToast();
+        renderAll();
+      }
+
+      // ── Destructive confirmations ───────────────────────────────
+      function openRemove() {
+        const confirm = $('remove-confirm');
+        state.removeOpen = true;
+        if (confirm) confirm.hidden = false;
+        const doRemove = $('remove-do');
+        if (doRemove) doRemove.focus();
+      }
+      function cancelRemove() {
+        const confirm = $('remove-confirm');
+        state.removeOpen = false;
+        if (confirm) confirm.hidden = true;
+        const trigger = $('remove-plant');
+        if (trigger) trigger.focus();
+      }
+      function confirmRemove() {
+        const plant = plantById(state.selectedPlantId);
+        if (!plant) return;
+        if (plants.length <= 1) {
+          showToast('Keep at least one plant in the collection.', false);
+          return;
+        }
+        const index = plants.findIndex((p) => p.id === plant.id);
+        plants.splice(index, 1);
+        state.removeOpen = false;
+        const confirm = $('remove-confirm');
+        if (confirm) confirm.hidden = true;
+        state.selectedPlantId = plants[Math.max(0, index - 1)].id;
+        renderAll();
+        showToast(plant.name + ' removed from your collection.', false);
+        const heading = $('detail-name');
+        if (heading) heading.focus();
+      }
+
+      // ── Wiring ──────────────────────────────────────────────────
+      function init() {
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+        const h1 = $('greeting');
+        if (h1) h1.textContent = greeting + ', Fen';
+        const todayLabel = $('today-label');
+        if (todayLabel) todayLabel.textContent = fmtLong(TODAY);
+        state.season = TODAY.getMonth() <= 1 || TODAY.getMonth() === 11 ? 'Winter' : TODAY.getMonth() <= 4 ? 'Spring' : TODAY.getMonth() <= 7 ? 'Summer' : 'Autumn';
+
+        renderOrientationButtons();
+        renderSeasonControls();
+        renderCategoryChips();
+        renderNursery();
+        renderPropagation();
+        renderLight();
+        renderSeason();
+        renderEncyclopedia();
+        renderAll();
+
+        on($('plant-grid'), 'click', (event) => {
+          const card = event.target.closest('[data-plant-id]');
+          if (card) selectPlant(card.dataset.plantId, true);
+        });
+        on($('water-now'), 'click', waterSelected);
+        on($('remove-plant'), 'click', openRemove);
+        on($('remove-cancel'), 'click', cancelRemove);
+        on($('remove-do'), 'click', confirmRemove);
+        on($('care-list'), 'change', (event) => {
+          const input = event.target.closest('input[data-task-id]');
+          if (!input) return;
+          const task = tasks.find((t) => t.id === input.dataset.taskId);
+          if (task) task.done = input.checked;
+          renderCareTasks();
+          renderSummary();
+        });
+        on($('calendar-view'), 'click', (event) => {
+          const button = event.target.closest('[data-view]');
+          if (!button) return;
+          state.calendarView = button.dataset.view;
+          renderCalendar();
+        });
+        on($('calendar-days'), 'click', (event) => {
+          const button = event.target.closest('[data-day]');
+          if (!button) return;
+          state.selectedDay = parseIso(button.dataset.day);
+          renderCalendar();
+        });
+        on($('orientation-group'), 'click', (event) => {
+          const button = event.target.closest('[data-orientation]');
+          if (!button) return;
+          state.orientation = button.dataset.orientation;
+          renderLight();
+        });
+        on($('season-group'), 'click', (event) => {
+          const button = event.target.closest('[data-season]');
+          if (!button) return;
+          state.season = button.dataset.season;
+          renderSeason();
+        });
+        on($('species-search'), 'input', (event) => {
+          state.query = event.target.value;
+          renderEncyclopedia();
+        });
+        on($('species-clear'), 'click', () => {
+          const input = $('species-search');
+          state.query = '';
+          state.category = 'All';
+          if (input) {
+            input.value = '';
+            input.focus();
+          }
+          renderEncyclopedia();
+        });
+        on($('species-chips'), 'click', (event) => {
+          const chip = event.target.closest('[data-category]');
+          if (!chip) return;
+          state.category = chip.dataset.category;
+          renderEncyclopedia();
+        });
+        on($('propagation-list'), 'click', (event) => {
+          const button = event.target.closest('button[data-prop-action]');
+          if (!button) return;
+          const id = button.dataset.cuttingId;
+          const action = button.dataset.propAction;
+          const cutting = cuttings.find((c) => c.id === id);
+          if (!cutting) return;
+          if (action === 'week') {
+            cutting.weeks += 1;
+            state.propErrorId = null;
+            renderPropagation();
+            focusProp(id, 'week');
+          } else if (action === 'advance') {
+            if (cutting.stage === 'cut') {
+              if (cutting.weeks < 2) {
+                state.propErrorId = id;
+                renderPropagation();
+                focusProp(id, 'advance');
+                return;
+              }
+              cutting.stage = 'rooting';
+            } else if (cutting.stage === 'rooting') {
+              cutting.stage = 'potted';
+            }
+            state.propErrorId = null;
+            renderPropagation();
+            focusProp(id, 'advance');
+          } else if (action === 'discard') {
+            state.discardId = id;
+            renderPropagation();
+            focusProp(id, 'confirm');
+          } else if (action === 'cancel') {
+            state.discardId = null;
+            renderPropagation();
+            focusProp(id, 'discard');
+          } else if (action === 'confirm') {
+            const index = cuttings.findIndex((c) => c.id === id);
+            if (index >= 0) cuttings.splice(index, 1);
+            state.discardId = null;
+            renderPropagation();
+            showToast('Cutting discarded.', false);
+          }
+        });
+        on($('nursery-list'), 'click', (event) => {
+          const button = event.target.closest('[data-tray-id]');
+          if (!button || button.disabled) return;
+          state.tray.add(button.dataset.trayId);
+          renderNursery();
+          const next = document.querySelector('[data-tray-id="' + button.dataset.trayId + '"]');
+          if (next) next.focus();
+        });
+        on($('add-plant'), 'click', () => {
+          const preset = ADDABLE[state.addIndex];
+          if (!preset) return;
+          const fresh = { ...preset };
+          plants.push(fresh);
+          state.addIndex += 1;
+          state.selectedPlantId = fresh.id;
+          renderAll();
+          showToast(fresh.name + ' added to your collection.', false);
+          const addBtn = $('add-plant');
+          if (addBtn) {
+            addBtn.disabled = state.addIndex >= ADDABLE.length;
+            addBtn.textContent = state.addIndex >= ADDABLE.length ? 'All added' : 'Add plant';
+          }
+          const heading = $('detail-name');
+          if (heading) heading.focus();
+        });
+        on($('toast-undo'), 'click', undoWatering);
+        on($('toast-dismiss'), 'click', hideToast);
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape') return;
+          if (state.removeOpen) {
+            cancelRemove();
+            return;
+          }
+          if (state.discardId) {
+            const id = state.discardId;
+            state.discardId = null;
+            renderPropagation();
+            focusProp(id, 'discard');
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

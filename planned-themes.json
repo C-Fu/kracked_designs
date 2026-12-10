@@ -2,31 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "botanical_ui",
-      "title": "Plant Care Companion",
-      "subtitle": "Plant-care companion: collection grid, care tasks, watering calendar, light conditions and species encyclopedia.",
-      "density": "consumer",
-      "tags": [
-        "nature",
-        "plants",
-        "app"
-      ],
-      "palette": [
-        "#F3EFE3",
-        "#2F4A32",
-        "#B4654A",
-        "#9CAF88"
-      ],
-      "components": [
-        "PLANT_COLLECTION_GRID",
-        "PLANT_DETAIL",
-        "CARE_TASKS",
-        "WATERING_CALENDAR",
-        "PROPAGATION_TRACKER"
-      ],
-      "order": 12
-    },
-    {
       "id": "system7_ui",
       "title": "System 7 Desktop",
       "subtitle": "Classic Mac System 7 desktop: menu bar, draggable Finder windows, dialogs and a control panel.",

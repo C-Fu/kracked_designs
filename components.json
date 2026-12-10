@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 33,
-    "components": 356,
-    "readmeEntries": 346,
-    "htmlHooks": 133,
-    "matched": 123,
+    "themes": 34,
+    "components": 365,
+    "readmeEntries": 355,
+    "htmlHooks": 142,
+    "matched": 132,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -273,6 +273,14 @@
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "botanical_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -7218,6 +7226,204 @@
         {
           "kind": "html",
           "file": "bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-01",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // APP_HEADER"
+      },
+      "name": "App header",
+      "description": "The wordmark eyebrow, the page's single `h1` greeting, the season chip that mirrors the season switcher, and the add-plant button that pulls the next nursery-tray plant into the collection.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-02",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // PLANT_COLLECTION_GRID"
+      },
+      "name": "Plant collection grid",
+      "description": "The wall of plant cards: a generated leaf, the common and Latin names, a health pill and a next-watering readout (\"Water today\", \"2 days overdue\", \"in 11 days\"). Each card is a button with `aria-pressed`; every rendered card repeats the identical hook string while the grid is the only region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-03",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // PLANT_DETAIL"
+      },
+      "name": "Plant detail",
+      "description": "The selected plant's illustration, light, watering interval, humidity, pot size, health and notes, plus \"Water now\" (the only filled accent button) and \"Remove plant\", whose inline confirmation is identified by its word, outline, hatch and warning icon.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-04",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CARE_TASKS"
+      },
+      "name": "Care tasks",
+      "description": "Today's checklist (water, mist, rotate, fertilize) as native checkboxes; each toggle updates the care-band progress ring, its `aria-valuenow` and the \"N of M done\" text.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-05",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // WATERING_CALENDAR"
+      },
+      "name": "Watering calendar",
+      "description": "A week strip and a month grid toggled by a segmented control; every day is a real button with a full `aria-label` (\"Tue 15 Dec, 2 plants due\"), a counted due marker, `aria-current=\"date\"` on today, and a selection note below.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-06",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // LIGHT_CONDITIONS"
+      },
+      "name": "Light conditions",
+      "description": "A window-orientation segmented control (N/E/S/W) that moves the exposure bar, the lux readout and the recommendation text, all with a visible text output.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-07",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // SPECIES_ENCYCLOPEDIA"
+      },
+      "name": "Species encyclopedia",
+      "description": "A labelled search field by common or Latin name plus category chips (All, Foliage, Succulent, Flowering, Trailing), filtering species cards and showing \"No plants match.\" with a recovery line when nothing does.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-08",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // PROPAGATION_TRACKER"
+      },
+      "name": "Propagation tracker",
+      "description": "Two cuttings with stage badges (Cut, Rooting, Potted), progress bars, a \"Log a week\" control and an \"Advance stage\" control; advancing a cutting that has not rooted shows the inline error \"This cutting isn't ready to pot yet.\" Each row also carries a discard confirmation.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "botanical_ui#CMP-09",
+      "folder": "botanical_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // NURSERY_SHOP"
+      },
+      "name": "Nursery shop",
+      "description": "Four products (plant, pot, soil, tool) with mono prices in accent and an \"Add to tray\" control feeding a live tray count.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "botanical_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "botanical_ui/index.html"
         }
       ]
     }

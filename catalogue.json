@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 33,
-    "live": 33,
+    "entries": 34,
+    "live": 34,
     "seeds": 0,
-    "pages": 37,
-    "componentCount": 356
+    "pages": 38,
+    "componentCount": 365
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1289,6 +1289,43 @@
           "default": true,
           "url": "bookshop_ui/index.html",
           "previewUrl": "index.html#/bookshop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "botanical_ui",
+      "folder": "botanical_ui",
+      "title": "Plant Care Companion",
+      "subtitle": "Plant-care companion: collection grid, plant detail, care tasks, watering calendar, light conditions, species encyclopedia, propagation and nursery.",
+      "density": "consumer",
+      "tags": [
+        "nature",
+        "plants",
+        "app",
+        "light",
+        "dashboard"
+      ],
+      "palette": [
+        "#F3EFE3",
+        "#FAF7EC",
+        "#99452E",
+        "#5A7048"
+      ],
+      "prompt": "Generate a plant-care companion app as one self-contained HTML page: a plant collection grid, a plant detail panel, today's care tasks with a progress ring, a watering calendar, light-condition controls, a species encyclopedia, a propagation tracker and a nursery shop, in sage-green botanical paper styling with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "botanical_ui/index.html",
+      "previewUrl": "index.html#/botanical_ui/index.html",
+      "readme": "botanical_ui/README.md",
+      "themePage": "botanical_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Plant Care Companion",
+          "variant": "default",
+          "default": true,
+          "url": "botanical_ui/index.html",
+          "previewUrl": "index.html#/botanical_ui/index.html"
         }
       ]
     }

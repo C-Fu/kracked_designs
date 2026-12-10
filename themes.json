@@ -713,6 +713,32 @@
           "vignette": 0.12
         }
       }
+    },
+    "botanical_ui": {
+      "background": "#f3efe3",
+      "surface": "#faf7ec",
+      "border": "#75836a",
+      "text": "#26351f",
+      "textMuted": "#55654a",
+      "accent": "#99452e",
+      "accentAlt": "#5a7048",
+      "radius": "12px",
+      "fontSans": "\"Nunito Sans\", system-ui, sans-serif",
+      "fontMono": "\"IBM Plex Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "soft",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.08
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.2
+        }
+      }
     }
   }
 }
