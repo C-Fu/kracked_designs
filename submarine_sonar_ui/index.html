@@ -1112,6 +1112,8 @@
           }
           if (confirmFireBtn) confirmFireBtn.classList.add('hidden');
           if (solutionReadout) solutionReadout.textContent = 'NO TARGETS ON SCOPE';
+        } else if (solutionReadout && solutionReadout.textContent === 'NO TARGETS ON SCOPE') {
+          solutionReadout.textContent = 'AWAITING TARGET';
         }
         if (armBtn) armBtn.disabled = empty;
         if (tubeStatus && !state.armed) tubeStatus.textContent = empty ? 'NO TARGET' : 'READY';
