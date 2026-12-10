@@ -1531,7 +1531,7 @@
       }
 
       function openConfirm(action) {
-        state.pendingAction = action;
+        state.pendingAction = { kind: action, slot: state.pattern };
         if (!confirmRow) return;
         confirmRow.hidden = false;
         if (action === 'clear') {
@@ -1549,7 +1549,7 @@
         const action = state.pendingAction;
         confirmRow.hidden = true;
         state.pendingAction = null;
-        const trigger = action === 'randomize' ? randomTrigger : clearTrigger;
+        const trigger = action && action.kind === 'randomize' ? randomTrigger : clearTrigger;
         if (trigger) trigger.focus();
       }
 
@@ -1577,13 +1577,14 @@
       if (confirmClear) {
         confirmClear.addEventListener('click', () => {
           const action = state.pendingAction;
-          if (action === 'clear') {
-            patterns[state.pattern] = emptyPattern();
-            setText(bankStatus, 'Pattern ' + state.pattern + ' cleared');
-          } else if (action === 'randomize') {
+          if (!action) return;
+          if (action.kind === 'clear') {
+            patterns[action.slot] = emptyPattern();
+            setText(bankStatus, 'Pattern ' + action.slot + ' cleared');
+          } else if (action.kind === 'randomize') {
             state.randomSeed = (state.randomSeed * 1664525 + 1013904223) % 4294967296;
-            patterns[state.pattern] = seededPattern(state.randomSeed);
-            setText(bankStatus, 'Pattern ' + state.pattern + ' randomized');
+            patterns[action.slot] = seededPattern(state.randomSeed);
+            setText(bankStatus, 'Pattern ' + action.slot + ' randomized');
           }
           closeConfirm();
           renderGrid();
