@@ -1369,8 +1369,16 @@
           const totalQty = existing.qty + signed;
           if (totalQty === 0) {
             state.positions = state.positions.filter((p) => p !== existing);
-          } else {
+          } else if (Math.sign(totalQty) !== Math.sign(existing.qty)) {
+            // Flipped through zero: the old basis is fully closed, start from the fill.
+            existing.avgCost = price;
+            existing.qty = totalQty;
+          } else if (Math.abs(totalQty) > Math.abs(existing.qty)) {
+            // Scaled in on the same side: weighted average of the two entries.
             existing.avgCost = (existing.avgCost * existing.qty + price * signed) / totalQty;
+            existing.qty = totalQty;
+          } else {
+            // Partial close: the remaining shares keep their original basis.
             existing.qty = totalQty;
           }
         } else {
