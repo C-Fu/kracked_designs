@@ -1301,6 +1301,29 @@
         });
       }
 
+      // ── Knob pointer drag (vertical) ────────────────────────
+      for (const knob of $$('.knob')) {
+        const input = knob.querySelector('input[type="range"]');
+        if (!input) continue;
+        let drag = null;
+        knob.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          event.preventDefault();
+          input.focus();
+          drag = { y: event.clientY, value: Number(input.value) };
+          if (knob.setPointerCapture) knob.setPointerCapture(event.pointerId);
+        });
+        knob.addEventListener('pointermove', (event) => {
+          if (!drag) return;
+          const delta = Math.round((drag.y - event.clientY) / 2);
+          input.value = String(clamp(drag.value + delta, Number(input.min), Number(input.max)));
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        const endDrag = () => { drag = null; };
+        knob.addEventListener('pointerup', endDrag);
+        knob.addEventListener('pointercancel', endDrag);
+      }
+
       // ── Transport ──────────────────────────────────────────
       function setBpm(value) {
         const next = clamp(Math.round(Number(value) || 120), 40, 240);
