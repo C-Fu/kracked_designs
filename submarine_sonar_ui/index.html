@@ -1021,6 +1021,7 @@
           if (contact.id === state.selectedId) row.classList.add('selected');
           row.addEventListener('click', () => selectContact(contact.id, 'row'));
           row.addEventListener('keydown', (event) => {
+            if (event.target !== row) return;
             if (event.key !== 'Enter' && event.key !== ' ') return;
             event.preventDefault();
             selectContact(contact.id, 'row');
