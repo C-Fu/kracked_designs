@@ -1084,7 +1084,7 @@ export function checkContrast(themeKey, tokens, options = {}) {
 }
 
 /** Catalogue-visible mockups in manifest order (total order, never locale). */
-function liveThemeMockups(manifest) {
+export function liveThemeMockups(manifest) {
   return [...manifest.mockups]
     .filter((entry) => entry.status !== 'seed' && Array.isArray(entry.pages) && entry.pages.length > 0)
     .sort((a, b) => a.order - b.order || (a.folder < b.folder ? -1 : a.folder > b.folder ? 1 : 0));
