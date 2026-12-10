@@ -165,7 +165,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 | 39. Planned Data Contract & Drift Guards | 2/2 | Complete    | 2026-12-09 |
 | 40. Upcoming Shelf Surfaces & `upcoming.html` | 3/3 | Complete    | 2026-12-10 |
 | 41. Pilot Pair | 3/3 | Complete    | 2026-12-10 |
-| 42. Enterprise Consoles Batch | 0/TBD | Not started | - |
+| 42. Enterprise Consoles Batch | 6/6 | Complete    | 2026-12-10 |
 | 43. Hardware Instruments Batch | 0/TBD | Not started | - |
 | 44. Consumer/Editorial Batch | 0/TBD | Not started | - |
 | 45. Retro/Period Batch | 0/TBD | Not started | - |
@@ -232,7 +232,13 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   2. Each theme is promoted in its own atomic commit and drains its planned row, so the shelf shrinks by five.
   3. Every theme passes its per-theme gates (`validate --strict`, zero-exemption contrast, `generate --check`, full suite) the moment it lands.
   4. The five remain visually distinct from each other and from the pilot (recorded variety checklist: light/dark intent, lead font pair, effect signature, layout skeleton), with zero console errors in the iframe preview.
-**Plans**: TBD
+**Plans:** 6/6 plans complete
+- [x] 42-01-PLAN.md — air_traffic_ui authored and promoted from planned
+- [x] 42-02-PLAN.md — icu_monitor_ui authored and promoted from planned
+- [x] 42-03-PLAN.md — mission_control_ui authored and promoted from planned
+- [x] 42-04-PLAN.md — nuclear_control_ui authored and promoted from planned
+- [x] 42-05-PLAN.md — trading_terminal_ui authored and promoted from planned
+- [x] 42-06-PLAN.md — phase-close audit, five-theme variety record and updated Phase 46 baseline ledger
 **UI hint**: yes
 
 ### Phase 43: Hardware Instruments Batch (3)
