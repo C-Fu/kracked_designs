@@ -163,7 +163,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 39. Planned Data Contract & Drift Guards | 2/2 | Complete    | 2026-12-09 |
-| 40. Upcoming Shelf Surfaces & `upcoming.html` | 0/TBD | Not started | - |
+| 40. Upcoming Shelf Surfaces & `upcoming.html` | 3/3 | Complete    | 2026-12-10 |
 | 41. Pilot Pair | 0/TBD | Not started | - |
 | 42. Enterprise Consoles Batch | 0/TBD | Not started | - |
 | 43. Hardware Instruments Batch | 0/TBD | Not started | - |
@@ -199,7 +199,10 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   3. Concept cards on `upcoming.html` show component chips from each theme's inventory.
   4. The shelf shows a promoted-count progress meter and a recently-shipped strip that both follow the manifest as themes drain.
   5. An empty shelf still renders a permanent, honest empty state (never hidden), and `llms.txt` points at `planned-themes.json` and the Upcoming page.
-**Plans**: TBD
+**Plans:** 3/3 plans complete
+- [x] 40-01-PLAN.md — planned components contract + shared shelf renderer (`SHELF_CSS`, `shelfModel`, `renderShelf`)
+- [x] 40-02-PLAN.md — root shelf surface + generated `upcoming.html` registered and drift-checked
+- [x] 40-03-PLAN.md — `llms.txt` pointer + count-pin invariants + interim gate (byte baseline expected red, not re-recorded)
 **UI hint**: yes
 
 ### Phase 41: Pilot Pair — Seed + First Planned Promotion

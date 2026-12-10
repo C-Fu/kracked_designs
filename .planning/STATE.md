@@ -4,14 +4,14 @@ milestone: v2.3
 milestone_name: Theme Expansion
 status: ready_to_plan
 stopped_at: v2.3 roadmap created (Phases 39–46)
-last_updated: "2026-12-09T21:34:02.907Z"
-last_activity: 2026-12-09 -- Phase 39 execution started
+last_updated: "2026-12-10T00:01:43.320Z"
+last_activity: 2026-12-10 -- Phase 40 execution started
 progress:
   total_phases: 8
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 0
-  percent: 13
+  completed_phases: 2
+  total_plans: 5
+  completed_plans: 2
+  percent: 25
 ---
 
 # Project State
@@ -21,20 +21,20 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-10)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** Phase 39 — Planned Data Contract & Drift Guards
+**Current focus:** Phase 40 — Upcoming Shelf Surfaces & upcoming.html
 
 ## Current Position
 
-Phase: 40
+Phase: 41
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-09
+Last activity: 2026-12-10
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 113
+- Total plans completed: 116
 - Plans per phase: 4 (P1), 3 (P2), 3 (P3), 4 (P4), 2 (P5), 2 (P6), 2 (P7), 2 (P8), 1 (P9), 1 (P10), 2 (P11), 3 (P12), 2 (P13), 3 (P14), 3 (P15), 3 (P16), 2 (P17), 2 (P18), 2 (P19), 3 (P20), 3 (P21), 2 (P22), 1 (P23), 2 (P24), 2 (P25), 1 (P26), 1 (P27), 1 (P28), 2 (P29), 3 (P30)
 
 **By Phase:**
