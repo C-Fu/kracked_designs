@@ -14,3 +14,8 @@ kracked_designs is a static GitHub Pages site with no build step and no dependen
 
 - [components.html](https://c-fu.github.io/kracked_designs/components.html): the human-readable component index.
 - [theme-preview.html](https://c-fu.github.io/kracked_designs/theme-preview.html): the token-only UI kit with per-theme contrast badges.
+
+## Upcoming
+
+- [upcoming.html](https://c-fu.github.io/kracked_designs/upcoming.html): the Upcoming shelf - planned, seeded and building themes with their palettes, tags and planned components.
+- [planned-themes.json](https://c-fu.github.io/kracked_designs/planned-themes.json): the machine-readable planned-theme list behind the shelf.

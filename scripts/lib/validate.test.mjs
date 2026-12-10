@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const catalogPath = join(here, '..', 'catalog.mjs');
 const repoRoot = join(here, '..', '..');
 const PAGES_PREFIX = 'https://c-fu.github.io/kracked_designs/';
-const LLMS_TARGETS = ['README.md', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html'];
+const LLMS_TARGETS = ['README.md', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'upcoming.html', 'planned-themes.json'];
 
 const temps = [];
 
@@ -573,7 +573,7 @@ test('CLI exits 0 on a healthy tree and 1 on a broken one', async () => {
   );
 });
 
-test('the real llms.txt carries the H1, the summary and the five machine-surface links, all on disk', async () => {
+test('the real llms.txt carries the H1, the summary and the seven machine-surface links, all on disk', async () => {
   const text = await readFile(join(repoRoot, 'llms.txt'), 'utf8');
   assert.ok(text.startsWith('# kracked_designs'), 'llms.txt must open with the H1');
   assert.ok(
