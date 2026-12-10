@@ -275,6 +275,19 @@
       border: 1px solid rgba(70, 128, 106, 0.45);
       cursor: crosshair;
     }
+    .waterfall-wrap { position: relative; }
+    .waterfall-cursor {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border: 1px solid var(--amber);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255, 176, 0, 0.6);
+      pointer-events: none;
+      display: none;
+    }
+    .waterfall-wrap:focus-within .waterfall-cursor { display: block; }
     .legend-swatch {
       display: inline-block;
       width: 10px;
@@ -424,7 +437,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 50%;
+      left: 31%;
       width: 1px;
       background: var(--amber);
       pointer-events: none;
@@ -602,7 +615,10 @@
           <span>INTENSITY</span>
           <span id="waterfallRange">RANGE 8 KM</span>
         </div>
-        <canvas id="waterfall" class="waterfall" role="img" aria-label="Scrolling waterfall display; click to pin a contact"></canvas>
+        <div class="waterfall-wrap">
+          <canvas id="waterfall" class="waterfall" tabindex="0" role="application" aria-label="Scrolling waterfall display. Click to pin a contact, or move the bearing and range cursor with the arrow keys and press Enter to pin."></canvas>
+          <span id="waterfallCursor" class="waterfall-cursor" aria-hidden="true"></span>
+        </div>
         <div class="flex justify-between font-mono text-[10px] text-muted">
           <span>000</span><span>090</span><span>180</span><span>270</span><span>360</span>
         </div>
@@ -612,7 +628,7 @@
           <span class="legend-swatch mid"></span>
           <span class="legend-swatch high"></span>
           <span>HIGH</span>
-          <span class="ml-auto text-amber">CLICK TO PIN CONTACT</span>
+          <span id="waterfallTip" class="ml-auto text-amber" aria-live="polite">CLICK TO PIN CONTACT</span>
         </div>
       </section>
 
@@ -656,15 +672,15 @@
       <section class="panel min-w-0 p-3 lg:col-span-5" data-component="CMP-06 // NARROWBAND_ANALYZER" aria-label="Narrowband analyzer">
         <div class="panel-head">
           <span class="tag">CMP-06 // NARROWBAND_ANALYZER</span>
-          <span class="panel-hint">0-4 KHZ // CLICK TO SET CURSOR</span>
+          <span class="panel-hint">0-4 KHZ // CLICK OR ARROWS TO SET CURSOR</span>
         </div>
         <div class="analyzer-wrap">
-          <div id="analyzer" class="analyzer" role="img" aria-label="Narrowband spectrum bars with peak markers"></div>
+          <div id="analyzer" class="analyzer" role="slider" tabindex="0" aria-label="Narrowband frequency cursor" aria-valuemin="0" aria-valuemax="4000" aria-valuenow="1240" aria-valuetext="1240 hertz"></div>
           <span id="freqCursor" class="freq-cursor"></span>
         </div>
         <div class="mt-1 flex justify-between font-mono text-[10px] text-muted">
           <span>0 HZ</span>
-          <span id="freqReadout">CURSOR 1240 HZ // PEAK 842 HZ</span>
+          <span id="freqReadout">CURSOR 1240 HZ // PEAK 917 HZ</span>
           <span>4 KHZ</span>
         </div>
       </section>
@@ -781,6 +797,8 @@
       const scopeStatus = byId('scopeStatus');
       const waterfall = byId('waterfall');
       const waterfallRange = byId('waterfallRange');
+      const waterfallTip = byId('waterfallTip');
+      const waterfallCursor = byId('waterfallCursor');
       const contactRows = byId('contactRows');
       const emptyState = byId('emptyState');
       const dropBar = byId('dropBar');
@@ -1156,6 +1174,7 @@
         ringLabels.forEach((element, index) => {
           if (element) element.textContent = fmtKm((km / 4) * (index + 1));
         });
+        wfKeyboard.range = Math.min(wfKeyboard.range, km);
         if (waterfallRange) waterfallRange.textContent = `RANGE ${km} KM`;
         positionMarkers();
         updateSignalLoss(false);
@@ -1258,6 +1277,18 @@
         addContact({ bearing, range });
       }
 
+      const wfKeyboard = { bearing: 180, range: 4 };
+
+      function renderWaterfallCursor() {
+        if (waterfallCursor) {
+          waterfallCursor.style.left = `${(wfKeyboard.bearing / 360) * 100}%`;
+          waterfallCursor.style.top = `${(Math.min(1, wfKeyboard.range / state.rangeKm) * 100).toFixed(1)}%`;
+        }
+        if (waterfallTip) {
+          waterfallTip.textContent = `CURSOR ${pad(wfKeyboard.bearing)} / ${wfKeyboard.range.toFixed(1)} KM - ENTER TO PIN`;
+        }
+      }
+
       function addContact({ bearing, range }) {
         const id = `S-${pad(state.nextId, 2)}`;
         state.nextId += 1;
@@ -1279,6 +1310,20 @@
 
       // ── Analyzer ────────────────────────────────────────────
       const BAR_COUNT = 48;
+      const FREQ_MAX = 4000;
+      const PEAK_BARS = [11, 29];
+      const PEAK_HZ = Math.round((PEAK_BARS[0] / BAR_COUNT) * FREQ_MAX);
+      let cursorHz = 1240;
+
+      function setCursorHz(hz) {
+        cursorHz = Math.min(FREQ_MAX, Math.max(0, Math.round(hz)));
+        if (freqCursor) freqCursor.style.left = `${((cursorHz / FREQ_MAX) * 100).toFixed(1)}%`;
+        if (freqReadout) freqReadout.textContent = `CURSOR ${cursorHz} HZ // PEAK ${PEAK_HZ} HZ`;
+        if (analyzer) {
+          analyzer.setAttribute('aria-valuenow', String(cursorHz));
+          analyzer.setAttribute('aria-valuetext', `${cursorHz} hertz`);
+        }
+      }
 
       function applyGain() {
         if (!analyzer) return;
@@ -1295,7 +1340,7 @@
           const value =
             16 + Math.round(72 * Math.abs(Math.sin(i * 0.55)) * (0.55 + 0.45 * Math.abs(Math.cos(i * 0.21))));
           bar.style.height = `${value}%`;
-          if (i === 11 || i === 29) bar.classList.add('peak');
+          if (PEAK_BARS.includes(i)) bar.classList.add('peak');
           analyzer.appendChild(bar);
         }
         applyGain();
@@ -1306,8 +1351,7 @@
         const rect = analyzer.getBoundingClientRect();
         if (!rect.width) return;
         const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-        if (freqCursor) freqCursor.style.left = `${(fraction * 100).toFixed(1)}%`;
-        if (freqReadout) freqReadout.textContent = `CURSOR ${Math.round(fraction * 4000)} HZ // PEAK 842 HZ`;
+        setCursorHz(fraction * FREQ_MAX);
       }
 
       // ── Station console ─────────────────────────────────────
@@ -1377,8 +1421,38 @@
         });
       }
 
-      if (waterfall) waterfall.addEventListener('click', pinContactFromWaterfall);
-      if (analyzer) analyzer.addEventListener('click', moveCursor);
+      if (waterfall) {
+        waterfall.addEventListener('click', pinContactFromWaterfall);
+        waterfall.addEventListener('focus', renderWaterfallCursor);
+        waterfall.addEventListener('keydown', (event) => {
+          const step = event.shiftKey ? 30 : 10;
+          let handled = true;
+          if (event.key === 'ArrowLeft') wfKeyboard.bearing = (wfKeyboard.bearing + 360 - step) % 360;
+          else if (event.key === 'ArrowRight') wfKeyboard.bearing = (wfKeyboard.bearing + step) % 360;
+          else if (event.key === 'ArrowUp') wfKeyboard.range = Math.min(state.rangeKm, wfKeyboard.range + 0.5);
+          else if (event.key === 'ArrowDown') wfKeyboard.range = Math.max(0.5, wfKeyboard.range - 0.5);
+          else if (event.key === 'Enter' || event.key === ' ') {
+            addContact({ bearing: wfKeyboard.bearing, range: Math.round(wfKeyboard.range * 10) / 10 });
+          } else handled = false;
+          if (!handled) return;
+          event.preventDefault();
+          renderWaterfallCursor();
+        });
+      }
+      if (analyzer) {
+        analyzer.addEventListener('click', moveCursor);
+        analyzer.addEventListener('keydown', (event) => {
+          const step = event.shiftKey ? 400 : 40;
+          let next = null;
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = cursorHz - step;
+          else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = cursorHz + step;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = FREQ_MAX;
+          if (next === null) return;
+          event.preventDefault();
+          setCursorHz(next);
+        });
+      }
       if (dropConfirmBtn) dropConfirmBtn.addEventListener('click', confirmDrop);
       if (dropCancelBtn) dropCancelBtn.addEventListener('click', cancelDrop);
       if (ackBtn) ackBtn.addEventListener('click', acknowledgeAlerts);
@@ -1502,6 +1576,7 @@
       renderContacts();
       renderMarkers();
       buildAnalyzer();
+      setCursorHz(cursorHz);
       renderStation();
       sizeWaterfall();
       primeWaterfall();
