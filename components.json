@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 29,
-    "components": 319,
-    "readmeEntries": 309,
-    "htmlHooks": 96,
-    "matched": 86,
+    "themes": 30,
+    "components": 328,
+    "readmeEntries": 318,
+    "htmlHooks": 105,
+    "matched": 95,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -241,6 +241,14 @@
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "drum_machine_ui": {
+        "readmeEntries": 9,
+        "htmlHooks": 9,
+        "matched": 9,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -6372,6 +6380,204 @@
         {
           "kind": "html",
           "file": "synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-01",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // MACHINE_HEADER"
+      },
+      "name": "Machine header",
+      "description": "Wordmark (the page's single `h1`), model and serial plate, power lamp, the pattern name display and the 32px tempo readout with its pulsing LED.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-02",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // TRANSPORT_BAR"
+      },
+      "name": "Transport bar",
+      "description": "The single primary CTA `PLAY PATTERN` (toggling to `STOP`), a `REC` lamp toggle, `TAP`, a BPM stepper and field clamped to 40-240 with an error line, the swing knob and the 16/12 step-length switch.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-03",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // INSTRUMENT_MIXER"
+      },
+      "name": "Instrument mixer",
+      "description": "Twelve voice rows, each with a selectable name, a level lamp, a level slider, mute and solo; solo overrides mutes and the level dims the matching pad and lamp. It collapses to an accordion below 720px.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-04",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // STEP_SEQUENCER_GRID"
+      },
+      "name": "Step sequencer grid",
+      "description": "Twelve rows of sixteen step buttons with a roving tabindex, arrow-key movement and Space/Enter toggling through one delegated listener; the playhead column advances from a single transport timer.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-05",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // SOUND_EDITOR"
+      },
+      "name": "Sound editor",
+      "description": "Tone, decay, tuning and snappy knobs (real range inputs with `aria-valuetext`) editing the selected voice, with its name shown in the bay head.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-06",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // PATTERN_BANK"
+      },
+      "name": "Pattern bank",
+      "description": "Eight memory-only pattern slots A-H, `COPY` to the next slot, and `RANDOMIZE` / `CLEAR PATTERN` behind one shared two-step confirmation with a hatched, outlined text button; Escape cancels.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-07",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // ACCENT_TRACK"
+      },
+      "name": "Accent track",
+      "description": "Sixteen accent toggles plus an accent-level slider, laid on the same column template as the step grid so the tiers stay aligned in the horizontal scroller.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-08",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // VOICE_PADS"
+      },
+      "name": "Voice pads",
+      "description": "Twelve rubber pads named by voice; each lights on press and while its voice hits at the playhead, and pressing one also loads that voice into the sound editor.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "drum_machine_ui#CMP-09",
+      "folder": "drum_machine_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // MASTER_SECTION"
+      },
+      "name": "Master section",
+      "description": "Master volume, swing display, tempo readout and the active-voice count that follows the transport.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "drum_machine_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "drum_machine_ui/index.html"
         }
       ]
     }

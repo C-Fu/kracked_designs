@@ -2,31 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "drum_machine_ui",
-      "title": "TR-Style Drum Machine",
-      "subtitle": "808/909-inspired rhythm composer: 16-step grid across 12 voices, transport, accent track and a pattern bank.",
-      "density": "enterprise",
-      "tags": [
-        "audio",
-        "sequencer",
-        "drum-machine"
-      ],
-      "palette": [
-        "#1C1C1C",
-        "#2E2E2E",
-        "#FF5A36",
-        "#F7C948"
-      ],
-      "components": [
-        "STEP_SEQUENCER_GRID",
-        "TRANSPORT_BAR",
-        "INSTRUMENT_MIXER",
-        "SOUND_EDITOR",
-        "VOICE_PADS"
-      ],
-      "order": 8
-    },
-    {
       "id": "watchmaker_ui",
       "title": "Watchmaker's Atelier",
       "subtitle": "Watchmaker's atelier: hero watch face, exploded movement, caliber specs, parts catalogue and service tickets.",

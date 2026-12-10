@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TR-Style Drum Machine // KD-12</title>
+  <meta name="description" content="A TR-style rhythm composer: a 12-voice by 16-step sequencer grid with a moving playhead, transport with tempo, tap and swing, a per-voice mixer with mute and solo, a sound editor, an accent track, eight pattern slots and twelve playable rubber pads on a dark charcoal panel. A simulated design study with no audio." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Barlow Condensed"', '"Segoe UI"', 'sans-serif'],
+            mono: ['"DM Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            charcoal: '#141414',
+            panel: '#222222',
+            cream: '#F2EBDD',
+            orange: '#FF5A36',
+            yellow: '#F7C948',
+            rubber: '#2C2925',
+            stepoff: '#3A3631',
+            rec: '#FF3B30',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ── The 10-token theme palette (themes.json contract) ─────── */
+    :root {
+      --kd-background: #141414;
+      --kd-surface: #222222;
+      --kd-border: #6E675D;
+      --kd-text: #F2EBDD;
+      --kd-text-muted: #A39C8F;
+      --kd-accent: #FF5A36;
+      --kd-accent-alt: #F7C948;
+      --kd-radius: 10px;
+      --kd-font-sans: 'Barlow Condensed', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'DM Mono', Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --rubber: #2C2925;
+      --step-off: #3A3631;
+      --step-glyph: #141414;
+      --rec: #FF3B30;
+      --rule-soft: rgba(110, 103, 93, 0.35);
+      --led-off: rgba(242, 235, 221, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── The four-size type scale: 10 / 12 / 16 / 32 ───────────── */
+    .micro {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--kd-text-muted);
+    }
+    .legend { font-size: 12px; line-height: 1.4; margin: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--kd-font-mono); }
+    .dim { color: var(--kd-text-muted); }
+
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
+
+    /* ── Cabinet ─────────────────────────────────────────────── */
+    .machine { max-width: 1560px; margin: 0 auto; padding: 12px; }
+    .panel {
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      box-shadow: inset 0 1px 0 rgba(242, 235, 221, 0.06), 0 2px 10px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    /* ── Shared blocks ────────────────────────────────────────── */
+    .bay {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+    }
+    .bay-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--kd-border);
+    }
+    .bay-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .btn-primary {
+      min-height: 44px;
+      border-color: var(--kd-accent);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #E24826; color: var(--kd-background); }
+    .btn-primary[aria-pressed="true"] { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .btn-danger {
+      border: 2px solid var(--kd-accent-alt);
+      background: repeating-linear-gradient(45deg, rgba(247, 201, 72, 0.16) 0 6px, transparent 6px 12px);
+      color: var(--kd-text);
+      font-weight: 600;
+    }
+    .btn-danger:hover { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+
+    /* ── Header (CMP-01) ─────────────────────────────────────── */
+    .machine-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--kd-border);
+      background: linear-gradient(180deg, rgba(242, 235, 221, 0.05), transparent 70%);
+    }
+    .brand-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-wordmark {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .brand-model { display: flex; align-items: baseline; gap: 8px; }
+    .brand-model strong { font-size: 16px; line-height: 1.2; letter-spacing: 0.06em; }
+    .brand-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .serial-plate {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 4px;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+    .power-led { display: inline-flex; align-items: center; gap: 6px; }
+    .led {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--kd-accent);
+      box-shadow: 0 0 6px 2px rgba(255, 90, 54, 0.55), inset 0 0 0 1px rgba(20, 20, 20, 0.4);
+    }
+    .led-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kd-text); }
+    .pattern-block { flex: 0 1 auto; }
+    .pattern-name {
+      margin: 0;
+      padding: 2px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .tempo-block { flex: 0 0 auto; }
+    .tempo-readout { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+    .display {
+      font-family: var(--kd-font-mono);
+      font-size: 32px;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      color: var(--kd-accent-alt);
+    }
+    .tempo-led {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--kd-accent-alt);
+      box-shadow: 0 0 6px rgba(247, 201, 72, 0.7);
+      animation: tempo-pulse 1s ease-in-out infinite;
+    }
+    @keyframes tempo-pulse { 50% { opacity: 0.35; } }
+
+    /* ── Transport (CMP-02) ─────────────────────────────────── */
+    .transport {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--kd-border);
+      background: var(--kd-background);
+    }
+    .transport-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+    .transport-play { min-width: 148px; }
+    .stepper { display: inline-flex; align-items: center; gap: 4px; }
+    .stepper output { font-family: var(--kd-font-mono); font-size: 12px; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+    .step-btn { min-width: 32px; padding: 4px 8px; }
+    .bpm-input {
+      width: 64px;
+      min-height: 32px;
+      padding: 4px 6px;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      text-align: center;
+    }
+    .bpm-input:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--kd-background);
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 0;
+      border-right: 1px solid var(--kd-border);
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn:hover { background: rgba(255, 90, 54, 0.14); }
+    .seg-btn[aria-pressed="true"] { background: var(--kd-accent); color: var(--kd-background); }
+    .seg-btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: -2px; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .rec-led {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--kd-border);
+      background: transparent;
+    }
+    .toggle[aria-pressed="true"] { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .toggle[aria-pressed="true"] .rec-led { background: var(--rec); border-color: var(--rec); box-shadow: 0 0 6px rgba(255, 59, 48, 0.8); }
+    .error-line {
+      margin: 0;
+      color: var(--kd-accent);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .error-line[hidden] { display: none; }
+
+    /* ── Knobs ────────────────────────────────────────────────── */
+    .knob-row { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    .knob-group { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .knob {
+      position: relative;
+      display: block;
+      width: 44px;
+      height: 44px;
+      --knob-angle: 0deg;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+    .knob input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .knob-cap {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid var(--kd-border);
+      background: radial-gradient(circle at 50% 36%, #3B3833, var(--rubber) 62%, #1B1916 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(242, 235, 221, 0.12);
+      transform: rotate(var(--knob-angle));
+      transition: transform 120ms ease-out;
+    }
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 3px;
+      width: 2px;
+      height: 10px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: var(--kd-accent-alt);
+    }
+    .knob input:focus-visible + .knob-cap { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    .knob-label { text-align: center; }
+    .knob-value { font-family: var(--kd-font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    /* ── Main row layout ─────────────────────────────────────── */
+    .main-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "grid" "pads" "editor" "bank" "mixer" "master";
+      gap: 12px;
+      padding: 12px;
+    }
+    #mixerRegion { grid-area: mixer; }
+    #seqRegion { grid-area: grid; min-width: 0; }
+    .sound-editor { grid-area: editor; }
+    .pattern-bank { grid-area: bank; }
+    .pads-region { grid-area: pads; }
+    .master-region { grid-area: master; }
+    @media (min-width: 720px) and (max-width: 1099px) {
+      .main-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          "mixer mixer"
+          "grid grid"
+          "editor bank"
+          "pads master";
+      }
+      .mixer-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1100px) {
+      .main-row {
+        grid-template-columns: 250px minmax(0, 1fr) 270px;
+        grid-template-areas:
+          "mixer grid editor"
+          "mixer grid bank"
+          "pads master master";
+      }
+    }
+
+    /* ── Mixer (CMP-03) ─────────────────────────────────────── */
+    .mixer-toggle { display: none; }
+    @media (max-width: 719px) {
+      .mixer-toggle { display: inline-flex; }
+      .mixer-region.collapsed .mixer-rows { display: none; }
+    }
+    .mixer-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .mixer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-areas:
+        "name led mute solo"
+        "slider slider slider slider";
+      align-items: center;
+      gap: 4px 6px;
+      padding: 4px 6px;
+      border: 1px solid var(--rule-soft);
+      border-radius: 6px;
+      background: rgba(20, 20, 20, 0.35);
+      min-width: 0;
+    }
+    .voice-name {
+      grid-area: name;
+      justify-self: start;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .voice-name:hover { color: var(--kd-accent); }
+    .voice-led {
+      grid-area: led;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--kd-border);
+      background: transparent;
+    }
+    .voice-led.lit { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); box-shadow: 0 0 6px rgba(247, 201, 72, 0.6); }
+    .level-slider { grid-area: slider; width: 100%; min-height: 20px; margin: 0; }
+    .mini-btn {
+      min-width: 24px;
+      min-height: 24px;
+      padding: 0 4px;
+      border: 1px solid var(--kd-border);
+      border-radius: 4px;
+      background: var(--kd-background);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .mini-btn[data-kind="mute"] { grid-area: mute; }
+    .mini-btn[data-kind="solo"] { grid-area: solo; }
+    .mini-btn[aria-pressed="true"] { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-background); }
+    .mini-btn:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 1px; }
+
+    /* ── Sequencer + accent (CMP-04 / CMP-07) ─────────────────── */
+    .seq-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .seq-inner { min-width: 560px; display: flex; flex-direction: column; gap: 8px; }
+    .accent-track { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .accent-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .accent-head .bay-title { margin-right: auto; }
+    .accent-level { flex: 1 1 120px; min-width: 80px; max-width: 220px; min-height: 24px; margin: 0; accent-color: var(--kd-accent-alt); }
+    .accent-row {
+      display: grid;
+      grid-template-columns: 72px repeat(16, minmax(32px, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+    .accent-cells { display: contents; }
+    .accent-cell {
+      height: 22px;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: 4px;
+      background: var(--kd-surface);
+      cursor: pointer;
+      transition: background 80ms linear, box-shadow 80ms linear;
+    }
+    .accent-cell[aria-pressed="true"] { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .accent-cell.playing { box-shadow: inset 0 0 0 2px var(--kd-accent); }
+    .accent-cell.short { opacity: 0.35; }
+    .accent-cell.beat { margin-left: 3px; }
+    .seq-grid { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 0; padding: 0; background: transparent; }
+    .grid-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+    .pattern-empty {
+      flex: 1 1 100%;
+      padding: 8px 12px;
+      border: 1px dashed var(--kd-border);
+      border-radius: 6px;
+      text-align: center;
+    }
+    .pattern-empty[hidden] { display: none; }
+    .step-grid { display: flex; flex-direction: column; gap: 4px; }
+    .step-row {
+      display: grid;
+      grid-template-columns: 72px repeat(16, minmax(32px, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+    .voice-label {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      padding-right: 6px;
+      background: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-cell { display: block; min-width: 0; }
+    .step {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 44px;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--step-off);
+      cursor: pointer;
+      transition: background 80ms linear, box-shadow 80ms linear;
+    }
+    .step-led {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--led-off);
+      box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.5);
+    }
+    .step[aria-pressed="true"] { background: var(--kd-accent); border-color: var(--kd-accent); }
+    .step[aria-pressed="true"] .step-led { background: var(--step-glyph); box-shadow: none; }
+    .step.playing { box-shadow: inset 0 0 0 2px var(--kd-accent-alt); }
+    .step.playing .step-led { background: var(--kd-accent-alt); }
+    .step[aria-pressed="true"].playing .step-led { background: var(--step-glyph); }
+    .step.short { opacity: 0.35; }
+    .step.beat { margin-left: 3px; }
+    .step:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    /* ── Sound editor (CMP-05) ──────────────────────────────── */
+    .sound-editor .knob-row { justify-content: space-between; }
+
+    /* ── Pattern bank (CMP-06) ───────────────────────────────── */
+    .bank-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .bank-tab {
+      min-width: 36px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .bank-tab[aria-pressed="true"] { background: var(--kd-text); color: var(--kd-background); border-color: var(--kd-text); }
+    .bank-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+    .clear-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: 6px;
+      background: rgba(247, 201, 72, 0.08);
+      flex: 1 1 100%;
+    }
+    .confirm-row[hidden] { display: none; }
+    .confirm-copy { flex: 1 1 200px; min-width: 0; }
+    .warn-icon { width: 14px; height: 14px; flex: none; }
+
+    /* ── Pads (CMP-08) ──────────────────────────────────────── */
+    .pads-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .pad {
+      min-height: 44px;
+      padding: 4px;
+      border: 1px solid #45403A;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #35312B, var(--rubber));
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(242, 235, 221, 0.08);
+      cursor: pointer;
+      transition: background 80ms linear, color 80ms linear;
+    }
+    .pad[aria-pressed="true"] { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--step-glyph); }
+    .pad:focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    /* ── Master (CMP-09) ────────────────────────────────────── */
+    .master-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px 16px;
+      align-items: end;
+    }
+    .master-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .master-block input[type="range"] { width: 100%; margin: 0; accent-color: var(--kd-accent); }
+
+    /* ── Reduced motion: keep the information, drop the motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .tempo-led { animation: none; opacity: 1; }
+      .knob-cap, .step, .pad, .accent-cell { transition: none; }
+    }
+
+    @media (max-width: 719px) {
+      .machine-header { row-gap: 8px; }
+      .brand-block.pattern-block { flex: 1 1 100%; }
+      .pattern-name { white-space: normal; }
+      .step { height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#seqRegion">Skip to sequencer</a>
+
+  <div class="machine">
+    <div class="panel">
+
+      <!-- ═══ CMP-01 MACHINE_HEADER ═════════════════════════════ -->
+      <header class="machine-header" data-component="CMP-01 // MACHINE_HEADER" aria-label="Machine header">
+        <div class="brand-id">
+          <p class="micro">Kracked Designs // Rhythm Division</p>
+          <h1 class="brand-wordmark">RHYTHM COMPOSER</h1>
+          <p class="brand-model legend"><strong>KD-12</strong> <span class="dim">TR-STYLE DRUM MACHINE</span></p>
+        </div>
+        <div class="brand-block">
+          <span class="serial-plate num">SER. KD12-0043-2026</span>
+          <span class="power-led"><span class="led" aria-hidden="true"></span><span class="led-label">Power</span></span>
+        </div>
+        <div class="brand-block pattern-block">
+          <p class="micro">Pattern</p>
+          <p id="patternDisplay" class="pattern-name" aria-live="polite">PATTERN A</p>
+        </div>
+        <div class="brand-block tempo-block">
+          <p class="micro">Tempo</p>
+          <p class="tempo-readout">
+            <span id="tempoLed" class="tempo-led" aria-hidden="true"></span>
+            <output id="tempoReadout" class="display num">120</output>
+            <span class="micro">BPM</span>
+          </p>
+        </div>
+      </header>
+
+      <!-- ═══ CMP-02 TRANSPORT_BAR ══════════════════════════════ -->
+      <section class="transport" data-component="CMP-02 // TRANSPORT_BAR" aria-label="Transport bar">
+        <div class="transport-actions">
+          <button type="button" id="playBtn" class="btn btn-primary transport-play" aria-pressed="false">PLAY PATTERN</button>
+          <button type="button" id="recBtn" class="toggle" aria-pressed="false"><span class="rec-led" aria-hidden="true"></span>REC</button>
+          <button type="button" id="tapBtn" class="btn">TAP</button>
+          <div class="stepper">
+            <span class="micro">Tempo</span>
+            <button type="button" id="bpmDown" class="btn step-btn" aria-label="Tempo down">&minus;</button>
+            <input id="tempoInput" class="bpm-input num" type="number" inputmode="numeric" min="40" max="240" step="1" value="120" aria-label="Tempo in beats per minute" />
+            <button type="button" id="bpmUp" class="btn step-btn" aria-label="Tempo up">+</button>
+          </div>
+          <div class="knob-group">
+            <label class="knob" for="swingKnob">
+              <input id="swingKnob" type="range" min="0" max="100" value="0" aria-valuetext="Swing 0 percent" />
+              <span class="knob-cap" aria-hidden="true"></span>
+            </label>
+            <span class="micro knob-label" aria-hidden="true">Swing</span>
+            <output id="swingDisplay" class="knob-value">0%</output>
+          </div>
+          <div class="seg" role="group" aria-label="Pattern length">
+            <button type="button" id="length16" class="seg-btn" aria-pressed="true">16 steps</button>
+            <button type="button" id="length12" class="seg-btn" aria-pressed="false">12 steps</button>
+          </div>
+        </div>
+        <p id="tempoError" class="error-line" hidden>TEMPO NOT SET &mdash; 40&ndash;240 BPM only.</p>
+        <p id="transportStatus" class="micro" aria-live="polite">STOPPED // PATTERN A</p>
+      </section>
+
+      <main class="main-row">
+
+        <!-- ═══ CMP-03 INSTRUMENT_MIXER ═════════════════════════ -->
+        <section id="mixerRegion" class="mixer-region bay" data-component="CMP-03 // INSTRUMENT_MIXER" aria-label="Instrument mixer">
+          <div class="bay-head">
+            <h2 class="bay-title">Instrument mixer</h2>
+            <button type="button" id="mixerToggle" class="btn mixer-toggle" aria-expanded="true" aria-controls="mixerRows">Voices</button>
+          </div>
+          <div id="mixerRows" class="mixer-rows"></div>
+        </section>
+
+        <!-- ═══ Sequencer: CMP-07 accent + CMP-04 grid ══════════ -->
+        <div id="seqRegion" class="seq-region">
+          <div class="seq-scroll">
+            <div class="seq-inner">
+
+              <!-- ═══ CMP-07 ACCENT_TRACK ═════════════════════════ -->
+              <section class="accent-track" data-component="CMP-07 // ACCENT_TRACK" aria-label="Accent track">
+                <div class="accent-head">
+                  <h2 class="bay-title">Accent track</h2>
+                  <label class="micro" for="accentLevel">Accent level</label>
+                  <input id="accentLevel" class="accent-level" type="range" min="0" max="100" value="60" aria-valuetext="Accent level 60 percent" />
+                  <output id="accentLevelOut" class="knob-value">60</output>
+                </div>
+                <div class="accent-row">
+                  <span class="voice-label">Accent</span>
+                  <div id="accentCells" class="accent-cells" role="group" aria-label="Accent steps"></div>
+                </div>
+              </section>
+
+              <!-- ═══ CMP-04 STEP_SEQUENCER_GRID ══════════════════ -->
+              <section class="seq-grid" data-component="CMP-04 // STEP_SEQUENCER_GRID" aria-label="Step sequencer grid">
+                <div class="grid-head">
+                  <h2 class="bay-title">Step sequencer</h2>
+                  <span class="micro">12 voices // 16 steps</span>
+                  <div id="patternEmpty" class="pattern-empty" hidden>
+                    <p class="legend"><strong>PATTERN CLEAR</strong></p>
+                    <p class="micro">All steps are off. Tap a step in the grid or a pad to start programming.</p>
+                  </div>
+                </div>
+                <div id="stepGrid" class="step-grid" role="grid" aria-label="Step sequencer, 12 voices by 16 steps"></div>
+              </section>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ CMP-05 SOUND_EDITOR ══════════════════════════════ -->
+        <section class="sound-editor bay" data-component="CMP-05 // SOUND_EDITOR" aria-label="Sound editor">
+          <div class="bay-head">
+            <h2 class="bay-title">Sound editor</h2>
+            <span id="soundVoiceName" class="micro">Kick</span>
+          </div>
+          <div class="knob-row">
+            <div class="knob-group">
+              <label class="knob" for="knobTone">
+                <input id="knobTone" type="range" min="0" max="100" value="50" data-sound="tone" data-label="Tone" aria-valuetext="Tone 50 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Tone</span>
+              <output class="knob-value" data-readout-for="knobTone">50</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobDecay">
+                <input id="knobDecay" type="range" min="0" max="100" value="50" data-sound="decay" data-label="Decay" aria-valuetext="Decay 50 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Decay</span>
+              <output class="knob-value" data-readout-for="knobDecay">50</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobTuning">
+                <input id="knobTuning" type="range" min="0" max="100" value="50" data-sound="tuning" data-label="Tuning" aria-valuetext="Tuning 50 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Tuning</span>
+              <output class="knob-value" data-readout-for="knobTuning">50</output>
+            </div>
+            <div class="knob-group">
+              <label class="knob" for="knobSnappy">
+                <input id="knobSnappy" type="range" min="0" max="100" value="50" data-sound="snappy" data-label="Snappy" aria-valuetext="Snappy 50 percent" />
+                <span class="knob-cap" aria-hidden="true"></span>
+              </label>
+              <span class="micro knob-label" aria-hidden="true">Snappy</span>
+              <output class="knob-value" data-readout-for="knobSnappy">50</output>
+            </div>
+          </div>
+          <p class="micro">Per-voice settings live in page memory.</p>
+        </section>
+
+        <!-- ═══ CMP-06 PATTERN_BANK ══════════════════════════════ -->
+        <section class="pattern-bank bay" data-component="CMP-06 // PATTERN_BANK" aria-label="Pattern bank">
+          <div class="bay-head">
+            <h2 class="bay-title">Pattern bank</h2>
+            <span id="bankIndicator" class="micro">A selected</span>
+          </div>
+          <div class="bank-tabs" role="group" aria-label="Pattern slots">
+            <button type="button" class="bank-tab" data-bank="A" aria-pressed="true">A</button>
+            <button type="button" class="bank-tab" data-bank="B" aria-pressed="false">B</button>
+            <button type="button" class="bank-tab" data-bank="C" aria-pressed="false">C</button>
+            <button type="button" class="bank-tab" data-bank="D" aria-pressed="false">D</button>
+            <button type="button" class="bank-tab" data-bank="E" aria-pressed="false">E</button>
+            <button type="button" class="bank-tab" data-bank="F" aria-pressed="false">F</button>
+            <button type="button" class="bank-tab" data-bank="G" aria-pressed="false">G</button>
+            <button type="button" class="bank-tab" data-bank="H" aria-pressed="false">H</button>
+          </div>
+          <div class="bank-actions">
+            <button type="button" id="copyBtn" class="btn">COPY</button>
+          </div>
+          <div class="clear-zone">
+            <button type="button" id="randomTrigger" class="btn">RANDOMIZE</button>
+            <button type="button" id="clearTrigger" class="btn">CLEAR PATTERN</button>
+            <div id="confirmRow" class="confirm-row" hidden aria-live="polite">
+              <p id="confirmCopy" class="legend confirm-copy">CLEAR PATTERN: this erases all 12 voices &times; 16 steps in pattern A. Confirm to clear.</p>
+              <button type="button" id="confirmClear" class="btn btn-danger">
+                <svg class="warn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14.5H1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M8 5.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="8" cy="12" r="0.9" fill="currentColor" /></svg>
+                <span id="confirmLabel">CONFIRM CLEAR</span>
+              </button>
+              <button type="button" id="keepPattern" class="btn">KEEP PATTERN</button>
+            </div>
+          </div>
+          <p id="bankStatus" class="micro" aria-live="polite">Pattern A loaded</p>
+        </section>
+
+        <!-- ═══ CMP-08 VOICE_PADS ════════════════════════════════ -->
+        <section class="pads-region bay" data-component="CMP-08 // VOICE_PADS" aria-label="Voice pads">
+          <div class="bay-head">
+            <h2 class="bay-title">Voice pads</h2>
+            <span class="micro">12 rubber pads</span>
+          </div>
+          <div id="padsGrid" class="pads-grid"></div>
+        </section>
+
+        <!-- ═══ CMP-09 MASTER_SECTION ════════════════════════════ -->
+        <section class="master-region bay" data-component="CMP-09 // MASTER_SECTION" aria-label="Master section">
+          <div class="bay-head">
+            <h2 class="bay-title">Master</h2>
+            <span class="micro">Simulated // silent</span>
+          </div>
+          <div class="master-controls">
+            <div class="master-block">
+              <label class="micro" for="masterVolume">Master volume</label>
+              <input id="masterVolume" type="range" min="0" max="100" value="80" aria-valuetext="Master volume 80 percent" />
+              <output id="masterVolumeOut" class="knob-value">80</output>
+            </div>
+            <div class="master-block">
+              <span class="micro">Swing</span>
+              <output id="masterSwing" class="knob-value num">0%</output>
+            </div>
+            <div class="master-block">
+              <span class="micro">Tempo</span>
+              <output id="masterTempo" class="knob-value num">120 BPM</output>
+            </div>
+            <div class="master-block">
+              <span class="micro">Active voices</span>
+              <output id="activeVoices" class="knob-value num">0</output>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ── Helpers ──────────────────────────────────────────────
+      const $ = (id) => document.getElementById(id);
+      const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+      const setText = (element, text) => { if (element) element.textContent = text; };
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ── Machine data ─────────────────────────────────────────
+      const VOICES = [
+        { id: 'kick', name: 'Kick' },
+        { id: 'snare', name: 'Snare' },
+        { id: 'clap', name: 'Clap' },
+        { id: 'rim', name: 'Rim' },
+        { id: 'hat-closed', name: 'Closed hat' },
+        { id: 'hat-open', name: 'Open hat' },
+        { id: 'tom-low', name: 'Low tom' },
+        { id: 'tom-mid', name: 'Mid tom' },
+        { id: 'tom-high', name: 'High tom' },
+        { id: 'cowbell', name: 'Cowbell' },
+        { id: 'conga', name: 'Conga' },
+        { id: 'ride', name: 'Ride' },
+      ];
+      const STEPS = 16;
+      const SLOTS = 'ABCDEFGH';
+
+      const DEFAULT_GROOVE = {
+        kick: [0, 4, 8, 12],
+        snare: [4, 12],
+        clap: [12],
+        rim: [13],
+        'hat-closed': [0, 2, 4, 6, 8, 10, 12, 14],
+        'hat-open': [2, 6, 10, 14],
+        'tom-low': [7],
+        'tom-mid': [11],
+        'tom-high': [15],
+        cowbell: [3],
+        conga: [5, 9],
+        ride: [1, 9],
+      };
+
+      function emptyPattern() {
+        return {
+          steps: VOICES.map(() => Array(STEPS).fill(false)),
+          accents: Array(STEPS).fill(false),
+        };
+      }
+
+      function clonePattern(pattern) {
+        return {
+          steps: pattern.steps.map((row) => [...row]),
+          accents: [...pattern.accents],
+        };
+      }
+
+      const patterns = {};
+      for (const slot of SLOTS) patterns[slot] = emptyPattern();
+      for (const [voiceId, steps] of Object.entries(DEFAULT_GROOVE)) {
+        const voiceIndex = VOICES.findIndex((voice) => voice.id === voiceId);
+        if (voiceIndex === -1) continue;
+        for (const step of steps) patterns.A.steps[voiceIndex][step] = true;
+      }
+      for (const step of [0, 4, 8, 12]) patterns.A.accents[step] = true;
+
+      // ── State (page memory only) ────────────────────────────
+      const state = {
+        pattern: 'A',
+        playing: false,
+        playIndex: -1,
+        timer: null,
+        bpm: 120,
+        swing: 0,
+        length: 16,
+        rec: false,
+        selected: 0,
+        mixer: VOICES.map(() => ({ level: 80, mute: false, solo: false })),
+        sound: VOICES.map(() => ({ tone: 50, decay: 50, tuning: 50, snappy: 50 })),
+        taps: [],
+        accentLevel: 60,
+        master: 80,
+        randomSeed: 1234,
+        pendingAction: null,
+        resumeOnVisible: false,
+      };
+
+      // ── Element references ───────────────────────────────────
+      const tempoInput = $('tempoInput');
+      const tempoReadout = $('tempoReadout');
+      const masterTempo = $('masterTempo');
+      const tempoError = $('tempoError');
+      const bpmDown = $('bpmDown');
+      const bpmUp = $('bpmUp');
+      const tapBtn = $('tapBtn');
+      const swingKnob = $('swingKnob');
+      const swingDisplay = $('swingDisplay');
+      const masterSwing = $('masterSwing');
+      const playBtn = $('playBtn');
+      const transportStatus = $('transportStatus');
+      const patternDisplay = $('patternDisplay');
+      const bankIndicator = $('bankIndicator');
+      const bankStatus = $('bankStatus');
+      const tempoLed = $('tempoLed');
+      const recBtn = $('recBtn');
+      const length16 = $('length16');
+      const length12 = $('length12');
+      const mixerRegion = $('mixerRegion');
+      const mixerToggle = $('mixerToggle');
+      const mixerRows = $('mixerRows');
+      const accentCells = $('accentCells');
+      const accentLevel = $('accentLevel');
+      const accentLevelOut = $('accentLevelOut');
+      const stepGrid = $('stepGrid');
+      const patternEmpty = $('patternEmpty');
+      const soundVoiceName = $('soundVoiceName');
+      const copyBtn = $('copyBtn');
+      const randomTrigger = $('randomTrigger');
+      const clearTrigger = $('clearTrigger');
+      const confirmRow = $('confirmRow');
+      const confirmCopy = $('confirmCopy');
+      const confirmClear = $('confirmClear');
+      const confirmLabel = $('confirmLabel');
+      const keepPattern = $('keepPattern');
+      const padsGrid = $('padsGrid');
+      const masterVolume = $('masterVolume');
+      const masterVolumeOut = $('masterVolumeOut');
+      const activeVoices = $('activeVoices');
+
+      // ── Sequencer grid ───────────────────────────────────────
+      const stepButtons = [];
+      const accentButtons = [];
+      let lastFocused = null;
+
+      VOICES.forEach((voice, voiceIndex) => {
+        const row = document.createElement('div');
+        row.className = 'step-row';
+        row.setAttribute('role', 'row');
+        row.setAttribute('aria-label', voice.name);
+        const label = document.createElement('span');
+        label.className = 'voice-label';
+        label.setAttribute('role', 'rowheader');
+        label.textContent = voice.name;
+        row.append(label);
+        const cells = [];
+        for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+          const cell = document.createElement('span');
+          cell.className = 'step-cell';
+          cell.setAttribute('role', 'gridcell');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'step' + (stepIndex % 4 === 0 ? ' beat' : '');
+          button.dataset.voice = String(voiceIndex);
+          button.dataset.step = String(stepIndex);
+          button.setAttribute('aria-pressed', 'false');
+          button.setAttribute('aria-label', voice.name + ' step ' + (stepIndex + 1) + ' off');
+          button.tabIndex = voiceIndex === 0 && stepIndex === 0 ? 0 : -1;
+          const led = document.createElement('span');
+          led.className = 'step-led';
+          led.setAttribute('aria-hidden', 'true');
+          button.append(led);
+          cell.append(button);
+          row.append(cell);
+          cells.push(button);
+        }
+        stepButtons.push(cells);
+        stepGrid.append(row);
+      });
+
+      for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'accent-cell' + (stepIndex % 4 === 0 ? ' beat' : '');
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-label', 'Accent step ' + (stepIndex + 1));
+        accentCells.append(button);
+        accentButtons.push(button);
+      }
+
+      // One delegated listener on the grid, never 192.
+      stepGrid.addEventListener('click', (event) => {
+        const step = event.target.closest('.step');
+        if (!step || !stepGrid.contains(step)) return;
+        toggleStep(Number(step.dataset.voice), Number(step.dataset.step));
+      });
+      stepGrid.addEventListener('keydown', (event) => {
+        const step = event.target.closest('.step');
+        if (!step) return;
+        let voiceIndex = Number(step.dataset.voice);
+        let stepIndex = Number(step.dataset.step);
+        if (event.key === 'ArrowRight') stepIndex = Math.min(STEPS - 1, stepIndex + 1);
+        else if (event.key === 'ArrowLeft') stepIndex = Math.max(0, stepIndex - 1);
+        else if (event.key === 'ArrowDown') voiceIndex = Math.min(VOICES.length - 1, voiceIndex + 1);
+        else if (event.key === 'ArrowUp') voiceIndex = Math.max(0, voiceIndex - 1);
+        else if (event.key === 'Home') stepIndex = 0;
+        else if (event.key === 'End') stepIndex = STEPS - 1;
+        else return;
+        event.preventDefault();
+        focusStep(voiceIndex, stepIndex);
+      });
+      stepGrid.addEventListener('focusin', (event) => {
+        const step = event.target.closest('.step');
+        if (!step) return;
+        if (lastFocused && lastFocused !== step) lastFocused.tabIndex = -1;
+        step.tabIndex = 0;
+        lastFocused = step;
+      });
+
+      function focusStep(voiceIndex, stepIndex) {
+        const target = stepButtons[voiceIndex][stepIndex];
+        target.focus();
+      }
+
+      function toggleStep(voiceIndex, stepIndex) {
+        const pattern = patterns[state.pattern];
+        pattern.steps[voiceIndex][stepIndex] = !pattern.steps[voiceIndex][stepIndex];
+        const on = pattern.steps[voiceIndex][stepIndex];
+        const button = stepButtons[voiceIndex][stepIndex];
+        button.setAttribute('aria-pressed', String(on));
+        button.setAttribute('aria-label', VOICES[voiceIndex].name + ' step ' + (stepIndex + 1) + (on ? ' on' : ' off'));
+        if (patternEmpty) patternEmpty.hidden = patternHasSteps(pattern);
+        renderActiveVoices();
+      }
+
+      function patternHasSteps(pattern) {
+        return pattern.steps.some((row) => row.some(Boolean));
+      }
+
+      // ── Accent toggles ───────────────────────────────────────
+      accentButtons.forEach((button, stepIndex) => {
+        button.addEventListener('click', () => {
+          const pattern = patterns[state.pattern];
+          pattern.accents[stepIndex] = !pattern.accents[stepIndex];
+          button.setAttribute('aria-pressed', String(pattern.accents[stepIndex]));
+        });
+      });
+
+      if (accentLevel) {
+        accentLevel.addEventListener('input', () => {
+          state.accentLevel = Number(accentLevel.value);
+          accentLevel.setAttribute('aria-valuetext', 'Accent level ' + state.accentLevel + ' percent');
+          setText(accentLevelOut, String(state.accentLevel));
+        });
+      }
+
+      // ── Mixer ───────────────────────────────────────────────
+      const mixerParts = [];
+      VOICES.forEach((voice, voiceIndex) => {
+        const row = document.createElement('div');
+        row.className = 'mixer-row';
+
+        const name = document.createElement('button');
+        name.type = 'button';
+        name.className = 'voice-name';
+        name.textContent = voice.name;
+        name.setAttribute('aria-label', 'Select ' + voice.name + ' in the sound editor');
+        name.addEventListener('click', () => selectVoice(voiceIndex));
+
+        const led = document.createElement('span');
+        led.className = 'voice-led';
+        led.setAttribute('aria-hidden', 'true');
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '0';
+        slider.max = '100';
+        slider.value = '80';
+        slider.className = 'level-slider';
+        slider.setAttribute('aria-label', voice.name + ' level');
+        slider.setAttribute('aria-valuetext', voice.name + ' level 80 percent');
+        slider.addEventListener('input', () => {
+          state.mixer[voiceIndex].level = Number(slider.value);
+          slider.setAttribute('aria-valuetext', voice.name + ' level ' + slider.value + ' percent');
+          renderMixer();
+          renderPlayhead();
+        });
+
+        const mute = document.createElement('button');
+        mute.type = 'button';
+        mute.className = 'mini-btn';
+        mute.dataset.kind = 'mute';
+        mute.textContent = 'M';
+        mute.setAttribute('aria-label', voice.name + ' mute');
+        mute.setAttribute('aria-pressed', 'false');
+        mute.addEventListener('click', () => {
+          state.mixer[voiceIndex].mute = !state.mixer[voiceIndex].mute;
+          mute.setAttribute('aria-pressed', String(state.mixer[voiceIndex].mute));
+          renderMixer();
+          renderPlayhead();
+        });
+
+        const solo = document.createElement('button');
+        solo.type = 'button';
+        solo.className = 'mini-btn';
+        solo.dataset.kind = 'solo';
+        solo.textContent = 'S';
+        solo.setAttribute('aria-label', voice.name + ' solo');
+        solo.setAttribute('aria-pressed', 'false');
+        solo.addEventListener('click', () => {
+          state.mixer[voiceIndex].solo = !state.mixer[voiceIndex].solo;
+          solo.setAttribute('aria-pressed', String(state.mixer[voiceIndex].solo));
+          renderMixer();
+          renderPlayhead();
+        });
+
+        row.append(name, led, slider, mute, solo);
+        mixerRows.append(row);
+        mixerParts.push({ led, pad: null });
+      });
+
+      function isAudible(voiceIndex) {
+        const anySolo = state.mixer.some((channel) => channel.solo);
+        return anySolo ? state.mixer[voiceIndex].solo : !state.mixer[voiceIndex].mute;
+      }
+
+      function renderMixer() {
+        VOICES.forEach((voice, voiceIndex) => {
+          const part = mixerParts[voiceIndex];
+          const level = state.mixer[voiceIndex].level;
+          const audible = isAudible(voiceIndex) && level > 0;
+          part.led.classList.toggle('lit', audible);
+          part.led.style.opacity = audible ? String(0.35 + (level / 100) * 0.65) : '0.25';
+          const pad = padButtons[voiceIndex];
+          if (pad) pad.style.opacity = String(0.45 + (level / 100) * 0.55);
+        });
+      }
+
+      // ── Pads ────────────────────────────────────────────────
+      const padButtons = [];
+      const padHeld = new Set();
+
+      VOICES.forEach((voice, voiceIndex) => {
+        const pad = document.createElement('button');
+        pad.type = 'button';
+        pad.className = 'pad';
+        pad.setAttribute('aria-pressed', 'false');
+        pad.setAttribute('aria-label', voice.name + ' pad');
+        pad.textContent = voice.name;
+        pad.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          pad.focus();
+          padHeld.add(voiceIndex);
+          selectVoice(voiceIndex);
+          renderPlayhead();
+        });
+        const release = () => {
+          if (!padHeld.has(voiceIndex)) return;
+          padHeld.delete(voiceIndex);
+          renderPlayhead();
+        };
+        pad.addEventListener('pointerup', release);
+        pad.addEventListener('pointerleave', release);
+        pad.addEventListener('pointercancel', release);
+        pad.addEventListener('click', (event) => {
+          if (event.detail !== 0) return;
+          if (padHeld.has(voiceIndex)) padHeld.delete(voiceIndex);
+          else { padHeld.add(voiceIndex); selectVoice(voiceIndex); }
+          renderPlayhead();
+        });
+        padsGrid.append(pad);
+        padButtons.push(pad);
+      });
+
+      function setPadLit(voiceIndex, lit) {
+        const pad = padButtons[voiceIndex];
+        if (!pad) return;
+        pad.setAttribute('aria-pressed', String(lit));
+      }
+
+      // ── Sound editor ────────────────────────────────────────
+      const soundInputs = $$('input[data-sound]');
+
+      function rotateKnob(input) {
+        const knob = input.closest('.knob');
+        if (!knob) return;
+        const min = Number(input.min) || 0;
+        const max = Number(input.max) || 100;
+        const span = max - min || 1;
+        const fraction = (Number(input.value) - min) / span;
+        knob.style.setProperty('--knob-angle', (fraction * 270 - 135).toFixed(1) + 'deg');
+      }
+
+      function syncSoundInput(input) {
+        const label = input.dataset.label || 'Value';
+        input.setAttribute('aria-valuetext', label + ' ' + input.value + ' percent');
+        rotateKnob(input);
+        const readout = document.querySelector('[data-readout-for="' + input.id + '"]');
+        if (readout) readout.textContent = input.value;
+      }
+
+      function selectVoice(voiceIndex) {
+        state.selected = voiceIndex;
+        setText(soundVoiceName, VOICES[voiceIndex].name);
+        for (const input of soundInputs) {
+          const field = input.dataset.sound;
+          input.value = String(state.sound[voiceIndex][field]);
+          syncSoundInput(input);
+        }
+      }
+
+      for (const input of soundInputs) {
+        input.addEventListener('input', () => {
+          const field = input.dataset.sound;
+          state.sound[state.selected][field] = Number(input.value);
+          syncSoundInput(input);
+        });
+      }
+
+      // ── Transport ──────────────────────────────────────────
+      function setBpm(value) {
+        const next = clamp(Math.round(Number(value) || 120), 40, 240);
+        state.bpm = next;
+        if (tempoInput) tempoInput.value = String(next);
+        setText(tempoReadout, String(next));
+        setText(masterTempo, next + ' BPM');
+        if (tempoLed) tempoLed.style.animationDuration = Math.max(1, 120 / next).toFixed(2) + 's';
+        if (tempoError) tempoError.hidden = true;
+      }
+
+      if (tempoInput) {
+        tempoInput.addEventListener('input', () => {
+          const value = Number(tempoInput.value);
+          if (!Number.isFinite(value) || value < 40 || value > 240) {
+            if (tempoError) tempoError.hidden = false;
+            return;
+          }
+          setBpm(value);
+        });
+        tempoInput.addEventListener('change', () => {
+          setBpm(tempoInput.value);
+        });
+      }
+      if (bpmDown) bpmDown.addEventListener('click', () => setBpm(state.bpm - 1));
+      if (bpmUp) bpmUp.addEventListener('click', () => setBpm(state.bpm + 1));
+
+      if (tapBtn) {
+        tapBtn.addEventListener('click', () => {
+          const now = performance.now();
+          if (state.taps.length && now - state.taps[state.taps.length - 1] > 2000) state.taps = [];
+          state.taps.push(now);
+          if (state.taps.length > 5) state.taps.shift();
+          if (state.taps.length >= 2) {
+            let total = 0;
+            for (let i = 1; i < state.taps.length; i++) total += state.taps[i] - state.taps[i - 1];
+            const average = total / (state.taps.length - 1);
+            setBpm(60000 / average);
+          }
+          setText(transportStatus, 'TAP ' + state.taps.length + '/4 // PATTERN ' + state.pattern);
+        });
+      }
+
+      if (swingKnob) {
+        swingKnob.addEventListener('input', () => {
+          state.swing = Number(swingKnob.value);
+          swingKnob.setAttribute('aria-valuetext', 'Swing ' + state.swing + ' percent');
+          setText(swingDisplay, state.swing + '%');
+          setText(masterSwing, state.swing + '%');
+          rotateKnob(swingKnob);
+        });
+      }
+
+      function setLength(next) {
+        state.length = next;
+        if (length16) length16.setAttribute('aria-pressed', String(next === 16));
+        if (length12) length12.setAttribute('aria-pressed', String(next === 12));
+        if (state.playIndex >= next) state.playIndex = 0;
+        renderLength();
+        renderPlayhead();
+      }
+      if (length16) length16.addEventListener('click', () => setLength(16));
+      if (length12) length12.addEventListener('click', () => setLength(12));
+
+      if (recBtn) {
+        recBtn.addEventListener('click', () => {
+          state.rec = !state.rec;
+          recBtn.setAttribute('aria-pressed', String(state.rec));
+        });
+      }
+
+      // ── Playback: one timer for the whole transport ─────────
+      function advance() {
+        if (!state.playing) return;
+        state.playIndex = (state.playIndex + 1) % state.length;
+        schedulePlayhead();
+        const base = 60000 / state.bpm / 4;
+        const swingDelay = state.playIndex % 2 === 1 ? base * (state.swing / 100) * 0.5 : 0;
+        state.timer = setTimeout(advance, base + swingDelay);
+      }
+
+      function startPlayback() {
+        if (state.playing) return;
+        state.playing = true;
+        state.playIndex = -1;
+        if (playBtn) {
+          playBtn.setAttribute('aria-pressed', 'true');
+          playBtn.textContent = 'STOP';
+        }
+        setText(transportStatus, 'PLAYING // PATTERN ' + state.pattern);
+        advance();
+      }
+
+      function stopPlayback() {
+        state.playing = false;
+        if (state.timer !== null) {
+          clearTimeout(state.timer);
+          state.timer = null;
+        }
+        state.playIndex = -1;
+        if (playBtn) {
+          playBtn.setAttribute('aria-pressed', 'false');
+          playBtn.textContent = 'PLAY PATTERN';
+        }
+        setText(transportStatus, 'STOPPED // PATTERN ' + state.pattern);
+        renderPlayhead();
+      }
+
+      if (playBtn) playBtn.addEventListener('click', () => { if (state.playing) stopPlayback(); else startPlayback(); });
+
+      // ── Playhead + pads ────────────────────────────────────
+      function renderPlayhead() {
+        const column = state.playing ? state.playIndex : -1;
+        for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+          for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+            stepButtons[voiceIndex][stepIndex].classList.toggle('playing', stepIndex === column);
+          }
+        }
+        accentButtons.forEach((button, stepIndex) => button.classList.toggle('playing', stepIndex === column));
+        for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+          const hit = column >= 0 && patterns[state.pattern].steps[voiceIndex][column] && isAudible(voiceIndex);
+          setPadLit(voiceIndex, hit || padHeld.has(voiceIndex));
+        }
+        renderActiveVoices();
+      }
+
+      function renderActiveVoices() {
+        const pattern = patterns[state.pattern];
+        let count = 0;
+        if (state.playing && state.playIndex >= 0) {
+          for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+            if (pattern.steps[voiceIndex][state.playIndex] && isAudible(voiceIndex)) count += 1;
+          }
+        } else {
+          for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+            if (pattern.steps[voiceIndex].some(Boolean)) count += 1;
+          }
+        }
+        setText(activeVoices, String(count));
+      }
+
+      // One requestAnimationFrame pass coalesces playback repaints.
+      let renderPending = false;
+      function schedulePlayhead() {
+        if (renderPending) return;
+        renderPending = true;
+        requestAnimationFrame(() => {
+          renderPending = false;
+          renderPlayhead();
+        });
+      }
+
+      function renderLength() {
+        for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+          for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+            stepButtons[voiceIndex][stepIndex].classList.toggle('short', stepIndex >= state.length);
+          }
+        }
+        accentButtons.forEach((button, stepIndex) => button.classList.toggle('short', stepIndex >= state.length));
+      }
+
+      // ── Pattern bank ──────────────────────────────────────
+      function selectPattern(slot) {
+        state.pattern = slot;
+        for (const button of $$('.bank-tab')) button.setAttribute('aria-pressed', String(button.dataset.bank === slot));
+        setText(patternDisplay, 'PATTERN ' + slot);
+        setText(bankIndicator, slot + ' selected');
+        renderGrid();
+        renderPlayhead();
+        setText(bankStatus, 'Pattern ' + slot + ' loaded');
+      }
+
+      function renderGrid() {
+        const pattern = patterns[state.pattern];
+        for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+          for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+            const button = stepButtons[voiceIndex][stepIndex];
+            const on = pattern.steps[voiceIndex][stepIndex];
+            button.setAttribute('aria-pressed', String(on));
+            button.setAttribute('aria-label', VOICES[voiceIndex].name + ' step ' + (stepIndex + 1) + (on ? ' on' : ' off'));
+          }
+        }
+        accentButtons.forEach((button, stepIndex) => {
+          button.setAttribute('aria-pressed', String(pattern.accents[stepIndex]));
+        });
+        if (patternEmpty) patternEmpty.hidden = patternHasSteps(pattern);
+        renderLength();
+        renderActiveVoices();
+      }
+
+      for (const button of $$('.bank-tab')) {
+        button.addEventListener('click', () => selectPattern(button.dataset.bank));
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const from = state.pattern;
+          const index = SLOTS.indexOf(from);
+          const to = SLOTS[(index + 1) % SLOTS.length];
+          patterns[to] = clonePattern(patterns[from]);
+          selectPattern(to);
+          setText(bankStatus, 'COPIED ' + from + ' \u2192 ' + to);
+        });
+      }
+
+      function openConfirm(action) {
+        state.pendingAction = action;
+        if (!confirmRow) return;
+        confirmRow.hidden = false;
+        if (action === 'clear') {
+          setText(confirmCopy, 'CLEAR PATTERN: this erases all 12 voices \u00d7 16 steps in pattern ' + state.pattern + '. Confirm to clear.');
+          setText(confirmLabel, 'CONFIRM CLEAR');
+        } else {
+          setText(confirmCopy, 'RANDOMIZE PATTERN: this replaces the steps in pattern ' + state.pattern + ' with a new sparse pattern. Confirm to fill.');
+          setText(confirmLabel, 'CONFIRM RANDOMIZE');
+        }
+        if (confirmClear) confirmClear.focus();
+      }
+
+      function closeConfirm() {
+        if (!confirmRow) return;
+        const action = state.pendingAction;
+        confirmRow.hidden = true;
+        state.pendingAction = null;
+        const trigger = action === 'randomize' ? randomTrigger : clearTrigger;
+        if (trigger) trigger.focus();
+      }
+
+      function seededPattern(seed) {
+        let value = seed >>> 0;
+        const random = () => {
+          value = (value * 1664525 + 1013904223) >>> 0;
+          return value / 4294967296;
+        };
+        const pattern = emptyPattern();
+        for (let voiceIndex = 0; voiceIndex < VOICES.length; voiceIndex++) {
+          for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+            if (random() < 0.16) pattern.steps[voiceIndex][stepIndex] = true;
+          }
+        }
+        for (let stepIndex = 0; stepIndex < STEPS; stepIndex++) {
+          if (random() < 0.2) pattern.accents[stepIndex] = true;
+        }
+        return pattern;
+      }
+
+      if (clearTrigger) clearTrigger.addEventListener('click', () => openConfirm('clear'));
+      if (randomTrigger) randomTrigger.addEventListener('click', () => openConfirm('randomize'));
+      if (keepPattern) keepPattern.addEventListener('click', closeConfirm);
+      if (confirmClear) {
+        confirmClear.addEventListener('click', () => {
+          const action = state.pendingAction;
+          if (action === 'clear') {
+            patterns[state.pattern] = emptyPattern();
+            setText(bankStatus, 'Pattern ' + state.pattern + ' cleared');
+          } else if (action === 'randomize') {
+            state.randomSeed = (state.randomSeed * 1664525 + 1013904223) % 4294967296;
+            patterns[state.pattern] = seededPattern(state.randomSeed);
+            setText(bankStatus, 'Pattern ' + state.pattern + ' randomized');
+          }
+          closeConfirm();
+          renderGrid();
+          renderPlayhead();
+        });
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && confirmRow && !confirmRow.hidden) closeConfirm();
+      });
+
+      // ── Master volume ─────────────────────────────────────
+      if (masterVolume) {
+        masterVolume.addEventListener('input', () => {
+          state.master = Number(masterVolume.value);
+          masterVolume.setAttribute('aria-valuetext', 'Master volume ' + state.master + ' percent');
+          setText(masterVolumeOut, String(state.master));
+        });
+      }
+
+      // ── Mixer accordion at the narrowest width ────────────
+      if (mixerToggle && mixerRegion) {
+        if (window.matchMedia('(max-width: 719px)').matches) {
+          mixerRegion.classList.add('collapsed');
+          mixerToggle.setAttribute('aria-expanded', 'false');
+        }
+        mixerToggle.addEventListener('click', () => {
+          const collapsed = mixerRegion.classList.toggle('collapsed');
+          mixerToggle.setAttribute('aria-expanded', String(!collapsed));
+        });
+      }
+
+      // ── Visibility: pause the timer while the page is hidden ─
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (state.playing) {
+            state.resumeOnVisible = true;
+            stopPlayback();
+          }
+        } else if (state.resumeOnVisible) {
+          state.resumeOnVisible = false;
+          startPlayback();
+        }
+      });
+
+      // ── Boot ─────────────────────────────────────────────
+      setBpm(120);
+      renderGrid();
+      renderMixer();
+      selectVoice(0);
+      rotateKnob(swingKnob);
+      renderPlayhead();
+    })();
+  </script>
+</body>
+</html>

@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 29,
-    "live": 29,
+    "entries": 30,
+    "live": 30,
     "seeds": 0,
-    "pages": 33,
-    "componentCount": 319
+    "pages": 34,
+    "componentCount": 328
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1141,6 +1141,43 @@
           "default": true,
           "url": "synth_hardware_ui/index.html",
           "previewUrl": "index.html#/synth_hardware_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "drum_machine_ui",
+      "folder": "drum_machine_ui",
+      "title": "TR-Style Drum Machine",
+      "subtitle": "TR-style rhythm composer: 12 voices across 16 steps, transport, accent track, sound editor, pattern bank and playable pads.",
+      "density": "enterprise",
+      "tags": [
+        "audio",
+        "sequencer",
+        "drum-machine",
+        "dark",
+        "instrument"
+      ],
+      "palette": [
+        "#141414",
+        "#222222",
+        "#FF5A36",
+        "#F7C948"
+      ],
+      "prompt": "Generate a TR-style drum machine as one self-contained HTML page: a 12-voice by 16-step sequencer grid with a moving playhead, transport with tempo, tap and swing, a per-voice mixer with mute and solo, a sound editor, an accent track, eight pattern slots and twelve playable rubber pads on a dark charcoal panel, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "drum_machine_ui/index.html",
+      "previewUrl": "index.html#/drum_machine_ui/index.html",
+      "readme": "drum_machine_ui/README.md",
+      "themePage": "drum_machine_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "TR-Style Drum Machine",
+          "variant": "default",
+          "default": true,
+          "url": "drum_machine_ui/index.html",
+          "previewUrl": "index.html#/drum_machine_ui/index.html"
         }
       ]
     }

@@ -621,6 +621,32 @@
           "noise": 0.05
         }
       }
+    },
+    "drum_machine_ui": {
+      "background": "#141414",
+      "surface": "#222222",
+      "border": "#6e675d",
+      "text": "#f2ebdd",
+      "textMuted": "#a39c8f",
+      "accent": "#ff5a36",
+      "accentAlt": "#f7c948",
+      "radius": "10px",
+      "fontSans": "\"Barlow Condensed\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"DM Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "crt": {
+          "scanlines": 0.15,
+          "glow": 0.2
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.08
+        }
+      }
     }
   }
 }
