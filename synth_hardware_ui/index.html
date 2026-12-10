@@ -1130,7 +1130,7 @@
               <button type="button" id="arpToggle" class="toggle" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span>ARP</button>
               <div class="knob-group">
                 <label class="knob" for="tempoKnob">
-                  <input id="tempoKnob" type="range" min="60" max="180" value="120" aria-valuetext="Tempo 120 BPM" />
+                  <input id="tempoKnob" type="range" min="60" max="180" value="120" data-label="Tempo" aria-valuetext="Tempo 120 BPM" />
                   <span class="knob-cap" aria-hidden="true"></span>
                 </label>
                 <span class="micro knob-label" aria-hidden="true">Tempo</span>
@@ -1878,6 +1878,9 @@
       }
 
       // ── Boot ────────────────────────────────────────────
+      for (const input of $$('input[data-label]')) {
+        input.setAttribute('aria-label', input.dataset.label);
+      }
       for (const input of $$('input[data-group]')) {
         input.addEventListener('input', () => syncParam(input));
         syncParam(input);
