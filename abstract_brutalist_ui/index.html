@@ -242,7 +242,7 @@
 
     .variant-btn[aria-pressed="true"] {
       background: var(--accent);
-      color: var(--paper);
+      color: var(--on-accent, var(--paper));
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent);
     }
@@ -359,7 +359,7 @@
     .lead-block { background: var(--tint); color: var(--ink); }
     .coral-block { background: var(--flush); color: var(--ink); }
     .ink-block { background: var(--ink); color: var(--paper); }
-    .accent-strip { background: var(--accent); color: var(--paper); }
+    .accent-strip { background: var(--accent); color: var(--on-accent, var(--paper)); }
 
     .block-number {
       font-size: clamp(32px, 6vw, 64px);
@@ -767,7 +767,8 @@
       <p class="palette-note">
         The accent budget is ten percent of the page: the active variant ring, the accent strip on
         the poster, and the inline emphasis. A swatch repaints the ring and the strip together -
-        one variable, two surfaces.
+        one accent, two surfaces - and re-derives the label colour so text on the accent keeps
+        its contrast.
       </p>
     </section>
 
@@ -874,6 +875,32 @@
         if (announceEl) announceEl.textContent = message;
       }
 
+      function channelLuminance(channel) {
+        var value = channel / 255;
+        return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      }
+
+      function relativeLuminance(hex) {
+        var value = hex.replace('#', '');
+        return 0.2126 * channelLuminance(parseInt(value.slice(0, 2), 16)) +
+          0.7152 * channelLuminance(parseInt(value.slice(2, 4), 16)) +
+          0.0722 * channelLuminance(parseInt(value.slice(4, 6), 16));
+      }
+
+      function contrastRatio(first, second) {
+        var a = relativeLuminance(first);
+        var b = relativeLuminance(second);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      }
+
+      /* Keep the label on the accent readable: paper on dark accents, ink on
+         light tints, and surface only when paper misses 4.5:1 (accent coral). */
+      function onAccentFor(hex) {
+        if (contrastRatio(hex, '#F4EFE6') >= 4.5) return '#F4EFE6';
+        if (contrastRatio(hex, '#1A1A1A') >= 4.5) return '#1A1A1A';
+        return '#FAF7F0';
+      }
+
       function xlAllowed() {
         return window.matchMedia('(min-width: 480px)').matches;
       }
@@ -977,7 +1004,9 @@
       for (var w = 0; w < swatches.length; w++) {
         swatches[w].addEventListener('click', function () {
           var hex = this.getAttribute('data-accent');
-          document.documentElement.style.setProperty('--accent', hex);
+          var root = document.documentElement;
+          root.style.setProperty('--accent', hex);
+          root.style.setProperty('--on-accent', onAccentFor(hex));
           for (var j = 0; j < swatches.length; j++) {
             swatches[j].setAttribute('aria-pressed', String(swatches[j] === this));
           }
