@@ -844,6 +844,8 @@
         nextId: 6,
         dropPendingId: null,
         armed: false,
+        tubeState: 'READY',
+        lastSolution: '',
         hold: false,
         lamps: { contact: false, inbound: false, cavitation: false },
         pingReadyAt: 0,
@@ -1124,33 +1126,35 @@
         const empty = state.contacts.length === 0;
         if (empty) {
           state.armed = false;
+          state.tubeState = 'READY';
+          state.lastSolution = '';
           if (armBtn) {
             armBtn.setAttribute('aria-pressed', 'false');
             armBtn.textContent = 'ARM TUBE 1';
           }
           if (confirmFireBtn) confirmFireBtn.classList.add('hidden');
-          if (solutionReadout) solutionReadout.textContent = 'NO TARGETS ON SCOPE';
-        } else if (solutionReadout && solutionReadout.textContent === 'NO TARGETS ON SCOPE') {
-          solutionReadout.textContent = 'AWAITING TARGET';
         }
         if (armBtn) armBtn.disabled = empty;
-        if (tubeStatus && !state.armed) tubeStatus.textContent = empty ? 'NO TARGET' : 'READY';
+        if (tubeStatus) tubeStatus.textContent = empty ? 'NO TARGET' : state.tubeState;
+        if (solutionReadout) {
+          if (empty) solutionReadout.textContent = 'NO TARGETS ON SCOPE';
+          else if (state.armed) solutionReadout.textContent = `ARMED FOR ${targetSelect && targetSelect.value ? targetSelect.value : 'TARGET'}`;
+          else if (state.tubeState === 'SAFE') solutionReadout.textContent = state.lastSolution;
+          else solutionReadout.textContent = 'AWAITING TARGET';
+        }
       }
 
       function toggleArm() {
         if (state.contacts.length === 0) return;
         state.armed = !state.armed;
+        state.tubeState = state.armed ? 'ARMED' : 'READY';
+        state.lastSolution = '';
         if (armBtn) {
           armBtn.setAttribute('aria-pressed', String(state.armed));
           armBtn.textContent = state.armed ? 'ARMED // TUBE 1' : 'ARM TUBE 1';
         }
         if (confirmFireBtn) confirmFireBtn.classList.toggle('hidden', !state.armed);
-        if (tubeStatus) tubeStatus.textContent = state.armed ? 'ARMED' : 'READY';
-        if (solutionReadout) {
-          solutionReadout.textContent = state.armed
-            ? `ARMED FOR ${targetSelect && targetSelect.value ? targetSelect.value : 'TARGET'}`
-            : 'AWAITING TARGET';
-        }
+        updateFireControl();
         logEvent(state.armed ? 'FIRE CONTROL ARMED - AWAITING CONFIRM' : 'FIRE CONTROL DISARMED');
       }
 
@@ -1158,13 +1162,14 @@
         if (!state.armed) return;
         const target = targetSelect && targetSelect.value ? targetSelect.value : 'NO TARGET';
         state.armed = false;
+        state.tubeState = 'SAFE';
+        state.lastSolution = `SOLUTION ACCEPTED // ${target} // TUBE 1 SAFE`;
         if (armBtn) {
           armBtn.setAttribute('aria-pressed', 'false');
           armBtn.textContent = 'ARM TUBE 1';
         }
         if (confirmFireBtn) confirmFireBtn.classList.add('hidden');
-        if (tubeStatus) tubeStatus.textContent = 'SAFE';
-        if (solutionReadout) solutionReadout.textContent = `SOLUTION ACCEPTED // ${target} // TUBE 1 SAFE`;
+        updateFireControl();
         logEvent(`SIMULATED FIRE SOLUTION ACCEPTED - ${target}`);
       }
 
@@ -1465,7 +1470,13 @@
       if (confirmFireBtn) confirmFireBtn.addEventListener('click', confirmSolution);
       if (targetSelect) {
         targetSelect.addEventListener('change', () => {
-          if (solutionReadout && !state.armed) solutionReadout.textContent = `TARGET ${targetSelect.value} ASSIGNED`;
+          if (state.tubeState === 'SAFE') state.tubeState = 'READY';
+          if (tubeStatus) tubeStatus.textContent = state.contacts.length === 0 ? 'NO TARGET' : state.tubeState;
+          if (solutionReadout) {
+            solutionReadout.textContent = state.armed
+              ? `ARMED FOR ${targetSelect.value || 'TARGET'}`
+              : `TARGET ${targetSelect.value} ASSIGNED`;
+          }
         });
       }
 
