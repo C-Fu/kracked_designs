@@ -977,7 +977,7 @@
       for (var w = 0; w < swatches.length; w++) {
         swatches[w].addEventListener('click', function () {
           var hex = this.getAttribute('data-accent');
-          stage.style.setProperty('--accent', hex);
+          document.documentElement.style.setProperty('--accent', hex);
           for (var j = 0; j < swatches.length; j++) {
             swatches[j].setAttribute('aria-pressed', String(swatches[j] === this));
           }
