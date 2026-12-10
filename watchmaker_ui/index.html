@@ -1360,14 +1360,23 @@
         );
       }
 
+      function setHand(hand, angle) {
+        let last = Number(hand.dataset.angle || 0);
+        let next = angle;
+        while (next - last > 180) next -= 360;
+        while (next - last < -180) next += 360;
+        hand.dataset.angle = String(next);
+        hand.style.transform = 'rotate(' + next.toFixed(2) + 'deg)';
+      }
+
       function renderHands(now, freezeSeconds) {
         const time = displayTime(now);
         const seconds = time.getSeconds();
         const minutes = time.getMinutes() + seconds / 60;
         const hours = (time.getHours() % 12) + minutes / 60;
-        hourHand.style.transform = 'rotate(' + (hours * 30).toFixed(2) + 'deg)';
-        minuteHand.style.transform = 'rotate(' + (minutes * 6).toFixed(2) + 'deg)';
-        if (!freezeSeconds) secondHand.style.transform = 'rotate(' + (seconds * 6).toFixed(2) + 'deg)';
+        setHand(hourHand, hours * 30);
+        setHand(minuteHand, minutes * 6);
+        if (!freezeSeconds) setHand(secondHand, seconds * 6);
         hourReadout.textContent = pad(((time.getHours() + 11) % 12) + 1);
         minuteReadout.textContent = pad(time.getMinutes());
       }
