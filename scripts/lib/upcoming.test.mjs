@@ -78,7 +78,8 @@ test('SHELF_CSS carries the shelf rules and no page-local shell', () => {
 test('status is derived from the manifest: Planned, Seeded, Building, and live drains', () => {
   const manifest = manifestWith(
     entry({ id: 'seed_ui', folder: 'seed_ui', status: 'seed', pages: [], order: 2 }),
-    entry({ id: 'draft_ui', folder: 'draft_ui', status: 'draft', pages: [], order: 3 }),
+    // A draft in progress has pages - it must still be Building only, never live.
+    entry({ id: 'draft_ui', folder: 'draft_ui', status: 'draft', pages: ['index.html'], order: 3 }),
     entry({ id: 'live_ui', folder: 'live_ui', status: 'live', order: 4 }),
   );
   const model = shelfModel(
@@ -95,6 +96,10 @@ test('status is derived from the manifest: Planned, Seeded, Building, and live d
   );
   assert.ok(!model.items.some((item) => item.id === 'live_ui'), 'a live theme must drain out of the shelf');
   assert.equal(model.live, 1);
+  // The draft is one Building card and nothing else: live (1) + shelf (3), never 5.
+  assert.equal(model.total, 4);
+  assert.equal(model.percent, 25);
+  assert.deepEqual(model.recentlyShipped.map((entry) => entry.folder), ['live_ui']);
 });
 
 test('the merge holds the seed exactly once and sorts by order then id for reversed input', () => {

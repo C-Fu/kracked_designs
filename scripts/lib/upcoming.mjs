@@ -12,7 +12,7 @@
 
 import { esc, GENERATED_MARK } from './html.mjs';
 import { plannedEntries } from './planned.mjs';
-import { liveThemeMockups, renderPageThemeCss } from './themes.mjs';
+import { renderPageThemeCss } from './themes.mjs';
 import {
   READER_CSS,
   READER_CORE_JS,
@@ -119,7 +119,11 @@ function byNewestFirst(a, b) {
  */
 export function shelfModel(manifest, plannedFile) {
   const items = plannedEntries(manifest, plannedFile);
-  const liveThemes = liveThemeMockups(manifest);
+  // Live means status === 'live', not merely "catalogue-visible": a draft is a
+  // Building shelf item (plannedEntries) and must not also count as live in the
+  // meter or the recently-shipped strip. Manifest validation guarantees live
+  // entries carry pages.
+  const liveThemes = manifest.mockups.filter((entry) => entry.status === 'live');
   const live = liveThemes.length;
   const shelf = items.length;
   const total = live + shelf;
