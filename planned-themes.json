@@ -2,30 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "mission_control_ui",
-      "title": "Mission Control Room",
-      "subtitle": "NASA-style flight control: front-screen ground track, mission clock, GO/NO-GO poll, telemetry and voice loops.",
-      "density": "enterprise",
-      "tags": [
-        "spaceflight",
-        "mission-control",
-        "telemetry"
-      ],
-      "palette": [
-        "#0A0E14",
-        "#1B2733",
-        "#4FC3F7",
-        "#FF5A36"
-      ],
-      "components": [
-        "MISSION_CLOCK",
-        "GROUND_TRACK_DISPLAY",
-        "GO_NO_GO_POLL",
-        "CAUTION_WARNING_PANEL"
-      ],
-      "order": 2
-    },
-    {
       "id": "nuclear_control_ui",
       "title": "Nuclear Plant Control Room",
       "subtitle": "Reactor control room: core map with control rods, power gauge, SCRAM, annunciator matrix and strip-chart trends.",

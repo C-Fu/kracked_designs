@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 25,
-    "components": 278,
-    "readmeEntries": 268,
-    "htmlHooks": 55,
-    "matched": 45,
+    "themes": 26,
+    "components": 288,
+    "readmeEntries": 278,
+    "htmlHooks": 65,
+    "matched": 55,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -209,6 +209,14 @@
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "mission_control_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -5438,6 +5446,226 @@
         {
           "kind": "html",
           "file": "icu_monitor_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-01",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // MISSION_PHASE_BANNER"
+      },
+      "name": "Mission phase banner",
+      "description": "Full-width status banner with the page heading, the master flight status (GO FOR LAUNCH or HOLD), the phase chip (PRE-LAUNCH, HOLD or ASCENT) and the mission identity; it is a polite live region.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-02",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // MISSION_CLOCK"
+      },
+      "name": "Mission clock",
+      "description": "MET, T-minus, GMT and a paper next-event countdown in Teko digits; HOLD COUNT opens the two-step confirmation and RESUME COUNT restarts the count.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-03",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // GROUND_TRACK_DISPLAY"
+      },
+      "name": "Ground track display",
+      "description": "Inline SVG world map with a graticule, simplified landmasses, four comm stations and a sinusoidal orbit path whose marker advances by stroke-dashoffset; station labels hide below 480px while the dots remain.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-04",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // TELEMETRY_STRIP"
+      },
+      "name": "Telemetry strip",
+      "description": "Five instrument tiles (velocity, altitude, fuel, thrust, delta-v) that scroll horizontally on narrow screens; fuel below 25% flips its tile to caution styling and lights the FUEL LOW lamp.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-05",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // GO_NO_GO_POLL"
+      },
+      "name": "Go no-go poll",
+      "description": "Six controller rows (FD, CAPCOM, FDO, EECOM, GUIDO, SURGEON), each a labelled group of GO/HOLD/NO-GO buttons with `aria-pressed`; the tally recomputes, the banner follows, and the status line names the offending position.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-06",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // CAUTION_WARNING_PANEL"
+      },
+      "name": "Caution warning panel",
+      "description": "A master alarm lens with `role=\"alert\"`, six annunciator cells and ACKNOWLEDGE, which clears lit lamps while the event log keeps its entries.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-07",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // VOICE_LOOP_PANEL"
+      },
+      "name": "Voice loop panel",
+      "description": "Six single-select voice loops plus a push-to-talk TX toggle; the selected loop is reflected in the readout and on the controller map.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-08",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // PROCEDURE_CHECKLIST"
+      },
+      "name": "Procedure checklist",
+      "description": "An ordered list of eight steps across two pages with done/current/future states, `aria-current=\"step\"` and advance/back controls; below 640px only the current step is shown beside the step counter.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-09",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // EVENT_LOG"
+      },
+      "name": "Event log",
+      "description": "A `role=\"log\"` list that starts with the documented `NO EVENT LOG ENTRIES` empty state and then accumulates timestamped, severity-tagged entries from poll changes, acknowledgements, checklist moves and clock holds.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "mission_control_ui#CMP-10",
+      "folder": "mission_control_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // FLIGHT_CONTROLLER_MAP"
+      },
+      "name": "Flight controller map",
+      "description": "Eight console seats with role, operator and loop state; the seat for the selected voice loop is highlighted and shows TX when transmitting.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "mission_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "mission_control_ui/index.html"
         }
       ]
     }

@@ -940,6 +940,39 @@
       "references": [],
       "order": 25,
       "status": "live"
+    },
+    {
+      "id": "mission_control_ui",
+      "folder": "mission_control_ui",
+      "title": "Mission Control Room",
+      "subtitle": "NASA-style flight control: front-screen ground track, mission clock, GO/NO-GO poll, telemetry and voice loops.",
+      "density": "enterprise",
+      "tags": [
+        "spaceflight",
+        "mission-control",
+        "telemetry",
+        "dark",
+        "console"
+      ],
+      "palette": [
+        "#0A0E14",
+        "#1B2733",
+        "#4FC3F7",
+        "#FF5A36"
+      ],
+      "prompt": "Generate a 1960s NASA mission control room as one self-contained HTML page: a front-screen ground track, a mission clock with MET and T-minus, a GO/NO-GO poll table, telemetry tiles, a caution and warning annunciator block, voice loop keys, a procedure checklist and an event log on graph paper, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Mission Control Room",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 26,
+      "status": "live"
     }
   ]
 }

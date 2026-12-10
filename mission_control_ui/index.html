@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission Control // Flight Director</title>
+  <meta name="description" content="NASA-style mission control room: a front-screen ground track, mission clock with MET and T-minus, GO/NO-GO poll, telemetry tiles, caution and warning annunciators, voice loops, a procedure checklist and an event log on graph paper. A simulated design study." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Chivo+Mono:wght@400;600&family=Teko:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', '"Segoe UI"', 'sans-serif'],
+            mono: ['"Chivo Mono"', 'Consolas', 'monospace'],
+            display: ['Teko', '"Arial Narrow"', 'sans-serif'],
+          },
+          colors: {
+            space: '#0A0E14',
+            panel: '#1B2733',
+            rule: '#4A6B82',
+            ink: '#EAF2F8',
+            dim: '#9FB3C4',
+            signal: '#4FC3F7',
+            caution: '#FF5A36',
+            go: '#5CE08A',
+            paper: '#E8E2CE',
+            pencil: '#26221A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      /* The 10-token theme palette (themes.json contract). */
+      --kd-background: #0A0E14;
+      --kd-surface: #1B2733;
+      --kd-border: #4A6B82;
+      --kd-text: #EAF2F8;
+      --kd-text-muted: #9FB3C4;
+      --kd-accent: #4FC3F7;
+      --kd-accent-alt: #FF5A36;
+      --kd-radius: 0;
+      --kd-font-sans: 'Space Grotesk', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'Chivo Mono', Consolas, monospace;
+      --kd-font-display: Teko, 'Arial Narrow', sans-serif;
+      /* In-page non-token colours (documented in the README). */
+      --paper: #E8E2CE;
+      --pencil: #26221A;
+      --go: #5CE08A;
+      --graph-line: rgba(120, 150, 175, 0.10);
+      --graph-line-heavy: rgba(120, 150, 175, 0.22);
+      --well: #070A0F;
+    }
+
+    /* ── The four-size type scale: 10 / 12 / 16 / 48 (28 below 640px) ── */
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.5;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 23px, var(--graph-line) 23px 24px),
+        repeating-linear-gradient(90deg, transparent 0 23px, var(--graph-line) 23px 24px),
+        repeating-linear-gradient(0deg, transparent 0 119px, var(--graph-line-heavy) 119px 120px),
+        repeating-linear-gradient(90deg, transparent 0 119px, var(--graph-line-heavy) 119px 120px);
+      -webkit-font-smoothing: antialiased;
+    }
+    /* CRT scanlines, pointer-transparent. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+      opacity: 0.55;
+    }
+    /* Vignette, pointer-transparent. */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 79;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.42) 100%);
+    }
+    .micro {
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .data { font-size: 12px; line-height: 1.3; margin: 0; }
+    .title { font-size: 16px; line-height: 1.2; font-weight: 600; margin: 0; }
+    .clock {
+      font-family: var(--kd-font-display);
+      font-size: 48px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--kd-accent);
+      text-shadow: 0 0 8px rgba(79, 195, 247, 0.3);
+      margin: 0;
+    }
+    @media (max-width: 639px) { .clock { font-size: 28px; } }
+    .mono { font-family: var(--kd-font-mono); }
+    .num { font-variant-numeric: tabular-nums; }
+    .dim { color: var(--kd-text-muted); }
+    .signal { color: var(--kd-accent); }
+    .caution-text { color: var(--kd-accent-alt); }
+    .go-text { color: var(--go); }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+    button { font-family: inherit; }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { top: 8px; left: 8px; }
+
+    /* ── Shell ─────────────────────────────────────────────────── */
+    .room {
+      position: relative;
+      z-index: 1;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .room { padding: 16px 20px; } }
+    .panel {
+      position: relative;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px 0;
+    }
+    .panel-head h2 { margin: 0; }
+    .panel-head .rule { border-bottom: 1px solid rgba(74, 107, 130, 0.45); margin: 8px 12px 0; }
+    .headline { display: block; width: 100%; }
+
+    /* ── Buttons ───────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary {
+      min-height: 44px;
+      border-color: var(--kd-accent);
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      box-shadow: 0 0 12px rgba(79, 195, 247, 0.25);
+    }
+    .btn.primary:hover { background: #7FD4FA; color: var(--kd-background); }
+    .btn.danger {
+      min-height: 44px;
+      border-color: var(--kd-accent-alt);
+      background: var(--kd-accent-alt);
+      color: #160704;
+    }
+    .btn.danger:hover { background: #FF7A5C; color: #160704; }
+    .btn[aria-pressed="true"] { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+
+    /* ── CMP-01 banner ─────────────────────────────────────────── */
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 12px 16px;
+    }
+    .banner h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .banner h1 .mono { font-weight: 400; color: var(--kd-accent); }
+    .banner-id { min-width: 0; }
+    .banner-block { display: flex; flex-direction: column; gap: 2px; }
+    .status-value { font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; }
+    .status-value.go { color: var(--go); }
+    .status-value.caution { color: var(--kd-accent-alt); }
+    .phase-chip {
+      display: inline-block;
+      padding: 0 8px;
+      border: 1px solid var(--kd-border);
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      color: var(--kd-text);
+      white-space: nowrap;
+    }
+
+    /* ── CMP-02 clock ─────────────────────────────────────────── */
+    .clock-band { padding-bottom: 12px; }
+    .clock-readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px 12px 0;
+    }
+    @media (max-width: 639px) {
+      .clock-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .readout {
+      padding: 8px;
+      border: 1px solid rgba(74, 107, 130, 0.45);
+      background: rgba(7, 10, 15, 0.45);
+      min-width: 0;
+    }
+    .readout.paper {
+      background: var(--paper);
+      border-color: #B9AE92;
+      color: var(--pencil);
+    }
+    .readout.paper .micro { color: #4A443A; }
+    .paper-value {
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+    .confirm-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 12px 0;
+      padding: 8px;
+      border: 1px solid var(--kd-accent-alt);
+      background: rgba(255, 90, 54, 0.08);
+    }
+    .confirm-bar[hidden] { display: none; }
+
+    /* ── CMP-03 ground track ─────────────────────────────────── */
+    .map-well {
+      margin: 8px 12px 0;
+      border: 1px solid rgba(74, 107, 130, 0.45);
+      background: var(--well);
+    }
+    .track-svg { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
+    .continent { fill: #16222D; stroke: rgba(74, 107, 130, 0.6); stroke-width: 1; }
+    .grat-line { stroke: rgba(74, 107, 130, 0.22); stroke-width: 0.5; }
+    .grat-major { stroke: rgba(74, 107, 130, 0.45); stroke-width: 0.75; }
+    .orbit-path { fill: none; stroke: rgba(79, 195, 247, 0.35); stroke-width: 1; stroke-dasharray: 3 5; }
+    .track-marker {
+      fill: none;
+      stroke: var(--kd-accent);
+      stroke-width: 4;
+      stroke-linecap: round;
+      animation: track-advance 90s linear infinite;
+    }
+    @keyframes track-advance { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
+    .station-dot { fill: var(--kd-accent); }
+    .station-label {
+      fill: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    @media (max-width: 479px) { .station-label { display: none; } }
+    .track-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      padding: 8px 12px 12px;
+    }
+    .station-chip { border: 1px solid rgba(74, 107, 130, 0.6); padding: 0 4px; }
+
+    /* ── CMP-04 telemetry ────────────────────────────────────── */
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px 12px 12px;
+    }
+    @media (max-width: 639px) {
+      .telemetry-row { display: flex; overflow-x: auto; }
+      .tile { flex: 0 0 136px; }
+    }
+    .tile {
+      padding: 8px;
+      border: 1px solid rgba(74, 107, 130, 0.45);
+      background: rgba(7, 10, 15, 0.45);
+      min-width: 0;
+    }
+    .tile-value {
+      font-family: var(--kd-font-mono);
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--kd-text);
+      margin: 2px 0;
+      white-space: nowrap;
+    }
+    .tile.warn { border-color: var(--kd-accent-alt); background: rgba(255, 90, 54, 0.08); }
+    .tile.warn .tile-value { color: var(--kd-accent-alt); }
+    .meter {
+      height: 4px;
+      border: 1px solid rgba(74, 107, 130, 0.6);
+      background: transparent;
+      margin-top: 4px;
+    }
+    .meter span { display: block; height: 100%; background: var(--kd-accent); }
+    .tile.warn .meter span { background: var(--kd-accent-alt); }
+
+    /* ── Console grid: hook order 05..10, visual order by grid area ── */
+    .console-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .poll { grid-area: poll; }
+    .caution { grid-area: caution; }
+    .voice { grid-area: voice; }
+    .checklist { grid-area: checklist; }
+    .event-log { grid-area: log; }
+    .fc-map { grid-area: map; }
+    @media (max-width: 639px) {
+      .console-grid { grid-template-areas: "poll" "caution" "checklist" "log" "voice" "map"; }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .console-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "poll caution" "checklist checklist" "log log" "voice voice" "map map";
+      }
+    }
+    @media (min-width: 1024px) {
+      .console-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas: "poll caution checklist" "voice log map";
+      }
+    }
+    .console-grid > .panel { padding-bottom: 12px; }
+
+    /* ── CMP-05 poll ────────────────────────────────────────── */
+    .poll-list { list-style: none; margin: 8px 0 0; padding: 0 12px; display: flex; flex-direction: column; gap: 4px; }
+    .poll-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding: 4px;
+      border-bottom: 1px solid rgba(74, 107, 130, 0.25);
+    }
+    .poll-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+    .poll-name strong { font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em; }
+    .poll-btns { display: flex; gap: 4px; }
+    .poll-btn {
+      min-height: 32px;
+      min-width: 56px;
+      padding: 4px 6px;
+      border: 1px solid var(--kd-border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .poll-btn[data-position="GO"][aria-pressed="true"] {
+      border-color: var(--go);
+      background: rgba(92, 224, 138, 0.12);
+      color: var(--go);
+    }
+    .poll-btn[data-position="HOLD"][aria-pressed="true"] {
+      border-color: var(--paper);
+      background: rgba(232, 226, 206, 0.10);
+      color: var(--paper);
+    }
+    .poll-btn[data-position="NO-GO"][aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      background: rgba(255, 90, 54, 0.12);
+      color: var(--kd-accent-alt);
+    }
+    @media (max-width: 639px) {
+      .poll-row { flex-direction: column; align-items: stretch; }
+      .poll-btns { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .poll-btn { min-height: 44px; min-width: 0; }
+    }
+    .poll-status { padding: 8px 12px 0; }
+    .poll-status.caution { color: var(--kd-accent-alt); }
+    .poll-status.go { color: var(--go); }
+
+    /* ── CMP-06 caution ─────────────────────────────────────── */
+    .caution-body { padding: 8px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+    .master-alarm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--kd-border);
+      background: rgba(7, 10, 15, 0.45);
+    }
+    .alarm-lens { flex: none; width: 28px; height: 18px; border: 1px solid var(--kd-border); background: transparent; }
+    .master-alarm.lit { border-color: var(--kd-accent-alt); }
+    .master-alarm.lit .alarm-lens {
+      background: var(--kd-accent-alt);
+      box-shadow: 0 0 10px rgba(255, 90, 54, 0.55);
+      animation: alarm-blink 1s steps(2, jump-none) infinite;
+    }
+    @keyframes alarm-blink { 50% { opacity: 0.35; } }
+    .annunciator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .annunciator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1px solid rgba(74, 107, 130, 0.45);
+      background: rgba(7, 10, 15, 0.45);
+      min-width: 0;
+    }
+    .lamp-dot { flex: none; width: 10px; height: 10px; border: 1px solid var(--kd-border); background: transparent; }
+    .annunciator.lit { border-color: var(--kd-accent-alt); background: rgba(255, 90, 54, 0.08); }
+    .annunciator.lit .lamp-dot { background: var(--kd-accent-alt); box-shadow: 0 0 8px rgba(255, 90, 54, 0.55); }
+    .annunciator.lit .lamp-state { color: var(--kd-accent-alt); }
+    .annunciator .lamp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ack-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ack-row .btn { flex: 1 1 auto; }
+
+    /* ── CMP-07 voice ──────────────────────────────────────── */
+    .voice-body { padding: 8px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+    .loop-row { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+    .loop-btn {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      min-height: 44px;
+      min-width: 64px;
+      padding: 4px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .loop-btn[aria-pressed="true"] {
+      border-color: var(--kd-accent);
+      background: rgba(79, 195, 247, 0.08);
+      color: var(--kd-accent);
+    }
+    .loop-state { color: var(--kd-text-muted); }
+    .loop-btn[aria-pressed="true"] .loop-state { color: var(--kd-accent); }
+    .tx-btn { width: 100%; }
+    .tx-btn[aria-pressed="true"] {
+      border-color: var(--kd-accent-alt);
+      background: var(--kd-accent-alt);
+      color: #160704;
+    }
+
+    /* ── CMP-08 checklist ─────────────────────────────────── */
+    .checklist-body { padding: 8px 12px 0; }
+    .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .step {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 4px 8px;
+      border-left: 2px solid transparent;
+    }
+    .step[hidden] { display: none; }
+    .step .step-glyph { flex: none; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .step.done { color: var(--kd-text-muted); }
+    .step.done .step-text { text-decoration: line-through; }
+    .step.current {
+      border-left-color: var(--kd-accent);
+      background: rgba(79, 195, 247, 0.08);
+      color: var(--kd-text);
+    }
+    .step.current .step-glyph { color: var(--kd-accent); }
+    @media (max-width: 639px) { .step:not(.current) { display: none; } }
+    .checklist-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 0; }
+    .checklist-foot .btn { flex: 1 1 auto; }
+
+    /* ── CMP-09 event log ─────────────────────────────────── */
+    .log-body { padding: 8px 12px 0; }
+    .log-empty { padding: 12px 8px; border: 1px dashed rgba(74, 107, 130, 0.5); text-align: center; }
+    .log-empty[hidden] { display: none; }
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 639px) { .log-list { max-height: 200px; } }
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(74, 107, 130, 0.25);
+    }
+    .log-time { flex: none; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); font-variant-numeric: tabular-nums; }
+    .log-sev { flex: none; font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--kd-text-muted); }
+    .log-sev.go { color: var(--go); }
+    .log-sev.caution { color: var(--kd-accent-alt); }
+    .log-text { min-width: 0; }
+
+    /* ── CMP-10 controller map ───────────────────────────── */
+    .fc-body { padding: 8px 12px 0; }
+    .fc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .fc-seat {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      background: rgba(7, 10, 15, 0.35);
+    }
+    .fc-seat.active { border-color: var(--kd-accent); background: rgba(79, 195, 247, 0.08); }
+    .fc-seat .seat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fc-seat .seat-state { color: var(--kd-text-muted); }
+    .fc-seat.active .seat-state { color: var(--kd-accent); }
+
+    .room-foot { padding: 0 4px 8px; }
+
+    /* ── Reduced motion: stop the motion, keep the information ── */
+    @media (prefers-reduced-motion: reduce) {
+      .track-marker { animation: none; }
+      .master-alarm.lit .alarm-lens { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#console">Skip to console</a>
+
+  <div class="room">
+
+    <!-- ═══ CMP-01 MISSION_PHASE_BANNER ═══════════════════════════ -->
+    <header class="panel banner" data-component="CMP-01 // MISSION_PHASE_BANNER" aria-label="Mission phase banner" aria-live="polite">
+      <div class="banner-id">
+        <p class="micro dim">Kracked Designs // Flight Operations Directorate</p>
+        <h1 class="title">
+          MISSION CONTROL
+          <span class="mono">// FLIGHT DIRECTOR</span>
+        </h1>
+      </div>
+      <div class="banner-block">
+        <p class="micro dim">Flight status</p>
+        <p id="bannerStatus" class="status-value go">GO FOR LAUNCH</p>
+        <p class="micro dim">MCC-07 // Saturn-class // 10 DEC 2026</p>
+      </div>
+      <div class="banner-block">
+        <p class="micro dim">Phase</p>
+        <p id="bannerPhase" class="phase-chip">PRE-LAUNCH</p>
+      </div>
+    </header>
+
+    <!-- ═══ CMP-02 MISSION_CLOCK ═════════════════════════════════ -->
+    <section class="panel clock-band" data-component="CMP-02 // MISSION_CLOCK" aria-label="Mission clock">
+      <div class="panel-head">
+        <h2 class="micro signal">Mission clock</h2>
+        <span class="micro dim">Range clock // simulated</span>
+        <button type="button" id="holdBtn" class="btn primary">HOLD COUNT</button>
+      </div>
+      <div class="clock-readouts" aria-live="off">
+        <div class="readout">
+          <p class="micro dim">MET</p>
+          <p id="metValue" class="clock">00:00:00</p>
+        </div>
+        <div class="readout">
+          <p class="micro dim">T-minus</p>
+          <p id="tminusValue" class="clock">T- 00:04:12</p>
+        </div>
+        <div class="readout">
+          <p class="micro dim">GMT</p>
+          <p id="gmtValue" class="clock">00:00:00</p>
+        </div>
+        <div class="readout paper">
+          <p class="micro">Next event</p>
+          <p id="nextEventValue" class="paper-value">00:02:18</p>
+          <p class="micro">Guidance internal</p>
+        </div>
+      </div>
+      <div id="holdConfirm" class="confirm-bar" hidden>
+        <p class="micro caution-text">HOLD COUNT: confirm to stop the mission clock and flag the phase HOLD.</p>
+        <button type="button" id="holdConfirmBtn" class="btn danger">CONFIRM HOLD</button>
+        <button type="button" id="holdCancelBtn" class="btn">CANCEL</button>
+      </div>
+    </section>
+
+    <!-- ═══ CMP-03 GROUND_TRACK_DISPLAY ══════════════════════════ -->
+    <section class="panel" data-component="CMP-03 // GROUND_TRACK_DISPLAY" aria-label="Ground track display">
+      <div class="panel-head">
+        <h2 class="micro signal">Ground track</h2>
+        <span class="micro dim">Orbit 004 // equirectangular plot</span>
+        <span class="micro dim">AOS Madrid 00:48</span>
+      </div>
+      <div class="map-well">
+        <svg class="track-svg" viewBox="0 0 720 360" role="img" aria-label="Simplified world map with the vehicle ground track across the equator and four communication stations">
+          <defs>
+            <pattern id="mapGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M60 0 H0 V60" fill="none" stroke="rgba(74,107,130,0.22)" stroke-width="0.5" />
+            </pattern>
+          </defs>
+          <rect width="720" height="360" fill="url(#mapGrid)" />
+          <line class="grat-major" x1="0" y1="180" x2="720" y2="180" />
+          <line class="grat-major" x1="360" y1="0" x2="360" y2="360" />
+          <g aria-hidden="true">
+            <path class="continent" d="M116 118 L104 96 L118 78 L142 62 L176 56 L206 62 L226 78 L238 96 L228 112 L206 122 L196 140 L178 152 L160 148 L150 130 L134 128 Z" />
+            <path class="continent" d="M204 176 L228 170 L244 184 L240 210 L230 240 L218 272 L204 300 L192 312 L186 292 L192 262 L184 232 L188 204 Z" />
+            <path class="continent" d="M332 96 L352 84 L374 88 L384 102 L370 116 L350 120 L336 110 Z" />
+            <path class="continent" d="M362 62 L376 58 L382 74 L372 82 L362 74 Z" />
+            <path class="continent" d="M338 128 L372 118 L400 128 L414 150 L410 182 L398 214 L384 246 L368 274 L352 282 L340 262 L334 230 L326 196 L326 162 Z" />
+            <path class="continent" d="M384 84 L420 64 L470 56 L522 60 L566 72 L598 88 L612 104 L594 118 L560 126 L530 118 L496 128 L462 124 L430 112 L404 104 Z" />
+            <path class="continent" d="M470 124 L488 120 L494 140 L484 158 L472 144 Z" />
+            <path class="continent" d="M570 252 L600 242 L628 248 L646 262 L640 280 L618 292 L590 288 L570 272 Z" />
+            <path class="continent" d="M40 340 L680 340 L680 356 L40 356 Z" />
+          </g>
+          <path class="orbit-path" d="M8 200 Q88 80 168 200 T328 200 T488 200 T648 200 T712 200" />
+          <path id="trackMarker" class="track-marker" pathLength="1000" stroke-dasharray="8 992" d="M8 200 Q88 80 168 200 T328 200 T488 200 T648 200 T712 200" />
+          <g aria-hidden="true">
+            <circle class="station-dot" cx="150" cy="132" r="3" />
+            <text class="station-label" x="158" y="136">HOUSTON</text>
+            <circle class="station-dot" cx="112" cy="118" r="3" />
+            <text class="station-label" x="120" y="122">GOLDSTONE</text>
+            <circle class="station-dot" cx="352" cy="100" r="3" />
+            <text class="station-label" x="360" y="104">MADRID</text>
+            <circle class="station-dot" cx="614" cy="284" r="3" />
+            <text class="station-label" x="622" y="288">CANBERRA</text>
+          </g>
+        </svg>
+      </div>
+      <div class="track-legend micro dim">
+        <span class="station-chip">Houston 00:12</span>
+        <span class="station-chip">Goldstone 00:34</span>
+        <span class="station-chip">Madrid 00:48</span>
+        <span class="station-chip">Canberra 01:26</span>
+        <span>Ground track is simulated.</span>
+      </div>
+    </section>
+
+    <!-- ═══ CMP-04 TELEMETRY_STRIP ═══════════════════════════════ -->
+    <section class="panel" data-component="CMP-04 // TELEMETRY_STRIP" aria-label="Telemetry strip">
+      <div class="panel-head">
+        <h2 class="micro signal">Telemetry</h2>
+        <span id="telemetryHint" class="micro dim">All channels nominal</span>
+      </div>
+      <div class="telemetry-row">
+        <div class="tile">
+          <p class="micro dim">Velocity</p>
+          <p id="telVelocity" class="tile-value">0 M/S</p>
+          <p class="micro dim">Inertial</p>
+        </div>
+        <div class="tile">
+          <p class="micro dim">Altitude</p>
+          <p id="telAltitude" class="tile-value">0.0 KM</p>
+          <p class="micro dim">Pad</p>
+        </div>
+        <div id="fuelTile" class="tile">
+          <p class="micro dim">Fuel</p>
+          <p id="telFuel" class="tile-value">26.2%</p>
+          <div class="meter" aria-hidden="true"><span id="fuelMeter" style="width: 26.2%"></span></div>
+          <p class="micro dim">Sim bleed</p>
+        </div>
+        <div class="tile">
+          <p class="micro dim">Thrust</p>
+          <p id="telThrust" class="tile-value">0 KN</p>
+          <p class="micro dim">Five engines</p>
+        </div>
+        <div class="tile">
+          <p class="micro dim">Delta-v</p>
+          <p id="telDeltaV" class="tile-value">9,842 M/S</p>
+          <p class="micro dim">Remaining</p>
+        </div>
+      </div>
+    </section>
+
+    <main id="console" class="console-grid">
+
+      <!-- ═══ CMP-05 GO_NO_GO_POLL ═══════════════════════════════ -->
+      <section class="panel poll" data-component="CMP-05 // GO_NO_GO_POLL" aria-label="Go no-go poll">
+        <div class="panel-head">
+          <h2 class="micro signal">Go / No-go poll</h2>
+          <span id="pollTally" class="micro dim">6 GO // 0 HOLD // 0 NO-GO</span>
+        </div>
+        <ul class="poll-list">
+          <li class="poll-row">
+            <span class="poll-name"><strong>FD</strong> <span class="micro dim">Flight director</span></span>
+            <div class="poll-btns" role="group" aria-label="FD poll position">
+              <button type="button" class="poll-btn" data-controller="FD" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="FD" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="FD" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+          <li class="poll-row">
+            <span class="poll-name"><strong>CAPCOM</strong> <span class="micro dim">Capsule communicator</span></span>
+            <div class="poll-btns" role="group" aria-label="CAPCOM poll position">
+              <button type="button" class="poll-btn" data-controller="CAPCOM" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="CAPCOM" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="CAPCOM" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+          <li class="poll-row">
+            <span class="poll-name"><strong>FDO</strong> <span class="micro dim">Flight dynamics</span></span>
+            <div class="poll-btns" role="group" aria-label="FDO poll position">
+              <button type="button" class="poll-btn" data-controller="FDO" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="FDO" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="FDO" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+          <li class="poll-row">
+            <span class="poll-name"><strong>EECOM</strong> <span class="micro dim">Electrical &amp; env</span></span>
+            <div class="poll-btns" role="group" aria-label="EECOM poll position">
+              <button type="button" class="poll-btn" data-controller="EECOM" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="EECOM" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="EECOM" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+          <li class="poll-row">
+            <span class="poll-name"><strong>GUIDO</strong> <span class="micro dim">Guidance</span></span>
+            <div class="poll-btns" role="group" aria-label="GUIDO poll position">
+              <button type="button" class="poll-btn" data-controller="GUIDO" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="GUIDO" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="GUIDO" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+          <li class="poll-row">
+            <span class="poll-name"><strong>SURGEON</strong> <span class="micro dim">Crew health</span></span>
+            <div class="poll-btns" role="group" aria-label="SURGEON poll position">
+              <button type="button" class="poll-btn" data-controller="SURGEON" data-position="GO" aria-pressed="true">GO</button>
+              <button type="button" class="poll-btn" data-controller="SURGEON" data-position="HOLD" aria-pressed="false">HOLD</button>
+              <button type="button" class="poll-btn" data-controller="SURGEON" data-position="NO-GO" aria-pressed="false">NO-GO</button>
+            </div>
+          </li>
+        </ul>
+        <p id="pollStatus" class="micro poll-status go">POLL COMPLETE - all positions GO. Flight is go for launch.</p>
+      </section>
+
+      <!-- ═══ CMP-06 CAUTION_WARNING_PANEL ═══════════════════════ -->
+      <section class="panel caution" data-component="CMP-06 // CAUTION_WARNING_PANEL" aria-label="Caution warning panel">
+        <div class="panel-head">
+          <h2 class="micro signal">Caution &amp; warning</h2>
+          <span id="cautionCount" class="micro dim">2 LIT</span>
+        </div>
+        <div class="caution-body">
+          <div id="masterAlarm" class="master-alarm lit" role="alert">
+            <span class="alarm-lens" aria-hidden="true"></span>
+            <span class="min-w-0">
+              <strong id="masterAlarmText" class="data">MASTER ALARM</strong>
+              <span id="masterAlarmCount" class="micro dim">2 UNACKED</span>
+            </span>
+          </div>
+          <div class="annunciator-grid">
+            <div class="annunciator lit" data-lamp="LOX">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">LOX PRESS</span>
+              <span class="lamp-state micro">CAUTION</span>
+            </div>
+            <div class="annunciator lit" data-lamp="RANGE">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">RANGE SAFETY</span>
+              <span class="lamp-state micro">CAUTION</span>
+            </div>
+            <div class="annunciator" data-lamp="FUEL">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">FUEL LOW</span>
+              <span class="lamp-state micro">CLEAR</span>
+            </div>
+            <div class="annunciator" data-lamp="GNC">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">GNC</span>
+              <span class="lamp-state micro">CLEAR</span>
+            </div>
+            <div class="annunciator" data-lamp="COMMS">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">COMMS</span>
+              <span class="lamp-state micro">CLEAR</span>
+            </div>
+            <div class="annunciator" data-lamp="POWER">
+              <span class="lamp-dot" aria-hidden="true"></span>
+              <span class="lamp-name micro">POWER</span>
+              <span class="lamp-state micro">CLEAR</span>
+            </div>
+          </div>
+          <div class="ack-row">
+            <button type="button" id="ackBtn" class="btn">ACKNOWLEDGE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-07 VOICE_LOOP_PANEL ════════════════════════════ -->
+      <section class="panel voice" data-component="CMP-07 // VOICE_LOOP_PANEL" aria-label="Voice loop panel">
+        <div class="panel-head">
+          <h2 class="micro signal">Voice loops</h2>
+          <span id="voiceStatus" class="micro dim">RX // FLIGHT</span>
+        </div>
+        <div class="voice-body">
+          <div class="loop-row" role="group" aria-label="Voice loop channel">
+            <button type="button" class="loop-btn" data-loop-button="FLIGHT" aria-pressed="true"><span>FLIGHT</span><span class="loop-state micro">RX</span></button>
+            <button type="button" class="loop-btn" data-loop-button="CAPCOM" aria-pressed="false"><span>CAPCOM</span><span class="loop-state micro">RX</span></button>
+            <button type="button" class="loop-btn" data-loop-button="FDO" aria-pressed="false"><span>FDO</span><span class="loop-state micro">RX</span></button>
+            <button type="button" class="loop-btn" data-loop-button="GUIDANCE" aria-pressed="false"><span>GUIDANCE</span><span class="loop-state micro">RX</span></button>
+            <button type="button" class="loop-btn" data-loop-button="SURGEON" aria-pressed="false"><span>SURGEON</span><span class="loop-state micro">RX</span></button>
+            <button type="button" class="loop-btn" data-loop-button="INCO" aria-pressed="false"><span>INCO</span><span class="loop-state micro">RX</span></button>
+          </div>
+          <button type="button" id="txBtn" class="btn tx-btn" aria-pressed="false">TX // PUSH TO TALK</button>
+          <p id="voiceReadout" class="micro dim">FLIGHT LOOP SELECTED // RECEIVE ONLY</p>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-08 PROCEDURE_CHECKLIST ═════════════════════════ -->
+      <section class="panel checklist" data-component="CMP-08 // PROCEDURE_CHECKLIST" aria-label="Procedure checklist">
+        <div class="panel-head">
+          <h2 class="micro signal">Procedure checklist</h2>
+          <span id="checklistPage" class="micro dim">PAGE 1 OF 2</span>
+        </div>
+        <div class="checklist-body">
+          <ol id="checklistSteps" class="steps">
+            <li class="step current" aria-current="step"><span class="step-glyph" aria-hidden="true">&gt;</span><span class="step-text">Verify range safety abort criteria</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Configure guidance to internal</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Set LOX tank pressurization to flight</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Arm command module pyro bus</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Retract crew access arm</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Confirm EDS abort mode</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Start auxiliary power units</span></li>
+            <li class="step"><span class="step-glyph" aria-hidden="true">[ ]</span><span class="step-text">Poll flight controllers for launch</span></li>
+          </ol>
+        </div>
+        <div class="checklist-foot">
+          <p id="checklistCounter" class="micro dim">STEP 1 OF 8</p>
+          <button type="button" id="checkPrev" class="btn" disabled>BACK</button>
+          <button type="button" id="checkNext" class="btn primary">ADVANCE</button>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-09 EVENT_LOG ═══════════════════════════════════ -->
+      <section class="panel event-log" data-component="CMP-09 // EVENT_LOG" aria-label="Event log">
+        <div class="panel-head">
+          <h2 class="micro signal">Event log</h2>
+          <span id="logCount" class="micro dim">0 ENTRIES</span>
+        </div>
+        <div class="log-body">
+          <div id="logEmpty" class="log-empty">
+            <p class="title signal">NO EVENT LOG ENTRIES</p>
+            <p class="data dim">The loop is quiet. Poll changes and acknowledgements will appear here.</p>
+          </div>
+          <ol id="logList" class="log-list" role="log" aria-label="Mission event log"></ol>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-10 FLIGHT_CONTROLLER_MAP ═══════════════════════ -->
+      <section class="panel fc-map" data-component="CMP-10 // FLIGHT_CONTROLLER_MAP" aria-label="Flight controller map">
+        <div class="panel-head">
+          <h2 class="micro signal">Flight control</h2>
+          <span class="micro dim">Console positions</span>
+        </div>
+        <div class="fc-body">
+          <ul class="fc-grid">
+            <li class="fc-seat active" data-seat-loop="FLIGHT"><span class="micro dim">FLIGHT</span><strong class="data seat-name">J. AARON</strong><span class="seat-state micro">RX LIVE</span></li>
+            <li class="fc-seat" data-seat-loop="CAPCOM"><span class="micro dim">CAPCOM</span><strong class="data seat-name">K. NGUYEN</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="FDO"><span class="micro dim">FDO</span><strong class="data seat-name">R. OKAFOR</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="GUIDANCE"><span class="micro dim">GUIDANCE</span><strong class="data seat-name">M. SILVA</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="SURGEON"><span class="micro dim">SURGEON</span><strong class="data seat-name">L. HALE</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="INCO"><span class="micro dim">INCO</span><strong class="data seat-name">T. MERCER</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="EECOM"><span class="micro dim">EECOM</span><strong class="data seat-name">A. PETROV</strong><span class="seat-state micro">STANDBY</span></li>
+            <li class="fc-seat" data-seat-loop="PAO"><span class="micro dim">PAO</span><strong class="data seat-name">S. DIAZ</strong><span class="seat-state micro">STANDBY</span></li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="room-foot micro dim">
+      Simulated flight-control design study // no real mission data // all state in page memory.
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const setText = (element, text) => {
+        if (element) element.textContent = text;
+      };
+      const pad2 = (value) => String(value).padStart(2, '0');
+      const hms = (totalSeconds) => {
+        const s = Math.max(0, Math.round(totalSeconds));
+        return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad2).join(':');
+      };
+      const utc = () => new Date().toISOString().slice(11, 19);
+
+      // ── State (page memory only) ─────────────────────────────
+      const state = {
+        met: 0,
+        tminus: 252,
+        held: false,
+        phase: 'PRE-LAUNCH',
+        nextEventIn: 138,
+        fuel: 26.2,
+        fuelWarned: false,
+        poll: { FD: 'GO', CAPCOM: 'GO', FDO: 'GO', EECOM: 'GO', GUIDO: 'GO', SURGEON: 'GO' },
+        lamps: { LOX: true, RANGE: true, FUEL: false, GNC: false, COMMS: false, POWER: false },
+        loop: 'FLIGHT',
+        tx: false,
+        step: 0,
+      };
+      const CONTROLLERS = ['FD', 'CAPCOM', 'FDO', 'EECOM', 'GUIDO', 'SURGEON'];
+      const LAMPS = ['LOX', 'RANGE', 'FUEL', 'GNC', 'COMMS', 'POWER'];
+      const STEPS_PER_PAGE = 4;
+      const steps = Array.from(document.querySelectorAll('#checklistSteps .step'));
+
+      // ── Event log ────────────────────────────────────────────
+      function log(message, severity) {
+        const list = $('logList');
+        if (!list) return;
+        const empty = $('logEmpty');
+        if (empty) empty.hidden = true;
+        const item = document.createElement('li');
+        item.className = 'log-entry';
+        const time = document.createElement('span');
+        time.className = 'log-time';
+        time.textContent = utc();
+        const sev = document.createElement('span');
+        const level = severity || 'INFO';
+        sev.className = 'log-sev ' + level.toLowerCase();
+        sev.textContent = level;
+        const text = document.createElement('span');
+        text.className = 'log-text';
+        text.textContent = message;
+        item.append(time, sev, text);
+        list.prepend(item);
+        while (list.children.length > 40) list.lastElementChild.remove();
+        setText($('logCount'), `${list.children.length} ENTRIES`);
+      }
+
+      // ── Mission clock ───────────────────────────────────────
+      function renderClock() {
+        setText($('metValue'), hms(state.met));
+        setText($('tminusValue'), (state.tminus >= 0 ? 'T- ' : 'T+ ') + hms(Math.abs(state.tminus)));
+        setText($('gmtValue'), utc());
+        setText($('nextEventValue'), hms(state.nextEventIn));
+        setText($('bannerPhase'), state.held ? 'HOLD' : state.phase);
+      }
+
+      function tick() {
+        if (!state.held) {
+          state.met += 1;
+          state.tminus -= 1;
+          state.nextEventIn -= 1;
+          if (state.phase === 'PRE-LAUNCH' && state.tminus === 0) {
+            state.phase = 'ASCENT';
+            setText($('telVelocity'), '342 M/S');
+            setText($('telAltitude'), '12.4 KM');
+            setText($('telThrust'), '7,890 KN');
+            log('LIFTOFF - T-0 REACHED, PHASE ASCENT', 'GO');
+          }
+          if (state.nextEventIn <= 0) {
+            state.nextEventIn = 240;
+            log('EVENT MARK - GUIDANCE INTERNAL COMPLETE', 'INFO');
+          }
+          state.fuel = Math.max(18, Math.round((state.fuel - 0.1) * 100) / 100);
+        }
+        renderClock();
+        renderTelemetry();
+      }
+
+      // ── Hold / resume (two-step hold) ────────────────────────
+      const holdBtn = $('holdBtn');
+      const holdConfirm = $('holdConfirm');
+
+      function holdClock() {
+        state.held = true;
+        if (holdConfirm) holdConfirm.hidden = true;
+        if (holdBtn) holdBtn.textContent = 'RESUME COUNT';
+        setText($('bannerPhase'), 'HOLD');
+        log('CLOCK HELD - PHASE HOLD FLAGGED', 'CAUTION');
+      }
+
+      function resumeClock() {
+        state.held = false;
+        if (holdBtn) holdBtn.textContent = 'HOLD COUNT';
+        setText($('bannerPhase'), state.phase);
+        log('CLOCK RESUMED - COUNT CONTINUES', 'GO');
+      }
+
+      if (holdBtn) {
+        holdBtn.addEventListener('click', () => {
+          if (state.held) resumeClock();
+          else if (holdConfirm) holdConfirm.hidden = false;
+        });
+      }
+      const holdConfirmBtn = $('holdConfirmBtn');
+      if (holdConfirmBtn) holdConfirmBtn.addEventListener('click', holdClock);
+      const holdCancelBtn = $('holdCancelBtn');
+      if (holdCancelBtn) {
+        holdCancelBtn.addEventListener('click', () => {
+          if (holdConfirm) holdConfirm.hidden = true;
+        });
+      }
+
+      // ── GO / NO-GO poll ─────────────────────────────────────
+      function renderPoll() {
+        for (const name of CONTROLLERS) {
+          const position = state.poll[name];
+          for (const btn of document.querySelectorAll(`.poll-btn[data-controller="${name}"]`)) {
+            btn.setAttribute('aria-pressed', String(btn.dataset.position === position));
+          }
+        }
+        const counts = { GO: 0, HOLD: 0, 'NO-GO': 0 };
+        for (const name of CONTROLLERS) counts[state.poll[name]] += 1;
+        setText($('pollTally'), `${counts.GO} GO // ${counts.HOLD} HOLD // ${counts['NO-GO']} NO-GO`);
+        const offender = CONTROLLERS.find((name) => state.poll[name] !== 'GO');
+        const status = $('pollStatus');
+        if (status) {
+          if (offender) {
+            status.textContent = `POLL INCOMPLETE \u2014 ${offender} is ${state.poll[offender]}; resolve the poll before launch.`;
+            status.className = 'micro poll-status caution';
+          } else {
+            status.textContent = 'POLL COMPLETE - all positions GO. Flight is go for launch.';
+            status.className = 'micro poll-status go';
+          }
+        }
+        const master = $('bannerStatus');
+        if (master) {
+          master.textContent = offender ? 'HOLD' : 'GO FOR LAUNCH';
+          master.className = 'status-value ' + (offender ? 'caution' : 'go');
+        }
+      }
+
+      function setPoll(name, position) {
+        if (!Object.prototype.hasOwnProperty.call(state.poll, name)) return;
+        if (state.poll[name] === position) return;
+        state.poll[name] = position;
+        renderPoll();
+        log(`${name} POLL ${position}`, position === 'GO' ? 'GO' : 'CAUTION');
+      }
+
+      for (const btn of document.querySelectorAll('.poll-btn')) {
+        btn.addEventListener('click', () => setPoll(btn.dataset.controller, btn.dataset.position));
+      }
+
+      // ── Telemetry ───────────────────────────────────────────
+      function renderTelemetry() {
+        setText($('telFuel'), state.fuel.toFixed(1) + '%');
+        const meter = $('fuelMeter');
+        if (meter) meter.style.width = state.fuel + '%';
+        const warn = state.fuel < 25;
+        const tile = $('fuelTile');
+        if (tile) tile.classList.toggle('warn', warn);
+        setText($('telemetryHint'), warn ? 'FUEL CAUTION // LOX BLEED' : 'ALL CHANNELS NOMINAL');
+        if (warn && !state.fuelWarned) {
+          state.fuelWarned = true;
+          state.lamps.FUEL = true;
+          renderLamps();
+          log('FUEL BELOW 25% - CAUTION LAMP LIT', 'CAUTION');
+        }
+      }
+
+      // ── Caution & warning annunciators ─────────────────────
+      function renderLamps() {
+        for (const name of LAMPS) {
+          const element = document.querySelector(`.annunciator[data-lamp="${name}"]`);
+          if (!element) continue;
+          element.classList.toggle('lit', state.lamps[name]);
+          const label = element.querySelector('.lamp-state');
+          if (label) label.textContent = state.lamps[name] ? 'CAUTION' : 'CLEAR';
+        }
+        const lit = LAMPS.filter((name) => state.lamps[name]);
+        const master = $('masterAlarm');
+        if (master) master.classList.toggle('lit', lit.length > 0);
+        setText($('masterAlarmText'), lit.length ? 'MASTER ALARM' : 'MASTER ALARM CLEAR');
+        setText($('masterAlarmCount'), lit.length ? `${lit.length} UNACKED` : 'NO UNACKED LAMPS');
+        setText($('cautionCount'), `${lit.length} LIT`);
+        const ack = $('ackBtn');
+        if (ack) ack.disabled = lit.length === 0;
+      }
+
+      const ackBtn = $('ackBtn');
+      if (ackBtn) {
+        ackBtn.addEventListener('click', () => {
+          const lit = LAMPS.filter((name) => state.lamps[name]);
+          if (!lit.length) return;
+          for (const name of lit) state.lamps[name] = false;
+          renderLamps();
+          log(`CAUTION ACKNOWLEDGED - ${lit.length} LAMP${lit.length === 1 ? '' : 'S'} CLEARED`, 'CAUTION');
+        });
+      }
+
+      // ── Voice loops + controller map ───────────────────────
+      function renderVoice() {
+        for (const btn of document.querySelectorAll('[data-loop-button]')) {
+          const selected = btn.dataset.loopButton === state.loop;
+          btn.setAttribute('aria-pressed', String(selected));
+          const indicator = btn.querySelector('.loop-state');
+          if (indicator) indicator.textContent = selected ? (state.tx ? 'TX' : 'RX') : 'RX';
+        }
+        const txBtn = $('txBtn');
+        if (txBtn) txBtn.setAttribute('aria-pressed', String(state.tx));
+        setText($('voiceReadout'), `${state.loop} LOOP SELECTED // ${state.tx ? 'TRANSMITTING' : 'RECEIVE ONLY'}`);
+        setText($('voiceStatus'), `${state.tx ? 'TX' : 'RX'} // ${state.loop}`);
+        for (const seat of document.querySelectorAll('[data-seat-loop]')) {
+          const selected = seat.dataset.seatLoop === state.loop;
+          seat.classList.toggle('active', selected);
+          const indicator = seat.querySelector('.seat-state');
+          if (indicator) indicator.textContent = selected ? (state.tx ? 'TX' : 'RX LIVE') : 'STANDBY';
+        }
+      }
+
+      for (const btn of document.querySelectorAll('[data-loop-button]')) {
+        btn.addEventListener('click', () => {
+          state.loop = btn.dataset.loopButton;
+          renderVoice();
+        });
+      }
+      const txBtn = $('txBtn');
+      if (txBtn) {
+        txBtn.addEventListener('click', () => {
+          state.tx = !state.tx;
+          renderVoice();
+        });
+      }
+
+      // ── Procedure checklist ────────────────────────────────
+      function renderChecklist() {
+        const page = Math.floor(state.step / STEPS_PER_PAGE) + 1;
+        const pages = Math.ceil(steps.length / STEPS_PER_PAGE);
+        steps.forEach((step, index) => {
+          step.classList.toggle('done', index < state.step);
+          step.classList.toggle('current', index === state.step);
+          if (index === state.step) step.setAttribute('aria-current', 'step');
+          else step.removeAttribute('aria-current');
+          const glyph = step.querySelector('.step-glyph');
+          if (glyph) glyph.textContent = index < state.step ? '[x]' : index === state.step ? '>' : '[ ]';
+          step.hidden = Math.floor(index / STEPS_PER_PAGE) + 1 !== page;
+        });
+        setText($('checklistPage'), `PAGE ${page} OF ${pages}`);
+        setText($('checklistCounter'), `STEP ${state.step + 1} OF ${steps.length}`);
+        const prev = $('checkPrev');
+        if (prev) prev.disabled = state.step === 0;
+        const next = $('checkNext');
+        if (next) next.disabled = state.step === steps.length - 1;
+      }
+
+      function moveChecklist(delta) {
+        const target = state.step + delta;
+        if (target < 0 || target >= steps.length) return;
+        const name = steps[state.step].querySelector('.step-text');
+        state.step = target;
+        renderChecklist();
+        log(`CHECKLIST ${delta > 0 ? 'ADVANCED' : 'BACK'} - ${name ? name.textContent : 'STEP'}`, 'INFO');
+      }
+
+      const checkPrev = $('checkPrev');
+      if (checkPrev) checkPrev.addEventListener('click', () => moveChecklist(-1));
+      const checkNext = $('checkNext');
+      if (checkNext) checkNext.addEventListener('click', () => moveChecklist(1));
+
+      // ── Boot ────────────────────────────────────────────────
+      renderClock();
+      renderTelemetry();
+      renderPoll();
+      renderLamps();
+      renderVoice();
+      renderChecklist();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
