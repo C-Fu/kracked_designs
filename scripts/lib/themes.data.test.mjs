@@ -30,10 +30,10 @@ const themesFile = await loadThemes(root);
 
 test('the shipped themes.json validates against the real manifest', () => {
   assert.doesNotThrow(() => validateThemeFile(themesFile, manifest));
-  assert.equal(Object.keys(themesFile.themes).length, 22);
+  assert.equal(Object.keys(themesFile.themes).length, 23);
 });
 
-test('covers exactly the 22 live folders in manifest order', () => {
+test('covers exactly the live folders in manifest order', () => {
   const liveFolders = manifest.mockups
     .filter((entry) => entry.status !== 'seed' && Array.isArray(entry.pages) && entry.pages.length > 0)
     .sort((a, b) => a.order - b.order)

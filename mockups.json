@@ -841,6 +841,39 @@
       "order": 22,
       "status": "live",
       "note": "Promoted from seed in v2.3: the teal-and-coral poster reference became this editorial UI. Order 22 kept from the seed."
+    },
+    {
+      "id": "submarine_sonar_ui",
+      "folder": "submarine_sonar_ui",
+      "title": "Submarine Sonar Console",
+      "subtitle": "Passive sonar room: phosphor-green bearing scope and waterfall, amber contact tracker and a fictional fire-control panel on near-black.",
+      "density": "enterprise",
+      "tags": [
+        "naval",
+        "sonar",
+        "console",
+        "dark",
+        "instrument"
+      ],
+      "palette": [
+        "#050708",
+        "#0E1A16",
+        "#35FF9E",
+        "#FFB000"
+      ],
+      "prompt": "Generate a submarine sonar room console as one self-contained HTML page: a phosphor-green bearing scope and scrolling waterfall, an amber contact track table, annunciator lamps and a fictional fire-control panel on a near-black void, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Submarine Sonar Console",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 23,
+      "status": "live"
     }
   ]
 }

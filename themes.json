@@ -470,6 +470,30 @@
           "vignette": 0.08
         }
       }
+    },
+    "submarine_sonar_ui": {
+      "background": "#050708",
+      "surface": "#0e1a16",
+      "border": "#46806a",
+      "text": "#e6fff2",
+      "textMuted": "#8fb3a3",
+      "accent": "#35ff9e",
+      "accentAlt": "#ffb000",
+      "radius": "2px",
+      "fontSans": "Rajdhani, \"Segoe UI\", sans-serif",
+      "fontMono": "\"Share Tech Mono\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.12,
+          "glow": 0.4,
+          "bloom": 0.06,
+          "curvature": 0.25
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.15
+        }
+      }
     }
   }
 }

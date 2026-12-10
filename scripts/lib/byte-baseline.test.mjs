@@ -109,12 +109,12 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
   await writeFile(FIXTURE, `${JSON.stringify(fixture, null, 2)}\n`, 'utf8');
 });
 
-test('successor pins: 28 artifacts, 26 HTML pages, theme-preview and upcoming are expected-but-unrecorded', async () => {
+test('successor pins: 29 artifacts, 27 HTML pages, theme-preview and upcoming are expected-but-unrecorded', async () => {
   const { artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
   // KEPT literal: the one artifact milestone fact for this surface.
-  assert.equal(artifacts.length, 28, 'the real artifact set at this milestone');
+  assert.equal(artifacts.length, 29, 'the real artifact set at this milestone');
   const htmlArtifacts = artifacts.filter((artifact) => artifact.path.endsWith('.html'));
   assert.equal(htmlArtifacts.length, artifacts.length - 2, 'every artifact except the two JSON envelopes is an HTML page');
 

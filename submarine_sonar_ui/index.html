@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submarine Sonar // Passive Console</title>
+  <meta name="description" content="Submarine sonar room console: phosphor-green bearing scope and waterfall, amber contact tracker, annunciator lamps and a fictional fire-control panel on a near-black void." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rajdhani', '"Segoe UI"', 'sans-serif'],
+            mono: ['"Share Tech Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            void: '#050708',
+            panel: '#0E1A16',
+            phosphor: '#35FF9E',
+            amber: '#FFB000',
+            line: '#46806A',
+            muted: '#8FB3A3',
+            paper: '#E6FFF2',
+            alert: '#FF5A5A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --void: #050708;
+      --panel: #0E1A16;
+      --phosphor: #35FF9E;
+      --amber: #FFB000;
+      --line: #46806A;
+      --muted: #8FB3A3;
+      --text: #E6FFF2;
+      --alert: #FF5A5A;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--void); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--void);
+      color: var(--text);
+      font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    }
+    /* CRT scanlines, pointer-transparent */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+      opacity: 0.4;
+    }
+    /* Vignette */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 39;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+    }
+    .console-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .console-shell { padding: 16px 20px; }
+    }
+    .deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .deck { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    }
+    .deck > * { min-width: 0; }
+    .panel {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--phosphor);
+      white-space: nowrap;
+    }
+    .panel-hint {
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .label {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .seg-btn {
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--phosphor);
+      color: #02110A;
+    }
+    .btn-primary {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid var(--phosphor);
+      border-radius: 2px;
+      background: var(--phosphor);
+      color: #02110A;
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(53, 255, 158, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: #6DFFB9; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      min-height: 30px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: rgba(5, 7, 8, 0.5);
+      color: var(--text);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--phosphor); color: var(--phosphor); }
+    .btn-secondary[aria-pressed="true"] {
+      border-color: var(--amber);
+      background: rgba(255, 176, 0, 0.08);
+      color: var(--amber);
+    }
+    .key {
+      min-height: 32px;
+      padding: 4px 5px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(70, 128, 106, 0.18), rgba(5, 7, 8, 0.6));
+      color: var(--text);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .key:hover { border-color: var(--phosphor); }
+    .key[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+    button:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 1px;
+    }
+    .controls-scroll {
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    .controls-scroll > * { flex: none; }
+
+    /* ── Bearing scope ─────────────────────────────────────────── */
+    .scope {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 60vh;
+      margin: 0 auto;
+    }
+    .scope-rings circle {
+      fill: none;
+      stroke: rgba(70, 128, 106, 0.55);
+      stroke-width: 1;
+    }
+    .active-ring {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 6;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    body.mode-active .active-ring { opacity: 0.9; }
+    .contact-marker { cursor: pointer; }
+    .marker-dot { fill: var(--phosphor); }
+    .marker-halo {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 1.5;
+      opacity: 0;
+    }
+    .contact-marker.selected .marker-halo { opacity: 1; }
+    .contact-marker.out-of-range .marker-dot { fill: var(--alert); }
+    .marker-label {
+      fill: var(--muted);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+    }
+    .ping-echo {
+      fill: none;
+      stroke: var(--phosphor);
+      stroke-width: 1.5;
+      transform-box: view-box;
+      transform-origin: 200px 200px;
+      animation: pingExpand 1.2s ease-out forwards;
+    }
+    @keyframes pingExpand {
+      from { transform: scale(0.08); opacity: 0.85; }
+      to { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ── Waterfall ────────────────────────────────────────────── */
+    .waterfall {
+      display: block;
+      width: 100%;
+      height: 190px;
+      min-height: 160px;
+      background: var(--void);
+      border: 1px solid rgba(70, 128, 106, 0.45);
+      cursor: crosshair;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 8px;
+      background: rgba(70, 128, 106, 0.35);
+    }
+    .legend-swatch.mid { background: rgba(53, 255, 158, 0.45); }
+    .legend-swatch.high { background: var(--phosphor); }
+
+    /* ── Contact table ───────────────────────────────────────── */
+    .table-scroll {
+      overflow: auto;
+      max-height: 270px;
+      border: 1px solid rgba(70, 128, 106, 0.45);
+    }
+    .track-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 11px;
+    }
+    .track-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--line);
+      background: #0A1410;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-align: left;
+    }
+    .track-table tbody td {
+      padding: 5px 8px;
+      border-bottom: 1px solid rgba(70, 128, 106, 0.25);
+      white-space: nowrap;
+    }
+    .track-table tbody tr { cursor: pointer; }
+    .track-table tbody tr:hover { background: rgba(70, 128, 106, 0.12); }
+    .track-table tbody tr.selected {
+      background: rgba(53, 255, 158, 0.1);
+      box-shadow: inset 2px 0 0 var(--phosphor);
+    }
+    .status-badge {
+      padding: 1px 5px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .status-TRACKING { color: var(--phosphor); }
+    .status-EVALUATING { color: var(--amber); }
+    .status-HOLD { color: var(--muted); }
+    .status-NEW { color: var(--amber); }
+    .status-CLASSIFIED { color: var(--phosphor); }
+    .row-drop {
+      padding: 2px 6px;
+      border: 1px solid var(--amber);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .empty-state {
+      margin-top: 8px;
+      padding: 20px 12px;
+      border: 1px dashed rgba(70, 128, 106, 0.5);
+      text-align: center;
+    }
+    .empty-title {
+      margin: 0 0 4px;
+      color: var(--amber);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+    }
+    .drop-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--amber);
+      background: rgba(255, 176, 0, 0.06);
+    }
+
+    /* ── Annunciator ─────────────────────────────────────────── */
+    .lamp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: rgba(5, 7, 8, 0.5);
+      cursor: pointer;
+    }
+    .lamp-name,
+    .lamp-state {
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .lamp[aria-pressed="true"] {
+      border-color: var(--amber);
+      background: rgba(255, 176, 0, 0.16);
+      box-shadow: 0 0 10px rgba(255, 176, 0, 0.25);
+    }
+    .lamp[aria-pressed="true"] .lamp-name,
+    .lamp[aria-pressed="true"] .lamp-state { color: var(--amber); }
+    .lamp.lamp-flash { animation: lampFlash 0.6s ease-out 1; }
+    @keyframes lampFlash {
+      0% { background: rgba(255, 176, 0, 0.6); }
+      100% { background: rgba(255, 176, 0, 0.16); }
+    }
+
+    /* ── Analyzer ────────────────────────────────────────────── */
+    .analyzer-wrap { position: relative; }
+    .analyzer {
+      display: flex;
+      align-items: flex-end;
+      gap: 1px;
+      height: 96px;
+      padding: 6px 4px;
+      border: 1px solid rgba(70, 128, 106, 0.45);
+      background: rgba(5, 7, 8, 0.65);
+      cursor: crosshair;
+    }
+    .spec-bar {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 2px;
+      background: linear-gradient(180deg, var(--phosphor), rgba(53, 255, 158, 0.25));
+      opacity: 0.8;
+    }
+    .spec-bar.peak { background: linear-gradient(180deg, var(--amber), rgba(255, 176, 0, 0.25)); }
+    .freq-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: var(--amber);
+      pointer-events: none;
+    }
+
+    /* ── Form controls ───────────────────────────────────────── */
+    select {
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: #0A1410;
+      color: var(--text);
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 11px;
+    }
+
+    /* ── Skip link ───────────────────────────────────────────── */
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -999px;
+      z-index: 60;
+      padding: 6px 10px;
+      background: var(--phosphor);
+      color: #02110A;
+      font-family: 'Share Tech Mono', Consolas, monospace;
+      font-size: 11px;
+    }
+    .skip-link:focus {
+      top: 8px;
+      left: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ping-echo { display: none; }
+      .lamp.lamp-flash { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-void text-paper font-sans antialiased">
+  <a href="#main-deck" class="skip-link">SKIP TO INSTRUMENT DECK</a>
+
+  <div class="console-shell">
+
+    <!-- ═══ CMP-01 VESSEL_TELEMETRY ═══════════════════════════════ -->
+    <header class="panel px-3 py-2.5 sm:px-4" data-component="CMP-01 // VESSEL_TELEMETRY" aria-label="Vessel telemetry">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div class="min-w-0">
+          <p class="label text-[10px] text-muted">KRACKED DESIGNS // NAVAL INSTRUMENT SERIES</p>
+          <h1 class="text-lg font-bold leading-tight tracking-wide sm:text-2xl">
+            SUBMARINE SONAR
+            <span class="font-mono text-xs text-phosphor sm:text-sm">// PASSIVE CONSOLE</span>
+          </h1>
+        </div>
+        <dl class="grid grid-cols-3 gap-x-5 gap-y-1.5 font-mono text-[11px] sm:grid-cols-6">
+          <div>
+            <dt class="label text-[10px] text-muted">DEPTH</dt>
+            <dd class="tabular-nums text-phosphor">220 M</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">HDG</dt>
+            <dd class="tabular-nums text-phosphor">215&deg;</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">SPD</dt>
+            <dd class="tabular-nums text-phosphor">06 KT</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">TRIM</dt>
+            <dd class="tabular-nums text-phosphor">+0.4&deg;</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">UTC</dt>
+            <dd id="telClock" class="tabular-nums text-phosphor">--:--:-- UTC</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">OWN SHIP</dt>
+            <dd class="text-amber">ULTRA QUIET</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <!-- ═══ CMP-02 ACTIVE_PASSIVE_MODE ════════════════════════════ -->
+    <section class="panel px-3 py-2" data-component="CMP-02 // ACTIVE_PASSIVE_MODE" aria-label="Active passive mode">
+      <div class="controls-scroll flex items-center gap-2 sm:gap-3">
+        <span class="tag shrink-0">CMP-02 // ACTIVE_PASSIVE_MODE</span>
+        <div class="seg shrink-0" role="group" aria-label="Sonar mode">
+          <button type="button" id="modePassive" class="seg-btn" aria-pressed="true">PASSIVE</button>
+          <button type="button" id="modeActive" class="seg-btn" aria-pressed="false">ACTIVE</button>
+        </div>
+        <div class="seg shrink-0" role="group" aria-label="Range scale">
+          <button type="button" class="seg-btn range-btn" data-range="2" aria-pressed="false">2 KM</button>
+          <button type="button" class="seg-btn range-btn" data-range="4" aria-pressed="false">4 KM</button>
+          <button type="button" class="seg-btn range-btn" data-range="8" aria-pressed="true">8 KM</button>
+          <button type="button" class="seg-btn range-btn" data-range="16" aria-pressed="false">16 KM</button>
+        </div>
+        <button type="button" id="pingBtn" class="btn-primary shrink-0">TRANSMIT PING</button>
+        <span id="pingState" class="shrink-0 font-mono text-[10px] text-muted" aria-live="polite">PING READY</span>
+      </div>
+    </section>
+
+    <!-- ═══ INSTRUMENT DECK ══════════════════════════════════════ -->
+    <main id="main-deck" class="deck">
+
+      <!-- CMP-03 BEARING_SCOPE -->
+      <section class="panel min-w-0 p-3 lg:col-span-7" data-component="CMP-03 // BEARING_SCOPE" aria-label="Bearing scope">
+        <div class="panel-head">
+          <span class="tag">CMP-03 // BEARING_SCOPE</span>
+          <span class="panel-hint">POLAR // 000-360</span>
+        </div>
+        <svg id="scopeSvg" class="scope" viewBox="0 0 400 400" role="img" aria-label="Bearing scope with rotating sweep, range rings and contact markers">
+          <defs>
+            <radialGradient id="scopeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0E1A16" />
+              <stop offset="100%" stop-color="#050708" />
+            </radialGradient>
+            <linearGradient id="sweepGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#35FF9E" stop-opacity="0" />
+              <stop offset="100%" stop-color="#35FF9E" stop-opacity="0.45" />
+            </linearGradient>
+          </defs>
+          <circle cx="200" cy="200" r="180" fill="url(#scopeGlow)" stroke="#46806A" stroke-width="1.5" />
+          <g class="scope-rings">
+            <circle cx="200" cy="200" r="45" />
+            <circle cx="200" cy="200" r="90" />
+            <circle cx="200" cy="200" r="135" />
+          </g>
+          <g stroke="#2A5546" stroke-width="1">
+            <line x1="200" y1="20" x2="200" y2="34" />
+            <line x1="380" y1="200" x2="366" y2="200" />
+            <line x1="200" y1="380" x2="200" y2="366" />
+            <line x1="20" y1="200" x2="34" y2="200" />
+          </g>
+          <g fill="#8FB3A3" font-family="'Share Tech Mono', Consolas, monospace" font-size="10">
+            <text x="200" y="46" text-anchor="middle">000</text>
+            <text x="354" y="204" text-anchor="middle">090</text>
+            <text x="200" y="366" text-anchor="middle">180</text>
+            <text x="46" y="204" text-anchor="middle">270</text>
+          </g>
+          <g fill="#8FB3A3" font-family="'Share Tech Mono', Consolas, monospace" font-size="10">
+            <text id="ringLbl1" x="168" y="232" text-anchor="middle">2 KM</text>
+            <text id="ringLbl2" x="136" y="264" text-anchor="middle">4 KM</text>
+            <text id="ringLbl3" x="105" y="296" text-anchor="middle">6 KM</text>
+            <text id="ringLbl4" x="73" y="328" text-anchor="middle">8 KM</text>
+          </g>
+          <circle id="activeRing" class="active-ring" cx="200" cy="200" r="186" />
+          <g id="sweepGroup" transform="rotate(45 200 200)">
+            <path d="M200 200 L200 20 A180 180 0 0 1 290 44.1 Z" fill="url(#sweepGrad)" />
+            <line x1="200" y1="200" x2="200" y2="20" stroke="#35FF9E" stroke-width="1.5" />
+          </g>
+          <g id="echoLayer"></g>
+          <g id="contactLayer"></g>
+          <g>
+            <circle cx="200" cy="200" r="10" fill="none" stroke="#35FF9E" stroke-opacity="0.5" />
+            <circle cx="200" cy="200" r="4" fill="#35FF9E" />
+            <g transform="rotate(215 200 200)">
+              <path d="M200 182 L195 194 L205 194 Z" fill="#FFB000" />
+            </g>
+          </g>
+        </svg>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+          <span id="scopeStatus" class="text-muted">SWEEP // RUNNING</span>
+          <span id="signalLoss" class="hidden text-alert" role="status">SIGNAL LOSS &mdash; last contact 00:12 ago. Re-acquire with a wider range.</span>
+        </div>
+      </section>
+
+      <!-- CMP-04 SONAR_WATERFALL -->
+      <section class="panel min-w-0 p-3 lg:col-span-5" data-component="CMP-04 // SONAR_WATERFALL" aria-label="Sonar waterfall">
+        <div class="panel-head">
+          <span class="tag">CMP-04 // SONAR_WATERFALL</span>
+          <span class="panel-hint">TIME // BEARING</span>
+        </div>
+        <div class="flex justify-between gap-2 font-mono text-[10px] text-muted">
+          <span>INTENSITY</span>
+          <span id="waterfallRange">RANGE 8 KM</span>
+        </div>
+        <canvas id="waterfall" class="waterfall" role="img" aria-label="Scrolling waterfall display; click to pin a contact"></canvas>
+        <div class="flex justify-between font-mono text-[10px] text-muted">
+          <span>000</span><span>090</span><span>180</span><span>270</span><span>360</span>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-1 font-mono text-[10px] text-muted">
+          <span>LOW</span>
+          <span class="legend-swatch"></span>
+          <span class="legend-swatch mid"></span>
+          <span class="legend-swatch high"></span>
+          <span>HIGH</span>
+          <span class="ml-auto text-amber">CLICK TO PIN CONTACT</span>
+        </div>
+      </section>
+
+      <!-- CMP-05 CONTACT_TRACK_TABLE -->
+      <section class="panel min-w-0 p-3 lg:col-span-7" data-component="CMP-05 // CONTACT_TRACK_TABLE" aria-label="Contact track table">
+        <div class="panel-head">
+          <span class="tag">CMP-05 // CONTACT_TRACK_TABLE</span>
+          <span class="panel-hint" id="trackCount">5 TRACKS // SELECT A ROW</span>
+        </div>
+        <div class="table-scroll">
+          <table class="track-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">BRG</th>
+                <th scope="col">RNG</th>
+                <th scope="col">SPD</th>
+                <th scope="col">CLS</th>
+                <th scope="col">CONF</th>
+                <th scope="col">STATUS</th>
+                <th scope="col">ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="contactRows"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden empty-state">
+          <p class="empty-title">NO CONTACTS ON SCOPE</p>
+          <p class="text-[11px] text-muted">Sweep the bearing dial or transmit a ping to acquire a track.</p>
+        </div>
+        <div id="dropBar" class="hidden drop-bar">
+          <span id="dropBarText" class="font-mono text-[10px] text-amber"></span>
+          <span class="flex gap-1.5">
+            <button type="button" id="dropConfirmBtn" class="btn-secondary">CONFIRM</button>
+            <button type="button" id="dropCancelBtn" class="btn-secondary">CANCEL</button>
+          </span>
+        </div>
+      </section>
+
+      <!-- CMP-06 NARROWBAND_ANALYZER -->
+      <section class="panel min-w-0 p-3 lg:col-span-5" data-component="CMP-06 // NARROWBAND_ANALYZER" aria-label="Narrowband analyzer">
+        <div class="panel-head">
+          <span class="tag">CMP-06 // NARROWBAND_ANALYZER</span>
+          <span class="panel-hint">0-4 KHZ // CLICK TO SET CURSOR</span>
+        </div>
+        <div class="analyzer-wrap">
+          <div id="analyzer" class="analyzer" role="img" aria-label="Narrowband spectrum bars with peak markers"></div>
+          <span id="freqCursor" class="freq-cursor"></span>
+        </div>
+        <div class="mt-1 flex justify-between font-mono text-[10px] text-muted">
+          <span>0 HZ</span>
+          <span id="freqReadout">CURSOR 1240 HZ // PEAK 842 HZ</span>
+          <span>4 KHZ</span>
+        </div>
+      </section>
+
+      <!-- CMP-07 ALERT_ANNUNCIATOR -->
+      <section class="panel min-w-0 p-3 lg:col-span-4" data-component="CMP-07 // ALERT_ANNUNCIATOR" aria-label="Alert annunciator">
+        <div class="panel-head">
+          <span class="tag">CMP-07 // ALERT_ANNUNCIATOR</span>
+          <span class="panel-hint">LAMP BANK</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="lampContact" class="lamp" aria-pressed="false" aria-label="Contact lamp">
+            <span class="lamp-name">CONTACT</span>
+            <span class="lamp-state">CLEAR</span>
+          </button>
+          <button type="button" id="lampInbound" class="lamp" aria-pressed="false" aria-label="Inbound lamp">
+            <span class="lamp-name">INBOUND</span>
+            <span class="lamp-state">CLEAR</span>
+          </button>
+          <button type="button" id="lampCavitation" class="lamp" aria-pressed="false" aria-label="Cavitation lamp">
+            <span class="lamp-name">CAVITATION</span>
+            <span class="lamp-state">CLEAR</span>
+          </button>
+        </div>
+        <button type="button" id="ackBtn" class="btn-secondary mt-2 w-full">ACKNOWLEDGE ALERTS</button>
+      </section>
+
+      <!-- CMP-08 FIRE_CONTROL_PANEL -->
+      <section class="panel min-w-0 p-3 lg:col-span-4" data-component="CMP-08 // FIRE_CONTROL_PANEL" aria-label="Fire control panel">
+        <div class="panel-head">
+          <span class="tag">CMP-08 // FIRE_CONTROL_PANEL</span>
+          <span class="panel-hint text-amber">FICTIONAL // SIMULATED</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px]">
+          <div>
+            <dt class="label text-[10px] text-muted">TUBE 1</dt>
+            <dd id="tubeStatus" class="text-phosphor">READY</dd>
+          </div>
+          <div>
+            <dt class="label text-[10px] text-muted">TUBE 2</dt>
+            <dd class="text-muted">LOADING</dd>
+          </div>
+        </dl>
+        <label for="targetSelect" class="label mt-2 block font-mono text-[10px] text-muted">TARGET ASSIGN</label>
+        <select id="targetSelect" class="w-full"></select>
+        <p class="mt-2 font-mono text-[10px] text-muted">SOLUTION</p>
+        <p id="solutionReadout" class="font-mono text-[11px] text-phosphor" aria-live="polite">AWAITING TARGET</p>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <button type="button" id="armBtn" class="btn-secondary flex-1" aria-pressed="false">ARM TUBE 1</button>
+          <button type="button" id="confirmFireBtn" class="btn-secondary hidden flex-1">CONFIRM SOLUTION</button>
+        </div>
+        <p class="mt-2 text-[10px] leading-snug text-muted">SIMULATION ONLY. The fire-control panel is a fictional interface study; it has no real-world function and demonstrates a two-step arm/confirm pattern.</p>
+      </section>
+
+      <!-- CMP-09 STATION_CONTROL_CONSOLE -->
+      <section class="panel min-w-0 p-3 lg:col-span-4" data-component="CMP-09 // STATION_CONTROL_CONSOLE" aria-label="Station control console">
+        <div class="panel-head">
+          <span class="tag">CMP-09 // STATION_CONTROL_CONSOLE</span>
+          <span class="panel-hint">MANUAL KEYS</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="gainUp" class="key">GAIN +</button>
+          <button type="button" id="gainDown" class="key">GAIN &minus;</button>
+          <button type="button" id="towedBtn" class="key" aria-pressed="false">TOWED ARRAY</button>
+          <button type="button" id="classifyBtn" class="key">CLASSIFY</button>
+          <button type="button" id="commsBtn" class="key" aria-pressed="false">COMMS</button>
+          <button type="button" id="holdBtn" class="key" aria-pressed="false">HOLD</button>
+        </div>
+        <div class="mt-2 flex items-center gap-2">
+          <label for="rotarySelect" class="label font-mono text-[10px] text-muted">CHANNEL</label>
+          <select id="rotarySelect" class="min-w-0 flex-1">
+            <option value="1">1 // BROADBAND</option>
+            <option value="2">2 // NARROWBAND</option>
+            <option value="3">3 // TOWED</option>
+            <option value="4">4 // INTERCOM</option>
+          </select>
+          <button type="button" id="intercomBtn" class="btn-secondary" aria-pressed="false">INTERCOM</button>
+        </div>
+        <p id="stationReadout" class="mt-2 font-mono text-[10px] text-phosphor" aria-live="polite">GAIN 40 &middot; CH 1 &middot; HULL ARRAY &middot; COMMS CLOSED &middot; INTERCOM CLOSED</p>
+      </section>
+    </main>
+
+    <!-- ═══ EVENT LOG ═════════════════════════════════════════════ -->
+    <footer class="panel px-3 py-2" aria-label="Event log">
+      <div class="flex items-start gap-3">
+        <span class="tag shrink-0">EVENT LOG</span>
+        <ol id="eventLog" class="min-w-0 flex-1 space-y-0.5 font-mono text-[10px] text-muted" aria-live="polite" aria-label="Sonar event log"></ol>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const byId = (id) => document.getElementById(id);
+      const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const pad = (value, length = 3) => String(value).padStart(length, '0');
+      const fmtKm = (value) => `${Number.isInteger(value) ? value : value.toFixed(1)} KM`;
+
+      // ── Element cache ─────────────────────────────────────────
+      const telClock = byId('telClock');
+      const modePassive = byId('modePassive');
+      const modeActive = byId('modeActive');
+      const pingBtn = byId('pingBtn');
+      const pingState = byId('pingState');
+      const rangeBtns = all('.range-btn');
+      const sweepGroup = byId('sweepGroup');
+      const echoLayer = byId('echoLayer');
+      const contactLayer = byId('contactLayer');
+      const ringLabels = [byId('ringLbl1'), byId('ringLbl2'), byId('ringLbl3'), byId('ringLbl4')];
+      const signalLoss = byId('signalLoss');
+      const scopeStatus = byId('scopeStatus');
+      const waterfall = byId('waterfall');
+      const waterfallRange = byId('waterfallRange');
+      const contactRows = byId('contactRows');
+      const emptyState = byId('emptyState');
+      const dropBar = byId('dropBar');
+      const dropBarText = byId('dropBarText');
+      const dropConfirmBtn = byId('dropConfirmBtn');
+      const dropCancelBtn = byId('dropCancelBtn');
+      const trackCount = byId('trackCount');
+      const analyzer = byId('analyzer');
+      const freqCursor = byId('freqCursor');
+      const freqReadout = byId('freqReadout');
+      const lampContact = byId('lampContact');
+      const lampInbound = byId('lampInbound');
+      const lampCavitation = byId('lampCavitation');
+      const ackBtn = byId('ackBtn');
+      const targetSelect = byId('targetSelect');
+      const tubeStatus = byId('tubeStatus');
+      const solutionReadout = byId('solutionReadout');
+      const armBtn = byId('armBtn');
+      const confirmFireBtn = byId('confirmFireBtn');
+      const gainUp = byId('gainUp');
+      const gainDown = byId('gainDown');
+      const towedBtn = byId('towedBtn');
+      const classifyBtn = byId('classifyBtn');
+      const commsBtn = byId('commsBtn');
+      const holdBtn = byId('holdBtn');
+      const rotarySelect = byId('rotarySelect');
+      const intercomBtn = byId('intercomBtn');
+      const stationReadout = byId('stationReadout');
+      const eventLog = byId('eventLog');
+
+      // ── State (page memory only) ──────────────────────────────
+      const state = {
+        contacts: [
+          { id: 'S-01', bearing: 42, range: 3.2, speed: 6, cls: 'SSN', confidence: 82, status: 'TRACKING' },
+          { id: 'S-02', bearing: 118, range: 5.8, speed: 11, cls: 'MERCHANT', confidence: 64, status: 'TRACKING' },
+          { id: 'S-03', bearing: 211, range: 8.4, speed: 4, cls: 'UNKNOWN', confidence: 37, status: 'EVALUATING' },
+          { id: 'S-04', bearing: 287, range: 2.1, speed: 18, cls: 'FAST CRAFT', confidence: 21, status: 'HOLD' },
+          { id: 'S-05', bearing: 334, range: 6.6, speed: 9, cls: 'BIOLOGIC', confidence: 73, status: 'TRACKING' },
+        ],
+        selectedId: null,
+        rangeKm: 8,
+        mode: 'PASSIVE',
+        nextId: 6,
+        dropPendingId: null,
+        armed: false,
+        hold: false,
+        lamps: { contact: false, inbound: false, cavitation: false },
+        pingReadyAt: 0,
+        pingTimer: null,
+        station: { gain: 40, channel: 1, intercom: false, comms: false, towed: false },
+        log: [],
+      };
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let rafId = null;
+      let lastFrame = 0;
+      let sweepAngle = 45;
+      let lastWaterfall = 0;
+      let lastClock = 0;
+      let resizeTimer = null;
+
+      // ── Event log ────────────────────────────────────────────
+      function stamp() {
+        const now = new Date();
+        return [now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()].map((n) => pad(n, 2)).join(':');
+      }
+
+      function logEvent(message) {
+        if (!eventLog) return;
+        const item = document.createElement('li');
+        item.textContent = `[${stamp()}] ${message}`;
+        eventLog.prepend(item);
+        while (eventLog.children.length > 3) eventLog.lastElementChild.remove();
+      }
+
+      // ── Telemetry clock ──────────────────────────────────────
+      function updateClock() {
+        if (!telClock) return;
+        const now = new Date();
+        telClock.textContent = `${pad(now.getUTCHours(), 2)}:${pad(now.getUTCMinutes(), 2)}:${pad(now.getUTCSeconds(), 2)} UTC`;
+      }
+
+      // ── Annunciator lamps ────────────────────────────────────
+      const LAMPS = [
+        ['contact', lampContact],
+        ['inbound', lampInbound],
+        ['cavitation', lampCavitation],
+      ];
+
+      function lampElement(key) {
+        const found = LAMPS.find((pair) => pair[0] === key);
+        return found ? found[1] : null;
+      }
+
+      function setLamp(key, lit) {
+        state.lamps[key] = lit;
+        const element = lampElement(key);
+        if (!element) return;
+        element.setAttribute('aria-pressed', String(lit));
+        const label = element.querySelector('.lamp-state');
+        if (label) label.textContent = lit ? 'LIT' : 'CLEAR';
+      }
+
+      function flashLamp(key) {
+        setLamp(key, true);
+        const element = lampElement(key);
+        if (!element) return;
+        element.classList.remove('lamp-flash');
+        void element.offsetWidth;
+        element.classList.add('lamp-flash');
+      }
+
+      function acknowledgeAlerts() {
+        for (const [key] of LAMPS) setLamp(key, false);
+        logEvent('ANNUNCIATOR ACKNOWLEDGED - LAMPS CLEARED');
+      }
+
+      // ── Scope markers ──────────────────��────────────────────
+      function svgEl(name, attrs) {
+        const element = document.createElementNS(SVG_NS, name);
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+        return element;
+      }
+
+      function markerPosition(contact) {
+        const fraction = Math.min(1, contact.range / state.rangeKm);
+        const radius = fraction * 180;
+        const angle = (contact.bearing * Math.PI) / 180;
+        return {
+          x: 200 + radius * Math.sin(angle),
+          y: 200 - radius * Math.cos(angle),
+        };
+      }
+
+      function positionMarkers() {
+        for (const group of all('#contactLayer [data-contact-id]')) {
+          const id = group.getAttribute('data-contact-id');
+          const contact = state.contacts.find((c) => c.id === id);
+          if (!contact) continue;
+          const { x, y } = markerPosition(contact);
+          group.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+          group.classList.toggle('out-of-range', contact.range > state.rangeKm);
+          group.setAttribute(
+            'aria-label',
+            `Contact ${contact.id}, bearing ${pad(contact.bearing)}, range ${contact.range.toFixed(1)} kilometers`,
+          );
+        }
+      }
+
+      function renderMarkers() {
+        if (!contactLayer) return;
+        contactLayer.replaceChildren();
+        for (const contact of state.contacts) {
+          const group = svgEl('g', {
+            class: 'contact-marker',
+            'data-contact-id': contact.id,
+            tabindex: '0',
+            role: 'button',
+          });
+          group.appendChild(svgEl('circle', { class: 'marker-halo', r: '13', cx: '0', cy: '0' }));
+          group.appendChild(svgEl('circle', { class: 'marker-dot', r: '4.5', cx: '0', cy: '0' }));
+          const label = svgEl('text', { class: 'marker-label', x: '8', y: '-8' });
+          label.textContent = contact.id;
+          group.appendChild(label);
+          contactLayer.appendChild(group);
+        }
+        positionMarkers();
+        applySelection();
+      }
+
+      // ── Selection (bidirectional) ───────────────────────────
+      function applySelection() {
+        for (const row of all('#contactRows tr[data-contact-id]')) {
+          const selected = row.getAttribute('data-contact-id') === state.selectedId;
+          row.setAttribute('aria-selected', String(selected));
+          row.classList.toggle('selected', selected);
+        }
+        for (const group of all('#contactLayer [data-contact-id]')) {
+          const selected = group.getAttribute('data-contact-id') === state.selectedId;
+          group.classList.toggle('selected', selected);
+          group.setAttribute('aria-pressed', String(selected));
+        }
+      }
+
+      function selectContact(id, origin) {
+        if (!state.contacts.some((contact) => contact.id === id)) return;
+        state.selectedId = id;
+        applySelection();
+        renderRowActions();
+        updateSignalLoss(true);
+        updateFireControl();
+        if (origin === 'marker' && contactRows) {
+          const row = contactRows.querySelector(`tr[data-contact-id="${id}"]`);
+          if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function updateSignalLoss(canLog) {
+        const contact = state.contacts.find((c) => c.id === state.selectedId);
+        const lost = Boolean(contact && contact.range > state.rangeKm);
+        if (signalLoss) signalLoss.classList.toggle('hidden', !lost);
+        if (lost && canLog && contact) logEvent(`SIGNAL LOSS ${contact.id} - BEYOND ${state.rangeKm} KM SCALE`);
+      }
+
+      // ── Contact table ───────────────────────────────────────
+      function cell(text) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        return td;
+      }
+
+      function renderRowActions() {
+        for (const row of all('#contactRows tr[data-contact-id]')) {
+          const action = row.querySelector('.row-action');
+          if (!action) continue;
+          action.replaceChildren();
+          if (row.getAttribute('data-contact-id') !== state.selectedId) continue;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'row-drop';
+          button.textContent = 'DROP TRACK';
+          button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            beginDrop(row.getAttribute('data-contact-id'));
+          });
+          action.appendChild(button);
+        }
+      }
+
+      function renderContacts() {
+        if (!contactRows) return;
+        contactRows.replaceChildren();
+        for (const contact of state.contacts) {
+          const row = document.createElement('tr');
+          row.setAttribute('data-contact-id', contact.id);
+          row.setAttribute('aria-selected', String(contact.id === state.selectedId));
+          row.tabIndex = 0;
+          if (contact.id === state.selectedId) row.classList.add('selected');
+          row.addEventListener('click', () => selectContact(contact.id, 'row'));
+          row.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            selectContact(contact.id, 'row');
+          });
+          row.appendChild(cell(contact.id));
+          row.appendChild(cell(pad(contact.bearing)));
+          row.appendChild(cell(contact.range.toFixed(1)));
+          row.appendChild(cell(String(contact.speed)));
+          row.appendChild(cell(contact.cls));
+          row.appendChild(cell(`${contact.confidence}%`));
+          const statusCell = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = `status-badge status-${contact.status.replace(/[^A-Z]/g, '')}`;
+          badge.textContent = contact.status;
+          statusCell.appendChild(badge);
+          row.appendChild(statusCell);
+          const actionCell = document.createElement('td');
+          actionCell.className = 'row-action';
+          row.appendChild(actionCell);
+          contactRows.appendChild(row);
+        }
+        renderRowActions();
+        if (emptyState) emptyState.classList.toggle('hidden', state.contacts.length > 0);
+        if (trackCount) {
+          trackCount.textContent =
+            state.contacts.length === 1 ? '1 TRACK // SELECT A ROW' : `${state.contacts.length} TRACKS // SELECT A ROW`;
+        }
+        renderTargetOptions();
+        updateFireControl();
+      }
+
+      // ── Drop track (inline two-step) ────────────────────────
+      function beginDrop(id) {
+        state.dropPendingId = id;
+        if (dropBarText) dropBarText.textContent = `DROP TRACK: drop ${id}? Its bearing history is discarded.`;
+        if (dropBar) dropBar.classList.remove('hidden');
+      }
+
+      function cancelDrop() {
+        state.dropPendingId = null;
+        if (dropBar) dropBar.classList.add('hidden');
+      }
+
+      function confirmDrop() {
+        const id = state.dropPendingId;
+        if (!id) return;
+        state.contacts = state.contacts.filter((contact) => contact.id !== id);
+        state.dropPendingId = null;
+        if (dropBar) dropBar.classList.add('hidden');
+        if (state.selectedId === id) state.selectedId = null;
+        renderContacts();
+        renderMarkers();
+        updateSignalLoss(false);
+        logEvent(`TRACK DROPPED ${id} - ${state.contacts.length} REMAIN`);
+        if (state.contacts.length === 0) logEvent('SCOPE CLEAR - NO CONTACTS');
+      }
+
+      // ── Fire control (fictional, two-step) ─────────────────
+      function renderTargetOptions() {
+        if (!targetSelect) return;
+        const previous = targetSelect.value;
+        targetSelect.replaceChildren();
+        if (state.contacts.length === 0) {
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = 'NO TARGETS';
+          targetSelect.appendChild(option);
+          targetSelect.disabled = true;
+          return;
+        }
+        targetSelect.disabled = false;
+        for (const contact of state.contacts) {
+          const option = document.createElement('option');
+          option.value = contact.id;
+          option.textContent = `${contact.id} // ${contact.cls}`;
+          targetSelect.appendChild(option);
+        }
+        if (state.contacts.some((contact) => contact.id === previous)) targetSelect.value = previous;
+      }
+
+      function updateFireControl() {
+        const empty = state.contacts.length === 0;
+        if (empty) {
+          state.armed = false;
+          if (armBtn) {
+            armBtn.setAttribute('aria-pressed', 'false');
+            armBtn.textContent = 'ARM TUBE 1';
+          }
+          if (confirmFireBtn) confirmFireBtn.classList.add('hidden');
+          if (solutionReadout) solutionReadout.textContent = 'NO TARGETS ON SCOPE';
+        }
+        if (armBtn) armBtn.disabled = empty;
+        if (tubeStatus && !state.armed) tubeStatus.textContent = empty ? 'NO TARGET' : 'READY';
+      }
+
+      function toggleArm() {
+        if (state.contacts.length === 0) return;
+        state.armed = !state.armed;
+        if (armBtn) {
+          armBtn.setAttribute('aria-pressed', String(state.armed));
+          armBtn.textContent = state.armed ? 'ARMED // TUBE 1' : 'ARM TUBE 1';
+        }
+        if (confirmFireBtn) confirmFireBtn.classList.toggle('hidden', !state.armed);
+        if (tubeStatus) tubeStatus.textContent = state.armed ? 'ARMED' : 'READY';
+        if (solutionReadout) {
+          solutionReadout.textContent = state.armed
+            ? `ARMED FOR ${targetSelect && targetSelect.value ? targetSelect.value : 'TARGET'}`
+            : 'AWAITING TARGET';
+        }
+        logEvent(state.armed ? 'FIRE CONTROL ARMED - AWAITING CONFIRM' : 'FIRE CONTROL DISARMED');
+      }
+
+      function confirmSolution() {
+        if (!state.armed) return;
+        const target = targetSelect && targetSelect.value ? targetSelect.value : 'NO TARGET';
+        state.armed = false;
+        if (armBtn) {
+          armBtn.setAttribute('aria-pressed', 'false');
+          armBtn.textContent = 'ARM TUBE 1';
+        }
+        if (confirmFireBtn) confirmFireBtn.classList.add('hidden');
+        if (tubeStatus) tubeStatus.textContent = 'SAFE';
+        if (solutionReadout) solutionReadout.textContent = `SOLUTION ACCEPTED // ${target} // TUBE 1 SAFE`;
+        logEvent(`SIMULATED FIRE SOLUTION ACCEPTED - ${target}`);
+      }
+
+      // ── Range / mode ────────────────────────────────────────
+      function setRange(km, canLog = true) {
+        state.rangeKm = km;
+        for (const button of rangeBtns) button.setAttribute('aria-pressed', String(Number(button.dataset.range) === km));
+        ringLabels.forEach((element, index) => {
+          if (element) element.textContent = fmtKm((km / 4) * (index + 1));
+        });
+        if (waterfallRange) waterfallRange.textContent = `RANGE ${km} KM`;
+        positionMarkers();
+        updateSignalLoss(false);
+        if (canLog) logEvent(`RANGE SCALE ${km} KM`);
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const active = mode === 'ACTIVE';
+        document.body.classList.toggle('mode-active', active);
+        if (modePassive) modePassive.setAttribute('aria-pressed', String(!active));
+        if (modeActive) modeActive.setAttribute('aria-pressed', String(active));
+        logEvent(active ? 'MODE ACTIVE - TRANSMIT ENABLED' : 'MODE PASSIVE - LISTEN ONLY');
+      }
+
+      // ── Ping with cooldown ──────────────────────────────────
+      const PING_COOLDOWN_MS = 4000;
+
+      function spawnEchoRing() {
+        if (!echoLayer || reduceMotion.matches) return;
+        const ring = svgEl('circle', { class: 'ping-echo', cx: '200', cy: '200', r: '110' });
+        ring.addEventListener('animationend', () => ring.remove());
+        echoLayer.appendChild(ring);
+      }
+
+      function transmitPing() {
+        const now = performance.now();
+        if (now < state.pingReadyAt) return;
+        state.pingReadyAt = now + PING_COOLDOWN_MS;
+        if (pingBtn) {
+          pingBtn.disabled = true;
+          pingBtn.textContent = 'PING // RECHARGING 4s';
+        }
+        spawnEchoRing();
+        logEvent(`PING TRANSMITTED - ECHO WINDOW ${state.rangeKm} KM`);
+        if (state.pingTimer) clearInterval(state.pingTimer);
+        state.pingTimer = setInterval(() => {
+          const remain = state.pingReadyAt - performance.now();
+          if (remain <= 0) {
+            clearInterval(state.pingTimer);
+            state.pingTimer = null;
+            if (pingBtn) {
+              pingBtn.disabled = false;
+              pingBtn.textContent = 'TRANSMIT PING';
+            }
+            if (pingState) pingState.textContent = 'PING READY';
+            return;
+          }
+          const seconds = Math.ceil(remain / 1000);
+          if (pingBtn) pingBtn.textContent = `PING // RECHARGING ${seconds}s`;
+          if (pingState) pingState.textContent = `ECHO WINDOW ${seconds}s`;
+        }, 250);
+      }
+
+      // ── Waterfall canvas ───────────────────────────────────
+      const wfCtx = waterfall && typeof waterfall.getContext === 'function' ? waterfall.getContext('2d') : null;
+
+      function sizeWaterfall() {
+        if (!waterfall) return;
+        const width = Math.max(1, Math.floor(waterfall.clientWidth || 0));
+        const height = Math.max(1, Math.floor(waterfall.clientHeight || 0));
+        if (waterfall.width !== width) waterfall.width = width;
+        if (waterfall.height !== height) waterfall.height = height;
+      }
+
+      function drawWaterfallRow() {
+        if (!wfCtx || !waterfall) return;
+        const width = waterfall.width;
+        const height = waterfall.height;
+        if (!width || !height) return;
+        wfCtx.drawImage(waterfall, 0, 1);
+        wfCtx.fillStyle = 'rgba(5, 7, 8, 0.9)';
+        wfCtx.fillRect(0, 0, width, 1);
+        for (const contact of state.contacts) {
+          if (contact.range > state.rangeKm) continue;
+          const x = Math.round((contact.bearing / 360) * width) % width;
+          wfCtx.fillStyle = `rgba(53, 255, 158, ${Math.min(0.9, 0.18 + contact.confidence / 160).toFixed(2)})`;
+          wfCtx.fillRect(Math.max(0, x - 1), 0, 4, 1);
+        }
+        for (let i = 0; i < 5; i++) {
+          const x = Math.floor(Math.random() * width);
+          wfCtx.fillStyle = 'rgba(70, 128, 106, 0.3)';
+          wfCtx.fillRect(x, 0, 1, 1);
+        }
+      }
+
+      function primeWaterfall(rows = 40) {
+        if (!wfCtx) return;
+        for (let i = 0; i < rows; i++) drawWaterfallRow();
+      }
+
+      function pinContactFromWaterfall(event) {
+        if (!waterfall) return;
+        const rect = waterfall.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const fx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        const fy = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+        const bearing = Math.round(fx * 360) % 360;
+        const range = Math.max(0.5, Math.round(fy * state.rangeKm * 10) / 10);
+        addContact({ bearing, range });
+      }
+
+      function addContact({ bearing, range }) {
+        const id = `S-${pad(state.nextId, 2)}`;
+        state.nextId += 1;
+        state.contacts.push({
+          id,
+          bearing,
+          range,
+          speed: 2 + (bearing % 12),
+          cls: 'UNKNOWN',
+          confidence: 25 + (bearing % 30),
+          status: 'NEW',
+        });
+        renderContacts();
+        renderMarkers();
+        selectContact(id, 'waterfall');
+        flashLamp('contact');
+        logEvent(`WATERFALL PIN ${id} - ${pad(bearing)} / ${range.toFixed(1)} KM`);
+      }
+
+      // ── Analyzer ────────────────────────────────────────────
+      const BAR_COUNT = 48;
+
+      function applyGain() {
+        if (!analyzer) return;
+        const factor = 0.35 + (state.station.gain / 90) * 0.65;
+        for (const bar of Array.from(analyzer.children)) bar.style.opacity = factor.toFixed(2);
+      }
+
+      function buildAnalyzer() {
+        if (!analyzer) return;
+        analyzer.replaceChildren();
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const bar = document.createElement('span');
+          bar.className = 'spec-bar';
+          const value =
+            16 + Math.round(72 * Math.abs(Math.sin(i * 0.55)) * (0.55 + 0.45 * Math.abs(Math.cos(i * 0.21))));
+          bar.style.height = `${value}%`;
+          if (i === 11 || i === 29) bar.classList.add('peak');
+          analyzer.appendChild(bar);
+        }
+        applyGain();
+      }
+
+      function moveCursor(event) {
+        if (!analyzer) return;
+        const rect = analyzer.getBoundingClientRect();
+        if (!rect.width) return;
+        const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        if (freqCursor) freqCursor.style.left = `${(fraction * 100).toFixed(1)}%`;
+        if (freqReadout) freqReadout.textContent = `CURSOR ${Math.round(fraction * 4000)} HZ // PEAK 842 HZ`;
+      }
+
+      // ── Station console ─────────────────────────────────────
+      function renderStation() {
+        if (!stationReadout) return;
+        stationReadout.textContent =
+          `GAIN ${state.station.gain} · CH ${state.station.channel} · ${state.station.towed ? 'TOWED' : 'HULL'} ARRAY` +
+          ` · COMMS ${state.station.comms ? 'OPEN' : 'CLOSED'} · INTERCOM ${state.station.intercom ? 'OPEN' : 'CLOSED'}`;
+      }
+
+      // ── Sweep loop (capped, pausable) ───────────────────────
+      function updateScopeStatus() {
+        if (!scopeStatus) return;
+        if (reduceMotion.matches) scopeStatus.textContent = 'SWEEP // STATIC (REDUCED MOTION)';
+        else if (document.visibilityState !== 'visible') scopeStatus.textContent = 'SWEEP // PAUSED (HIDDEN)';
+        else if (state.hold) scopeStatus.textContent = 'SWEEP // HOLD';
+        else scopeStatus.textContent = 'SWEEP // RUNNING';
+      }
+
+      function frame(ts) {
+        rafId = requestAnimationFrame(frame);
+        if (!lastFrame) lastFrame = ts;
+        const elapsed = ts - lastFrame;
+        if (elapsed < 33) return;
+        lastFrame = ts;
+        if (!state.hold) {
+          sweepAngle = (sweepAngle + Math.min(elapsed, 120) * 0.06) % 360;
+          if (sweepGroup) sweepGroup.setAttribute('transform', `rotate(${sweepAngle.toFixed(1)} 200 200)`);
+        }
+        if (ts - lastWaterfall >= 250) {
+          lastWaterfall = ts;
+          drawWaterfallRow();
+        }
+        if (ts - lastClock >= 1000) {
+          lastClock = ts;
+          updateClock();
+        }
+      }
+
+      function startLoop() {
+        if (rafId !== null || reduceMotion.matches || document.visibilityState !== 'visible' || state.hold) return;
+        lastFrame = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function stopLoop() {
+        if (rafId === null) return;
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      // ── Wiring ──────────────────────────────────────────────
+      if (modePassive) modePassive.addEventListener('click', () => setMode('PASSIVE'));
+      if (modeActive) modeActive.addEventListener('click', () => setMode('ACTIVE'));
+      for (const button of rangeBtns) {
+        button.addEventListener('click', () => setRange(Number(button.dataset.range)));
+      }
+      if (pingBtn) pingBtn.addEventListener('click', transmitPing);
+
+      if (contactLayer) {
+        contactLayer.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('[data-contact-id]') : null;
+          if (target) selectContact(target.getAttribute('data-contact-id'), 'marker');
+        });
+        contactLayer.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const target = event.target instanceof Element ? event.target.closest('[data-contact-id]') : null;
+          if (!target) return;
+          event.preventDefault();
+          selectContact(target.getAttribute('data-contact-id'), 'marker');
+        });
+      }
+
+      if (waterfall) waterfall.addEventListener('click', pinContactFromWaterfall);
+      if (analyzer) analyzer.addEventListener('click', moveCursor);
+      if (dropConfirmBtn) dropConfirmBtn.addEventListener('click', confirmDrop);
+      if (dropCancelBtn) dropCancelBtn.addEventListener('click', cancelDrop);
+      if (ackBtn) ackBtn.addEventListener('click', acknowledgeAlerts);
+      for (const [key, element] of LAMPS) {
+        if (!element) continue;
+        element.addEventListener('click', () => setLamp(key, !state.lamps[key]));
+      }
+      if (armBtn) armBtn.addEventListener('click', toggleArm);
+      if (confirmFireBtn) confirmFireBtn.addEventListener('click', confirmSolution);
+      if (targetSelect) {
+        targetSelect.addEventListener('change', () => {
+          if (solutionReadout && !state.armed) solutionReadout.textContent = `TARGET ${targetSelect.value} ASSIGNED`;
+        });
+      }
+
+      if (gainUp) {
+        gainUp.addEventListener('click', () => {
+          state.station.gain = Math.min(90, state.station.gain + 10);
+          applyGain();
+          renderStation();
+        });
+      }
+      if (gainDown) {
+        gainDown.addEventListener('click', () => {
+          state.station.gain = Math.max(0, state.station.gain - 10);
+          applyGain();
+          renderStation();
+        });
+      }
+      if (towedBtn) {
+        towedBtn.addEventListener('click', () => {
+          state.station.towed = !state.station.towed;
+          towedBtn.setAttribute('aria-pressed', String(state.station.towed));
+          renderStation();
+          logEvent(state.station.towed ? 'TOWED ARRAY DEPLOYED' : 'TOWED ARRAY RETRACTED');
+        });
+      }
+      if (classifyBtn) {
+        classifyBtn.addEventListener('click', () => {
+          const contact = state.contacts.find((c) => c.id === state.selectedId);
+          if (!contact) {
+            logEvent('CLASSIFY - NO CONTACT SELECTED');
+            return;
+          }
+          contact.cls = contact.cls === 'UNKNOWN' ? 'SSN' : 'CLASSIFIED';
+          contact.status = 'CLASSIFIED';
+          contact.confidence = Math.min(99, contact.confidence + 15);
+          renderContacts();
+          logEvent(`CLASSIFIED ${contact.id} AS ${contact.cls}`);
+        });
+      }
+      if (commsBtn) {
+        commsBtn.addEventListener('click', () => {
+          state.station.comms = !state.station.comms;
+          commsBtn.setAttribute('aria-pressed', String(state.station.comms));
+          renderStation();
+          logEvent(state.station.comms ? 'COMMS OPEN' : 'COMMS CLOSED');
+        });
+      }
+      if (holdBtn) {
+        holdBtn.addEventListener('click', () => {
+          state.hold = !state.hold;
+          holdBtn.setAttribute('aria-pressed', String(state.hold));
+          holdBtn.textContent = state.hold ? 'RESUME' : 'HOLD';
+          if (state.hold) stopLoop();
+          else startLoop();
+          updateScopeStatus();
+          logEvent(state.hold ? 'SWEEP HOLD' : 'SWEEP RESUMED');
+        });
+      }
+      if (rotarySelect) {
+        rotarySelect.addEventListener('change', () => {
+          state.station.channel = Number(rotarySelect.value) || 1;
+          renderStation();
+          logEvent(`CHANNEL ${state.station.channel} SELECTED`);
+        });
+      }
+      if (intercomBtn) {
+        intercomBtn.addEventListener('click', () => {
+          state.station.intercom = !state.station.intercom;
+          intercomBtn.setAttribute('aria-pressed', String(state.station.intercom));
+          renderStation();
+          logEvent(state.station.intercom ? 'INTERCOM OPEN' : 'INTERCOM CLOSED');
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') startLoop();
+        else stopLoop();
+        updateScopeStatus();
+      });
+
+      const onReduceChange = () => {
+        if (reduceMotion.matches) {
+          stopLoop();
+          if (sweepGroup) sweepGroup.setAttribute('transform', 'rotate(45 200 200)');
+        } else {
+          startLoop();
+        }
+        updateScopeStatus();
+      };
+      if (typeof reduceMotion.addEventListener === 'function') {
+        reduceMotion.addEventListener('change', onReduceChange);
+      }
+
+      window.addEventListener('resize', () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeTimer = null;
+          sizeWaterfall();
+          primeWaterfall(20);
+        }, 150);
+      });
+
+      // ── Init ───────────────────────────────────────────────
+      updateClock();
+      logEvent('SWEEP NOMINAL - 5 CONTACTS TRACKED');
+      logEvent('WATERFALL GAIN CALIBRATED');
+      logEvent('ANNUNCIATOR SELF-TEST CLEAR');
+      renderContacts();
+      renderMarkers();
+      buildAnalyzer();
+      renderStation();
+      sizeWaterfall();
+      primeWaterfall();
+      setRange(8, false);
+      if (reduceMotion.matches && sweepGroup) sweepGroup.setAttribute('transform', 'rotate(45 200 200)');
+      updateScopeStatus();
+      startLoop();
+    })();
+  </script>
+</body>
+</html>

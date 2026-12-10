@@ -2,30 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "submarine_sonar_ui",
-      "title": "Submarine Sonar Console",
-      "subtitle": "Passive sonar room: broadband waterfall, bearing scope, contact tracker and fire-control panel on phosphor black.",
-      "density": "enterprise",
-      "tags": [
-        "naval",
-        "sonar",
-        "console"
-      ],
-      "palette": [
-        "#050708",
-        "#0E1A16",
-        "#35FF9E",
-        "#FFB000"
-      ],
-      "components": [
-        "SONAR_WATERFALL",
-        "BEARING_SCOPE",
-        "CONTACT_TRACK_TABLE",
-        "ALERT_ANNUNCIATOR"
-      ],
-      "order": 1
-    },
-    {
       "id": "mission_control_ui",
       "title": "Mission Control Room",
       "subtitle": "NASA-style flight control: front-screen ground track, mission clock, GO/NO-GO poll, telemetry and voice loops.",

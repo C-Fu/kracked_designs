@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 22,
-    "live": 22,
+    "entries": 23,
+    "live": 23,
     "seeds": 0,
-    "pages": 26,
-    "componentCount": 251
+    "pages": 27,
+    "componentCount": 260
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -882,6 +882,43 @@
           "default": true,
           "url": "abstract_brutalist_ui/index.html",
           "previewUrl": "index.html#/abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "submarine_sonar_ui",
+      "folder": "submarine_sonar_ui",
+      "title": "Submarine Sonar Console",
+      "subtitle": "Passive sonar room: phosphor-green bearing scope and waterfall, amber contact tracker and a fictional fire-control panel on near-black.",
+      "density": "enterprise",
+      "tags": [
+        "naval",
+        "sonar",
+        "console",
+        "dark",
+        "instrument"
+      ],
+      "palette": [
+        "#050708",
+        "#0E1A16",
+        "#35FF9E",
+        "#FFB000"
+      ],
+      "prompt": "Generate a submarine sonar room console as one self-contained HTML page: a phosphor-green bearing scope and scrolling waterfall, an amber contact track table, annunciator lamps and a fictional fire-control panel on a near-black void, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "submarine_sonar_ui/index.html",
+      "previewUrl": "index.html#/submarine_sonar_ui/index.html",
+      "readme": "submarine_sonar_ui/README.md",
+      "themePage": "submarine_sonar_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Submarine Sonar Console",
+          "variant": "default",
+          "default": true,
+          "url": "submarine_sonar_ui/index.html",
+          "previewUrl": "index.html#/submarine_sonar_ui/index.html"
         }
       ]
     }
