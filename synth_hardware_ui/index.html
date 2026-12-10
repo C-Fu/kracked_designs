@@ -1245,10 +1245,17 @@
         square: (p) => (((p % 1) + 1) % 1) < 0.5 ? 1 : -1,
       };
 
+      const LFO_SHAPE = {
+        sine: (p) => Math.sin(p * Math.PI * 2),
+        tri: (p) => 1 - 4 * Math.abs((p % 1) - 0.5),
+        square: (p) => (((p % 1) + 1) % 1) < 0.5 ? 1 : -1,
+        ramp: (p) => 2 * (((p % 1) + 1) % 1) - 1,
+      };
+
       const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
       function currentFrequency() {
-        const midi = (state.octave + 1) * 12 + state.currentOffset;
+        const midi = (state.octave + 1) * 12 + state.currentOffset + state.osc.a.octave * 12;
         const tune = (state.osc.a.tune - 50) / 100;
         return 440 * Math.pow(2, (midi - 69) / 12 + tune / 12);
       }
@@ -1271,34 +1278,50 @@
         const height = 120;
         const mid = height / 2;
         const points = 160;
-        const waveA = WAVE[state.osc.a.wave] || WAVE.saw;
-        const waveB = WAVE[state.osc.b.wave] || WAVE.square;
+        const pulse = (p, duty) => ((((p % 1) + 1) % 1) < duty ? 1 : -1);
+        const pwA = state.osc.a.pw / 100;
+        const pwB = state.osc.b.pw / 100;
+        const waveA = state.osc.a.wave === 'square'
+          ? (p) => pulse(p, 0.08 + pwA * 0.84)
+          : (WAVE[state.osc.a.wave] || WAVE.saw);
+        const waveB = state.osc.b.wave === 'square'
+          ? (p) => pulse(p, 0.08 + pwB * 0.84)
+          : (WAVE[state.osc.b.wave] || WAVE.square);
         const ampA = state.mixer.oscA / 100;
         const ampB = state.mixer.oscB / 100;
         const noise = state.mixer.noise / 100;
         const ext = state.mixer.ext / 100;
         const cutoff = state.filter.cutoff / 100;
         const resonance = state.filter.resonance / 100;
+        const envAmount = state.filter.envAmount / 100;
+        const keyTrack = state.filter.keyTrack / 100;
+        const effectiveCutoff = clamp(cutoff + envAmount * 0.25 + keyTrack * 0.15, 0, 1);
         const lfoDepth = state.lfo.depth / 100;
+        const lfoShape = LFO_SHAPE[state.lfo.shape] || LFO_SHAPE.sine;
+        const pitchDepth = state.lfo.dest.pitch ? 0.15 : 0;
+        const ampDepth = state.lfo.dest.amp ? 0.4 : 0;
         const cycles = 1 + (state.osc.a.tune + state.osc.b.tune) / 200;
+        const octaveRatio = Math.pow(2, state.osc.b.octave - state.osc.a.octave);
         const patch = routeEffect();
         const amplitude = clamp(0.2 + ampA * 0.55 + ampB * 0.35 + patch.amp, 0.1, 1);
         let d = '';
         for (let i = 0; i <= points; i++) {
           const p = i / points;
-          const wobble =
-            Math.sin(p * Math.PI * 2 * (1 + state.lfo.rate / 50)) *
-            lfoDepth * 0.35 * (state.lfo.dest.filter ? 1 : 0.35) + patch.wobble;
-          const phase = p * cycles + wobble;
-          let value = waveA(phase) * ampA + waveB(phase * 1.01 + 0.05) * ampB * 0.8;
+          const lfo = lfoShape(p * (1 + state.lfo.rate / 50));
+          const wobble = lfo * lfoDepth * 0.35 * (state.lfo.dest.filter ? 1 : 0.35) + patch.wobble;
+          const phase = p * cycles * (1 + lfo * lfoDepth * pitchDepth) + wobble;
+          let value = waveA(phase + (pwA - 0.5) * 0.5) * ampA +
+            waveB(phase * octaveRatio * 1.01 + 0.05 + (pwB - 0.5) * 0.5) * ampB * 0.8;
           const grain = Math.sin(i * 12.9898) * 43758.5453;
           value += (grain - Math.floor(grain)) * noise * 0.5 - 0.25 * noise;
           if (ext > 0.2) value += Math.sin(p * Math.PI * 2 * 3) * ext * 0.15;
-          if (cutoff < 0.6) value = value * (0.55 + cutoff * 0.75);
+          const sweep = clamp(effectiveCutoff + envAmount * 0.25 * Math.sin(p * Math.PI * 2), 0, 1);
+          value = value * (0.7 + sweep * 0.45);
           if (resonance > 0.35) value += Math.sin(p * Math.PI * 2 * 7) * (resonance - 0.35) * 0.6;
           if (state.filter.type === 'hp') value = value * 0.6 + Math.sin(p * Math.PI * 2) * 0.25;
           if (state.filter.type === 'bp') value = Math.sin(p * Math.PI * 2 * 2) * value * 1.4;
-          const y = mid - clamp(value * amplitude, -1, 1) * (mid - 10);
+          const ampMod = 1 + lfo * lfoDepth * ampDepth;
+          const y = mid - clamp(value * amplitude * ampMod, -1, 1) * (mid - 10);
           d += (i === 0 ? 'M' : 'L') + ((i / points) * width).toFixed(1) + ' ' + y.toFixed(1) + ' ';
         }
         path.setAttribute('d', d.trim());
