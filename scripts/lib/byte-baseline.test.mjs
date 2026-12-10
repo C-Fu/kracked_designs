@@ -70,10 +70,13 @@ async function context() {
 test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
   const { artifacts } = await context();
   const paths = artifacts.map((artifact) => artifact.path);
-  // Every pre-existing generated artifact: the 24 paths that must stay
-  // byte-identical. index.html is the exception; theme-preview.html is new.
-  const baselinePaths = paths.filter((path) => path !== 'index.html' && path !== 'theme-preview.html');
-  assert.equal(baselinePaths.length, 24);
+  // Every pre-existing generated artifact: the paths that must stay
+  // byte-identical. index.html is the exception; theme-preview.html and
+  // upcoming.html are new (expected, deliberately unrecorded).
+  const baselinePaths = paths.filter(
+    (path) => path !== 'index.html' && path !== 'theme-preview.html' && path !== 'upcoming.html',
+  );
+  assert.equal(baselinePaths.length, artifacts.length - 3, 'every artifact except index.html, theme-preview.html and upcoming.html');
 
   const sourceCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
     cwd: root,
@@ -106,18 +109,22 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
   await writeFile(FIXTURE, `${JSON.stringify(fixture, null, 2)}\n`, 'utf8');
 });
 
-test('successor pins: 26 artifacts, 24 HTML pages, theme-preview is the only new artifact', async () => {
+test('successor pins: 27 artifacts, 25 HTML pages, theme-preview and upcoming are expected-but-unrecorded', async () => {
   const { artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
-  assert.equal(artifacts.length, 26, '25 v1.3 artifacts + theme-preview.html');
-  assert.equal(artifacts.filter((artifact) => artifact.path.endsWith('.html')).length, 24, '23 v1.3 pages + theme-preview.html');
+  // KEPT literal: the one artifact milestone fact for this surface.
+  assert.equal(artifacts.length, 27, 'the real artifact set at this milestone');
+  const htmlArtifacts = artifacts.filter((artifact) => artifact.path.endsWith('.html'));
+  assert.equal(htmlArtifacts.length, artifacts.length - 2, 'every artifact except the two JSON envelopes is an HTML page');
 
   const paths = new Set(artifacts.map((artifact) => artifact.path));
   assert.ok(paths.has('theme-preview.html'));
+  assert.ok(paths.has('upcoming.html'));
   for (const path of Object.keys(fixture.artifacts)) assert.ok(paths.has(path), `${path} is not an expected artifact`);
   assert.equal(Object.keys(fixture.artifacts).length, 24, '3 root artifacts + 21 variants pages');
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'theme-preview.html'));
+  assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'upcoming.html'));
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'index.html'));
   assert.deepEqual(fixture.newArtifacts, ['theme-preview.html']);
 });
@@ -173,6 +180,9 @@ test('determinism: double render, shuffled key order and LF-only output', async 
   for (const [path, text] of baseline) assert.ok(!text.includes('\r'), `${path}: no carriage return`);
 });
 
+// The SINGLE expected-red test until Phase 46's attributed re-record: index.html
+// now differs by more than the one hero hunk (the Upcoming anchor and shelf section),
+// and the exception-mechanism policy belongs to Phase 46.
 test('index.html differs only by the hero hunk', async () => {
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
   const hunk = fixture.indexHtml.exceptionHunk;
