@@ -1181,6 +1181,7 @@
       }
       function closeDetail() {
         if (!state.detailId) return;
+        const id = state.detailId;
         const trigger = state.detailTrigger;
         state.detailId = null;
         state.detailTrigger = null;
@@ -1189,7 +1190,16 @@
         if (body) body.hidden = true;
         if (empty) empty.hidden = false;
         popLayer('detail');
-        if (trigger && typeof trigger.focus === 'function') trigger.focus();
+        if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+          trigger.focus();
+          return;
+        }
+        const card = document.querySelector('#book-grid [data-book-id="' + id + '"]');
+        if (card) card.focus();
+        else {
+          const search = $('search-input');
+          if (search) search.focus();
+        }
       }
 
       // ── Basket ────────────────────────────────────────────────────
