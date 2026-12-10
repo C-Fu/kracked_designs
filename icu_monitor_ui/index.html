@@ -1042,7 +1042,8 @@
         var beats = Math.round(W / period);
         if (beats < 2) beats = 2;
         if (beats > 30) beats = 30;
-        if (state.rhythm === 'afib' && def.kind === 'ecg' && beats % 2 === 1) beats += 1;
+        // Half the path must hold a whole number of beats, or the marquee wrap jumps.
+        if (beats % 2 === 1) beats = beats < 30 ? beats + 1 : beats - 1;
         var unit = W / beats;
         var parts = [];
         for (var x = 0; x <= W; x += 2) {
