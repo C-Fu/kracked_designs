@@ -1402,8 +1402,11 @@
         if (open) {
           pushLayer('basket');
           renderBasket();
+          const close = $('basket-close');
+          if (close) close.focus();
         } else {
           popLayer('basket');
+          trigger.focus();
         }
       }
 
@@ -1490,11 +1493,7 @@
           }
         });
         on($('basket-toggle'), 'click', () => setBasketOpen(!state.basketOpen));
-        on($('basket-close'), 'click', () => {
-          setBasketOpen(false);
-          const trigger = $('basket-toggle');
-          if (trigger) trigger.focus();
-        });
+        on($('basket-close'), 'click', () => setBasketOpen(false));
         on($('basket-lines'), 'click', onBasketLinesClick);
         on($('basket-lines-mobile'), 'click', onBasketLinesClick);
         for (const id of ['basket-checkout', 'basket-checkout-mobile']) {
@@ -1555,8 +1554,6 @@
           const top = layers[layers.length - 1];
           if (top === 'basket') {
             setBasketOpen(false);
-            const trigger = $('basket-toggle');
-            if (trigger) trigger.focus();
           } else if (top === 'detail') {
             closeDetail();
           }
