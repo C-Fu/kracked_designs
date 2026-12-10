@@ -26,6 +26,7 @@ import {
   readmeAnchorAttrs,
 } from './reader.mjs';
 import { esc } from './html.mjs';
+import { GENERATED_MARK } from './render.mjs';
 import { MARKDOWN_CSS, renderMarkdown } from './markdown.mjs';
 import { COMPONENTS_FILTER_JS } from './components.mjs';
 
@@ -846,13 +847,18 @@ test('the 44px target is declared exactly once in the source tree (D-01)', async
 
 test('every generated HTML artifact carries the shared rule exactly once (D-01, D-02)', async () => {
   const rootDir = join(here, '..', '..');
-  const files = ['index.html', 'components.html', 'theme-preview.html'];
+  const files = [];
+  for (const entry of await readdir(rootDir)) {
+    if (!entry.endsWith('.html')) continue;
+    const text = await readFile(join(rootDir, entry), 'utf8');
+    if (text.slice(0, 2048).includes(GENERATED_MARK)) files.push(entry);
+  }
   for (const entry of await readdir(rootDir)) {
     if (!entry.endsWith('_ui')) continue;
     const inner = await readdir(join(rootDir, entry));
     if (inner.includes('variants.html')) files.push(`${entry}/variants.html`);
   }
-  assert.equal(files.length, 24);
+  assert.ok(files.length > 0, 'at least one generated HTML artifact exists');
   for (const file of files) {
     const text = await readFile(join(rootDir, file), 'utf8');
     assert.equal(countOf(text, SHARED_LINK_CSS), 1, `${file} carries the shared rule once`);

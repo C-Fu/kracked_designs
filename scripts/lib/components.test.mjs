@@ -20,7 +20,7 @@ import {
   serialiseFilterSearch,
   parseFilterSearch,
 } from './components.mjs';
-import { expectedArtifacts } from './artifacts.mjs';
+import { expectedArtifacts, ROOT_GENERATED_NAMES } from './artifacts.mjs';
 import { loadManifest } from './manifest.mjs';
 import { collectFindings } from './validate.mjs';
 import { GENERATED_MARK } from './render.mjs';
@@ -1057,7 +1057,7 @@ test('loader: seed files are never read; missing files yield nulls without throw
   assert.equal(index.components.length, 0);
 });
 
-test('registry seam: 26 paths in order on the real manifest; missing index throws (Pattern 2)', async () => {
+test('registry seam: every root artifact plus the variants in order on the real manifest; missing index throws (Pattern 2)', async () => {
   const manifest = await loadManifest(root);
   const corpus = await loadComponentCorpus(root, manifest);
   const realIndex = buildComponentIndex(manifest, corpus);
@@ -1066,14 +1066,7 @@ test('registry seam: 26 paths in order on the real manifest; missing index throw
     .sort((a, b) => a.order - b.order)
     .map((e) => `${e.folder}/variants.html`);
   const artifacts = expectedArtifacts(manifest, realIndex);
-  assert.deepEqual(artifacts.map((a) => a.path), [
-    'index.html',
-    'catalogue.json',
-    'components.json',
-    'components.html',
-    'theme-preview.html',
-    ...expectedVariants,
-  ]);
+  assert.deepEqual(artifacts.map((a) => a.path), [...ROOT_GENERATED_NAMES, ...expectedVariants]);
 
   const withoutIndex = expectedArtifacts(manifest);
   assert.deepEqual(withoutIndex.map((a) => a.path), artifacts.map((a) => a.path));

@@ -10,7 +10,7 @@ import { renderVariantsPage, VARIANTS_CSS } from './variants.mjs';
 import { renderCatalogue, GENERATED_MARK, esc } from './render.mjs';
 import { renderCatalogueJson } from './catalogue.mjs';
 import { loadReferenceAssets } from './references.mjs';
-import { expectedArtifacts, checkArtifacts } from './artifacts.mjs';
+import { expectedArtifacts, checkArtifacts, ROOT_GENERATED_NAMES } from './artifacts.mjs';
 import { buildComponentIndex } from './components.mjs';
 import { loadThemes } from './themes.mjs';
 import { READER_CORE_JS, README_ROUTE_JS, inlineScript } from './reader.mjs';
@@ -64,14 +64,14 @@ const matchesOf = (haystack, re) => haystack.match(re) ?? [];
 /** The ten pre-migration token names: none may survive in a shipped stylesheet. */
 const LEGACY_NAMES = ['bg', 'panel', 'line', 'text', 'dim', 'accent', 'accent-2', 'radius', 'mono', 'sans'];
 
-test('real-manifest live set: 26 artifacts, 21 variants in manifest order, seed none (D-10, D-11)', () => {
+test('real-manifest live set: every root artifact plus 21 variants in manifest order, seed none (D-10, D-11)', () => {
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
   const artifacts = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes);
-  assert.equal(artifacts.length, 26);
   const expectedThemes = realManifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order)
     .map((e) => `${e.folder}/variants.html`);
+  assert.equal(artifacts.length, ROOT_GENERATED_NAMES.size + expectedThemes.length);
   assert.equal(expectedThemes.length, 21);
   assert.deepEqual(artifacts.map((a) => a.path), [
     'index.html',
@@ -79,6 +79,7 @@ test('real-manifest live set: 26 artifacts, 21 variants in manifest order, seed 
     'components.json',
     'components.html',
     'theme-preview.html',
+    'upcoming.html',
     ...expectedThemes,
   ]);
   assert.ok(!artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));

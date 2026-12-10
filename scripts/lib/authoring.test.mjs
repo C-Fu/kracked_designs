@@ -333,6 +333,8 @@ test('dogfood: scaffold hole fails --strict, filled skeleton passes and flows th
       2,
     ) + '\n',
   );
+  // generate also loads and validates planned-themes.json.
+  await write(root, 'planned-themes.json', JSON.stringify({ schemaVersion: 1, planned: [] }, null, 2) + '\n');
 
   const scaffoldRun = await runCatalog(root, [
     'scaffold', '--folder', 'demo_ui', '--title', 'Demo', '--reconstructed',

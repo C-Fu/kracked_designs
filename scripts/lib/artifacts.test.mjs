@@ -103,6 +103,7 @@ async function makeCliTree() {
     'themes.json',
     JSON.stringify({ defaultTheme: 'demo_ui', themes: { demo_ui: FIXTURE_TOKENS } }, null, 2) + '\n',
   );
+  await write(root, 'planned-themes.json', JSON.stringify({ schemaVersion: 1, planned: [] }, null, 2) + '\n');
   return root;
 }
 
@@ -129,6 +130,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
     'components.json',
     'components.html',
     'theme-preview.html',
+    'upcoming.html',
     'demo_ui/variants.html',
   ]);
   for (const artifact of artifacts) {
@@ -145,7 +147,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   };
   assert.deepEqual(
     expectedArtifacts(withSeed, fixtureIndex).map((a) => a.path),
-    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'demo_ui/variants.html'],
+    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'upcoming.html', 'demo_ui/variants.html'],
   );
   // The catalogue/components renders fail loud without an index (no silent empty index).
   const withoutIndex = expectedArtifacts(manifest);
@@ -290,8 +292,10 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
     'demo_ui',
     'index.html',
     'mockups.json',
+    'planned-themes.json',
     'theme-preview.html',
     'themes.json',
+    'upcoming.html',
   ]);
 });
 
@@ -350,7 +354,7 @@ test('cross-page invariant: all 24 pages bake their reachable set and both JSON 
   const artifacts = expectedArtifacts(manifest, componentsIndex, readmes, themeFile);
 
   const pages = artifacts.filter((a) => a.path.endsWith('.html'));
-  assert.equal(pages.length, 24, 'root + components + theme-preview + 21 variants pages');
+  assert.equal(pages.length, artifacts.length - 2, 'every artifact except the two JSON envelopes is an HTML page');
 
   for (const artifact of pages) {
     const html = artifact.render(manifest);
@@ -366,6 +370,9 @@ test('cross-page invariant: all 24 pages bake their reachable set and both JSON 
     } else if (artifact.path === 'theme-preview.html') {
       assert.equal(classicScripts, 2, 'theme-preview: pre-paint head + route');
       assert.equal(templateKeys.length, 0, 'theme-preview bakes no READMEs');
+    } else if (artifact.path === 'upcoming.html') {
+      assert.equal(classicScripts, templateKeys.length === 0 ? 0 : 1, 'upcoming: reader only when it has a markdown link to enhance');
+      for (const key of templateKeys) assert.equal(key, 'references', 'upcoming bakes only the reference index');
     } else {
       assert.equal(classicScripts, 1, `${artifact.path}: reader only`);
       assert.equal(templateKeys.length, 1, `${artifact.path} bakes its theme README`);

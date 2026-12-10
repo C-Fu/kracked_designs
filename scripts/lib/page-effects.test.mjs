@@ -368,7 +368,7 @@ test('determinism: double render, reversed theme key order, and the neutral no-r
 test('reduce control isolation: one control across the real artifacts, only in theme-preview.html', async () => {
   const ctx = await context();
   const rendered = renderAll(ctx, ctx.themeFile);
-  assert.equal(rendered.size, 26, 'the real artifact set');
+  assert.equal(rendered.size, artifactsFor(ctx, ctx.themeFile).length, 'the real artifact set');
   for (const [path, html] of rendered) {
     const count = html.split('id="reduce-effects"').length - 1;
     if (path === 'theme-preview.html') {
