@@ -1386,8 +1386,9 @@
             applyDriftTransforms();
             evaluateConflict();
             if (scopeStatus) scopeStatus.textContent = 'SWEEP // STATIC';
-          } else if (scopeStatus) {
-            scopeStatus.textContent = 'SWEEP // ACTIVE';
+          } else {
+            if (scopeStatus) scopeStatus.textContent = 'SWEEP // ACTIVE';
+            startDrift();
           }
         });
       }
