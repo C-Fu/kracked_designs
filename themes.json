@@ -448,6 +448,28 @@
       "fontSans": "\"Segoe UI\", system-ui, sans-serif",
       "fontMono": "\"Cascadia Code\", Consolas, monospace",
       "effects": {}
+    },
+    "abstract_brutalist_ui": {
+      "background": "#f4efe6",
+      "surface": "#faf7f0",
+      "border": "#1a1a1a",
+      "text": "#1a1a1a",
+      "textMuted": "#5a5348",
+      "accent": "#0b6b62",
+      "accentAlt": "#c2412b",
+      "radius": "0",
+      "fontSans": "Fraunces, Georgia, serif",
+      "fontMono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.06,
+          "vignette": 0.08
+        }
+      }
     }
   }
 }

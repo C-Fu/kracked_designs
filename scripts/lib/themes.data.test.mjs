@@ -30,17 +30,17 @@ const themesFile = await loadThemes(root);
 
 test('the shipped themes.json validates against the real manifest', () => {
   assert.doesNotThrow(() => validateThemeFile(themesFile, manifest));
-  assert.equal(Object.keys(themesFile.themes).length, 21);
+  assert.equal(Object.keys(themesFile.themes).length, 22);
 });
 
-test('covers exactly the 21 live folders in manifest order', () => {
+test('covers exactly the 22 live folders in manifest order', () => {
   const liveFolders = manifest.mockups
     .filter((entry) => entry.status !== 'seed' && Array.isArray(entry.pages) && entry.pages.length > 0)
     .sort((a, b) => a.order - b.order)
     .map((entry) => entry.folder);
   const entries = themeEntries(manifest, themesFile);
   assert.deepEqual(entries.map((entry) => entry.key), liveFolders);
-  assert.equal(entries.some((entry) => entry.key === 'abstract_brutalist_ui'), false);
+  assert.equal(entries.some((entry) => entry.key === 'abstract_brutalist_ui'), true);
   for (const entry of entries) {
     assert.ok(typeof entry.title === 'string' && entry.title.length > 0, entry.key);
     assert.ok(entry.tokens !== null && typeof entry.tokens === 'object', entry.key);
@@ -137,11 +137,11 @@ test('a broken copy fails with a named finding', () => {
       patterns: [/gundam_ui/],
     },
     {
-      name: 'seed theme added',
+      name: 'extra theme added',
       mutate: (copy) => {
-        copy.themes.abstract_brutalist_ui = structuredClone(copy.themes.imperial_ui);
+        copy.themes.ghost_ui = structuredClone(copy.themes.imperial_ui);
       },
-      patterns: [/abstract_brutalist_ui/],
+      patterns: [/ghost_ui/],
     },
   ];
   for (const row of rows) {

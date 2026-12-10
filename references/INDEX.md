@@ -8,7 +8,7 @@ must never be committed.
 
 | Path | Status | Intended destination | Notes |
 |---|---|---|---|
-| `abstract_brutalist_ui/references/abstract-teal-poster.jpg` | seed | `abstract_brutalist_ui/` (mockup not built) | Teal-and-coral abstract poster. It is the only reference for a planned abstract-brutalist theme, so its folder is a `seed` manifest entry with no pages. |
+| `abstract_brutalist_ui/references/abstract-teal-poster.jpg` | theme | `abstract_brutalist_ui/` (built) | Teal-and-coral abstract poster. The seed was promoted to a live theme in v2.3: its folder now ships `index.html`, so this is the mockup's own reference rather than a pending seed. |
 | `references/parking/shoes-prism-folio-dashboard.png` | parked | candidate future theme | Prism Folio prayer-times dashboard, cool grey and green. Surfaced while building `shoes_ui`, unrelated to that theme's palette. |
 | `harry_potter_moodboard_ui/references/harry-potter-collage.jpg` | extra mood | `harry_potter_moodboard_ui/references/` (kept) | A second collage, near-identical in composition to `harry-potter-moodboard.jpg`. Kept rather than deleted because it is a slightly different arrangement of the same source material. |
 | `yumeroom_ui/references/y2k-bedroom.jpg` | extra mood | `yumeroom_ui/references/` (kept) | The Y2K bedroom illustration. Near-identical to `y2k-bedroom-source.jpg`, whose filename lost its meaning in an earlier import. |
@@ -19,6 +19,8 @@ must never be committed.
 
 - **seed** — a theme that has references but no mockup. The manifest marks it
   `status: "seed"`; the catalogue must not render a card for it.
+- **theme** — the reference now belongs to a live theme's own folder; it stays
+  listed only while this register catches up with the promotion.
 - **parked** — a real candidate, deliberately not placed in any theme yet.
 - **extra mood** — duplicate-ish material kept alongside a theme's primary source.
 - **not committed** — present on disk, excluded from git by `.gitignore`.

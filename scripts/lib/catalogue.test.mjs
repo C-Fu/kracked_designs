@@ -110,15 +110,19 @@ test('counts on the real manifest and for a synthetic draft (D-02, A1)', () => {
   assert.notEqual(withDraft.counts.live + withDraft.counts.seeds, withDraft.counts.entries);
 });
 
-test('seed entry on the real manifest carries explicit nulls (D-05, D-09)', () => {
+test('the promoted abstract theme is a live entry with real URLs (D-05, D-09)', () => {
   const out = buildCatalogue(realManifest, realComponentCount);
-  const seed = out.entries.find((e) => e.id === 'abstract_brutalist_ui');
-  assert.ok(seed, 'seed entry present');
-  assert.equal(seed.status, 'seed');
-  assert.deepEqual(seed.pages, []);
+  const entry = out.entries.find((e) => e.id === 'abstract_brutalist_ui');
+  assert.ok(entry, 'promoted entry present');
+  assert.equal(entry.status, 'live');
+  assert.deepEqual(entry.pages.map((p) => p.path), ['index.html']);
+  assert.equal(entry.url, 'abstract_brutalist_ui/index.html');
+  assert.equal(entry.previewUrl, 'index.html#/abstract_brutalist_ui/index.html');
+  assert.equal(entry.readme, 'abstract_brutalist_ui/README.md');
+  assert.equal(entry.themePage, 'abstract_brutalist_ui/variants.html');
   for (const key of ['url', 'previewUrl', 'readme', 'themePage']) {
-    assert.ok(Object.keys(seed).includes(key), `${key} key present`);
-    assert.equal(seed[key], null);
+    assert.ok(Object.keys(entry).includes(key), `${key} key present`);
+    assert.notEqual(entry[key], null);
   }
 });
 

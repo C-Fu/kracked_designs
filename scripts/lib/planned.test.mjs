@@ -476,20 +476,17 @@ test('no planned id is a manifest folder or an existing _ui folder on disk', asy
   }
 });
 
-test('plannedEntries returns the 17-item shelf with the seed exactly once', async () => {
+test('plannedEntries returns the 16-item shelf with no seed left after the promotion', async () => {
   const file = await loadPlanned(root);
   const items = plannedEntries(realManifest, file);
-  assert.equal(items.length, 17);
+  assert.equal(items.length, 16);
   const seeds = items.filter((item) => item.id === 'abstract_brutalist_ui');
-  assert.equal(seeds.length, 1);
-  assert.equal(seeds[0].status, 'Seeded');
+  assert.equal(seeds.length, 0, 'the promoted theme left the shelf');
   for (const item of items) {
-    if (item.id === 'abstract_brutalist_ui') continue;
     assert.equal(item.status, 'Planned', `${item.id} should be Planned`);
   }
   const sorted = [...items].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   assert.deepEqual(items.map((item) => item.id), sorted.map((item) => item.id));
-  assert.equal(items[items.length - 1].id, 'abstract_brutalist_ui');
 });
 
 test('PLAN-02 fires on exactly the folders liveThemeFolders(manifest) calls live', async () => {

@@ -3,10 +3,10 @@
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
     "themes": 22,
-    "components": 244,
-    "readmeEntries": 234,
-    "htmlHooks": 21,
-    "matched": 11,
+    "components": 251,
+    "readmeEntries": 241,
+    "htmlHooks": 28,
+    "matched": 18,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -182,17 +182,15 @@
         "ambiguous": 0
       },
       "abstract_brutalist_ui": {
-        "readmeEntries": 0,
-        "htmlHooks": 0,
-        "matched": 0,
+        "readmeEntries": 7,
+        "htmlHooks": 7,
+        "matched": 7,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
       }
     },
-    "cmpLessThemes": [
-      "abstract_brutalist_ui"
-    ],
+    "cmpLessThemes": [],
     "unmatchedHooks": [
       "yumeroom_ui#bedroom-header-bar",
       "yumeroom_ui#environment-controls-panel",
@@ -4668,6 +4666,160 @@
         {
           "kind": "readme",
           "file": "cyberpunk_light_ui/README.md"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-01",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // MASTHEAD"
+      },
+      "name": "Masthead",
+      "description": "Kicker row with the issue and date, the oversized Fraunces title, a standfirst paragraph and the teal edition block with the token table.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-02",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // CONTROL_BAR"
+      },
+      "name": "Control Bar",
+      "description": "The type-scale segmented control (S/M/L/XL), the set-variant group and the grid-overlay toggle. Every control is at least 44px, every toggle carries `aria-pressed`, and the polite live region announces each change.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-03",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // POSTER_STAGE"
+      },
+      "name": "Poster Stage",
+      "description": "The twelve-column poster: the display line, the lead tint block, the coral signal block, the ink structure block, the accent strip and the rotated caption. It hosts the optional grid overlay.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-04",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // TYPE_SPECIMEN"
+      },
+      "name": "Type Specimen",
+      "description": "The glyph row, the 400-versus-800 comparison, the size ladder rendered from the active variant's data, and the mono annotations.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-05",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // PALETTE_BLOCK"
+      },
+      "name": "Palette Block",
+      "description": "Six swatch buttons with hex labels; clicking one writes `--accent`, repainting the active variant ring and the poster's accent strip together.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-06",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // EDITORIAL_COLUMNS"
+      },
+      "name": "Editorial Columns",
+      "description": "Three short body columns and a pull quote, each capped at a 65ch measure.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "abstract_brutalist_ui#CMP-07",
+      "folder": "abstract_brutalist_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // COLOPHON_FOOTER"
+      },
+      "name": "Colophon Footer",
+      "description": "The issue line, the reference filename, the typeface credit and the monogram. The hooks on the page are exactly these seven `CMP-0N // NAME` values, and this list is parsed 1:1 against them.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "abstract_brutalist_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "abstract_brutalist_ui/index.html"
         }
       ]
     }

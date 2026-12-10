@@ -809,14 +809,15 @@
     {
       "id": "abstract_brutalist_ui",
       "folder": "abstract_brutalist_ui",
-      "title": "Abstract Brutalist (seed)",
-      "subtitle": "A planned theme seeded by a teal-and-coral abstract poster; the mockup itself is not built yet.",
-      "density": "enterprise",
+      "title": "Abstract Brutalist Editorial Poster",
+      "subtitle": "Editorial brutalist poster: oversized Fraunces type, teal-and-coral blocks and ink rules on warm paper.",
+      "density": "consumer",
       "tags": [
         "abstract",
         "brutalist",
-        "seed",
-        "planned"
+        "editorial",
+        "poster",
+        "light"
       ],
       "palette": [
         "#2DBDB0",
@@ -826,13 +827,20 @@
       ],
       "prompt": "Generate a one page html mockup for an abstract-brutalist interface, built from the teal-and-coral geometry of the seed poster, with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
-      "pages": [],
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Abstract Poster",
+          "variant": "default",
+          "default": true
+        }
+      ],
       "references": [
         "abstract_brutalist_ui/references/abstract-teal-poster.jpg"
       ],
       "order": 22,
-      "status": "seed",
-      "note": "Seed theme: holds the reference that will inform the mockup. The catalogue must not render a card for a seed."
+      "status": "live",
+      "note": "Promoted from seed in v2.3: the teal-and-coral poster reference became this editorial UI. Order 22 kept from the seed."
     }
   ]
 }

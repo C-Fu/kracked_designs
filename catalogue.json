@@ -3,10 +3,10 @@
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
     "entries": 22,
-    "live": 21,
-    "seeds": 1,
-    "pages": 25,
-    "componentCount": 244
+    "live": 22,
+    "seeds": 0,
+    "pages": 26,
+    "componentCount": 251
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -851,14 +851,15 @@
     {
       "id": "abstract_brutalist_ui",
       "folder": "abstract_brutalist_ui",
-      "title": "Abstract Brutalist (seed)",
-      "subtitle": "A planned theme seeded by a teal-and-coral abstract poster; the mockup itself is not built yet.",
-      "density": "enterprise",
+      "title": "Abstract Brutalist Editorial Poster",
+      "subtitle": "Editorial brutalist poster: oversized Fraunces type, teal-and-coral blocks and ink rules on warm paper.",
+      "density": "consumer",
       "tags": [
         "abstract",
         "brutalist",
-        "seed",
-        "planned"
+        "editorial",
+        "poster",
+        "light"
       ],
       "palette": [
         "#2DBDB0",
@@ -868,12 +869,21 @@
       ],
       "prompt": "Generate a one page html mockup for an abstract-brutalist interface, built from the teal-and-coral geometry of the seed poster, with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
-      "status": "seed",
-      "url": null,
-      "previewUrl": null,
-      "readme": null,
-      "themePage": null,
-      "pages": []
+      "status": "live",
+      "url": "abstract_brutalist_ui/index.html",
+      "previewUrl": "index.html#/abstract_brutalist_ui/index.html",
+      "readme": "abstract_brutalist_ui/README.md",
+      "themePage": "abstract_brutalist_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Abstract Poster",
+          "variant": "default",
+          "default": true,
+          "url": "abstract_brutalist_ui/index.html",
+          "previewUrl": "index.html#/abstract_brutalist_ui/index.html"
+        }
+      ]
     }
   ]
 }

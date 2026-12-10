@@ -100,8 +100,7 @@ test('the real tree is disjoint: no planned id is a manifest folder or an on-dis
   }
   const merged = plannedEntries(realManifest, realPlanned);
   const seeds = merged.filter((item) => item.id === 'abstract_brutalist_ui');
-  assert.equal(seeds.length, 1, 'the seed appears exactly once');
-  assert.equal(seeds[0].status, 'Seeded');
+  assert.equal(seeds.length, 0, 'the promoted theme no longer appears as a seed');
 });
 
 test('draining one row still validates and drops exactly that item from the merge', async () => {

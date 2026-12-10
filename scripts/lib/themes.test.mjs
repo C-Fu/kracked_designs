@@ -578,7 +578,7 @@ test('theme file coverage is exact against the real manifest', () => {
   const file = completeThemeFile(realManifest);
   assert.equal(validateThemeFile(file, realManifest), true);
   assert.equal(Object.keys(file.themes).length, liveThemeFolders(realManifest).length);
-  assert.ok(!('abstract_brutalist_ui' in file.themes));
+  assert.ok('abstract_brutalist_ui' in file.themes);
 });
 
 test('theme file coverage names missing and extra keys', () => {
@@ -591,19 +591,19 @@ test('theme file coverage names missing and extra keys', () => {
   );
 
   const extraFile = completeThemeFile(realManifest);
-  extraFile.themes.abstract_brutalist_ui = tokens();
+  extraFile.themes.ghost_ui = tokens();
   assert.throws(
     () => validateThemeFile(extraFile, realManifest),
     (err) =>
       err instanceof ThemeError &&
       err.code === 'theme-coverage' &&
-      err.message.includes('abstract_brutalist_ui'),
+      err.message.includes('ghost_ui'),
   );
 });
 
 test('defaultTheme must be a catalogue-visible theme', () => {
   const file = completeThemeFile(realManifest);
-  file.defaultTheme = 'abstract_brutalist_ui';
+  file.defaultTheme = 'ghost_ui';
   assert.throws(
     () => validateThemeFile(file, realManifest),
     (err) => err instanceof ThemeError && err.code === 'theme-default',
@@ -672,7 +672,7 @@ test('theme entries are manifest ordered and predicate exact', () => {
   const file = completeThemeFile(realManifest);
   const entries = themeEntries(realManifest, file);
   assert.equal(entries.length, liveThemeFolders(realManifest).length);
-  assert.ok(!entries.some((entry) => entry.key === 'abstract_brutalist_ui'));
+  assert.ok(entries.some((entry) => entry.key === 'abstract_brutalist_ui'));
   const expectedKeys = [...realManifest.mockups]
     .filter((entry) => entry.status !== 'seed' && entry.pages.length > 0)
     .sort((a, b) => a.order - b.order)

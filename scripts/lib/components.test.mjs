@@ -450,23 +450,23 @@ test('real corpus: frozen envelope counts, coverage lists, and spot-checked reco
   const index = buildComponentIndex(manifest, corpus);
 
   assert.deepEqual(index.counts, {
-    themes: 22, // KEEP: one milestone fact - 21 live + 1 seed folder
-    components: 244, // the one literal component milestone fact
-    readmeEntries: 234,
-    htmlHooks: 21,
-    matched: 11,
+    themes: 22, // KEEP: one milestone fact - 22 live folders after the Phase 41 promotion
+    components: 251, // the one literal component milestone fact
+    readmeEntries: 241,
+    htmlHooks: 28,
+    matched: 18,
     readmeOnly: 223,
     htmlOnly: 10,
     ambiguous: 0,
   });
-  assert.deepEqual(index.coverage.cmpLessThemes, ['abstract_brutalist_ui']);
+  assert.deepEqual(index.coverage.cmpLessThemes, []);
   assert.equal(index.coverage.unmatchedHooks.length, 10);
   assert.ok(index.coverage.unmatchedHooks.includes('yumeroom_ui#bedroom-header-bar'));
   assert.ok(index.coverage.unmatchedHooks.includes('wipeout_ui#COMP-07'));
   assert.deepEqual(index.coverage.themes.abstract_brutalist_ui, {
-    readmeEntries: 0,
-    htmlHooks: 0,
-    matched: 0,
+    readmeEntries: 7,
+    htmlHooks: 7,
+    matched: 7,
     readmeOnly: 0,
     htmlOnly: 0,
     ambiguous: 0,
@@ -563,14 +563,14 @@ test('renderer contract on the real index: structure, badges, links, CSS locks (
   assert.deepEqual(sectionIds, manifestOrder);
   assert.ok(html.includes(`<!-- ${GENERATED_MARK} from the theme READMEs and mockup hooks.`));
 
-  const seedTitle = manifest.mockups.find((e) => e.folder === 'abstract_brutalist_ui').title;
-  const seedSection = sectionSlice(html, 'abstract_brutalist_ui');
+  const abstractTitle = manifest.mockups.find((e) => e.folder === 'abstract_brutalist_ui').title;
+  const abstractSection = sectionSlice(html, 'abstract_brutalist_ui');
   assert.ok(
-    seedSection.includes(
-      `No components are indexed for ${seedTitle} (abstract_brutalist_ui/): no README CMP entries and no HTML hooks were found.`,
-    ),
+    !abstractSection.includes(`No components are indexed for ${abstractTitle}`),
+    'the promoted theme renders records, not the empty-state line',
   );
-  assert.ok(!chrome.includes('abstract_brutalist_ui/README.md'), 'seed has no README link and no template');
+  assert.ok(abstractSection.includes('7 README entries · 7 HTML hooks · 7 matched'), 'promoted coverage line');
+  assert.ok(chrome.includes('abstract_brutalist_ui/README.md'), 'promoted theme has a README link');
 
   assert.equal(countOf(sectionSlice(html, 'wipeout_ui'), '>html-only</span>'), 7);
 

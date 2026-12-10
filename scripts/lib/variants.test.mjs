@@ -64,7 +64,7 @@ const matchesOf = (haystack, re) => haystack.match(re) ?? [];
 /** The ten pre-migration token names: none may survive in a shipped stylesheet. */
 const LEGACY_NAMES = ['bg', 'panel', 'line', 'text', 'dim', 'accent', 'accent-2', 'radius', 'mono', 'sans'];
 
-test('real-manifest live set: every root artifact plus 21 variants in manifest order, seed none (D-10, D-11)', () => {
+test('real-manifest live set: every root artifact plus 22 variants in manifest order, seed none (D-10, D-11)', () => {
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
   const artifacts = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes);
   const expectedThemes = realManifest.mockups
@@ -82,7 +82,7 @@ test('real-manifest live set: every root artifact plus 21 variants in manifest o
     'upcoming.html',
     ...expectedThemes,
   ]);
-  assert.ok(!artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));
+  assert.ok(artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));
   for (const artifact of artifacts) {
     const out = artifact.render(realManifest);
     assert.equal(typeof out, 'string');
@@ -330,18 +330,18 @@ test('every link resolves from inside the folder to a real file (D-07)', async (
   }
 });
 
-test('registry names seed variants.html orphaned and live variants missing (D-11)', async () => {
+test('registry names orphaned variants.html and live variants missing (D-11)', async () => {
   const dir = await tempRoot();
   await write(dir, 'seed_ui/variants.html', '<p>x</p>\n');
   const artifacts = expectedArtifacts(realManifest, undefined, {}, realThemes);
   const findings = await checkArtifacts(dir, artifacts, realManifest);
   assert.ok(
     findings.some((f) => f.path === 'seed_ui/variants.html' && f.kind === 'orphaned'),
-    'seed variants file is orphaned',
+    'unregistered variants file is orphaned',
   );
   assert.ok(
-    findings.some((f) => f.path === 'abstract_brutalist_ui/variants.html' && f.kind === 'missing') === false,
-    'seed theme is never an expected (missing) artifact',
+    findings.some((f) => f.path === 'abstract_brutalist_ui/variants.html' && f.kind === 'missing') === true,
+    'the promoted theme is now an expected artifact, so it is named missing here',
   );
   assert.ok(
     findings.some((f) => f.path === 'gundam_ui/variants.html' && f.kind === 'missing'),
@@ -484,7 +484,7 @@ test('single-page themes render exactly one variants anchor with singular copy, 
   assert.ok(html.includes('href="#/demo_ui/index.html"') || html.includes('href="#/demo_ui"'));
 });
 
-test('real-manifest card and noscript variants hrefs set-equal the 21 generated targets, seed absent (CATL-20)', () => {
+test('real-manifest card and noscript variants hrefs set-equal the 22 generated targets, no seed left (CATL-20)', () => {
   const html = renderCatalogue(realManifest);
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
   const expectedVariants = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes)
@@ -508,10 +508,10 @@ test('real-manifest card and noscript variants hrefs set-equal the 21 generated 
   assert.equal(countOf(noscript, '>Variants</a>'), expectedVariants.length, 'one visible Variants link per live theme in noscript');
   assert.equal(matchesOf(noscript, /aria-label="Open [^"]* variants"/g).length, expectedVariants.length, 'theme-named aria-labels in noscript');
 
-  const seed = realManifest.mockups.find((e) => e.status === 'seed');
-  assert.ok(seed, 'real manifest has a seed entry');
-  assert.ok(!cardSlice.includes(`${seed.folder}/variants.html`), 'seed absent from card slice');
-  assert.ok(!noscript.includes(`${seed.folder}/variants.html`), 'seed absent from noscript slice');
+  const seeds = realManifest.mockups.filter((e) => e.status === 'seed');
+  assert.equal(seeds.length, 0, 'no seed entry survives the promotion');
+  assert.ok(cardSlice.includes('abstract_brutalist_ui/variants.html'), 'promoted theme in card slice');
+  assert.ok(noscript.includes('abstract_brutalist_ui/variants.html'), 'promoted theme in noscript slice');
   assert.ok(!html.includes('1 pages'));
 });
 
