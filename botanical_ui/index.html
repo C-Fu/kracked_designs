@@ -1292,7 +1292,12 @@
       const STAGE_LABEL = { cut: 'Cut', rooting: 'Rooting', potted: 'Potted' };
       function focusProp(id, action) {
         const el = document.querySelector('[data-prop-action="' + action + '"][data-cutting-id="' + id + '"]');
-        if (el) el.focus();
+        if (el && !el.disabled) {
+          el.focus();
+          return;
+        }
+        const fallback = document.querySelector('[data-prop-action="discard"][data-cutting-id="' + id + '"]');
+        if (fallback) fallback.focus();
       }
       function renderPropagation() {
         const list = $('propagation-list');
@@ -1663,6 +1668,17 @@
             state.discardId = null;
             renderPropagation();
             showToast('Cutting discarded.', false);
+            const next = cuttings[Math.min(index, cuttings.length - 1)];
+            if (next) {
+              focusProp(next.id, 'discard');
+            } else {
+              const list = $('propagation-list');
+              const section = list && list.closest('section');
+              if (section) {
+                section.tabIndex = -1;
+                section.focus();
+              }
+            }
           }
         });
         on($('nursery-list'), 'click', (event) => {
@@ -1670,8 +1686,11 @@
           if (!button || button.disabled) return;
           state.tray.add(button.dataset.trayId);
           renderNursery();
-          const next = document.querySelector('[data-tray-id="' + button.dataset.trayId + '"]');
-          if (next) next.focus();
+          const tray = $('tray-count');
+          if (tray) {
+            tray.tabIndex = -1;
+            tray.focus();
+          }
         });
         on($('add-plant'), 'click', () => {
           const preset = ADDABLE[state.addIndex];
