@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Control // Reactor Board</title>
+  <meta name="description" content="A warm beige nuclear reactor control cabinet: core map with control rods, needle power gauge, annunciator lamp matrix, two-step SCRAM, radiation monitor, synoptic mimic and strip-chart trends in graphite ink. A simulated instrument design study." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Archivo Narrow"', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            cabinet: '#E8E2D2',
+            bezel: '#F4EFE3',
+            graphite: '#1E211D',
+            safe: '#1F6B2E',
+            caution: '#B45309',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kd-background: #E8E2D2;
+      --kd-surface: #F4EFE3;
+      --kd-border: #7F735C;
+      --kd-text: #1E211D;
+      --kd-text-muted: #4E5348;
+      --kd-accent: #1F6B2E;
+      --kd-accent-alt: #B45309;
+      --kd-radius: 6px;
+      --kd-font-sans: 'Archivo Narrow', 'Segoe UI', sans-serif;
+      --kd-font-mono: 'JetBrains Mono', Consolas, monospace;
+      --lamp-alarm: #B91C1C;
+      --lamp-caution: #D97706;
+      --lamp-ink: #FFFFFF;
+      --paper: #EFE9DA;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 12px;
+      line-height: 1.3;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.5), transparent 55%),
+        radial-gradient(ellipse at 90% 100%, rgba(127, 115, 92, 0.18), transparent 60%),
+        var(--kd-background);
+    }
+    h1, h2, h3, p, dl, dd, dt, ol, ul, li { margin: 0; padding: 0; }
+    h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }
+    h2 { font-size: 16px; }
+    ol, ul { list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--kd-accent-alt);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 60;
+      padding: 6px 10px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-size: 12px;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .engraved {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--kd-text-muted);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .data {
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .display {
+      font-family: var(--kd-font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .shell { padding: 20px 24px; } }
+
+    .panel {
+      position: relative;
+      min-width: 0;
+      padding: 12px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.7),
+        inset -1px -1px 0 rgba(30, 33, 29, 0.2),
+        0 1px 2px rgba(30, 33, 29, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      pointer-events: none;
+      border-radius: 4px;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(127, 115, 92, 0.9) 1px, transparent 1.7px),
+        radial-gradient(circle at 100% 0, rgba(127, 115, 92, 0.9) 1px, transparent 1.7px),
+        radial-gradient(circle at 0 100%, rgba(127, 115, 92, 0.9) 1px, transparent 1.7px),
+        radial-gradient(circle at 100% 100%, rgba(127, 115, 92, 0.9) 1px, transparent 1.7px);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(127, 115, 92, 0.45);
+    }
+    .placard-title {
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .panel-hint {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+
+    /* ── Board grid: visual order decoupled from hook order ────── */
+    .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      grid-template-areas:
+        "rods"
+        "core"
+        "gauge"
+        "annun"
+        "rad"
+        "cool"
+        "turbine"
+        "synoptic"
+        "scram"
+        "strip";
+    }
+    .area-rods { grid-area: rods; }
+    .area-core { grid-area: core; }
+    .area-gauge { grid-area: gauge; }
+    .area-annun { grid-area: annun; }
+    .area-rad { grid-area: rad; }
+    .area-cool { grid-area: cool; }
+    .area-turbine { grid-area: turbine; }
+    .area-synoptic { grid-area: synoptic; }
+    .area-scram { grid-area: scram; }
+    .area-strip { grid-area: strip; }
+    @media (min-width: 640px) {
+      .board {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+          "rods rods"
+          "core gauge"
+          "annun rad"
+          "cool turbine"
+          "synoptic synoptic"
+          "scram scram"
+          "strip strip";
+      }
+    }
+    @media (min-width: 900px) {
+      .board {
+        grid-template-columns: 260px minmax(0, 1fr);
+        grid-template-areas:
+          "rods core"
+          "rods gauge"
+          "cool annun"
+          "rad annun"
+          "turbine turbine"
+          "synoptic synoptic"
+          "scram scram"
+          "strip strip";
+      }
+    }
+    @media (min-width: 1100px) {
+      .board {
+        grid-template-columns: 250px minmax(0, 1fr) 300px;
+        grid-template-areas:
+          "rods core annun"
+          "rods gauge annun"
+          "cool gauge rad"
+          "synoptic synoptic turbine"
+          "scram scram strip";
+      }
+    }
+
+    /* ── Placard ──────────────────────────────────────────────── */
+    .placard { gap: 10px; }
+    .placard-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+    }
+    .placard-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .placard-readouts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    .placard-power { display: flex; align-items: baseline; gap: 6px; }
+    .state-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .state-ok { background: var(--kd-accent); color: var(--kd-background); }
+    .state-caution, .state-armed { background: var(--lamp-caution); color: var(--kd-text); }
+    .state-alarm, .state-scram { background: var(--lamp-alarm); color: var(--lamp-ink); }
+    .scram-lamp {
+      padding: 3px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      background: var(--kd-surface);
+      color: var(--kd-text-muted);
+    }
+    .scram-lamp[data-lit="true"] {
+      background: var(--lamp-alarm);
+      border-color: var(--lamp-alarm);
+      color: var(--lamp-ink);
+    }
+    @media (max-width: 639px) {
+      .placard-row { align-items: flex-start; }
+      .placard-readouts { gap: 6px 12px; }
+    }
+
+    /* ── Core map ─────────────────────────────────────────────── */
+    .core-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .core-cell {
+      position: relative;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      background: var(--kd-background);
+      border: 1px dotted var(--kd-border);
+      border-radius: 2px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+    .core-cell .core-label {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      line-height: 1;
+      padding: 1px 2px;
+      color: var(--kd-text-muted);
+    }
+    .core-cell.heat-mid { border: 1px dashed var(--kd-accent-alt); }
+    .core-cell.heat-high {
+      border: 2px solid var(--kd-accent-alt);
+      background: rgba(180, 83, 9, 0.1);
+    }
+    .core-cell.heat-high .core-label { color: var(--kd-text); font-weight: 700; }
+    .core-cell.rod-cell::after {
+      content: "";
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--kd-text);
+    }
+    .core-detail { min-height: 16px; color: var(--kd-text-muted); }
+    .core-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--kd-text-muted);
+    }
+    .heat-swatch { display: inline-block; width: 10px; height: 10px; background: var(--kd-background); }
+    .heat-swatch.heat-low { border: 1px dotted var(--kd-border); }
+    .heat-swatch.heat-mid { border: 1px dashed var(--kd-accent-alt); }
+    .heat-swatch.heat-high { border: 2px solid var(--kd-accent-alt); background: rgba(180, 83, 9, 0.1); }
+    @media (max-width: 639px) {
+      .core-cell .core-label { display: none; }
+    }
+
+    /* ── Gauge ────────────────────────────────────────────────── */
+    .gauge { display: block; width: 100%; max-height: 170px; }
+    .gauge-arc { fill: none; stroke: var(--kd-border); stroke-width: 1.5; }
+    .gauge-ticks line { stroke: var(--kd-text-muted); stroke-width: 1; }
+    .gauge-ticks text {
+      fill: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+    }
+    .needle {
+      transform-box: view-box;
+      transform-origin: 120px 120px;
+      transition: transform 400ms ease;
+    }
+    .needle line { stroke: var(--kd-accent); stroke-width: 3; stroke-linecap: round; }
+    .needle circle { fill: var(--kd-text); }
+    @media (prefers-reduced-motion: reduce) {
+      .needle { transition: none; }
+    }
+    .range-group { display: inline-flex; gap: 4px; }
+    .range-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .range-btn[aria-pressed="true"] {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 700;
+    }
+    .gauge-readout { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+
+    /* ── Rods ─────────────────────────────────────────────────── */
+    .rod-list { display: flex; flex-direction: column; gap: 10px; }
+    .rod-bank {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid rgba(127, 115, 92, 0.4);
+      border-radius: 4px;
+      background: rgba(232, 226, 210, 0.5);
+    }
+    .rod-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .rod-btns { display: flex; gap: 6px; }
+    .btn-mini {
+      min-height: 32px;
+      padding: 4px 9px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .btn-mini:hover:not(:disabled) { border-color: var(--kd-text); }
+    .btn-mini:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-mini[aria-pressed="true"] {
+      background: var(--kd-text);
+      border-color: var(--kd-text);
+      color: var(--kd-surface);
+    }
+    .interlock {
+      padding: 6px 8px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: 3px;
+      background: rgba(180, 83, 9, 0.12);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      color: var(--kd-text);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 26px;
+      margin-top: -10px;
+      background: var(--kd-surface);
+      border: 2px solid var(--kd-text);
+      border-radius: 3px;
+      box-shadow: inset 0 -2px 0 rgba(30, 33, 29, 0.25);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      background: var(--kd-background);
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 26px;
+      background: var(--kd-surface);
+      border: 2px solid var(--kd-text);
+      border-radius: 3px;
+    }
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (max-width: 640px) {
+      input[type="range"]::-webkit-slider-thumb { width: 30px; height: 44px; margin-top: -19px; }
+      input[type="range"]::-moz-range-thumb { width: 30px; height: 44px; }
+    }
+    @media (max-width: 899px) {
+      .rod-list { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+      .rod-bank { min-width: 220px; flex: none; }
+    }
+
+    /* ── Readouts (coolant / turbine) ─────────────────────────── */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 6px 10px;
+    }
+    .readout { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .readout dd {
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .readout dd.warn {
+      padding: 0 3px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: 2px;
+      background: rgba(217, 119, 6, 0.22);
+    }
+    .bar {
+      height: 6px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--kd-background);
+      overflow: hidden;
+    }
+    .bar-fill { display: block; height: 100%; width: 0; background: var(--kd-accent); }
+
+    /* ── SCRAM ────────────────────────────────────────────────── */
+    .scram-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .btn-arm {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--kd-text);
+      border-radius: 4px;
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .btn-arm.armed {
+      background: var(--lamp-caution);
+      border-color: var(--kd-accent-alt);
+      color: var(--kd-text);
+    }
+    .btn-arm.tripped {
+      background: var(--lamp-alarm);
+      border-color: var(--lamp-alarm);
+      color: var(--lamp-ink);
+    }
+    .scram-state {
+      padding: 6px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: rgba(232, 226, 210, 0.6);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .scram-state[data-trip="true"] {
+      border-color: var(--lamp-alarm);
+      background: rgba(185, 28, 28, 0.12);
+    }
+    @media (max-width: 639px) {
+      .btn-arm { width: 100%; }
+      .scram-body { flex-direction: column; align-items: stretch; }
+    }
+
+    /* ── Annunciator ──────────────────────────────────────────── */
+    .annun-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lamp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (max-width: 639px) {
+      .lamp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .lamp {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--kd-surface);
+      color: var(--kd-text-muted);
+      text-align: center;
+    }
+    .lamp-name { font-size: 10px; letter-spacing: 0.04em; line-height: 1.1; }
+    .lamp-state { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.04em; }
+    .lamp[data-lit="true"][data-severity="alarm"] {
+      background: var(--lamp-alarm);
+      border-color: var(--lamp-alarm);
+      color: var(--lamp-ink);
+    }
+    .lamp[data-lit="true"][data-severity="caution"] {
+      background: var(--lamp-caution);
+      border-color: var(--kd-accent-alt);
+      color: var(--kd-text);
+    }
+    .lamp[data-acked="true"] {
+      background: rgba(127, 115, 92, 0.16);
+      color: var(--kd-text-muted);
+    }
+    .annun-empty {
+      padding: 10px 8px;
+      border: 1px dashed var(--kd-border);
+      border-radius: 4px;
+      text-align: center;
+    }
+    .annun-empty .empty-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--kd-accent);
+    }
+    .annun-empty p { font-size: 12px; color: var(--kd-text-muted); }
+    .event-log {
+      max-height: 90px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(127, 115, 92, 0.5);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      color: var(--kd-text-muted);
+    }
+
+    /* ── Radiation ───────────���───────────────────────────────── */
+    .rad-display { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .spark {
+      display: block;
+      width: 100%;
+      height: 44px;
+      border: 1px solid rgba(127, 115, 92, 0.45);
+      border-radius: 3px;
+      background: rgba(232, 226, 210, 0.5);
+    }
+    .spark polyline { fill: none; stroke: var(--kd-accent); stroke-width: 1.5; }
+    .rad-status[data-level="ELEVATED"], .rad-status[data-level="HIGH"] {
+      padding: 0 3px;
+      border: 1px solid var(--kd-accent-alt);
+      border-radius: 2px;
+      background: rgba(217, 119, 6, 0.22);
+    }
+
+    /* ── Synoptic ────────────────────────────────────────────── */
+    .synoptic { display: block; width: 100%; max-height: 190px; }
+    .pipe { fill: none; stroke: var(--kd-accent); stroke-width: 3; }
+    .pipe.leg-closed { stroke: var(--kd-border); stroke-dasharray: 6 5; }
+    .flow-arrow { fill: var(--kd-accent); }
+    .pump-body { fill: var(--kd-surface); stroke: var(--kd-text); stroke-width: 1.5; }
+    .pump-dot { fill: var(--kd-border); }
+    .pump-dot.pump-on { fill: var(--kd-accent); }
+    .valve-mark path { fill: var(--kd-accent); stroke: var(--kd-text); stroke-width: 1; }
+    .valve-mark.valve-closed path { fill: var(--kd-border); }
+    .syn-label {
+      fill: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+    }
+    .syn-block { fill: var(--kd-background); stroke: var(--kd-border); stroke-width: 1.5; }
+    .valve-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .valve-btn {
+      min-height: 36px;
+      padding: 4px 9px;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .valve-btn[aria-pressed="true"] { border-color: var(--kd-accent); }
+    .valve-btn[aria-pressed="false"] {
+      border-color: var(--kd-accent-alt);
+      background: rgba(180, 83, 9, 0.14);
+    }
+
+    /* ── Strip chart ─────────────────────────────────────────── */
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+    }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--kd-text-muted);
+    }
+    .legend-mark { display: inline-block; width: 7px; height: 7px; background: var(--kd-accent); }
+    .legend-mark.press { border-radius: 50%; background: var(--kd-text); }
+    .legend-mark.flux { background: var(--kd-accent-alt); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+    .chart-window {
+      height: 168px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 1px solid var(--kd-border);
+      border-radius: 3px;
+      background: var(--paper);
+    }
+    .chart-paper {
+      min-width: 420px;
+      height: 100%;
+      background-image:
+        repeating-linear-gradient(to right, rgba(127, 115, 92, 0.15) 0 1px, transparent 1px 10px),
+        repeating-linear-gradient(to bottom, rgba(127, 115, 92, 0.15) 0 1px, transparent 1px 10px);
+    }
+    .chart-row { position: relative; height: 10px; border-bottom: 1px solid rgba(127, 115, 92, 0.08); }
+    .chart-mark { position: absolute; width: 6px; height: 3px; }
+    .trace-temp { top: 1px; background: var(--kd-accent); }
+    .trace-press { top: 4px; border-radius: 50%; background: var(--kd-text); }
+    .trace-flux { top: 7px; background: var(--kd-accent-alt); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    .foot-note { text-align: center; padding: 4px 0 16px; }
+  </style>
+</head>
+<body>
+  <a href="#main-board" class="skip-link">SKIP TO INSTRUMENT BOARD</a>
+
+  <div class="shell">
+
+    <!-- ═══ CMP-01 PLANT_PLACARD ═════════════════════════════════ -->
+    <header class="panel placard" data-component="CMP-01 // PLANT_PLACARD" aria-label="Plant placard">
+      <div class="placard-row">
+        <div class="placard-name">
+          <p class="engraved">KRACKED NUCLEAR GENERATING STATION // UNIT 1 // SIMULATED DESIGN STUDY</p>
+          <h1>Reactor Control Room</h1>
+        </div>
+        <div class="placard-readouts">
+          <div class="placard-power">
+            <span class="engraved">POWER</span>
+            <span class="display" id="plantPower">64%</span>
+          </div>
+          <div class="placard-power">
+            <span class="engraved">STATE</span>
+            <span class="state-chip state-ok" id="plantState">NORMAL</span>
+          </div>
+          <span class="scram-lamp" id="scramLamp" data-lit="false">SCRAM</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-board" class="board">
+
+      <!-- ═══ CMP-02 REACTOR_CORE_MAP ═════════════════════════════ -->
+      <section class="panel area-core" data-component="CMP-02 // REACTOR_CORE_MAP" aria-label="Reactor core map">
+        <div class="panel-head">
+          <h2 class="placard-title">Reactor Core</h2>
+          <span class="panel-hint">8 × 6 ASSEMBLIES</span>
+        </div>
+        <div id="coreGrid" class="core-grid" role="group" aria-label="Fuel assemblies; each cell reports its local power"></div>
+        <p id="coreDetail" class="data core-detail">FOCUS AN ASSEMBLY FOR DETAIL</p>
+        <div class="core-legend">
+          <span class="engraved">HOT SPOT</span>
+          <span class="legend-item"><i class="heat-swatch heat-low" aria-hidden="true"></i>LOW</span>
+          <span class="legend-item"><i class="heat-swatch heat-mid" aria-hidden="true"></i>MED</span>
+          <span class="legend-item"><i class="heat-swatch heat-high" aria-hidden="true"></i>HIGH</span>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-03 POWER_OUTPUT_GAUGE ═══════════════════════════ -->
+      <section class="panel area-gauge" data-component="CMP-03 // POWER_OUTPUT_GAUGE" aria-label="Power output gauge">
+        <div class="panel-head">
+          <h2 class="placard-title">Power Output</h2>
+          <div class="range-group" role="group" aria-label="Gauge range">
+            <button type="button" class="range-btn" data-range="100" aria-pressed="true">100%</button>
+            <button type="button" class="range-btn" data-range="125" aria-pressed="false">125%</button>
+          </div>
+        </div>
+        <svg id="gaugeSvg" class="gauge" viewBox="0 0 240 150" role="img" aria-label="Power output needle gauge">
+          <path class="gauge-arc" d="M30 120 A90 90 0 0 1 210 120" />
+          <g id="gaugeTicks" class="gauge-ticks"></g>
+          <g id="gaugeNeedle" class="needle">
+            <line x1="120" y1="120" x2="120" y2="48" />
+            <circle cx="120" cy="120" r="5" />
+          </g>
+        </svg>
+        <div class="gauge-readout">
+          <p class="display" id="gaugeValue">64%</p>
+          <p class="data" id="gaugeMw">589 MW // SCALE 100%</p>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-04 CONTROL_ROD_BANKS ════════════════════════════ -->
+      <section class="panel area-rods" data-component="CMP-04 // CONTROL_ROD_BANKS" aria-label="Control rod banks">
+        <div class="panel-head">
+          <h2 class="placard-title">Control Rods</h2>
+          <span class="panel-hint">DEPTH % INSERTED</span>
+        </div>
+        <div class="rod-list">
+          <div class="rod-bank">
+            <div class="rod-row">
+              <span class="engraved">BANK A</span>
+              <span class="data" id="rodAValue">35%</span>
+              <span class="engraved">WORTH 40</span>
+            </div>
+            <input type="range" id="rodA" min="0" max="100" step="5" value="35" aria-label="Rod bank A depth" aria-valuetext="Rod bank A depth 35 percent" />
+            <div class="rod-btns">
+              <button type="button" id="rodAOut" class="btn-mini">WITHDRAW</button>
+              <button type="button" id="rodAIn" class="btn-mini">INSERT</button>
+            </div>
+          </div>
+          <div class="rod-bank">
+            <div class="rod-row">
+              <span class="engraved">BANK B</span>
+              <span class="data" id="rodBValue">45%</span>
+              <span class="engraved">WORTH 35</span>
+            </div>
+            <input type="range" id="rodB" min="0" max="100" step="5" value="45" aria-label="Rod bank B depth" aria-valuetext="Rod bank B depth 45 percent" />
+            <div class="rod-btns">
+              <button type="button" id="rodBOut" class="btn-mini">WITHDRAW</button>
+              <button type="button" id="rodBIn" class="btn-mini">INSERT</button>
+            </div>
+          </div>
+          <div class="rod-bank">
+            <div class="rod-row">
+              <span class="engraved">BANK C</span>
+              <span class="data" id="rodCValue">60%</span>
+              <span class="engraved">WORTH 25</span>
+            </div>
+            <input type="range" id="rodC" min="0" max="100" step="5" value="60" aria-label="Rod bank C depth" aria-valuetext="Rod bank C depth 60 percent" />
+            <div class="rod-btns">
+              <button type="button" id="rodCOut" class="btn-mini">WITHDRAW</button>
+              <button type="button" id="rodCIn" class="btn-mini">INSERT</button>
+            </div>
+          </div>
+        </div>
+        <p id="interlockMsg" class="interlock" role="status" hidden></p>
+      </section>
+
+      <!-- ═══ CMP-05 PRIMARY_COOLANT_LOOP ═════════════════════════ -->
+      <section class="panel area-cool" data-component="CMP-05 // PRIMARY_COOLANT_LOOP" aria-label="Primary coolant loop">
+        <div class="panel-head">
+          <h2 class="placard-title">Primary Coolant</h2>
+          <span class="panel-hint">LOOPS A / B</span>
+        </div>
+        <dl class="readout-grid">
+          <div class="readout">
+            <dt class="engraved">TEMPERATURE</dt>
+            <dd class="data" id="coolTemp">200 °C</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">PRESSURE</dt>
+            <dd class="data" id="coolPress">135 bar</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">FLOW LOOP A</dt>
+            <dd class="data" id="flowA">100%</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">FLOW LOOP B</dt>
+            <dd class="data" id="flowB">0%</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">PUMP A</dt>
+            <dd class="data" id="pumpAState">RUN</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">PUMP B</dt>
+            <dd class="data" id="pumpBState">STOP</dd>
+          </div>
+        </dl>
+        <div class="bar" aria-hidden="true"><span class="bar-fill" id="tempBar"></span></div>
+      </section>
+
+      <!-- ═══ CMP-06 TURBINE_GENERATOR ════════════════════════════ -->
+      <section class="panel area-turbine" data-component="CMP-06 // TURBINE_GENERATOR" aria-label="Turbine generator">
+        <div class="panel-head">
+          <h2 class="placard-title">Turbine Generator</h2>
+          <span class="panel-hint">3000 RPM SYNC</span>
+        </div>
+        <dl class="readout-grid">
+          <div class="readout">
+            <dt class="engraved">SPEED</dt>
+            <dd class="data" id="turbRpm">1920 RPM</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">OUTPUT</dt>
+            <dd class="data" id="turbMw">589 MW</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">SYNC LAMP</dt>
+            <dd class="data" id="turbSync">OUT OF SYNC</dd>
+          </div>
+          <div class="readout">
+            <dt class="engraved">BREAKER</dt>
+            <dd class="data" id="turbBreaker">CLOSED</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ═══ CMP-07 SCRAM_PANEL ══════════════════════════════════ -->
+      <section class="panel area-scram" data-component="CMP-07 // SCRAM_PANEL" aria-label="SCRAM panel">
+        <div class="panel-head">
+          <h2 class="placard-title">SCRAM</h2>
+          <span class="panel-hint">SIMULATED // NO REAL FUNCTION</span>
+        </div>
+        <div class="scram-body">
+          <button type="button" id="armBtn" class="btn-arm" aria-pressed="false">ARM SCRAM</button>
+          <span id="scramCount" class="data" aria-live="polite"></span>
+        </div>
+        <p id="scramState" class="scram-state" role="alert" data-trip="false">REACTOR NORMAL // SCRAM NOT ARMED</p>
+        <p class="engraved">SCRAM: arm then confirm within 5 s. All rods drop and power is cut.</p>
+      </section>
+
+      <!-- ═══ CMP-08 ANNUNCIATOR_MATRIX ═══════════════════════════ -->
+      <section class="panel area-annun" data-component="CMP-08 // ANNUNCIATOR_MATRIX" aria-label="Annunciator matrix">
+        <div class="panel-head">
+          <h2 class="placard-title">Annunciators</h2>
+          <span class="panel-hint">LAMP BANK</span>
+        </div>
+        <div class="annun-actions">
+          <button type="button" id="ackAll" class="btn-mini">ACK ALL</button>
+          <button type="button" id="resetAlarms" class="btn-mini">RESET</button>
+          <button type="button" id="lampTest" class="btn-mini">LAMP TEST</button>
+        </div>
+        <div class="lamp-grid" id="lampGrid">
+          <button type="button" class="lamp" data-lamp="high-power" data-severity="alarm" aria-pressed="false">
+            <span class="lamp-name">HIGH POWER</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="coolant-hot" data-severity="alarm" aria-pressed="false">
+            <span class="lamp-name">COOLANT HOT</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="press-low" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">PRESS LOW</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="flow-low" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">FLOW LOW</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="rod-block" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">ROD BLOCK</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="radiation" data-severity="alarm" aria-pressed="false">
+            <span class="lamp-name">RADIATION</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="scram" data-severity="alarm" aria-pressed="false">
+            <span class="lamp-name">SCRAM</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="turbine" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">TURBINE</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="gen-fault" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">GEN FAULT</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="pump-a" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">PUMP A</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="pump-b" data-severity="caution" aria-pressed="false">
+            <span class="lamp-name">PUMP B</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+          <button type="button" class="lamp" data-lamp="grid-loss" data-severity="alarm" aria-pressed="false">
+            <span class="lamp-name">GRID LOSS</span>
+            <span class="lamp-state">NORMAL</span>
+          </button>
+        </div>
+        <div class="annun-empty" id="annunEmpty">
+          <p class="empty-title">NO ACTIVE ANNUNCIATORS</p>
+          <p>All channels normal. Lamp test is available in the matrix header.</p>
+        </div>
+        <ol class="event-log" id="eventLog" role="log" aria-label="Annunciator event log"></ol>
+      </section>
+
+      <!-- ═══ CMP-09 RADIATION_MONITOR ════════════════════════════ -->
+      <section class="panel area-rad" data-component="CMP-09 // RADIATION_MONITOR" aria-label="Radiation monitor">
+        <div class="panel-head">
+          <h2 class="placard-title">Radiation</h2>
+          <span class="panel-hint">AREA MONITOR</span>
+        </div>
+        <div class="rad-display">
+          <span class="display" id="radValue">1.35</span>
+          <span class="engraved">µSv/h DOSE RATE</span>
+        </div>
+        <svg id="radTrend" class="spark" viewBox="0 0 120 40" role="img" aria-label="Radiation trend over recent samples">
+          <polyline id="radLine" points="" />
+        </svg>
+        <p class="data rad-status" id="radStatus" data-level="NORMAL">AREA STATUS // NORMAL</p>
+      </section>
+
+      <!-- ═══ CMP-10 SYNOPTIC_MIMIC ═══════════════════════════════ -->
+      <section class="panel area-synoptic" data-component="CMP-10 // SYNOPTIC_MIMIC" aria-label="Synoptic mimic">
+        <div class="panel-head">
+          <h2 class="placard-title">Synoptic Mimic</h2>
+          <span class="panel-hint">PRIMARY LOOP // VALVES &amp; PUMPS</span>
+        </div>
+        <svg class="synoptic" viewBox="0 0 400 170" role="img" aria-label="Primary loop schematic: core, turbine, three valves and two pumps">
+          <rect class="syn-block" x="14" y="45" width="70" height="62" rx="3" />
+          <text class="syn-label" x="49" y="80" text-anchor="middle">CORE</text>
+          <rect class="syn-block" x="316" y="45" width="70" height="62" rx="3" />
+          <text class="syn-label" x="351" y="80" text-anchor="middle">TURB</text>
+          <path class="pipe" data-leg="v1" d="M84 62 H316" />
+          <path class="pipe" data-leg="v2" d="M316 100 H84" />
+          <path class="pipe" data-leg="v3" d="M230 100 V140 H120 V100" />
+          <path class="flow-arrow" d="M126 57 L134 62 L126 67 Z" />
+          <path class="flow-arrow" d="M126 95 L118 100 L126 105 Z" />
+          <g class="valve-mark" data-valve-mark="v1" transform="translate(180 62)">
+            <path d="M-9 -6 L0 0 L-9 6 Z" />
+            <path d="M9 -6 L0 0 L9 6 Z" />
+          </g>
+          <g class="valve-mark" data-valve-mark="v2" transform="translate(180 100)">
+            <path d="M-9 -6 L0 0 L-9 6 Z" />
+            <path d="M9 -6 L0 0 L9 6 Z" />
+          </g>
+          <g class="valve-mark valve-closed" data-valve-mark="v3" transform="translate(160 140)">
+            <path d="M-9 -6 L0 0 L-9 6 Z" />
+            <path d="M9 -6 L0 0 L9 6 Z" />
+          </g>
+          <g class="pump" transform="translate(250 100)">
+            <circle class="pump-body" r="10" />
+            <circle id="pumpADot" class="pump-dot pump-on" r="4" />
+            <text class="syn-label" y="22" text-anchor="middle">P-A</text>
+          </g>
+          <g class="pump" transform="translate(205 140)">
+            <circle class="pump-body" r="10" />
+            <circle id="pumpBDot" class="pump-dot" r="4" />
+            <text class="syn-label" y="22" text-anchor="middle">P-B</text>
+          </g>
+          <text class="syn-label" x="230" y="54">HOT LEG</text>
+          <text class="syn-label" x="230" y="114">COLD LEG</text>
+        </svg>
+        <div class="valve-row">
+          <button type="button" class="valve-btn" data-valve="v1" aria-pressed="true">V-1 OPEN</button>
+          <button type="button" class="valve-btn" data-valve="v2" aria-pressed="true">V-2 OPEN</button>
+          <button type="button" class="valve-btn" data-valve="v3" aria-pressed="false">V-3 CLOSED</button>
+        </div>
+      </section>
+
+      <!-- ═══ CMP-11 STRIP_CHART_RECORDER ═════════════════════════ -->
+      <section class="panel area-strip" data-component="CMP-11 // STRIP_CHART_RECORDER" aria-label="Strip chart recorder">
+        <div class="panel-head">
+          <h2 class="placard-title">Strip Chart</h2>
+          <span class="panel-hint">TEMP / PRESS / FLUX</span>
+        </div>
+        <div class="chart-toolbar">
+          <div class="chart-legend">
+            <span class="legend-item"><i class="legend-mark" aria-hidden="true"></i>TEMP</span>
+            <span class="legend-item"><i class="legend-mark press" aria-hidden="true"></i>PRESS</span>
+            <span class="legend-item"><i class="legend-mark flux" aria-hidden="true"></i>FLUX</span>
+          </div>
+          <button type="button" id="chartToggle" class="btn-mini" aria-pressed="false">PAUSE</button>
+        </div>
+        <div class="chart-window" id="chartWindow">
+          <div class="chart-paper" id="chartPaper"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="foot-note engraved" role="contentinfo">
+      SIMULATED INSTRUMENT STUDY // fictional readings, no operational guidance // kracked_designs
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      const reduceMotion = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : { matches: false };
+
+      const ROD_WORTH = { A: 40, B: 35, C: 25 };
+      const CORE_COLS = 8;
+      const CORE_ROWS = 6;
+      const ROD_COLUMNS = { A: 1, B: 4, C: 6 };
+
+      const LAMPS = [
+        { id: 'high-power', severity: 'alarm' },
+        { id: 'coolant-hot', severity: 'alarm' },
+        { id: 'press-low', severity: 'caution' },
+        { id: 'flow-low', severity: 'caution' },
+        { id: 'rod-block', severity: 'caution' },
+        { id: 'radiation', severity: 'alarm' },
+        { id: 'scram', severity: 'alarm' },
+        { id: 'turbine', severity: 'caution' },
+        { id: 'gen-fault', severity: 'caution' },
+        { id: 'pump-a', severity: 'caution' },
+        { id: 'pump-b', severity: 'caution' },
+        { id: 'grid-loss', severity: 'alarm' },
+      ];
+
+      const state = {
+        rods: { A: 35, B: 45, C: 60 },
+        range: 100,
+        scramArmed: false,
+        scrammed: false,
+        valves: { v1: true, v2: true, v3: false },
+        chartPaused: Boolean(reduceMotion.matches),
+        lampTestUntil: 0,
+        radiationHistory: [],
+      };
+
+      const lampState = {};
+      for (const lamp of LAMPS) lampState[lamp.id] = { active: false, acked: false };
+
+      let interlockMessage = '';
+      let scramTimer = null;
+      let scramTick = null;
+      let scramDeadline = 0;
+      let lampTestTimer = null;
+
+      // ── Event log ─────────────────────────────────────────────
+      function logEvent(message) {
+        const log = $('eventLog');
+        if (!log) return;
+        const item = document.createElement('li');
+        const now = new Date();
+        item.textContent = `[${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}] ${message}`;
+        log.prepend(item);
+        while (log.children.length > 6) log.lastElementChild.remove();
+      }
+
+      // ── Reactor mini-model (deterministic, clamped, fictional) ─
+      function currentModel() {
+        const inserted =
+          (state.rods.A * ROD_WORTH.A + state.rods.B * ROD_WORTH.B + state.rods.C * ROD_WORTH.C) / 100;
+        const reactivity = Math.max(0, 100 - inserted);
+        const power = state.scrammed ? 0 : Math.min(100, Math.round(reactivity * 1.15));
+        const valveOpen = state.valves.v1;
+        const temp = Math.round(40 + power * 2.5 + (valveOpen ? 0 : 40));
+        const pressure = Math.round((100 + power * 0.55) * (valveOpen ? 1 : 0.78));
+        const dose = Math.round((0.2 + power * 0.018 + (valveOpen ? 0 : 0.5)) * 100) / 100;
+        const rpm = power * 30;
+        const mw = Math.round(power * 9.2);
+        const flowA = valveOpen && state.valves.v2 ? 100 : 0;
+        const flowB = valveOpen && state.valves.v3 ? 100 : 0;
+        return { inserted, reactivity, power, temp, pressure, dose, rpm, mw, flowA, flowB };
+      }
+
+      function conditionsFor(model) {
+        return {
+          'high-power': model.power >= 90,
+          'coolant-hot': model.temp >= 280,
+          'press-low': model.pressure <= 105,
+          'flow-low': !state.valves.v1,
+          'rod-block': interlockMessage !== '',
+          radiation: model.dose >= 1.6,
+          scram: state.scrammed,
+          turbine: model.rpm >= 2900,
+          'gen-fault': model.power >= 80 && !state.valves.v3,
+          'pump-a': !state.valves.v2,
+          'pump-b': !state.valves.v3,
+          'grid-loss': false,
+        };
+      }
+
+      // ── Placard ──────────────────────────────────────────────
+      function renderPlacard(model) {
+        const chip = $('plantState');
+        if (chip) {
+          let label = 'NORMAL';
+          let cls = 'state-ok';
+          if (state.scrammed) {
+            label = 'SCRAM';
+            cls = 'state-scram';
+          } else if (state.scramArmed) {
+            label = 'ARMED';
+            cls = 'state-armed';
+          } else {
+            const conditions = conditionsFor(model);
+            const alarm = LAMPS.some((lamp) => conditions[lamp.id] && lamp.severity === 'alarm');
+            const caution = LAMPS.some((lamp) => conditions[lamp.id] && lamp.severity === 'caution');
+            if (alarm) {
+              label = 'ALARM';
+              cls = 'state-alarm';
+            } else if (caution) {
+              label = 'CAUTION';
+              cls = 'state-caution';
+            }
+          }
+          chip.textContent = label;
+          chip.className = `state-chip ${cls}`;
+        }
+        const power = $('plantPower');
+        if (power) power.textContent = `${model.power}%`;
+        const lamp = $('scramLamp');
+        if (lamp) {
+          lamp.dataset.lit = String(state.scrammed || state.scramArmed);
+          lamp.textContent = state.scrammed ? 'SCRAM ACTUATED' : state.scramArmed ? 'SCRAM ARMED' : 'SCRAM';
+        }
+      }
+
+      // ── Core map ─────────────────────────────────────────────
+      function buildCore() {
+        const grid = $('coreGrid');
+        if (!grid) return;
+        for (let r = 0; r < CORE_ROWS; r++) {
+          for (let c = 0; c < CORE_COLS; c++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'core-cell';
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            const bank = Object.keys(ROD_COLUMNS).find((key) => ROD_COLUMNS[key] === c) || '';
+            if (bank) {
+              cell.dataset.bank = bank;
+              cell.classList.add('rod-cell');
+            }
+            const id = `${String.fromCharCode(65 + r)}${c + 1}`;
+            cell.dataset.assembly = id;
+            cell.setAttribute('aria-label', `Assembly ${id}${bank ? `, rod bank ${bank}` : ''}`);
+            const label = document.createElement('span');
+            label.className = 'core-label';
+            label.textContent = id;
+            cell.appendChild(label);
+            cell.addEventListener('click', () => showCoreDetail(cell));
+            cell.addEventListener('focus', () => showCoreDetail(cell));
+            cell.addEventListener('mouseenter', () => showCoreDetail(cell));
+            grid.appendChild(cell);
+          }
+        }
+      }
+
+      function showCoreDetail(cell) {
+        const detail = $('coreDetail');
+        if (!detail) return;
+        const id = cell.dataset.assembly || '--';
+        const local = cell.dataset.local || '0';
+        const bank = cell.dataset.bank;
+        detail.textContent = bank
+          ? `ASSEMBLY ${id} // ${local}% LOCAL POWER // ROD BANK ${bank} ${state.rods[bank]}% INSERTED`
+          : `ASSEMBLY ${id} // ${local}% LOCAL POWER // NO ROD BANK`;
+      }
+
+      function renderCore(model) {
+        for (const cell of $$('#coreGrid .core-cell')) {
+          const r = Number(cell.dataset.row);
+          const c = Number(cell.dataset.col);
+          const dist = Math.hypot(r - (CORE_ROWS - 1) / 2, c - (CORE_COLS - 1) / 2);
+          const factor = 0.35 + 0.65 * Math.max(0, 1 - dist / 4.6);
+          const local = Math.round(model.power * factor);
+          cell.dataset.local = String(local);
+          cell.classList.toggle('heat-high', local >= 66);
+          cell.classList.toggle('heat-mid', local >= 33 && local < 66);
+          cell.classList.toggle('heat-low', local < 33);
+        }
+      }
+
+      // ── Power gauge ─────────────────────────────────────────
+      function renderGaugeTicks() {
+        const group = $('gaugeTicks');
+        if (!group) return;
+        group.replaceChildren();
+        const steps = 5;
+        for (let i = 0; i <= steps; i++) {
+          const angle = (-90 + (i / steps) * 180) * (Math.PI / 180);
+          const value = Math.round((state.range / steps) * i);
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', String(Math.round(120 + Math.sin(angle) * 82)));
+          line.setAttribute('y1', String(Math.round(120 - Math.cos(angle) * 82)));
+          line.setAttribute('x2', String(Math.round(120 + Math.sin(angle) * 90)));
+          line.setAttribute('y2', String(Math.round(120 - Math.cos(angle) * 90)));
+          const text = document.createElementNS(SVG_NS, 'text');
+          text.setAttribute('x', String(Math.round(120 + Math.sin(angle) * 66)));
+          text.setAttribute('y', String(Math.round(120 - Math.cos(angle) * 66 + 3)));
+          text.setAttribute('text-anchor', 'middle');
+          text.textContent = String(value);
+          group.append(line, text);
+        }
+      }
+
+      function renderGauge(model) {
+        const needle = $('gaugeNeedle');
+        if (needle) {
+          const clamped = Math.max(0, Math.min(model.power, state.range));
+          const angle = -90 + (clamped / state.range) * 180;
+          needle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+        }
+        const value = $('gaugeValue');
+        if (value) value.textContent = `${model.power}%`;
+        const mw = $('gaugeMw');
+        if (mw) mw.textContent = `${model.mw} MW // SCALE ${state.range}%`;
+        const svg = $('gaugeSvg');
+        if (svg) svg.setAttribute('aria-label', `Power output ${model.power} percent on a ${state.range} percent scale`);
+      }
+
+      function setRange(range) {
+        if (state.range === range) return;
+        state.range = range;
+        for (const button of $$('.range-btn')) {
+          button.setAttribute('aria-pressed', String(Number(button.dataset.range) === range));
+        }
+        renderGaugeTicks();
+        renderGauge(currentModel());
+        logEvent(`GAUGE RANGE ${range}%`);
+      }
+
+      // ── Control rods ────────────────────────────────────────
+      function syncRodInputs() {
+        for (const bank of ['A', 'B', 'C']) {
+          const slider = $(`rod${bank}`);
+          if (slider) {
+            slider.value = String(state.rods[bank]);
+            slider.setAttribute('aria-valuetext', `Rod bank ${bank} depth ${state.rods[bank]} percent`);
+            slider.disabled = state.scrammed;
+          }
+          const value = $(`rod${bank}Value`);
+          if (value) value.textContent = `${state.rods[bank]}%`;
+          const out = $(`rod${bank}Out`);
+          if (out) out.disabled = state.scrammed;
+          const ins = $(`rod${bank}In`);
+          if (ins) ins.disabled = state.scrammed;
+        }
+      }
+
+      function showInterlock(message) {
+        const changed = interlockMessage !== message;
+        interlockMessage = message;
+        const el = $('interlockMsg');
+        if (el) {
+          el.textContent = message;
+          el.hidden = false;
+        }
+        if (changed) logEvent('ROD MOVE BLOCKED - BANK C INTERLOCK');
+        renderAll();
+      }
+
+      function clearInterlock() {
+        if (!interlockMessage) return;
+        interlockMessage = '';
+        const el = $('interlockMsg');
+        if (el) {
+          el.hidden = true;
+          el.textContent = '';
+        }
+      }
+
+      function setRod(bank, value) {
+        const next = Math.max(0, Math.min(100, Math.round(value / 5) * 5));
+        if (bank === 'C' && next < state.rods.C && state.rods.A <= 0) {
+          showInterlock('ROD MOVE BLOCKED - insert before withdrawing bank C (interlock)');
+          syncRodInputs();
+          return;
+        }
+        state.rods[bank] = next;
+        if (bank === 'A' && next > 0) clearInterlock();
+        syncRodInputs();
+        renderAll();
+      }
+
+      // ── Coolant / turbine ───────────────────────────────────
+      function renderCoolant(model) {
+        const set = (id, text) => {
+          const el = $(id);
+          if (el) el.textContent = text;
+        };
+        set('coolTemp', `${model.temp} °C`);
+        set('coolPress', `${model.pressure} bar`);
+        set('flowA', `${model.flowA}%`);
+        set('flowB', `${model.flowB}%`);
+        set('pumpAState', state.valves.v2 ? 'RUN' : 'STOP');
+        set('pumpBState', state.valves.v3 ? 'RUN' : 'STOP');
+        const bar = $('tempBar');
+        if (bar) bar.style.width = `${Math.min(100, Math.round((model.temp / 300) * 100))}%`;
+        const tempEl = $('coolTemp');
+        if (tempEl) tempEl.classList.toggle('warn', model.temp >= 280);
+        const pressEl = $('coolPress');
+        if (pressEl) pressEl.classList.toggle('warn', model.pressure <= 105);
+      }
+
+      function renderTurbine(model) {
+        const set = (id, text) => {
+          const el = $(id);
+          if (el) el.textContent = text;
+        };
+        set('turbRpm', `${model.rpm} RPM`);
+        set('turbMw', `${model.mw} MW`);
+        const sync = Math.abs(model.rpm - 3000) <= 60;
+        set('turbSync', sync ? 'IN SYNC' : 'OUT OF SYNC');
+        set('turbBreaker', model.power >= 20 ? 'CLOSED' : 'OPEN');
+        const syncEl = $('turbSync');
+        if (syncEl) syncEl.classList.toggle('warn', !sync);
+      }
+
+      // ── Synoptic mimic ──────────────────────────────────────
+      function toggleValve(key) {
+        state.valves[key] = !state.valves[key];
+        logEvent(`${key.toUpperCase().replace('V', 'V-')} ${state.valves[key] ? 'OPENED' : 'CLOSED'}`);
+        renderAll();
+      }
+
+      function renderSynoptic() {
+        for (const key of ['v1', 'v2', 'v3']) {
+          const open = state.valves[key];
+          const leg = document.querySelector(`[data-leg="${key}"]`);
+          if (leg) leg.classList.toggle('leg-closed', !open);
+          const mark = document.querySelector(`[data-valve-mark="${key}"]`);
+          if (mark) mark.classList.toggle('valve-closed', !open);
+          const button = document.querySelector(`.valve-btn[data-valve="${key}"]`);
+          if (button) {
+            button.setAttribute('aria-pressed', String(open));
+            button.textContent = `${key.toUpperCase().replace('V', 'V-')} ${open ? 'OPEN' : 'CLOSED'}`;
+          }
+        }
+        const pumpA = $('pumpADot');
+        if (pumpA) pumpA.classList.toggle('pump-on', state.valves.v2);
+        const pumpB = $('pumpBDot');
+        if (pumpB) pumpB.classList.toggle('pump-on', state.valves.v3);
+      }
+
+      // ── Annunciator matrix ─────────────────────────────────
+      function paintLamp(lamp, s, testing) {
+        const el = document.querySelector(`.lamp[data-lamp="${lamp.id}"]`);
+        if (!el) return;
+        const lit = testing || (s.active && !s.acked);
+        const ackedOnly = !testing && s.active && s.acked;
+        el.dataset.lit = String(lit);
+        el.dataset.acked = String(ackedOnly);
+        el.setAttribute('aria-pressed', String(s.active && !s.acked));
+        const stateEl = el.querySelector('.lamp-state');
+        if (stateEl) {
+          stateEl.textContent = testing
+            ? 'TEST'
+            : lit
+              ? lamp.severity === 'alarm'
+                ? 'ALARM'
+                : 'CAUTION'
+              : ackedOnly
+                ? 'ACK'
+                : 'NORMAL';
+        }
+      }
+
+      function updateEmptyState(testing) {
+        const empty = $('annunEmpty');
+        if (!empty) return;
+        const anyLit =
+          testing || LAMPS.some((lamp) => lampState[lamp.id].active && !lampState[lamp.id].acked);
+        empty.hidden = anyLit;
+      }
+
+      function renderAnnunciators(model) {
+        const conditions = conditionsFor(model);
+        const testing = Date.now() < state.lampTestUntil;
+        for (const lamp of LAMPS) {
+          const s = lampState[lamp.id];
+          const active = Boolean(conditions[lamp.id]);
+          if (active && !s.active) {
+            s.acked = false;
+            logEvent(`${lamp.id.replace(/-/g, ' ').toUpperCase()} ${lamp.severity === 'alarm' ? 'ALARM' : 'CAUTION'}`);
+          }
+          s.active = active;
+          paintLamp(lamp, s, testing);
+        }
+        updateEmptyState(testing);
+      }
+
+      function acknowledgeAll() {
+        let count = 0;
+        for (const lamp of LAMPS) {
+          const s = lampState[lamp.id];
+          if (s.active && !s.acked) {
+            s.acked = true;
+            count++;
+          }
+        }
+        if (count) logEvent(`ANNUNCIATOR ACKNOWLEDGED - ${count} LAMP${count === 1 ? '' : 'S'}`);
+        renderAnnunciators(currentModel());
+      }
+
+      function resetAnnunciators() {
+        for (const lamp of LAMPS) lampState[lamp.id].acked = false;
+        logEvent('ANNUNCIATOR RESET - STANDING ALARMS RELIGHT');
+        renderAnnunciators(currentModel());
+      }
+
+      function runLampTest() {
+        state.lampTestUntil = Date.now() + 1500;
+        renderAnnunciators(currentModel());
+        if (lampTestTimer) clearTimeout(lampTestTimer);
+        lampTestTimer = setTimeout(() => {
+          lampTestTimer = null;
+          state.lampTestUntil = 0;
+          renderAnnunciators(currentModel());
+        }, 1500);
+      }
+
+      // ── SCRAM two-step ─────────────────────────────────────
+      function scramCountdownTick() {
+        if (!state.scramArmed) return;
+        const left = Math.max(0, Math.ceil((scramDeadline - Date.now()) / 1000));
+        const count = $('scramCount');
+        if (count) count.textContent = `CONFIRM WINDOW ${left} S`;
+      }
+
+      function disarmScram(note) {
+        state.scramArmed = false;
+        if (scramTick) {
+          clearInterval(scramTick);
+          scramTick = null;
+        }
+        if (scramTimer) {
+          clearTimeout(scramTimer);
+          scramTimer = null;
+        }
+        const count = $('scramCount');
+        if (count) count.textContent = note || '';
+        const button = $('armBtn');
+        if (button && !state.scrammed) {
+          button.textContent = 'ARM SCRAM';
+          button.classList.remove('armed');
+          button.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      function armScram() {
+        if (state.scrammed) {
+          resetTrip();
+          return;
+        }
+        if (state.scramArmed) {
+          confirmScram();
+          return;
+        }
+        state.scramArmed = true;
+        scramDeadline = Date.now() + 5000;
+        const button = $('armBtn');
+        if (button) {
+          button.textContent = 'CONFIRM SCRAM';
+          button.classList.add('armed');
+          button.setAttribute('aria-pressed', 'true');
+        }
+        scramCountdownTick();
+        scramTick = setInterval(scramCountdownTick, 250);
+        scramTimer = setTimeout(() => {
+          disarmScram('ARM WINDOW EXPIRED');
+          logEvent('SCRAM ARM WINDOW EXPIRED');
+          renderAll();
+        }, 5000);
+        logEvent('SCRAM ARMED - CONFIRM WITHIN 5 S');
+        renderAll();
+      }
+
+      function confirmScram() {
+        state.scrammed = true;
+        state.rods = { A: 100, B: 100, C: 100 };
+        disarmScram('');
+        const button = $('armBtn');
+        if (button) {
+          button.textContent = 'RESET TRIP';
+          button.classList.remove('armed');
+          button.classList.add('tripped');
+          button.setAttribute('aria-pressed', 'false');
+        }
+        const status = $('scramState');
+        if (status) {
+          status.textContent = 'SCRAM ACTUATED // ALL RODS INSERTED // POWER 0';
+          status.dataset.trip = 'true';
+        }
+        syncRodInputs();
+        logEvent('SCRAM ACTUATED - ALL RODS DROPPED');
+        renderAll();
+      }
+
+      function resetTrip() {
+        state.scrammed = false;
+        state.rods = { A: 70, B: 70, C: 70 };
+        const button = $('armBtn');
+        if (button) {
+          button.textContent = 'ARM SCRAM';
+          button.classList.remove('tripped', 'armed');
+          button.setAttribute('aria-pressed', 'false');
+        }
+        const status = $('scramState');
+        if (status) {
+          status.textContent = 'REACTOR NORMAL // SCRAM NOT ARMED';
+          status.dataset.trip = 'false';
+        }
+        syncRodInputs();
+        logEvent('SCRAM TRIP RESET - RODS RESTORED TO 70%');
+        renderAll();
+      }
+
+      // ── Radiation monitor ──────────────────────────────────
+      function renderRadiation() {
+        const model = currentModel();
+        const value = $('radValue');
+        if (value) value.textContent = model.dose.toFixed(2);
+        const status = $('radStatus');
+        if (status) {
+          const level = model.dose >= 1.6 ? 'HIGH' : model.dose >= 0.8 ? 'ELEVATED' : 'NORMAL';
+          status.textContent = `AREA STATUS // ${level}`;
+          status.dataset.level = level;
+        }
+        const line = $('radLine');
+        if (line) {
+          const history = state.radiationHistory.length ? state.radiationHistory : [model.dose];
+          const step = 116 / Math.max(1, history.length - 1);
+          const points = history
+            .map((entry, i) => `${(2 + i * step).toFixed(1)},${(38 - Math.min(1, entry / 2.4) * 34).toFixed(1)}`)
+            .join(' ');
+          line.setAttribute('points', points);
+        }
+      }
+
+      function pushRadiation(value) {
+        const history = state.radiationHistory;
+        if (history.length && history[history.length - 1] === value) return;
+        history.push(value);
+        while (history.length > 24) history.shift();
+        renderRadiation();
+      }
+
+      // ── Strip chart recorder ───────────────────────────────
+      function appendChartRow(values) {
+        const paper = $('chartPaper');
+        if (!paper) return;
+        const row = document.createElement('div');
+        row.className = 'chart-row';
+        const marks = [
+          ['trace-temp', values.temp / 320],
+          ['trace-press', values.pressure / 170],
+          ['trace-flux', values.power / 100],
+        ];
+        for (const [cls, fraction] of marks) {
+          const mark = document.createElement('span');
+          mark.className = `chart-mark ${cls}`;
+          const pct = Math.max(0, Math.min(100, Math.round(fraction * 1000) / 10));
+          mark.style.left = `${pct}%`;
+          row.appendChild(mark);
+        }
+        paper.prepend(row);
+        while (paper.children.length > 40) paper.lastElementChild.remove();
+      }
+
+      function setChartPaused(paused, announce = true) {
+        state.chartPaused = paused;
+        const button = $('chartToggle');
+        if (button) {
+          button.textContent = paused ? 'RESUME' : 'PAUSE';
+          button.setAttribute('aria-pressed', String(paused));
+        }
+        if (announce) logEvent(paused ? 'STRIP CHART PAUSED' : 'STRIP CHART SCROLLING');
+      }
+
+      // ── Render everything ──────────────────────────────────
+      function renderAll() {
+        const model = currentModel();
+        renderPlacard(model);
+        renderCore(model);
+        renderGauge(model);
+        renderCoolant(model);
+        renderTurbine(model);
+        renderRadiation();
+        renderSynoptic();
+        renderAnnunciators(model);
+      }
+
+      // ── Wiring ─────────────────────────────────────────────
+      buildCore();
+      syncRodInputs();
+      renderGaugeTicks();
+
+      for (const bank of ['A', 'B', 'C']) {
+        const slider = $(`rod${bank}`);
+        if (slider) slider.addEventListener('input', () => setRod(bank, Number(slider.value)));
+        const out = $(`rod${bank}Out`);
+        if (out) out.addEventListener('click', () => setRod(bank, state.rods[bank] - 5));
+        const ins = $(`rod${bank}In`);
+        if (ins) ins.addEventListener('click', () => setRod(bank, state.rods[bank] + 5));
+      }
+      for (const button of $$('.range-btn')) {
+        button.addEventListener('click', () => setRange(Number(button.dataset.range)));
+      }
+      for (const button of $$('.valve-btn')) {
+        button.addEventListener('click', () => toggleValve(button.dataset.valve));
+      }
+      for (const el of $$('.lamp')) {
+        el.addEventListener('click', () => {
+          const id = el.dataset.lamp;
+          const s = lampState[id];
+          if (!s || !s.active || s.acked) return;
+          s.acked = true;
+          logEvent(`${id.replace(/-/g, ' ').toUpperCase()} ACKNOWLEDGED`);
+          renderAnnunciators(currentModel());
+        });
+      }
+      const armBtn = $('armBtn');
+      if (armBtn) armBtn.addEventListener('click', armScram);
+      const ackAll = $('ackAll');
+      if (ackAll) ackAll.addEventListener('click', acknowledgeAll);
+      const resetAlarms = $('resetAlarms');
+      if (resetAlarms) resetAlarms.addEventListener('click', resetAnnunciators);
+      const lampTest = $('lampTest');
+      if (lampTest) lampTest.addEventListener('click', runLampTest);
+      const chartToggle = $('chartToggle');
+      if (chartToggle) chartToggle.addEventListener('click', () => setChartPaused(!state.chartPaused));
+
+      // Seed the trend history and the strip paper so both read as live
+      // instruments before anything moves.
+      const initial = currentModel();
+      for (let i = 11; i >= 0; i--) {
+        const value = Math.round((initial.dose + Math.sin(i * 1.7) * 0.06) * 100) / 100;
+        state.radiationHistory.push(Math.max(0.05, value));
+      }
+      for (let i = 15; i >= 0; i--) {
+        appendChartRow({
+          temp: initial.temp - i * 1.4,
+          pressure: initial.pressure - i * 0.5,
+          power: initial.power - i * 0.7,
+        });
+      }
+
+      setChartPaused(state.chartPaused, false);
+      renderAll();
+
+      setInterval(() => {
+        const model = currentModel();
+        pushRadiation(model.dose);
+        if (!state.chartPaused) appendChartRow(model);
+      }, 900);
+    })();
+  </script>
+</body>
+</html>

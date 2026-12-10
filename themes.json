@@ -558,6 +558,27 @@
           "vignette": 0.18
         }
       }
+    },
+    "nuclear_control_ui": {
+      "background": "#e8e2d2",
+      "surface": "#f4efe3",
+      "border": "#7f735c",
+      "text": "#1e211d",
+      "textMuted": "#4e5348",
+      "accent": "#1f6b2e",
+      "accentAlt": "#b45309",
+      "radius": "6px",
+      "fontSans": "\"Archivo Narrow\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"JetBrains Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.12
+        }
+      }
     }
   }
 }

@@ -973,6 +973,39 @@
       "references": [],
       "order": 26,
       "status": "live"
+    },
+    {
+      "id": "nuclear_control_ui",
+      "folder": "nuclear_control_ui",
+      "title": "Nuclear Plant Control Room",
+      "subtitle": "Reactor control room: core map with control rods, power gauge, SCRAM, annunciator matrix and strip-chart trends.",
+      "density": "enterprise",
+      "tags": [
+        "industrial",
+        "reactor",
+        "control-room",
+        "light",
+        "console"
+      ],
+      "palette": [
+        "#E8E2D2",
+        "#F4EFE3",
+        "#1F6B2E",
+        "#B45309"
+      ],
+      "prompt": "Generate a nuclear plant control room as one self-contained HTML page: a warm beige instrument cabinet with a reactor core mimic, control rod sliders, a needle power gauge, an annunciator lamp matrix, a two-step SCRAM panel, a radiation monitor, a synoptic mimic and strip-chart trends in graphite ink, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Nuclear Plant Control Room",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 27,
+      "status": "live"
     }
   ]
 }

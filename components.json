@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 26,
-    "components": 288,
-    "readmeEntries": 278,
-    "htmlHooks": 65,
-    "matched": 55,
+    "themes": 27,
+    "components": 299,
+    "readmeEntries": 289,
+    "htmlHooks": 76,
+    "matched": 66,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -217,6 +217,14 @@
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "nuclear_control_ui": {
+        "readmeEntries": 11,
+        "htmlHooks": 11,
+        "matched": 11,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -5666,6 +5674,248 @@
         {
           "kind": "html",
           "file": "mission_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-01",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // PLANT_PLACARD"
+      },
+      "name": "Plant placard",
+      "description": "Full-width header with the plant name, the reactor state chip, the live power percentage and the SCRAM lamp. The page's single `h1` lives here; the chip reads NORMAL, CAUTION, ALARM, ARMED or SCRAM.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-02",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // REACTOR_CORE_MAP"
+      },
+      "name": "Reactor core map",
+      "description": "8x6 fuel-assembly grid of focusable cells; each reports its local power share from the reactor model. Hot-spot classes use outline styles plus a LOW/MED/HIGH legend; hovering, focusing or tapping a cell fills the detail line with its assembly id, local power and rod-bank depth.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-03",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // POWER_OUTPUT_GAUGE"
+      },
+      "name": "Power output gauge",
+      "description": "Inline SVG half-round needle gauge with a 28px digital readout and a MW figure. A 100%/125% range selector redraws the tick labels; the needle animates over 400ms and snaps under reduced motion.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-04",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CONTROL_ROD_BANKS"
+      },
+      "name": "Control rod banks",
+      "description": "Three rod banks (worth 40/35/25) with range sliders, withdraw and insert keys and live depth readouts. Withdrawing bank C while bank A sits at zero depth is refused with the interlock message; inserting bank A clears it.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-05",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // PRIMARY_COOLANT_LOOP"
+      },
+      "name": "Primary coolant loop",
+      "description": "Temperature, pressure, loop A/B flow and pump A/B status readouts fed by the model. Temperature and pressure turn to their warn styling at the same thresholds that light the annunciators; a bar tracks temperature.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-06",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TURBINE_GENERATOR"
+      },
+      "name": "Turbine generator",
+      "description": "RPM, MW output, sync lamp and breaker state, all following reactor power. The sync lamp is marked out of sync away from 3000 RPM.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-07",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // SCRAM_PANEL"
+      },
+      "name": "SCRAM panel",
+      "description": "Two-step emergency action on its own bezel: ARM lights the button and starts a 5 s confirm window with a countdown. Confirming drops all rods, forces power to zero, lights the annunciator board and sets the placard to SCRAM; the result state is a `role=\"alert\"` and RESET TRIP restores the rods to 70%.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-08",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // ANNUNCIATOR_MATRIX"
+      },
+      "name": "Annunciator matrix",
+      "description": "Twelve lamp tiles with engraved names and state text (NORMAL, CAUTION, ALARM, ACK, TEST), each a button with `aria-pressed`. ACK ALL clears lit tiles while the event log keeps its lines; RESET relights standing alarms; LAMP TEST lights every tile for 1.5 s; the documented empty state appears when nothing is lit.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-09",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // RADIATION_MONITOR"
+      },
+      "name": "Radiation monitor",
+      "description": "28px dose-rate display with an area-status word (NORMAL / ELEVATED / HIGH). An SVG sparkline tracks the recent sample history.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-10",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // SYNOPTIC_MIMIC"
+      },
+      "name": "Synoptic mimic",
+      "description": "Inline SVG primary loop: core and turbine blocks, hot and cold legs, a bypass branch, three valves and two pumps. Valve buttons toggle OPEN/CLOSED; closed legs turn dashed and muted and the matching pump indicator goes dark.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "nuclear_control_ui#CMP-11",
+      "folder": "nuclear_control_ui",
+      "sourceId": "CMP-11",
+      "rawIds": {
+        "readme": "CMP-11",
+        "html": "CMP-11 // STRIP_CHART_RECORDER"
+      },
+      "name": "Strip chart recorder",
+      "description": "Scrolling paper grid with three shape-coded lanes: temperature (square), pressure (circle) and flux (triangle). New rows append on a low-rate timer; PAUSE/RESUME controls the scroll and the chart starts paused under reduced motion.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "nuclear_control_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "nuclear_control_ui/index.html"
         }
       ]
     }

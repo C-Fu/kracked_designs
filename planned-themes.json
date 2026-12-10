@@ -2,32 +2,6 @@
   "schemaVersion": 1,
   "planned": [
     {
-      "id": "nuclear_control_ui",
-      "title": "Nuclear Plant Control Room",
-      "subtitle": "Reactor control room: core map with control rods, power gauge, SCRAM, annunciator matrix and strip-chart trends.",
-      "density": "enterprise",
-      "tags": [
-        "industrial",
-        "reactor",
-        "control-room"
-      ],
-      "palette": [
-        "#0B0D0C",
-        "#1C221E",
-        "#7CFF6B",
-        "#FFB300"
-      ],
-      "components": [
-        "REACTOR_CORE_MAP",
-        "POWER_OUTPUT_GAUGE",
-        "CONTROL_ROD_BANKS",
-        "SCRAM_PANEL",
-        "ANNUNCIATOR_MATRIX",
-        "STRIP_CHART_RECORDER"
-      ],
-      "order": 3
-    },
-    {
       "id": "trading_terminal_ui",
       "title": "Trading Terminal",
       "subtitle": "Multi-panel trading terminal: ticker tape, candlestick chart, order book, positions blotter and a command line.",
