@@ -1096,6 +1096,7 @@
           lastTap = { id: id, time: now };
         });
         button.addEventListener('dblclick', function () {
+          if (lastTap.id === id && Date.now() - lastTap.time < 450) return;
           if (ICON_ACTIONS[id]) ICON_ACTIONS[id]();
         });
         button.addEventListener('focus', function () { selectIcon(button); });
@@ -1292,7 +1293,10 @@
             if (lastRowTap.name === row.name && now - lastRowTap.time < 450) row.action();
             lastRowTap = { name: row.name, time: now };
           });
-          button.addEventListener('dblclick', function () { row.action(); });
+          button.addEventListener('dblclick', function () {
+            if (lastRowTap.name === row.name && Date.now() - lastRowTap.time < 450) return;
+            row.action();
+          });
           button.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') { event.preventDefault(); row.action(); }
           });
