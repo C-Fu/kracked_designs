@@ -947,11 +947,16 @@
         if (status) {
           status.textContent = 'STAGE: ' + (stage === 'launched' ? 'EVA-01 DEPLOYED' : stage.toUpperCase());
         }
+        const launchConfirm = $('launchConfirm');
+        const abortConfirm = $('abortConfirm');
+        if (launchConfirm) launchConfirm.hidden = true;
+        if (abortConfirm) abortConfirm.hidden = true;
       }
 
       function openLaunchConfirm() {
         const confirm = $('launchConfirm');
         if (!confirm) return;
+        closeAbortConfirm();
         confirm.hidden = false;
         const cancel = $('launchCancel');
         if (cancel) cancel.focus();
@@ -967,6 +972,7 @@
       function openAbortConfirm() {
         const confirm = $('abortConfirm');
         if (!confirm) return;
+        closeLaunchConfirm();
         confirm.hidden = false;
         const hold = $('abortHold');
         if (hold) hold.focus();
@@ -1116,6 +1122,7 @@
         const launchGo = $('launchGo');
         if (launchGo) {
           launchGo.addEventListener('click', () => {
+            if (state.launchStage !== 'arm') { closeLaunchConfirm(); return; }
             state.launchStage = 'launched';
             closeLaunchConfirm();
             logEvent('LAUNCH CONFIRMED // EVA-01 DEPLOYED');
