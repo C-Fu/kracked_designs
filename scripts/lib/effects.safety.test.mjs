@@ -110,7 +110,7 @@ const D01_RECORDED_RESIDUAL = Object.freeze([
   }),
 ]);
 
-test('D-01 over the real data: every MATRIX pair on all 21 themes meets AA except the recorded residual', () => {
+test('D-01 over the real data: every MATRIX pair on every live theme meets AA except the recorded residual', () => {
   const failures = [];
   let minimum = null;
   for (const entry of themeEntries(manifest, themesFile)) {

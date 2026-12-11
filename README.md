@@ -112,31 +112,50 @@ catalogue can be filtered along both dials.
 
 | Theme | Density | What it is |
 |---|---|---|
+| [`abstract_brutalist_ui`](abstract_brutalist_ui/) | consumer | Abstract brutalist editorial poster — teal-and-coral geometry on warm paper |
+| [`air_traffic_ui`](air_traffic_ui/) | enterprise | En-route ATC radar scope — flight strips, conflict alerts, clearance line |
 | [`appliance_ui`](appliance_ui/) | consumer | Dieter-Rams appliance catalogue — honest grey, restrained orange |
+| [`art_deco_ui`](art_deco_ui/) | consumer | Gatsby-era editorial magazine — deco nav, gallery carousel, masthead |
 | [`blueprint_cad_ui`](blueprint_cad_ui/) | enterprise | Architectural blueprint spec sheet — cyan line-work on navy |
+| [`bookshop_ui`](bookshop_ui/) | consumer | Independent bookshop storefront — typographic book wall, basket, events |
+| [`botanical_ui`](botanical_ui/) | consumer | Plant-care companion dashboard — collection grid, watering calendar, nursery |
+| [`coffee_bar_ui`](coffee_bar_ui/) | consumer | Coffee-bar ordering counter — menu board, customization sheet, order rail |
 | [`cyberpunk_light_ui`](cyberpunk_light_ui/) | enterprise | Light-mode cyberpunk HUD — magenta on bone |
 | [`cyberpunk_ui`](cyberpunk_ui/) | enterprise | Cyberpunk inventory HUD — neon yellow and violet on near-black |
+| [`drum_machine_ui`](drum_machine_ui/) | enterprise | TR-style drum machine — 12-voice sequencer grid, transport, pads (simulated) |
+| [`evangelion_ui`](evangelion_ui/) | enterprise | NERV MAGI command console — hazard banner, vote triad, launch sequence |
 | [`executive_briefing_ui`](executive_briefing_ui/) | enterprise | Warm editorial hardware briefing — serif report typography |
 | [`financial_audit_ui`](financial_audit_ui/) | enterprise | Brutalist forensic audit ledger — black, white, hazard yellow |
 | [`first_order_ui`](first_order_ui/) | enterprise | Star Wars Empire / First Order console kit and bridge console |
 | [`gundam_ui`](gundam_ui/) | consumer | Household inventory as mechanical line-art schematics |
 | [`harry_potter_moodboard_ui`](harry_potter_moodboard_ui/) | consumer | Gothic old-English resume and portfolio |
+| [`icu_monitor_ui`](icu_monitor_ui/) | enterprise | Bedside ICU multiparameter monitor — waveforms, vitals, alarm limits |
 | [`imperial_ui`](imperial_ui/) | enterprise | Imperial bridge tactical console — crimson CRT, teal vectors |
 | [`irix_ui`](irix_ui/) | enterprise | SGI IRIX 6.5 4Dwm workstation desktop |
 | [`metro_ui`](metro_ui/) | consumer | Microsoft Metro personal branding portfolio |
+| [`mission_control_ui`](mission_control_ui/) | enterprise | NASA-style flight control room — ground track, GO/NO-GO poll, annunciators |
+| [`nuclear_control_ui`](nuclear_control_ui/) | enterprise | Nuclear reactor control room — beige instrument cabinet, core mimic, SCRAM |
 | [`plc_hmi_ui`](plc_hmi_ui/) | enterprise | Japanese industrial PLC factory HMI |
 | [`rackmount_ui`](rackmount_ui/) | enterprise | Tactile 4U rackmount hardware front panel |
 | [`shoes_ui`](shoes_ui/) | consumer | Footwear-texture band landing page |
+| [`steampunk_ui`](steampunk_ui/) | consumer | Victorian instrument cabinet — needle gauges, gear train, telegraph key |
 | [`stratcom_ui`](stratcom_ui/) | enterprise | Strategic defence SCADA command console |
+| [`submarine_sonar_ui`](submarine_sonar_ui/) | enterprise | Submarine sonar room console — phosphor scope, waterfall, contact track |
+| [`synth_hardware_ui`](synth_hardware_ui/) | enterprise | Analogue polysynth front panel — patch bay, oscilloscope, 25-key keyboard (simulated) |
+| [`system7_ui`](system7_ui/) | consumer | Classic Macintosh System 7 desktop — draggable Finder windows, menus, alerts |
 | [`tape_deck_ui`](tape_deck_ui/) | enterprise | Analog mastering tape deck simulator |
 | [`teenage_engineering_ui`](teenage_engineering_ui/) | enterprise | Weather telemetry relay platform |
 | [`telemetry_rack_ui`](telemetry_rack_ui/) | enterprise | Phosphor-green CRT terminal rack |
+| [`trading_terminal_ui`](trading_terminal_ui/) | enterprise | Trading workstation — ladder, candlestick chart, order ticket (simulated) |
+| [`watchmaker_ui`](watchmaker_ui/) | consumer | Watchmaker's atelier and shop — exploded movement, regulation bench, parts catalogue |
 | [`wipeout_ui`](wipeout_ui/) | enterprise | WipEout AGRC telemetry console, light / dark / kit |
 | [`yumeroom_ui`](yumeroom_ui/) | consumer | Y2K bedroom sleep tracker, isolated components |
 
-A *seed* exists only as reference material for a theme that has not been built
-yet — `abstract_brutalist_ui`. Seeds are catalogued in
-[`references/INDEX.md`](references/INDEX.md), not below.
+Every folder in the table above is a live theme. The *seed* status — a theme
+that exists only as reference material before its mockup is built — is still
+supported by the manifest, but no seed remains: `abstract_brutalist_ui` was
+promoted to a live theme in v2.3. Shared reference material lives in
+[`references/INDEX.md`](references/INDEX.md).
 
 ---
 
@@ -205,7 +224,7 @@ of how the catalogue was built.
 
 ## A note on provenance
 
-Five prompts are quoted verbatim, as the author wrote them. The other sixteen
+Twenty-two prompts are quoted verbatim, as the author wrote them. The other sixteen
 were reconstructed from each mockup's code and palette, and every one of those
 READMEs carries an explicit warning saying so. If a prompt is not marked
 reconstructed, it is the real thing.

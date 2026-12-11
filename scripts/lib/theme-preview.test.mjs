@@ -1458,7 +1458,7 @@ test('KIT_CSS consumes the one shared link rule (D-01, D-02)', () => {
 // ---------------------------------------------------------------------------
 // Signature caption contract (Phase 34, D-01/D-03)
 
-test('signature agreement: the baked KD_EFFECTS derivation equals a fresh resolveEffects derivation for all 21 themes', () => {
+test('signature agreement: the baked KD_EFFECTS derivation equals a fresh resolveEffects derivation for every live theme', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
   const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
   const script = routeScript(renderThemePreview(manifest, themeFile));
@@ -1581,7 +1581,7 @@ test('strip counts stay at ten token rows and ten effect rows', () => {
 // ---------------------------------------------------------------------------
 // Curvature caption contract (Phase 37, D-03)
 
-test('curvature agreement: the baked KD_CURVATURE map equals a fresh curvaturePaint derivation for all 21 themes', () => {
+test('curvature agreement: the baked KD_CURVATURE map equals a fresh curvaturePaint derivation for every live theme', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
   const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
   const script = routeScript(renderThemePreview(manifest, themeFile));
