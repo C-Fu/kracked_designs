@@ -454,6 +454,8 @@
     }
     .dot[aria-current="true"]::before { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
     .dot:hover::before { background: var(--kd-accent); }
+    .dot:disabled { cursor: default; opacity: 0.35; }
+    .dot:disabled::before { border-color: var(--kd-border); }
 
     .empty-note {
       margin-top: 16px;
@@ -1094,15 +1096,20 @@
         const step = plateStep();
         if (!step) return;
         const count = track.querySelectorAll('.plate').length;
-        const index = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / step)));
-        if (index !== state.plateIndex) {
-          state.plateIndex = index;
-          const dots = document.querySelectorAll('#plate-dots .dot');
-          dots.forEach(function (dot, i) {
-            dot.setAttribute('aria-current', i === index ? 'true' : 'false');
-          });
-          updateCounter();
-        }
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const maxIndex = Math.max(0, Math.min(count - 1, Math.round(maxScroll / step)));
+        const index = Math.max(0, Math.min(maxIndex, Math.round(track.scrollLeft / step)));
+        state.plateIndex = index;
+        const dots = document.querySelectorAll('#plate-dots .dot');
+        dots.forEach(function (dot, i) {
+          dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+          dot.disabled = i > maxIndex;
+        });
+        updateCounter();
+        const prev = $('plate-prev');
+        const next = $('plate-next');
+        if (prev) prev.disabled = index <= 0;
+        if (next) next.disabled = index >= maxIndex;
       }
       function openPlate(plate, trigger) {
         const dialog = $('plate-dialog');
@@ -1169,6 +1176,13 @@
           updateCarouselIndex();
         });
       }, { passive: true });
+      on(window, 'resize', function () {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(function () {
+          scrollFrame = 0;
+          updateCarouselIndex();
+        });
+      });
       on(track, 'keydown', function (event) {
         const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
         if (keys.indexOf(event.key) === -1) return;
