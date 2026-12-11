@@ -1009,7 +1009,9 @@
         dropdown.hidden = false;
         menuTitles.forEach(function (t) { t.setAttribute('aria-expanded', String(t === titleEl)); });
         if (titleEl) {
-          dropdown.style.left = Math.max(0, titleEl.offsetLeft) + 'px';
+          var menuWidth = dropdown.offsetWidth;
+          var maxLeft = Math.max(0, window.innerWidth - menuWidth - 8);
+          dropdown.style.left = Math.min(Math.max(0, titleEl.offsetLeft), maxLeft) + 'px';
           dropdown.style.top = (titleEl.offsetTop + titleEl.offsetHeight) + 'px';
         }
       }
