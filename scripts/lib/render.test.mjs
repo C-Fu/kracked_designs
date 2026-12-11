@@ -209,7 +209,7 @@ function templateSlices(html) {
   }));
 }
 
-test('real corpus: 23 manifest-ordered templates with page-relative raw paths, after the viewer, before the first script (D-03, D-04)', () => {
+test('real corpus: manifest-ordered templates with page-relative raw paths, after the viewer, before the first script (D-03, D-04)', () => {
   const { manifest, corpus } = realReadmeCorpus();
   const html = renderCatalogue(manifest, corpus);
   const keys = expectedRootKeys(manifest);

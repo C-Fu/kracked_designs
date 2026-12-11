@@ -748,7 +748,7 @@ test('every token has exactly one swatch/specimen rule', () => {
   assert.equal(colours, 7, 'seven colour swatches');
 });
 
-test('real data: 21 options, 21 theme blocks, deterministic bytes', () => {
+test('real data: one option and one theme block per live theme, deterministic bytes', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'mockups.json'), 'utf8'));
   const themeFile = JSON.parse(readFileSync(join(root, 'themes.json'), 'utf8'));
   const html = renderThemePreview(manifest, themeFile);
