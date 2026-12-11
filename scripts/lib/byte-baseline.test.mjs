@@ -71,13 +71,14 @@ async function context() {
 }
 
 test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
-  const { artifacts } = await context();
-  const paths = artifacts.map((artifact) => artifact.path);
+  const { manifest, artifacts } = await context();
   // Every recorded generated artifact: the paths that must stay
   // byte-identical. theme-preview.html and upcoming.html are new (expected,
   // deliberately unrecorded).
-  const baselinePaths = paths.filter((path) => path !== 'theme-preview.html' && path !== 'upcoming.html');
-  assert.equal(baselinePaths.length, artifacts.length - 2, 'every artifact except theme-preview.html and upcoming.html');
+  const baseline = artifacts.filter(
+    (artifact) => artifact.path !== 'theme-preview.html' && artifact.path !== 'upcoming.html',
+  );
+  assert.equal(baseline.length, 42, 'the expected record set, checked before anything is written');
 
   const sourceCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
     cwd: root,
@@ -93,8 +94,14 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     artifacts: {},
     newArtifacts: ['theme-preview.html', 'upcoming.html'],
   };
-  for (const path of baselinePaths) {
-    fixture.artifacts[path] = sha256(await readFile(join(root, path)));
+  for (const artifact of baseline) {
+    // Prove the tree matches the renderer BEFORE pinning anything: a stale
+    // working tree must fail here, not after the fixture has been overwritten
+    // (under the one-run-only record policy that mistake cannot be re-run).
+    const rendered = artifact.render(manifest);
+    const committed = await readFile(join(root, artifact.path), 'utf8');
+    assert.equal(rendered, committed, `${artifact.path}: regenerate before recording`);
+    fixture.artifacts[artifact.path] = sha256(rendered);
   }
 
   await mkdir(dirname(FIXTURE), { recursive: true });
