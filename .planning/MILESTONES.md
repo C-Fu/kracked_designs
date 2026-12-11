@@ -1,5 +1,44 @@
 # Milestones
 
+## v2.3 Theme Expansion (Shipped: 2026-12-11)
+
+**Phases completed:** 8 phases, 31 plans, 65 tasks
+
+**Key accomplishments:**
+
+- checkPlanned inside validate --strict (16 planned rows checked, named PLAN-01..05 findings) plus PROMOTION.md pinned by a four-test contract suite
+- Optional `components` inventories on all 16 planned rows plus one shared Upcoming renderer (`SHELF_CSS`, `shelfModel`, `renderShelf`) that drives both the compact root shelf and the detailed `upcoming.html` tier
+- The Upcoming shelf now renders on both surfaces from one renderer: the root catalogue #upcoming section replaces the seed note, and the new registered upcoming.html page (27th artifact) carries the detailed list, meter, strip and the conditional README reader - with every other generated artifact byte-identical.
+- llms.txt now names upcoming.html and planned-themes.json, and the remaining hardcoded counts across ten test files derive from liveThemeFolders/themeEntries/manifest instead of literals, with the byte baseline deliberately left unrecorded.
+- Promoted abstract_brutalist_ui from seed to live: a self-contained 7-region editorial-brutalist poster mockup, a house README reconciling 7/7 CMP hooks, a zero-exemption 10-token theme set with hard-box/paper-grain effects, and every generated artifact regenerated in one atomic commit.
+- Promoted submarine_sonar_ui from the Upcoming shelf to live: a self-contained 9-region sonar-console mockup with 9 stateful behaviours, a house README reconciling 9/9 CMP hooks, a zero-exemption 10-token CRT theme set, the manifest entry at order 23, the drained planned row (15 left, orders 2..16 unchanged) and all 29 artifacts regenerated in one atomic commit.
+- Audited Phase 41 end to end on recorded evidence: 23 live entries (0 seeds), 27 pages, 23 theme sets, 15 planned rows, 29 artifacts and a 23/38 shelf meter all verified, the suite red only on the two documented byte-baseline tests (drifted set exactly catalogue.json, components.json, components.html), and the pilot pair proven distinct on every C10 axis with a pre-written Phase 46 baseline ledger.
+- En-route ATC radar scope console with 9 reconciled component hooks, a latched conflict-drift + resolve loop, a parsing clearance line and a reachable empty state, promoted to live in one atomic commit
+- Bedside ICU multiparameter monitor with 9 reconciled component hooks, a single-rAF three-trace waveform marquee, a limit-driven alarm bar with a 120 s silence countdown and a two-step pump stop, promoted to live in one atomic commit
+- NASA-style flight control room with 10 reconciled component hooks, a six-position GO/NO-GO poll state machine, a two-step mission-clock hold, acknowledge-driven annunciators, voice-loop and controller-map linkage, a paged procedure checklist and a live event log, promoted to live in one atomic commit
+- Warm beige reactor control cabinet with 11 reconciled component hooks, a deterministic rod-to-power mini-model with a bank-C interlock, a needle gauge with range selector, a two-step SCRAM with trip reset, an ack/reset/lamp-test annunciator matrix, a radiation sparkline, a synoptic valve mimic and a strip-chart recorder, promoted to live in one atomic commit
+- Near-black amber-and-green market terminal with 10 reconciled component hooks, a seeded 1.8s tick loop driving watchlist/chart/book/prints coherently, symbol linkage from watchlist/command line/F4, a validated order ticket that fills a marked positions blotter, timeframe tabs, book-level pre-fill and an F1/F8 function-key strip, promoted to live in one atomic commit
+- Read-only phase audit: all four ROADMAP Phase 42 criteria evidenced in one run - 28 entries / 0 seeds / 32 pages / 28 themes / 10 planned rows / 34 artifacts / 28-of-38 meter, five atomic promotion commits, every gate green except exactly the two documented byte-baseline reds (full drift set proven out-of-band to be catalogue.json, components.json, components.html), the five-theme variety matrix pairwise-distinct, and the Phase 46 pre-record baseline ledger updated with the seven new variants pages
+- Analog polysynth front panel with 10 hooked regions, six stateful behaviours (knob-driven scope, patch routing, waveform selection, keyboard + arp, preset browser, envelope previews) promoted from the planned shelf to a live theme in one atomic commit
+- TR-style drum machine with 9 hooked regions and six stateful behaviours (step programming + playback, pattern bank A-H, mute/solo/level, tempo stepper/tap/swing, randomize/clear with confirm, pad play) promoted from the planned shelf to a live theme in one atomic commit
+- Watchmaker's Atelier with 9 hooked regions and six stateful behaviours (crown controller, exploded movement inspection, timing regulation, service ticket, live hero time, gallery dial swap) promoted from the planned shelf to a live theme in one atomic commit, passing the zero-exemption contrast matrix as the batch's light editorial piece
+- Phase-close audit proving all four ROADMAP Phase 43 criteria with observed output: 31 live themes (0 seeds), 35 pages, 7 planned rows, 37 generated artifacts, the shelf at 31 of 38, exactly the two documented byte-baseline reds (catalogue.json / components.json / components.html drifted, 21 pre-existing variants untouched), and 0 console errors with no horizontal overflow for all three instruments at 1280px and 320px
+- coffee_bar_ui live everywhere at once: a 9-hook kraft-paper ordering counter with five stateful behaviours, a zero-exemption light theme set (8/8 matrix pairs, composited gate clean), manifest order 32, planned shelf drained to 6, and every artifact and pin regenerated in one commit
+- bookshop_ui live everywhere at once: a 10-hook paper-editorial storefront with six stateful behaviours, a zero-exemption light theme set (8/8 matrix pairs, composited gate clean), manifest order 33, planned shelf drained to 5, and every artifact and pin regenerated in one commit
+- botanical_ui live everywhere at once: a 9-hook plant-care dashboard with 8 stateful behaviours, a zero-exemption light theme set (8/8 matrix pairs, tightest 4.75, composited gate clean), manifest order 34, planned shelf drained to 4, and every artifact and pin regenerated in one commit
+- Consumer/Editorial batch closed on recorded evidence: 34 themes / 38 pages / 40 artifacts / 4 planned rows, three light palettes re-proven by the engine's own math with zero exemptions, exactly three root artifacts drifted from the byte baseline and no variants page, zero browser console errors at 1280px and 320px, and the Phase 46 ledger updated before its single re-record
+- System 7 desktop window-manager mockup with pointer-captured dragging, keyboard and Window-menu alternatives, specific-verb alerts and a 10-token platinum theme set - promoted atomically with the planned row drained.
+- NERV MAGI command-console mockup with hazard emergency mode, MAGI consensus, sync gauge, umbilical countdown, target map, staged launch and terminal - promoted atomically with a proven crt+grain+roll token set and the planned row drained.
+- Victorian brass-and-leather instrument-cabinet mockup - gauges, lever bank, gear train, chronometer, steam valve, telegraph tape, pipe network and engraved plaques - promoted atomically with a proven bevel+grain token set, the destructive-colour flag resolved, and the planned row drained.
+- Gatsby-era art-deco editorial magazine - foil masthead, tabbed section nav, keepsake bookmarks, pull quote, geometric plate carousel with dialog, society letter and masthead footer - promoted atomically with a proven grain-only token set, draining the LAST planned row so the empty shelf is finally reachable in normal data.
+- Phase-close audit of the four retro/period promotions - every ROADMAP criterion observed in one run (38 entries / 0 seeds / 42 pages / 38 themes / 0 planned / 44 artifacts, four zero-exemption contrast proofs, the exact expected-red byte set, the empty shelf proven in normal data on both surfaces), with one recorded 320px regression finding in evangelion_ui and the Phase 46 baseline ledger pre-written before its single re-record.
+- One-liner:
+- 38-row README theme table, retired seed paragraph, 22/16 provenance split, post-v2.3 PROJECT.md state, three count-free test titles, and index.html regenerated from the final prose
+- Eight-row browser UAT over plain HTTP with observed values and zero console errors, plus the 45-row pre-record attribution table (index exception retired, 21 old variants pinned, 17 new attributed)
+- One attributed baseline re-record (42 paths, index exception retired, sourceCommit ae6c516) reviewed against the pre-written table with all nine invariants PASS, the full gate green, and the Phase 46 acceptance verdict ACCEPTED (4/4 criteria, 2/2 requirements).
+
+---
+
 ## v2.2 Unified Themes (Shipped: 2026-12-09)
 
 **Phases completed:** 3 phases, 9 plans, 22 tasks
