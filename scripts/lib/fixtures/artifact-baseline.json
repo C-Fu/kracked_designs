@@ -1,12 +1,13 @@
 {
-  "sourceCommit": "8c66f61",
+  "sourceCommit": "ae6c516",
   "algorithm": "sha256",
-  "recordedFrom": "The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged.",
+  "recordedFrom": "The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged. Phase 46 retired the index.html exception and re-recorded at the v2.3 acceptance head: 42 paths (index.html, catalogue.json, components.json, components.html and all 38 variants.html); the 21 pre-existing variants.html are byte-identical, the three changed root artifacts and index.html were moved by the v2.3 phases, and theme-preview.html plus upcoming.html remain expected-but-unrecorded.",
   "refresh": "KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.",
   "artifacts": {
-    "catalogue.json": "bb7b5925664b932fc2cdcdb7ce6c5265cd5056ff3cafd7f1f56c4c2a27320d5f",
-    "components.json": "41369166f7ed016a489b37b79b8c892c05e6a7940b3f0bf39e3d68eee6e18b61",
-    "components.html": "d061c2ca46a4a34b248ba64691fbc6cefb062677f2df073c0f2540ecb44a82c1",
+    "index.html": "5ac288ce2c9acf1ae1a8267d9ba3bf80d753ff8e5cecda7d5c8b78520e00fc95",
+    "catalogue.json": "794f55b58f9785e4d3ce56e742b1ca92da8a221ed46b1bdbbfbb3b23b15f8d63",
+    "components.json": "2b031540e1f18b18da73109a8b5deb6287e7d42f64897d2f4ee1c85688102218",
+    "components.html": "13847d77c1a09d80a3b8977d9a63cf3de788219c7ea62f241d1b02efa29ab520",
     "cyberpunk_ui/variants.html": "190c760841b8249c036f927d0f5befe5d3b1404786b5015f60a808b1485acf84",
     "first_order_ui/variants.html": "90de947edce2c92c45103f38c8defbb25a466b8026fd0e19742d358b461c2118",
     "gundam_ui/variants.html": "de7c4b0e57c8fdf621dfad88dc3934f34fb68a69391ae9edcd5172fdf41a55df",
@@ -27,14 +28,27 @@
     "stratcom_ui/variants.html": "9fe998c1a582bc88376ac500081aa062809b4d5ce73a5e75b0fc09c1d7f9b534",
     "rackmount_ui/variants.html": "5aa345216018250251cfa78c9d1772a2aaa96b5c14a59d5b5b7060b8a21bb19d",
     "wipeout_ui/variants.html": "290fa36af5c0427f78e6f718530a7ab63880676f6c9cdae084e8ee44d2ae17f0",
-    "cyberpunk_light_ui/variants.html": "6fafe18ac0c3fad84b9ba3fc4e411777a6e5c58989d3ee465790ea855a5fecf4"
-  },
-  "indexHtml": {
-    "path": "index.html",
-    "exceptionHunk": "    <a href=\"theme-preview.html\">Theme preview</a>\n",
-    "baselineSha256": "a8660bd1cc18fee85f6add63119ac76c0a784bc67d4b547dcf8e6ea452b7b835"
+    "cyberpunk_light_ui/variants.html": "6fafe18ac0c3fad84b9ba3fc4e411777a6e5c58989d3ee465790ea855a5fecf4",
+    "abstract_brutalist_ui/variants.html": "1b43657ea62d0acfcceac1fa73c6672bdddfae03aed831fd9189a878683e406c",
+    "submarine_sonar_ui/variants.html": "872d79226887e0f3b09dd143b7279ed20cb0c264724ec173b5132f747ec8b483",
+    "air_traffic_ui/variants.html": "36b4b920b1d890e372077011f0122af5e2ac2df6bbd272958cdd7d13e001b97a",
+    "icu_monitor_ui/variants.html": "505b7b57b245fb6213763a2c3bf10699cff3f07de974098e9e49007b73684861",
+    "mission_control_ui/variants.html": "7891004001eb6a117cc6383274a24ed089f9efa0e7f36861d9e0e46b4974f7b2",
+    "nuclear_control_ui/variants.html": "261a7db799f225d7678c107b243d04b8350c761e8b131d765a3c9c8b9552a339",
+    "trading_terminal_ui/variants.html": "301d57b140c569c20f01247fd872c9cef0bfeddc6c3a23c740b1013060fc4577",
+    "synth_hardware_ui/variants.html": "95989113fb692971df2c2a6ad8a8ed1705f8fe17c24713a91f0a8bc73f74453c",
+    "drum_machine_ui/variants.html": "2968109ed4757b72f6db766e6c52312092eec4be1be84c6c8e5425e85cc3fbbb",
+    "watchmaker_ui/variants.html": "5b8d56b2c68c4151d99093891d7b72b4c76748b8de1da6ea9e9c6235d444e7d9",
+    "coffee_bar_ui/variants.html": "fb46eba4a6ec5cab64dded0bd96d8f922a535cee5cab4a9f6b46dd296206cfa3",
+    "bookshop_ui/variants.html": "fd38f130ecdca65f97fbed6556413dceaddc9b0788bbd5c1151155970370e9a6",
+    "botanical_ui/variants.html": "26de2664f0e53464467f304c5f779d94da87e8ef1098ff7224c9bbc0b49fa2b5",
+    "system7_ui/variants.html": "17bb1ae3b0ddda1bf46ef3225644e460d3185022f45dca4e943555ee5da6ecd1",
+    "evangelion_ui/variants.html": "d0d00a11e54d2fc960e0534978264a7e0d813ca5e61845f10e94923f00e38799",
+    "steampunk_ui/variants.html": "2fd6befcb1b00c7adb328a04dc9af9de9e2f954cfed864c5a538508ac153fc6c",
+    "art_deco_ui/variants.html": "a0bf133ca18707dd214b4dd21c255c0b12c36f5205253f1b6766ff9c50c8f547"
   },
   "newArtifacts": [
-    "theme-preview.html"
+    "theme-preview.html",
+    "upcoming.html"
   ]
 }

@@ -15,10 +15,16 @@
  * components.json are byte-identical, the index.html exception baseline is
  * updated and re-verified, and sourceCommit advanced. One run only.
  *
+ * Phase 46 re-recorded it once at the v2.3 acceptance head and retired the
+ * index exception: index.html is hashed in full like every other artifact;
+ * theme-preview.html and upcoming.html stay expected-but-unrecorded; the
+ * record set is 42 paths (4 root + 38 variants); the 21 pre-existing
+ * variants are byte-identical. One run only.
+ *
  * The committed fixture `fixtures/artifact-baseline.json` records the
- * SHA-256 of every pre-existing generated artifact as last re-pinned, plus the
- * single deliberate index.html exception. It is written only when
- * KD_RECORD_BASELINE=1; a normal run never touches it.
+ * SHA-256 of every recorded generated artifact as last re-pinned (index.html
+ * included in full since Phase 46 retired the single-hunk exception). It is
+ * written only when KD_RECORD_BASELINE=1; a normal run never touches it.
  *
  * Bytes are hashed exactly as read from disk (readFile), never through
  * `git hash-object`, whose clean filter would normalise line endings and turn
@@ -44,9 +50,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const FIXTURE = join(root, 'scripts', 'lib', 'fixtures', 'artifact-baseline.json');
 
-/** The one hero-nav hunk index.html gained after the recorded baseline. */
-const INDEX_HUNK = '    <a href="theme-preview.html">Theme preview</a>\n';
-
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
@@ -70,13 +73,11 @@ async function context() {
 test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
   const { artifacts } = await context();
   const paths = artifacts.map((artifact) => artifact.path);
-  // Every pre-existing generated artifact: the paths that must stay
-  // byte-identical. index.html is the exception; theme-preview.html and
-  // upcoming.html are new (expected, deliberately unrecorded).
-  const baselinePaths = paths.filter(
-    (path) => path !== 'index.html' && path !== 'theme-preview.html' && path !== 'upcoming.html',
-  );
-  assert.equal(baselinePaths.length, artifacts.length - 3, 'every artifact except index.html, theme-preview.html and upcoming.html');
+  // Every recorded generated artifact: the paths that must stay
+  // byte-identical. theme-preview.html and upcoming.html are new (expected,
+  // deliberately unrecorded).
+  const baselinePaths = paths.filter((path) => path !== 'theme-preview.html' && path !== 'upcoming.html');
+  assert.equal(baselinePaths.length, artifacts.length - 2, 'every artifact except theme-preview.html and upcoming.html');
 
   const sourceCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
     cwd: root,
@@ -86,24 +87,15 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged. Phase 46 retired the index.html exception and re-recorded at the v2.3 acceptance head: 42 paths (index.html, catalogue.json, components.json, components.html and all 38 variants.html); the 21 pre-existing variants.html are byte-identical, the three changed root artifacts and index.html were moved by the v2.3 phases, and theme-preview.html plus upcoming.html remain expected-but-unrecorded.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
-    indexHtml: {},
-    newArtifacts: ['theme-preview.html'],
+    newArtifacts: ['theme-preview.html', 'upcoming.html'],
   };
   for (const path of baselinePaths) {
     fixture.artifacts[path] = sha256(await readFile(join(root, path)));
   }
-
-  const index = await readFile(join(root, 'index.html'), 'utf8');
-  assert.equal(index.split(INDEX_HUNK).length - 1, 1, 'the hero hunk occurs exactly once');
-  fixture.indexHtml = {
-    path: 'index.html',
-    exceptionHunk: INDEX_HUNK,
-    baselineSha256: sha256(index.replace(INDEX_HUNK, '')),
-  };
 
   await mkdir(dirname(FIXTURE), { recursive: true });
   await writeFile(FIXTURE, `${JSON.stringify(fixture, null, 2)}\n`, 'utf8');
@@ -122,14 +114,14 @@ test('successor pins: 44 artifacts, 42 HTML pages, theme-preview and upcoming ar
   assert.ok(paths.has('theme-preview.html'));
   assert.ok(paths.has('upcoming.html'));
   for (const path of Object.keys(fixture.artifacts)) assert.ok(paths.has(path), `${path} is not an expected artifact`);
-  assert.equal(Object.keys(fixture.artifacts).length, 24, '3 root artifacts + 21 variants pages');
+  assert.equal(Object.keys(fixture.artifacts).length, 42, '4 root artifacts + 38 variants pages');
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'theme-preview.html'));
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'upcoming.html'));
-  assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'index.html'));
-  assert.deepEqual(fixture.newArtifacts, ['theme-preview.html']);
+  assert.ok(Object.prototype.hasOwnProperty.call(fixture.artifacts, 'index.html'), 'index.html is recorded in full');
+  assert.deepEqual(fixture.newArtifacts, ['theme-preview.html', 'upcoming.html']);
 });
 
-test('the 24 pre-existing artifacts are byte-identical to the recorded baseline', async () => {
+test('the 42 recorded artifacts are byte-identical to the recorded baseline', async () => {
   const { manifest, artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
@@ -180,15 +172,16 @@ test('determinism: double render, shuffled key order and LF-only output', async 
   for (const [path, text] of baseline) assert.ok(!text.includes('\r'), `${path}: no carriage return`);
 });
 
-// The SINGLE expected-red test until Phase 46's attributed re-record: index.html
-// now differs by more than the one hero hunk (the Upcoming anchor and shelf section),
-// and the exception-mechanism policy belongs to Phase 46.
-test('index.html differs only by the hero hunk', async () => {
+// Phase 46 retired the exception: index.html is hashed in full like every
+// other artifact, so this test asserts the fixture carries its full hash and
+// no exception block.
+test('index.html is recorded like every other artifact (no exception)', async () => {
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
-  const hunk = fixture.indexHtml.exceptionHunk;
-  const index = await readFile(join(root, 'index.html'), 'utf8');
 
-  assert.equal(index.split(hunk).length - 1, 1, 'exactly one occurrence of the hero hunk');
-  assert.equal(sha256(index.replace(hunk, '')), fixture.indexHtml.baselineSha256, 'baseline index bytes reconstructed');
-  assert.notEqual(sha256(index), fixture.indexHtml.baselineSha256, 'index.html really differs from its baseline');
+  assert.ok(!('indexHtml' in fixture), 'the exception fixture block is retired');
+  assert.equal(
+    sha256(await readFile(join(root, 'index.html'))),
+    fixture.artifacts['index.html'],
+    'index.html matches its recorded full hash',
+  );
 });
