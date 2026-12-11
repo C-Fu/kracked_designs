@@ -721,7 +721,7 @@
         el.style.width = s.w + 'px';
         el.style.height = s.h + 'px';
         el.style.zIndex = String(s.z);
-        el.classList.toggle('inactive', s.z !== zTop);
+        el.classList.toggle('inactive', id !== frontWindowId());
       }
       function applyAll() {
         Object.keys(winState).forEach(function (id) { clampWindow(id); applyWindow(id); });
