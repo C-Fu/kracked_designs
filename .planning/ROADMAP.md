@@ -169,7 +169,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 | 43. Hardware Instruments Batch | 4/4 | Complete    | 2026-12-10 |
 | 44. Consumer/Editorial Batch | 4/4 | Complete    | 2026-12-10 |
 | 45. Retro/Period Batch | 6/6 | Complete    | 2026-12-11 |
-| 46. v2.3 Acceptance | 0/TBD | Not started | - |
+| 46. v2.3 Acceptance | 3/3 | Complete    | 2026-12-11 |
 
 </details>
 
@@ -303,4 +303,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   2. Exactly one attributed `KD_RECORD_BASELINE=1` re-record matches the pre-written attribution table, with changed vs new artifacts classified and the 21 pre-existing variants pages proven unchanged.
   3. Browser UAT over plain HTTP passes on desktop and mobile, light and dark themes, iframe preview, open-in-new-tab and the JS-off shelf, with zero console errors.
   4. The prose counts in `PROJECT.md` and the READMEs are updated to the post-v2.3 reality (38 themes, 44 artifacts, 0 seeds).
-**Plans**: TBD
+**Plans:** 3/3 plans complete
+- [x] 46-01-PLAN.md — prose counts to the post-v2.3 reality, regenerate the catalogue and re-gate (44/44, 0/0)
+- [x] 46-02-PLAN.md — browser UAT matrix over plain HTTP + the pre-record attribution table (index exception: RETIRE)
+- [x] 46-03-PLAN.md — the single attributed `KD_RECORD_BASELINE=1` re-record + the acceptance record (2/2 trace, residuals, verdict)

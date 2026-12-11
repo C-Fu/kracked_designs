@@ -30,8 +30,8 @@ Every mockup below must meet the house floor: one self-contained HTML file (Tail
 
 ### Acceptance
 
-- [ ] **ACCEPT-01**: The full gate is green (`validate --strict` 0 errors/0 warnings, `generate --check` all 44 artifacts up to date, full test suite pass) and exactly one attributed `KD_RECORD_BASELINE=1` re-record matches a pre-written attribution table, with changed vs new artifacts classified and the 21 pre-existing variants pages proven unchanged
-- [ ] **ACCEPT-02**: Browser UAT over plain HTTP (desktop + mobile, light + dark themes, iframe preview, open-in-new-tab, JS-off shelf, zero console errors) passes, and the prose counts in `PROJECT.md` and the READMEs are updated to the post-v2.3 reality
+- [x] **ACCEPT-01**: The full gate is green (`validate --strict` 0 errors/0 warnings, `generate --check` all 44 artifacts up to date, full test suite pass) and exactly one attributed `KD_RECORD_BASELINE=1` re-record matches a pre-written attribution table, with changed vs new artifacts classified and the 21 pre-existing variants pages proven unchanged
+- [x] **ACCEPT-02**: Browser UAT over plain HTTP (desktop + mobile, light + dark themes, iframe preview, open-in-new-tab, JS-off shelf, zero console errors) passes, and the prose counts in `PROJECT.md` and the READMEs are updated to the post-v2.3 reality
 
 ## v2 Requirements
 
@@ -84,8 +84,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MOCK-03 | Phase 43 | Complete |
 | MOCK-04 | Phase 44 | Complete |
 | MOCK-05 | Phase 45 | Complete |
-| ACCEPT-01 | Phase 46 | Pending |
-| ACCEPT-02 | Phase 46 | Pending |
+| ACCEPT-01 | Phase 46 | Complete |
+| ACCEPT-02 | Phase 46 | Complete |
 
 **Coverage:**
 - v1 requirements: 15 total
