@@ -755,6 +755,9 @@
         "box": {
           "style": "hard",
           "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.05
         }
       }
     },
