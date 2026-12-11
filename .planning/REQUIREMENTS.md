@@ -26,7 +26,7 @@ Every mockup below must meet the house floor: one self-contained HTML file (Tail
 - [x] **MOCK-02**: Enterprise consoles batch: `mission_control_ui`, `nuclear_control_ui`, `air_traffic_ui`, `trading_terminal_ui`, `icu_monitor_ui` each ship under the house floor and are promoted atomically
 - [x] **MOCK-03**: Hardware instruments batch: `synth_hardware_ui`, `drum_machine_ui`, `watchmaker_ui` ship under the house floor and are promoted atomically
 - [x] **MOCK-04**: Consumer/editorial batch: `coffee_bar_ui`, `bookshop_ui`, `botanical_ui` ship under the house floor, with their light-theme contrast proven, and are promoted atomically
-- [ ] **MOCK-05**: Retro/period batch: `system7_ui`, `evangelion_ui`, `steampunk_ui`, `art_deco_ui` ship under the house floor and are promoted atomically
+- [x] **MOCK-05**: Retro/period batch: `system7_ui`, `evangelion_ui`, `steampunk_ui`, `art_deco_ui` ship under the house floor and are promoted atomically
 
 ### Acceptance
 
@@ -83,7 +83,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MOCK-02 | Phase 42 | Complete |
 | MOCK-03 | Phase 43 | Complete |
 | MOCK-04 | Phase 44 | Complete |
-| MOCK-05 | Phase 45 | Pending |
+| MOCK-05 | Phase 45 | Complete |
 | ACCEPT-01 | Phase 46 | Pending |
 | ACCEPT-02 | Phase 46 | Pending |
 

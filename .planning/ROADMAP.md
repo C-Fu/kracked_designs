@@ -168,7 +168,7 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
 | 42. Enterprise Consoles Batch | 6/6 | Complete    | 2026-12-10 |
 | 43. Hardware Instruments Batch | 4/4 | Complete    | 2026-12-10 |
 | 44. Consumer/Editorial Batch | 4/4 | Complete    | 2026-12-10 |
-| 45. Retro/Period Batch | 0/5 | Planned | - |
+| 45. Retro/Period Batch | 6/6 | Complete    | 2026-12-11 |
 | 46. v2.3 Acceptance | 0/TBD | Not started | - |
 
 </details>
@@ -285,12 +285,12 @@ Archive: [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md) · [milestones
   2. Each theme is promoted in its own atomic commit and drains its planned row, so the shelf shrinks by four.
   3. Every theme passes its per-theme gates (`validate --strict`, zero-exemption contrast, `generate --check`, full suite) the moment it lands.
   4. Their palettes and effect vectors are the most distinct in the milestone (recorded variety checklist), with zero console errors in the iframe preview.
-**Plans:** 5 plans
-- [ ] 45-01-PLAN.md — system7_ui authored and promoted from planned
-- [ ] 45-02-PLAN.md — evangelion_ui authored and promoted from planned
-- [ ] 45-03-PLAN.md — steampunk_ui authored and promoted from planned
-- [ ] 45-04-PLAN.md — art_deco_ui authored and promoted from planned (final drain; empty shelf reachable)
-- [ ] 45-05-PLAN.md — phase-close audit, four-theme variety record, empty-shelf proof and updated Phase 46 baseline ledger
+**Plans:** 6/6 plans complete
+- [x] 45-01-PLAN.md — system7_ui authored and promoted from planned
+- [x] 45-02-PLAN.md — evangelion_ui authored and promoted from planned
+- [x] 45-03-PLAN.md — steampunk_ui authored and promoted from planned
+- [x] 45-04-PLAN.md — art_deco_ui authored and promoted from planned (final drain; empty shelf reachable)
+- [x] 45-05-PLAN.md — phase-close audit, four-theme variety record, empty-shelf proof and updated Phase 46 baseline ledger
 **UI hint**: yes
 
 ### Phase 46: v2.3 Acceptance
