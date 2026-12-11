@@ -140,9 +140,9 @@ Exactly the predicted drift: 3 root artifacts changed, 21 variants unchanged, in
 | task | Name | Commit | Files |
 | ---- | ---- | ------ | ----- |
 | 1 | Browser UAT matrix (ACCEPT-02) | (no code commit; evidence lives in this SUMMARY and scratch files) | %TEMP%\opencode\46-uat-server.mjs, 46-uat-check.cjs, 46-uat-matrix.md |
-| 2 | Pre-record snapshot and attribution table | `docs(46-02): record the UAT matrix and the pre-record attribution table` (hash recorded in the follow-up line below) | 46-ATTRIBUTION.md, 46-02-SUMMARY.md |
+| 2 | Pre-record snapshot and attribution table | `8e86f54` docs(46-02): record the UAT matrix and the pre-record attribution table | 46-ATTRIBUTION.md, 46-02-SUMMARY.md |
 
-The plan's Task 2 step 6 commits both planning files in one commit. Because a commit cannot contain its own hash, the hash of that commit is recorded by the small follow-up commit that updates this line; both commits touch only planning files.
+The plan's Task 2 step 6 commits both planning files in one commit (`8e86f54`, the trust anchor for 46-03's T-46-10). Because a commit cannot contain its own hash, the hash is recorded by a small follow-up commit that updates this line; both commits touch only planning files.
 
 ## Deviations from Plan
 
