@@ -956,7 +956,7 @@
           pressure: Math.min(100, sum * 10 + Math.round(state.valve / 5) + flow),
           temperature: Math.min(120, state.levers[1] * 30 + 20),
           vacuum: Math.max(10, 80 - state.levers[0] * 15 - (state.pipes[0] ? 10 : 0)),
-          rpm: Math.min(400, sum * 40 + state.valve)
+          rpm: Math.min(400, sum * 40)
         };
       }
 
