@@ -135,7 +135,9 @@ test('the 42 recorded artifacts are byte-identical to the recorded baseline', as
   for (const [path, hash] of Object.entries(fixture.artifacts)) {
     const committed = await readFile(join(root, path));
     assert.equal(sha256(committed), hash, `${path} drifted from the recorded baseline`);
-    const rendered = artifacts.find((artifact) => artifact.path === path).render(manifest);
+    const artifact = artifacts.find((candidate) => candidate.path === path);
+    assert.ok(artifact, `${path} is an expected artifact`);
+    const rendered = artifact.render(manifest);
     assert.equal(rendered, committed.toString('utf8'), `${path}: rendered bytes equal the committed file`);
   }
 });
