@@ -337,9 +337,11 @@ test('catalogue script: the shared union parser ships verbatim (D-01)', () => {
   assert.equal(countOf(js, 'function parseHash(hash, byFolder)'), 1, 'one parser only');
 });
 
-test('catalogue script: one popstate listener, no hashchange, no hash assignment (ROUT-02)', () => {
+test('catalogue script: one router popstate listener, no hashchange, no hash assignment (ROUT-02)', () => {
   const js = catalogueScript(renderCatalogue(manifestOf(entry())));
-  assert.equal(countOf(js, 'addEventListener("popstate"'), 1);
+  // The only popstate listener on the router's own window; the preview iframe
+  // gets its own listener for the dismiss walk, never the router.
+  assert.equal(countOf(js, 'window.addEventListener("popstate"'), 1);
   assert.doesNotMatch(js, /addEventListener\("hashchange"/);
   assert.doesNotMatch(js, /location\.hash\s*=(?!=)/);
 });
@@ -383,6 +385,27 @@ test('catalogue script: viewer session entry, guarded dismiss and base seed (D-0
   assert.match(js, /if \(wasOpen\) history\.replaceState\(history\.state, "", url\);/);
   assert.match(js, /else history\.pushState\(\{ kd: "viewer", origin: "push" \}, "", url\);/);
   assert.ok(js.indexOf('if (opts.push)') < js.indexOf('vclose.focus'), 'the write happens before focus moves');
+});
+
+test('catalogue script: preview navigations replace the iframe entry and the dismiss walks past iframe-added ones', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  // The joint session history is shared with the iframe: a src assignment per
+  // preview appends an entry and the dismiss back() then traverses into the
+  // iframe instead of the viewer's entry.
+  const navigate = js.slice(js.indexOf('function navigateFrame'));
+  const navigateBlock = navigate.slice(0, navigate.indexOf('\n  }') + 4);
+  assert.match(navigateBlock, /frame\.contentWindow\.location\.replace\(src\)/);
+  assert.ok(!js.includes('frame.src ='), 'no src assignment: every preview navigation replaces the joint-history entry');
+  // A mockup can still add entries of its own: keep walking while dismissing.
+  assert.match(js, /function dismissStep\(\) \{\n    if \(viewer\.hasAttribute\("data-closing"\)\) history\.back\(\);/);
+  assert.match(js, /frame\.contentWindow\.addEventListener\("popstate", dismissStep\)/, 'same-document iframe entries drive the walk');
+  assert.match(js, /frame\.onload = frameLoaded/, 'cross-document iframe entries drive the walk through load');
+  const routeFn = js.slice(js.indexOf('function route()'));
+  const routeBody = routeFn.slice(0, routeFn.indexOf('\n  }') + 4);
+  assert.ok(
+    routeBody.indexOf('dismissStep()') < routeBody.indexOf('open(target.folder'),
+    'a dismiss that lands on the viewer entry steps past it instead of reopening',
+  );
 });
 
 /* --------------------------------------------------------------------------

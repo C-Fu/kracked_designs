@@ -427,6 +427,30 @@ const CLIENT_JS = String.raw`(function () {
     if (v.length) v[0].querySelector(".card-main").click();
   }
 
+  // The preview iframe shares this page's joint session history: every iframe
+  // navigation appends an entry, so the guarded history.back() on dismiss would
+  // traverse into the iframe instead of the viewer's own entry. location.replace
+  // keeps the whole viewer session on exactly one entry.
+  function navigateFrame(src) {
+    try { frame.contentWindow.location.replace(src); }
+    catch (e) { frame.setAttribute("src", src); }
+  }
+
+  // A dismiss walks back to the entry before the viewer's. A mockup can still
+  // add entries of its own (fragment links), so keep stepping while the marker
+  // is set: same-document entries fire popstate in the frame, cross-document
+  // ones fire load here, and the viewer's own entry fires popstate on top.
+  function dismissStep() {
+    if (viewer.hasAttribute("data-closing")) history.back();
+  }
+
+  function frameLoaded() {
+    clearTimeout(slowTimer);
+    slow.removeAttribute("data-on");
+    try { frame.contentWindow.addEventListener("popstate", dismissStep); } catch (e) {}
+    dismissStep();
+  }
+
   function open(folder, pagePath, opts) {
     opts = opts || {};
     var d = byFolder[folder];
@@ -451,10 +475,10 @@ const CLIENT_JS = String.raw`(function () {
     vnext.disabled = pos === -1 || pos >= vis.length - 1;
 
     slow.removeAttribute("data-on");
-    frame.src = src;
+    navigateFrame(src);
     clearTimeout(slowTimer);
     slowTimer = setTimeout(function () { slow.setAttribute("data-on", ""); }, 9000);
-    frame.onload = function () { clearTimeout(slowTimer); slow.removeAttribute("data-on"); };
+    frame.onload = frameLoaded;
 
     var wasOpen = viewer.hasAttribute("open");
     if (!wasOpen) {
@@ -567,6 +591,9 @@ const CLIENT_JS = String.raw`(function () {
   function route() {
     var target = parseHash(location.hash, byFolder);
     if (target.kind === "viewer") {
+      // The dismiss walk can land on the viewer's own entry; step past it
+      // instead of reopening the preview.
+      if (viewer.hasAttribute("data-closing")) { dismissStep(); return; }
       if (readmeDialog && readmeDialog.open) document.dispatchEvent(new CustomEvent("kd:reader-route-close"));
       open(target.folder, target.pagePath, { push: false });
     } else if (target.kind === "readme") {
