@@ -1,34 +1,33 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.3
-milestone_name: Theme Expansion
-status: completed
-stopped_at: Milestone v2.3 complete and archived
-last_updated: "2026-12-11T02:20:40.903Z"
-last_activity: 2026-12-11
+milestone: v2.4
+milestone_name: Design-System Atlas
+status: planning
+last_updated: "2026-12-12T17:20:11.945Z"
+last_activity: 2026-12-12
 progress:
-  total_phases: 8
-  completed_phases: 8
-  total_plans: 31
-  completed_plans: 31
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-12-11)
+See: `.planning/PROJECT.md` (updated 2026-12-13)
 
 **Core value:** Anyone (human or AI) can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click.
-**Current focus:** None active — v2.3 shipped; the next milestone starts with `/gsd:new-milestone`
+**Current focus:** v2.4 Design-System Atlas — the generated atlas page, per-theme cards and copy affordances
 
 ## Current Position
 
-Phase: Not started (no milestone active)
+Phase: Not started (defining requirements)
 Plan: —
-Status: v2.3 complete and archived
-Last activity: 2026-12-11
+Status: Defining requirements
+Last activity: 2026-12-12 — Milestone v2.4 started
 
 ## Performance Metrics
 

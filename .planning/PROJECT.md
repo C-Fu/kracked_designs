@@ -8,9 +8,17 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone
+## Current Milestone: v2.4 Design-System Atlas
 
-None active — v2.3 Theme Expansion shipped 2026-12-11. The next milestone starts with `/gsd:new-milestone`.
+**Goal:** The catalogue gains a generated design-system atlas — one page where every theme is comparable side by side — so the repo's claim of being a design-system reference becomes a single surface.
+
+**Target features:**
+- New root artifact `atlas.html`, generated from `themes.json` + `mockups.json` through the artifact map and drift-checked by `generate --check`
+- Per-theme cards: the 10 `--kd-*` tokens as hex chips + palette, the 8-pair contrast mini-matrix with measured ratios, effect signature, typography stack, radius and density badge
+- Per-theme copy buttons (progressive enhancement only): copy the theme's CSS block and its design-tokens JSON; the page is complete with JavaScript off
+- Hero-nav link and `llms.txt` pointer
+- Contrast values come from the engine itself, never re-implemented
+- Tests: renderer contract, determinism, engine parity, no-JS completeness
 
 ## Requirements
 
@@ -61,7 +69,7 @@ None active — v2.3 Theme Expansion shipped 2026-12-11. The next milestone star
 
 ### Active
 
-- (none — v2.3 shipped; the next milestone's requirements are defined by `/gsd:new-milestone`)
+- v2.4 Design-System Atlas in progress — the generated atlas page, its per-theme cards and copy affordances. Detailed REQ-IDs live in `.planning/REQUIREMENTS.md` once defined; this list tracks milestone-level goals only.
 
 ### Out of Scope
 
@@ -353,7 +361,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v2.3 Theme Expansion shipped 2026-12-11. Remaining candidates for the next milestone: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation). Define the next milestone with `/gsd:new-milestone`.
+v2.4 Design-System Atlas is in progress. Remaining candidates after it: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation).
 
 
 ## Evolution
@@ -374,4 +382,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-11 after v2.3 milestone*
+*Last updated: 2026-12-13 at v2.4 milestone start*
