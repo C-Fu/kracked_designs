@@ -21,6 +21,7 @@ import {
   EFFECT_DEFAULTS,
   EFFECT_PATHS,
   liveThemeMockups,
+  MATRIX,
   renderPageThemeCss,
   resolveEffects,
   round2,
@@ -64,7 +65,12 @@ export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:ba
 .atlas-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:0;padding-top:8px;border-top:1px solid var(--kd-border);font-size:12px;line-height:1.5}
 .atlas-meta dt{color:var(--kd-text-muted)}
 .atlas-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.atlas-meta code{font-family:var(--kd-font-mono);font-size:12px}`;
+.atlas-meta code{font-family:var(--kd-font-mono);font-size:12px}
+.atlas-matrix{display:grid;gap:4px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--kd-border);font-size:12px;line-height:1.5}
+.atlas-pair{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+.atlas-pair dt{min-width:0;color:var(--kd-text-muted);overflow-wrap:anywhere}
+.atlas-pair dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin:0 0 0 auto;min-width:0;font-family:var(--kd-font-mono)}
+.atlas-below{flex:none;padding:1px 6px;border:1px dashed var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-accent);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:nowrap}`;
 
 /**
  * Page-shell CSS: the house shell for a keyless page, tokens only. The back
@@ -135,6 +141,25 @@ function renderChip(token, tokens) {
 }
 
 /**
+ * The contrast mini-matrix: one row per MATRIX pair, in engine order, with the
+ * ratio serialised exactly as the theme preview does - round2(contrastRatio)
+ * to two decimals. Nothing is re-derived here: MATRIX is the pair list and
+ * contrastRatio/round2 are the engine's math, so the page cannot drift from
+ * the gate. A pair below its role threshold carries the text marker
+ * `Below {minRatio}` (never colour alone, never a title attribute). The
+ * matrix is page chrome, painted only by --kd-* rules in ATLAS_CSS.
+ */
+function renderMatrix(tokens) {
+  const rows = MATRIX.map((pair) => {
+    const ratio = round2(contrastRatio(tokens[pair.fg], tokens[pair.bg]));
+    const below = ratio < pair.minRatio;
+    const label = `${TOKEN_LABELS[pair.fg]} on ${TOKEN_LABELS[pair.bg]}`;
+    return `<div class="atlas-pair" data-pair="${esc(pair.id)}" data-fg="${esc(pair.fg)}" data-bg="${esc(pair.bg)}" data-threshold="${esc(String(pair.minRatio))}"><dt>${label}</dt><dd><span class="atlas-ratio">${ratio.toFixed(2)}:1</span>${below ? `<span class="atlas-below">Below ${pair.minRatio}</span>` : ''}</dd></div>`;
+  }).join('');
+  return `<dl class="atlas-matrix" aria-label="Contrast">${rows}</dl>`;
+}
+
+/**
  * The metadata footer: the full type stack, the full radius and the engine's
  * own effect-signature caption. The caption is never re-derived here -
  * resolveEffects -> effectSignature -> signatureText is the engine's single
@@ -154,9 +179,9 @@ function effectCaption(key, tokens) {
 /**
  * One card: the theme's title, its manifest density badge, its slug, the
  * manifest palette strip (decorative - the hexes are already in the chips),
- * the ten token chips in TOKEN_KEYS order and the metadata footer. The
- * attribute order `class` then `id` is part of the contract the atlas tests
- * match.
+ * the ten token chips in TOKEN_KEYS order, the contrast mini-matrix and the
+ * metadata footer. The attribute order `class` then `id` is part of the
+ * contract the atlas tests match.
  */
 function renderCard(entry, mockup) {
   const tokens = entry.tokens;
@@ -164,8 +189,9 @@ function renderCard(entry, mockup) {
     .map((hex) => `<span style="--c:${esc(hex)}" title="${esc(hex)}"></span>`)
     .join('');
   const chips = TOKEN_KEYS.map((token) => renderChip(token, tokens)).join('');
+  const matrix = renderMatrix(tokens);
   const meta = `<dl class="atlas-meta"><dt>Type</dt><dd><code>${esc(tokens.fontSans)}</code></dd><dt>Radius</dt><dd><code>${esc(tokens.radius)}</code></dd><dt>Effects</dt><dd>${esc(effectCaption(entry.key, tokens))}</dd></dl>`;
-  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl>${meta}</li>`;
+  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl>${matrix}${meta}</li>`;
 }
 
 /**
@@ -221,6 +247,7 @@ ${RESPONSIVE_CSS}
 <section class="atlas" aria-labelledby="atlas-heading">
 <div class="atlas-head"><span class="atlas-count">${count}</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
+<p class="atlas-intro">Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
 ${grid}
 </section>
