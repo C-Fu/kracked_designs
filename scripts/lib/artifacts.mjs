@@ -23,11 +23,13 @@ import { renderVariantsPage } from './variants.mjs';
 import { renderComponentsHtml, renderComponentsJson } from './components.mjs';
 import { renderThemePreview } from './theme-preview.mjs';
 import { renderUpcomingPage } from './upcoming.mjs';
+import { renderAtlasPage } from './atlas.mjs';
 import { EMPTY_PLANNED_FILE } from './planned.mjs';
 
 // Root file names the generator owns, present and anticipated (A2): the
 // components.* names join the expected set in Phase 7, the theme-preview page
-// in Phase 18 and the Upcoming page in Phase 40, without scan changes.
+// in Phase 18, the Upcoming page in Phase 40 and the atlas in Phase 47,
+// without scan changes.
 export const ROOT_GENERATED_NAMES = new Set([
   'index.html',
   'catalogue.json',
@@ -35,6 +37,7 @@ export const ROOT_GENERATED_NAMES = new Set([
   'components.html',
   'theme-preview.html',
   'upcoming.html',
+  'atlas.html',
 ]);
 
 function catalogueRender(manifest, componentsIndex) {
@@ -72,6 +75,7 @@ export function expectedArtifacts(manifest, componentsIndex, readmes = {}, theme
     { path: 'components.html', render: () => componentsRender(componentsIndex, 'html', readmes, themeFile) },
     { path: 'theme-preview.html', render: (m) => renderThemePreview(m, themeFile) },
     { path: 'upcoming.html', render: (m) => renderUpcomingPage(m, plannedFile, themeFile, readmes) },
+    { path: 'atlas.html', render: (m) => renderAtlasPage(m, themeFile) },
     ...themes.map((entry) => ({
       path: `${entry.folder}/variants.html`,
       render: (m) => renderVariantsPage(m, entry, readmes, referenceAssets, themeFile),
