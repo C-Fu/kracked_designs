@@ -14,11 +14,15 @@
 
 import { esc, GENERATED_MARK } from './html.mjs';
 import { SHARED_LINK_CSS } from './reader.mjs';
+import { effectSignature, signatureText } from './theme-preview.mjs';
 import {
   canonicalTokenValue,
   contrastRatio,
+  EFFECT_DEFAULTS,
+  EFFECT_PATHS,
   liveThemeMockups,
   renderPageThemeCss,
+  resolveEffects,
   round2,
   themeEntries,
   TOKEN_KEYS,
@@ -27,9 +31,10 @@ import {
 
 /**
  * Every `.atlas-*` rule for the elements the atlas renders, copied value for
- * value from the 47-UI-SPEC Reference Stylesheet. Tokens are `--kd-*` chrome
- * only in this plan; the chip, palette and metadata rules join this same
- * string when the card anatomy grows. Never change a value already declared.
+ * value from the 47-UI-SPEC Reference Stylesheet. Chrome is `--kd-*` tokens
+ * only; `--chip`, `--chip-ink` and `--c` are inline data carriers on colour
+ * chips and palette swatches, not a palette namespace. Never change a value
+ * already declared.
  */
 export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-bottom:8px;border-bottom:1px solid var(--kd-border)}
 .atlas-count{font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;color:var(--kd-text-muted)}
@@ -54,7 +59,11 @@ export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:ba
 .atlas-chip-color{background:var(--chip);color:var(--chip-ink)}
 .atlas-chip-value{background:var(--kd-background);border-style:dashed}
 .atlas-chip dt{font-size:12px;line-height:1.5;overflow-wrap:break-word}
-.atlas-chip dd{margin:0;font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;overflow-wrap:anywhere}`;
+.atlas-chip dd{margin:0;font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.atlas-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:0;padding-top:8px;border-top:1px solid var(--kd-border);font-size:12px;line-height:1.5}
+.atlas-meta dt{color:var(--kd-text-muted)}
+.atlas-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.atlas-meta code{font-family:var(--kd-font-mono);font-size:12px}`;
 
 /**
  * Page-shell CSS: the house shell for a keyless page, tokens only. The back
@@ -125,10 +134,28 @@ function renderChip(token, tokens) {
 }
 
 /**
+ * The metadata footer: the full type stack, the full radius and the engine's
+ * own effect-signature caption. The caption is never re-derived here -
+ * resolveEffects -> effectSignature -> signatureText is the engine's single
+ * derivation, shared with the theme preview.
+ */
+function effectCaption(key, tokens) {
+  const resolved = resolveEffects(key, tokens.effects);
+  const byPath = {};
+  for (const path of EFFECT_PATHS) {
+    const [family, field] = path.split('.');
+    byPath[path] = resolved[family][field];
+  }
+  const { signature, active } = effectSignature(byPath, EFFECT_PATHS, EFFECT_DEFAULTS);
+  return signatureText(signature, active);
+}
+
+/**
  * One card: the theme's title, its manifest density badge, its slug, the
- * manifest palette strip (decorative - the hexes are already in the chips) and
- * the ten token chips in TOKEN_KEYS order. The attribute order `class` then
- * `id` is part of the contract the atlas tests match.
+ * manifest palette strip (decorative - the hexes are already in the chips),
+ * the ten token chips in TOKEN_KEYS order and the metadata footer. The
+ * attribute order `class` then `id` is part of the contract the atlas tests
+ * match.
  */
 function renderCard(entry, mockup) {
   const tokens = entry.tokens;
@@ -136,7 +163,8 @@ function renderCard(entry, mockup) {
     .map((hex) => `<span style="--c:${esc(hex)}" title="${esc(hex)}"></span>`)
     .join('');
   const chips = TOKEN_KEYS.map((token) => renderChip(token, tokens)).join('');
-  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl></li>`;
+  const meta = `<dl class="atlas-meta"><dt>Type</dt><dd><code>${esc(tokens.fontSans)}</code></dd><dt>Radius</dt><dd><code>${esc(tokens.radius)}</code></dd><dt>Effects</dt><dd>${esc(effectCaption(entry.key, tokens))}</dd></dl>`;
+  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl>${meta}</li>`;
 }
 
 /**
