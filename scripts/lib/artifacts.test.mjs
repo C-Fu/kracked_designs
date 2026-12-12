@@ -131,6 +131,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
     'components.html',
     'theme-preview.html',
     'upcoming.html',
+    'atlas.html',
     'demo_ui/variants.html',
   ]);
   for (const artifact of artifacts) {
@@ -147,7 +148,7 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   };
   assert.deepEqual(
     expectedArtifacts(withSeed, fixtureIndex).map((a) => a.path),
-    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'upcoming.html', 'demo_ui/variants.html'],
+    ['index.html', 'catalogue.json', 'components.json', 'components.html', 'theme-preview.html', 'upcoming.html', 'atlas.html', 'demo_ui/variants.html'],
   );
   // The catalogue/components renders fail loud without an index (no silent empty index).
   const withoutIndex = expectedArtifacts(manifest);
@@ -159,6 +160,10 @@ test('expected set is roots then variants with string renders (D-10, D-13)', () 
   // The theme preview fails loud without a theme file, at render time only.
   const themePreview = withoutIndex.find((a) => a.path === 'theme-preview.html');
   assert.throws(() => themePreview.render(manifest), /theme file/);
+  // The atlas requires themes.json exactly like the preview requires one theme
+  // file; the failure is the engine's named error, never a raw TypeError.
+  const atlas = withoutIndex.find((a) => a.path === 'atlas.html');
+  assert.throws(() => atlas.render(manifest), (err) => err.code === 'theme-missing');
 });
 
 test('the readme corpus reaches the variants render closure and leaves both JSON envelopes deep-equal (D-07)', () => {
@@ -260,6 +265,7 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   assert.ok(first.stdout.includes('components.json'));
   assert.ok(first.stdout.includes('components.html'));
   assert.ok(first.stdout.includes('theme-preview.html'));
+  assert.ok(first.stdout.includes('atlas.html'));
   assert.ok(first.stdout.includes('demo_ui/variants.html'));
   const index1 = await readFile(join(root, 'index.html'));
   const catalogue1 = await readFile(join(root, 'catalogue.json'));
@@ -286,6 +292,7 @@ test('CLI generate twice is byte-identical and creates nothing else (D-14, D-16)
   assert.ok(componentsJson1.length > 0 && componentsHtml1.length > 0);
 
   assert.deepEqual((await readdir(root)).sort(), [
+    'atlas.html',
     'catalogue.json',
     'components.html',
     'components.json',
@@ -314,6 +321,8 @@ test('CLI edit without generate fails --check naming both stale; generate restor
   assert.ok(lines.some((l) => l.includes('stale') && l.includes('index.html')), 'index.html stale line');
   assert.ok(lines.some((l) => l.includes('stale') && l.includes('catalogue.json')), 'catalogue.json stale line');
   assert.ok(lines.some((l) => l.includes('stale') && l.includes('theme-preview.html')), 'theme-preview.html stale line');
+  // The edited title reaches the atlas card, so the atlas is stale too.
+  assert.ok(lines.some((l) => l.includes('stale') && l.includes('atlas.html')), 'atlas.html stale line');
 
   await runCli(root, 'generate');
   const clean = await runCheck(root);
@@ -344,7 +353,7 @@ test('CLI names missing and orphaned; plain generate leaves orphans in place (A3
   assert.ok(stillOrphaned.out.includes('orphaned') && stillOrphaned.out.includes('seed_ui/variants.html'));
 });
 
-test('cross-page invariant: all 24 pages bake their reachable set and both JSON envelopes equal the committed bytes', async () => {
+test('cross-page invariant: all HTML artifacts bake their reachable set and both JSON envelopes equal the committed bytes', async () => {
   const repoRoot = join(here, '..', '..');
   const manifest = await loadManifest(repoRoot);
   const corpus = await loadComponentCorpus(repoRoot, manifest);
@@ -373,6 +382,9 @@ test('cross-page invariant: all 24 pages bake their reachable set and both JSON 
     } else if (artifact.path === 'upcoming.html') {
       assert.equal(classicScripts, templateKeys.length === 0 ? 0 : 1, 'upcoming: reader only when it has a markdown link to enhance');
       for (const key of templateKeys) assert.equal(key, 'references', 'upcoming bakes only the reference index');
+    } else if (artifact.path === 'atlas.html') {
+      assert.equal(classicScripts, 0, 'atlas: no script in this phase');
+      assert.equal(templateKeys.length, 0, 'atlas bakes no READMEs');
     } else {
       assert.equal(classicScripts, 1, `${artifact.path}: reader only`);
       assert.equal(templateKeys.length, 1, `${artifact.path} bakes its theme README`);

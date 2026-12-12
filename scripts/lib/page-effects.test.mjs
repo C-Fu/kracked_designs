@@ -230,7 +230,10 @@ test('root and components wiring: :root default block, no data-theme, preview un
   const neutral = renderAll(ctx, neutralFile);
   const withoutTheme = new Map(
     artifactsFor(ctx, undefined)
-      .filter((artifact) => artifact.path !== 'theme-preview.html')
+      // Both renderers require a theme file: the preview composes the full kit
+      // from it and the atlas calls themeEntries(), which throws theme-missing
+      // without one (asserted by name in artifacts.test.mjs).
+      .filter((artifact) => artifact.path !== 'theme-preview.html' && artifact.path !== 'atlas.html')
       .map((artifact) => [artifact.path, artifact.render(ctx.manifest)]),
   );
   // Successor of "neutral is byte-inert": since M1 the neutral themeFile still
@@ -332,8 +335,14 @@ test('vocabulary: every declared custom property is engine-owned or a documented
   for (const [path, html] of renderAll(ctx, themedFile)) {
     if (!path.endsWith('.html')) continue;
     for (const [, name] of styleContent(html).matchAll(/(--[\w-]+)\s*:/g)) {
+      // --chip/--chip-ink are inline data carriers on atlas colour chips, like
+      // .shelf-sw's --c (47-UI-SPEC Chip Label Contrast Strategy): not a palette.
       assert.ok(
-        /^--(kd|kdfx)-/.test(name) || name === '--c' || name === '--cell-color',
+        /^--(kd|kdfx)-/.test(name) ||
+          name === '--c' ||
+          name === '--cell-color' ||
+          name === '--chip' ||
+          name === '--chip-ink',
         `${path}: unexpected custom property ${name}`,
       );
     }

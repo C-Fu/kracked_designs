@@ -64,7 +64,7 @@ const matchesOf = (haystack, re) => haystack.match(re) ?? [];
 /** The ten pre-migration token names: none may survive in a shipped stylesheet. */
 const LEGACY_NAMES = ['bg', 'panel', 'line', 'text', 'dim', 'accent', 'accent-2', 'radius', 'mono', 'sans'];
 
-test('real-manifest live set: every root artifact plus 22 variants in manifest order, seed none (D-10, D-11)', () => {
+test('real-manifest live set: every root artifact plus the variants in manifest order, seed none (D-10, D-11)', () => {
   const fixtureIndex = buildComponentIndex(realManifest, { readmeTexts: {}, pageTexts: {} });
   const artifacts = expectedArtifacts(realManifest, fixtureIndex, {}, realThemes);
   const expectedThemes = realManifest.mockups
@@ -80,6 +80,7 @@ test('real-manifest live set: every root artifact plus 22 variants in manifest o
     'components.html',
     'theme-preview.html',
     'upcoming.html',
+    'atlas.html',
     ...expectedThemes,
   ]);
   assert.ok(artifacts.map((a) => a.path).includes('abstract_brutalist_ui/variants.html'));
