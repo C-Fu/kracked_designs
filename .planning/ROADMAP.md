@@ -195,7 +195,10 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
   2. Every ratio shown on the page equals the engine's Node-side value for the same theme and pair (the page ships the engine's own math, never a re-implementation).
   3. With JavaScript disabled, every card, token, matrix and metadata field is present and readable; only the copy affordances are absent or inert.
   4. With JavaScript on, each theme's copy buttons copy its CSS block and its design-tokens JSON in W3C DTCG shape.
-**Plans**: TBD
+**Plans**: 3 plans
+- [ ] 48-01-PLAN.md — Contrast mini-matrix: engine MATRIX rows with measured ratios and text-first below markers
+- [ ] 48-02-PLAN.md — Copy affordances: hidden CSS/DTCG payloads and the one guarded copy script
+- [ ] 48-03-PLAN.md — Contract tests and pin ledger (matrix parity, DTCG shape, no-JS completeness)
 **UI hint**: yes
 
 ### Phase 49: Discovery & Contract Tests
@@ -227,6 +230,6 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 47. Atlas Artifact & Card Grid | 3/3 | Complete    | 2026-12-12 |
-| 48. Contrast Mini-Matrix & Copy Affordances | 0/TBD | Not started | - |
+| 48. Contrast Mini-Matrix & Copy Affordances | 0/3 | Planned | - |
 | 49. Discovery & Contract Tests | 0/TBD | Not started | - |
 | 50. v2.4 Acceptance | 0/TBD | Not started | - |
