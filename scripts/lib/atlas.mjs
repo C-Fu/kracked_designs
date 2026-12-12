@@ -14,7 +14,16 @@
 
 import { esc, GENERATED_MARK } from './html.mjs';
 import { SHARED_LINK_CSS } from './reader.mjs';
-import { liveThemeMockups, renderPageThemeCss, themeEntries } from './themes.mjs';
+import {
+  canonicalTokenValue,
+  contrastRatio,
+  liveThemeMockups,
+  renderPageThemeCss,
+  round2,
+  themeEntries,
+  TOKEN_KEYS,
+  TOKEN_SPEC,
+} from './themes.mjs';
 
 /**
  * Every `.atlas-*` rule for the elements the atlas renders, copied value for
@@ -36,7 +45,16 @@ export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:ba
 .atlas-empty{margin:16px 0 0;padding:24px;background:var(--kd-surface);border:1px dashed var(--kd-border);border-radius:var(--kd-radius)}
 .atlas-empty-heading{margin:0 0 8px;font-size:14px;font-weight:600;line-height:1.3;color:var(--kd-text)}
 .atlas-empty p{margin:0;font-size:14px;line-height:1.5;color:var(--kd-text-muted)}
-.atlas-empty a{color:var(--kd-accent)}`;
+.atlas-empty a{color:var(--kd-accent)}
+.atlas-palette{display:flex;height:24px;overflow:hidden;border:1px solid var(--kd-border);border-radius:calc(var(--kd-radius) / 2)}
+.atlas-palette span{flex:1;background:var(--c)}
+.atlas-palette span + span{box-shadow:inset 1px 0 0 var(--kd-border)}
+.atlas-tokens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0;padding:0}
+.atlas-chip{display:flex;flex-direction:column;min-width:0;padding:4px 8px;border:1px solid var(--kd-border);border-radius:calc(var(--kd-radius) / 2)}
+.atlas-chip-color{background:var(--chip);color:var(--chip-ink)}
+.atlas-chip-value{background:var(--kd-background);border-style:dashed}
+.atlas-chip dt{font-size:12px;line-height:1.5;overflow-wrap:break-word}
+.atlas-chip dd{margin:0;font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;overflow-wrap:anywhere}`;
 
 /**
  * Page-shell CSS: the house shell for a keyless page, tokens only. The back
@@ -65,12 +83,60 @@ ${SHARED_LINK_CSS}
 const RESPONSIVE_CSS = '@media (max-width:640px){.page{padding:16px 16px 48px}.atlas-grid{grid-template-columns:1fr}}';
 
 /**
- * One card: the theme's title, its manifest density badge and its slug. The
- * attribute order `class` then `id` is part of the contract the atlas tests
- * match.
+ * The fixed role label per token - a total map over TOKEN_KEYS, iterated by
+ * the key list, never by Object.keys. Copy is the 47-UI-SPEC's exact list.
+ */
+const TOKEN_LABELS = Object.freeze({
+  background: 'Background',
+  surface: 'Surface',
+  border: 'Border',
+  text: 'Text',
+  textMuted: 'Text muted',
+  accent: 'Accent',
+  accentAlt: 'Accent alt',
+  radius: 'Radius',
+  fontSans: 'Font sans',
+  fontMono: 'Font mono',
+});
+
+/**
+ * One token chip: a `dt` role label and a `dd` value.
+ *
+ * Colour chips paint their own canonical token (`--chip`) and take their label
+ * ink from the engine's measured contrast: the card theme's text or background,
+ * whichever wins the rounded comparison - background on a tie (strict `>`).
+ * Value chips are `--kd-background` with a dashed outline; font chips show the
+ * first family only and keep the full stack in the code's title.
+ */
+function renderChip(token, tokens) {
+  const label = TOKEN_LABELS[token];
+  if (TOKEN_SPEC[token].kind === 'color') {
+    const chip = canonicalTokenValue(token, tokens[token]);
+    const textInk = canonicalTokenValue('text', tokens.text);
+    const bgInk = canonicalTokenValue('background', tokens.background);
+    const ink = round2(contrastRatio(textInk, chip)) > round2(contrastRatio(bgInk, chip)) ? textInk : bgInk;
+    return `<div class="atlas-chip atlas-chip-color" data-token="${token}" style="--chip:${esc(chip)};--chip-ink:${esc(ink)}"><dt>${label}</dt><dd><code>${esc(chip)}</code></dd></div>`;
+  }
+  if (token === 'radius') {
+    return `<div class="atlas-chip atlas-chip-value" data-token="${token}"><dt>${label}</dt><dd><code>${esc(canonicalTokenValue('radius', tokens.radius))}</code></dd></div>`;
+  }
+  const firstFamily = tokens[token].split(',')[0].trim();
+  return `<div class="atlas-chip atlas-chip-value" data-token="${token}"><dt>${label}</dt><dd><code title="${esc(tokens[token])}">${esc(firstFamily)}</code></dd></div>`;
+}
+
+/**
+ * One card: the theme's title, its manifest density badge, its slug, the
+ * manifest palette strip (decorative - the hexes are already in the chips) and
+ * the ten token chips in TOKEN_KEYS order. The attribute order `class` then
+ * `id` is part of the contract the atlas tests match.
  */
 function renderCard(entry, mockup) {
-  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header></li>`;
+  const tokens = entry.tokens;
+  const palette = mockup.palette
+    .map((hex) => `<span style="--c:${esc(hex)}" title="${esc(hex)}"></span>`)
+    .join('');
+  const chips = TOKEN_KEYS.map((token) => renderChip(token, tokens)).join('');
+  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl></li>`;
 }
 
 /**
