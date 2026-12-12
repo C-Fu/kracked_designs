@@ -1,7 +1,7 @@
 # Roadmap: kracked_designs
 
 **Created:** 2026-12-05
-**Updated:** 2026-12-11 - v2.3 Theme Expansion shipped (Phases 39-46)
+**Updated:** 2026-12-13 - v2.4 Design-System Atlas roadmap created (Phases 47-50)
 
 ## Overview
 
@@ -22,6 +22,7 @@ Full phase detail for shipped milestones lives in the archives linked below; cur
 - ✅ **v2.1 Theme Effects** — Phases 31–35 (shipped 2026-12-09)
 - ✅ **v2.2 Unified Themes** — Phases 36–38 (shipped 2026-12-10)
 - ✅ **v2.3 Theme Expansion** — Phases 39–46 (shipped 2026-12-11)
+- 🚧 **v2.4 Design-System Atlas** — Phases 47–50 (in progress)
 ## Phases
 
 <details>
@@ -156,3 +157,73 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 **Requirements:** 15/15 satisfied (SHELF-01..08, MOCK-01..05, ACCEPT-01..02). Audit status: tech debt, no gaps — debt accepted into backlog at close (see STATE.md Deferred Items).
 
 </details>
+
+---
+
+## v2.4 Design-System Atlas (In Progress)
+
+**Milestone Goal:** The catalogue gains a generated design-system atlas — one page where every theme is comparable side by side — so the repo's claim of being a design-system reference becomes a single surface.
+
+**Phase Numbering:** continues from v2.3 (v2.4 starts at Phase 47).
+
+- [ ] **Phase 47: Atlas Artifact & Card Grid** - `atlas.html` registered as a generated artifact, with every theme's tokens, palette and metadata on one card in manifest order
+- [ ] **Phase 48: Contrast Mini-Matrix & Copy Affordances** - engine-math contrast ratios per card plus copy CSS/JSON buttons, with the page complete without JavaScript
+- [ ] **Phase 49: Discovery & Contract Tests** - hero-nav and `llms.txt` links, with renderer, determinism, engine-parity and no-JS contract tests
+- [ ] **Phase 50: v2.4 Acceptance** - full green gate and exactly one attributed byte-baseline re-record
+
+### Phase 47: Atlas Artifact & Card Grid
+**Goal**: Users can open `atlas.html` and compare every theme's token set, palette, effect signature, typography, radius and density at a glance, one card per theme in manifest order.
+**Depends on**: Nothing (first phase of v2.4)
+**Requirements**: ATLAS-01, ATLAS-02, ATLAS-04
+**Success Criteria** (what must be TRUE):
+  1. Opening `atlas.html` shows one card per live theme, in manifest order.
+  2. Each card shows all 10 `--kd-*` tokens as hex chips with role labels, plus the theme's palette strip.
+  3. Each card shows the theme's effect signature, typography stack, radius and density badge.
+  4. `atlas.html` is part of the generated artifact set: `generate --check` reports it up to date, and a stale, missing or orphaned atlas fails the check by name.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 48: Contrast Mini-Matrix & Copy Affordances
+**Goal**: Users can read every theme's 8-pair contrast profile and copy its CSS block or design-tokens JSON, while the page stays complete with JavaScript off.
+**Depends on**: Phase 47
+**Requirements**: ATLAS-03, ATLAS-05
+**Success Criteria** (what must be TRUE):
+  1. Each card shows the 8-pair contrast mini-matrix with a measured ratio for every pair.
+  2. Every ratio shown on the page equals the engine's Node-side value for the same theme and pair (the page ships the engine's own math, never a re-implementation).
+  3. With JavaScript disabled, every card, token, matrix and metadata field is present and readable; only the copy affordances are absent or inert.
+  4. With JavaScript on, each theme's copy buttons copy its CSS block and its design-tokens JSON in W3C DTCG shape.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 49: Discovery & Contract Tests
+**Goal**: The atlas is one click from the root page and named for AI crawlers, and its contract is pinned so renderer drift, non-determinism, engine-parity drift or missing no-JS content fails the suite.
+**Depends on**: Phases 47–48
+**Requirements**: ATLAS-06, ATLAS-07
+**Success Criteria** (what must be TRUE):
+  1. The root hero nav links to `atlas.html`, and `llms.txt` points at it.
+  2. Contract tests pin the renderer output and fail when the rendered card content changes.
+  3. Rendering twice produces byte-identical output (determinism), including under reversed theme key order.
+  4. For every theme and every one of the 8 pairs, the ratio baked into the page equals the engine's computed ratio (engine parity).
+  5. A no-JS completeness test proves every card's content is present in the generated HTML with no script.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 50: v2.4 Acceptance
+**Goal**: The milestone is accepted on a full green gate and exactly one attributed byte-baseline re-record that matches a pre-written attribution table.
+**Depends on**: Phases 47–49
+**Requirements**: ACCEPT-03
+**Success Criteria** (what must be TRUE):
+  1. `validate --strict` reports 0 errors and 0 warnings.
+  2. `generate --check` reports every artifact up to date, `atlas.html` included.
+  3. The full test suite passes with only the two expected skips.
+  4. Exactly one attributed `KD_RECORD_BASELINE=1` re-record was run, and its diff matches the pre-written attribution table with no unattributable hash.
+**Plans**: TBD
+
+### Progress (v2.4)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 47. Atlas Artifact & Card Grid | 0/TBD | Not started | - |
+| 48. Contrast Mini-Matrix & Copy Affordances | 0/TBD | Not started | - |
+| 49. Discovery & Contract Tests | 0/TBD | Not started | - |
+| 50. v2.4 Acceptance | 0/TBD | Not started | - |

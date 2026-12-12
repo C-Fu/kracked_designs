@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: Design-System Atlas
 status: planning
-last_updated: "2026-12-12T17:20:11.945Z"
-last_activity: 2026-12-12
+last_updated: "2026-12-13T00:00:00.000Z"
+last_activity: 2026-12-13
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -24,10 +24,10 @@ See: `.planning/PROJECT.md` (updated 2026-12-13)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 47 (Atlas Artifact & Card Grid) — 1 of 4 in v2.4
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-12 — Milestone v2.4 started
+Status: Ready to plan
+Last activity: 2026-12-13 — v2.4 roadmap created (Phases 47–50)
 
 ## Performance Metrics
 
@@ -165,6 +165,7 @@ Last activity: 2026-12-12 — Milestone v2.4 started
 - [Phase 38]: The 320px portrait inversion is recorded as ACCEPTED (measured 11.04px horizontal < 24.64px vertical), never fixed or failed — 38-01 disposition row 1: a fix would move 24 artifacts after the single record
 - [Phase 38]: v2.2 ACCEPTED: all five ROADMAP Phase 38 criteria PASS, requirement trace 4/4 with no orphans, zero console errors on every cold load — Nine UAT rows (8 PASS + 1 complete PROXY), the trace table and the acceptance table are in 38-03-SUMMARY.md
 - **v2.3 roadmap** (Phases 39–46, coarse, research-recommended 8-phase structure): planned data contract + drift guards (byte-inert) → upcoming shelf surfaces + `upcoming.html` → pilot pair (seed promotion + first planned promotion) → enterprise consoles batch (5) → hardware instruments batch (3) → consumer/editorial batch (3, light-theme contrast concentrated) → retro/period batch (4) → v2.3 acceptance (full gate, exactly one attributed `KD_RECORD_BASELINE=1` re-record, browser UAT). Phase numbering continues from v2.2 (starts at 39). Planned themes stay out of `mockups.json` and `themes.json`; promotion is one atomic commit (mockup + README + manifest + themes entry + planned drain + validate + generate).
+- **v2.4 roadmap** (Phases 47–50, coarse): atlas artifact + card grid (ATLAS-01/02/04) → contrast mini-matrix + copy affordances (ATLAS-03/05) → discovery + contract tests (ATLAS-06/07) → v2.4 acceptance (ACCEPT-03). Phase numbering continues from v2.3 (starts at 47). `atlas.html` follows the `theme-preview.html`/`upcoming.html` registry pattern; contrast values ship the engine's own math from `scripts/lib/themes.mjs`; the page is complete with JavaScript off and the copy buttons are pure progressive enhancement.
 
 ### Pending Todos
 
@@ -206,8 +207,8 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1/v2.2 closes (20
 
 ## Session Continuity
 
-**Last session:** 2026-12-10
-**Stopped at:** v2.3 roadmap created (Phases 39–46)
+**Last session:** 2026-12-13
+**Stopped at:** v2.4 roadmap created (Phases 47–50)
 **Resume file:** None
 
 ### Tooling notes for this machine
@@ -221,5 +222,5 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1/v2.2 closes (20
 
 ## Operator Next Steps
 
-- Plan Phase 39 with `/gsd-plan-phase 39` (v2.3 roadmap is ready).
+- Plan Phase 47 with `/gsd-plan-phase 47` (v2.4 roadmap is ready).
 - Publishing remains: push `master` and the tags, set GitHub default branch/Pages to `master` / `(root)`, rotate the exposed PAT.

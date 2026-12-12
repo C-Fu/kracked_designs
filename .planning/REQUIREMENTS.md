@@ -47,13 +47,20 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *(to be populated by the roadmapper)* | | |
+| ATLAS-01 | Phase 47 | Pending |
+| ATLAS-02 | Phase 47 | Pending |
+| ATLAS-03 | Phase 48 | Pending |
+| ATLAS-04 | Phase 47 | Pending |
+| ATLAS-05 | Phase 48 | Pending |
+| ATLAS-06 | Phase 49 | Pending |
+| ATLAS-07 | Phase 49 | Pending |
+| ACCEPT-03 | Phase 50 | Pending |
 
 **Coverage:**
 - v1 requirements: 8 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 8
+- Mapped to phases: 8
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-13*
-*Last updated: 2026-12-13 after initial definition*
+*Last updated: 2026-12-13 after v2.4 roadmap mapping*
