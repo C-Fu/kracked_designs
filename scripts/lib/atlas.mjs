@@ -22,6 +22,7 @@ import {
   EFFECT_PATHS,
   liveThemeMockups,
   MATRIX,
+  renderDeclarations,
   renderPageThemeCss,
   resolveEffects,
   round2,
@@ -70,7 +71,13 @@ export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:ba
 .atlas-pair{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
 .atlas-pair dt{min-width:0;color:var(--kd-text-muted);overflow-wrap:anywhere}
 .atlas-pair dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin:0 0 0 auto;min-width:0;font-family:var(--kd-font-mono)}
-.atlas-below{flex:none;padding:1px 6px;border:1px dashed var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-accent);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:nowrap}`;
+.atlas-below{flex:none;padding:1px 6px;border:1px dashed var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-accent);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:nowrap}
+.atlas-actions{flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.atlas-actions:not([hidden]){display:flex}
+.atlas-copy{align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--kd-border);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);font-size:14px;line-height:1.5;cursor:pointer}
+.atlas-copy:not([hidden]){display:inline-flex}
+.atlas-copy:hover{background:color-mix(in srgb,var(--kd-surface) 80%,var(--kd-text))}
+.atlas-copy:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:4px}`;
 
 /**
  * Page-shell CSS: the house shell for a keyless page, tokens only. The back
@@ -160,6 +167,48 @@ function renderMatrix(tokens) {
 }
 
 /**
+ * Kind -> DTCG group name. Group order is first appearance in TOKEN_KEYS
+ * (color, dimension, fontFamily), never Object.keys of authored data.
+ */
+const DTCG_GROUPS = Object.freeze({ color: 'color', length: 'dimension', font: 'fontFamily' });
+
+/**
+ * The W3C DTCG tree for one theme: groups in first-TOKEN_KEYS-appearance order,
+ * leaves in TOKEN_KEYS order, each `$value` the engine's canonical string and
+ * `$type` its group name. Pure over the tokens; never re-parses a value.
+ */
+function dtcgTree(tokens) {
+  const tree = {};
+  for (const token of TOKEN_KEYS) {
+    const group = DTCG_GROUPS[TOKEN_SPEC[token].kind];
+    if (!tree[group]) tree[group] = {};
+    tree[group][token] = { $value: canonicalTokenValue(token, tokens[token]), $type: group };
+  }
+  return tree;
+}
+
+/**
+ * The two hidden payloads - the single serialisation point. The CSS payload is
+ * the complete ten-token `--kd-*` block (the effect slice is excluded: it is
+ * inert without the static EFFECTS_CSS layer); the tokens payload is the DTCG
+ * tree as 2-space JSON. The copy script reads textContent verbatim and never
+ * rebuilds either string.
+ */
+function renderPayloads(tokens) {
+  const css = `:root {\n${renderDeclarations(tokens)}\n}`;
+  return `<code class="atlas-payload" data-payload="css" hidden>${esc(css)}</code><code class="atlas-payload" data-payload="tokens" hidden>${esc(JSON.stringify(dtcgTree(tokens), null, 2))}</code>`;
+}
+
+/**
+ * The hidden action row: one real button per payload kind, named per theme so
+ * the visible label is a prefix of the accessible name (WCAG 2.5.3). Hidden,
+ * not disabled - the guarded script unveils a button only after it wires it.
+ */
+function renderActions(entry) {
+  return `<div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="${esc(`Copy CSS for ${entry.title}`)}" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="${esc(`Copy tokens JSON for ${entry.title}`)}" hidden>Copy tokens JSON</button></div>`;
+}
+
+/**
  * The metadata footer: the full type stack, the full radius and the engine's
  * own effect-signature caption. The caption is never re-derived here -
  * resolveEffects -> effectSignature -> signatureText is the engine's single
@@ -191,7 +240,7 @@ function renderCard(entry, mockup) {
   const chips = TOKEN_KEYS.map((token) => renderChip(token, tokens)).join('');
   const matrix = renderMatrix(tokens);
   const meta = `<dl class="atlas-meta"><dt>Type</dt><dd><code>${esc(tokens.fontSans)}</code></dd><dt>Radius</dt><dd><code>${esc(tokens.radius)}</code></dd><dt>Effects</dt><dd>${esc(effectCaption(entry.key, tokens))}</dd></dl>`;
-  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl>${matrix}${meta}</li>`;
+  return `<li class="atlas-card" id="${esc(entry.key)}"><header class="atlas-card-head"><h2 class="atlas-card-title">${esc(entry.title)}</h2><span class="atlas-badge">${esc(mockup.density)}</span><code class="atlas-slug">${esc(entry.key)}/</code></header><div class="atlas-palette" aria-hidden="true">${palette}</div><dl class="atlas-tokens" aria-label="Tokens">${chips}</dl>${matrix}${meta}${renderActions(entry)}${renderPayloads(tokens)}</li>`;
 }
 
 /**
