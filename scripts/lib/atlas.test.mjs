@@ -247,6 +247,7 @@ test('empty manifest keeps the page and shows the permanent empty state', () => 
   assert.equal(matchesOf(html, /<h1\b/g).length, 1, 'the heading survives');
   assert.ok(html.includes('<p class="subtitle">'), 'the subtitle survives');
   assert.ok(!html.includes('<ul class="atlas-grid">'), 'no grid without themes');
+  assert.ok(html.includes('<span class="atlas-count">0 themes</span>'), 'the count line drops the per-theme token claim');
 });
 
 test('determinism: double render, reversed theme map and reversed manifest are byte-identical', () => {

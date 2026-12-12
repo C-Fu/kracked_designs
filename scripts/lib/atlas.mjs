@@ -193,6 +193,9 @@ export function renderAtlasPage(manifest, themeFile) {
       : `<ul class="atlas-grid">${entries
           .map((entry) => renderCard(entry, byKey.get(entry.key)))
           .join('')}</ul>`;
+  // The count line: the per-theme token claim only when there is a theme to
+  // make it about - the empty state already says there are none.
+  const count = `${entries.length} themes${entries.length === 0 ? '' : ' · 10 tokens each'}`;
 
   return `<!doctype html>
 <html lang="en">
@@ -216,7 +219,7 @@ ${RESPONSIVE_CSS}
 <p class="subtitle">Every live theme as one card, in catalogue order: ten tokens, palette, effect signature, type stack, radius and density.</p>
 </header>
 <section class="atlas" aria-labelledby="atlas-heading">
-<div class="atlas-head"><span class="atlas-count">${entries.length} themes · 10 tokens each</span></div>
+<div class="atlas-head"><span class="atlas-count">${count}</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
 ${grid}
