@@ -27,6 +27,7 @@ import {
   themeEntries,
   TOKEN_KEYS,
   TOKEN_SPEC,
+  validateTheme,
 } from './themes.mjs';
 
 /**
@@ -178,6 +179,11 @@ function renderCard(entry, mockup) {
  */
 export function renderAtlasPage(manifest, themeFile) {
   const entries = themeEntries(manifest, themeFile);
+  // Exactly renderThemeCss's discipline: every entry is validated before its
+  // tokens are consumed, so a malformed non-default theme fails by name
+  // (ThemeError carrying the theme and token) instead of a raw TypeError
+  // from renderChip's .split/.trim on the missing value.
+  for (const entry of entries) validateTheme(entry.key, entry.tokens);
   const byKey = new Map(liveThemeMockups(manifest).map((entry) => [entry.folder, entry]));
   const effectCss = renderPageThemeCss(themeFile);
 

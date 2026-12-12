@@ -292,3 +292,20 @@ test('theme file required: no themes.json is the engine\'s named theme-missing e
   assert.throws(() => renderAtlasPage(manifest, {}), isThemeMissing, 'empty theme file');
   assert.throws(() => renderAtlasPage(manifest, { defaultTheme: 'demo_ui' }), isThemeMissing, 'no theme map');
 });
+
+test('malformed non-default theme fails by name, never a raw TypeError', () => {
+  const manifest = manifestWith(entry(), entry({ id: 'second_ui', folder: 'second_ui', title: 'Second', order: 2 }));
+  const named = (code) => (err) => err.name === 'ThemeError' && err.code === code && err.theme === 'second_ui';
+  const missingToken = tokens();
+  delete missingToken.fontSans;
+  assert.throws(
+    () => renderAtlasPage(manifest, { defaultTheme: 'demo_ui', themes: { demo_ui: tokens(), second_ui: missingToken } }),
+    named('theme-token-set'),
+    'a missing token in a non-default theme',
+  );
+  assert.throws(
+    () => renderAtlasPage(manifest, { defaultTheme: 'demo_ui', themes: { demo_ui: tokens(), second_ui: tokens({ background: 'not-a-hex' }) } }),
+    named('theme-invalid-hex'),
+    'a malformed hex in a non-default theme',
+  );
+});
