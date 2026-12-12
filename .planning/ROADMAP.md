@@ -166,7 +166,7 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 
 **Phase Numbering:** continues from v2.3 (v2.4 starts at Phase 47).
 
-- [ ] **Phase 47: Atlas Artifact & Card Grid** - `atlas.html` registered as a generated artifact, with every theme's tokens, palette and metadata on one card in manifest order
+- [ ] **Phase 47: Atlas Artifact & Card Grid** - `atlas.html` registered as a generated artifact, with every theme's tokens, palette and metadata on one card in manifest order (3 plans)
 - [ ] **Phase 48: Contrast Mini-Matrix & Copy Affordances** - engine-math contrast ratios per card plus copy CSS/JSON buttons, with the page complete without JavaScript
 - [ ] **Phase 49: Discovery & Contract Tests** - hero-nav and `llms.txt` links, with renderer, determinism, engine-parity and no-JS contract tests
 - [ ] **Phase 50: v2.4 Acceptance** - full green gate and exactly one attributed byte-baseline re-record
@@ -180,7 +180,10 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
   2. Each card shows all 10 `--kd-*` tokens as hex chips with role labels, plus the theme's palette strip.
   3. Each card shows the theme's effect signature, typography stack, radius and density badge.
   4. `atlas.html` is part of the generated artifact set: `generate --check` reports it up to date, and a stale, missing or orphaned atlas fails the check by name.
-**Plans**: TBD
+**Plans**: 3 plans
+- [ ] 47-01-PLAN.md — Atlas tracer: `atlas.mjs` page frame, artifact registration, generated `atlas.html`
+- [ ] 47-02-PLAN.md — Card anatomy: palette strip, ten token chips with engine-measured ink, metadata footer with the engine signature
+- [ ] 47-03-PLAN.md — Contract tests and count-pin sweep (byte baseline left expected-red until Phase 50)
 **UI hint**: yes
 
 ### Phase 48: Contrast Mini-Matrix & Copy Affordances
@@ -223,7 +226,7 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 47. Atlas Artifact & Card Grid | 0/TBD | Not started | - |
+| 47. Atlas Artifact & Card Grid | 0/3 | Not started | - |
 | 48. Contrast Mini-Matrix & Copy Affordances | 0/TBD | Not started | - |
 | 49. Discovery & Contract Tests | 0/TBD | Not started | - |
 | 50. v2.4 Acceptance | 0/TBD | Not started | - |
