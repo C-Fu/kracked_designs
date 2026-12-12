@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { renderCatalogue, GENERATED_MARK } from './render.mjs';
+import { renderCatalogue, renderLightModeCss, THEME_TOGGLE_HTML, GENERATED_MARK } from './render.mjs';
 import { parseHash } from './reader.mjs';
 import { liveThemeFolders } from './themes.mjs';
 
@@ -480,4 +480,68 @@ test('README: the machine-readable index line links components.html and componen
     .filter((m) => m[1].includes('components'))
     .map((m) => m[2]);
   assert.deepEqual(targets, ['components.html', 'components.json']);
+});
+
+/* --------------------------------------------------------------------------
+ * Light mode (WipEout paper console) contract.
+ * ------------------------------------------------------------------------ */
+
+const THEME_FILE = {
+  defaultTheme: 'demo_ui',
+  themes: {
+    demo_ui: {
+      background: '#040507',
+      surface: '#12141a',
+      border: '#5a6275',
+      text: '#e6ebf0',
+      textMuted: '#8b93a8',
+      accent: '#ff1e38',
+      accentAlt: '#3fe0d0',
+      radius: '2px',
+      fontSans: 'Arial Narrow, sans-serif',
+      fontMono: 'Consolas, monospace',
+    },
+    wipeout_ui: {
+      background: '#f7f9fb',
+      surface: '#ffffff',
+      border: '#0b0c10',
+      text: '#0b0c10',
+      textMuted: '#4a5568',
+      accent: '#d1001a',
+      accentAlt: '#002244',
+      radius: '0',
+      fontSans: 'Arial Narrow, sans-serif',
+      fontMono: 'Consolas, monospace',
+      effects: { motion: { kind: 'roll', intensity: 0.1 } },
+    },
+  },
+};
+
+test('light mode: toggle and WipEout token block ship only with a theme file', () => {
+  const bare = renderCatalogue(manifestOf(entry()));
+  assert.ok(!bare.includes('id="theme-toggle"'), 'no toggle without themes.json');
+  assert.ok(!bare.includes(':root[data-mode="light"] {'), 'no light token block without themes.json');
+
+  const html = renderCatalogue(manifestOf(entry()), {}, THEME_FILE);
+  assert.equal(html.split(THEME_TOGGLE_HTML).length - 1, 1, 'one real toggle button, light off by default');
+  assert.match(THEME_TOGGLE_HTML, /aria-pressed="false"/);
+  assert.ok(html.includes(':root[data-mode="light"] {'), 'the light block is attribute-scoped');
+  const lightBlock = renderLightModeCss(THEME_FILE);
+  assert.equal(html.split(lightBlock).length - 1, 1, 'the engine light block ships exactly once');
+  assert.ok(lightBlock.includes('--kd-background: #f7f9fb;'), 'light ground is the WipEout paper');
+  assert.ok(lightBlock.includes('--kd-accent: #d1001a;'), 'light accent is AGRC red');
+  assert.ok(lightBlock.includes('--kd-accent-alt: #002244;'), 'light accent-alt is HUD navy');
+  assert.ok(lightBlock.includes('--kd-radius: 0;'), 'cut corners, no radius');
+  assert.ok(lightBlock.includes('color-scheme: light;'), 'native controls follow the mode');
+  assert.ok(!lightBlock.includes('kdfx'), 'the effect layer stays with the page, not the mode');
+  assert.ok(html.includes(':root {\n  --kd-background: #040507;'), 'the incumbent dark block stays the default');
+});
+
+test('light mode: the client switch sets data-mode and persists the choice', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry()), {}, THEME_FILE));
+  assert.ok(js.includes('rootEl.setAttribute("data-mode", "light")'));
+  assert.ok(js.includes('rootEl.removeAttribute("data-mode")'));
+  assert.ok(js.includes('modeToggle.setAttribute("aria-pressed"'));
+  assert.ok(js.includes('localStorage.getItem("kd-page-mode")'));
+  assert.ok(js.includes('localStorage.setItem("kd-page-mode"'));
 });

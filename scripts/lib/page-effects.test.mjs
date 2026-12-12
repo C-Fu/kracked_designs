@@ -22,6 +22,7 @@ import { loadReadmeCorpus } from './reader.mjs';
 import { loadReferenceAssets } from './references.mjs';
 import { renderThemePreview } from './theme-preview.mjs';
 import { renderVariantsPage } from './variants.mjs';
+import { renderLightModeCss, THEME_TOGGLE_HTML } from './render.mjs';
 import {
   EFFECTS_CSS,
   EFFECT_FLAG_VARS,
@@ -147,6 +148,16 @@ const FIXED_UI_ANCESTORS = new Set([
 ]);
 
 /**
+ * The subject compound of one selector part - the element the rule actually
+ * styles. `:root[data-mode="light"] .console` styles `.console`; the ban
+ * below is about the styled element, never every ancestor named on the way
+ * there, so a palette block on :root is checked but its descendants are not.
+ */
+function selectorSubject(part) {
+  return part.trim().split(/[\s>+~]+/).filter(Boolean).pop() || '';
+}
+
+/**
  * The containing-block makers a page ancestor must never declare. mask and
  * clip-path belong here because either one on html/body would clip the fixed
  * chrome silently (and mask also makes a containing block).
@@ -233,11 +244,21 @@ test('root and components wiring: :root default block, no data-theme, preview un
     const key = pageKeyFor(path);
     const block = renderPageThemeCss(neutralFile, key);
     assert.ok(block !== '', path);
+    // The root catalogue is the one page with a mode switch: its second
+    // engine block is the WipEout light re-declaration and its control ships
+    // beside it, both stripped here so the pin stays "the theme file adds the
+    // engine blocks and the mode control, and nothing else".
+    const modeBlock = path === 'index.html' ? renderLightModeCss(neutralFile) : '';
+    const modeControl = path === 'index.html' ? THEME_TOGGLE_HTML : '';
     const neutralHtml = neutral.get(path);
     assert.equal(neutralHtml.split(block).length - 1, 1, `${path}: exactly one page token block`);
+    if (modeBlock) assert.equal(neutralHtml.split(modeBlock).length - 1, 1, `${path}: exactly one light block`);
+    if (modeControl) assert.equal(neutralHtml.split(modeControl).length - 1, 1, `${path}: exactly one mode control`);
     assert.equal(
       neutralHtml
         .replace(block + '\n', '')
+        .replace(modeBlock, '')
+        .replace(modeControl, '')
         .replace(key === undefined ? '' : ` data-theme="${key}"`, ''),
       html,
       `${path}: the neutral file adds the token block and nothing else`,
@@ -329,8 +350,8 @@ test('containing-block ban: never on an ancestor of the fixed UI', async () => {
     for (const rule of cssRules(styleContent(html))) {
       const targetsAncestor = rule.selector
         .split(',')
-        .map((part) => part.trim())
-        .some((part) => FIXED_UI_ANCESTORS.has(part) || part.startsWith(':root['));
+        .map(selectorSubject)
+        .some((subject) => FIXED_UI_ANCESTORS.has(subject) || subject.startsWith(':root['));
       if (!targetsAncestor) continue;
       assert.ok(!CONTAINING_BLOCK_MAKER.test(rule.body), `${path}: ${rule.selector}`);
       assert.ok(!ANCESTOR_CLIP_MAKER.test(rule.body), `${path}: ${rule.selector} clips fixed chrome`);

@@ -10,7 +10,7 @@
  */
 
 import { esc, GENERATED_MARK } from './html.mjs';
-import { renderPageThemeCss } from './themes.mjs';
+import { renderDeclarations, renderPageThemeCss, validateTheme } from './themes.mjs';
 import {
   READER_CSS,
   renderReaderShell,
@@ -222,8 +222,36 @@ function baked(entries) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+/**
+ * The WipEout light-mode token block: the wipeout_ui theme re-declared under
+ * the mode attribute, so the mode switch changes the whole --kd-* vocabulary
+ * without a second palette. Returns '' without a theme file (or without the
+ * WipEout entry), which keeps the toggle and the block coupled: no mode, no
+ * control. Pure and byte-deterministic over its parameter.
+ */
+export function renderLightModeCss(themeFile) {
+  const tokens = themeFile && themeFile.themes ? themeFile.themes.wipeout_ui : undefined;
+  if (!tokens) return '';
+  validateTheme('wipeout_ui', tokens);
+  return `:root[data-mode="light"] {\n${renderDeclarations(tokens)}\n  color-scheme: light;\n}\n`;
+}
+
+/**
+ * The mode control: one real button, pressed when the light console is on.
+ * Rendered only beside a light mode, so a page without one has no dead control.
+ */
+export const THEME_TOGGLE_HTML =
+  '<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Switch between the dark catalogue and the WipEout light console"><span class="toggle-swatch" aria-hidden="true"></span><span class="toggle-label">Light</span></button>';
+
 export function renderCatalogue(manifest, readmes = {}, themeFile = undefined, plannedFile = EMPTY_PLANNED_FILE) {
   const effectCss = renderPageThemeCss(themeFile);
+  // The light mode is the WipEout paper console: its whole palette and type
+  // come from the catalogue's own wipeout_ui theme entry, so the page keeps
+  // speaking one --kd-* vocabulary per mode instead of inventing a second
+  // palette here. The effect layer is deliberately not re-declared: one page
+  // keeps one effect contract, and the light palette already carries it.
+  const lightCss = renderLightModeCss(themeFile);
+  const themeToggle = lightCss ? THEME_TOGGLE_HTML : '';
   const entries = manifest.mockups
     .filter((e) => e.status !== 'seed' && e.pages.length > 0)
     .sort((a, b) => a.order - b.order);
@@ -297,6 +325,11 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .index-nav{display:flex;flex-wrap:wrap;gap:0 20px;font-family:var(--kd-font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .index-nav a{display:inline-flex;align-items:center;min-height:30px;color:var(--kd-text-muted);text-decoration:none;border-bottom:1px solid transparent}
 .index-nav a:hover,.index-nav a:focus-visible{color:var(--kd-text);border-bottom-color:var(--kd-accent-alt)}
+/* Theme switch */
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid color-mix(in srgb,var(--kd-border) 62%,transparent);border-radius:var(--kd-radius);background:transparent;color:var(--kd-text-muted);font:11px/1 var(--kd-font-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.theme-toggle:hover,.theme-toggle[aria-pressed="true"]{color:var(--kd-text);border-color:var(--kd-accent)}
+.theme-toggle:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:2px}
+.theme-toggle .toggle-swatch{width:9px;height:9px;background:var(--kd-accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kd-text) 55%,transparent)}
 .masthead-main{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;margin-top:16px}
 .deck{max-width:66ch;margin:0;color:var(--kd-text-muted);font-size:14.5px;line-height:1.6}
 .deck b{color:var(--kd-text);font-weight:600}
@@ -458,8 +491,59 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .forward-json a{color:var(--kd-accent);font-family:var(--kd-font-mono);text-decoration:none;border-bottom:1px dotted currentColor}
 .forward-main:hover,.forward-main:focus-visible,.forward-json a:hover,.forward-json a:focus-visible{border-bottom-style:solid}
 .forward-note a:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:2px}
+/* Light mode: the WipEout paper console - near-white ground, 2px black rules,
+   one alarming red for the thing you are pointing at, flat cut-corner boxes. */
+:root[data-mode="light"]{scrollbar-color:var(--kd-text) var(--kd-background)}
+:root[data-mode="light"] body{background-image:linear-gradient(to right,color-mix(in srgb,var(--kd-text) 5%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--kd-text) 5%,transparent) 1px,transparent 1px);background-size:32px 32px}
+:root[data-mode="light"] ::selection{background:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] :focus-visible{outline-color:var(--kd-accent)}
+:root[data-mode="light"] .masthead-bar{position:relative;padding-bottom:14px}
+:root[data-mode="light"] .masthead-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--kd-text)}
+:root[data-mode="light"] .masthead-bar::before{content:"";position:absolute;left:0;bottom:0;z-index:1;width:132px;height:2px;background:var(--kd-accent)}
+:root[data-mode="light"] .brand{text-transform:uppercase;letter-spacing:.01em}
+:root[data-mode="light"] .index-nav a:hover,:root[data-mode="light"] .index-nav a:focus-visible{color:var(--kd-accent);border-bottom-color:var(--kd-accent)}
+:root[data-mode="light"] .stats{border:2px solid var(--kd-text)}
+:root[data-mode="light"] .stats div{border-left:1px solid var(--kd-text)}
+:root[data-mode="light"] .stats dt{color:var(--kd-text)}
+:root[data-mode="light"] .console{background:var(--kd-background);-webkit-backdrop-filter:none;backdrop-filter:none;border-top:2px solid var(--kd-text);border-bottom:2px solid var(--kd-text)}
+:root[data-mode="light"] .search input{border:2px solid var(--kd-text);border-radius:0}
+:root[data-mode="light"] .search input:focus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+:root[data-mode="light"] .search-kbd{border:1px solid var(--kd-text);border-radius:0;color:var(--kd-text)}
+:root[data-mode="light"] .density{border:2px solid var(--kd-text);border-radius:0}
+:root[data-mode="light"] .density button{border-left:1px solid var(--kd-text);background:var(--kd-surface);color:var(--kd-text)}
+:root[data-mode="light"] .density button:first-child{border-left:0}
+:root[data-mode="light"] .density button:hover:not([aria-pressed="true"]){background:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .density button[aria-pressed="true"]{background:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .course-chip{border-radius:0;border-color:var(--kd-text);background:var(--kd-surface);color:var(--kd-text)}
+:root[data-mode="light"] .course-chip button{border-radius:0;color:var(--kd-accent)}
+:root[data-mode="light"] .course-chip button:hover{background:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .course-clear{border:1px solid var(--kd-text);border-radius:0;color:var(--kd-text)}
+:root[data-mode="light"] .course-clear:hover{border-color:var(--kd-accent);color:var(--kd-accent)}
+:root[data-mode="light"] .legend-head{align-items:center;border-bottom:2px solid var(--kd-text)}
+:root[data-mode="light"] .legend-title{padding:3px 7px;background:var(--kd-text);color:var(--kd-surface)}
+:root[data-mode="light"] .filter-tag{border-bottom:1px solid color-mix(in srgb,var(--kd-text) 28%,transparent)}
+:root[data-mode="light"] .filter-tag:hover{color:var(--kd-text)}
+:root[data-mode="light"] .filter-tag[aria-pressed="true"]{color:var(--kd-accent)}
+:root[data-mode="light"] .tag-meter{height:2px;background:var(--kd-accent);opacity:.75}
+:root[data-mode="light"] .grid{gap:2px;background:var(--kd-text);border:2px solid var(--kd-text)}
+:root[data-mode="light"] .card{background:var(--kd-surface)}
+:root[data-mode="light"] .card:hover{background:color-mix(in srgb,var(--kd-accent) 5%,var(--kd-surface))}
+:root[data-mode="light"] .card-plate{border:1px solid var(--kd-text);background:var(--kd-surface)}
+:root[data-mode="light"] .card-serial{border-radius:0;border:1px solid var(--kd-text);color:var(--kd-text)}
+:root[data-mode="light"] .card.punched .card-serial{border-color:var(--kd-accent);background:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .card-title{text-transform:uppercase;letter-spacing:.015em}
+:root[data-mode="light"] .badge{border-radius:0;border:1px solid var(--kd-text);color:var(--kd-text)}
+:root[data-mode="light"] .empty{background:var(--kd-surface)}
+:root[data-mode="light"] .viewer-stage{background:color-mix(in srgb,var(--kd-text) 14%,var(--kd-background))}
+:root[data-mode="light"] .viewer-bar button,:root[data-mode="light"] .viewer-bar a{border-color:var(--kd-text);border-radius:0;background:var(--kd-surface);color:var(--kd-text);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+:root[data-mode="light"] .viewer-bar button:hover,:root[data-mode="light"] .viewer-bar a:hover{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .theme-toggle{border:2px solid var(--kd-text);border-radius:0;background:var(--kd-text);color:var(--kd-surface);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+:root[data-mode="light"] .theme-toggle:hover,:root[data-mode="light"] .theme-toggle[aria-pressed="true"]{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .theme-toggle .toggle-swatch{background:var(--kd-accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kd-surface) 40%,transparent)}
+:root[data-mode="light"] .theme-toggle:hover .toggle-swatch,:root[data-mode="light"] .theme-toggle[aria-pressed="true"] .toggle-swatch{background:var(--kd-surface)}
+:root[data-mode="light"] .skip{background:var(--kd-accent);color:var(--kd-surface)}
 ${SHELF_CSS}
-${effectCss ? `${effectCss}\n` : ''}${READER_CSS}
+${effectCss ? `${effectCss}\n` : ''}${lightCss}${READER_CSS}
 </style>
 </head>
 <body>
@@ -476,6 +560,7 @@ ${effectCss ? `${effectCss}\n` : ''}${READER_CSS}
       <a href="#grid">Browse themes</a>
       <a href="#upcoming">Upcoming themes</a>
     </nav>
+    ${themeToggle}
   </div>
   <div class="masthead-main">
     <p class="deck">A curated catalogue of single-file HTML UI mockups. Every theme is a <b>moodboard-to-interface</b> experiment - the reference it translates, the prompt that produced it, the isolated components it ships - and every one previews in place.</p>
@@ -954,6 +1039,27 @@ const CLIENT_JS = String.raw`(function () {
     e.preventDefault();
     q.focus();
   });
+
+  // --- Theme switch ------------------------------------------------------
+  // The dark catalogue is the default; the light mode is the WipEout paper
+  // console. The choice is a display preference, so it persists locally.
+  var modeToggle = document.getElementById("theme-toggle");
+  if (modeToggle) {
+    var rootEl = document.documentElement;
+    function readMode() {
+      try { return localStorage.getItem("kd-page-mode"); } catch (e) { return null; }
+    }
+    function setMode(mode) {
+      if (mode === "light") rootEl.setAttribute("data-mode", "light");
+      else rootEl.removeAttribute("data-mode");
+      modeToggle.setAttribute("aria-pressed", String(mode === "light"));
+      try { localStorage.setItem("kd-page-mode", mode); } catch (e) {}
+    }
+    setMode(readMode() === "light" ? "light" : "dark");
+    modeToggle.addEventListener("click", function () {
+      setMode(rootEl.getAttribute("data-mode") === "light" ? "dark" : "light");
+    });
+  }
 
   // --- Routing -----------------------------------------------------------
   // "popstate" alone: it fires for hash changes and for pushState, and
