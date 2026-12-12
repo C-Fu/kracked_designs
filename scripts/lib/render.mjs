@@ -241,7 +241,7 @@ export function renderLightModeCss(themeFile) {
  * Rendered only beside a light mode, so a page without one has no dead control.
  */
 export const THEME_TOGGLE_HTML =
-  '<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Switch between the dark catalogue and the WipEout light console"><span class="toggle-swatch" aria-hidden="true"></span><span class="toggle-label">Light</span></button>';
+  '<button type="button" class="theme-toggle" id="theme-toggle" title="Switch between the dark catalogue and the WipEout light console"><span class="toggle-swatch" aria-hidden="true"></span><span class="toggle-label">Light</span></button>';
 
 export function renderCatalogue(manifest, readmes = {}, themeFile = undefined, plannedFile = EMPTY_PLANNED_FILE) {
   const effectCss = renderPageThemeCss(themeFile);
@@ -327,7 +327,7 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .index-nav a:hover,.index-nav a:focus-visible{color:var(--kd-text);border-bottom-color:var(--kd-accent-alt)}
 /* Theme switch */
 .theme-toggle{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid color-mix(in srgb,var(--kd-border) 62%,transparent);border-radius:var(--kd-radius);background:transparent;color:var(--kd-text-muted);font:11px/1 var(--kd-font-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.theme-toggle:hover,.theme-toggle[aria-pressed="true"]{color:var(--kd-text);border-color:var(--kd-accent)}
+.theme-toggle:hover{color:var(--kd-text);border-color:var(--kd-accent)}
 .theme-toggle:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:2px}
 .theme-toggle .toggle-swatch{width:9px;height:9px;background:var(--kd-accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kd-text) 55%,transparent)}
 .masthead-main{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;margin-top:16px}
@@ -538,9 +538,9 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 :root[data-mode="light"] .viewer-bar button,:root[data-mode="light"] .viewer-bar a{border-color:var(--kd-text);border-radius:0;background:var(--kd-surface);color:var(--kd-text);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
 :root[data-mode="light"] .viewer-bar button:hover,:root[data-mode="light"] .viewer-bar a:hover{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-surface)}
 :root[data-mode="light"] .theme-toggle{border:2px solid var(--kd-text);border-radius:0;background:var(--kd-text);color:var(--kd-surface);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
-:root[data-mode="light"] .theme-toggle:hover,:root[data-mode="light"] .theme-toggle[aria-pressed="true"]{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-surface)}
+:root[data-mode="light"] .theme-toggle:hover{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-surface)}
 :root[data-mode="light"] .theme-toggle .toggle-swatch{background:var(--kd-accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kd-surface) 40%,transparent)}
-:root[data-mode="light"] .theme-toggle:hover .toggle-swatch,:root[data-mode="light"] .theme-toggle[aria-pressed="true"] .toggle-swatch{background:var(--kd-surface)}
+:root[data-mode="light"] .theme-toggle:hover .toggle-swatch{background:var(--kd-surface)}
 :root[data-mode="light"] .skip{background:var(--kd-accent);color:var(--kd-surface)}
 ${SHELF_CSS}
 ${effectCss ? `${effectCss}\n` : ''}${lightCss}${READER_CSS}
@@ -1049,10 +1049,11 @@ const CLIENT_JS = String.raw`(function () {
     function readMode() {
       try { return localStorage.getItem("kd-page-mode"); } catch (e) { return null; }
     }
+    var modeLabel = modeToggle.querySelector(".toggle-label");
     function setMode(mode) {
       if (mode === "light") rootEl.setAttribute("data-mode", "light");
       else rootEl.removeAttribute("data-mode");
-      modeToggle.setAttribute("aria-pressed", String(mode === "light"));
+      if (modeLabel) modeLabel.textContent = mode === "light" ? "Dark" : "Light";
       try { localStorage.setItem("kd-page-mode", mode); } catch (e) {}
     }
     setMode(readMode() === "light" ? "light" : "dark");

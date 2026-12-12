@@ -524,7 +524,8 @@ test('light mode: toggle and WipEout token block ship only with a theme file', (
 
   const html = renderCatalogue(manifestOf(entry()), {}, THEME_FILE);
   assert.equal(html.split(THEME_TOGGLE_HTML).length - 1, 1, 'one real toggle button, light off by default');
-  assert.match(THEME_TOGGLE_HTML, /aria-pressed="false"/);
+  assert.match(THEME_TOGGLE_HTML, /class="toggle-label">Light</);
+  assert.ok(!THEME_TOGGLE_HTML.includes('aria-pressed'), 'the toggle is an action button, not a pressed-state toggle');
   assert.ok(html.includes(':root[data-mode="light"] {'), 'the light block is attribute-scoped');
   const lightBlock = renderLightModeCss(THEME_FILE);
   assert.equal(html.split(lightBlock).length - 1, 1, 'the engine light block ships exactly once');
@@ -541,7 +542,7 @@ test('light mode: the client switch sets data-mode and persists the choice', () 
   const js = catalogueScript(renderCatalogue(manifestOf(entry()), {}, THEME_FILE));
   assert.ok(js.includes('rootEl.setAttribute("data-mode", "light")'));
   assert.ok(js.includes('rootEl.removeAttribute("data-mode")'));
-  assert.ok(js.includes('modeToggle.setAttribute("aria-pressed"'));
+  assert.ok(js.includes('modeLabel.textContent = mode === "light" ? "Dark" : "Light"'), 'the label names the mode you will switch to');
   assert.ok(js.includes('localStorage.getItem("kd-page-mode")'));
   assert.ok(js.includes('localStorage.setItem("kd-page-mode"'));
 });
