@@ -53,12 +53,12 @@ One `<dl class="atlas-matrix" aria-label="Contrast">` per card, iterating `MATRI
 ```html
 <dl class="atlas-matrix" aria-label="Contrast">
   <div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5">
-    <dt>Text on background</dt>
+    <dt>Text on Background</dt>
     <dd><span class="atlas-ratio">17.00:1</span></dd>
   </div>
   …
   <div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3">
-    <dt>Border on background</dt>
+    <dt>Border on Background</dt>
     <dd><span class="atlas-ratio">3.34:1</span></dd>
   </div>
 </dl>
@@ -67,7 +67,7 @@ One `<dl class="atlas-matrix" aria-label="Contrast">` per card, iterating `MATRI
 | Field | Derivation | Rules |
 |-------|------------|-------|
 | Row set / order | `MATRIX` | Exactly 8 rows, engine order. `data-pair` = `pair.id`, `data-fg` = `pair.fg`, `data-bg` = `pair.bg`, `data-threshold` = `String(pair.minRatio)`. |
-| Pair label (`dt`) | `TOKEN_LABELS[pair.fg] + ' on ' + TOKEN_LABELS[pair.bg]` | Reuses the Phase 47 label map; no second label table. Examples: `Text on background`, `Text muted on surface`, `Background on accent`, `Accent alt on background`. |
+| Pair label (`dt`) | `TOKEN_LABELS[pair.fg] + ' on ' + TOKEN_LABELS[pair.bg]` | Reuses the Phase 47 label map; no second label table. Both roles keep the map's capitalization - the one pinned form. Examples: `Text on Background`, `Text muted on Surface`, `Background on Accent`, `Accent alt on Background`. |
 | Ratio (`dd`) | `round2(contrastRatio(tokens[pair.fg], tokens[pair.bg])).toFixed(2) + ':1'` | The theme preview's exact serialisation. Never re-implemented in the page; the engine's `contrastRatio`/`round2` only. |
 | Below threshold | `round2(contrastRatio(...)) < pair.minRatio` | Same rounded comparison as `checkContrast`. When true, append `<span class="atlas-below">Below {pair.minRatio}</span>` inside the `dd` (`Below 4.5`, `Below 3`). |
 
@@ -175,7 +175,7 @@ Rules:
 |-------|--------------|-----------------|----------|---------|
 | idle | `Copy CSS` / `Copy tokens JSON` | `Copy CSS for {title}` / `Copy tokens JSON for {title}` | persistent | initial; after the copied reset |
 | copied | `Copied` | `Copied` | 1400 ms, then restore both text and label | clipboard write resolved (API or fallback returned true) |
-| error | `Copy failed` | `Copy failed` | until the next click | clipboard API rejected/absent **and** the fallback threw or returned false |
+| error | `Copy failed, try again` | `Copy failed, try again` | until the next click | clipboard API rejected/absent **and** the fallback threw or returned false |
 
 Acknowledgement is the focused button's own text and name change — **no live region, no toast**. Rationale: a live region would announce on every card and the button retains focus, so its name change is the acknowledgement; this is the declared live-region-free stance.
 
@@ -189,7 +189,7 @@ Acknowledgement is the focused button's own text and name change — **no live r
 4. **Verify nodes before unveiling:** collect `button.atlas-copy`; for each, walk ancestors to `.atlas-card`, accept `data-copy` only when it is exactly `css` or `tokens` (allowlist, never concatenated into a selector from arbitrary DOM text), and find the card's `[data-payload="<kind>"]`. Wire only when both exist; otherwise the button stays hidden forever (never a dead control).
 5. **Unveil after wiring:** attach the listener first, mark the button `data-wired="true"`, then remove `hidden` from the button; remove `hidden` from the card's `.atlas-actions` only when a button in it wired. The script is idempotent (skips `data-wired`).
 6. **Copy:** read `payload.textContent`. If `navigator.clipboard && window.isSecureContext`, `navigator.clipboard.writeText(text).then(onSuccess, fallback)`. Fallback: create a `<textarea readonly>` with the text, `position:fixed;opacity:0`, append, `select()`, `ok = document.execCommand("copy")` in `try/catch`, remove it, then `ok ? onSuccess() : onError()`. No `window.prompt`, no network.
-7. **States:** capture idle text and aria-label at wire time; one `setTimeout` handle per button, cleared before re-set. Success → `Copied` + 1400 ms restore. Failure → `Copy failed`, no timer.
+7. **States:** capture idle text and aria-label at wire time; one `setTimeout` handle per button, cleared before re-set. Success → `Copied` + 1400 ms restore. Failure → `Copy failed, try again`, no timer.
 8. **Forbidden:** `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, `fetch`, `XMLHttpRequest`, `localStorage`, `sessionStorage`, history or location writes. The only DOM mutation is the temporary textarea (removed in the same call), the `hidden` removals and the button text/label/`data-wired`.
 9. **ES5 body only** (`var`, `function`), matching the repo's other inline scripts.
 
@@ -243,7 +243,7 @@ Reference script (the contract):
       button.addEventListener("click", function () {
         clearTimeout(timer);
         copyText(payload.textContent, function (ok) {
-          button.textContent = ok ? "Copied" : "Copy failed";
+          button.textContent = ok ? "Copied" : "Copy failed, try again";
           button.setAttribute("aria-label", button.textContent);
           if (ok) {
             timer = setTimeout(function () {
@@ -423,7 +423,7 @@ Count pins move deliberately; the byte baseline stays expected-red until Phase 5
 | Button (CSS) | `Copy CSS` · accessible `Copy CSS for {title}` |
 | Button (tokens) | `Copy tokens JSON` · accessible `Copy tokens JSON for {title}` |
 | Copied acknowledgement | `Copied` |
-| Error acknowledgement | `Copy failed` |
+| Error acknowledgement | `Copy failed, try again` |
 | Intro sentence (appended after the Phase 47 chips intro) | `Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.` |
 
 House rules hold: no exclamation marks, no marketing verbs, no emoji, no invented claims. The count line is unchanged.
