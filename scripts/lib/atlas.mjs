@@ -8,12 +8,13 @@
  * writes the page and `generate --check` byte-compares it.
  *
  * Pure and deterministic: no disk, no Date, no locale compare, no randomness.
- * Same inputs -> same bytes, LF only. The page ships no script - every card is
- * server-rendered.
+ * Same inputs -> same bytes, LF only. The page ships exactly one classic
+ * script - the constant guarded copy enhancement composed by inlineScript -
+ * and every card is server-rendered without it.
  */
 
 import { esc, GENERATED_MARK } from './html.mjs';
-import { SHARED_LINK_CSS } from './reader.mjs';
+import { inlineScript, SHARED_LINK_CSS } from './reader.mjs';
 import { effectSignature, signatureText } from './theme-preview.mjs';
 import {
   canonicalTokenValue,
@@ -74,7 +75,7 @@ export const ATLAS_CSS = `.atlas-head{display:flex;flex-wrap:wrap;align-items:ba
 .atlas-below{flex:none;padding:1px 6px;border:1px dashed var(--kd-accent);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-accent);font-family:var(--kd-font-mono);font-size:12px;line-height:1.5;white-space:nowrap}
 .atlas-actions{flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .atlas-actions:not([hidden]){display:flex}
-.atlas-copy{align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--kd-border);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);font-size:14px;line-height:1.5;cursor:pointer}
+.atlas-copy{align-items:center;min-block-size:44px;padding:8px 16px;border:1px solid var(--kd-border);border-radius:calc(var(--kd-radius) / 2);background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);font-size:14px;line-height:1.5;cursor:pointer}
 .atlas-copy:not([hidden]){display:inline-flex}
 .atlas-copy:hover{background:color-mix(in srgb,var(--kd-surface) 80%,var(--kd-text))}
 .atlas-copy:focus-visible{outline:2px solid var(--kd-accent-alt);outline-offset:4px}`;
@@ -244,6 +245,80 @@ function renderCard(entry, mockup) {
 }
 
 /**
+ * The one copy script: a constant ES5 IIFE inside try/catch. It interpolates
+ * no manifest or theme data - the payloads already live in the DOM - verifies
+ * the card and its payload before unveiling a button, copies
+ * payload.textContent verbatim, and acknowledges with `Copied` (1400 ms
+ * restore) or `Copy failed, try again`. The 48-UI-SPEC reference script is the
+ * contract; this is it transcribed verbatim.
+ */
+export const ATLAS_COPY_SCRIPT = `(function () {
+  try {
+    var buttons = document.querySelectorAll("button.atlas-copy");
+    if (!buttons.length) return;
+    function findCard(node) {
+      while (node && node.nodeType === 1) {
+        if (node.classList && node.classList.contains("atlas-card")) return node;
+        node = node.parentNode;
+      }
+      return null;
+    }
+    function fallbackCopy(text) {
+      var area = document.createElement("textarea");
+      var ok = false;
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      return ok;
+    }
+    function copyText(text, onDone) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          function () { onDone(true); },
+          function () { onDone(fallbackCopy(text)); }
+        );
+      } else {
+        onDone(fallbackCopy(text));
+      }
+    }
+    Array.prototype.forEach.call(buttons, function (button) {
+      if (button.getAttribute("data-wired")) return;
+      var card = findCard(button);
+      var kind = button.getAttribute("data-copy");
+      if (!card || (kind !== "css" && kind !== "tokens")) return;
+      var payload = card.querySelector('[data-payload="' + kind + '"]');
+      if (!payload) return;
+      var idleText = button.textContent;
+      var idleLabel = button.getAttribute("aria-label");
+      var timer = null;
+      button.addEventListener("click", function () {
+        clearTimeout(timer);
+        copyText(payload.textContent, function (ok) {
+          button.textContent = ok ? "Copied" : "Copy failed, try again";
+          button.setAttribute("aria-label", button.textContent);
+          if (ok) {
+            timer = setTimeout(function () {
+              button.textContent = idleText;
+              if (idleLabel !== null) button.setAttribute("aria-label", idleLabel);
+            }, 1400);
+          }
+        });
+      });
+      button.setAttribute("data-wired", "true");
+      button.hidden = false;
+      if (button.parentNode && button.parentNode.classList && button.parentNode.classList.contains("atlas-actions")) {
+        button.parentNode.hidden = false;
+      }
+    });
+  } catch (e) {}
+})();`;
+
+/**
  * Render the full atlas page under the default page theme.
  *
  * `themeFile` is the loadThemes result; the page is keyless, so the theme
@@ -302,6 +377,7 @@ ${grid}
 </section>
 <footer class="page-foot"><a href="index.html"><span aria-hidden="true">&#8592;</span> Back to the catalogue</a><span aria-hidden="true">·</span><a href="themes.json">themes.json <span aria-hidden="true">&#8599;</span></a></footer>
 </main>
+${inlineScript(ATLAS_COPY_SCRIPT)}
 </body>
 </html>
 `;

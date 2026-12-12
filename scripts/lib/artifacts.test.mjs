@@ -383,7 +383,7 @@ test('cross-page invariant: all HTML artifacts bake their reachable set and both
       assert.equal(classicScripts, templateKeys.length === 0 ? 0 : 1, 'upcoming: reader only when it has a markdown link to enhance');
       for (const key of templateKeys) assert.equal(key, 'references', 'upcoming bakes only the reference index');
     } else if (artifact.path === 'atlas.html') {
-      assert.equal(classicScripts, 0, 'atlas: no script in this phase');
+      assert.equal(classicScripts, 1, 'atlas: one copy script');
       assert.equal(templateKeys.length, 0, 'atlas bakes no READMEs');
     } else {
       assert.equal(classicScripts, 1, `${artifact.path}: reader only`);

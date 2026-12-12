@@ -130,13 +130,13 @@ function captionFor(key, effects) {
   return signatureText(signature, active);
 }
 
-test('page shell: GENERATED_MARK, one h1, the default theme block and no script', () => {
+test('page shell: GENERATED_MARK, one h1, the default theme block and one guarded script', () => {
   const html = renderAtlasPage(realManifest, realThemeFile);
   assert.ok(html.startsWith('<!doctype html>'));
   assert.ok(html.includes(GENERATED_MARK), 'the generated mark is in the head');
   assert.equal(matchesOf(html, /<h1\b/g).length, 1, 'exactly one h1');
   assert.equal(countOf(html, renderPageThemeCss(realThemeFile)), 1, 'exactly one default theme block');
-  assert.ok(!html.includes('<script'), 'no script in this phase');
+  assert.equal(countOf(html, '<script>'), 1, 'exactly one copy script');
   assert.ok(!html.includes('<noscript'), 'no noscript either');
   assert.ok(!html.includes('\r'), 'LF only');
 });
