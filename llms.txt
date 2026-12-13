@@ -14,6 +14,7 @@ kracked_designs is a static GitHub Pages site with no build step and no dependen
 
 - [components.html](https://c-fu.github.io/kracked_designs/components.html): the human-readable component index.
 - [theme-preview.html](https://c-fu.github.io/kracked_designs/theme-preview.html): the token-only UI kit with per-theme contrast badges.
+- [atlas.html](https://c-fu.github.io/kracked_designs/atlas.html): the design-system atlas - every live theme's tokens, palette, contrast matrix, effect signature, typography, radius and density on one card.
 
 ## Upcoming
 

@@ -148,27 +148,30 @@ test('heap payloads are escaped in HTML', () => {
   assert.ok(!quoted.includes('aria-label="Open Bad "Quoted"'), 'no unescaped attribute breakout');
 });
 
-test('hero nav appends Component index then Theme preview then Browse themes then Upcoming, with no counts (CATL-19)', () => {
+test('hero nav appends Component index then Theme preview then Design atlas then Browse themes then Upcoming, with no counts (CATL-19)', () => {
   const html = renderCatalogue(manifestOf(entry()));
   const seeds = html.indexOf('Seeds &amp; reference index');
   const component = html.indexOf('<a href="components.html">Component index</a>');
   const preview = html.indexOf('<a href="theme-preview.html">Theme preview</a>');
+  const atlas = html.indexOf('<a href="atlas.html">Design atlas</a>');
   const browse = html.indexOf('<a href="#grid">Browse themes</a>');
   const upcoming = html.indexOf('<a href="#upcoming">Upcoming themes</a>');
   assert.ok(seeds >= 0 && component > seeds, 'Component index appended after Seeds & reference index');
   assert.ok(preview > component, 'Theme preview appended after Component index');
-  assert.ok(browse > preview, 'Browse themes appended after Theme preview');
+  assert.ok(atlas > preview, 'Design atlas appended after Theme preview');
+  assert.ok(browse > atlas, 'Browse themes appended after Design atlas');
   assert.ok(upcoming > browse, 'Upcoming themes appended after Browse themes');
   assert.ok(upcoming < html.indexOf('</nav>', upcoming), 'both anchors sit inside the hero nav');
-  for (const label of ['Component index', 'Theme preview', 'Browse themes', 'Upcoming themes']) {
+  for (const label of ['Component index', 'Theme preview', 'Design atlas', 'Browse themes', 'Upcoming themes']) {
     assert.ok(!/\d/.test(label), `no count in hero label: ${label}`);
   }
 });
 
-test('empty manifest renders both hero links and zero variants anchors (CATL-19, CATL-20)', () => {
+test('empty manifest renders all three hero page links and zero variants anchors (CATL-19, CATL-20)', () => {
   const html = renderCatalogue(manifestOf());
   assert.ok(html.includes('<a href="components.html">Component index</a>'));
   assert.ok(html.includes('<a href="theme-preview.html">Theme preview</a>'));
+  assert.ok(html.includes('<a href="atlas.html">Design atlas</a>'));
   assert.ok(html.includes('<a href="#grid">Browse themes</a>'));
   assert.ok(html.includes('<a href="#upcoming">Upcoming themes</a>'));
   assert.equal((html.match(/class="variants"/g) ?? []).length, 0);

@@ -557,6 +557,7 @@ ${effectCss ? `${effectCss}\n` : ''}${lightCss}${READER_CSS}
       <a href="references/INDEX.md"${attrs('references')}>Seeds &amp; reference index</a>
       <a href="components.html">Component index</a>
       <a href="theme-preview.html">Theme preview</a>
+      <a href="atlas.html">Design atlas</a>
       <a href="#grid">Browse themes</a>
       <a href="#upcoming">Upcoming themes</a>
     </nav>
