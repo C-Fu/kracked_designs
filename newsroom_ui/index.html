@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Daily Ledger // Front Page Desk</title>
+  <meta name="description" content="A newspaper newsroom desk: a wire feed, story queue, headline composer, a miniature front page with assignable slots, a story editor with word count, a photo desk, a copy-edit lint, a deadline board and a send-to-press preflight, on newsprint white with headline-red and editorial-blue accents. The edition is fictional and all state lives in page memory." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ledger: {
+              paper: '#F4F1E8',
+              news: '#FBF9F2',
+              ink: '#16150F',
+              red: '#B02418',
+              blue: '#1F4E79',
+            },
+          },
+          fontFamily: {
+            editorial: ['Georgia', 'Times New Roman', 'serif'],
+            slug: ['Courier Prime', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #f4f1e8;
+      --kd-surface: #fbf9f2;
+      --kd-border: #57534a;
+      --kd-text: #16150f;
+      --kd-text-muted: #4c4a40;
+      --kd-accent: #b02418;
+      --kd-accent-alt: #1f4e79;
+      --kd-radius: 0px;
+      --kd-font-sans: Georgia, "Times New Roman", serif;
+      --kd-font-mono: "Courier Prime", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --paper-deep: #e9e4d6;
+      --paper-well: #f7f4ea;
+      --rule: rgba(87, 83, 74, 0.5);
+      --rule-faint: rgba(87, 83, 74, 0.25);
+      --red-soft: rgba(176, 36, 24, 0.1);
+      --blue-soft: rgba(31, 78, 121, 0.1);
+      --shadow: rgba(22, 21, 15, 0.16);
+      --stamp: rgba(176, 36, 24, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 27px, rgba(87, 83, 74, 0.035) 27px 28px),
+        radial-gradient(ellipse 90% 45% at 50% -10%, rgba(31, 78, 121, 0.04), transparent 70%),
+        radial-gradient(ellipse 55% 35% at 92% 108%, rgba(176, 36, 24, 0.04), transparent 70%);
+      background-attachment: fixed;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-surface); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 90;
+      padding: 8px 12px; background: var(--kd-accent); color: var(--kd-surface);
+      font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1340px; margin: 0 auto; padding: 16px 16px 48px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.04em; }
+    .mini-label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .muted { color: var(--kd-text-muted); }
+    .smallcaps { font-variant: small-caps; letter-spacing: 0.06em; }
+
+    /* ── Masthead ─────────────────────────────────────────────── */
+    .masthead {
+      border: 1px solid var(--kd-border); background: var(--kd-surface);
+      box-shadow: 4px 4px 0 var(--paper-deep);
+      padding: 14px 18px 12px; margin-bottom: 14px;
+    }
+    .masthead-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+    .masthead h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; }
+    .masthead .edition { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .masthead-rule { border: 0; border-top: 4px double var(--kd-text); margin: 8px 0 6px; }
+    .masthead-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; }
+    .countdown { font-family: var(--kd-font-mono); font-size: 13px; color: var(--kd-accent); font-variant-numeric: tabular-nums; }
+    .countdown strong { font-weight: 700; }
+    .press-status { margin-left: auto; font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kd-accent-alt); }
+    .press-status.printed { color: var(--kd-accent); font-weight: 700; }
+    .masthead-side { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; }
+
+    /* ── Panels ────────────────────────────────────────────────── */
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .panel {
+      min-width: 0; display: flex; flex-direction: column;
+      border: 1px solid var(--kd-border); background: var(--kd-surface);
+      box-shadow: 3px 3px 0 var(--paper-deep), 0 8px 18px var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+      padding: 9px 14px 8px; border-bottom: 2px solid var(--kd-text);
+      background: var(--paper-well);
+    }
+    .panel-head h2 { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
+    .panel-head .mono { color: var(--kd-text-muted); font-size: 10px; }
+    .panel-head .head-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .panel-body { padding: 13px 14px; display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+    .span-12 { grid-column: 1 / -1; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    /* ── Controls ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 5px 12px; border: 1px solid var(--kd-border);
+      background: var(--paper-well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent); background: #fffdf8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-red { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-surface); font-weight: 700; }
+    .btn-red:hover { background: #c13325; border-color: #c13325; }
+    .btn-blue { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); color: var(--kd-surface); }
+    .btn-blue:hover { background: #2a5f8f; border-color: #2a5f8f; }
+    .btn-quiet { background: transparent; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--kd-border);
+      background: var(--paper-well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 13px;
+    }
+    .field textarea { font-family: var(--kd-font-sans); font-size: 14px; line-height: 1.55; resize: vertical; }
+    .hint { font-size: 12px; color: var(--kd-text-muted); }
+    .status-line { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); min-height: 14px; }
+
+    /* ── Wire feed ───────────────────────────────────────────── */
+    .wire-item { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px dotted var(--rule); }
+    .wire-item:last-child { border-bottom: 0; }
+    .wire-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 9px; }
+    .wire-headline { font-size: 14px; line-height: 1.3; }
+    .wire-desk { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .priority { display: inline-block; padding: 1px 7px; border: 1px solid var(--kd-border); font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; }
+    .priority-urgent { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-surface); }
+    .priority-normal { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .priority-low { color: var(--kd-text-muted); }
+    .wire-actions { display: flex; gap: 6px; }
+    .empty-note { padding: 12px; border: 1px dashed var(--rule); font-style: italic; font-size: 13px; color: var(--kd-text-muted); }
+
+    /* ── Story queue ─────────────────────────────────────────── */
+    .queue-row {
+      display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left;
+      padding: 7px 8px; border: 1px solid transparent; border-bottom: 1px dotted var(--rule);
+      background: transparent; color: var(--kd-text);
+    }
+    .queue-row:hover { background: var(--blue-soft); }
+    .queue-row[aria-pressed="true"] { border-color: var(--kd-accent-alt); background: var(--blue-soft); }
+    .queue-headline { font-size: 14px; line-height: 1.3; }
+    .queue-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--kd-text-muted); }
+    .status-chip { padding: 0 6px; border: 1px solid currentColor; }
+    .status-draft { color: var(--kd-accent-alt); }
+    .status-filed { color: var(--kd-text-muted); }
+    .status-edited { color: var(--kd-accent); }
+
+    /* ── Headline composer ──────────────────────────────────── */
+    .budget { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .budget.over { color: var(--kd-accent); font-weight: 700; }
+    .suggestions { display: flex; flex-direction: column; gap: 4px; }
+    .suggestion {
+      text-align: left; padding: 5px 8px; border: 1px dashed var(--rule);
+      background: transparent; color: var(--kd-text); font-size: 13px;
+    }
+    .suggestion:hover { border-color: var(--kd-accent-alt); background: var(--blue-soft); }
+
+    /* ── Front page ─────────────────────────────────────────── */
+    .front-page {
+      position: relative;
+      border: 1px solid var(--kd-border); background: #fffdf6;
+      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: inset 0 0 0 3px #fffdf6, inset 0 0 0 4px var(--rule-faint);
+    }
+    .front-masthead { text-align: center; border-bottom: 3px double var(--kd-text); padding-bottom: 4px; }
+    .front-masthead .fm-name { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.1; }
+    .front-masthead .fm-meta { font-family: var(--kd-font-mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .slot {
+      display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left;
+      padding: 7px 8px; border: 1px solid var(--rule); background: transparent; color: var(--kd-text);
+      min-height: 52px;
+    }
+    .slot:hover { border-color: var(--kd-accent); }
+    .slot-label { font-family: var(--kd-font-mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kd-accent); }
+    .slot-headline { font-size: 15px; line-height: 1.25; font-weight: 700; }
+    .slot-empty { font-size: 12px; font-style: italic; color: var(--kd-text-muted); }
+    .slot-photo { font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .front-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .edition-stamp {
+      position: absolute; right: 10px; top: 8px;
+      padding: 2px 8px; border: 2px double var(--stamp); color: var(--stamp);
+      font-family: var(--kd-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      transform: rotate(-7deg); background: rgba(251, 249, 242, 0.8);
+    }
+
+    /* ── Story editor ───────────────────────────────────────── */
+    .editor-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+    .word-count { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-accent-alt); }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* ── Photo desk ─────────────────────────────────────────── */
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+    .photo-card {
+      display: flex; flex-direction: column; gap: 4px; text-align: left; align-items: stretch;
+      padding: 7px; border: 1px solid var(--rule); background: var(--paper-well); color: var(--kd-text);
+    }
+    .photo-card:hover { border-color: var(--kd-accent-alt); }
+    .photo-card[aria-pressed="true"] { border-color: var(--kd-accent-alt); box-shadow: inset 0 0 0 1px var(--kd-accent-alt); background: var(--blue-soft); }
+    .photo-card svg { width: 100%; height: auto; border: 1px solid var(--rule-faint); background: #fffdf6; }
+    .photo-caption { font-size: 12px; line-height: 1.3; }
+    .photo-credit { font-family: var(--kd-font-mono); font-size: 8.5px; color: var(--kd-text-muted); }
+
+    /* ── Copy edit lint ─────────────────────────────────────── */
+    .lint-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; }
+    .lint-item {
+      display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left;
+      padding: 6px 8px; border: 0; border-left: 3px solid var(--kd-accent-alt);
+      background: var(--paper-well); color: var(--kd-text); font-size: 12px;
+    }
+    .lint-item:hover { background: var(--blue-soft); }
+    .lint-item.block { border-left-color: var(--kd-accent); }
+    .lint-top { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+    .lint-kind { font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--kd-accent-alt); }
+    .lint-item.block .lint-kind { color: var(--kd-accent); }
+    .lint-line { margin-left: auto; font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .lint-msg { color: var(--kd-text-muted); }
+    .lint-snippet { font-family: var(--kd-font-mono); font-size: 10.5px; overflow-wrap: anywhere; }
+    .lint-clean { padding: 12px; border: 1px dashed var(--rule); font-size: 13px; color: var(--kd-text-muted); font-style: italic; }
+    .lint-summary { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+
+    /* ── Deadline board ────────────────────────────────────── */
+    .deadline-row { display: flex; align-items: baseline; gap: 9px; padding: 6px 0; border-bottom: 1px dotted var(--rule); }
+    .deadline-row:last-child { border-bottom: 0; }
+    .deadline-row input { accent-color: var(--kd-accent); width: 15px; height: 15px; flex: none; }
+    .deadline-label { font-size: 14px; }
+    .deadline-time { margin-left: auto; font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-accent-alt); }
+    .deadline-row.done .deadline-label { text-decoration: line-through; color: var(--kd-text-muted); }
+    .deadline-row.done .deadline-time { color: var(--kd-text-muted); }
+
+    /* ── Press ready ───────────────────────────────────────── */
+    .preflight { display: flex; flex-direction: column; gap: 5px; }
+    .check-row { display: flex; align-items: baseline; gap: 9px; font-size: 14px; }
+    .check-mark { width: 20px; flex: none; font-family: var(--kd-font-mono); font-weight: 700; text-align: center; }
+    .check-ok .check-mark { color: var(--kd-accent-alt); }
+    .check-fail .check-mark { color: var(--kd-accent); }
+    .check-fail { color: var(--kd-text-muted); }
+    .press-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    dialog {
+      border: 1px solid var(--kd-border); padding: 0; max-width: 480px; width: calc(100% - 32px);
+      background: var(--kd-surface); color: var(--kd-text);
+      box-shadow: 6px 6px 0 var(--paper-deep);
+    }
+    dialog::backdrop { background: rgba(22, 21, 15, 0.55); }
+    .dialog-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .dialog-card h2 { font-size: 19px; font-weight: 700; }
+    .dialog-card p { font-size: 14px; color: var(--kd-text-muted); }
+    .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .page-foot { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: span 6; }
+    }
+    @media (max-width: 760px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: 1 / -1; }
+      .front-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .shell { padding: 10px 8px 36px; }
+      .masthead { padding: 10px; }
+      .masthead h1 { font-size: 26px; }
+      .panel-body { padding: 10px; }
+      .press-status { margin-left: 0; }
+      .photo-grid { grid-template-columns: 1fr; }
+      .dialog-actions { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the newsroom desk</a>
+  <div class="shell">
+    <header class="masthead" data-component="CMP-01 // NEWSROOM_HEADER" aria-label="Newsroom header">
+      <div class="masthead-top">
+        <h1>The Daily Ledger</h1>
+        <span class="edition">Late City Edition · No. 12,847 · Marlowe Pier</span>
+        <div class="masthead-side">
+          <span class="mini-label">Press</span>
+          <span class="press-status" id="press-status">Press idle</span>
+        </div>
+      </div>
+      <hr class="masthead-rule" />
+      <div class="masthead-sub">
+        <span class="mini-label">Deadline</span>
+        <span class="countdown" id="deadline-countdown" aria-live="off">T-minus <strong>--:--:--</strong></span>
+        <span class="mono muted">Copy desk open · city room at work</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="grid">
+        <section class="panel span-4" data-component="CMP-02 // WIRE_FEED" aria-label="Wire feed">
+          <div class="panel-head">
+            <h2>Wire feed</h2>
+            <span class="mono" id="wire-count">5 items</span>
+            <span class="head-side mono muted">Promote to the queue</span>
+          </div>
+          <div class="panel-body" id="wire-list"></div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-03 // STORY_QUEUE" aria-label="Story queue">
+          <div class="panel-head">
+            <h2>Story queue</h2>
+            <span class="mono" id="queue-count">4 stories</span>
+          </div>
+          <div class="panel-body" id="queue-list"></div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-04 // HEADLINE_COMPOSER" aria-label="Headline composer">
+          <div class="panel-head">
+            <h2>Headline composer</h2>
+            <span class="mono" id="composer-story">S-01</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="headline-input">Headline</label>
+              <input type="text" id="headline-input" maxlength="90" autocomplete="off" />
+            </div>
+            <div class="editor-meta">
+              <span class="budget" id="headline-budget">0 / 90</span>
+              <span class="budget muted">Character budget</span>
+            </div>
+            <div class="field">
+              <label>Suggested alternatives</label>
+              <div class="suggestions" id="headline-suggestions"></div>
+            </div>
+            <button class="btn btn-blue" type="button" id="headline-set">Set headline</button>
+            <p class="status-line" id="headline-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel span-5" data-component="CMP-05 // FRONT_PAGE" aria-label="Front page">
+          <div class="panel-head">
+            <h2>Front page</h2>
+            <span class="mono">Assign a slot</span>
+            <span class="head-side"><button class="btn btn-quiet" type="button" id="front-clear">Clear page</button></span>
+          </div>
+          <div class="panel-body">
+            <div class="front-page">
+              <span class="edition-stamp" id="edition-stamp" hidden>PRESSED</span>
+              <div class="front-masthead">
+                <div class="fm-name">The Daily Ledger</div>
+                <div class="fm-meta">Late City Edition · Front page dummy</div>
+              </div>
+              <div id="front-slots"></div>
+            </div>
+            <p class="hint">Click a slot to assign the current headline. The lead slot also carries the selected photo caption.</p>
+          </div>
+        </section>
+
+        <section class="panel span-7" data-component="CMP-06 // STORY_EDITOR" aria-label="Story editor">
+          <div class="panel-head">
+            <h2>Story editor</h2>
+            <span class="mono" id="editor-story">S-01 · seawall levy</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="story-body">Story body</label>
+              <textarea id="story-body" rows="8" maxlength="1200"></textarea>
+            </div>
+            <div class="editor-actions">
+              <span class="word-count" id="word-count">0 words</span>
+              <span class="mono muted" id="editor-status">Draft</span>
+              <button class="btn btn-red" type="button" id="story-save">Save to queue</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-07 // PHOTO_DESK" aria-label="Photo desk">
+          <div class="panel-head">
+            <h2>Photo desk</h2>
+            <span class="mono" id="photo-count">4 prints</span>
+          </div>
+          <div class="panel-body">
+            <div class="photo-grid" id="photo-grid"></div>
+            <p class="hint" id="photo-hint">Select a print to attach its caption to the lead slot preview.</p>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-08 // COPY_EDIT" aria-label="Copy edit">
+          <div class="panel-head">
+            <h2>Copy edit</h2>
+            <span class="mono" id="lint-summary">0 findings</span>
+          </div>
+          <div class="panel-body">
+            <div class="lint-list" id="lint-list"></div>
+            <p class="lint-clean" id="lint-clean" hidden>No findings. The copy is clean enough for the desk.</p>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-09 // DEADLINE_BOARD" aria-label="Deadline board">
+          <div class="panel-head">
+            <h2>Deadline board</h2>
+            <span class="mono">Tonight</span>
+          </div>
+          <div class="panel-body" id="deadline-list"></div>
+        </section>
+
+        <section class="panel span-12" data-component="CMP-10 // PRESS_READY" aria-label="Press ready">
+          <div class="panel-head">
+            <h2>Press ready</h2>
+            <span class="mono">Preflight</span>
+            <span class="head-side mono muted" id="press-note">The edition is not printed</span>
+          </div>
+          <div class="panel-body">
+            <div class="preflight" id="preflight"></div>
+            <div class="press-actions">
+              <button class="btn btn-red" type="button" id="press-send">Send to press</button>
+              <span class="hint" id="press-hint">All three checks must pass before the run.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="page-foot">
+      <span>The Daily Ledger · fictional newsroom</span>
+      <span>Front page desk study · state lives in page memory</span>
+    </footer>
+  </div>
+
+  <dialog id="press-dialog" aria-labelledby="press-dialog-title">
+    <form method="dialog" class="dialog-card">
+      <h2 id="press-dialog-title">Send the edition to press?</h2>
+      <p id="press-dialog-body"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-red" value="confirm">Run the presses</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    /* ── Newsroom data (fictional, page memory only) ─────────── */
+    const WIRE_ITEMS = [
+      { id: 'W-01', desk: 'City', priority: 'Urgent', headline: 'Pier fire contained; no injuries reported', slug: 'pier fire contained' },
+      { id: 'W-02', desk: 'Finance', priority: 'Normal', headline: 'Harbour bonds rally after ledger audit', slug: 'harbour bonds rally' },
+      { id: 'W-03', desk: 'Culture', priority: 'Low', headline: 'Pier Room quartet extends its midnight run', slug: 'pier room quartet' },
+      { id: 'W-04', desk: 'Politics', priority: 'Urgent', headline: 'Council votes tonight on the seawall levy', slug: 'seawall levy vote' },
+      { id: 'W-05', desk: 'Sport', priority: 'Normal', headline: 'Rowing club takes the estuary cup', slug: 'rowing club estuary cup' },
+    ];
+
+    const STORY_SEED = [
+      {
+        id: 'S-01', slug: 'seawall levy', headline: 'Council split on seawall levy', status: 'Draft',
+        body: 'The council met late on Tuesday to debate the seawall levy. The levy was proposed by the harbour office after the spring floods. Supporters say the wall is overdue and the cost is modest. Opponents argue that the estimate was prepared quickly and that the the numbers do not add up. A vote is expected tonight.',
+      },
+      {
+        id: 'S-02', slug: 'harbour bonds', headline: 'Harbour bonds rally at the open', status: 'Filed',
+        body: 'Traders gathered early at the exchange and watched the board as the bell rang, and by the time the desks were staffed every screen in the room showed the same sharp move, so the first hour passed in a blur of paper and shouted prices. Prices moved sharply. Analysts pointed to the audit results released on Monday.',
+      },
+      {
+        id: 'S-03', slug: 'pier room quartet', headline: 'Pier Room quartet extends midnight run', status: 'Edited',
+        body: 'The quartet will play a midnight set through the summer. Dora Quinn, the band leader, said the room was built for late music and that the the crowd keeps it honest. The extension was confirmed by the owner.',
+      },
+      {
+        id: 'S-04', slug: 'estuary cup', headline: 'Rowing club takes the estuary cup', status: 'Draft',
+        body: 'The rowing club won the estuary cup by two lengths. The crew trained through the winter, and the coach called it the hardest season on record. The cup returns to the boathouse after nine years.',
+      },
+    ];
+
+    const PHOTOS = [
+      { id: 'P-01', scene: 'press', caption: 'Night shift on the press floor', credit: 'Photo by A. Marsh / Daily Ledger' },
+      { id: 'P-02', scene: 'seawall', caption: 'The seawall at low tide', credit: 'Photo by J. Okafor / Daily Ledger' },
+      { id: 'P-03', scene: 'stage', caption: 'Quartet on the Pier Room stage', credit: 'Photo by R. Vale / Daily Ledger' },
+      { id: 'P-04', scene: 'rowers', caption: 'Rowers crossing the estuary line', credit: 'Photo by T. Lind / Daily Ledger' },
+    ];
+
+    const DEADLINES = [
+      { id: 'copy', label: 'Copy due', time: '23:30' },
+      { id: 'layout', label: 'Layout locked', time: '23:50' },
+      { id: 'press', label: 'Press run', time: '00:15' },
+      { id: 'dist', label: 'Distribution', time: '01:00' },
+    ];
+
+    const STOPWORDS = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'over', 'after', 'under', 'about', 'your', 'their', 'its', 'his', 'her', 'are', 'was', 'were', 'will', 'has', 'had', 'have', 'not', 'but', 'all', 'can', 'out', 'who', 'why', 'how']);
+
+    /* ── Page state ──────────────────────────────────────────── */
+    const state = {
+      wire: WIRE_ITEMS.map((w) => ({ ...w })),
+      stories: STORY_SEED.map((s) => ({ ...s })),
+      selectedStory: 'S-01',
+      front: { lead: null, secondary: null, brief: null },
+      photoId: null,
+      deadlines: { copy: false, layout: false, press: false, dist: false },
+      printed: false,
+      printTime: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const storyOf = (id) => state.stories.find((s) => s.id === id);
+    const photoOf = (id) => PHOTOS.find((p) => p.id === id);
+    const pad = (n) => String(n).padStart(2, '0');
+    const timeText = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const currentStory = () => storyOf(state.selectedStory) || state.stories[0];
+
+    /* ── Wire feed ─────────────────────────────────────────── */
+    function renderWire() {
+      $('wire-count').textContent = state.wire.length + (state.wire.length === 1 ? ' item' : ' items');
+      if (state.wire.length === 0) {
+        $('wire-list').innerHTML = '<p class="empty-note">The wire is quiet. Promoted items move to the story queue.</p>';
+        return;
+      }
+      $('wire-list').innerHTML = state.wire.map((w) =>
+        '<article class="wire-item">' +
+          '<div class="wire-top">' +
+            '<span class="priority priority-' + w.priority.toLowerCase() + '">' + esc(w.priority) + '</span>' +
+            '<span class="wire-desk">' + esc(w.desk) + ' desk · ' + esc(w.id) + '</span>' +
+          '</div>' +
+          '<p class="wire-headline">' + esc(w.headline) + '</p>' +
+          '<div class="wire-actions"><button class="btn btn-quiet" type="button" data-promote="' + w.id + '">Promote</button></div>' +
+        '</article>'
+      ).join('');
+      for (const btn of document.querySelectorAll('[data-promote]')) {
+        btn.addEventListener('click', () => promote(btn.dataset.promote));
+      }
+    }
+
+    function promote(id) {
+      const item = state.wire.find((w) => w.id === id);
+      if (!item) return;
+      let n = state.stories.length + 1;
+      while (storyOf('S-' + pad(n))) n += 1;
+      state.stories.push({
+        id: 'S-' + pad(n),
+        slug: item.slug,
+        headline: item.headline,
+        status: 'Draft',
+        body: item.headline + '. Wire copy - rewrite before filing.',
+      });
+      state.wire = state.wire.filter((w) => w.id !== id);
+      renderWire();
+      renderQueue();
+      renderPreflight();
+    }
+
+    /* ── Story queue ───────────────────────────────────────── */
+    function renderQueue() {
+      $('queue-count').textContent = state.stories.length + (state.stories.length === 1 ? ' story' : ' stories');
+      $('queue-list').innerHTML = state.stories.map((s) =>
+        '<button class="queue-row" type="button" data-story="' + s.id + '" aria-pressed="' + (s.id === state.selectedStory) + '">' +
+          '<span class="queue-headline">' + esc(s.headline) + '</span>' +
+          '<span class="queue-meta"><span>' + esc(s.id) + '</span><span>' + esc(s.slug) + '</span>' +
+          '<span class="status-chip status-' + s.status.toLowerCase() + '">' + esc(s.status) + '</span></span>' +
+        '</button>'
+      ).join('');
+      for (const btn of document.querySelectorAll('[data-story]')) {
+        btn.addEventListener('click', () => selectStory(btn.dataset.story));
+      }
+    }
+
+    function selectStory(id) {
+      state.selectedStory = id;
+      const s = storyOf(id);
+      $('headline-input').value = s.headline;
+      $('story-body').value = s.body;
+      renderQueue();
+      renderComposer();
+      renderEditor();
+      renderLint();
+      renderPreflight();
+    }
+
+    /* ── Headline composer ─────────────────────────────────── */
+    function suggestionsFor(slug) {
+      const words = slug.split(/\s+/).filter(Boolean);
+      const cap = words.map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+      return [cap + ' explained', 'Inside the ' + slug, 'Why ' + slug + ' matters'];
+    }
+
+    function renderComposer() {
+      const s = currentStory();
+      $('composer-story').textContent = s.id;
+      const value = $('headline-input').value;
+      $('headline-budget').textContent = value.length + ' / 90';
+      $('headline-budget').classList.toggle('over', value.length > 80);
+      $('headline-suggestions').innerHTML = suggestionsFor(s.slug).map((alt) =>
+        '<button class="suggestion" type="button" data-suggestion="' + esc(alt) + '">' + esc(alt) + '</button>'
+      ).join('');
+      for (const btn of document.querySelectorAll('[data-suggestion]')) {
+        btn.addEventListener('click', () => {
+          $('headline-input').value = btn.dataset.suggestion;
+          renderComposer();
+          renderLint();
+          renderPreflight();
+        });
+      }
+    }
+
+    /* ── Front page ────────────────────────────────────────── */
+    function currentHeadline() {
+      return $('headline-input').value.trim() || currentStory().headline;
+    }
+
+    function renderFront() {
+      const photo = state.photoId ? photoOf(state.photoId) : null;
+      const slots = [
+        { id: 'lead', label: 'Lead', content: state.front.lead },
+        { id: 'secondary', label: 'Secondary', content: state.front.secondary },
+        { id: 'brief', label: 'Brief', content: state.front.brief },
+      ];
+      const lead = slots[0];
+      const secondary = slots[1];
+      const brief = slots[2];
+      const slotHtml = (slot, extra) =>
+        '<button class="slot" type="button" data-slot="' + slot.id + '">' +
+          '<span class="slot-label">' + slot.label + '</span>' +
+          (slot.content
+            ? '<span class="slot-headline">' + esc(slot.content) + '</span>'
+            : '<span class="slot-empty">Empty slot - assign a headline</span>') +
+          (extra || '') +
+        '</button>';
+      const leadPhoto = photo
+        ? '<span class="slot-photo">' + esc(photo.caption) + ' · ' + esc(photo.credit) + '</span>'
+        : '<span class="slot-photo">No photo selected for the lead.</span>';
+      $('front-slots').innerHTML =
+        slotHtml(lead, leadPhoto) +
+        '<div class="front-cols">' + slotHtml(secondary) + slotHtml(brief) + '</div>';
+      for (const btn of document.querySelectorAll('[data-slot]')) {
+        btn.addEventListener('click', () => {
+          state.front[btn.dataset.slot] = currentHeadline();
+          renderFront();
+          renderPreflight();
+        });
+      }
+      $('edition-stamp').hidden = !state.printed;
+    }
+
+    /* ── Story editor ──────────────────────────────────────── */
+    function wordCount(text) {
+      return text.trim() ? text.trim().split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length : 0;
+    }
+
+    function renderEditor() {
+      const s = currentStory();
+      $('editor-story').textContent = s.id + ' · ' + s.slug;
+      $('word-count').textContent = wordCount($('story-body').value) + ' words';
+      $('editor-status').textContent = s.status;
+    }
+
+    /* ── Copy edit lint ────────────────────────────────────── */
+    function significantWords(headline) {
+      return headline.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOPWORDS.has(w));
+    }
+
+    function lintText(text, headline) {
+      const findings = [];
+      const sentenceRe = /[^.!?]+[.!?]+/g;
+      let m;
+      while ((m = sentenceRe.exec(text)) !== null) {
+        const sentence = m[0].trim();
+        const words = sentence.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
+        if (words.length > 24) {
+          findings.push({ kind: 'long sentence', severity: 'warn', index: m.index, length: m[0].length, snippet: sentence, message: words.length + ' words in one sentence - split it.' });
+        }
+      }
+      const passiveRe = /\b(was|were|is|are|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b/gi;
+      while ((m = passiveRe.exec(text)) !== null) {
+        findings.push({ kind: 'passive hint', severity: 'warn', index: m.index, length: m[0].length, snippet: m[0], message: 'Name the actor instead of the passive.' });
+      }
+      const doubleRe = /\b(\w+)\s+\1\b/gi;
+      while ((m = doubleRe.exec(text)) !== null) {
+        findings.push({ kind: 'doubled word', severity: 'block', index: m.index, length: m[0].length, snippet: m[0], message: 'A word repeated twice - cut one.' });
+      }
+      const sig = significantWords(headline);
+      const bodyLower = text.toLowerCase();
+      if (sig.length > 0 && !sig.some((w) => bodyLower.includes(w))) {
+        findings.push({ kind: 'headline mismatch', severity: 'block', index: 0, length: 0, snippet: headline, message: 'No significant headline word appears in the body.' });
+      }
+      return findings.sort((a, b) => a.index - b.index);
+    }
+
+    function lineOf(text, index) {
+      return text.slice(0, index).split('\n').length;
+    }
+
+    function currentLint() {
+      return lintText($('story-body').value, $('headline-input').value.trim() || currentStory().headline);
+    }
+
+    function renderLint() {
+      const text = $('story-body').value;
+      const findings = currentLint();
+      const blocking = findings.filter((f) => f.severity === 'block').length;
+      $('lint-summary').textContent = findings.length + ' finding' + (findings.length === 1 ? '' : 's') + ' · ' + blocking + ' blocking';
+      $('lint-list').innerHTML = findings.map((f, i) =>
+        '<button class="lint-item' + (f.severity === 'block' ? ' block' : '') + '" type="button" data-lint="' + i + '">' +
+          '<span class="lint-top"><span class="lint-kind">' + esc(f.severity === 'block' ? 'blocking · ' + f.kind : 'warning · ' + f.kind) + '</span>' +
+          '<span class="lint-line">L' + lineOf(text, f.index) + '</span></span>' +
+          '<span class="lint-msg">' + esc(f.message) + '</span>' +
+          '<span class="lint-snippet">“' + esc(f.snippet.slice(0, 90)) + '”</span>' +
+        '</button>'
+      ).join('');
+      $('lint-clean').hidden = findings.length !== 0;
+      for (const btn of document.querySelectorAll('[data-lint]')) {
+        btn.addEventListener('click', () => {
+          const f = findings[Number(btn.dataset.lint)];
+          const area = $('story-body');
+          area.focus();
+          area.setSelectionRange(f.index, f.index + f.length);
+        });
+      }
+    }
+
+    /* ── Deadline board ───────────────────────────────────── */
+    function renderDeadlines() {
+      $('deadline-list').innerHTML = DEADLINES.map((d) =>
+        '<label class="deadline-row' + (state.deadlines[d.id] ? ' done' : '') + '">' +
+          '<input type="checkbox" data-deadline="' + d.id + '"' + (state.deadlines[d.id] ? ' checked' : '') + ' />' +
+          '<span class="deadline-label">' + esc(d.label) + '</span>' +
+          '<span class="deadline-time">' + esc(d.time) + '</span>' +
+        '</label>'
+      ).join('');
+      for (const box of document.querySelectorAll('[data-deadline]')) {
+        box.addEventListener('change', () => {
+          state.deadlines[box.dataset.deadline] = box.checked;
+          box.closest('.deadline-row').classList.toggle('done', box.checked);
+        });
+      }
+    }
+
+    /* ── Press ready ──────────────────────────────────────── */
+    function preflightChecks() {
+      const blocking = currentLint().filter((f) => f.severity === 'block').length;
+      return [
+        { id: 'headline', label: 'Headline set', ok: $('headline-input').value.trim().length > 0 },
+        { id: 'lead', label: 'Lead story assigned', ok: state.front.lead !== null },
+        { id: 'lint', label: 'No blocking lint', ok: blocking === 0 },
+      ];
+    }
+
+    function renderPreflight() {
+      const checks = preflightChecks();
+      $('preflight').innerHTML = checks.map((c) =>
+        '<div class="check-row ' + (c.ok ? 'check-ok' : 'check-fail') + '">' +
+          '<span class="check-mark" aria-hidden="true">' + (c.ok ? '✓' : '✗') + '</span>' +
+          '<span>' + esc(c.label) + '</span>' +
+          '<span class="mono muted">' + (c.ok ? 'ready' : 'missing') + '</span>' +
+        '</div>'
+      ).join('');
+      const allOk = checks.every((c) => c.ok);
+      $('press-send').disabled = !allOk;
+      $('press-hint').textContent = allOk ? 'The preflight is clean - the run can start.' : 'All three checks must pass before the run.';
+      $('press-note').textContent = state.printed ? 'Edition printed at ' + state.printTime : 'The edition is not printed';
+    }
+
+    function renderPressStatus() {
+      const status = $('press-status');
+      if (state.printed) {
+        status.textContent = 'Printed ' + state.printTime + ' · Edition sent';
+        status.classList.add('printed');
+      } else {
+        status.textContent = 'Press idle';
+        status.classList.remove('printed');
+      }
+    }
+
+    /* ── Photo desk ───────────────────────────────────────── */
+    function photoArt(kind) {
+      const red = '#b02418';
+      const blue = '#1f4e79';
+      const ink = '#57534a';
+      const shapes = {
+        press: '<rect x="14" y="34" width="72" height="34" fill="none" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<circle cx="36" cy="51" r="10" fill="none" stroke="' + blue + '" stroke-width="1.8"/>' +
+          '<circle cx="36" cy="51" r="3" fill="' + blue + '"/>' +
+          '<path d="M56 40h22M56 46h22M56 52h16M56 58h20" stroke="' + red + '" stroke-width="1.4"/>' +
+          '<path d="M20 34V22h60v12" fill="none" stroke="' + ink + '" stroke-width="1.4"/>',
+        seawall: '<path d="M10 34h80v6H10Z" fill="none" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<path d="M22 34v-8h6v8M34 34v-10h6v10M46 34v-7h6v7M58 34v-10h6v10M70 34v-8h6v8" fill="none" stroke="' + ink + '" stroke-width="1.3"/>' +
+          '<path d="M8 46c8-4 14-4 22 0s14 4 22 0 14-4 22 0 10 4 16 2" fill="none" stroke="' + blue + '" stroke-width="1.6"/>' +
+          '<path d="M8 54c8-4 14-4 22 0s14 4 22 0 14-4 22 0 10 4 16 2" fill="none" stroke="' + blue + '" stroke-width="1.4" opacity="0.7"/>',
+        stage: '<rect x="26" y="16" width="48" height="34" fill="none" stroke="' + ink + '" stroke-width="1.4"/>' +
+          '<circle cx="50" cy="30" r="9" fill="none" stroke="' + red + '" stroke-width="1.8"/>' +
+          '<path d="M50 39v8M44 47h12" stroke="' + ink + '" stroke-width="1.4"/>' +
+          '<path d="M32 54h36M36 58h28" stroke="' + blue + '" stroke-width="1.3"/>' +
+          '<path d="M20 22l4 8M80 22l-4 8" stroke="' + red + '" stroke-width="1.2"/>',
+        rowers: '<path d="M12 44c10 6 66 6 76 0l-6 10H18Z" fill="none" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<circle cx="34" cy="36" r="5" fill="none" stroke="' + red + '" stroke-width="1.6"/>' +
+          '<circle cx="50" cy="36" r="5" fill="none" stroke="' + red + '" stroke-width="1.6"/>' +
+          '<circle cx="66" cy="36" r="5" fill="none" stroke="' + red + '" stroke-width="1.6"/>' +
+          '<path d="M28 40l-10 10M44 40l-6 14M60 40l2 14M72 40l10 8" stroke="' + blue + '" stroke-width="1.4"/>' +
+          '<path d="M8 58h84" stroke="' + blue + '" stroke-width="1.4"/>',
+      };
+      return '<svg viewBox="0 0 100 68" role="img" aria-label="Photo print illustration">' +
+        '<rect x="1" y="1" width="98" height="66" fill="#fffdf6" stroke="#d9d2c2" stroke-width="0.8"/>' +
+        (shapes[kind] || shapes.press) + '</svg>';
+    }
+
+    function renderPhotos() {
+      $('photo-count').textContent = PHOTOS.length + ' prints';
+      $('photo-grid').innerHTML = PHOTOS.map((p) =>
+        '<button class="photo-card" type="button" data-photo="' + p.id + '" aria-pressed="' + (p.id === state.photoId) + '">' +
+          photoArt(p.scene) +
+          '<span class="photo-caption">' + esc(p.caption) + '</span>' +
+          '<span class="photo-credit">' + esc(p.credit) + '</span>' +
+        '</button>'
+      ).join('');
+      for (const btn of document.querySelectorAll('[data-photo]')) {
+        btn.addEventListener('click', () => {
+          state.photoId = state.photoId === btn.dataset.photo ? null : btn.dataset.photo;
+          renderPhotos();
+          renderFront();
+        });
+      }
+    }
+
+    /* ── Deadline countdown ───────────────────────────────── */
+    function countdownTarget() {
+      const now = new Date();
+      const [h, m] = DEADLINES[0].time.split(':').map(Number);
+      const target = new Date(now);
+      target.setHours(h, m, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      return target;
+    }
+
+    function tickCountdown() {
+      const ms = Math.max(0, countdownTarget() - new Date());
+      const total = Math.floor(ms / 1000);
+      const text = pad(Math.floor(total / 3600)) + ':' + pad(Math.floor((total % 3600) / 60)) + ':' + pad(total % 60);
+      $('deadline-countdown').innerHTML = 'T-minus <strong>' + text + '</strong> · copy due ' + DEADLINES[0].time;
+    }
+
+    /* ── Wiring ────────────────────────────────────────────── */
+    $('headline-input').addEventListener('input', () => {
+      renderComposer();
+      renderLint();
+      renderPreflight();
+    });
+
+    $('headline-set').addEventListener('click', () => {
+      const value = $('headline-input').value.trim();
+      if (!value) {
+        $('headline-status').textContent = 'Write a headline first.';
+        return;
+      }
+      const s = currentStory();
+      s.headline = value;
+      $('headline-status').textContent = 'Headline set on ' + s.id + '.';
+      renderQueue();
+      renderLint();
+      renderPreflight();
+    });
+
+    $('story-body').addEventListener('input', () => {
+      const s = currentStory();
+      s.body = $('story-body').value;
+      renderEditor();
+      renderLint();
+      renderPreflight();
+    });
+
+    $('story-save').addEventListener('click', () => {
+      const s = currentStory();
+      s.status = 'Edited';
+      $('editor-status').textContent = 'Edited · saved to the queue';
+      renderQueue();
+      renderEditor();
+    });
+
+    $('front-clear').addEventListener('click', () => {
+      state.front = { lead: null, secondary: null, brief: null };
+      renderFront();
+      renderPreflight();
+    });
+
+    $('press-send').addEventListener('click', () => {
+      const checks = preflightChecks();
+      $('press-dialog-body').textContent = 'The preflight is clean: ' + checks.map((c) => c.label.toLowerCase()).join(', ') + '. The front page will be stamped and the edition recorded as printed.';
+      $('press-dialog').showModal();
+    });
+
+    $('press-dialog').addEventListener('close', () => {
+      if ($('press-dialog').returnValue !== 'confirm') return;
+      state.printed = true;
+      state.printTime = timeText(new Date());
+      renderPressStatus();
+      renderPreflight();
+      renderFront();
+    });
+
+    /* ── Boot ──────────────────────────────────────────────── */
+    $('headline-input').value = currentStory().headline;
+    $('story-body').value = currentStory().body;
+    renderWire();
+    renderQueue();
+    renderComposer();
+    renderFront();
+    renderEditor();
+    renderLint();
+    renderDeadlines();
+    renderPreflight();
+    renderPressStatus();
+    renderPhotos();
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+  </script>
+</body>
+</html>

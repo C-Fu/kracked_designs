@@ -1001,6 +1001,28 @@
           "intensity": 0.08
         }
       }
+    },
+    "newsroom_ui": {
+      "background": "#f4f1e8",
+      "surface": "#fbf9f2",
+      "border": "#57534a",
+      "text": "#16150f",
+      "textMuted": "#4c4a40",
+      "accent": "#b02418",
+      "accentAlt": "#1f4e79",
+      "radius": "0",
+      "fontSans": "Georgia, \"Times New Roman\", serif",
+      "fontMono": "\"Courier Prime\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.06
+        }
+      }
     }
   }
 }

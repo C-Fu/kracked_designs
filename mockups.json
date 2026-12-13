@@ -1596,6 +1596,39 @@
       "references": [],
       "order": 45,
       "status": "live"
+    },
+    {
+      "id": "newsroom_ui",
+      "folder": "newsroom_ui",
+      "title": "The Daily Ledger Newsroom",
+      "subtitle": "Newspaper newsroom desk: a wire feed, story queue, headline composer, front-page layout with assignable slots, story editor, photo desk, copy-edit lint, deadline board and send-to-press on newsprint.",
+      "density": "enterprise",
+      "tags": [
+        "newsroom",
+        "newspaper",
+        "editorial",
+        "operations",
+        "light"
+      ],
+      "palette": [
+        "#F4F1E8",
+        "#B02418",
+        "#1F4E79",
+        "#16150F"
+      ],
+      "prompt": "Generate a newspaper newsroom desk as one self-contained HTML page: a wire feed, a story queue, a headline composer, a front-page layout preview with assignable slots, a story editor with word count, a photo desk, a copy-edit style lint, a deadline board and a send-to-press confirm, on newsprint white with headline-red and editorial-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Front Page Desk",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 46,
+      "status": "live"
     }
   ]
 }
