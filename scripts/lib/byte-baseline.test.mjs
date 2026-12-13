@@ -73,10 +73,14 @@ async function context() {
 test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process.env.KD_RECORD_BASELINE !== '1' }, async () => {
   const { manifest, artifacts } = await context();
   // Every recorded generated artifact: the paths that must stay
-  // byte-identical. theme-preview.html and upcoming.html are new (expected,
-  // deliberately unrecorded).
+  // byte-identical. theme-preview.html, upcoming.html and atlas.html are
+  // deliberately unrecorded: the atlas ships its own contract pin, so recording
+  // it would force a re-record whenever the atlas content changes.
   const baseline = artifacts.filter(
-    (artifact) => artifact.path !== 'theme-preview.html' && artifact.path !== 'upcoming.html',
+    (artifact) =>
+      artifact.path !== 'theme-preview.html' &&
+      artifact.path !== 'upcoming.html' &&
+      artifact.path !== 'atlas.html',
   );
   assert.equal(baseline.length, 42, 'the expected record set, checked before anything is written');
 
@@ -88,11 +92,11 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
     sourceCommit,
     algorithm: 'sha256',
     recordedFrom:
-      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged. Phase 46 retired the index.html exception and re-recorded at the v2.3 acceptance head: 42 paths (index.html, catalogue.json, components.json, components.html and all 38 variants.html); the 21 pre-existing variants.html are byte-identical, the three changed root artifacts and index.html were moved by the v2.3 phases, and theme-preview.html plus upcoming.html remain expected-but-unrecorded. Root catalogue front-page redesign (map-sheet composition, faceted legend, course strip, specimen plates): only index.html was re-pinned; every other artifact hash is unchanged. Light-mode switch (the WipEout paper console plus a persisted dark/light toggle): only index.html was re-pinned again; every other artifact hash is unchanged. The light/dark toggle label now names the mode you will switch to: only index.html was re-pinned once more.',
+      'The Phase 23 working tree after the reader TOC/search regeneration (READ-04/READ-05): every reader page re-rendered from the updated scripts/lib/reader.mjs. The tree is shared with concurrent sessions, so index.html also carries an uncommitted README paragraph from another phase and the variants pages were regenerated on top of the Phase 21 reference sections; indexHtml.baselineSha256 is index.html minus the single hero hunk. A later consolidated regeneration may re-pin this fixture. Phase 28 re-pinned index.html after the root forward link (D-01) and the README index line (D-02) were baked into it; every other artifact hash is unchanged. Phase 29 re-pinned every reader page after SHARED_LINK_CSS moved the back-link and chrome-link targets into one shared rule (D-01/D-02): components.html and the 21 variants.html hashes plus the index.html exception changed; catalogue.json and components.json are byte-identical. Phase 30 re-recorded the baseline at the v2.0 acceptance head: every artifact hash is unchanged from the Phase 29 pin (no deliberate regeneration in this phase); sourceCommit advanced. Phase 34 authored effects for all 21 themes and added the preview signature caption: exactly the 24 HTML artifacts changed (index.html, components.html, theme-preview.html and the 21 variants.html), catalogue.json and components.json are byte-identical, and the index.html exception hunk is unchanged. Phase 46 retired the index.html exception and re-recorded at the v2.3 acceptance head: 42 paths (index.html, catalogue.json, components.json, components.html and all 38 variants.html); the 21 pre-existing variants.html are byte-identical, the three changed root artifacts and index.html were moved by the v2.3 phases, and theme-preview.html plus upcoming.html remain expected-but-unrecorded. Root catalogue front-page redesign (map-sheet composition, faceted legend, course strip, specimen plates): only index.html was re-pinned; every other artifact hash is unchanged. Light-mode switch (the WipEout paper console plus a persisted dark/light toggle): only index.html was re-pinned again; every other artifact hash is unchanged. The light/dark toggle label now names the mode you will switch to: only index.html was re-pinned once more. v2.4 acceptance: only index.html was re-pinned (the Phase 49 hero-nav Design atlas link, 8773c9c); atlas.html joined the artifact set in Phase 47 and stays expected-but-unrecorded, like theme-preview.html and upcoming.html; every other recorded hash is unchanged; sourceCommit advanced.',
     refresh:
       'KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs (PowerShell: $env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs). Review the diff before committing: a deliberate artifact change is a reviewed refresh, never a weakened test.',
     artifacts: {},
-    newArtifacts: ['theme-preview.html', 'upcoming.html'],
+    newArtifacts: ['theme-preview.html', 'upcoming.html', 'atlas.html'],
   };
   for (const artifact of baseline) {
     // Prove the tree matches the renderer BEFORE pinning anything: a stale
@@ -108,24 +112,26 @@ test('record the artifact baseline (KD_RECORD_BASELINE=1 only)', { skip: process
   await writeFile(FIXTURE, `${JSON.stringify(fixture, null, 2)}\n`, 'utf8');
 });
 
-test('successor pins: 44 artifacts, 42 HTML pages, theme-preview and upcoming are expected-but-unrecorded', async () => {
+test('successor pins: 45 artifacts, 43 HTML pages, atlas, theme-preview and upcoming are expected-but-unrecorded', async () => {
   const { artifacts } = await context();
   const fixture = JSON.parse(await readFile(FIXTURE, 'utf8'));
 
   // KEPT literal: the one artifact milestone fact for this surface.
-  assert.equal(artifacts.length, 44, 'the real artifact set at this milestone');
+  assert.equal(artifacts.length, 45, 'the real artifact set at this milestone');
   const htmlArtifacts = artifacts.filter((artifact) => artifact.path.endsWith('.html'));
   assert.equal(htmlArtifacts.length, artifacts.length - 2, 'every artifact except the two JSON envelopes is an HTML page');
 
   const paths = new Set(artifacts.map((artifact) => artifact.path));
+  assert.ok(paths.has('atlas.html'));
   assert.ok(paths.has('theme-preview.html'));
   assert.ok(paths.has('upcoming.html'));
   for (const path of Object.keys(fixture.artifacts)) assert.ok(paths.has(path), `${path} is not an expected artifact`);
   assert.equal(Object.keys(fixture.artifacts).length, 42, '4 root artifacts + 38 variants pages');
+  assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'atlas.html'));
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'theme-preview.html'));
   assert.ok(!Object.prototype.hasOwnProperty.call(fixture.artifacts, 'upcoming.html'));
   assert.ok(Object.prototype.hasOwnProperty.call(fixture.artifacts, 'index.html'), 'index.html is recorded in full');
-  assert.deepEqual(fixture.newArtifacts, ['theme-preview.html', 'upcoming.html']);
+  assert.deepEqual(fixture.newArtifacts, ['theme-preview.html', 'upcoming.html', 'atlas.html']);
 });
 
 test('the 42 recorded artifacts are byte-identical to the recorded baseline', async () => {
