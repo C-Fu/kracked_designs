@@ -205,7 +205,7 @@ html::after {
 <p class="subtitle">Every live theme as one card, in catalogue order: ten tokens, palette, effect signature, type stack, radius and density.</p>
 </header>
 <section class="atlas" aria-labelledby="atlas-heading">
-<div class="atlas-head"><span class="atlas-count">40 themes · 10 tokens each</span></div>
+<div class="atlas-head"><span class="atlas-count">42 themes · 10 tokens each</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
 <p class="atlas-intro">Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
@@ -2526,6 +2526,122 @@ html::after {
     },
     &quot;fontMono&quot;: {
       &quot;$value&quot;: &quot;\&quot;IBM Plex Mono\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="tarot_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">The Velvet Arcana</h2><span class="atlas-badge">consumer</span><code class="atlas-slug">tarot_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#120A1C" title="#120A1C"></span><span style="--c:#E0B64F" title="#E0B64F"></span><span style="--c:#C86BD6" title="#C86BD6"></span><span style="--c:#EFE6FF" title="#EFE6FF"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#120a1c;--chip-ink:#efe6ff"><dt>Background</dt><dd><code>#120a1c</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#1d1230;--chip-ink:#efe6ff"><dt>Surface</dt><dd><code>#1d1230</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#7a64a0;--chip-ink:#efe6ff"><dt>Border</dt><dd><code>#7a64a0</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#efe6ff;--chip-ink:#120a1c"><dt>Text</dt><dd><code>#efe6ff</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#a99ac2;--chip-ink:#120a1c"><dt>Text muted</dt><dd><code>#a99ac2</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#e0b64f;--chip-ink:#120a1c"><dt>Accent</dt><dd><code>#e0b64f</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#c86bd6;--chip-ink:#120a1c"><dt>Accent alt</dt><dd><code>#c86bd6</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>8px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Cormorant Garamond&quot;, Georgia, serif">&quot;Cormorant Garamond&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;Courier Prime&quot;, Consolas, monospace">&quot;Courier Prime&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">16.05:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">14.76:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">7.45:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">6.85:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">10.11:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">10.11:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">3.83:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">6.01:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Cormorant Garamond&quot;, Georgia, serif</code></dd><dt>Radius</dt><dd><code>8px</code></dd><dt>Effects</dt><dd>Signature: Grain · active: Box, Grain, Motion</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for The Velvet Arcana" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for The Velvet Arcana" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #120a1c;
+  --kd-surface: #1d1230;
+  --kd-border: #7a64a0;
+  --kd-text: #efe6ff;
+  --kd-text-muted: #a99ac2;
+  --kd-accent: #e0b64f;
+  --kd-accent-alt: #c86bd6;
+  --kd-radius: 8px;
+  --kd-font-sans: &quot;Cormorant Garamond&quot;, Georgia, serif;
+  --kd-font-mono: &quot;Courier Prime&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#120a1c&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#1d1230&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#7a64a0&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#efe6ff&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#a99ac2&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#e0b64f&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#c86bd6&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;8px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Cormorant Garamond\&quot;, Georgia, serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Courier Prime\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="railway_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">Northgate Junction</h2><span class="atlas-badge">enterprise</span><code class="atlas-slug">railway_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#ECE8DD" title="#ECE8DD"></span><span style="--c:#9E2A2B" title="#9E2A2B"></span><span style="--c:#1D4E89" title="#1D4E89"></span><span style="--c:#1C1A14" title="#1C1A14"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#ece8dd;--chip-ink:#1c1a14"><dt>Background</dt><dd><code>#ece8dd</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#f8f5ec;--chip-ink:#1c1a14"><dt>Surface</dt><dd><code>#f8f5ec</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#5b5546;--chip-ink:#ece8dd"><dt>Border</dt><dd><code>#5b5546</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#1c1a14;--chip-ink:#ece8dd"><dt>Text</dt><dd><code>#1c1a14</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#4f4a3e;--chip-ink:#ece8dd"><dt>Text muted</dt><dd><code>#4f4a3e</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#9e2a2b;--chip-ink:#ece8dd"><dt>Accent</dt><dd><code>#9e2a2b</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#1d4e89;--chip-ink:#ece8dd"><dt>Accent alt</dt><dd><code>#1d4e89</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>2px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Archivo Narrow&quot;, &quot;Segoe UI&quot;, sans-serif">&quot;Archivo Narrow&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;JetBrains Mono&quot;, Consolas, monospace">&quot;JetBrains Mono&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">14.21:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">15.96:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">7.20:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">8.09:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">6.08:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">6.08:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">6.06:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">6.85:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Archivo Narrow&quot;, &quot;Segoe UI&quot;, sans-serif</code></dd><dt>Radius</dt><dd><code>2px</code></dd><dt>Effects</dt><dd>Signature: Grain · active: Box, Grain</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for Northgate Junction" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for Northgate Junction" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #ece8dd;
+  --kd-surface: #f8f5ec;
+  --kd-border: #5b5546;
+  --kd-text: #1c1a14;
+  --kd-text-muted: #4f4a3e;
+  --kd-accent: #9e2a2b;
+  --kd-accent-alt: #1d4e89;
+  --kd-radius: 2px;
+  --kd-font-sans: &quot;Archivo Narrow&quot;, &quot;Segoe UI&quot;, sans-serif;
+  --kd-font-mono: &quot;JetBrains Mono&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#ece8dd&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#f8f5ec&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#5b5546&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#1c1a14&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#4f4a3e&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#9e2a2b&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#1d4e89&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;2px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Archivo Narrow\&quot;, \&quot;Segoe UI\&quot;, sans-serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;JetBrains Mono\&quot;, Consolas, monospace&quot;,
       &quot;$type&quot;: &quot;fontFamily&quot;
     }
   }

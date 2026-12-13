@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 40,
-    "live": 40,
+    "entries": 42,
+    "live": 42,
     "seeds": 0,
-    "pages": 44,
-    "componentCount": 421
+    "pages": 46,
+    "componentCount": 441
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1544,6 +1544,80 @@
           "default": true,
           "url": "chess_ui/index.html",
           "previewUrl": "index.html#/chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "tarot_ui",
+      "folder": "tarot_ui",
+      "title": "The Velvet Arcana",
+      "subtitle": "Tarot parlour: a shuffled major-arcana deck, a three-card past-present-future spread, upright and reversed meanings, a composed reading, moon ephemeris and a saved-reading journal on midnight velvet.",
+      "density": "consumer",
+      "tags": [
+        "tarot",
+        "occult",
+        "cards",
+        "parlour",
+        "dark"
+      ],
+      "palette": [
+        "#120A1C",
+        "#E0B64F",
+        "#C86BD6",
+        "#EFE6FF"
+      ],
+      "prompt": "Generate a tarot parlour reading app as one self-contained HTML page: a shuffled major-arcana deck, a three-card past-present-future spread with flip animation, a card detail panel with upright and reversed meanings, a reversal toggle, a composed reading summary, a moon ephemeris, an elemental-balance chart and a saved-reading journal, on midnight velvet with antique-gold and orchid accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "tarot_ui/index.html",
+      "previewUrl": "index.html#/tarot_ui/index.html",
+      "readme": "tarot_ui/README.md",
+      "themePage": "tarot_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Three-Card Reading",
+          "variant": "default",
+          "default": true,
+          "url": "tarot_ui/index.html",
+          "previewUrl": "index.html#/tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "railway_ui",
+      "folder": "railway_ui",
+      "title": "Northgate Junction",
+      "subtitle": "Railway station operations: a split-flap departure board, platform map with train positions, ticket office with an issued stub, disruption feed, journey planner and a ticking station clock on cream enamel.",
+      "density": "enterprise",
+      "tags": [
+        "railway",
+        "station",
+        "transport",
+        "operations",
+        "light"
+      ],
+      "palette": [
+        "#ECE8DD",
+        "#9E2A2B",
+        "#1D4E89",
+        "#1C1A14"
+      ],
+      "prompt": "Generate a railway station operations page as one self-contained HTML page: a split-flap departure board with live filters, an SVG platform map with train positions, a train detail panel, a ticket office with fare calculation and an issued ticket stub, a disruption feed, per-platform displays, a journey planner and a ticking station clock, on cream enamel with signal-red and railway-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "railway_ui/index.html",
+      "previewUrl": "index.html#/railway_ui/index.html",
+      "readme": "railway_ui/README.md",
+      "themePage": "railway_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Station Operations",
+          "variant": "default",
+          "default": true,
+          "url": "railway_ui/index.html",
+          "previewUrl": "index.html#/railway_ui/index.html"
         }
       ]
     }

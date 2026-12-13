@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 40,
-    "components": 421,
-    "readmeEntries": 411,
-    "htmlHooks": 198,
-    "matched": 188,
+    "themes": 42,
+    "components": 441,
+    "readmeEntries": 431,
+    "htmlHooks": 218,
+    "matched": 208,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -326,6 +326,22 @@
         "ambiguous": 0
       },
       "chess_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "tarot_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "railway_ui": {
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
@@ -8704,6 +8720,446 @@
         {
           "kind": "html",
           "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-01",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // PARLOUR_HEADER"
+      },
+      "name": "Parlour header",
+      "description": "The wordmark \"The Velvet Arcana\", an inline sigil, a moon-phase chip with a miniature phase disc and the current phase and sign, and a \"New reading\" control that reshuffles the deck and clears the table.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-02",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // DECK"
+      },
+      "name": "Deck",
+      "description": "The 22 major arcana as face-down card-back buttons; Shuffle reorders the deck, Draw (or any card back) deals the next card into the first empty spread slot, and the remaining count is shown as a number.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-03",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // SPREAD"
+      },
+      "name": "Three-card spread",
+      "description": "Three labelled slots (Past, Present, Future); each drawn card flips from back to face with a CSS 3D transition (instant under reduced motion), and a drawn card is selectable to load the detail panel.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-04",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CARD_DETAIL"
+      },
+      "name": "Card detail",
+      "description": "The selected card's numeral, name, keywords, element, astrological correspondence and the meaning for its current orientation; an honest prompt when nothing is selected.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-05",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // REVERSAL_TOGGLE"
+      },
+      "name": "Reversal toggle",
+      "description": "A per-card upright/reversed switch with `aria-pressed` that updates the card face, the detail meaning and the reading summary; disabled until a drawn card is selected.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-06",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // READING_SUMMARY"
+      },
+      "name": "Reading summary",
+      "description": "A composed paragraph built from the drawn cards and their orientations, with a copy button that reports success or a select-and-copy fallback.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-07",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // MOON_EPHEMERIS"
+      },
+      "name": "Moon ephemeris",
+      "description": "An inline SVG moon disc whose lit path is computed from the current phase, plus illumination percentage, phase name and the moon's approximate zodiac sign, refreshed every minute.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-08",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // READING_JOURNAL"
+      },
+      "name": "Reading journal",
+      "description": "Save reading appends a timestamped entry of the drawn cards and orientations; entries can be reopened into the spread or removed, with an honest empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-09",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // ELEMENTAL_BALANCE"
+      },
+      "name": "Elemental balance",
+      "description": "Fire, water, air and earth bars recomputed from the drawn cards, each with a written count and a leading-element note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tarot_ui#CMP-10",
+      "folder": "tarot_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // RITUAL_CONTROLS"
+      },
+      "name": "Ritual controls",
+      "description": "The candle-glow toggle (`aria-pressed`), a clear-spread control and a reduced-motion note that reflects the system setting.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tarot_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tarot_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-01",
+      "folder": "railway_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // STATION_HEADER"
+      },
+      "name": "Station header",
+      "description": "The station name, an inline station mark, a live digital clock chip with the date, a weather chip and a service-status summary that recounts on-time, delayed, cancelled and open alerts.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-02",
+      "folder": "railway_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // DEPARTURE_BOARD"
+      },
+      "name": "Departure board",
+      "description": "Split-flap style rows of time, destination, platform, status and operator where changed cells animate a brief flip; All / On time / Delayed / Cancelled filter buttons (`aria-pressed`) re-render the rows, and a simulated update changes a status every few seconds.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-03",
+      "folder": "railway_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // PLATFORM_MAP"
+      },
+      "name": "Platform map",
+      "description": "An inline SVG of four platform tracks with sleepers and labels; each in-service train is a focusable block (Enter or Space selects it) positioned on its platform, highlighted when selected.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-04",
+      "folder": "railway_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // TRAIN_DETAIL"
+      },
+      "name": "Train detail",
+      "description": "The selected service's time, destination, operator, line, platform, formation as coach blocks, an occupancy meter with its percentage, the calling points in order and the delay reason or an on-schedule note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-05",
+      "folder": "railway_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // TICKET_OFFICE"
+      },
+      "name": "Ticket office",
+      "description": "Origin and destination selects, a travel date, single/return and standard/first radios, a fare computed from mileage and class, an inline note, and Issue ticket (disabled until the stations differ).",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-06",
+      "folder": "railway_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TICKET_STUB"
+      },
+      "name": "Ticket stub",
+      "description": "The issued ticket: reference code, route, type, class, fare paid, issuing station and a barcode generated from the code; an honest empty state before anything is issued.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-07",
+      "folder": "railway_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // DISRUPTION_FEED"
+      },
+      "name": "Disruption feed",
+      "description": "Alerts with a severity chip (Major / Minor / Info), affected lines and an Acknowledge action that marks the alert and updates the open count and status summary.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-08",
+      "folder": "railway_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // PLATFORM_DISPLAYS"
+      },
+      "name": "Platform displays",
+      "description": "Four black next-service strips (platform, time, destination, status) recomputed from the same service data as the board.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-09",
+      "folder": "railway_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // JOURNEY_PLANNER"
+      },
+      "name": "Journey planner",
+      "description": "From/to selects that recompute an itinerary on change: depart, change (when neither end is Northgate Junction) and arrive rows with a direct-versus-change note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "railway_ui#CMP-10",
+      "folder": "railway_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // STATION_CLOCK"
+      },
+      "name": "Station clock",
+      "description": "An analog inline SVG clock with tick marks and hour, minute and second hands, updated once per second alongside the digital readout.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "railway_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "railway_ui/index.html"
         }
       ]
     }
