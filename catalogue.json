@@ -110,10 +110,10 @@
         "negative-space"
       ],
       "palette": [
+        "#ffffff",
+        "#1d5fa8",
         "#111318",
-        "#D63638",
-        "#F2A922",
-        "#3B82C4"
+        "#b8282a"
       ],
       "prompt": "Generate a one page html mockup for a inventory web app for homes, not enterprise. lots of negative space, preserve color, style, and everything else necessary to show UI components. have some interactivity, and clear separation between UI components for AI reference.",
       "prompt_reconstructed": false,
@@ -148,10 +148,10 @@
         "parchment"
       ],
       "palette": [
-        "#DBB053",
-        "#B88A2E",
-        "#9E1B22",
-        "#4A090C"
+        "#f3e8d2",
+        "#7a1419",
+        "#1d1610",
+        "#8a6420"
       ],
       "prompt": "This is my moodboard. I want to create a gothic, old english website about my resume. Create a one page html template, that conveys the feeling like one would get from this moodboard. the html template should show typical web elements for a resume/portfolio page.",
       "prompt_reconstructed": false,
@@ -262,10 +262,10 @@
         "console"
       ],
       "palette": [
-        "#FF5500",
-        "#F24E1E",
-        "#56585C",
-        "#9CA3AF"
+        "#e4e4e2",
+        "#b03800",
+        "#111214",
+        "#1f7a36"
       ],
       "prompt": "Create an interactive HTML mockup for a weather telemetry relay platform (WTRP) styled as a physical desktop instrument. Build it around a Teenage Engineering style product aesthetic: warm off-white plastic, tactile orange keys, a metal dot-matrix grille, milled seams and small status LEDs, with dense monospaced sensor data laid out on a glass display.",
       "prompt_reconstructed": true,
@@ -300,10 +300,10 @@
         "pink"
       ],
       "palette": [
+        "#f6f2ec",
+        "#c2185b",
         "#231718",
-        "#FBE266",
-        "#45E3FF",
-        "#E85D88"
+        "#0e7490"
       ],
       "prompt": "Create an interactive HTML mockup of a Y2K bedroom themed sleep tracker. Make every widget a physically shaped everyday object from a late-90s teen bedroom - flip phone, CRT television, boombox, wall calendar, notebook - sitting on a pastel illustrated room background, and expose each one as an isolated UI component with a data-ui-component attribute and an AI blueprint mode that outlines them.",
       "prompt_reconstructed": true,
@@ -346,10 +346,10 @@
         "hardware"
       ],
       "palette": [
-        "#14171A",
-        "#2B333D",
-        "#404854",
-        "#DED1B4"
+        "#0e1013",
+        "#fde68a",
+        "#f5f5f4",
+        "#34d399"
       ],
       "prompt": "Create an interactive HTML mockup for a STUDER A800 mastering console that doubles as a home-studio cost calculator. Style it like vintage professional rack equipment: dark brushed metal panels, chrome and champagne accents, VU-style metres, engraved monospaced labels and fine 1px separators, with the SaaS-versus-self-hosted cost model reading as console telemetry rather than as a spreadsheet.",
       "prompt_reconstructed": true,
@@ -771,10 +771,10 @@
         "design-system"
       ],
       "palette": [
-        "#FF001E",
-        "#0B0C10",
-        "#2563EB",
-        "#FACC15"
+        "#f7f9fb",
+        "#d1001a",
+        "#0b0c10",
+        "#002244"
       ],
       "prompt": "Generate a one page html mockup for an enterprise telemetry console in the AGRC / WipEout visual language, aggressive red and cyan with a dark racing-stripe aesthetic, with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
