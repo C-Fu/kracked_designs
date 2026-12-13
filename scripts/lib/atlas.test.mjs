@@ -9,11 +9,21 @@
  * effectSignature -> signatureText, matrix order from MATRIX, payloads from
  * renderDeclarations/canonicalTokenValue - so no test pins a pasted page of
  * atlas output and a renderer drift cannot rubber-stamp itself.
+ *
+ * Phase 49 (ATLAS-07) adds the renderer contract pin: a committed fixture of
+ * per-theme card digests (`fixtures/atlas-contract.json`), written only under
+ * KD_RECORD_ATLAS_CONTRACT=1, plus the pin test that fails by theme name and a
+ * distinctness guard against a degenerate card split. The phase's success
+ * criteria map to this file: criterion 2 (renderer contract) to the contract
+ * pin, criterion 3 (determinism) to the determinism test, criterion 4 (engine
+ * parity) to the matrix ratio-parity test and criterion 5 (no-JS completeness)
+ * to the no-JS completeness test.
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -170,6 +180,17 @@ function captionFor(key, effects) {
   }
   const { signature, active } = effectSignature(byPath, EFFECT_PATHS, EFFECT_DEFAULTS);
   return signatureText(signature, active);
+}
+
+const CONTRACT = join(root, 'scripts', 'lib', 'fixtures', 'atlas-contract.json');
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+/** The ordered per-theme card digest map for one rendered atlas. */
+function cardDigests(html) {
+  const keys = matchesOf(html, /<li class="atlas-card" id="([^"]+)"/g).map((match) => match[1]);
+  const cards = cardsOf(html);
+  assert.equal(cards.length, keys.length, 'one card per key');
+  assert.ok(keys.length > 0, 'the atlas has cards');
+  return Object.fromEntries(keys.map((key, index) => [key, sha256(cards[index])]));
 }
 
 test('page shell: GENERATED_MARK, one h1, the default theme block and one guarded script', () => {
@@ -537,4 +558,29 @@ test('no-JS completeness: with the script removed every card keeps its content',
     assert.ok(card.startsWith(`id="${keys[index]}"`), `${keys[index]}: the id`);
     assert.equal(matchesOf(card, /class="atlas-payload"[^>]*hidden>/g).length, 2, `${keys[index]}: payloads stay hidden`);
   });
+});
+
+test('record the atlas card contract (KD_RECORD_ATLAS_CONTRACT=1 only)', { skip: process.env.KD_RECORD_ATLAS_CONTRACT !== '1' }, () => {
+  const fixture = {
+    algorithm: 'sha256',
+    recordedFrom: 'Each live theme card of atlas.html at the Phase 49 contract pin: the inner markup of <li class="atlas-card"> from just after its opening tag to before its closing tag, in manifest order. A deliberate card change re-pins under Phase 50 attribution.',
+    refresh: 'KD_RECORD_ATLAS_CONTRACT=1 node --test scripts/lib/atlas.test.mjs (PowerShell: $env:KD_RECORD_ATLAS_CONTRACT=1; node --test scripts/lib/atlas.test.mjs). Review the diff before committing: a deliberate card change is a reviewed refresh, never a weakened test.',
+    cards: cardDigests(renderAtlasPage(realManifest, realThemeFile)),
+  };
+  writeFileSync(CONTRACT, `${JSON.stringify(fixture, null, 2)}\n`);
+});
+
+test('contract pin: every atlas card matches its recorded digest, by theme name', () => {
+  const fixture = JSON.parse(readFileSync(CONTRACT, 'utf8'));
+  const digests = cardDigests(renderAtlasPage(realManifest, realThemeFile));
+  assert.deepEqual(Object.keys(fixture.cards), Object.keys(digests), 'the pin covers exactly the live themes in manifest order');
+  for (const [key, digest] of Object.entries(digests)) {
+    assert.equal(fixture.cards[key], digest, `card content changed for ${key} - if deliberate, re-pin with KD_RECORD_ATLAS_CONTRACT=1`);
+  }
+});
+
+test('contract digests are distinct per theme, so the pin cannot pass on a degenerate split', () => {
+  const digests = Object.values(cardDigests(renderAtlasPage(realManifest, realThemeFile)));
+  assert.ok(digests.length > 1);
+  assert.equal(new Set(digests).size, digests.length);
 });
