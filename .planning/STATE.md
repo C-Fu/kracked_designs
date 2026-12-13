@@ -5,7 +5,7 @@ milestone_name: Design-System Atlas
 status: milestone_complete
 stopped_at: v2.4 Design-System Atlas shipped - ready for the next milestone
 last_updated: "2026-12-13T02:40:21.909Z"
-last_activity: 2026-12-13 -- v2.4 milestone complete
+last_activity: 2026-12-13 -- quick task 261213-g5r complete (10 new theme mockups)
 progress:
   total_phases: 4
   completed_phases: 4
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-13)
 Phase: 50
 Plan: Not started
 Status: Milestone complete
-Last activity: 2026-12-13
+Last activity: 2026-12-13 - Completed quick task 261213-g5r: 10 new theme mockups
 
 ## Performance Metrics
 
@@ -180,6 +180,12 @@ Last activity: 2026-12-13
 - **GitHub settings need one manual visit:** set the default branch to `master`, and Pages source to `master` / `(root)`. Not automatable.
 - Nothing has been pushed yet. `origin/master` still lacks the mockup corpus until the first push. The next push moves the public `catalogue.json` envelope from schema 1.0 to 1.1 (`components.json` stays 1.0).
 - On this machine `git hash-object` applies the `*.html text eol=lf` clean filter; use `Get-FileHash` or `hash-object --no-filters` for byte comparisons, or CRLF files (13 of the mockups) report false differences.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261213-g5r | add 10 more themes, and mockups (preferably something we haven't done yet) | 2026-12-13 | ff48997 | [261213-g5r-add-10-more-themes-and-mockups-preferabl](./quick/261213-g5r-add-10-more-themes-and-mockups-preferabl/) |
 
 ## Deferred Items
 
