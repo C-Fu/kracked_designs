@@ -14,8 +14,8 @@ Requirements for milestone v2.4 Design-System Atlas. Each maps to roadmap phases
 - [ ] **ATLAS-03**: Each card carries the 8-pair contrast mini-matrix with ratios computed by the engine itself (the page ships the engine's own math, never a re-implementation)
 - [x] **ATLAS-04**: Each card carries the effect signature, typography stack, radius and density badge; themes appear in manifest order
 - [ ] **ATLAS-05**: Progressive-enhancement copy buttons per theme copy the CSS block and the design-tokens JSON (W3C DTCG shape); the page is complete and readable with JavaScript off
-- [ ] **ATLAS-06**: The atlas is reachable from the root hero nav and pointed at by `llms.txt`
-- [ ] **ATLAS-07**: Contract tests pin the renderer output, determinism under re-render, engine parity for every ratio, and no-JS completeness
+- [x] **ATLAS-06**: The atlas is reachable from the root hero nav and pointed at by `llms.txt`
+- [x] **ATLAS-07**: Contract tests pin the renderer output, determinism under re-render, engine parity for every ratio, and no-JS completeness
 
 ### Acceptance
 
@@ -52,8 +52,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | ATLAS-03 | Phase 48 | Pending |
 | ATLAS-04 | Phase 47 | Complete |
 | ATLAS-05 | Phase 48 | Pending |
-| ATLAS-06 | Phase 49 | Pending |
-| ATLAS-07 | Phase 49 | Pending |
+| ATLAS-06 | Phase 49 | Complete |
+| ATLAS-07 | Phase 49 | Complete |
 | ACCEPT-03 | Phase 50 | Pending |
 
 **Coverage:**

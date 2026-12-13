@@ -167,8 +167,8 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 **Phase Numbering:** continues from v2.3 (v2.4 starts at Phase 47).
 
 - [x] **Phase 47: Atlas Artifact & Card Grid** - `atlas.html` registered as a generated artifact, with every theme's tokens, palette and metadata on one card in manifest order (3 plans) (completed 2026-12-12)
-- [ ] **Phase 48: Contrast Mini-Matrix & Copy Affordances** - engine-math contrast ratios per card plus copy CSS/JSON buttons, with the page complete without JavaScript
-- [ ] **Phase 49: Discovery & Contract Tests** - hero-nav and `llms.txt` links, with renderer, determinism, engine-parity and no-JS contract tests
+- [x] **Phase 48: Contrast Mini-Matrix & Copy Affordances** - engine-math contrast ratios per card plus copy CSS/JSON buttons, with the page complete without JavaScript (3 plans) (completed 2026-12-13)
+- [x] **Phase 49: Discovery & Contract Tests** - hero-nav and `llms.txt` links, with renderer, determinism, engine-parity and no-JS contract tests (completed 2026-12-13)
 - [ ] **Phase 50: v2.4 Acceptance** - full green gate and exactly one attributed byte-baseline re-record
 
 ### Phase 47: Atlas Artifact & Card Grid
@@ -196,9 +196,9 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
   3. With JavaScript disabled, every card, token, matrix and metadata field is present and readable; only the copy affordances are absent or inert.
   4. With JavaScript on, each theme's copy buttons copy its CSS block and its design-tokens JSON in W3C DTCG shape.
 **Plans**: 3 plans
-- [ ] 48-01-PLAN.md — Contrast mini-matrix: engine MATRIX rows with measured ratios and text-first below markers
-- [ ] 48-02-PLAN.md — Copy affordances: hidden CSS/DTCG payloads and the one guarded copy script
-- [ ] 48-03-PLAN.md — Contract tests and pin ledger (matrix parity, DTCG shape, no-JS completeness)
+- [x] 48-01-PLAN.md — Contrast mini-matrix: engine MATRIX rows with measured ratios and text-first below markers
+- [x] 48-02-PLAN.md — Copy affordances: hidden CSS/DTCG payloads and the one guarded copy script
+- [x] 48-03-PLAN.md — Contract tests and pin ledger (matrix parity, DTCG shape, no-JS completeness)
 **UI hint**: yes
 
 ### Phase 49: Discovery & Contract Tests
@@ -211,7 +211,9 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
   3. Rendering twice produces byte-identical output (determinism), including under reversed theme key order.
   4. For every theme and every one of the 8 pairs, the ratio baked into the page equals the engine's computed ratio (engine parity).
   5. A no-JS completeness test proves every card's content is present in the generated HTML with no script.
-**Plans**: TBD
+**Plans**: 2 plans
+- [x] 49-01-PLAN.md — Discovery links: hero-nav `Design atlas` anchor and the `llms.txt` pointer, both pins updated
+- [x] 49-02-PLAN.md — Contract pin: per-theme card digests, env-gated re-pin and the criteria-to-test map
 **UI hint**: yes
 
 ### Phase 50: v2.4 Acceptance
@@ -230,6 +232,6 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 47. Atlas Artifact & Card Grid | 3/3 | Complete    | 2026-12-12 |
-| 48. Contrast Mini-Matrix & Copy Affordances | 0/3 | Planned | - |
-| 49. Discovery & Contract Tests | 0/TBD | Not started | - |
+| 48. Contrast Mini-Matrix & Copy Affordances | 3/3 | Complete | 2026-12-13 |
+| 49. Discovery & Contract Tests | 2/2 | Complete    | 2026-12-13 |
 | 50. v2.4 Acceptance | 0/TBD | Not started | - |
