@@ -1,11 +1,14 @@
 /**
- * The atlas renderer contract (Phase 47, ATLAS-01/02/04).
+ * The atlas renderer contract (Phase 47, ATLAS-01/02/04; Phase 48 extends it
+ * with ATLAS-03/05: the contrast mini-matrix, both payloads and the guarded
+ * copy script).
  *
  * Every expectation is derived from the engine or the fixture - manifest
  * order from liveThemeFolders, chip order from TOKEN_KEYS, ink from
  * contrastRatio/round2, the effect caption from resolveEffects ->
- * effectSignature -> signatureText - so no test pins a pasted page of atlas
- * output and a renderer drift cannot rubber-stamp itself.
+ * effectSignature -> signatureText, matrix order from MATRIX, payloads from
+ * renderDeclarations/canonicalTokenValue - so no test pins a pasted page of
+ * atlas output and a renderer drift cannot rubber-stamp itself.
  */
 
 import { test } from 'node:test';
@@ -14,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ATLAS_CSS, renderAtlasPage } from './atlas.mjs';
+import { ATLAS_COPY_SCRIPT, ATLAS_CSS, renderAtlasPage } from './atlas.mjs';
 import {
   TOKEN_KEYS,
   TOKEN_SPEC,
@@ -24,9 +27,12 @@ import {
   EFFECT_PATHS,
   liveThemeFolders,
   loadThemes,
+  MATRIX,
+  renderDeclarations,
   renderPageThemeCss,
   resolveEffects,
   round2,
+  themeEntries,
 } from './themes.mjs';
 import { effectSignature, signatureText } from './theme-preview.mjs';
 import { esc, GENERATED_MARK } from './html.mjs';
@@ -103,6 +109,42 @@ function metaOf(card) {
   assert.ok(start >= 0, 'the metadata footer is rendered');
   return card.slice(start, card.indexOf('</dl>', start));
 }
+
+/** Unescape the five entities esc() emits (amp last, so `&amp;lt;` stays literal). */
+const unescapeHtml = (s) =>
+  s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/** Every card's markup, from just after its opening tag to before its closing tag. */
+function cardsOf(html) {
+  return html
+    .split('<li class="atlas-card" ')
+    .slice(1)
+    .map((chunk) => chunk.slice(0, chunk.indexOf('</li>')));
+}
+
+/** The contrast mini-matrix inside one card (never the chip or meta lists). */
+function matrixOf(card) {
+  const start = card.indexOf('<dl class="atlas-matrix"');
+  assert.ok(start >= 0, 'the matrix is rendered');
+  return card.slice(start, card.indexOf('</dl>', start));
+}
+
+/** One matrix pair row, from its data-pair attribute to the row's close. */
+function pairRowOf(card, pairId) {
+  const start = card.indexOf(`data-pair="${pairId}"`);
+  assert.ok(start >= 0, `${pairId} row`);
+  return card.slice(start, card.indexOf('</div>', start));
+}
+
+/** One hidden payload's unescaped text content for a card. */
+function payloadOf(card, kind) {
+  const match = new RegExp(`<code class="atlas-payload" data-payload="${kind}" hidden>([\\s\\S]*?)</code>`).exec(card);
+  assert.ok(match, `${kind} payload`);
+  return unescapeHtml(match[1]);
+}
+
+/** The shipped token set per live theme key, read once from the real inputs. */
+const tokensByKey = new Map(themeEntries(realManifest, realThemeFile).map((entry) => [entry.key, entry.tokens]));
 
 /** The colour tokens, in TOKEN_KEYS order, from the token contract itself. */
 const COLOR_TOKENS = TOKEN_KEYS.filter((token) => TOKEN_SPEC[token].kind === 'color');
@@ -309,4 +351,175 @@ test('malformed non-default theme fails by name, never a raw TypeError', () => {
     named('theme-invalid-hex'),
     'a malformed hex in a non-default theme',
   );
+});
+
+test('matrix: eight pairs per card in MATRIX order with the fixed pair labels', () => {
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const cards = cardsOf(html);
+  assert.equal(cards.length, liveThemeFolders(realManifest).length, 'one card per live theme');
+  for (const card of cards) {
+    const matrix = matrixOf(card);
+    assert.deepEqual(
+      matchesOf(matrix, /data-pair="([^"]+)"/g).map((match) => match[1]),
+      MATRIX.map((pair) => pair.id),
+      'rows iterate MATRIX',
+    );
+    assert.equal(countOf(matrix, '<div class="atlas-pair"'), 8, 'eight pair rows');
+    // The one pinned copy contract: the dt texts scoped to the matrix - a card
+    // has 21 dt elements across chips, matrix and meta.
+    assert.deepEqual(matchesOf(matrix, /<dt>([^<]+)<\/dt>/g).map((match) => match[1]), [
+      'Text on Background',
+      'Text on Surface',
+      'Text muted on Background',
+      'Text muted on Surface',
+      'Accent on Background',
+      'Background on Accent',
+      'Border on Background',
+      'Accent alt on Background',
+    ]);
+  }
+});
+
+test("matrix: every ratio equals the engine's rounded contrast for every theme and pair", () => {
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const keys = matchesOf(html, /<li class="atlas-card" id="([^"]+)">/g).map((match) => match[1]);
+  const cards = cardsOf(html);
+  assert.deepEqual(keys, liveThemeFolders(realManifest), 'cards follow manifest order');
+  let comparisons = 0;
+  keys.forEach((key, index) => {
+    const themeTokens = tokensByKey.get(key);
+    assert.ok(themeTokens, `${key} has shipped tokens`);
+    for (const pair of MATRIX) {
+      const row = pairRowOf(cards[index], pair.id);
+      const expected = `${round2(contrastRatio(themeTokens[pair.fg], themeTokens[pair.bg])).toFixed(2)}:1`;
+      assert.ok(row.includes(`<span class="atlas-ratio">${expected}</span>`), `${key} ${pair.id}: ${expected}`);
+      assert.ok(row.includes(`data-fg="${pair.fg}"`), `${key} ${pair.id}: data-fg`);
+      assert.ok(row.includes(`data-bg="${pair.bg}"`), `${key} ${pair.id}: data-bg`);
+      assert.ok(row.includes(`data-threshold="${String(pair.minRatio)}"`), `${key} ${pair.id}: data-threshold`);
+      comparisons += 1;
+    }
+  });
+  assert.equal(comparisons, liveThemeFolders(realManifest).length * MATRIX.length, 'every theme x pair is compared');
+});
+
+test('matrix: the below marker appears exactly when the rounded ratio is under the pair minimum', () => {
+  const below = (themeTokens, pair) => round2(contrastRatio(themeTokens[pair.fg], themeTokens[pair.bg])) < pair.minRatio;
+  const markerOf = (pair) => `<span class="atlas-below">Below ${pair.minRatio}</span>`;
+  // Dark-on-dark fixture: the failing set is derived, never a literal count.
+  const fixtureTokens = tokens({ background: '#000000', text: '#101010' });
+  const fixtureCard = cardOf(renderAtlasPage(manifestWith(entry()), themeWith(fixtureTokens)));
+  let failing = 0;
+  for (const pair of MATRIX) {
+    const isBelow = below(fixtureTokens, pair);
+    if (isBelow) failing += 1;
+    assert.equal(pairRowOf(fixtureCard, pair.id).includes(markerOf(pair)), isBelow, `${pair.id}: marker iff derived`);
+  }
+  assert.ok(failing > 0, 'the fixture exercises the below branch');
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const keys = matchesOf(html, /<li class="atlas-card" id="([^"]+)">/g).map((match) => match[1]);
+  cardsOf(html).forEach((card, index) => {
+    const themeTokens = tokensByKey.get(keys[index]);
+    for (const pair of MATRIX) {
+      assert.equal(
+        pairRowOf(card, pair.id).includes(markerOf(pair)),
+        below(themeTokens, pair),
+        `${keys[index]} ${pair.id}: marker iff derived`,
+      );
+    }
+  });
+  assert.doesNotMatch(html, /<span class="atlas-below"[^>]*title=/, 'the marker never carries a title attribute');
+});
+
+test('copy affordances: hidden in the bytes with exactly one script, last in body', () => {
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  for (const card of cardsOf(html)) {
+    assert.equal(countOf(card, '<div class="atlas-actions" hidden>'), 1, 'one hidden action row');
+    assert.equal(matchesOf(card, /class="atlas-copy"[^>]*hidden>/g).length, 2, 'two hidden copy buttons');
+    assert.equal(matchesOf(card, /<code class="atlas-payload" data-payload="(css|tokens)" hidden>/g).length, 2, 'two hidden payloads');
+  }
+  assert.equal(countOf(html, '<script>'), 1, 'exactly one script');
+  const scriptStart = html.indexOf('<script>');
+  assert.ok(scriptStart > html.indexOf('</main>'), 'the script follows the grid');
+  assert.match(html.slice(scriptStart), /^<script>[\s\S]*<\/script>\s*<\/body>\s*<\/html>\s*$/, 'last in body');
+});
+
+test('copy script: guarded ES5 with no forbidden APIs and no interpolated data', () => {
+  assert.ok(ATLAS_COPY_SCRIPT.startsWith('(function () {'), 'an IIFE');
+  assert.ok(ATLAS_COPY_SCRIPT.includes('try {') && ATLAS_COPY_SCRIPT.includes('catch (e) {}'), 'guarded');
+  assert.doesNotMatch(
+    ATLAS_COPY_SCRIPT,
+    /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|fetch\(|XMLHttpRequest|localStorage|sessionStorage|history\.|location\./,
+    'no forbidden API',
+  );
+  assert.doesNotMatch(ATLAS_COPY_SCRIPT, /=>|\bconst\b|\blet\b|`/, 'ES5 only');
+  for (const fragment of [
+    'kind !== "css" && kind !== "tokens"',
+    'payload.textContent',
+    'data-wired',
+    '"Copied"',
+    '"Copy failed, try again"',
+    '1400',
+  ]) {
+    assert.ok(ATLAS_COPY_SCRIPT.includes(fragment), fragment);
+  }
+  for (const key of liveThemeFolders(realManifest)) {
+    assert.ok(!ATLAS_COPY_SCRIPT.includes(key), `${key} is not interpolated`);
+  }
+  assert.ok(!ATLAS_COPY_SCRIPT.includes('--kd-'), 'no token name is interpolated');
+});
+
+test("CSS payload equals the engine's :root declaration block", () => {
+  const fixtureCard = cardOf(renderAtlasPage(manifestWith(entry()), themeWith()));
+  assert.equal(payloadOf(fixtureCard, 'css'), `:root {\n${renderDeclarations(tokens())}\n}`);
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const keys = matchesOf(html, /<li class="atlas-card" id="([^"]+)">/g).map((match) => match[1]);
+  cardsOf(html).forEach((card, index) => {
+    const payload = payloadOf(card, 'css');
+    assert.equal(payload, `:root {\n${renderDeclarations(tokensByKey.get(keys[index]))}\n}`, `${keys[index]}: the engine block`);
+    assert.ok(!payload.includes('--kdfx'), `${keys[index]}: no effect slice`);
+  });
+});
+
+test('tokens payload is W3C DTCG shape with engine-canonical values for every theme', () => {
+  const groupOf = { color: 'color', length: 'dimension', font: 'fontFamily' };
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const keys = matchesOf(html, /<li class="atlas-card" id="([^"]+)">/g).map((match) => match[1]);
+  cardsOf(html).forEach((card, index) => {
+    const themeTokens = tokensByKey.get(keys[index]);
+    const expected = {};
+    for (const token of TOKEN_KEYS) {
+      const group = groupOf[TOKEN_SPEC[token].kind];
+      if (!expected[group]) expected[group] = {};
+      expected[group][token] = { $value: canonicalTokenValue(token, themeTokens[token]), $type: group };
+    }
+    const raw = payloadOf(card, 'tokens');
+    const parsed = JSON.parse(raw);
+    assert.deepEqual(parsed, expected, `${keys[index]}: the DTCG tree`);
+    assert.deepEqual(Object.keys(parsed), ['color', 'dimension', 'fontFamily'], 'group order');
+    for (const group of Object.keys(expected)) {
+      assert.deepEqual(Object.keys(parsed[group]), Object.keys(expected[group]), `${group}: leaves in TOKEN_KEYS order`);
+      for (const token of Object.keys(expected[group])) {
+        assert.deepEqual(Object.keys(parsed[group][token]), ['$value', '$type'], `${token}: $value then $type`);
+      }
+    }
+    assert.equal(raw, JSON.stringify(expected, null, 2), `${keys[index]}: byte-equal serialisation`);
+  });
+});
+
+test('no-JS completeness: with the script removed every card keeps its content', () => {
+  const html = renderAtlasPage(realManifest, realThemeFile);
+  const noScript = html.replace(/<script>[\s\S]*?<\/script>/, '');
+  assert.equal(countOf(noScript, '<script'), 0, 'the script is gone');
+  const keys = matchesOf(noScript, /<li class="atlas-card" id="([^"]+)">/g).map((match) => match[1]);
+  assert.deepEqual(keys, liveThemeFolders(realManifest), 'every card survives');
+  cardsOf(noScript).forEach((card, index) => {
+    assert.equal(countOf(card, 'data-token="'), 10, `${keys[index]}: ten chips`);
+    assert.equal(countOf(card, 'data-pair="'), 8, `${keys[index]}: eight matrix rows`);
+    assert.equal(countOf(card, 'class="atlas-ratio"'), 8, `${keys[index]}: eight ratios`);
+    assert.equal(countOf(card, 'data-payload="'), 2, `${keys[index]}: both payloads`);
+    assert.equal(countOf(card, '<dl class="atlas-meta">'), 1, `${keys[index]}: the metadata footer`);
+    assert.ok(card.includes('<h2 class="atlas-card-title">'), `${keys[index]}: the title`);
+    assert.ok(card.startsWith(`id="${keys[index]}"`), `${keys[index]}: the id`);
+    assert.equal(matchesOf(card, /class="atlas-payload"[^>]*hidden>/g).length, 2, `${keys[index]}: payloads stay hidden`);
+  });
 });
