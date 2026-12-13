@@ -189,7 +189,7 @@ Acknowledgement is the focused button's own text and name change — **no live r
 4. **Verify nodes before unveiling:** collect `button.atlas-copy`; for each, walk ancestors to `.atlas-card`, accept `data-copy` only when it is exactly `css` or `tokens` (allowlist, never concatenated into a selector from arbitrary DOM text), and find the card's `[data-payload="<kind>"]`. Wire only when both exist; otherwise the button stays hidden forever (never a dead control).
 5. **Unveil after wiring:** attach the listener first, mark the button `data-wired="true"`, then remove `hidden` from the button; remove `hidden` from the card's `.atlas-actions` only when a button in it wired. The script is idempotent (skips `data-wired`).
 6. **Copy:** read `payload.textContent`. If `navigator.clipboard && window.isSecureContext`, `navigator.clipboard.writeText(text).then(onSuccess, fallback)`. Fallback: create a `<textarea readonly>` with the text, `position:fixed;opacity:0`, append, `select()`, `ok = document.execCommand("copy")` in `try/catch`, remove it, restore focus to the element that was active before the textarea was appended (removing the focused textarea would otherwise blur the button to `<body>`), then `ok ? onSuccess() : onError()`. No `window.prompt`, no network.
-7. **States:** capture idle text and aria-label at wire time; one `setTimeout` handle per button, cleared before re-set. Success → `Copied` + 1400 ms restore. Failure → `Copy failed, try again`, no timer.
+7. **States:** capture idle text and aria-label at wire time; one `setTimeout` handle per button, cleared before re-set, and one generation counter per button so a stale asynchronous copy result is dropped instead of overwriting a newer acknowledgement. Success → `Copied` + 1400 ms restore. Failure → `Copy failed, try again`, no timer.
 8. **Forbidden:** `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, `fetch`, `XMLHttpRequest`, `localStorage`, `sessionStorage`, history or location writes. The only DOM mutation is the temporary textarea (removed in the same call), the `hidden` removals and the button text/label/`data-wired`.
 9. **ES5 body only** (`var`, `function`), matching the repo's other inline scripts.
 
@@ -244,9 +244,12 @@ Reference script (the contract):
       var idleText = button.textContent;
       var idleLabel = button.getAttribute("aria-label");
       var timer = null;
+      var generation = 0;
       button.addEventListener("click", function () {
         clearTimeout(timer);
+        var mine = ++generation;
         copyText(payload.textContent, function (ok) {
+          if (mine !== generation) return;
           button.textContent = ok ? "Copied" : "Copy failed, try again";
           button.setAttribute("aria-label", button.textContent);
           if (ok) {

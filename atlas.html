@@ -2466,9 +2466,12 @@ html::after {
       var idleText = button.textContent;
       var idleLabel = button.getAttribute("aria-label");
       var timer = null;
+      var generation = 0;
       button.addEventListener("click", function () {
         clearTimeout(timer);
+        var mine = ++generation;
         copyText(payload.textContent, function (ok) {
+          if (mine !== generation) return;
           button.textContent = ok ? "Copied" : "Copy failed, try again";
           button.setAttribute("aria-label", button.textContent);
           if (ok) {

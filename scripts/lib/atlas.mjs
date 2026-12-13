@@ -250,9 +250,11 @@ function renderCard(entry, mockup) {
  * the card and its payload before unveiling a button, copies
  * payload.textContent verbatim, and acknowledges with `Copied` (1400 ms
  * restore) or `Copy failed, try again`. The 48-UI-SPEC reference script is the
- * contract; this is it with the reviewed amendment that restores focus after
- * the fallback textarea is removed (removing a focused node would otherwise
- * blur the button to body).
+ * contract; this is it with the two reviewed amendments: focus is restored
+ * after the fallback textarea is removed (removing a focused node would
+ * otherwise blur the button to body), and a generation counter drops a stale
+ * asynchronous copy result so overlapping clicks cannot leave two restore
+ * timers pending.
  */
 export const ATLAS_COPY_SCRIPT = `(function () {
   try {
@@ -302,9 +304,12 @@ export const ATLAS_COPY_SCRIPT = `(function () {
       var idleText = button.textContent;
       var idleLabel = button.getAttribute("aria-label");
       var timer = null;
+      var generation = 0;
       button.addEventListener("click", function () {
         clearTimeout(timer);
+        var mine = ++generation;
         copyText(payload.textContent, function (ok) {
+          if (mine !== generation) return;
           button.textContent = ok ? "Copied" : "Copy failed, try again";
           button.setAttribute("aria-label", button.textContent);
           if (ok) {
