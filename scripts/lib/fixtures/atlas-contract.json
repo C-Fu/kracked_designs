@@ -40,6 +40,16 @@
     "system7_ui": "3d65b9ca34e3b1e896d9d6a119a7db88bc86f7cfda393404fda4251b16fbf196",
     "evangelion_ui": "ce9d0870018ae7b9c3d09e1e4a642362a667b6b1ebd9f710b684ce1ec37c1d04",
     "steampunk_ui": "a3444254c399fa36a6665c7b3b48b90d3e711be2ce8bc0989a001c5e949233b3",
-    "art_deco_ui": "063ad6eb5397b7e8c22df4051b54967fcab40c5ecb9db0b416df2e859e7b667d"
+    "art_deco_ui": "063ad6eb5397b7e8c22df4051b54967fcab40c5ecb9db0b416df2e859e7b667d",
+    "observatory_ui": "f9977ab5d48abddfef5a5f7224d1d96a0fe3f0d4f923134b9c11b462533d4fe1",
+    "chess_ui": "c523ffadc08c290e7f313d860020d41a3020fdf6f65eb5c0a2f947025ce159e6",
+    "tarot_ui": "1f28196c4d83ec2175bcfc93a05120d8e9df2dd24e920611aa60f5a4a18cc092",
+    "railway_ui": "ec2fca9a9fca470cdc9d4523b57e3c2cec265464808ce99704ea31eb5b280238",
+    "aquarium_ui": "636696e3338468f3fddfc0aa5a760a1dabcc50556146cf30db5c62c14539b4bd",
+    "museum_ui": "6da71beecd827168bc3a0d2940a16c7fc2ff6911cc94987dded119191d75ade1",
+    "noir_ui": "8b11185e91aaf272341545ed9501112cfaee691b16d585bf74f599a46e6c932f",
+    "newsroom_ui": "31263a19b2d5f050d85c5af159e85b52653f596b9706a2e5f3483edf5dc52efd",
+    "radio_station_ui": "fb6318ac096a268f6743376eaf8df24dfdaee5102fcee357f67cc67cec314172",
+    "tabletop_ui": "aeaa7b18cc4f27c6b0f79abae330b6fca92d13aad86f9dd77117629b6b1b84c9"
   }
 }
