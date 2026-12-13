@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rook &amp; Pawn Invitational // Round 4</title>
+  <meta name="description" content="A chess club tournament board: a playable 8x8 board with legal-move highlights and captured-piece trays, an algebraic move list, dual clocks, player cards, an opening book, pairings and a club notice, on warm ivory paper with deep-green and brass accents. Simulated with page-memory state; check and checkmate are not adjudicated." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            club: {
+              paper: '#F3EDE1',
+              card: '#FBF8F0',
+              ink: '#201A12',
+              green: '#1F4D3A',
+              brass: '#8A5A00',
+            },
+          },
+          fontFamily: {
+            serif: ['Libre Baskerville', 'Georgia', 'serif'],
+            mono: ['IBM Plex Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #f3ede1;
+      --kd-surface: #fbf8f0;
+      --kd-border: #6b5d48;
+      --kd-text: #201a12;
+      --kd-text-muted: #574c3c;
+      --kd-accent: #1f4d3a;
+      --kd-accent-alt: #8a5a00;
+      --kd-radius: 0;
+      --kd-font-sans: "Libre Baskerville", Georgia, serif;
+      --kd-font-mono: "IBM Plex Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --board-light: #f7f0e2;
+      --board-dark: #2c5a46;
+      --brass-soft: #b08a3e;
+      --rule: rgba(107, 93, 72, 0.45);
+      --danger: #8a1f1f;
+      --ok: #2f6b4f;
+      --paper-fibre: rgba(32, 26, 18, 0.028);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 27px, var(--paper-fibre) 27px 28px),
+        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(138, 90, 0, 0.06), transparent 70%);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure, table { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-surface); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1320px; margin: 0 auto; padding: 16px 16px 40px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .muted { color: var(--kd-text-muted); }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    .club-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 4px 4px 0 rgba(107, 93, 72, 0.14);
+    }
+    .crest { width: 46px; height: 52px; flex: none; }
+    .club-title h1 { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: 0.01em; }
+    .club-title p { color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .header-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kd-accent); }
+    .chip[data-state="black"] .dot { background: var(--kd-text); }
+    .turn-indicator { font-size: 12px; font-family: var(--kd-font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* ── Grid ────────────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 4px 4px 0 rgba(107, 93, 72, 0.1);
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--kd-border);
+      background: rgba(243, 237, 225, 0.65);
+    }
+    .card-head h2 {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-head .tag {
+      margin-left: auto;
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+
+    #board { grid-column: span 6; }
+    #move-list { grid-column: span 3; }
+    #clocks { grid-column: span 3; }
+    #player-cards { grid-column: span 4; }
+    #opening-book { grid-column: span 4; }
+    #pairings-table { grid-column: span 4; }
+    #captured-pieces { grid-column: span 4; }
+    #notation-pad { grid-column: span 4; }
+    #club-notice { grid-column: span 4; }
+
+    /* ── Buttons ─────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 11px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent-alt); }
+    .btn[aria-pressed="true"], .btn.is-active {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-surface);
+      font-weight: 500;
+    }
+    .btn-accent { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-surface); font-weight: 500; }
+    .btn-accent:hover { background: #2a634c; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── Board ──────────────────────────────────────────────────── */
+    .board-wrap { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .board-frame {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px;
+      border: 1px solid var(--kd-border);
+      background:
+        linear-gradient(135deg, rgba(176, 138, 62, 0.12), transparent 40%),
+        var(--kd-background);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border: 1px solid var(--kd-border);
+    }
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+      font-size: clamp(18px, 4.6vw, 34px);
+      line-height: 1;
+      user-select: none;
+    }
+    .square.light { background: var(--board-light); }
+    .square.dark { background: var(--board-dark); }
+    .square .piece {
+      font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif;
+      pointer-events: none;
+      transform: translateY(-1px);
+    }
+    .square .piece.white {
+      color: #fbf8f0;
+      text-shadow: 0 0 1px #201a12, 0 1px 0 #201a12, 1px 0 0 #201a12, -1px 0 0 #201a12, 0 -1px 0 #201a12;
+    }
+    .square .piece.black { color: #201a12; text-shadow: 0 1px 0 rgba(251, 248, 240, 0.35); }
+    .square:hover { outline: 2px solid var(--kd-accent-alt); outline-offset: -2px; }
+    .square:focus-visible { outline: 3px solid var(--kd-accent-alt); outline-offset: -3px; }
+    .square.selected { box-shadow: inset 0 0 0 3px var(--kd-accent-alt); }
+    .square.last { box-shadow: inset 0 0 0 2px rgba(138, 90, 0, 0.55); }
+    .square.target::after {
+      content: "";
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(31, 77, 58, 0.55);
+      pointer-events: none;
+    }
+    .square.target.capture::after {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: transparent;
+      border: 3px solid rgba(138, 90, 0, 0.7);
+    }
+    .square .coord {
+      position: absolute;
+      font-family: var(--kd-font-mono);
+      font-size: 8px;
+      line-height: 1;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .square .coord.file { right: 2px; bottom: 1px; }
+    .square .coord.rank { left: 2px; top: 1px; }
+    .square.light .coord { color: var(--kd-accent); }
+    .square.dark .coord { color: var(--board-light); }
+    .board-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; width: 100%; max-width: 520px; }
+    .board-note { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--kd-text-muted); }
+
+    /* ── Clocks ─────────────────────────────────────────────────── */
+    .clock-stack { display: flex; flex-direction: column; gap: 8px; }
+    .clock {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-background);
+    }
+    .clock .who { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .clock .time { font-family: var(--kd-font-mono); font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--kd-text); }
+    .clock.active { border-color: var(--kd-accent); box-shadow: inset 3px 0 0 var(--kd-accent); }
+    .clock.low .time { color: var(--danger); }
+    .clock .low-tag { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--danger); }
+    .clock-row { display: flex; gap: 8px; }
+    .clock-row .btn { flex: 1; }
+
+    /* ── Move list ─────────────────────────────────────────────── */
+    .moves {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--rule);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .moves li {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--rule);
+      font-variant-numeric: tabular-nums;
+    }
+    .moves li:last-child { border-bottom: 0; }
+    .moves li:nth-child(odd) { background: rgba(107, 93, 72, 0.05); }
+    .moves .num { color: var(--kd-text-muted); font-size: 10px; }
+    .moves .ply { min-width: 0; overflow-wrap: anywhere; }
+    .moves .ply.latest { background: var(--kd-accent); color: var(--kd-surface); padding: 0 4px; margin: -1px 0; }
+    .moves .ply .note { display: block; font-style: italic; font-size: 10px; color: var(--kd-accent-alt); background: transparent; }
+    .moves .ply.latest .note { color: var(--kd-surface); opacity: 0.85; }
+    .moves-empty { padding: 12px 8px; color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 11px; }
+
+    /* ── Player cards ──────────────────────────────────────────── */
+    .player-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--rule);
+      background: var(--kd-background);
+    }
+    .player-card.active { border-color: var(--kd-accent); box-shadow: inset 3px 0 0 var(--kd-accent); }
+    .player-badge {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--kd-border);
+      font-family: "Segoe UI Symbol", "Noto Sans Symbols", sans-serif;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .player-badge.white { background: var(--kd-surface); color: var(--kd-text); }
+    .player-badge.black { background: var(--kd-text); color: var(--kd-surface); }
+    .player-meta { min-width: 0; }
+    .player-meta .name { font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .player-meta .line { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .player-meta .captured-count { color: var(--kd-accent-alt); }
+
+    /* ── Captured trays ────────────────────────────────────────── */
+    .tray { border: 1px solid var(--rule); padding: 6px 8px; background: var(--kd-background); min-height: 46px; }
+    .tray-label { display: flex; justify-content: space-between; gap: 8px; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .tray-pieces { display: flex; flex-wrap: wrap; gap: 2px; font-family: "Segoe UI Symbol", "Noto Sans Symbols", sans-serif; font-size: 20px; line-height: 1.1; min-height: 24px; }
+    .tray-pieces .black-piece { color: var(--kd-text); }
+    .tray-pieces .white-piece { color: var(--kd-surface); text-shadow: 0 0 1px #201a12, 0 1px 0 #201a12, 1px 0 0 #201a12, -1px 0 0 #201a12, 0 -1px 0 #201a12; }
+    .tray-empty { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+
+    /* ── Opening book ─────────────────────────────────────────── */
+    .book-list { display: flex; flex-direction: column; gap: 4px; }
+    .book-list .btn { justify-content: space-between; text-transform: none; letter-spacing: 0; font-size: 11px; }
+    .book-detail { border: 1px solid var(--rule); padding: 8px 10px; background: var(--kd-background); min-height: 74px; }
+    .book-detail .line { font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-text); }
+    .book-detail .idea { font-size: 12px; font-style: italic; color: var(--kd-text-muted); margin-top: 4px; }
+    .book-detail .eco { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-accent-alt); }
+
+    /* ── Tables ────────────────────────────────────────────────── */
+    .table-wrap { overflow: auto; border: 1px solid var(--rule); }
+    table { border-collapse: collapse; width: 100%; font-family: var(--kd-font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    thead th { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--kd-border); background: var(--kd-background); color: var(--kd-text-muted); font-weight: 500; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+    tbody td { padding: 4px 7px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .standings { display: flex; flex-direction: column; gap: 2px; font-family: var(--kd-font-mono); font-size: 10.5px; }
+    .standings li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; border-bottom: 1px dotted var(--rule); }
+    .standings li:last-child { border-bottom: 0; }
+    .standings .pts { color: var(--kd-accent-alt); font-weight: 500; }
+
+    /* ── Notation pad ──────────────────────────────────────────── */
+    .pad-field { display: flex; flex-direction: column; gap: 4px; }
+    .pad-field label { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .pad-field input {
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .pad-actions { display: flex; gap: 8px; }
+    .pad-feedback { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-accent-alt); min-height: 15px; }
+
+    /* ── Club notice ───────────────────────────────────────────── */
+    .notice-list { display: flex; flex-direction: column; gap: 0; }
+    .notice-list li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dotted var(--rule); font-size: 12.5px; }
+    .notice-list li:last-child { border-bottom: 0; }
+    .notice-list .when { flex: none; width: 92px; font-family: var(--kd-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--kd-accent-alt); padding-top: 2px; }
+    .notice-signup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 9px 16px;
+      border: 1px solid var(--rule);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1080px) {
+      #board, #move-list, #clocks { grid-column: span 6; }
+      #player-cards, #opening-book, #pairings-table, #captured-pieces, #notation-pad, #club-notice { grid-column: span 6; }
+    }
+    @media (max-width: 760px) {
+      .shell { padding: 10px 10px 32px; }
+      .grid > .card { grid-column: span 12 !important; }
+      .header-side { margin-left: 0; }
+      .club-title h1 { font-size: 18px; }
+      .moves { max-height: 320px; }
+      .square { font-size: clamp(16px, 8.5vw, 34px); }
+    }
+    @media (max-width: 360px) {
+      .clock .time { font-size: 21px; }
+      .board-frame { padding: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#grid">Skip to the board</a>
+  <div class="shell">
+
+    <header class="club-header" data-component="CMP-01 // CLUB_HEADER" aria-label="CLUB_HEADER">
+      <svg class="crest" viewBox="0 0 46 52" aria-hidden="true">
+        <path d="M23 1 L44 8 V28 C44 40 34 48 23 51 C12 48 2 40 2 28 V8 Z" fill="none" stroke="#6b5d48" stroke-width="1.4" />
+        <path d="M12 14 h8 v6 h-2 v6 h4 v-6 h-2 v-6 h8 v6 h-2 v6 h5 v6 H9 v-6 h5 v-6 h-2 Z" fill="#1f4d3a" />
+        <circle cx="23" cy="39" r="5.5" fill="none" stroke="#8a5a00" stroke-width="1.6" />
+        <path d="M23 35.5 v7 M19.5 39 h7" stroke="#8a5a00" stroke-width="1.2" />
+      </svg>
+      <div class="club-title">
+        <h1>Rook &amp; Pawn Chess Club</h1>
+        <p>Rook &amp; Pawn Invitational &middot; Swiss &middot; Round 4 of 7</p>
+      </div>
+      <div class="header-side">
+        <span class="chip" id="turn-chip" data-state="white"><span class="dot" aria-hidden="true"></span><span class="turn-indicator" id="turn-indicator">White to move</span></span>
+        <span class="chip"><span class="dot" aria-hidden="true"></span>Board 1 &middot; Live</span>
+      </div>
+    </header>
+
+    <main class="grid" id="grid">
+
+      <section class="card" id="board" data-component="CMP-02 // BOARD" aria-label="BOARD">
+        <div class="card-head">
+          <h2>Board</h2>
+          <span class="tag" id="board-tag">Opening position</span>
+        </div>
+        <div class="card-body">
+          <div class="board-wrap">
+            <div class="board-frame">
+              <div class="board" id="board-grid" role="group" aria-label="Chess board, white at the bottom"></div>
+            </div>
+            <div class="board-actions">
+              <button class="btn" id="reset-board" type="button">Reset board</button>
+              <span class="board-note">Pseudo-legal moves &middot; no check detection</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="move-list" data-component="CMP-03 // MOVE_LIST" aria-label="MOVE_LIST">
+        <div class="card-head">
+          <h2>Move list</h2>
+          <span class="tag" id="move-count">0 moves</span>
+        </div>
+        <div class="card-body">
+          <ol class="moves" id="moves" aria-label="Moves in algebraic notation" aria-live="polite">
+            <li class="moves-empty" id="moves-empty">No moves yet &mdash; select a piece on the board.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="clocks" data-component="CMP-04 // CLOCKS" aria-label="CLOCKS">
+        <div class="card-head">
+          <h2>Clocks</h2>
+          <span class="tag">5 + 0</span>
+        </div>
+        <div class="card-body">
+          <div class="clock-stack">
+            <div class="clock active" id="clock-card-w">
+              <span class="who">White</span>
+              <span class="time" id="clock-w">05:00</span>
+              <span class="low-tag" id="low-w" hidden>Low</span>
+            </div>
+            <div class="clock" id="clock-card-b">
+              <span class="who">Black</span>
+              <span class="time" id="clock-b">05:00</span>
+              <span class="low-tag" id="low-b" hidden>Low</span>
+            </div>
+          </div>
+          <div class="clock-row">
+            <button class="btn btn-accent" id="clock-toggle" type="button" aria-pressed="false">Start</button>
+            <button class="btn" id="clock-reset" type="button">Reset</button>
+          </div>
+          <p class="mono muted" style="font-size: 9px; line-height: 1.6;">Only the side to move runs. Under 30 seconds the clock shows a written low-time state.</p>
+        </div>
+      </section>
+
+      <section class="card" id="player-cards" data-component="CMP-05 // PLAYER_CARDS" aria-label="PLAYER_CARDS">
+        <div class="card-head">
+          <h2>Players</h2>
+          <span class="tag">Board 1</span>
+        </div>
+        <div class="card-body">
+          <div class="player-card active" id="player-w">
+            <span class="player-badge white" aria-hidden="true">&#9812;</span>
+            <div class="player-meta">
+              <div class="name">Mira Kova&#269;</div>
+              <div class="line">CRO &middot; FIDE 2140 &middot; White</div>
+              <div class="line">Captured: <span class="captured-count" id="captured-w-count">0</span></div>
+            </div>
+          </div>
+          <div class="player-card" id="player-b">
+            <span class="player-badge black" aria-hidden="true">&#9818;</span>
+            <div class="player-meta">
+              <div class="name">Devon Achebe</div>
+              <div class="line">NGR &middot; FIDE 2085 &middot; Black</div>
+              <div class="line">Captured: <span class="captured-count" id="captured-b-count">0</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="opening-book" data-component="CMP-06 // OPENING_BOOK" aria-label="OPENING_BOOK">
+        <div class="card-head">
+          <h2>Opening book</h2>
+          <span class="tag">ECO index</span>
+        </div>
+        <div class="card-body">
+          <div class="book-list" id="book-list" role="group" aria-label="Opening lines"></div>
+          <div class="book-detail" id="book-detail" aria-live="polite">
+            <div class="eco" id="book-eco">C50 &middot; Italian Game</div>
+            <div class="line" id="book-line">1. e4 e5 2. Nf3 Nc6 3. Bc4</div>
+            <div class="idea" id="book-idea">The bishop eyes f7 while White castles quickly.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="pairings-table" data-component="CMP-07 // PAIRINGS_TABLE" aria-label="PAIRINGS_TABLE">
+        <div class="card-head">
+          <h2>Pairings</h2>
+          <span class="tag">Round 4</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Round 4 pairings and results</caption>
+              <thead>
+                <tr><th scope="col">Bd</th><th scope="col">White</th><th scope="col">Black</th><th scope="col">Result</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>M. Kova&#269;</td><td>D. Achebe</td><td>live</td></tr>
+                <tr><td>2</td><td>L. Okafor</td><td>S. Novak</td><td>1&ndash;0</td></tr>
+                <tr><td>3</td><td>A. Haddad</td><td>J. Ruiz</td><td>&frac12;&ndash;&frac12;</td></tr>
+                <tr><td>4</td><td>T. Lindqvist</td><td>R. Mehta</td><td>0&ndash;1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="standings" aria-label="Standings after round 4">
+            <li><span>1. M. Kova&#269;</span><span class="pts">3.5</span></li>
+            <li><span>2. L. Okafor</span><span class="pts">3.0</span></li>
+            <li><span>3. D. Achebe</span><span class="pts">3.0</span></li>
+            <li><span>4. S. Novak</span><span class="pts">2.5</span></li>
+            <li><span>5. A. Haddad</span><span class="pts">2.5</span></li>
+            <li><span>6. J. Ruiz</span><span class="pts">2.0</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card" id="captured-pieces" data-component="CMP-08 // CAPTURED_PIECES" aria-label="CAPTURED_PIECES">
+        <div class="card-head">
+          <h2>Captured pieces</h2>
+          <span class="tag">Synced with the board</span>
+        </div>
+        <div class="card-body">
+          <div class="tray">
+            <div class="tray-label"><span>Captured by White</span><span id="tray-w-label">0</span></div>
+            <div class="tray-pieces" id="tray-w"><span class="tray-empty">None yet</span></div>
+          </div>
+          <div class="tray">
+            <div class="tray-label"><span>Captured by Black</span><span id="tray-b-label">0</span></div>
+            <div class="tray-pieces" id="tray-b"><span class="tray-empty">None yet</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="notation-pad" data-component="CMP-09 // NOTATION_PAD" aria-label="NOTATION_PAD">
+        <div class="card-head">
+          <h2>Notation pad</h2>
+          <span class="tag">Annotate the last move</span>
+        </div>
+        <div class="card-body">
+          <div class="pad-field">
+            <label for="notation-input">Your annotation</label>
+            <input id="notation-input" type="text" maxlength="80" placeholder="e.g. Development before attack" autocomplete="off" />
+          </div>
+          <div class="pad-actions">
+            <button class="btn" id="notation-save" type="button">Save annotation</button>
+            <button class="btn" id="notation-clear" type="button">Clear field</button>
+          </div>
+          <p class="pad-feedback" id="notation-feedback" role="status"></p>
+          <p class="mono muted" style="font-size: 9px; line-height: 1.6;">The annotation is written into the last move's row in the move list. No text leaves the page.</p>
+        </div>
+      </section>
+
+      <section class="card" id="club-notice" data-component="CMP-10 // CLUB_NOTICE" aria-label="CLUB_NOTICE">
+        <div class="card-head">
+          <h2>Club notice</h2>
+          <span class="tag">Upcoming</span>
+        </div>
+        <div class="card-body">
+          <ul class="notice-list">
+            <li><span class="when">Thu 18 Dec</span><span>Club night &mdash; blitz arena, all ratings, 19:00.</span></li>
+            <li><span class="when">Sun 21 Dec</span><span>Winter Rapid, round 1 &mdash; 14:00, bring a board.</span></li>
+            <li><span class="when">Thu 25 Dec</span><span>Closed for the holidays &mdash; see you in January.</span></li>
+          </ul>
+          <div class="notice-signup">
+            <button class="btn" id="notice-signup" type="button" aria-pressed="false">Sign up for the next club night</button>
+            <span class="pad-feedback" id="notice-feedback" role="status"></span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>Rook &amp; Pawn Chess Club &middot; simulated board</span>
+      <span>Page-memory state &middot; no storage &middot; no check adjudication</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+
+      var GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
+      var PIECE_NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+      var FILES = 'abcdefgh';
+
+      function startBoard() {
+        var rows = [
+          'rnbqkbnr',
+          'pppppppp',
+          '',
+          '',
+          '',
+          '',
+          'PPPPPPPP',
+          'RNBQKBNR'
+        ];
+        var out = [];
+        rows.forEach(function (row, r) {
+          for (var c = 0; c < 8; c++) {
+            var ch = row.charAt(c);
+            if (!ch) {
+              out.push(null);
+            } else {
+              out.push({ t: ch.toLowerCase(), c: r < 4 ? 'b' : 'w' });
+            }
+          }
+        });
+        return out;
+      }
+
+      var state = {
+        board: startBoard(),
+        turn: 'w',
+        selected: null,
+        targets: [],
+        history: [],
+        captured: { w: [], b: [] },
+        lastMove: null,
+        clock: { w: 300, b: 300, running: false },
+        clockTimer: null,
+        book: 0
+      };
+
+      function squareName(index) {
+        return FILES.charAt(index % 8) + (8 - Math.floor(index / 8));
+      }
+
+      function colorName(color) {
+        return color === 'w' ? 'White' : 'Black';
+      }
+
+      /* ── Pseudo-legal move generation (no check detection) ─────── */
+      function movesFor(index) {
+        var piece = state.board[index];
+        if (!piece) return [];
+        var out = [];
+        var row = Math.floor(index / 8);
+        var col = index % 8;
+        var pieceColor = piece.c;
+
+        function trySquare(r, c, captureOnly) {
+          if (r < 0 || r > 7 || c < 0 || c > 7) return false;
+          var target = state.board[r * 8 + c];
+          if (!target) {
+            if (!captureOnly) out.push(r * 8 + c);
+            return true;
+          }
+          if (target.c !== pieceColor) out.push(r * 8 + c);
+          return false;
+        }
+
+        function slide(dirs) {
+          dirs.forEach(function (dir) {
+            var r = row + dir[0];
+            var c = col + dir[1];
+            while (r >= 0 && r <= 7 && c >= 0 && c <= 7) {
+              var target = state.board[r * 8 + c];
+              if (!target) {
+                out.push(r * 8 + c);
+              } else {
+                if (target.c !== pieceColor) out.push(r * 8 + c);
+                break;
+              }
+              r += dir[0];
+              c += dir[1];
+            }
+          });
+        }
+
+        if (piece.t === 'p') {
+          var dir = pieceColor === 'w' ? -1 : 1;
+          var startRow = pieceColor === 'w' ? 6 : 1;
+          var oneRow = row + dir;
+          if (oneRow >= 0 && oneRow <= 7 && !state.board[oneRow * 8 + col]) {
+            out.push(oneRow * 8 + col);
+            if (row === startRow && !state.board[(row + 2 * dir) * 8 + col]) out.push((row + 2 * dir) * 8 + col);
+          }
+          [-1, 1].forEach(function (dc) {
+            var r = row + dir;
+            var c = col + dc;
+            if (r < 0 || r > 7 || c < 0 || c > 7) return;
+            var target = state.board[r * 8 + c];
+            if (target && target.c !== pieceColor) out.push(r * 8 + c);
+          });
+        } else if (piece.t === 'n') {
+          [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].forEach(function (dir) {
+            trySquare(row + dir[0], col + dir[1], false);
+          });
+        } else if (piece.t === 'k') {
+          [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].forEach(function (dir) {
+            trySquare(row + dir[0], col + dir[1], false);
+          });
+        } else if (piece.t === 'b') {
+          slide([[-1, -1], [-1, 1], [1, -1], [1, 1]]);
+        } else if (piece.t === 'r') {
+          slide([[-1, 0], [1, 0], [0, -1], [0, 1]]);
+        } else if (piece.t === 'q') {
+          slide([[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]);
+        }
+        return out;
+      }
+
+      /* ── Board rendering ──────────────────────────────────────── */
+      var squareEls = [];
+
+      function buildBoard() {
+        var grid = $('board-grid');
+        for (var i = 0; i < 64; i++) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'square ' + (((Math.floor(i / 8) + i) % 2 === 0) ? 'light' : 'dark');
+          button.setAttribute('data-index', String(i));
+          button.addEventListener('click', function (event) {
+            onSquare(Number(event.currentTarget.getAttribute('data-index')));
+          });
+          var file = document.createElement('span');
+          file.className = 'coord file';
+          file.setAttribute('aria-hidden', 'true');
+          file.textContent = FILES.charAt(i % 8);
+          var rank = document.createElement('span');
+          rank.className = 'coord rank';
+          rank.setAttribute('aria-hidden', 'true');
+          rank.textContent = String(8 - Math.floor(i / 8));
+          button.appendChild(file);
+          button.appendChild(rank);
+          grid.appendChild(button);
+          squareEls.push(button);
+        }
+      }
+
+      function renderBoard() {
+        for (var i = 0; i < 64; i++) {
+          var el = squareEls[i];
+          var piece = state.board[i];
+          var old = el.querySelector('.piece');
+          if (old) old.remove();
+          el.classList.remove('selected', 'target', 'capture', 'last');
+          var label = squareName(i) + ', ';
+          if (!piece) {
+            label += 'empty';
+          } else {
+            label += colorName(piece.c) + ' ' + PIECE_NAME[piece.t];
+            var span = document.createElement('span');
+            span.className = 'piece ' + (piece.c === 'w' ? 'white' : 'black');
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = GLYPH[piece.t];
+            el.appendChild(span);
+          }
+          if (state.selected === i) {
+            el.classList.add('selected');
+            label += ', selected';
+          }
+          if (state.targets.indexOf(i) !== -1) {
+            el.classList.add('target');
+            if (state.board[i]) el.classList.add('capture');
+            label += ', legal move';
+          }
+          if (state.lastMove && (state.lastMove.from === i || state.lastMove.to === i)) {
+            el.classList.add('last');
+            label += ', last move';
+          }
+          el.setAttribute('aria-label', label);
+          el.setAttribute('aria-pressed', String(state.selected === i));
+        }
+      }
+
+      /* ── Turn, players ───────────────────────────────────────── */
+      function renderTurn() {
+        $('turn-indicator').textContent = state.turn === 'w' ? 'White to move' : 'Black to move';
+        $('turn-chip').setAttribute('data-state', state.turn === 'w' ? 'white' : 'black');
+        $('player-w').classList.toggle('active', state.turn === 'w');
+        $('player-b').classList.toggle('active', state.turn === 'b');
+        $('clock-card-w').classList.toggle('active', state.turn === 'w');
+        $('clock-card-b').classList.toggle('active', state.turn === 'b');
+      }
+
+      /* ── Move list ───────────────────────────────────────────── */
+      function renderMoves() {
+        var list = $('moves');
+        list.textContent = '';
+        if (state.history.length === 0) {
+          var empty = document.createElement('li');
+          empty.className = 'moves-empty';
+          empty.textContent = 'No moves yet \u2014 select a piece on the board.';
+          list.appendChild(empty);
+        } else {
+          for (var i = 0; i < state.history.length; i += 2) {
+            var row = document.createElement('li');
+            var num = document.createElement('span');
+            num.className = 'num';
+            num.textContent = (i / 2 + 1) + '.';
+            row.appendChild(num);
+            [state.history[i], state.history[i + 1]].forEach(function (move, offset) {
+              var cell = document.createElement('span');
+              cell.className = 'ply';
+              if (!move) {
+                cell.textContent = '\u00b7\u00b7\u00b7';
+              } else {
+                cell.textContent = move.san;
+                if (i + offset === state.history.length - 1) cell.classList.add('latest');
+                if (move.annotation) {
+                  var note = document.createElement('span');
+                  note.className = 'note';
+                  note.textContent = move.annotation;
+                  cell.appendChild(note);
+                }
+              }
+              row.appendChild(cell);
+            });
+            list.appendChild(row);
+          }
+        }
+        $('move-count').textContent = state.history.length + (state.history.length === 1 ? ' move' : ' moves');
+      }
+
+      /* ── Captured trays ──────────────────────────────────────── */
+      function renderCaptured() {
+        ['w', 'b'].forEach(function (color) {
+          var tray = $('tray-' + color);
+          tray.textContent = '';
+          var list = state.captured[color];
+          $('tray-' + color + '-label').textContent = String(list.length);
+          $('captured-' + color + '-count').textContent = String(list.length);
+          if (list.length === 0) {
+            var empty = document.createElement('span');
+            empty.className = 'tray-empty';
+            empty.textContent = 'None yet';
+            tray.appendChild(empty);
+            return;
+          }
+          list.forEach(function (piece) {
+            var glyph = document.createElement('span');
+            glyph.className = piece.c === 'w' ? 'white-piece' : 'black-piece';
+            glyph.setAttribute('aria-hidden', 'true');
+            glyph.textContent = GLYPH[piece.t];
+            tray.appendChild(glyph);
+          });
+        });
+      }
+
+      /* ── Board interaction ──────────────────────────────────── */
+      function onSquare(index) {
+        var piece = state.board[index];
+        if (state.selected !== null && state.targets.indexOf(index) !== -1) {
+          playMove(state.selected, index);
+          return;
+        }
+        if (piece && piece.c === state.turn) {
+          if (state.selected === index) {
+            state.selected = null;
+            state.targets = [];
+          } else {
+            state.selected = index;
+            state.targets = movesFor(index);
+          }
+        } else {
+          state.selected = null;
+          state.targets = [];
+        }
+        renderBoard();
+      }
+
+      function sanFor(piece, from, to, capture) {
+        var target = squareName(to);
+        if (piece.t === 'p') {
+          return (capture ? FILES.charAt(from % 8) + 'x' : '') + target;
+        }
+        return piece.t.toUpperCase() + (capture ? 'x' : '') + target;
+      }
+
+      function playMove(from, to) {
+        var piece = state.board[from];
+        var victim = state.board[to];
+        var san = sanFor(piece, from, to, Boolean(victim));
+        if (victim) state.captured[piece.c].push(victim);
+        state.board[to] = piece;
+        state.board[from] = null;
+        if (piece.t === 'p' && (Math.floor(to / 8) === 0 || Math.floor(to / 8) === 7)) {
+          piece.t = 'q';
+          san += '=Q';
+        }
+        state.history.push({ san: san, color: piece.c, annotation: '' });
+        state.lastMove = { from: from, to: to };
+        state.selected = null;
+        state.targets = [];
+        state.turn = state.turn === 'w' ? 'b' : 'w';
+        $('board-tag').textContent = 'Move ' + state.history.length;
+        renderBoard();
+        renderTurn();
+        renderMoves();
+        renderCaptured();
+        renderClocks();
+      }
+
+      /* ── Clocks ─────────────────────────────────────────────── */
+      function formatClock(seconds) {
+        var s = Math.max(0, Math.round(seconds));
+        return (s < 600 ? '0' : '') + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+      }
+
+      function renderClocks() {
+        ['w', 'b'].forEach(function (color) {
+          var seconds = state.clock[color];
+          $('clock-' + color).textContent = formatClock(seconds);
+          var low = seconds > 0 && seconds < 30;
+          $('clock-card-' + color).classList.toggle('low', low);
+          $('low-' + color).hidden = !low;
+        });
+      }
+
+      function tickClock() {
+        if (!state.clock.running) return;
+        var side = state.turn;
+        state.clock[side] = Math.max(0, state.clock[side] - 1);
+        if (state.clock[side] === 0) {
+          state.clock.running = false;
+          $('clock-toggle').setAttribute('aria-pressed', 'false');
+          $('clock-toggle').textContent = 'Start';
+        }
+        renderClocks();
+      }
+
+      $('clock-toggle').addEventListener('click', function () {
+        state.clock.running = !state.clock.running;
+        this.setAttribute('aria-pressed', String(state.clock.running));
+        this.textContent = state.clock.running ? 'Pause' : 'Start';
+        if (state.clock.running && state.clockTimer === null) {
+          state.clockTimer = window.setInterval(tickClock, 1000);
+        }
+      });
+
+      $('clock-reset').addEventListener('click', function () {
+        state.clock = { w: 300, b: 300, running: false };
+        $('clock-toggle').setAttribute('aria-pressed', 'false');
+        $('clock-toggle').textContent = 'Start';
+        renderClocks();
+      });
+
+      /* ── Opening book ──────────────────────────────────────── */
+      var OPENINGS = [
+        { name: 'Italian Game', eco: 'C50', line: '1. e4 e5 2. Nf3 Nc6 3. Bc4', idea: 'The bishop eyes f7 while White castles quickly.' },
+        { name: 'Sicilian Defence, Najdorf', eco: 'B90', line: '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6', idea: 'Black gains queenside space and keeps a flexible centre.' },
+        { name: "Queen's Gambit Declined", eco: 'D30', line: '1. d4 d5 2. c4 e6', idea: 'White offers the c-pawn to win the centre; Black holds e6.' },
+        { name: "King's Indian Defence", eco: 'E60', line: '1. d4 Nf6 2. c4 g6', idea: 'Black invites a big centre, then attacks it with g6 and e5.' }
+      ];
+
+      function renderBook() {
+        var list = $('book-list');
+        list.textContent = '';
+        OPENINGS.forEach(function (opening, index) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'btn';
+          button.setAttribute('aria-pressed', String(index === state.book));
+          var name = document.createElement('span');
+          name.textContent = opening.name;
+          var eco = document.createElement('span');
+          eco.className = 'muted';
+          eco.textContent = opening.eco;
+          button.appendChild(name);
+          button.appendChild(eco);
+          button.addEventListener('click', function () {
+            state.book = index;
+            renderBook();
+          });
+          list.appendChild(button);
+        });
+        var current = OPENINGS[state.book];
+        $('book-eco').textContent = current.eco + ' \u00b7 ' + current.name;
+        $('book-line').textContent = current.line;
+        $('book-idea').textContent = current.idea;
+      }
+
+      /* ── Notation pad ──────────────────────────────────────── */
+      function saveAnnotation() {
+        var input = $('notation-input');
+        var text = input.value.trim();
+        var feedback = $('notation-feedback');
+        if (state.history.length === 0) {
+          feedback.textContent = 'Play a move first.';
+          return;
+        }
+        var last = state.history[state.history.length - 1];
+        if (!text) {
+          last.annotation = '';
+          feedback.textContent = 'Annotation cleared from move ' + state.history.length + '.';
+        } else {
+          last.annotation = text;
+          feedback.textContent = 'Saved to move ' + state.history.length + ' (' + colorName(last.color) + ').';
+        }
+        input.value = '';
+        renderMoves();
+      }
+
+      $('notation-save').addEventListener('click', saveAnnotation);
+      $('notation-clear').addEventListener('click', function () {
+        $('notation-input').value = '';
+        $('notation-feedback').textContent = '';
+        $('notation-input').focus();
+      });
+      $('notation-input').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          saveAnnotation();
+        }
+      });
+
+      /* ── Club notice ───────────────────────────────────────── */
+      $('notice-signup').addEventListener('click', function () {
+        var pressed = this.getAttribute('aria-pressed') === 'true';
+        this.setAttribute('aria-pressed', String(!pressed));
+        this.textContent = pressed ? 'Sign up for the next club night' : 'Signed up';
+        $('notice-feedback').textContent = pressed ? '' : 'You are on the list.';
+      });
+
+      /* ── Reset ─────────────────────────────────────────────── */
+      $('reset-board').addEventListener('click', function () {
+        state.board = startBoard();
+        state.turn = 'w';
+        state.selected = null;
+        state.targets = [];
+        state.history = [];
+        state.captured = { w: [], b: [] };
+        state.lastMove = null;
+        state.clock = { w: 300, b: 300, running: false };
+        $('clock-toggle').setAttribute('aria-pressed', 'false');
+        $('clock-toggle').textContent = 'Start';
+        $('board-tag').textContent = 'Opening position';
+        $('notation-feedback').textContent = '';
+        $('notation-input').value = '';
+        renderBoard();
+        renderTurn();
+        renderMoves();
+        renderCaptured();
+        renderClocks();
+      });
+
+      /* ── Init ──────────────────────────────────────────────── */
+      buildBoard();
+      renderBoard();
+      renderTurn();
+      renderMoves();
+      renderCaptured();
+      renderClocks();
+      renderBook();
+    })();
+  </script>
+</body>
+</html>

@@ -856,6 +856,28 @@
           "intensity": 0.06
         }
       }
+    },
+    "chess_ui": {
+      "background": "#f3ede1",
+      "surface": "#fbf8f0",
+      "border": "#6b5d48",
+      "text": "#201a12",
+      "textMuted": "#574c3c",
+      "accent": "#1f4d3a",
+      "accentAlt": "#8a5a00",
+      "radius": "0",
+      "fontSans": "\"Libre Baskerville\", Georgia, serif",
+      "fontMono": "\"IBM Plex Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.04,
+          "vignette": 0.06
+        }
+      }
     }
   }
 }

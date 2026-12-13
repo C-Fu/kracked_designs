@@ -1398,6 +1398,39 @@
       "references": [],
       "order": 39,
       "status": "live"
+    },
+    {
+      "id": "chess_ui",
+      "folder": "chess_ui",
+      "title": "Rook & Pawn Chess Club",
+      "subtitle": "Club tournament board: a playable board with legal-move highlights, algebraic move list, dual clocks, player cards, opening book and pairings on warm ivory paper.",
+      "density": "consumer",
+      "tags": [
+        "chess",
+        "tournament",
+        "board-game",
+        "club",
+        "light"
+      ],
+      "palette": [
+        "#F3EDE1",
+        "#1F4D3A",
+        "#8A5A00",
+        "#201A12"
+      ],
+      "prompt": "Generate a chess club tournament board as one self-contained HTML page: a playable board with legal-move highlights and captured-piece trays, a move list in algebraic notation, dual chess clocks, player cards, an opening book, a pairings table and a club notice board, on warm ivory paper with deep-green and brass accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tournament Board",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 40,
+      "status": "live"
     }
   ]
 }
