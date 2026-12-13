@@ -975,6 +975,32 @@
           "vignette": 0.08
         }
       }
+    },
+    "noir_ui": {
+      "background": "#0d0c0a",
+      "surface": "#191612",
+      "border": "#6b5f4c",
+      "text": "#ece4d4",
+      "textMuted": "#a89c84",
+      "accent": "#d9a441",
+      "accentAlt": "#b3382e",
+      "radius": "0",
+      "fontSans": "\"Courier Prime\", Consolas, monospace",
+      "fontMono": "\"IBM Plex Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.06,
+          "vignette": 0.2
+        },
+        "motion": {
+          "kind": "flicker",
+          "intensity": 0.08
+        }
+      }
     }
   }
 }

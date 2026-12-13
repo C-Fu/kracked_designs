@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case File 47-B // The Vanishing at Marlowe Pier</title>
+  <meta name="description" content="A detective case-file board: a corkboard evidence wall with pinned notes and red string, evidence dossiers, a suspect list with alibis, a case timeline, a typewriter report, witness transcripts, a string-mode toggle, an editable notes pad and an accusation panel, on smoky black-brown with desk-lamp amber and case-red accents. The case is fictional and all state lives in page memory." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            noir: {
+              black: '#0D0C0A',
+              brown: '#191612',
+              paper: '#ECE4D4',
+              amber: '#D9A441',
+              red: '#B3382E',
+            },
+          },
+          fontFamily: {
+            typewriter: ['Courier Prime', 'Consolas', 'monospace'],
+            stamp: ['IBM Plex Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #0d0c0a;
+      --kd-surface: #191612;
+      --kd-border: #6b5f4c;
+      --kd-text: #ece4d4;
+      --kd-text-muted: #a89c84;
+      --kd-accent: #d9a441;
+      --kd-accent-alt: #b3382e;
+      --kd-radius: 0px;
+      --kd-font-sans: "Courier Prime", Consolas, monospace;
+      --kd-font-mono: "IBM Plex Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --cork: #3b2b1d;
+      --cork-deep: #2a1e13;
+      --note: #e8dfc8;
+      --note-deep: #d8cdb0;
+      --ink: #1a1510;
+      --ink-soft: #4a4032;
+      --amber-soft: rgba(217, 164, 65, 0.12);
+      --red-soft: rgba(179, 56, 46, 0.14);
+      --rule: rgba(107, 95, 76, 0.55);
+      --rule-faint: rgba(107, 95, 76, 0.28);
+      --shadow: rgba(0, 0, 0, 0.45);
+      --lamp: rgba(217, 164, 65, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(217, 164, 65, 0.07), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 108%, rgba(179, 56, 46, 0.05), transparent 70%);
+      background-attachment: fixed;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Grain and vignette overlay: the theme's grain vector, in-page. */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.32) 100%),
+        repeating-radial-gradient(circle at 17% 32%, rgba(236, 228, 212, 0.022) 0 1px, transparent 1px 3px),
+        repeating-radial-gradient(circle at 71% 66%, rgba(236, 228, 212, 0.018) 0 1px, transparent 1px 4px);
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+    :focus-visible { outline: 2px solid var(--kd-accent); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 90;
+      padding: 8px 12px; background: var(--kd-accent); color: var(--kd-background);
+      font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1340px; margin: 0 auto; padding: 16px 16px 48px; }
+    .mono, .mini-label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .mono { font-size: 11px; letter-spacing: 0.04em; text-transform: none; }
+    .mini-label { color: var(--kd-text-muted); }
+    .muted { color: var(--kd-text-muted); }
+
+    /* ── Case header ────────────────────────────────────────────── */
+    .case-header {
+      position: relative;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+      padding: 16px 18px; margin-bottom: 14px;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .lamp { width: 54px; height: 54px; flex: none; }
+    .lamp svg { width: 100%; height: 100%; }
+    .lamp-glow { animation: kd-flicker 7s infinite steps(1, end); transform-origin: center; }
+    @keyframes kd-flicker {
+      0%, 100% { opacity: 1; }
+      12% { opacity: 0.92; }
+      14% { opacity: 1; }
+      41% { opacity: 0.93; }
+      43% { opacity: 1; }
+      67% { opacity: 0.91; }
+      69% { opacity: 1; }
+    }
+    .brand h1 { font-size: 24px; font-weight: 700; line-height: 1.05; letter-spacing: 0.02em; }
+    .brand .case-name { font-size: 14px; color: var(--kd-text-muted); font-style: italic; }
+    .eyebrow { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .header-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+    .clock-box, .stamp-box { display: flex; flex-direction: column; gap: 2px; }
+    .clock { font-family: var(--kd-font-mono); font-size: 22px; font-weight: 600; letter-spacing: 0.06em; color: var(--kd-accent); font-variant-numeric: tabular-nums; }
+    .stamp {
+      display: inline-block; padding: 4px 12px;
+      border: 2px solid var(--kd-accent-alt); color: var(--kd-accent-alt);
+      font-family: var(--kd-font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.18em;
+      transform: rotate(-4deg);
+      background: var(--red-soft);
+    }
+    .stamp-accused { border-color: var(--kd-accent-alt); color: var(--kd-text); background: var(--kd-accent-alt); }
+
+    /* ── Panels ────────────────────────────────────────────────── */
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .panel {
+      min-width: 0; display: flex; flex-direction: column;
+      border: 1px solid var(--kd-border);
+      background: var(--kd-surface);
+      box-shadow: 4px 4px 0 var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+      padding: 9px 14px 8px; border-bottom: 1px solid var(--rule);
+      background: linear-gradient(180deg, rgba(217, 164, 65, 0.06), var(--kd-surface));
+    }
+    .panel-head h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.03em; }
+    .panel-head .mono { color: var(--kd-text-muted); font-size: 10px; }
+    .panel-head .head-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .panel-body { padding: 13px 14px; display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+    .span-12 { grid-column: 1 / -1; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    /* ── Controls ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 6px 13px; border: 1px solid var(--kd-border);
+      background: transparent; color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent); background: var(--amber-soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-background); font-weight: 700; }
+    .btn-amber:hover { background: #e6b357; border-color: #e6b357; }
+    .btn-red { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); color: var(--kd-text); font-weight: 700; }
+    .btn-red:hover { background: #c94a3f; border-color: #c94a3f; }
+    .btn[aria-pressed="true"] { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); color: var(--kd-text); }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--kd-border);
+      background: var(--kd-background); color: var(--kd-text);
+      font-family: var(--kd-font-sans); font-size: 13px;
+    }
+    .field textarea { resize: vertical; line-height: 1.45; }
+    .hint { font-size: 12px; color: var(--kd-text-muted); }
+
+    /* ── Evidence board ────────────────────────────────────────── */
+    .cork {
+      position: relative; width: 100%; min-height: 340px; aspect-ratio: 16 / 11;
+      background-color: var(--cork);
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(140, 100, 60, 0.4) 0 2px, transparent 2px),
+        radial-gradient(circle at 70% 60%, rgba(90, 62, 36, 0.45) 0 2px, transparent 2px),
+        radial-gradient(circle at 45% 80%, rgba(160, 115, 70, 0.32) 0 1.5px, transparent 1.5px),
+        radial-gradient(circle at 85% 20%, rgba(120, 85, 50, 0.35) 0 1.5px, transparent 1.5px);
+      background-size: 29px 31px, 37px 41px, 23px 27px, 43px 47px;
+      border: 1px solid var(--cork-deep);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55), inset 0 0 6px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+    .string-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .string-layer line { stroke: var(--kd-accent-alt); stroke-width: 2; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.55)); }
+    .pin {
+      position: absolute; width: 28%; min-width: 110px; max-width: 168px;
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+      padding: 19px 10px 9px; text-align: left;
+      background: var(--note); color: var(--ink);
+      border: 1px solid rgba(26, 21, 16, 0.4);
+      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.3);
+      font-family: var(--kd-font-sans); font-size: 12px; line-height: 1.3;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .pin::before {
+      content: ""; position: absolute; top: 5px; left: 50%; width: 10px; height: 10px;
+      transform: translateX(-50%); border-radius: 50%;
+      background: var(--kd-accent-alt); box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.45), 0 2px 3px rgba(0, 0, 0, 0.4);
+    }
+    .pin:hover { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(-2px); box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.4), 0 10px 22px rgba(0, 0, 0, 0.35); }
+    .pin[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--kd-accent), 4px 6px 0 rgba(0, 0, 0, 0.4); background: #f2ead6; }
+    .pin.armed { box-shadow: 0 0 0 3px var(--kd-accent-alt), 4px 6px 0 rgba(0, 0, 0, 0.4); }
+    .pin-tag { display: block; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--kd-accent-alt); }
+    .pin-title { display: block; font-weight: 700; line-height: 1.2; }
+    .pin-type { display: block; font-family: var(--kd-font-mono); font-size: 9px; color: var(--ink-soft); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* ── Evidence detail ──────────────────────────────────────── */
+    .detail-title { font-size: 19px; font-weight: 700; line-height: 1.2; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .detail-meta .acc { color: var(--kd-accent); }
+    .detail-found { font-size: 13px; border-left: 2px solid var(--kd-accent); padding-left: 9px; }
+    .detail-found strong { font-family: var(--kd-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--kd-accent); }
+    .detail-desc { font-size: 14px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border: 1px solid var(--kd-border);
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.04em;
+      background: transparent; color: var(--kd-text);
+    }
+    .chip-red { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+
+    /* ── Suspects ─────────────────────────────────────────────── */
+    .suspect {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;
+      padding: 9px 0; border-bottom: 1px dotted var(--rule);
+    }
+    .suspect:last-child { border-bottom: 0; }
+    .monogram {
+      grid-row: span 2; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--kd-border); background: var(--kd-background);
+      font-family: var(--kd-font-mono); font-size: 13px; font-weight: 700; color: var(--kd-accent);
+    }
+    .suspect-name { font-weight: 700; font-size: 14px; }
+    .suspect-role { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .suspect-alibi { grid-column: 2 / -1; font-size: 12px; color: var(--kd-text-muted); }
+    .suspect-links { grid-row: 1; grid-column: 3; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-accent-alt); text-align: right; }
+
+    /* ── Timeline ────────────────────────────────────────────── */
+    .timeline { display: flex; flex-direction: column; }
+    .timeline li {
+      display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: baseline;
+      padding: 6px 8px; border-left: 3px solid transparent; border-bottom: 1px dotted var(--rule-faint);
+      font-size: 13px;
+    }
+    .timeline li:last-child { border-bottom: 0; }
+    .timeline .t-time { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-accent); }
+    .timeline li.hit { border-left-color: var(--kd-accent); background: var(--amber-soft); }
+    .timeline li.hit .t-text { color: var(--kd-text); }
+
+    /* ── Typewriter report ───────────────────────────────────── */
+    .paper {
+      position: relative; padding: 14px 14px 16px;
+      background: var(--note); color: var(--ink);
+      box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.4);
+      min-height: 96px;
+    }
+    .paper::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(26, 21, 16, 0.08) 22px 23px); }
+    .paper-view { position: relative; font-family: var(--kd-font-sans); font-size: 13px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 46px; }
+    .paper-view:empty::before { content: "No report filed yet."; color: var(--ink-soft); font-style: italic; }
+    .stamp-filed {
+      position: absolute; right: 10px; bottom: 8px;
+      padding: 2px 8px; border: 2px double var(--kd-accent-alt); color: var(--kd-accent-alt);
+      font-size: 10px; letter-spacing: 0.12em; transform: rotate(-5deg); background: transparent;
+    }
+
+    /* ── Witness transcripts ─────────────────────────────────── */
+    .transcript {
+      margin: 0; padding: 11px 13px;
+      border-left: 3px solid var(--kd-accent-alt);
+      background: var(--kd-background);
+      font-size: 13.5px; line-height: 1.55; font-style: italic;
+    }
+    .transcript mark { background: var(--amber-soft); color: var(--kd-accent); padding: 0 2px; font-style: normal; border-bottom: 1px solid var(--kd-accent); }
+    .transcript-meta { color: var(--kd-text-muted); font-size: 10px; }
+
+    /* ── String list ────────────────────────────────────────── */
+    .string-list { display: flex; flex-direction: column; gap: 3px; font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-text-muted); }
+    .string-list li { display: flex; align-items: baseline; gap: 6px; }
+    .string-list .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kd-accent-alt); flex: none; }
+    .string-empty { font-style: italic; color: var(--kd-text-muted); font-size: 12px; }
+
+    /* ── Accusation ─────────────────────────────────────────── */
+    .verdict { font-size: 13px; color: var(--kd-text-muted); border-top: 1px dashed var(--rule); padding-top: 8px; }
+    .verdict strong { color: var(--kd-accent); font-weight: 700; }
+    dialog {
+      border: 1px solid var(--kd-border); padding: 0; max-width: 460px; width: calc(100% - 32px);
+      background: var(--kd-surface); color: var(--kd-text);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+    dialog::backdrop { background: rgba(13, 12, 10, 0.7); }
+    .dialog-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .dialog-card h2 { font-size: 18px; font-weight: 700; }
+    .dialog-card p { font-size: 14px; color: var(--kd-text-muted); }
+    .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .page-foot { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: span 6; }
+    }
+    @media (max-width: 760px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: 1 / -1; }
+      .cork { min-height: 320px; aspect-ratio: 4 / 3; }
+      .pin { width: 31%; min-width: 96px; font-size: 11px; }
+    }
+    @media (max-width: 420px) {
+      .shell { padding: 10px 8px 36px; }
+      .case-header { padding: 12px 10px; }
+      .brand h1 { font-size: 20px; }
+      .lamp { width: 40px; height: 40px; }
+      .header-side { margin-left: 0; }
+      .clock { font-size: 18px; }
+      .panel-body { padding: 10px; }
+      .cork { min-height: 360px; aspect-ratio: 3 / 4; }
+      .pin { width: 36%; min-width: 86px; font-size: 10.5px; padding: 17px 8px 7px; }
+      .suspect { grid-template-columns: 34px minmax(0, 1fr); }
+      .suspect-links { grid-column: 2; grid-row: auto; text-align: left; }
+      .monogram { width: 34px; height: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the case board</a>
+  <div class="shell">
+    <header class="case-header" data-component="CMP-01 // CASE_HEADER" aria-label="Case header">
+      <div class="brand">
+        <div class="lamp" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M12 54h40M18 54l9-32" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M27 22h20l-4-13H25l2 13Z" stroke="#d9a441" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M22 22h30" stroke="#d9a441" stroke-width="1.2" />
+            <circle class="lamp-glow" cx="47" cy="28" r="5" fill="#d9a441" opacity="0.9" />
+            <circle class="lamp-glow" cx="47" cy="28" r="10" fill="#d9a441" opacity="0.14" />
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Detective Bureau · Marlowe Pier</p>
+          <h1>Case File 47-B</h1>
+          <p class="case-name">The Vanishing at Marlowe Pier</p>
+        </div>
+      </div>
+      <div class="header-side">
+        <div class="clock-box">
+          <span class="mini-label">Wall clock</span>
+          <time id="wall-clock" class="clock">--:--:--</time>
+        </div>
+        <div class="stamp-box">
+          <span class="mini-label">Case status</span>
+          <span id="case-stamp" class="stamp">OPEN</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="grid">
+        <section class="panel span-7" data-component="CMP-02 // EVIDENCE_BOARD" aria-label="Evidence board">
+          <div class="panel-head">
+            <h2>Evidence board</h2>
+            <span class="mono" id="board-count">6 pins · 2 strings</span>
+            <span class="head-side mono muted" id="board-hint">Click a pin to open its dossier</span>
+          </div>
+          <div class="panel-body">
+            <div class="cork" id="corkboard">
+              <svg class="string-layer" id="string-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-5" data-component="CMP-03 // EVIDENCE_DETAIL" aria-label="Evidence detail">
+          <div class="panel-head">
+            <h2>Evidence detail</h2>
+            <span class="mono" id="detail-tag">E-01</span>
+          </div>
+          <div class="panel-body" id="evidence-detail"></div>
+        </section>
+
+        <section class="panel span-5" data-component="CMP-04 // SUSPECT_LIST" aria-label="Suspect list">
+          <div class="panel-head">
+            <h2>Suspects</h2>
+            <span class="mono">Four persons of interest</span>
+          </div>
+          <div class="panel-body" id="suspect-list"></div>
+        </section>
+
+        <section class="panel span-7" data-component="CMP-05 // CASE_TIMELINE" aria-label="Case timeline">
+          <div class="panel-head">
+            <h2>Case timeline</h2>
+            <span class="mono">Night of the 14th</span>
+            <span class="head-side mono muted">Linked evidence is marked</span>
+          </div>
+          <div class="panel-body">
+            <ol class="timeline" id="timeline"></ol>
+          </div>
+        </section>
+
+        <section class="panel span-6" data-component="CMP-06 // TYPEWRITER_REPORT" aria-label="Typewriter report">
+          <div class="panel-head">
+            <h2>Typewriter report</h2>
+            <span class="mono" id="report-status" role="status" aria-live="polite">Draft</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="report-input">Report draft</label>
+              <textarea id="report-input" rows="4" maxlength="600">At 21:10 the Lady Jane docked for the last crossing of the night. Elias Marlowe left the Pier Room at 21:25 and was not seen again. A scream from the boathouse at 21:40 went unanswered until the constable arrived at 22:30. The pier was sealed; the tide had already turned.</textarea>
+            </div>
+            <button class="btn btn-amber" type="button" id="report-file">File report</button>
+            <div class="paper">
+              <div class="paper-view" id="report-paper"></div>
+              <span class="stamp stamp-filed" id="report-stamp" hidden>FILED</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-6" data-component="CMP-07 // WITNESS_TRANSCRIPTS" aria-label="Witness transcripts">
+          <div class="panel-head">
+            <h2>Witness transcripts</h2>
+            <span class="mono">Statement of record</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="witness-select">Witness</label>
+              <select id="witness-select"></select>
+            </div>
+            <blockquote class="transcript" id="transcript"></blockquote>
+            <p class="transcript-meta mono" id="transcript-meta"></p>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-08 // STRING_MODE" aria-label="String mode">
+          <div class="panel-head">
+            <h2>String mode</h2>
+            <span class="mono">Red thread</span>
+          </div>
+          <div class="panel-body">
+            <button class="btn btn-red" type="button" id="string-toggle" aria-pressed="false">String mode: Off</button>
+            <p class="hint" id="string-hint">Off: a pin opens its dossier. On: click two pins to tie a string between them.</p>
+            <button class="btn" type="button" id="string-clear">Clear strings</button>
+            <ul class="string-list" id="string-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-09 // CASE_NOTES" aria-label="Case notes">
+          <div class="panel-head">
+            <h2>Case notes</h2>
+            <span class="mono" id="notes-count">4 lines</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="case-notes">Notes pad (kept in page memory)</label>
+              <textarea id="case-notes" rows="7">Marlowe left the Pier Room at 21:25.
+The boathouse lights went out at 21:40.
+The coat on the rocks is his - the envelope was inside.
+Ask Crane why the west buoy log is blank.</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-10 // ACCUSATION_PANEL" aria-label="Accusation panel">
+          <div class="panel-head">
+            <h2>Accusation</h2>
+            <span class="mono">Sign or hold</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="accuse-select">Name the culprit</label>
+              <select id="accuse-select"></select>
+            </div>
+            <button class="btn btn-red" type="button" id="accuse-open">Accuse</button>
+            <p class="verdict" id="verdict" aria-live="polite">No accusation entered.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="page-foot">
+      <span>Marlowe Pier Detective Bureau · fictional case</span>
+      <span>Case board study · state lives in page memory</span>
+    </footer>
+  </div>
+
+  <dialog id="accuse-dialog" aria-labelledby="accuse-dialog-title">
+    <form method="dialog" class="dialog-card">
+      <h2 id="accuse-dialog-title">Sign the accusation?</h2>
+      <p id="accuse-dialog-body"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-red" value="confirm">Confirm accusation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    /* ── Case data (fictional, page memory only) ─────────────── */
+    const EVIDENCE = [
+      {
+        id: 'E-01', title: 'Torn ferry ticket', type: 'Paper stub', x: 20, y: 16, rot: -3,
+        foundAt: 'Marlowe Pier turnstile, under the gate',
+        description: 'Half a return ticket for the Lady Jane, torn along the perforation. The timestamp on the back reads 21:10 - the last crossing of the night.',
+        links: ['dora', 'silas'],
+      },
+      {
+        id: 'E-02', title: 'Brass boathouse key', type: 'Key', x: 62, y: 12, rot: 2,
+        foundAt: 'Beneath the boathouse mat',
+        description: 'A heavy brass key, still warm when it was bagged. It opens the boathouse padlock - the one the harbourmaster swears was changed in the spring.',
+        links: ['silas'],
+      },
+      {
+        id: 'E-03', title: 'Ivory cigarette case', type: 'Personal item', x: 28, y: 46, rot: -2,
+        foundAt: 'On the pier rail, east end',
+        description: 'An engraved case with three cigarettes left. The monogram reads V.M. - Vera Marlowe says she lost it weeks ago, but the tobacco is fresh.',
+        links: ['vera', 'armand'],
+      },
+      {
+        id: 'E-04', title: 'Unsigned note', type: 'Correspondence', x: 75, y: 40, rot: 3,
+        foundAt: 'Pinned to the boathouse door',
+        description: 'A single line in block capitals: "THE LEDGER GOES BACK TONIGHT." No signature, no seal - only a smear of red wax at the corner.',
+        links: ['vera', 'dora'],
+      },
+      {
+        id: 'E-05', title: 'Salt-stained ledger', type: 'Document', x: 20, y: 78, rot: 1,
+        foundAt: 'Harbour office, bottom drawer',
+        description: 'The harbour ledger, six pages cut out with a blade. The missing entries cover the Lady Jane\u2019s crossings for the whole week - and one line after another of tide readings.',
+        links: ['silas', 'armand'],
+      },
+      {
+        id: 'E-06', title: 'Wax-sealed envelope', type: 'Sealed item', x: 62, y: 78, rot: -2,
+        foundAt: 'Inside Marlowe\u2019s coat pocket',
+        description: 'An envelope sealed in red wax, addressed to the district attorney. It was in the coat found on the rocks - unopened, and heavy, as if it holds more than paper.',
+        links: ['vera'],
+      },
+    ];
+
+    const SUSPECTS = [
+      { id: 'vera', name: 'Vera Marlowe', role: 'The widow', monogram: 'VM', alibi: 'Claims she was at the opera until midnight - the ticket stub is unsigned and the cloakroom has no record of her coat.' },
+      { id: 'silas', name: 'Silas Crane', role: 'Harbourmaster', monogram: 'SC', alibi: 'Says he was mending the west buoy - no one saw him on the water, and the buoy log is blank.' },
+      { id: 'dora', name: 'Dora Quinn', role: 'Singer, the Pier Room', monogram: 'DQ', alibi: 'On stage at 21:40 - the band remembers her between sets, but she took a long break before the scream.' },
+      { id: 'armand', name: 'Armand Pike', role: 'Marlowe\u2019s accountant', monogram: 'AP', alibi: 'Bookkeeping at the office - his own copies of the ledger are missing the same six pages.' },
+    ];
+
+    const TIMELINE = [
+      { time: '21:10', text: 'The Lady Jane docks; the last crossing is logged.', evidenceId: 'E-01' },
+      { time: '21:25', text: 'Elias Marlowe leaves the Pier Room - seen by the barman.', evidenceId: null },
+      { time: '21:40', text: 'A scream from the boathouse; the band plays on.', evidenceId: 'E-04' },
+      { time: '21:55', text: 'The tide turns. A coat is found on the rocks.', evidenceId: 'E-06' },
+      { time: '22:30', text: 'Constable arrives; the pier is sealed.', evidenceId: null },
+      { time: '23:05', text: 'Case 47-B is filed at the bureau.', evidenceId: 'E-05' },
+    ];
+
+    const WITNESSES = [
+      {
+        id: 'w1', name: 'Mrs. Pethwick', role: 'Ticket seller',
+        statement: 'He bought a return ticket at ten past nine and said he would not need it back. He was carrying a leather case, and I remember the wax seal on it - a big red seal, like a lawyer sends.',
+        key: 'a big red seal, like a lawyer sends',
+      },
+      {
+        id: 'w2', name: 'Dora Quinn', role: 'Singer, the Pier Room',
+        statement: 'I saw Elias at the bar around half past nine. He was arguing with a man in a harbour coat - quiet, the way men argue when they do not want women to hear. Then the boathouse lights went out.',
+        key: 'a man in a harbour coat',
+      },
+      {
+        id: 'w3', name: 'Silas Crane', role: 'Harbourmaster',
+        statement: 'I was out at the west buoy until the constable came. The tide was low and the pier steps were slick. Anyone could have walked the boathouse roof - I have said so for years.',
+        key: 'the boathouse roof',
+      },
+    ];
+
+    /* ── Page state ──────────────────────────────────────────── */
+    const state = {
+      evidenceId: 'E-01',
+      strings: [['E-01', 'E-03'], ['E-02', 'E-04']],
+      stringMode: false,
+      pendingPin: null,
+      witnessId: 'w1',
+      accused: null,
+      typing: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const evidenceOf = (id) => EVIDENCE.find((e) => e.id === id);
+    const suspectOf = (id) => SUSPECTS.find((s) => s.id === id);
+    const pad = (n) => String(n).padStart(2, '0');
+    const clockText = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    const stampText = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+    /* ── Board: pins and strings ─────────────────────────────── */
+    function renderPins() {
+      const board = $('corkboard');
+      for (const old of board.querySelectorAll('.pin')) old.remove();
+      for (const e of EVIDENCE) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pin' + (state.pendingPin === e.id ? ' armed' : '');
+        btn.dataset.pin = e.id;
+        btn.style.left = e.x + '%';
+        btn.style.top = e.y + '%';
+        btn.style.setProperty('--rot', e.rot + 'deg');
+        btn.setAttribute('aria-pressed', String(e.id === state.evidenceId));
+        btn.setAttribute('aria-label', e.id + ' ' + e.title + (state.stringMode ? ' - tie a string' : ' - open the dossier'));
+        btn.innerHTML = '<span class="pin-tag">' + esc(e.id) + '</span>' +
+          '<span class="pin-title">' + esc(e.title) + '</span>' +
+          '<span class="pin-type">' + esc(e.type) + '</span>';
+        btn.addEventListener('click', () => onPin(e.id));
+        board.appendChild(btn);
+      }
+    }
+
+    function renderStrings() {
+      const svg = $('string-layer');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const ns = 'http://www.w3.org/2000/svg';
+      for (const [a, b] of state.strings) {
+        const ea = evidenceOf(a);
+        const eb = evidenceOf(b);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', ea.x);
+        line.setAttribute('y1', ea.y);
+        line.setAttribute('x2', eb.x);
+        line.setAttribute('y2', eb.y);
+        line.setAttribute('vector-effect', 'non-scaling-stroke');
+        svg.appendChild(line);
+      }
+      $('board-count').textContent = EVIDENCE.length + ' pins · ' + state.strings.length + (state.strings.length === 1 ? ' string' : ' strings');
+      const list = $('string-list');
+      if (state.strings.length === 0) {
+        list.innerHTML = '<li class="string-empty">No strings tied. Turn string mode on and click two pins.</li>';
+      } else {
+        list.innerHTML = state.strings.map(([a, b]) => '<li><span class="dot"></span>' + esc(a) + ' &harr; ' + esc(b) + '</li>').join('');
+      }
+    }
+
+    function onPin(id) {
+      if (!state.stringMode) {
+        state.evidenceId = id;
+        renderPins();
+        renderDetail();
+        renderTimeline();
+        return;
+      }
+      if (state.pendingPin === null) {
+        state.pendingPin = id;
+        renderPins();
+        return;
+      }
+      if (state.pendingPin === id) {
+        state.pendingPin = null;
+        renderPins();
+        return;
+      }
+      const a = state.pendingPin;
+      const exists = state.strings.some(([x, y]) => (x === a && y === id) || (x === id && y === a));
+      if (!exists) state.strings.push([a, id]);
+      state.pendingPin = null;
+      renderPins();
+      renderStrings();
+      renderSuspects();
+    }
+
+    function tieCountFor(suspectId) {
+      return state.strings.filter(([a, b]) => {
+        const ea = evidenceOf(a);
+        const eb = evidenceOf(b);
+        return ea.links.includes(suspectId) || eb.links.includes(suspectId);
+      }).length;
+    }
+
+    /* ── Detail ─────────────────────────────────────────────── */
+    function renderDetail() {
+      const e = evidenceOf(state.evidenceId);
+      $('detail-tag').textContent = e.id;
+      $('evidence-detail').innerHTML =
+        '<div class="detail-title">' + esc(e.title) + '</div>' +
+        '<div class="detail-meta"><span class="acc">' + esc(e.id) + '</span><span>' + esc(e.type) + '</span></div>' +
+        '<p class="detail-found"><strong>Found at</strong> ' + esc(e.foundAt) + '</p>' +
+        '<p class="detail-desc">' + esc(e.description) + '</p>' +
+        '<div class="chip-row"><span class="mini-label">Connected suspects</span>' +
+        e.links.map((id) => '<span class="chip chip-red">' + esc(suspectOf(id).name) + '</span>').join('') +
+        '</div>';
+    }
+
+    /* ── Suspects ───────────────────────────────────────────── */
+    function renderSuspects() {
+      $('suspect-list').innerHTML = SUSPECTS.map((s) => {
+        const n = tieCountFor(s.id);
+        return '<div class="suspect">' +
+          '<span class="monogram" aria-hidden="true">' + esc(s.monogram) + '</span>' +
+          '<span class="suspect-name">' + esc(s.name) + '</span>' +
+          '<span class="suspect-links">' + n + (n === 1 ? ' string' : ' strings') + '</span>' +
+          '<span class="suspect-role">' + esc(s.role) + '</span>' +
+          '<span class="suspect-alibi">' + esc(s.alibi) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* ── Timeline ───────────────────────────────────────────── */
+    function renderTimeline() {
+      $('timeline').innerHTML = TIMELINE.map((t) => {
+        const hit = t.evidenceId === state.evidenceId;
+        return '<li' + (hit ? ' class="hit" aria-current="true"' : '') + '>' +
+          '<span class="t-time">' + esc(t.time) + '</span>' +
+          '<span class="t-text">' + esc(t.text) + (hit ? ' <span class="mono">· ' + esc(t.evidenceId) + '</span>' : '') + '</span>' +
+        '</li>';
+      }).join('');
+    }
+
+    /* ── Typewriter report ──────────────────────────────────── */
+    function stopTyping() {
+      if (state.typing !== null) {
+        clearInterval(state.typing);
+        state.typing = null;
+      }
+    }
+
+    function fileReport() {
+      const text = $('report-input').value.trim();
+      if (!text) {
+        $('report-status').textContent = 'The draft is empty.';
+        return;
+      }
+      stopTyping();
+      const paper = $('report-paper');
+      const stamp = $('report-stamp');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      paper.textContent = '';
+      stamp.hidden = true;
+      $('report-file').disabled = true;
+      $('report-status').textContent = 'Typing the report…';
+
+      function finish() {
+        stopTyping();
+        $('report-file').disabled = false;
+        stamp.textContent = 'FILED ' + stampText(new Date());
+        stamp.hidden = false;
+        $('report-status').textContent = 'Filed at ' + stampText(new Date()) + '.';
+      }
+
+      if (reduced) {
+        paper.textContent = text;
+        finish();
+        return;
+      }
+      let i = 0;
+      state.typing = setInterval(() => {
+        i += 1;
+        paper.textContent = text.slice(0, i);
+        if (i >= text.length) finish();
+      }, 14);
+    }
+
+    /* ── Witness transcripts ───────────────────────────────── */
+    function markPhrase(text, phrase) {
+      const i = text.indexOf(phrase);
+      if (i === -1) return esc(text);
+      return esc(text.slice(0, i)) + '<mark>' + esc(phrase) + '</mark>' + esc(text.slice(i + phrase.length));
+    }
+
+    function renderWitnesses() {
+      $('witness-select').innerHTML = WITNESSES.map((w) =>
+        '<option value="' + w.id + '"' + (w.id === state.witnessId ? ' selected' : '') + '>' + esc(w.name) + ' · ' + esc(w.role) + '</option>'
+      ).join('');
+      const w = WITNESSES.find((x) => x.id === state.witnessId) || WITNESSES[0];
+      $('transcript').innerHTML = '“' + markPhrase(w.statement, w.key) + '”';
+      $('transcript-meta').textContent = 'Statement of ' + w.name + ' · ' + w.role + ' · taken at the pier';
+    }
+
+    /* ── Case notes ────────────────────────────────────────── */
+    function renderNotesCount() {
+      const value = $('case-notes').value;
+      const lines = value.length === 0 ? 0 : value.split('\n').length;
+      $('notes-count').textContent = lines + (lines === 1 ? ' line' : ' lines');
+    }
+
+    /* ── Accusation ────────────────────────────────────────── */
+    function renderAccused() {
+      const stamp = $('case-stamp');
+      if (state.accused) {
+        const s = suspectOf(state.accused);
+        stamp.textContent = 'ACCUSED';
+        stamp.classList.add('stamp-accused');
+        $('verdict').innerHTML = 'The board accuses <strong>' + esc(s.name) + '</strong> - ' + esc(s.role) + '. Case 47-B goes to the district attorney.';
+      } else {
+        stamp.textContent = 'OPEN';
+        stamp.classList.remove('stamp-accused');
+        $('verdict').textContent = 'No accusation entered.';
+      }
+    }
+
+    function renderAccuseSelect() {
+      $('accuse-select').innerHTML = SUSPECTS.map((s) =>
+        '<option value="' + s.id + '">' + esc(s.name) + ' · ' + esc(s.role) + '</option>'
+      ).join('');
+    }
+
+    /* ── Wiring ────────────────────────────────────────────── */
+    $('string-toggle').addEventListener('click', () => {
+      state.stringMode = !state.stringMode;
+      state.pendingPin = null;
+      const btn = $('string-toggle');
+      btn.setAttribute('aria-pressed', String(state.stringMode));
+      btn.textContent = 'String mode: ' + (state.stringMode ? 'On' : 'Off');
+      $('string-hint').textContent = state.stringMode
+        ? 'On: click two pins to tie a string between them. The same pin twice cancels.'
+        : 'Off: a pin opens its dossier. On: click two pins to tie a string between them.';
+      $('board-hint').textContent = state.stringMode ? 'Click two pins to tie a string' : 'Click a pin to open its dossier';
+      renderPins();
+    });
+
+    $('string-clear').addEventListener('click', () => {
+      state.strings = [];
+      state.pendingPin = null;
+      renderPins();
+      renderStrings();
+      renderSuspects();
+    });
+
+    $('report-file').addEventListener('click', fileReport);
+
+    $('witness-select').addEventListener('change', (ev) => {
+      state.witnessId = ev.target.value;
+      renderWitnesses();
+    });
+
+    $('case-notes').addEventListener('input', renderNotesCount);
+
+    $('accuse-open').addEventListener('click', () => {
+      const id = $('accuse-select').value;
+      const s = suspectOf(id);
+      $('accuse-dialog-body').textContent = 'Accuse ' + s.name + ' (' + s.role + ')? The case stamp will read ACCUSED and the verdict will be entered on the board.';
+      $('accuse-dialog').showModal();
+    });
+
+    $('accuse-dialog').addEventListener('close', () => {
+      if ($('accuse-dialog').returnValue === 'confirm') {
+        state.accused = $('accuse-select').value;
+        renderAccused();
+      }
+    });
+
+    /* ── Boot ──────────────────────────────────────────────── */
+    renderPins();
+    renderStrings();
+    renderDetail();
+    renderSuspects();
+    renderTimeline();
+    renderWitnesses();
+    renderNotesCount();
+    renderAccuseSelect();
+    renderAccused();
+
+    const wallClock = $('wall-clock');
+    const tick = () => {
+      const now = new Date();
+      wallClock.textContent = clockText(now);
+      wallClock.setAttribute('datetime', now.toISOString());
+    };
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

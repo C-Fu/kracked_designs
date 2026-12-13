@@ -1563,6 +1563,39 @@
       "references": [],
       "order": 44,
       "status": "live"
+    },
+    {
+      "id": "noir_ui",
+      "folder": "noir_ui",
+      "title": "Case File 47-B: The Vanishing at Marlowe Pier",
+      "subtitle": "Detective case board: a corkboard evidence wall with pinned notes and red string, suspect dossiers, a case timeline, a typewriter report, witness transcripts and an accusation panel in smoky black-brown.",
+      "density": "consumer",
+      "tags": [
+        "noir",
+        "detective",
+        "case-file",
+        "investigation",
+        "dark"
+      ],
+      "palette": [
+        "#0D0C0A",
+        "#D9A441",
+        "#B3382E",
+        "#ECE4D4"
+      ],
+      "prompt": "Generate a detective case-file board as one self-contained HTML page: a corkboard evidence wall with pinned notes and red string, an evidence dossier panel, a suspect list with alibis, a case timeline, a typewriter report that types as you file it, witness transcripts, an editable notes pad and an accusation panel with a confirm dialog, on smoky black-brown with desk-lamp amber and case-red accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Case File 47-B",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 45,
+      "status": "live"
     }
   ]
 }
