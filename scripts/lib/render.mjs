@@ -303,7 +303,7 @@ ${inlineScript(READER_CORE_JS)}`
 <!-- ${GENERATED_MARK} from mockups.json. Edit the manifest, not this file. -->
 <style>
 *{box-sizing:border-box}
-html{color-scheme:dark;scrollbar-color:color-mix(in srgb,var(--kd-border) 62%,transparent) var(--kd-background)}
+html{color-scheme:dark;scrollbar-color:color-mix(in srgb,var(--kd-border) 62%,transparent) var(--kd-background);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--kd-background);color:var(--kd-text);font-family:var(--kd-font-sans);line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;color:inherit}
@@ -456,7 +456,7 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
   .legend{position:sticky;top:128px;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--kd-border) 62%,transparent) transparent}
 }
 @media (max-width:1059.98px){
-  .legend-list{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:8px;scrollbar-width:thin}
+  .legend-list{flex-direction:row;flex-wrap:wrap;overflow-x:visible;gap:6px;padding-bottom:8px}
   .filter-tag{flex:0 0 auto;grid-template-columns:auto auto;gap:6px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--kd-border) 62%,transparent);border-radius:999px;white-space:nowrap}
   .tag-meter{display:none}
   .legend-note{margin:6px 0 8px}
