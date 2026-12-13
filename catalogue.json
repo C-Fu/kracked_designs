@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 38,
-    "live": 38,
+    "entries": 40,
+    "live": 40,
     "seeds": 0,
-    "pages": 42,
-    "componentCount": 401
+    "pages": 44,
+    "componentCount": 421
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1470,6 +1470,80 @@
           "default": true,
           "url": "art_deco_ui/index.html",
           "previewUrl": "index.html#/art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "observatory_ui",
+      "folder": "observatory_ui",
+      "title": "Meridian Hill Observatory",
+      "subtitle": "Night-sky telescope control: a clickable star chart, slew and tracking, filter wheel, exposure queue, sensor telemetry, moon phase and an observation log on a midnight-blue instrument surface.",
+      "density": "enterprise",
+      "tags": [
+        "astronomy",
+        "observatory",
+        "telescope",
+        "instrument",
+        "dark"
+      ],
+      "palette": [
+        "#050810",
+        "#FFB454",
+        "#7DD3FC",
+        "#E8EEF7"
+      ],
+      "prompt": "Generate an observatory control room as one self-contained HTML page: a clickable sky chart with constellation lines, a telescope slew and tracking panel, a filter wheel, an exposure planner with a live queue, sensor telemetry gauges, a moon-phase readout, an observation log and an almanac, on a midnight-blue instrument surface with amber and star-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "observatory_ui/index.html",
+      "previewUrl": "index.html#/observatory_ui/index.html",
+      "readme": "observatory_ui/README.md",
+      "themePage": "observatory_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Observatory Control",
+          "variant": "default",
+          "default": true,
+          "url": "observatory_ui/index.html",
+          "previewUrl": "index.html#/observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "chess_ui",
+      "folder": "chess_ui",
+      "title": "Rook & Pawn Chess Club",
+      "subtitle": "Club tournament board: a playable board with legal-move highlights, algebraic move list, dual clocks, player cards, opening book and pairings on warm ivory paper.",
+      "density": "consumer",
+      "tags": [
+        "chess",
+        "tournament",
+        "board-game",
+        "club",
+        "light"
+      ],
+      "palette": [
+        "#F3EDE1",
+        "#1F4D3A",
+        "#8A5A00",
+        "#201A12"
+      ],
+      "prompt": "Generate a chess club tournament board as one self-contained HTML page: a playable board with legal-move highlights and captured-piece trays, a move list in algebraic notation, dual chess clocks, player cards, an opening book, a pairings table and a club notice board, on warm ivory paper with deep-green and brass accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "chess_ui/index.html",
+      "previewUrl": "index.html#/chess_ui/index.html",
+      "readme": "chess_ui/README.md",
+      "themePage": "chess_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tournament Board",
+          "variant": "default",
+          "default": true,
+          "url": "chess_ui/index.html",
+          "previewUrl": "index.html#/chess_ui/index.html"
         }
       ]
     }

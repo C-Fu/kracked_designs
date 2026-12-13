@@ -205,7 +205,7 @@ html::after {
 <p class="subtitle">Every live theme as one card, in catalogue order: ten tokens, palette, effect signature, type stack, radius and density.</p>
 </header>
 <section class="atlas" aria-labelledby="atlas-heading">
-<div class="atlas-head"><span class="atlas-count">38 themes · 10 tokens each</span></div>
+<div class="atlas-head"><span class="atlas-count">40 themes · 10 tokens each</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
 <p class="atlas-intro">Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
@@ -2410,6 +2410,122 @@ html::after {
     },
     &quot;fontMono&quot;: {
       &quot;$value&quot;: &quot;Marcellus, Georgia, serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="observatory_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">Meridian Hill Observatory</h2><span class="atlas-badge">enterprise</span><code class="atlas-slug">observatory_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#050810" title="#050810"></span><span style="--c:#FFB454" title="#FFB454"></span><span style="--c:#7DD3FC" title="#7DD3FC"></span><span style="--c:#E8EEF7" title="#E8EEF7"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#050810;--chip-ink:#e8eef7"><dt>Background</dt><dd><code>#050810</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#0d1420;--chip-ink:#e8eef7"><dt>Surface</dt><dd><code>#0d1420</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#5c7595;--chip-ink:#050810"><dt>Border</dt><dd><code>#5c7595</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#e8eef7;--chip-ink:#050810"><dt>Text</dt><dd><code>#e8eef7</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#93a4bb;--chip-ink:#050810"><dt>Text muted</dt><dd><code>#93a4bb</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#ffb454;--chip-ink:#050810"><dt>Accent</dt><dd><code>#ffb454</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#7dd3fc;--chip-ink:#050810"><dt>Accent alt</dt><dd><code>#7dd3fc</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>2px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif">&quot;Space Grotesk&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;IBM Plex Mono&quot;, Consolas, monospace">&quot;IBM Plex Mono&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">17.17:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">15.82:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">7.88:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.27:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">11.36:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">11.36:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">4.23:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">12.01:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif</code></dd><dt>Radius</dt><dd><code>2px</code></dd><dt>Effects</dt><dd>Signature: CRT · active: CRT, Grain, Motion</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for Meridian Hill Observatory" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for Meridian Hill Observatory" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #050810;
+  --kd-surface: #0d1420;
+  --kd-border: #5c7595;
+  --kd-text: #e8eef7;
+  --kd-text-muted: #93a4bb;
+  --kd-accent: #ffb454;
+  --kd-accent-alt: #7dd3fc;
+  --kd-radius: 2px;
+  --kd-font-sans: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
+  --kd-font-mono: &quot;IBM Plex Mono&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#050810&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#0d1420&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#5c7595&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#e8eef7&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#93a4bb&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#ffb454&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#7dd3fc&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;2px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Space Grotesk\&quot;, \&quot;Segoe UI\&quot;, sans-serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;IBM Plex Mono\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="chess_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">Rook &amp; Pawn Chess Club</h2><span class="atlas-badge">consumer</span><code class="atlas-slug">chess_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#F3EDE1" title="#F3EDE1"></span><span style="--c:#1F4D3A" title="#1F4D3A"></span><span style="--c:#8A5A00" title="#8A5A00"></span><span style="--c:#201A12" title="#201A12"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#f3ede1;--chip-ink:#201a12"><dt>Background</dt><dd><code>#f3ede1</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#fbf8f0;--chip-ink:#201a12"><dt>Surface</dt><dd><code>#fbf8f0</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#6b5d48;--chip-ink:#f3ede1"><dt>Border</dt><dd><code>#6b5d48</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#201a12;--chip-ink:#f3ede1"><dt>Text</dt><dd><code>#201a12</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#574c3c;--chip-ink:#f3ede1"><dt>Text muted</dt><dd><code>#574c3c</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#1f4d3a;--chip-ink:#f3ede1"><dt>Accent</dt><dd><code>#1f4d3a</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#8a5a00;--chip-ink:#f3ede1"><dt>Accent alt</dt><dd><code>#8a5a00</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>0</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Libre Baskerville&quot;, Georgia, serif">&quot;Libre Baskerville&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;IBM Plex Mono&quot;, Consolas, monospace">&quot;IBM Plex Mono&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">14.79:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">16.25:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">7.19:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.90:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">8.26:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">8.26:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">5.48:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">5.08:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Libre Baskerville&quot;, Georgia, serif</code></dd><dt>Radius</dt><dd><code>0</code></dd><dt>Effects</dt><dd>Signature: Grain · active: Box, Grain</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for Rook &amp; Pawn Chess Club" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for Rook &amp; Pawn Chess Club" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #f3ede1;
+  --kd-surface: #fbf8f0;
+  --kd-border: #6b5d48;
+  --kd-text: #201a12;
+  --kd-text-muted: #574c3c;
+  --kd-accent: #1f4d3a;
+  --kd-accent-alt: #8a5a00;
+  --kd-radius: 0;
+  --kd-font-sans: &quot;Libre Baskerville&quot;, Georgia, serif;
+  --kd-font-mono: &quot;IBM Plex Mono&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#f3ede1&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#fbf8f0&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#6b5d48&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#201a12&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#574c3c&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#1f4d3a&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#8a5a00&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;0&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Libre Baskerville\&quot;, Georgia, serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;IBM Plex Mono\&quot;, Consolas, monospace&quot;,
       &quot;$type&quot;: &quot;fontFamily&quot;
     }
   }

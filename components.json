@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 38,
-    "components": 401,
-    "readmeEntries": 391,
-    "htmlHooks": 178,
-    "matched": 168,
+    "themes": 40,
+    "components": 421,
+    "readmeEntries": 411,
+    "htmlHooks": 198,
+    "matched": 188,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -313,6 +313,22 @@
         "readmeEntries": 9,
         "htmlHooks": 9,
         "matched": 9,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "observatory_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "chess_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
         "readmeOnly": 0,
         "htmlOnly": 0,
         "ambiguous": 0
@@ -8248,6 +8264,446 @@
         {
           "kind": "html",
           "file": "art_deco_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-01",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // OBSERVATORY_HEADER"
+      },
+      "name": "Observatory header",
+      "description": "The station name and instrument line, a ticking local-sidereal clock (`HH:MM:SS`, `role=\"timer\"`), cloud-cover and dome-state chips, and a dome open/close toggle carrying `aria-pressed`.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-02",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // SKY_CHART"
+      },
+      "name": "Sky chart",
+      "description": "An inline SVG chart with grid, constellation polylines, dim background stars, compass ticks and six named target stars. Each star is a keyboard-focusable `role=\"button\"` group: click or Enter/Space selects it, rings it and repoints the telescope.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-03",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // TELESCOPE_CONTROL"
+      },
+      "name": "Telescope control",
+      "description": "Alt/Az readouts, a four-way N/S/E/W slew pad that changes the pointing, a tracking toggle (`aria-pressed`, with a written tag) that drifts azimuth with sidereal time, a focus range slider with a live output, and a Park button that resets pointing, tracking and focus to the home position.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-04",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // FILTER_WHEEL"
+      },
+      "name": "Filter wheel",
+      "description": "Six single-select filter buttons (U, B, V, R, H-alpha, OIII) in a labelled group; the mounted filter is written below and is recorded on every exposure frame.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-05",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // EXPOSURE_PLANNER"
+      },
+      "name": "Exposure planner",
+      "description": "Exposure seconds, frame count and binning inputs with a computed total-integration readout, a Start/Abort queue, a progress bar and a per-frame queue list; each completed frame appends a row to the observation log.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-06",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TARGET_CARD"
+      },
+      "name": "Target card",
+      "description": "The selected object's name, designation, RA/Dec, magnitude, altitude and rise/set, plus a \"Queue target\" button that retargets the exposure planner.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-07",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // INSTRUMENT_TELEMETRY"
+      },
+      "name": "Instrument telemetry",
+      "description": "Four SVG needle gauges (sensor temperature, humidity, wind, seeing) that drift within the operating band, each with a numeric value and a written Safe/Caution state; meaning is never colour-only.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-08",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // OBSERVATION_LOG"
+      },
+      "name": "Observation log",
+      "description": "A table of completed frames (frame number, target, filter, exposure, status) fed by the planner, with an honest empty state before the first frame.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-09",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // MOON_PHASE"
+      },
+      "name": "Moon phase",
+      "description": "An inline SVG moon disc with illumination percentage, phase name, moonrise/moonset and the next new/full dates.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "observatory_ui#CMP-10",
+      "folder": "observatory_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // ALMANAC"
+      },
+      "name": "Almanac",
+      "description": "A twilight band bar, sunset/sunrise and civil, nautical and astronomical twilight times, plus tonight's dark window computed in the page from the fixed local values.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "observatory_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "observatory_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-01",
+      "folder": "chess_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // CLUB_HEADER"
+      },
+      "name": "Club header",
+      "description": "An inline SVG crest, the tournament name, round number and a live turn chip that flips between \"White to move\" and \"Black to move\".",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-02",
+      "folder": "chess_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // BOARD"
+      },
+      "name": "Board",
+      "description": "An 8x8 grid of labelled square buttons from the standard opening position using Unicode piece glyphs. Selecting a piece highlights its pseudo-legal targets (pawn, knight, bishop, rook, queen and king movement, no check detection); clicking a target moves the piece, flips the turn and records the move. A \"Reset board\" button restores the position, clocks, trays and move list.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-03",
+      "folder": "chess_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // MOVE_LIST"
+      },
+      "name": "Move list",
+      "description": "Algebraic notation in two columns (white/black) appended by the board, numbered by move, with the latest ply highlighted and saved annotations shown beneath the move.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-04",
+      "folder": "chess_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CLOCKS"
+      },
+      "name": "Clocks",
+      "description": "Dual 5-minute countdown clocks with a start/pause control (`aria-pressed`); only the side to move runs, and a written low-time tag appears under 30 seconds.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-05",
+      "folder": "chess_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // PLAYER_CARDS"
+      },
+      "name": "Player cards",
+      "description": "Two cards with name, federation, FIDE rating, piece-colour badge, active-player marking and the captured-piece count kept in sync with the trays.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-06",
+      "folder": "chess_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // OPENING_BOOK"
+      },
+      "name": "Opening book",
+      "description": "Four named openings with ECO codes as single-select buttons; selecting one shows its move line and a one-line idea.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-07",
+      "folder": "chess_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PAIRINGS_TABLE"
+      },
+      "name": "Pairings table",
+      "description": "Round-4 pairings with board numbers, players and results, plus a standings list with points.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-08",
+      "folder": "chess_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // CAPTURED_PIECES"
+      },
+      "name": "Captured pieces",
+      "description": "Two glyph trays (captured by White, captured by Black) fed by board captures, each with a count and an honest empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-09",
+      "folder": "chess_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // NOTATION_PAD"
+      },
+      "name": "Notation pad",
+      "description": "A text field plus save/clear controls that writes the annotation into the last move's move-list row, with a polite status message.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "chess_ui#CMP-10",
+      "folder": "chess_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // CLUB_NOTICE"
+      },
+      "name": "Club notice board",
+      "description": "Upcoming club nights and a sign-up toggle (`aria-pressed`) whose label and status change when pressed.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "chess_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "chess_ui/index.html"
         }
       ]
     }
