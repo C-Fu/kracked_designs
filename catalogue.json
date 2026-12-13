@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 42,
-    "live": 42,
+    "entries": 44,
+    "live": 44,
     "seeds": 0,
-    "pages": 46,
-    "componentCount": 441
+    "pages": 48,
+    "componentCount": 461
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1618,6 +1618,80 @@
           "default": true,
           "url": "railway_ui/index.html",
           "previewUrl": "index.html#/railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "aquarium_ui",
+      "folder": "aquarium_ui",
+      "title": "Tidal Room Aquarium",
+      "subtitle": "Aquarium husbandry: a tank selector, livestock grid, water-chemistry gauges with safe bands, feeding schedule and countdown, maintenance log, plant list and alerts on deep-reef teal.",
+      "density": "consumer",
+      "tags": [
+        "aquarium",
+        "marine",
+        "husbandry",
+        "app",
+        "dark"
+      ],
+      "palette": [
+        "#04121A",
+        "#FFB454",
+        "#7CE8D5",
+        "#E6F7F5"
+      ],
+      "prompt": "Generate an aquarium husbandry app as one self-contained HTML page: a tank selector, a livestock grid with species cards, water-chemistry gauges with safe bands, a feeding schedule with a countdown timer, a maintenance log, a plant list and an alert panel, on deep-reef teal with fish-orange and aqua accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "aquarium_ui/index.html",
+      "previewUrl": "index.html#/aquarium_ui/index.html",
+      "readme": "aquarium_ui/README.md",
+      "themePage": "aquarium_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tank Room",
+          "variant": "default",
+          "default": true,
+          "url": "aquarium_ui/index.html",
+          "previewUrl": "index.html#/aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "museum_ui",
+      "folder": "museum_ui",
+      "title": "Harrow Museum of Natural History",
+      "subtitle": "Museum visitor experience: a clickable floor map, exhibit grid with hall filters, exhibit detail, audio guide, ticket counter, highlights tour, visitor info and collection search on gallery cream.",
+      "density": "consumer",
+      "tags": [
+        "museum",
+        "natural-history",
+        "gallery",
+        "institution",
+        "light"
+      ],
+      "palette": [
+        "#F2EDE2",
+        "#8C3B2E",
+        "#2F5D50",
+        "#221D15"
+      ],
+      "prompt": "Generate a natural history museum page as one self-contained HTML page: a clickable gallery floor map, an exhibit grid with hall filters, an exhibit detail panel, an audio-guide player with a track list, a ticket counter, a highlights tour, visitor information and a collection search, on gallery cream with terracotta and museum-green accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "museum_ui/index.html",
+      "previewUrl": "index.html#/museum_ui/index.html",
+      "readme": "museum_ui/README.md",
+      "themePage": "museum_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Gallery Floor",
+          "variant": "default",
+          "default": true,
+          "url": "museum_ui/index.html",
+          "previewUrl": "index.html#/museum_ui/index.html"
         }
       ]
     }

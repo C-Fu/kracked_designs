@@ -205,7 +205,7 @@ html::after {
 <p class="subtitle">Every live theme as one card, in catalogue order: ten tokens, palette, effect signature, type stack, radius and density.</p>
 </header>
 <section class="atlas" aria-labelledby="atlas-heading">
-<div class="atlas-head"><span class="atlas-count">42 themes · 10 tokens each</span></div>
+<div class="atlas-head"><span class="atlas-count">44 themes · 10 tokens each</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
 <p class="atlas-intro">Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
@@ -2642,6 +2642,122 @@ html::after {
     },
     &quot;fontMono&quot;: {
       &quot;$value&quot;: &quot;\&quot;JetBrains Mono\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="aquarium_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">Tidal Room Aquarium</h2><span class="atlas-badge">consumer</span><code class="atlas-slug">aquarium_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#04121A" title="#04121A"></span><span style="--c:#FFB454" title="#FFB454"></span><span style="--c:#7CE8D5" title="#7CE8D5"></span><span style="--c:#E6F7F5" title="#E6F7F5"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#04121a;--chip-ink:#e6f7f5"><dt>Background</dt><dd><code>#04121a</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#0a2230;--chip-ink:#e6f7f5"><dt>Surface</dt><dd><code>#0a2230</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#3f7d92;--chip-ink:#e6f7f5"><dt>Border</dt><dd><code>#3f7d92</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#e6f7f5;--chip-ink:#04121a"><dt>Text</dt><dd><code>#e6f7f5</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#8fb8b5;--chip-ink:#04121a"><dt>Text muted</dt><dd><code>#8fb8b5</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#ffb454;--chip-ink:#04121a"><dt>Accent</dt><dd><code>#ffb454</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#7ce8d5;--chip-ink:#04121a"><dt>Accent alt</dt><dd><code>#7ce8d5</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>12px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Nunito Sans&quot;, system-ui, sans-serif">&quot;Nunito Sans&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;IBM Plex Mono&quot;, Consolas, monospace">&quot;IBM Plex Mono&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">17.16:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">14.78:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">8.76:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.55:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">10.76:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">10.76:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">4.12:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">12.98:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Nunito Sans&quot;, system-ui, sans-serif</code></dd><dt>Radius</dt><dd><code>12px</code></dd><dt>Effects</dt><dd>Signature: CRT · active: CRT, Grain, Motion</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for Tidal Room Aquarium" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for Tidal Room Aquarium" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #04121a;
+  --kd-surface: #0a2230;
+  --kd-border: #3f7d92;
+  --kd-text: #e6f7f5;
+  --kd-text-muted: #8fb8b5;
+  --kd-accent: #ffb454;
+  --kd-accent-alt: #7ce8d5;
+  --kd-radius: 12px;
+  --kd-font-sans: &quot;Nunito Sans&quot;, system-ui, sans-serif;
+  --kd-font-mono: &quot;IBM Plex Mono&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#04121a&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#0a2230&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#3f7d92&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#e6f7f5&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#8fb8b5&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#ffb454&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#7ce8d5&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;12px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Nunito Sans\&quot;, system-ui, sans-serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;IBM Plex Mono\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="museum_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">Harrow Museum of Natural History</h2><span class="atlas-badge">consumer</span><code class="atlas-slug">museum_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#F2EDE2" title="#F2EDE2"></span><span style="--c:#8C3B2E" title="#8C3B2E"></span><span style="--c:#2F5D50" title="#2F5D50"></span><span style="--c:#221D15" title="#221D15"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#f2ede2;--chip-ink:#221d15"><dt>Background</dt><dd><code>#f2ede2</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#fcfaf3;--chip-ink:#221d15"><dt>Surface</dt><dd><code>#fcfaf3</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#6e6350;--chip-ink:#f2ede2"><dt>Border</dt><dd><code>#6e6350</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#221d15;--chip-ink:#f2ede2"><dt>Text</dt><dd><code>#221d15</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#574e40;--chip-ink:#f2ede2"><dt>Text muted</dt><dd><code>#574e40</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#8c3b2e;--chip-ink:#f2ede2"><dt>Accent</dt><dd><code>#8c3b2e</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#2f5d50;--chip-ink:#f2ede2"><dt>Accent alt</dt><dd><code>#2f5d50</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>4px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="Georgia, &quot;Palatino Linotype&quot;, serif">Georgia</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;Courier Prime&quot;, Consolas, monospace">&quot;Courier Prime&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">14.34:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">16.03:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">7.00:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.83:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">6.47:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">6.47:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">5.05:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">6.42:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>Georgia, &quot;Palatino Linotype&quot;, serif</code></dd><dt>Radius</dt><dd><code>4px</code></dd><dt>Effects</dt><dd>Signature: Grain · active: Grain</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for Harrow Museum of Natural History" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for Harrow Museum of Natural History" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #f2ede2;
+  --kd-surface: #fcfaf3;
+  --kd-border: #6e6350;
+  --kd-text: #221d15;
+  --kd-text-muted: #574e40;
+  --kd-accent: #8c3b2e;
+  --kd-accent-alt: #2f5d50;
+  --kd-radius: 4px;
+  --kd-font-sans: Georgia, &quot;Palatino Linotype&quot;, serif;
+  --kd-font-mono: &quot;Courier Prime&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#f2ede2&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#fcfaf3&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#6e6350&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#221d15&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#574e40&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#8c3b2e&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#2f5d50&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;4px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;Georgia, \&quot;Palatino Linotype\&quot;, serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Courier Prime\&quot;, Consolas, monospace&quot;,
       &quot;$type&quot;: &quot;fontFamily&quot;
     }
   }

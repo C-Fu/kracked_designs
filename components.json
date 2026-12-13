@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 42,
-    "components": 441,
-    "readmeEntries": 431,
-    "htmlHooks": 218,
-    "matched": 208,
+    "themes": 44,
+    "components": 461,
+    "readmeEntries": 451,
+    "htmlHooks": 238,
+    "matched": 228,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -342,6 +342,22 @@
         "ambiguous": 0
       },
       "railway_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "aquarium_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "museum_ui": {
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
@@ -9160,6 +9176,446 @@
         {
           "kind": "html",
           "file": "railway_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-01",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // TANK_HEADER"
+      },
+      "name": "Tank header",
+      "description": "The brand mark and name, the current tank chip, a temperature chip and a tank-health chip whose tone (stable, watch, care) is derived from the chemistry alerts.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-02",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // TANK_SELECTOR"
+      },
+      "name": "Tank selector",
+      "description": "Three tank cards (Reef 120L, Planted 60L, Quarantine 20L) as `aria-pressed` buttons; switching tank re-renders the header, livestock, chemistry, feeds, timer labels, species selection, maintenance, plants and alerts from that tank's inline data.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-03",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // LIVESTOCK_GRID"
+      },
+      "name": "Livestock grid",
+      "description": "Animal cards with species name, a count and a care dot with its written care level; clicking a card selects it and fills the species card.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-04",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // WATER_CHEMISTRY"
+      },
+      "name": "Water chemistry",
+      "description": "Six gauges - pH, ammonia, nitrite, nitrate, salinity and temperature - each a `role=\"meter\"` track with a shaded safe band, a reading marker, the numeric value and an OK or Watch state, with a count of parameters out of band.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-05",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // FEEDING_SCHEDULE"
+      },
+      "name": "Feeding schedule",
+      "description": "Today's feeds with real checkboxes, a fed/total progress ring that updates on each check, and an all-fed message when every feed is done.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-06",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // FEEDING_TIMER"
+      },
+      "name": "Feeding timer",
+      "description": "A countdown to the next feed with start, pause, reset and a feed-now action; at zero the display turns to \"Due now\" and the feed-now button marks the next feed done and resets the timer.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-07",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // SPECIES_CARD"
+      },
+      "name": "Species card",
+      "description": "The selected species' latin name, origin, size, diet, temperament and care level plus a keeper note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-08",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // MAINTENANCE_LOG"
+      },
+      "name": "Maintenance log",
+      "description": "Dated entries with type and note, a per-entry delete, a clear-log action, an empty state when cleared, and a form (date, type, note) that appends a new entry.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-09",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // PLANT_LIST"
+      },
+      "name": "Plant list",
+      "description": "Plants with their light need and a growth note, per tank.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "aquarium_ui#CMP-10",
+      "folder": "aquarium_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // ALERT_PANEL"
+      },
+      "name": "Alert panel",
+      "description": "Parameter-derived warnings (for example nitrate above its safe band) with a severity word and a dismiss action; the list recomputes on every tank switch and shows an all-clear state when nothing is open.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "aquarium_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "aquarium_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-01",
+      "folder": "museum_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // MUSEUM_HEADER"
+      },
+      "name": "Museum header",
+      "description": "The wordmark and brand mark, today's opening hours and last entry, and a Tickets shortcut that scrolls to the ticket counter and focuses its date field.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-02",
+      "folder": "museum_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // FLOOR_MAP"
+      },
+      "name": "Floor map",
+      "description": "An inline SVG plan with four hall rooms as focusable `role=\"button\"` groups (Enter or Space activates); selecting a hall filters the exhibit grid and fills the room on the map.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-03",
+      "folder": "museum_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // EXHIBIT_GRID"
+      },
+      "name": "Exhibit grid",
+      "description": "Twelve exhibit cards with name, hall, era and accession, filtered by the active hall and the search query; clicking a card opens it in the detail panel and the audio guide.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-04",
+      "folder": "museum_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // EXHIBIT_DETAIL"
+      },
+      "name": "Exhibit detail",
+      "description": "The selected exhibit's title, hall, era, accession, a small inline SVG specimen plate, the interpretive label text and its provenance.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-05",
+      "folder": "museum_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // AUDIO_GUIDE"
+      },
+      "name": "Audio guide",
+      "description": "A simulated player: the current track's title, play/pause, a progress bar driven by a one-second timer with a time readout, a transcript excerpt and a numbered track list; switching exhibits switches tracks. No real audio is played.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-06",
+      "folder": "museum_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TICKET_COUNTER"
+      },
+      "name": "Ticket counter",
+      "description": "A visit date, adult/child/student steppers with limits, a live total and Book tickets producing a stamped confirmation with a reference, party summary and date.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-07",
+      "folder": "museum_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // HALL_FILTER"
+      },
+      "name": "Hall filter",
+      "description": "All-halls plus four hall chips with counts, `aria-pressed`, kept in sync with the floor map in both directions.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-08",
+      "folder": "museum_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // HIGHLIGHTS_TOUR"
+      },
+      "name": "Highlights tour",
+      "description": "An ordered five-stop tour with previous/next, progress text, stop dots and a note per stop; each stop jumps the detail panel, audio track and map to its exhibit.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-09",
+      "folder": "museum_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // VISITOR_INFO"
+      },
+      "name": "Visitor information",
+      "description": "A definition list of accessibility, cafe, shop and cloakroom notes.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "museum_ui#CMP-10",
+      "folder": "museum_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // COLLECTION_SEARCH"
+      },
+      "name": "Collection search",
+      "description": "A search field matching exhibit name, era or hall, a polite `aria-live` result count and a no-results state; results are clickable and open the exhibit.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "museum_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "museum_ui/index.html"
         }
       ]
     }
