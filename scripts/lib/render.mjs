@@ -317,7 +317,7 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .sheet{max-width:1320px;margin:0 auto;padding:0 24px}
 #grid,#upcoming{scroll-margin-top:120px}
 /* Masthead */
-.masthead{padding:36px 0 22px}
+.masthead{padding-top:36px;padding-bottom:22px}
 .masthead-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px}
 .brand{margin:0;font-size:clamp(26px,3.8vw,48px);line-height:1;font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-wrap:balance}
 .brand-mark{color:var(--kd-accent)}
@@ -469,7 +469,7 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 }
 @media (max-width:640px){
   .sheet{padding:0 16px}
-  .masthead{padding:26px 0 18px}
+  .masthead{padding-top:26px;padding-bottom:18px}
   .masthead-main{display:block;margin-top:14px}
   .index-nav{font-size:11px;gap:0 14px}
   .index-nav a{min-height:26px}
