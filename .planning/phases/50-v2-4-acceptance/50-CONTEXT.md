@@ -22,7 +22,7 @@ The v2.4 milestone is accepted: the full gate is green and exactly one attribute
 - Every changed hash in the fixture diff must match a table row; an unattributable hash blocks acceptance and is never papered over by a second run.
 
 ### Acceptance Gate
-- The gate is `node scripts/catalog.mjs validate --strict` (0 errors, 0 warnings), `node scripts/catalog.mjs generate --check` (all 45 artifacts up to date, `atlas.html` included), and the full suite `node --test scripts/lib` green with exactly the two expected skips (the byte-baseline record test and the guarded host test).
+- The gate is `node scripts/catalog.mjs validate --strict` (0 errors, 0 warnings), `node scripts/catalog.mjs generate --check` (all 45 artifacts up to date, `atlas.html` included), and the full suite `node --test scripts/lib` green with exactly the three expected skips (the byte-baseline record test, the atlas contract record test added in Phase 49, and the host symlink guard).
 
 ### Record Run
 - Exactly one `KD_RECORD_BASELINE=1 node --test scripts/lib/byte-baseline.test.mjs` (PowerShell: `$env:KD_RECORD_BASELINE=1; node --test scripts/lib/byte-baseline.test.mjs`), followed by removing the env var and diffing the fixture against the table before committing.
@@ -63,7 +63,7 @@ The v2.4 milestone is accepted: the full gate is green and exactly one attribute
 ## Specific Ideas
 
 - The user chose to keep `atlas.html` out of the recorded baseline; the successor pin should say so explicitly.
-- The two expected skips are the baseline record test and the guarded host test - a third skip is a finding.
+- The two env/host-gated skips are joined by the atlas contract record test added in Phase 49 - three expected skips total; a fourth is a finding.
 
 </specifics>
 
