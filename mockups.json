@@ -1662,6 +1662,39 @@
       "references": [],
       "order": 47,
       "status": "live"
+    },
+    {
+      "id": "tabletop_ui",
+      "folder": "tabletop_ui",
+      "title": "The Cartographer's Table",
+      "subtitle": "Tabletop RPG game-master screen: a hex map with fog-of-war reveals, initiative tracker, dice tray, NPC cards, encounter builder, party HP panel, loot table, session log and rules reference on aged parchment.",
+      "density": "consumer",
+      "tags": [
+        "tabletop",
+        "rpg",
+        "game-master",
+        "fantasy",
+        "light"
+      ],
+      "palette": [
+        "#F0E6CF",
+        "#7A1F1F",
+        "#345C3A",
+        "#241A0E"
+      ],
+      "prompt": "Generate a tabletop RPG game-master screen as one self-contained HTML page: a hex map with fog-of-war reveals, an initiative tracker with rounds, a dice tray for d4 to d20, NPC cards, an encounter builder with a difficulty budget, a party panel with HP trackers, a loot table, a session log and a rules quick reference, on aged parchment with wax-seal red and forest-green accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Game Master Screen",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 48,
+      "status": "live"
     }
   ]
 }

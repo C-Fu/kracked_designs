@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cartographer's Table // Game Master Screen</title>
+  <meta name="description" content="A tabletop RPG game-master screen: a hex map with fog-of-war reveals, an initiative tracker with rounds, a dice tray for d4 to d20, NPC cards, an encounter builder with a difficulty budget, a party HP panel, a loot table, a session log and a rules quick reference, on aged parchment with wax-seal red and forest-green accents. All content is fictional and held in page memory." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            table: {
+              parchment: '#F0E6CF',
+              sheet: '#FAF3E2',
+              ink: '#241A0E',
+              sepia: '#5C4A2F',
+              rule: '#77613F',
+              wax: '#7A1F1F',
+              forest: '#345C3A',
+            },
+          },
+          fontFamily: {
+            book: ['Palatino Linotype', 'Georgia', 'serif'],
+            hand: ['Courier Prime', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #f0e6cf;
+      --kd-surface: #faf3e2;
+      --kd-border: #77613f;
+      --kd-text: #241a0e;
+      --kd-text-muted: #5c4a2f;
+      --kd-accent: #7a1f1f;
+      --kd-accent-alt: #345c3a;
+      --kd-radius: 6px;
+      --kd-font-sans: "Palatino Linotype", Georgia, serif;
+      --kd-font-mono: "Courier Prime", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --parchment-deep: #e6d9bc;
+      --parchment-well: #f3ebd8;
+      --rule-faint: rgba(119, 97, 63, 0.38);
+      --wax-soft: rgba(122, 31, 31, 0.1);
+      --forest-soft: rgba(52, 92, 58, 0.1);
+      --shadow: rgba(36, 26, 14, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 18% 0%, rgba(119, 97, 63, 0.12), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 100%, rgba(122, 31, 31, 0.08), transparent 65%),
+        repeating-linear-gradient(115deg, transparent 0 26px, rgba(119, 97, 63, 0.04) 26px 27px),
+        repeating-linear-gradient(25deg, transparent 0 31px, rgba(119, 97, 63, 0.035) 31px 32px);
+      background-attachment: fixed;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-surface); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 90;
+      padding: 8px 12px; background: var(--kd-accent); color: var(--kd-surface);
+      font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1360px; margin: 0 auto; padding: 16px 16px 48px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.02em; }
+    .mini-label {
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--kd-text-muted);
+    }
+    .muted { color: var(--kd-text-muted); }
+    .small { font-size: 12px; }
+
+    /* ── GM header ──────────────────────────────────────────────── */
+    .gm-head {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 0 2px 0 var(--parchment-deep), 0 10px 24px var(--shadow);
+      padding: 12px 16px; margin-bottom: 14px;
+      position: relative;
+    }
+    .gm-head::after {
+      content: ""; position: absolute; inset: 4px; border: 1px solid var(--rule-faint);
+      border-radius: 3px; pointer-events: none;
+    }
+    .campaign { display: flex; align-items: baseline; gap: 10px; }
+    .campaign h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1; }
+    .campaign .session-no { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-accent); letter-spacing: 0.08em; text-transform: uppercase; }
+    .gm-head-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .session-clock { font-family: var(--kd-font-mono); font-size: 16px; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+    .view-chip {
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 1px solid var(--kd-border); border-radius: 999px; padding: 3px 10px; color: var(--kd-text-muted);
+      background: var(--parchment-well);
+    }
+    .gm-note {
+      flex-basis: 100%; font-size: 13px; color: var(--kd-accent);
+      border-top: 1px dashed var(--rule-faint); padding-top: 6px;
+    }
+
+    /* ── Board grid ─────────────────────────────────────────────── */
+    .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .panel {
+      min-width: 0; display: flex; flex-direction: column;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 0 2px 0 var(--parchment-deep), 0 8px 18px var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+      padding: 8px 12px 7px; border-bottom: 1px solid var(--kd-border);
+      background: linear-gradient(180deg, var(--parchment-well), var(--kd-surface));
+    }
+    .panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+    .panel-head .mono { color: var(--kd-text-muted); font-size: 10px; margin-left: auto; }
+    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .span-12 { grid-column: 1 / -1; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    /* ── Controls ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 4px 10px; border: 1px solid var(--kd-border); border-radius: 3px;
+      background: var(--parchment-well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.04em;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled:hover { border-color: var(--kd-border); color: var(--kd-text); }
+    .btn-wax { border-color: var(--kd-accent); color: var(--kd-accent); background: var(--wax-soft); }
+    .btn-wax:hover { background: var(--kd-accent); color: var(--kd-surface); }
+    .btn-forest { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); background: var(--forest-soft); }
+    .btn-forest:hover { background: var(--kd-accent-alt); color: var(--kd-surface); }
+    .btn-quiet { background: transparent; }
+    .btn-small { padding: 2px 7px; font-size: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .field input, .field select {
+      width: 100%; padding: 5px 8px; border: 1px solid var(--kd-border); border-radius: 3px;
+      background: var(--parchment-well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 13px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .row > .field { flex: 1 1 110px; }
+
+    /* ── Hex map ───────────────────────────────────────────────── */
+    .hex-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .hex-svg { width: 100%; height: auto; background: var(--parchment-well); border: 1px solid var(--rule-faint); border-radius: 3px; }
+    .hex { cursor: pointer; }
+    .hex polygon { stroke: var(--kd-border); stroke-width: 1; transition: fill 140ms ease; }
+    .hex text { font-family: var(--kd-font-mono); font-size: 9px; fill: var(--kd-surface); pointer-events: none; text-anchor: middle; }
+    .hex .fog-glyph { fill: var(--parchment-well); font-size: 10px; opacity: 0.7; }
+    .hex.is-fogged polygon { fill: #3a3128; stroke-dasharray: 3 2; }
+    .hex.is-fogged:hover polygon { fill: #4a4034; }
+    .hex:focus-visible { outline: none; }
+    .hex:focus-visible polygon { stroke: var(--kd-accent); stroke-width: 3; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .legend-swatch { width: 10px; height: 10px; border: 1px solid var(--kd-border); border-radius: 2px; }
+
+    /* ── Initiative ────────────────────────────────────────────── */
+    .init-row {
+      display: grid; grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 6px; align-items: center;
+      border: 1px solid var(--rule-faint); border-radius: 3px;
+      background: var(--parchment-well); padding: 5px 8px;
+    }
+    .init-row.is-active { border-color: var(--kd-accent); background: var(--wax-soft); }
+    .init-val { font-family: var(--kd-font-mono); font-size: 14px; font-weight: 700; color: var(--kd-accent); text-align: center; }
+    .init-name { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+    .init-name .turn-chip {
+      font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--kd-accent); border: 1px solid var(--kd-accent); border-radius: 2px; padding: 0 4px; margin-left: 6px;
+    }
+    .init-actions { display: flex; gap: 4px; }
+
+    /* ── Dice tray ────────────────────────────────────────────── */
+    .dice-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    .die {
+      padding: 6px 2px; border: 1px solid var(--kd-border); border-radius: 4px;
+      background: var(--parchment-well); font-family: var(--kd-font-mono); font-size: 12px; text-align: center;
+    }
+    .die:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .roll-result {
+      display: flex; align-items: baseline; gap: 8px;
+      border: 1px dashed var(--rule-faint); border-radius: 4px; padding: 8px 10px;
+      font-family: var(--kd-font-mono); font-size: 20px; min-height: 44px;
+    }
+    .roll-result .roll-math { font-size: 11px; color: var(--kd-text-muted); margin-left: auto; }
+    .roll-result.rolling { animation: roll-shake 320ms ease-in-out; }
+    @keyframes roll-shake {
+      0% { transform: translateY(0); }
+      30% { transform: translateY(-3px) rotate(-1.5deg); }
+      60% { transform: translateY(2px) rotate(1.5deg); }
+      100% { transform: translateY(0); }
+    }
+    .roll-log { display: flex; flex-direction: column; gap: 2px; max-height: 110px; overflow: auto; }
+    .roll-log li { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-text-muted); border-bottom: 1px dotted var(--rule-faint); padding: 2px 0; }
+
+    /* ── NPC cards ────────────────────────────────────────────── */
+    .npc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .npc {
+      text-align: left; border: 1px solid var(--rule-faint); border-radius: 4px;
+      background: var(--parchment-well); padding: 7px 8px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .npc:hover { border-color: var(--kd-accent); }
+    .npc[aria-pressed="true"] { border-color: var(--kd-accent); background: var(--wax-soft); }
+    .npc-top { display: flex; align-items: center; gap: 7px; }
+    .npc-mono {
+      width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--kd-border); border-radius: 50%;
+      font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-accent);
+      background: var(--kd-surface);
+    }
+    .npc-name { font-size: 13px; font-weight: 700; line-height: 1.15; }
+    .npc-role { font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .npc-detail {
+      font-size: 12px; font-style: italic; color: var(--kd-text-muted);
+      border-top: 1px dashed var(--rule-faint); padding-top: 4px;
+    }
+
+    /* ── Encounter builder ───────────────────────────────────── */
+    .monster-list { display: flex; flex-direction: column; gap: 3px; max-height: 130px; overflow: auto; }
+    .monster-row { display: flex; align-items: center; gap: 6px; font-size: 13px; border-bottom: 1px dotted var(--rule-faint); padding: 3px 0; }
+    .monster-row .cr { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); margin-left: auto; }
+    .budget {
+      height: 16px; border: 1px solid var(--kd-border); border-radius: 3px;
+      background: var(--parchment-well); position: relative; overflow: hidden;
+    }
+    .budget-fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: linear-gradient(90deg, var(--kd-accent-alt), #8a7a4a 55%, var(--kd-accent));
+      transition: width 160ms ease;
+    }
+    .budget-ticks { display: flex; justify-content: space-between; font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .budget-label { font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .budget-label b { color: var(--kd-accent); }
+    .encounter-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .encounter-chip {
+      display: inline-flex; align-items: center; gap: 4px; font-family: var(--kd-font-mono); font-size: 10px;
+      border: 1px solid var(--kd-border); border-radius: 999px; padding: 1px 4px 1px 8px; background: var(--parchment-well);
+    }
+    .encounter-chip button { border: 0; background: transparent; color: var(--kd-accent); font-size: 12px; line-height: 1; padding: 2px; }
+
+    /* ── Party panel ─────────────────────────────────────────── */
+    .pc { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dotted var(--rule-faint); padding: 5px 0; }
+    .pc:last-child { border-bottom: 0; }
+    .pc-top { display: flex; align-items: baseline; gap: 8px; }
+    .pc-name { font-size: 14px; font-weight: 700; }
+    .pc-class { font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .pc-hp { margin-left: auto; font-family: var(--kd-font-mono); font-size: 12px; }
+    .hp-bar { height: 9px; border: 1px solid var(--kd-border); border-radius: 3px; background: var(--parchment-well); overflow: hidden; }
+    .hp-fill { height: 100%; background: var(--kd-accent-alt); transition: width 160ms ease; }
+    .pc.is-downed .hp-fill { background: var(--kd-accent); }
+    .pc.is-downed .pc-name { color: var(--kd-accent); }
+    .pc.is-downed .pc-name::after { content: " // DOWNED"; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; }
+    .pc-actions { display: flex; gap: 4px; }
+
+    /* ── Loot table ──────────────────────────────────────────── */
+    .loot-result {
+      border: 1px dashed var(--rule-faint); border-radius: 4px; padding: 8px 10px; min-height: 40px;
+      font-size: 14px; font-style: italic;
+    }
+    .loot-result b { font-style: normal; font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-accent); }
+    .loot-list { display: flex; flex-direction: column; gap: 2px; max-height: 110px; overflow: auto; }
+    .loot-list li { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); display: flex; gap: 6px; }
+    .loot-list .range { color: var(--kd-accent); flex: none; }
+
+    /* ── Session log ────────────────────────────────────────── */
+    .log-list { display: flex; flex-direction: column; gap: 2px; max-height: 210px; overflow: auto; }
+    .log-entry { display: flex; gap: 6px; align-items: baseline; font-size: 13px; border-bottom: 1px dotted var(--rule-faint); padding: 3px 0; }
+    .log-entry .log-time { font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); flex: none; }
+    .log-entry.note { font-style: italic; color: var(--kd-accent); }
+    .log-empty { font-size: 13px; color: var(--kd-text-muted); border: 1px dashed var(--rule-faint); border-radius: 4px; padding: 10px; text-align: center; }
+
+    /* ── Rules reference ────────────────────────────────────── */
+    .rules { display: flex; flex-direction: column; gap: 5px; }
+    .rule-item { border: 1px solid var(--rule-faint); border-radius: 4px; background: var(--parchment-well); overflow: hidden; }
+    .rule-toggle {
+      width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+      padding: 7px 10px; border: 0; background: transparent; font-size: 14px; font-weight: 700;
+    }
+    .rule-toggle .rule-mark { margin-left: auto; font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-accent); }
+    .rule-body { padding: 0 12px 9px; font-size: 13px; color: var(--kd-text-muted); }
+    .rule-body b { color: var(--kd-text); }
+
+    /* ── Footer ────────────────────────────────────────────── */
+    .table-foot {
+      margin-top: 16px; padding: 10px 4px 0; border-top: 1px solid var(--rule-faint);
+      display: flex; flex-wrap: wrap; gap: 6px 16px;
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.04em;
+      color: var(--kd-text-muted);
+    }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: span 6; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 10px 10px 32px; }
+      .board { grid-template-columns: 1fr; gap: 10px; }
+      .span-12, .span-7, .span-6, .span-5, .span-4 { grid-column: 1 / -1; }
+      .campaign h1 { font-size: 21px; }
+      .gm-head-side { margin-left: 0; }
+      .dice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .npc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 380px) {
+      .init-row { grid-template-columns: 28px minmax(0, 1fr); }
+      .init-actions { grid-column: 1 / -1; justify-content: flex-end; }
+    }
+
+    /* ── Reduced motion ────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the game master screen</a>
+  <div class="shell">
+    <header class="gm-head" data-component="CMP-01 // GM_HEADER" aria-label="Game master header">
+      <div class="campaign">
+        <h1>The Ashen Crown</h1>
+        <span class="session-no">Session 7</span>
+      </div>
+      <div class="gm-head-side">
+        <span class="session-clock" id="session-clock" aria-label="Session clock">02:14:33</span>
+        <span class="view-chip" id="view-chip">GM view</span>
+        <button class="btn" type="button" id="view-toggle" aria-pressed="false">Player view</button>
+      </div>
+      <p class="gm-note gm-only" id="gm-note">GM note: the innkeeper is the doppelganger. Do not read this line aloud.</p>
+    </header>
+
+    <main id="main" class="board">
+      <section class="panel span-7" data-component="CMP-02 // HEX_MAP" aria-label="Hex map">
+        <div class="panel-head">
+          <h2>Hex map</h2>
+          <span class="mono" id="hex-count">3 of 35 revealed</span>
+        </div>
+        <div class="panel-body hex-wrap">
+          <svg class="hex-svg" id="hex-svg" viewBox="0 0 292 182" role="group" aria-label="Hex map of the Ashen Crown region, 7 columns by 5 rows"></svg>
+          <div class="legend" id="hex-legend"></div>
+          <div class="row">
+            <button class="btn" type="button" id="cover-last" disabled>Cover last revealed</button>
+            <span class="small muted">Click a hex to reveal it; shift-click (or shift-Enter) covers it again.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel span-5" data-component="CMP-03 // INITIATIVE_TRACKER" aria-label="Initiative tracker">
+        <div class="panel-head">
+          <h2>Initiative</h2>
+          <span class="mono" id="round-label">Round 1</span>
+        </div>
+        <div class="panel-body">
+          <ol id="init-list"></ol>
+          <div class="row">
+            <button class="btn btn-wax" type="button" id="next-turn">Next turn</button>
+            <button class="btn" type="button" id="reset-round">Reset round</button>
+          </div>
+          <div class="row">
+            <div class="field"><label for="add-init-name">Combatant</label><input id="add-init-name" type="text" placeholder="Name" /></div>
+            <div class="field"><label for="add-init-value">Init</label><input id="add-init-value" type="number" min="0" max="50" value="10" /></div>
+            <button class="btn" type="button" id="add-init">Add</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-04 // DICE_TRAY" aria-label="Dice tray">
+        <div class="panel-head">
+          <h2>Dice tray</h2>
+          <span class="mono">d4 - d20</span>
+        </div>
+        <div class="panel-body">
+          <div class="dice-grid" id="dice-grid">
+            <button class="die" type="button" data-die="4">d4</button>
+            <button class="die" type="button" data-die="6">d6</button>
+            <button class="die" type="button" data-die="8">d8</button>
+            <button class="die" type="button" data-die="10">d10</button>
+            <button class="die" type="button" data-die="12">d12</button>
+            <button class="die" type="button" data-die="20">d20</button>
+          </div>
+          <div class="field"><label for="dice-mod">Modifier</label><input id="dice-mod" type="number" min="-10" max="20" value="2" /></div>
+          <div class="roll-result" id="roll-result" aria-live="polite"><span id="roll-total">--</span><span class="roll-math" id="roll-math">roll a die</span></div>
+          <ul class="roll-log" id="roll-log"></ul>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-05 // NPC_CARDS" aria-label="NPC cards">
+        <div class="panel-head">
+          <h2>NPC cards</h2>
+          <span class="mono">4 known</span>
+        </div>
+        <div class="panel-body">
+          <div class="npc-grid" id="npc-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-06 // ENCOUNTER_BUILDER" aria-label="Encounter builder">
+        <div class="panel-head">
+          <h2>Encounter builder</h2>
+          <span class="mono" id="encounter-xp">0 xp</span>
+        </div>
+        <div class="panel-body">
+          <div class="budget" aria-hidden="true"><div class="budget-fill" id="budget-fill"></div></div>
+          <div class="budget-ticks"><span>Easy 275</span><span>Medium 550</span><span>Hard 825</span><span>Deadly 1400</span></div>
+          <p class="budget-label" id="budget-label" aria-live="polite">Difficulty: <b>Empty</b></p>
+          <div class="encounter-list" id="encounter-list"></div>
+          <p class="mini-label">Monster list</p>
+          <div class="monster-list" id="monster-list"></div>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-07 // PARTY_PANEL" aria-label="Party panel">
+        <div class="panel-head">
+          <h2>Party</h2>
+          <span class="mono">4 adventurers</span>
+        </div>
+        <div class="panel-body" id="party-list"></div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-08 // LOOT_TABLE" aria-label="Loot table">
+        <div class="panel-head">
+          <h2>Loot table</h2>
+          <span class="mono">d100</span>
+        </div>
+        <div class="panel-body">
+          <button class="btn btn-wax" type="button" id="roll-loot">Roll d100</button>
+          <div class="loot-result" id="loot-result" aria-live="polite">No roll yet - the hoard waits.</div>
+          <ul class="loot-list" id="loot-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-09 // SESSION_LOG" aria-label="Session log">
+        <div class="panel-head">
+          <h2>Session log</h2>
+          <span class="mono" id="log-count">0 entries</span>
+        </div>
+        <div class="panel-body">
+          <p class="log-empty" id="log-empty">Nothing recorded yet - roll a die, roll loot or change initiative.</p>
+          <ol class="log-list" id="session-log" aria-live="polite"></ol>
+          <div class="row">
+            <div class="field"><label for="note-input">Note</label><input id="note-input" type="text" placeholder="What happened?" /></div>
+            <button class="btn" type="button" id="add-note">Add note</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel span-12" data-component="CMP-10 // RULES_REFERENCE" aria-label="Rules reference">
+        <div class="panel-head">
+          <h2>Rules reference</h2>
+          <span class="mono">One section open at a time</span>
+        </div>
+        <div class="panel-body">
+          <div class="rules" id="rules"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="table-foot">
+      <span>The Cartographer's Table // game master screen</span>
+      <span>Play-aid - fictional content, no rules engine authority</span>
+      <span>All state lives in page memory</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+      var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+      var nowStamp = function () {
+        var d = new Date();
+        return pad(d.getHours()) + ':' + pad(d.getMinutes());
+      };
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ── Session clock ────────────────────────────────────── */
+      var clockEl = $('#session-clock');
+      var baseSeconds = 2 * 3600 + 14 * 60 + 33;
+      var startedAt = Date.now();
+      var renderClock = function () {
+        var total = baseSeconds + Math.floor((Date.now() - startedAt) / 1000);
+        clockEl.textContent = pad(Math.floor(total / 3600)) + ':' + pad(Math.floor(total / 60) % 60) + ':' + pad(total % 60);
+      };
+      renderClock();
+      setInterval(renderClock, 1000);
+
+      /* ── Session log ──────────────────────────────────────── */
+      var logEntries = [];
+      var logList = $('#session-log');
+      var logEmpty = $('#log-empty');
+      var logCount = $('#log-count');
+
+      var renderLog = function () {
+        logList.textContent = '';
+        logEntries.forEach(function (entry) {
+          var li = document.createElement('li');
+          li.className = 'log-entry' + (entry.note ? ' note' : '');
+          var time = document.createElement('span');
+          time.className = 'log-time';
+          time.textContent = entry.time;
+          var text = document.createElement('span');
+          text.textContent = entry.text;
+          li.appendChild(time);
+          li.appendChild(text);
+          logList.appendChild(li);
+        });
+        logEmpty.hidden = logEntries.length > 0;
+        logCount.textContent = logEntries.length + (logEntries.length === 1 ? ' entry' : ' entries');
+      };
+
+      var addLog = function (text, note) {
+        logEntries.unshift({ time: nowStamp(), text: text, note: Boolean(note) });
+        renderLog();
+      };
+
+      $('#add-note').addEventListener('click', function () {
+        var input = $('#note-input');
+        var value = input.value.trim();
+        if (!value) return;
+        addLog('Note: ' + value, true);
+        input.value = '';
+      });
+      $('#note-input').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') $('#add-note').click();
+      });
+
+      /* ── GM / player view ────────────────────────────────── */
+      var viewToggle = $('#view-toggle');
+      var viewChip = $('#view-chip');
+      viewToggle.addEventListener('click', function () {
+        var pressed = viewToggle.getAttribute('aria-pressed') === 'true';
+        var playerView = !pressed;
+        viewToggle.setAttribute('aria-pressed', playerView ? 'true' : 'false');
+        viewToggle.textContent = playerView ? 'GM view' : 'Player view';
+        viewChip.textContent = playerView ? 'Player view' : 'GM view';
+        $$('.gm-only').forEach(function (el) { el.hidden = playerView; });
+      });
+
+      /* ── Hex map ─────────────────────────────────────────── */
+      var TERRAIN = {
+        forest: { label: 'Forest', fill: '#345c3a', glyph: 'F' },
+        hills: { label: 'Hills', fill: '#8a7a4a', glyph: 'H' },
+        water: { label: 'Water', fill: '#4a6b7a', glyph: 'W' },
+        plains: { label: 'Plains', fill: '#d8c9a5', glyph: 'P' },
+        road: { label: 'Road', fill: '#b09a6a', glyph: 'R' },
+        ruins: { label: 'Ruins', fill: '#7a1f1f', glyph: 'U' }
+      };
+      var HEX_ROWS = [
+        ['forest', 'forest', 'hills', 'hills', 'water', 'water', 'water'],
+        ['forest', 'plains', 'plains', 'hills', 'hills', 'water', 'water'],
+        ['plains', 'plains', 'road', 'road', 'hills', 'water', 'road'],
+        ['plains', 'ruins', 'plains', 'forest', 'forest', 'road', 'plains'],
+        ['road', 'plains', 'forest', 'forest', 'hills', 'plains', 'plains']
+      ];
+      var RADIUS = 22;
+      var STEP_X = Math.sqrt(3) * RADIUS;
+      var STEP_Y = RADIUS * 1.5;
+
+      var hexes = [];
+      HEX_ROWS.forEach(function (row, rowIndex) {
+        row.forEach(function (terrain, colIndex) {
+          hexes.push({
+            id: 'C' + (colIndex + 1) + ' R' + (rowIndex + 1),
+            row: rowIndex,
+            col: colIndex,
+            terrain: terrain,
+            cx: 26 + colIndex * STEP_X + (rowIndex % 2 ? STEP_X / 2 : 0),
+            cy: 26 + rowIndex * STEP_Y,
+            fogged: true,
+            el: null,
+            polygon: null,
+            glyph: null
+          });
+        });
+      });
+      /* A few hexes start revealed: the party's current clearing. */
+      hexes[16].fogged = false;
+      hexes[17].fogged = false;
+      hexes[23].fogged = false;
+
+      var revealOrder = [];
+      var hexSvg = $('#hex-svg');
+      var hexCount = $('#hex-count');
+      var coverLast = $('#cover-last');
+      var svgNS = 'http://www.w3.org/2000/svg';
+
+      var hexPoint = function (hex, index) {
+        var angle = Math.PI / 180 * (60 * index - 90);
+        return [hex.cx + RADIUS * Math.cos(angle), hex.cy + RADIUS * Math.sin(angle)];
+      };
+
+      var updateHex = function (hex) {
+        hex.el.classList.toggle('is-fogged', hex.fogged);
+        hex.el.setAttribute('aria-label',
+          'Hex ' + hex.id + ', ' + TERRAIN[hex.terrain].label + ', ' + (hex.fogged ? 'hidden under fog' : 'revealed'));
+        if (hex.fogged) {
+          hex.polygon.setAttribute('fill', '#3a3128');
+          hex.glyph.textContent = '?';
+          hex.glyph.setAttribute('class', 'fog-glyph');
+        } else {
+          hex.polygon.setAttribute('fill', TERRAIN[hex.terrain].fill);
+          hex.glyph.textContent = TERRAIN[hex.terrain].glyph;
+          hex.glyph.setAttribute('class', '');
+        }
+      };
+
+      var updateHexCounts = function () {
+        var revealed = hexes.filter(function (hex) { return !hex.fogged; }).length;
+        hexCount.textContent = revealed + ' of ' + hexes.length + ' revealed';
+        coverLast.disabled = revealOrder.length === 0;
+      };
+
+      var revealHex = function (hex) {
+        if (!hex.fogged) return;
+        hex.fogged = false;
+        revealOrder.push(hex);
+        updateHex(hex);
+        updateHexCounts();
+        addLog('Map: revealed ' + hex.id + ' (' + TERRAIN[hex.terrain].label + ')');
+      };
+
+      var coverHex = function (hex) {
+        if (hex.fogged) return;
+        hex.fogged = true;
+        revealOrder = revealOrder.filter(function (other) { return other !== hex; });
+        updateHex(hex);
+        updateHexCounts();
+        addLog('Map: covered ' + hex.id + ' again');
+      };
+
+      hexes.forEach(function (hex) {
+        var group = document.createElementNS(svgNS, 'g');
+        group.setAttribute('class', 'hex is-fogged');
+        group.setAttribute('role', 'button');
+        group.setAttribute('tabindex', '0');
+        var polygon = document.createElementNS(svgNS, 'polygon');
+        var points = [];
+        for (var i = 0; i < 6; i++) {
+          var p = hexPoint(hex, i);
+          points.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+        }
+        polygon.setAttribute('points', points.join(' '));
+        var glyph = document.createElementNS(svgNS, 'text');
+        glyph.setAttribute('x', String(hex.cx));
+        glyph.setAttribute('y', String(hex.cy + 3));
+        hex.el = group;
+        hex.polygon = polygon;
+        hex.glyph = glyph;
+        group.appendChild(polygon);
+        group.appendChild(glyph);
+        group.addEventListener('click', function (event) {
+          if (event.shiftKey) coverHex(hex);
+          else revealHex(hex);
+        });
+        group.addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          if (event.shiftKey) coverHex(hex);
+          else revealHex(hex);
+        });
+        hexSvg.appendChild(group);
+        updateHex(hex);
+      });
+
+      coverLast.addEventListener('click', function () {
+        var last = revealOrder[revealOrder.length - 1];
+        if (last) coverHex(last);
+      });
+      updateHexCounts();
+
+      (function () {
+        var legend = $('#hex-legend');
+        Object.keys(TERRAIN).forEach(function (key) {
+          var item = document.createElement('span');
+          item.className = 'legend-item';
+          var swatch = document.createElement('span');
+          swatch.className = 'legend-swatch';
+          swatch.style.background = TERRAIN[key].fill;
+          item.appendChild(swatch);
+          item.appendChild(document.createTextNode(TERRAIN[key].label));
+          legend.appendChild(item);
+        });
+      })();
+
+      /* ── Initiative tracker ─────────────────────────────── */
+      var combatants = [
+        { name: 'Thorn the Bold', init: 21 },
+        { name: 'Goblin ambusher', init: 18 },
+        { name: 'Sister Vane', init: 15 },
+        { name: 'Wolf pack', init: 12 },
+        { name: 'Bram Quickfoot', init: 9 }
+      ];
+      var activeIndex = 0;
+      var round = 1;
+      var initList = $('#init-list');
+      var roundLabel = $('#round-label');
+
+      var sortedCombatants = function () {
+        return combatants.slice().sort(function (a, b) { return b.init - a.init; });
+      };
+
+      var renderInit = function () {
+        var sorted = sortedCombatants();
+        if (activeIndex >= sorted.length) activeIndex = 0;
+        initList.textContent = '';
+        sorted.forEach(function (combatant, index) {
+          var li = document.createElement('li');
+          li.className = 'init-row' + (index === activeIndex ? ' is-active' : '');
+          li.innerHTML =
+            '<span class="init-val"></span>' +
+            '<span class="init-name"></span>' +
+            '<span class="init-actions"><button class="btn btn-small remove" type="button">Remove</button></span>';
+          $('.init-val', li).textContent = String(combatant.init);
+          var name = $('.init-name', li);
+          name.textContent = combatant.name;
+          if (index === activeIndex) {
+            var chip = document.createElement('span');
+            chip.className = 'turn-chip';
+            chip.textContent = 'Turn';
+            name.appendChild(chip);
+          }
+          $('.remove', li).addEventListener('click', function () {
+            combatants = combatants.filter(function (other) { return other !== combatant; });
+            if (activeIndex >= combatants.length) activeIndex = 0;
+            addLog('Initiative: removed ' + combatant.name);
+            renderInit();
+          });
+          initList.appendChild(li);
+        });
+        roundLabel.textContent = 'Round ' + round;
+      };
+
+      $('#next-turn').addEventListener('click', function () {
+        var sorted = sortedCombatants();
+        if (sorted.length === 0) return;
+        activeIndex += 1;
+        if (activeIndex >= sorted.length) {
+          activeIndex = 0;
+          round += 1;
+          addLog('Initiative: round ' + round + ' begins');
+        } else {
+          addLog('Initiative: ' + sorted[activeIndex].name + ' is up');
+        }
+        renderInit();
+      });
+
+      $('#reset-round').addEventListener('click', function () {
+        activeIndex = 0;
+        round = 1;
+        addLog('Initiative: round reset');
+        renderInit();
+      });
+
+      $('#add-init').addEventListener('click', function () {
+        var nameInput = $('#add-init-name');
+        var valueInput = $('#add-init-value');
+        var name = nameInput.value.trim();
+        var init = Number(valueInput.value);
+        if (!name || !Number.isFinite(init)) return;
+        combatants.push({ name: name, init: init });
+        addLog('Initiative: added ' + name + ' (' + init + ')');
+        nameInput.value = '';
+        renderInit();
+      });
+
+      /* ── Dice tray ──────────────────────────────────────── */
+      var rollLog = [];
+      var rollLogEl = $('#roll-log');
+      var rollResult = $('#roll-result');
+      var rollTotal = $('#roll-total');
+      var rollMath = $('#roll-math');
+
+      var renderRollLog = function () {
+        rollLogEl.textContent = '';
+        rollLog.slice(0, 6).forEach(function (entry) {
+          var li = document.createElement('li');
+          li.textContent = entry;
+          rollLogEl.appendChild(li);
+        });
+      };
+
+      $$('.die').forEach(function (die) {
+        die.addEventListener('click', function () {
+          var sides = Number(die.getAttribute('data-die'));
+          var modifier = Number($('#dice-mod').value) || 0;
+          var natural = Math.floor(Math.random() * sides) + 1;
+          var total = natural + modifier;
+          var math = 'd' + sides + ' (' + natural + ')' + (modifier >= 0 ? ' + ' + modifier : ' - ' + Math.abs(modifier)) + ' = ' + total;
+          rollResult.classList.remove('rolling');
+          if (!reduceMotion) {
+            void rollResult.offsetWidth;
+            rollResult.classList.add('rolling');
+          }
+          rollTotal.textContent = String(total);
+          rollMath.textContent = math;
+          rollLog.unshift(math);
+          renderRollLog();
+          addLog('Dice: ' + math);
+        });
+      });
+
+      /* ── NPC cards ──────────────────────────────────────── */
+      var npcs = [
+        { name: 'Sister Vane', role: 'Keeper of the Weeping Chapel', monogram: 'SV', detail: 'Owes the party a healing favour; hides a chapel key under the altar stone.' },
+        { name: 'Captain Ost', role: 'Gate captain of Hearthford', monogram: 'CO', detail: 'Will wave the party through the north gate for a signed writ - or a good story.' },
+        { name: 'Miri Tallow', role: 'Cartographer', monogram: 'MT', detail: 'Sells hand-drawn maps; exactly one of them is knowingly wrong.' },
+        { name: 'The Rag Man', role: 'Fence and rumour broker', monogram: 'RM', detail: 'Buys anything, remembers everything, and never gives the same price twice.' }
+      ];
+      var selectedNpc = null;
+      var npcGrid = $('#npc-grid');
+
+      var renderNpcs = function () {
+        npcGrid.textContent = '';
+        npcs.forEach(function (npc, index) {
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'npc';
+          card.setAttribute('aria-pressed', selectedNpc === index ? 'true' : 'false');
+          card.innerHTML =
+            '<span class="npc-top"><span class="npc-mono"></span><span class="npc-name"></span></span>' +
+            '<span class="npc-role"></span>' +
+            '<span class="npc-detail"></span>';
+          $('.npc-mono', card).textContent = npc.monogram;
+          $('.npc-name', card).textContent = npc.name;
+          $('.npc-role', card).textContent = npc.role;
+          var detail = $('.npc-detail', card);
+          if (selectedNpc === index) {
+            detail.textContent = npc.detail;
+          } else {
+            detail.textContent = 'Select for the GM detail line.';
+          }
+          card.addEventListener('click', function () {
+            selectedNpc = selectedNpc === index ? null : index;
+            renderNpcs();
+          });
+          npcGrid.appendChild(card);
+        });
+      };
+
+      /* ── Encounter builder ─────────────────────────────── */
+      var MONSTERS = [
+        { name: 'Goblin', cr: '0.25', xp: 50 },
+        { name: 'Wolf', cr: '0.25', xp: 50 },
+        { name: 'Hobgoblin', cr: '0.5', xp: 100 },
+        { name: 'Ogre', cr: '2', xp: 450 },
+        { name: 'Owlbear', cr: '3', xp: 700 },
+        { name: 'Wight', cr: '3', xp: 700 },
+        { name: 'Young dragon', cr: '5', xp: 1800 }
+      ];
+      var encounter = [];
+      var monsterList = $('#monster-list');
+      var encounterList = $('#encounter-list');
+      var budgetFill = $('#budget-fill');
+      var budgetLabel = $('#budget-label');
+      var encounterXp = $('#encounter-xp');
+
+      var difficultyFor = function (xp) {
+        if (xp === 0) return 'Empty';
+        if (xp < 275) return 'Easy';
+        if (xp < 550) return 'Medium';
+        if (xp < 825) return 'Hard';
+        if (xp < 1400) return 'Deadly';
+        return 'Over deadly';
+      };
+
+      var renderEncounter = function () {
+        monsterList.textContent = '';
+        MONSTERS.forEach(function (monster) {
+          var row = document.createElement('div');
+          row.className = 'monster-row';
+          row.innerHTML = '<span></span><span class="cr"></span><button class="btn btn-small add" type="button">Add</button>';
+          $('span', row).textContent = monster.name;
+          $('.cr', row).textContent = 'CR ' + monster.cr;
+          $('.add', row).addEventListener('click', function () {
+            encounter.push(monster);
+            addLog('Encounter: added ' + monster.name);
+            renderEncounter();
+          });
+          monsterList.appendChild(row);
+        });
+
+        encounterList.textContent = '';
+        encounter.forEach(function (monster, index) {
+          var chip = document.createElement('span');
+          chip.className = 'encounter-chip';
+          chip.textContent = monster.name;
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', 'Remove ' + monster.name + ' from the encounter');
+          remove.textContent = 'x';
+          remove.addEventListener('click', function () {
+            encounter.splice(index, 1);
+            renderEncounter();
+          });
+          chip.appendChild(remove);
+          encounterList.appendChild(chip);
+        });
+
+        var xp = encounter.reduce(function (sum, monster) { return sum + monster.xp; }, 0);
+        var difficulty = difficultyFor(xp);
+        encounterXp.textContent = xp + ' xp';
+        budgetFill.style.width = Math.min(100, Math.round(xp / 1400 * 100)) + '%';
+        budgetLabel.innerHTML = 'Difficulty: <b>' + difficulty + '</b>';
+      };
+
+      /* ── Party panel ───────────────────────────────────── */
+      var party = [
+        { name: 'Bram Quickfoot', klass: 'Rogue 3', hp: 24, max: 24 },
+        { name: 'Sister Vane', klass: 'Cleric 3', hp: 21, max: 26 },
+        { name: 'Thorn the Bold', klass: 'Fighter 3', hp: 31, max: 34 },
+        { name: 'Pip', klass: 'Wizard 3', hp: 9, max: 16 }
+      ];
+      var partyList = $('#party-list');
+
+      var renderParty = function () {
+        partyList.textContent = '';
+        party.forEach(function (pc) {
+          var row = document.createElement('div');
+          row.className = 'pc' + (pc.hp <= 0 ? ' is-downed' : '');
+          row.innerHTML =
+            '<div class="pc-top"><span class="pc-name"></span><span class="pc-class"></span><span class="pc-hp"></span></div>' +
+            '<div class="hp-bar" aria-hidden="true"><div class="hp-fill"></div></div>' +
+            '<div class="pc-actions">' +
+            '<button class="btn btn-small" type="button" data-amount="-5">-5</button>' +
+            '<button class="btn btn-small" type="button" data-amount="-1">-1</button>' +
+            '<button class="btn btn-small btn-forest" type="button" data-amount="1">+1</button>' +
+            '<button class="btn btn-small btn-forest" type="button" data-amount="5">+5</button>' +
+            '</div>';
+          $('.pc-name', row).textContent = pc.name;
+          $('.pc-class', row).textContent = pc.klass;
+          $('.pc-hp', row).textContent = Math.max(0, pc.hp) + ' / ' + pc.max + ' hp';
+          $('.hp-fill', row).style.width = Math.max(0, Math.round(pc.hp / pc.max * 100)) + '%';
+          $$('[data-amount]', row).forEach(function (button) {
+            button.disabled = button.getAttribute('data-amount').charAt(0) === '-' && pc.hp <= 0;
+            button.addEventListener('click', function () {
+              var amount = Number(button.getAttribute('data-amount'));
+              var wasDowned = pc.hp <= 0;
+              pc.hp = Math.max(0, Math.min(pc.max, pc.hp + amount));
+              if (amount < 0) addLog('Party: ' + pc.name + ' took ' + Math.abs(amount) + ' damage');
+              else addLog('Party: ' + pc.name + ' healed ' + amount);
+              if (pc.hp <= 0 && !wasDowned) addLog('Party: ' + pc.name + ' is downed');
+              renderParty();
+            });
+          });
+          partyList.appendChild(row);
+        });
+      };
+
+      /* ── Loot table ────────────────────────────────────── */
+      var LOOT = [
+        { min: 1, max: 20, label: 'Pouch of 12 silver pieces' },
+        { min: 21, max: 40, label: 'Potion of minor healing' },
+        { min: 41, max: 55, label: 'Carved bone charm (5 gp)' },
+        { min: 56, max: 70, label: 'Scroll of alarm' },
+        { min: 71, max: 82, label: 'Silver dagger, nicked' },
+        { min: 83, max: 92, label: 'Map fragment - the Weeping Chapel' },
+        { min: 93, max: 98, label: 'Pearl (40 gp)' },
+        { min: 99, max: 100, label: "The Rag Man's IOU" }
+      ];
+      var lootResult = $('#loot-result');
+      var lootList = $('#loot-list');
+
+      (function () {
+        LOOT.forEach(function (entry) {
+          var li = document.createElement('li');
+          var range = document.createElement('span');
+          range.className = 'range';
+          range.textContent = pad(entry.min) + '-' + pad(entry.max);
+          li.appendChild(range);
+          li.appendChild(document.createTextNode(entry.label));
+          lootList.appendChild(li);
+        });
+      })();
+
+      $('#roll-loot').addEventListener('click', function () {
+        var roll = Math.floor(Math.random() * 100) + 1;
+        var entry = LOOT.filter(function (item) { return roll >= item.min && roll <= item.max; })[0] || LOOT[0];
+        lootResult.innerHTML = '';
+        var b = document.createElement('b');
+        b.textContent = 'd100 = ' + roll + ' // ';
+        lootResult.appendChild(b);
+        lootResult.appendChild(document.createTextNode(entry.label));
+        addLog('Loot: rolled ' + roll + ' - ' + entry.label);
+      });
+
+      /* ── Rules reference ───────────────────────────────── */
+      var RULES = [
+        { title: 'Conditions', body: '<b>Blinded</b> - cannot see, auto-fails sight checks. <b>Charmed</b> - cannot attack the charmer. <b>Prone</b> - melee attacks against you have advantage; stand up for half your speed. <b>Stunned</b> - no actions, auto-fail STR and DEX saves.' },
+        { title: 'Actions', body: '<b>Attack, Dash, Disengage, Dodge, Help, Hide, Ready, Search, Use an Object.</b> One action per turn; a bonus action only when a feature grants it.' },
+        { title: 'Cover', body: '<b>Half cover</b> +2 AC and DEX saves. <b>Three-quarters</b> +5 AC and DEX saves. <b>Full cover</b> - cannot be targeted directly.' },
+        { title: 'Concentration', body: 'One concentration spell at a time. Taking damage forces a <b>CON save</b> (DC 10 or half the damage, whichever is higher) or the spell ends.' }
+      ];
+      var openRule = 0;
+      var rulesEl = $('#rules');
+
+      var renderRules = function () {
+        rulesEl.textContent = '';
+        RULES.forEach(function (rule, index) {
+          var item = document.createElement('div');
+          item.className = 'rule-item';
+          var toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'rule-toggle';
+          toggle.setAttribute('aria-expanded', index === openRule ? 'true' : 'false');
+          toggle.innerHTML = '<span></span><span class="rule-mark"></span>';
+          $('span', toggle).textContent = rule.title;
+          $('.rule-mark', toggle).textContent = index === openRule ? '-' : '+';
+          var body = document.createElement('div');
+          body.className = 'rule-body';
+          body.innerHTML = rule.body;
+          body.hidden = index !== openRule;
+          toggle.addEventListener('click', function () {
+            openRule = openRule === index ? -1 : index;
+            renderRules();
+          });
+          item.appendChild(toggle);
+          item.appendChild(body);
+          rulesEl.appendChild(item);
+        });
+      };
+
+      /* ── Boot ──────────────────────────────────────────── */
+      renderInit();
+      renderNpcs();
+      renderEncounter();
+      renderParty();
+      renderRules();
+      renderRollLog();
+      renderLog();
+    })();
+  </script>
+</body>
+</html>

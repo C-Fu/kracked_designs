@@ -1049,6 +1049,28 @@
           "intensity": 0.1
         }
       }
+    },
+    "tabletop_ui": {
+      "background": "#f0e6cf",
+      "surface": "#faf3e2",
+      "border": "#77613f",
+      "text": "#241a0e",
+      "textMuted": "#5c4a2f",
+      "accent": "#7a1f1f",
+      "accentAlt": "#345c3a",
+      "radius": "6px",
+      "fontSans": "\"Palatino Linotype\", Georgia, serif",
+      "fontMono": "\"Courier Prime\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "soft",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.1
+        }
+      }
     }
   }
 }
