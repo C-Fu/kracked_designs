@@ -953,6 +953,28 @@
           "intensity": 0.12
         }
       }
+    },
+    "museum_ui": {
+      "background": "#f2ede2",
+      "surface": "#fcfaf3",
+      "border": "#6e6350",
+      "text": "#221d15",
+      "textMuted": "#574e40",
+      "accent": "#8c3b2e",
+      "accentAlt": "#2f5d50",
+      "radius": "4px",
+      "fontSans": "Georgia, \"Palatino Linotype\", serif",
+      "fontMono": "\"Courier Prime\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "soft",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.04,
+          "vignette": 0.08
+        }
+      }
     }
   }
 }

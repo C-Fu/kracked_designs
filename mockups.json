@@ -1530,6 +1530,39 @@
       "references": [],
       "order": 43,
       "status": "live"
+    },
+    {
+      "id": "museum_ui",
+      "folder": "museum_ui",
+      "title": "Harrow Museum of Natural History",
+      "subtitle": "Museum visitor experience: a clickable floor map, exhibit grid with hall filters, exhibit detail, audio guide, ticket counter, highlights tour, visitor info and collection search on gallery cream.",
+      "density": "consumer",
+      "tags": [
+        "museum",
+        "natural-history",
+        "gallery",
+        "institution",
+        "light"
+      ],
+      "palette": [
+        "#F2EDE2",
+        "#8C3B2E",
+        "#2F5D50",
+        "#221D15"
+      ],
+      "prompt": "Generate a natural history museum page as one self-contained HTML page: a clickable gallery floor map, an exhibit grid with hall filters, an exhibit detail panel, an audio-guide player with a track list, a ticket counter, a highlights tour, visitor information and a collection search, on gallery cream with terracotta and museum-green accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Gallery Floor",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 44,
+      "status": "live"
     }
   ]
 }
