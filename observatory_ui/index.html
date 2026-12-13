@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Hill Observatory // Night Control</title>
+  <meta name="description" content="An astronomy observatory control room: a clickable sky chart with constellation lines, telescope slew and tracking, a filter wheel, an exposure planner with a live queue, sensor telemetry gauges, a moon phase readout, an observation log and an almanac, on a midnight-blue instrument surface. A simulated instrument with no backend and no storage." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obs: {
+              void: '#050810',
+              panel: '#0d1420',
+              slate: '#5c7595',
+              ice: '#e8eef7',
+              haze: '#93a4bb',
+              amber: '#ffb454',
+              star: '#7dd3fc',
+            },
+          },
+          fontFamily: {
+            ui: ['Space Grotesk', 'Segoe UI', 'sans-serif'],
+            coord: ['IBM Plex Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #050810;
+      --kd-surface: #0d1420;
+      --kd-border: #5c7595;
+      --kd-text: #e8eef7;
+      --kd-text-muted: #93a4bb;
+      --kd-accent: #ffb454;
+      --kd-accent-alt: #7dd3fc;
+      --kd-radius: 2px;
+      --kd-font-sans: "Space Grotesk", "Segoe UI", sans-serif;
+      --kd-font-mono: "IBM Plex Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --sky-line: rgba(125, 211, 252, 0.32);
+      --star-dim: #4c5d75;
+      --ok: #6ee7a8;
+      --warn: #ffd166;
+      --danger: #ff6b6b;
+      --scanline: rgba(232, 238, 247, 0.028);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 70% -10%, rgba(125, 211, 252, 0.07), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 20% 110%, rgba(255, 180, 84, 0.05), transparent 60%);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(to bottom, transparent 0 2px, var(--scanline) 2px 3px);
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure, table { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1320px; margin: 0 auto; padding: 16px 16px 40px; }
+
+    .mono {
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--kd-text-muted); }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 40px; height: 40px; flex: none; }
+    .brand h1 { font-size: 20px; font-weight: 600; line-height: 1.15; letter-spacing: 0.01em; }
+    .brand p { color: var(--kd-text-muted); }
+    .header-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+    .chip[data-state="warn"] .dot { background: var(--warn); }
+    .chip[data-state="off"] .dot { background: var(--kd-text-muted); }
+    .clock {
+      font-family: var(--kd-font-mono);
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: var(--kd-accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .clock-label { color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+    /* ── Console grid ─────────────────────────────────────────────── */
+    .console {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--kd-border);
+      background: rgba(5, 8, 16, 0.5);
+    }
+    .panel-head h2 {
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--kd-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .panel-head .tag {
+      margin-left: auto;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+      white-space: nowrap;
+    }
+    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+
+    #sky-chart { grid-column: span 7; }
+    #target-card { grid-column: span 5; }
+    #telescope-control { grid-column: span 4; }
+    #filter-wheel { grid-column: span 4; }
+    #exposure-planner { grid-column: span 4; }
+    #instrument-telemetry { grid-column: span 5; }
+    #observation-log { grid-column: span 7; }
+    #moon-phase { grid-column: span 4; }
+    #almanac { grid-column: span 8; }
+
+    /* ── Controls ────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent-alt); }
+    .btn[aria-pressed="true"], .btn.is-active {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 500;
+    }
+    .btn[aria-pressed="true"]:hover { background: var(--kd-accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-background); font-weight: 500; }
+    .btn-accent:hover { background: #ffc579; }
+    .btn-ghost { background: transparent; }
+
+    .readout {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid rgba(92, 117, 149, 0.45);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .readout .k { color: var(--kd-text-muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .readout .v { color: var(--kd-accent-alt); font-size: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label, .field .label {
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .field input[type="number"], .field select {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input[type="range"] { width: 100%; accent-color: var(--kd-accent); }
+    .field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+    /* ── Sky chart ───────────────────────────────────────────────── */
+    .sky-wrap { position: relative; border: 1px solid rgba(92, 117, 149, 0.45); border-radius: var(--kd-radius); background: #03050c; overflow: hidden; }
+    .sky-svg { width: 100%; height: auto; }
+    .sky-svg .grid line { stroke: rgba(92, 117, 149, 0.18); stroke-width: 0.5; }
+    .sky-svg .constellation { fill: none; stroke: var(--sky-line); stroke-width: 1; }
+    .sky-svg .bg-star { fill: var(--star-dim); opacity: 0.7; }
+    .sky-svg .star { cursor: pointer; }
+    .sky-svg .star .disc { fill: var(--kd-text); }
+    .sky-svg .star .ring { fill: none; stroke: var(--kd-accent); stroke-width: 1.5; opacity: 0; transition: opacity 120ms ease; }
+    .sky-svg .star .name { fill: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.04em; }
+    .sky-svg .star:hover .disc, .sky-svg .star:focus-visible .disc { fill: var(--kd-accent-alt); }
+    .sky-svg .star:focus-visible { outline: none; }
+    .sky-svg .star:focus-visible .ring { opacity: 0.7; stroke: var(--kd-accent-alt); }
+    .sky-svg .star.selected .ring { opacity: 1; }
+    .sky-svg .star.selected .disc { fill: var(--kd-accent); }
+    .sky-svg .star.selected .name { fill: var(--kd-accent); }
+    .sky-svg .compass { fill: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.1em; }
+    .sky-svg .horizon { fill: none; stroke: rgba(92, 117, 149, 0.35); stroke-dasharray: 3 4; }
+    .sky-note { display: flex; justify-content: space-between; gap: 8px; color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+    /* ── Target card ─────────────────────────────────────────────── */
+    .target-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .target-title .name { font-size: 26px; font-weight: 600; line-height: 1.1; }
+    .target-title .designation { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .target-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .target-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+    /* ── Telescope ──────────────────────────────────────────────── */
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, auto);
+      gap: 6px;
+      max-width: 240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .pad .btn { min-height: 36px; }
+    .pad .pad-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed rgba(92, 117, 149, 0.55);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--kd-text-muted);
+      text-transform: uppercase;
+    }
+    .pad-n { grid-column: 2; grid-row: 1; }
+    .pad-w { grid-column: 1; grid-row: 2; }
+    .pad-c { grid-column: 2; grid-row: 2; }
+    .pad-e { grid-column: 3; grid-row: 2; }
+    .pad-s { grid-column: 2; grid-row: 3; }
+    .telescope-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .telescope-row .btn { flex: 1; }
+
+    /* ── Filter wheel ───────────────────────────────────────────── */
+    .filter-wheel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .filter-wheel .btn { min-height: 44px; flex-direction: column; gap: 2px; }
+    .filter-wheel .btn .band { font-size: 9px; opacity: 0.75; letter-spacing: 0.04em; }
+    .filter-current { display: flex; align-items: center; gap: 8px; color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .filter-current strong { color: var(--kd-accent); font-weight: 500; }
+
+    /* ── Exposure planner ──────────────────────────────────────── */
+    .integration {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+    }
+    .integration .total { font-family: var(--kd-font-mono); font-size: 20px; color: var(--kd-accent); font-variant-numeric: tabular-nums; }
+    .planner-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .planner-row .btn { flex: 1; }
+    progress {
+      width: 100%;
+      height: 8px;
+      appearance: none;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      overflow: hidden;
+    }
+    progress::-webkit-progress-bar { background: var(--kd-background); }
+    progress::-webkit-progress-value { background: var(--kd-accent); }
+    progress::-moz-progress-bar { background: var(--kd-accent); }
+    .queue-list { display: flex; flex-direction: column; gap: 3px; max-height: 96px; overflow: auto; font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.04em; }
+    .queue-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; border: 1px solid rgba(92, 117, 149, 0.35); border-radius: var(--kd-radius); color: var(--kd-text-muted); }
+    .queue-list li[data-state="active"] { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .queue-list li[data-state="done"] { border-color: rgba(110, 231, 168, 0.5); color: var(--ok); }
+    .queue-list li[data-state="aborted"] { border-color: rgba(255, 107, 107, 0.5); color: var(--danger); }
+    .queue-empty { color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.04em; }
+
+    /* ── Telemetry gauges ──────────────────────────────────────── */
+    .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .gauge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid rgba(92, 117, 149, 0.45); border-radius: var(--kd-radius); background: var(--kd-background); min-width: 0; }
+    .gauge svg { width: 100%; max-width: 110px; height: auto; }
+    .gauge .track { fill: none; stroke: rgba(92, 117, 149, 0.55); stroke-width: 5; stroke-linecap: round; }
+    .gauge .needle { stroke: var(--kd-accent); stroke-width: 2; stroke-linecap: round; transform-origin: 60px 62px; transition: transform 400ms ease; }
+    .gauge .hub { fill: var(--kd-accent); }
+    .gauge-label { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .gauge-value { font-family: var(--kd-font-mono); font-size: 13px; color: var(--kd-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gauge-state { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ok); }
+    .gauge-state[data-state="warn"] { color: var(--warn); }
+    .gauge-state[data-state="bad"] { color: var(--danger); }
+
+    /* ── Log table ─────────────────────────────────────────────── */
+    .table-wrap { overflow: auto; border: 1px solid rgba(92, 117, 149, 0.45); border-radius: var(--kd-radius); }
+    table { border-collapse: collapse; width: 100%; font-family: var(--kd-font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+    thead th {
+      position: sticky;
+      top: 0;
+      text-align: left;
+      padding: 6px 8px;
+      background: var(--kd-background);
+      border-bottom: 1px solid var(--kd-border);
+      color: var(--kd-text-muted);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    tbody td { padding: 5px 8px; border-bottom: 1px solid rgba(92, 117, 149, 0.22); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.empty td { color: var(--kd-text-muted); white-space: normal; font-size: 11px; padding: 12px 8px; }
+    .status-pill { display: inline-block; padding: 1px 6px; border: 1px solid rgba(110, 231, 168, 0.5); border-radius: var(--kd-radius); color: var(--ok); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    /* ── Moon ──────────────────────────────────────────────────── */
+    .moon-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .moon-svg { width: 120px; height: 120px; flex: none; }
+    .moon-meta { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+    .moon-meta .big { font-family: var(--kd-font-mono); font-size: 24px; color: var(--kd-accent); line-height: 1; }
+    .moon-meta .phase { font-size: 13px; color: var(--kd-text); }
+    .moon-meta .dates { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); letter-spacing: 0.04em; line-height: 1.7; }
+
+    /* ── Almanac ───────────────────────────────────────────────── */
+    .twilight-bar { display: flex; height: 10px; border: 1px solid var(--kd-border); border-radius: var(--kd-radius); overflow: hidden; }
+    .twilight-bar span:nth-child(1) { flex: 3; background: rgba(255, 180, 84, 0.75); }
+    .twilight-bar span:nth-child(2) { flex: 2; background: rgba(255, 180, 84, 0.4); }
+    .twilight-bar span:nth-child(3) { flex: 2; background: rgba(125, 211, 252, 0.28); }
+    .twilight-bar span:nth-child(4) { flex: 5; background: rgba(5, 8, 16, 0.9); }
+    .almanac-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+    .almanac-grid div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; border: 1px solid rgba(92, 117, 149, 0.35); border-radius: var(--kd-radius); font-family: var(--kd-font-mono); font-size: 11px; }
+    .almanac-grid dt { color: var(--kd-text-muted); font-size: 10px; letter-spacing: 0.03em; }
+    .almanac-grid dd { color: var(--kd-text); font-variant-numeric: tabular-nums; }
+    .dark-window { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--kd-accent); border-radius: var(--kd-radius); background: rgba(255, 180, 84, 0.06); }
+    .dark-window .label { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .dark-window .value { font-family: var(--kd-font-mono); font-size: 14px; color: var(--kd-accent); font-variant-numeric: tabular-nums; }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 10px 16px;
+      border: 1px solid rgba(92, 117, 149, 0.45);
+      border-radius: var(--kd-radius);
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1080px) {
+      #sky-chart, #observation-log, #almanac { grid-column: span 12; }
+      #target-card, #instrument-telemetry { grid-column: span 6; }
+      #telescope-control, #filter-wheel, #exposure-planner, #moon-phase { grid-column: span 6; }
+      #moon-phase { grid-column: span 12; }
+    }
+    @media (max-width: 680px) {
+      .shell { padding: 10px 10px 32px; }
+      #target-card, #instrument-telemetry, #telescope-control, #filter-wheel, #exposure-planner { grid-column: span 12; }
+      .header-strip { margin-left: 0; }
+      .clock { font-size: 17px; }
+      .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .almanac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .target-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand h1 { font-size: 17px; }
+    }
+    @media (max-width: 360px) {
+      .field-row { grid-template-columns: minmax(0, 1fr); }
+      .almanac-grid { grid-template-columns: minmax(0, 1fr); }
+      .filter-wheel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#console">Skip to console</a>
+  <div class="shell">
+
+    <header class="topbar" data-component="CMP-01 // OBSERVATORY_HEADER" aria-label="OBSERVATORY_HEADER">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="none" stroke="#5c7595" stroke-width="1" />
+          <circle cx="20" cy="20" r="11" fill="none" stroke="#ffb454" stroke-width="1" stroke-dasharray="2 3" />
+          <path d="M20 5 L20 13 M20 27 L20 35 M5 20 L13 20 M27 20 L35 20" stroke="#7dd3fc" stroke-width="1" />
+          <circle cx="20" cy="20" r="3" fill="#ffb454" />
+          <circle cx="29" cy="12" r="1.4" fill="#e8eef7" />
+          <circle cx="11" cy="27" r="1.2" fill="#e8eef7" />
+        </svg>
+        <div>
+          <h1>Meridian Hill Observatory</h1>
+          <p class="mono muted">Night control &middot; 38.9&deg;N 77.0&deg;W &middot; 250 cm Ritchey&ndash;Chr&eacute;tien</p>
+        </div>
+      </div>
+      <div class="header-strip">
+        <div class="chip" id="cloud-chip" data-state="ok"><span class="dot" aria-hidden="true"></span>Cloud 12% &middot; Clear</div>
+        <div class="chip" id="dome-chip" data-state="ok"><span class="dot" aria-hidden="true"></span><span id="dome-status">Dome open</span></div>
+        <button class="btn btn-ghost" id="dome-toggle" type="button" aria-pressed="true">Close dome</button>
+        <div>
+          <div class="clock-label">Local sidereal</div>
+          <div class="clock" id="lst-clock" role="timer" aria-label="Local sidereal time">07:41:20</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="console" id="console">
+
+      <section class="panel" id="sky-chart" data-component="CMP-02 // SKY_CHART" aria-label="SKY_CHART">
+        <div class="panel-head">
+          <h2>Sky chart</h2>
+          <span class="tag">Fictional sky &middot; tonight</span>
+        </div>
+        <div class="panel-body">
+          <div class="sky-wrap">
+            <svg class="sky-svg" viewBox="0 0 480 300" role="group" aria-label="Interactive sky chart. Select a named star to point the telescope.">
+              <g class="grid" aria-hidden="true">
+                <line x1="0" y1="75" x2="480" y2="75" />
+                <line x1="0" y1="150" x2="480" y2="150" />
+                <line x1="0" y1="225" x2="480" y2="225" />
+                <line x1="120" y1="0" x2="120" y2="300" />
+                <line x1="240" y1="0" x2="240" y2="300" />
+                <line x1="360" y1="0" x2="360" y2="300" />
+              </g>
+              <g aria-hidden="true">
+                <circle class="bg-star" cx="34" cy="48" r="1.2" />
+                <circle class="bg-star" cx="72" cy="120" r="1" />
+                <circle class="bg-star" cx="150" cy="42" r="1.4" />
+                <circle class="bg-star" cx="186" cy="222" r="1" />
+                <circle class="bg-star" cx="236" cy="38" r="1.1" />
+                <circle class="bg-star" cx="330" cy="180" r="1.3" />
+                <circle class="bg-star" cx="380" cy="64" r="1" />
+                <circle class="bg-star" cx="420" cy="140" r="1.2" />
+                <circle class="bg-star" cx="410" cy="250" r="1" />
+                <circle class="bg-star" cx="300" cy="250" r="1.2" />
+                <circle class="bg-star" cx="60" cy="250" r="1.1" />
+                <circle class="bg-star" cx="270" cy="205" r="1" />
+              </g>
+              <g aria-hidden="true">
+                <polyline class="constellation" points="210,90 185,120 205,135 230,115 210,90" />
+                <polyline class="constellation" points="300,70 288,104 272,138" />
+                <polyline class="constellation" points="278,112 322,106" />
+                <polyline class="constellation" points="120,190 135,205 145,210 155,215 150,230" />
+                <polyline class="constellation" points="120,190 128,175 140,180" />
+                <polyline class="constellation" points="250,150 275,165 295,180" />
+              </g>
+              <path class="horizon" d="M12 276 Q 240 250 468 276" aria-hidden="true" />
+              <text class="compass" x="232" y="18">N</text>
+              <text class="compass" x="456" y="155">E</text>
+              <text class="compass" x="232" y="298">S</text>
+              <text class="compass" x="10" y="155">W</text>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Vega" data-name="Vega">
+                <circle class="ring" cx="210" cy="90" r="10" aria-hidden="true" />
+                <circle class="disc" cx="210" cy="90" r="4" aria-hidden="true" />
+                <text class="name" x="220" y="88">Vega</text>
+              </g>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Deneb" data-name="Deneb">
+                <circle class="ring" cx="300" cy="70" r="10" aria-hidden="true" />
+                <circle class="disc" cx="300" cy="70" r="3.6" aria-hidden="true" />
+                <text class="name" x="310" y="68">Deneb</text>
+              </g>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Altair" data-name="Altair">
+                <circle class="ring" cx="250" cy="150" r="10" aria-hidden="true" />
+                <circle class="disc" cx="250" cy="150" r="3.8" aria-hidden="true" />
+                <text class="name" x="260" y="148">Altair</text>
+              </g>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Betelgeuse" data-name="Betelgeuse">
+                <circle class="ring" cx="120" cy="190" r="10" aria-hidden="true" />
+                <circle class="disc" cx="120" cy="190" r="4.2" aria-hidden="true" />
+                <text class="name" x="60" y="188">Betelgeuse</text>
+              </g>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Rigel" data-name="Rigel">
+                <circle class="ring" cx="150" cy="230" r="10" aria-hidden="true" />
+                <circle class="disc" cx="150" cy="230" r="3.8" aria-hidden="true" />
+                <text class="name" x="160" y="236">Rigel</text>
+              </g>
+              <g class="star" tabindex="0" role="button" aria-label="Select star Polaris" data-name="Polaris">
+                <circle class="ring" cx="90" cy="60" r="10" aria-hidden="true" />
+                <circle class="disc" cx="90" cy="60" r="3.4" aria-hidden="true" />
+                <text class="name" x="100" y="58">Polaris</text>
+              </g>
+            </svg>
+          </div>
+          <p class="sky-note"><span>Constellation lines: Lyra &middot; Cygnus &middot; Orion &middot; Aquila</span><span>Click or press Enter on a star</span></p>
+        </div>
+      </section>
+
+      <section class="panel" id="target-card" data-component="CMP-06 // TARGET_CARD" aria-label="TARGET_CARD">
+        <div class="panel-head">
+          <h2>Target</h2>
+          <span class="tag" id="target-mag-tag">mag 0.0</span>
+        </div>
+        <div class="panel-body">
+          <div class="target-title">
+            <span class="name" id="target-name">Vega</span>
+            <span class="designation" id="target-designation">&alpha; Lyrae &middot; A0V</span>
+          </div>
+          <div class="target-grid">
+            <div class="readout"><span class="k">RA</span><span class="v" id="target-ra">18h 37m</span></div>
+            <div class="readout"><span class="k">Dec</span><span class="v" id="target-dec">+38&deg; 47&prime;</span></div>
+            <div class="readout"><span class="k">Altitude</span><span class="v" id="target-alt">62.0&deg;</span></div>
+            <div class="readout"><span class="k">Rise / Set</span><span class="v" id="target-rise">16:20 / 04:55</span></div>
+          </div>
+          <p class="mono muted" style="font-size:10px; line-height:1.6;">Coordinates are fictional sky data for the demo. Selection updates the pointing readouts and the exposure queue target.</p>
+          <div class="target-actions">
+            <button class="btn btn-accent" id="queue-target" type="button">Queue target</button>
+            <span class="chip" id="queued-chip" data-state="off" hidden><span class="dot" aria-hidden="true"></span>Queued</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="telescope-control" data-component="CMP-03 // TELESCOPE_CONTROL" aria-label="TELESCOPE_CONTROL">
+        <div class="panel-head">
+          <h2>Telescope</h2>
+          <span class="tag" id="tracking-tag">Idle</span>
+        </div>
+        <div class="panel-body">
+          <div class="readout"><span class="k">Altitude</span><span class="v" id="alt-value">62.0&deg;</span></div>
+          <div class="readout"><span class="k">Azimuth</span><span class="v" id="az-value">84.0&deg;</span></div>
+          <div class="pad" role="group" aria-label="Slew controls">
+            <button class="btn pad-n" type="button" data-dir="n" aria-label="Slew north">N &uarr;</button>
+            <button class="btn pad-w" type="button" data-dir="w" aria-label="Slew west">W &larr;</button>
+            <div class="pad-center" aria-hidden="true">Slew</div>
+            <button class="btn pad-e" type="button" data-dir="e" aria-label="Slew east">E &rarr;</button>
+            <button class="btn pad-s" type="button" data-dir="s" aria-label="Slew south">S &darr;</button>
+          </div>
+          <div class="telescope-row">
+            <button class="btn" id="tracking-toggle" type="button" aria-pressed="false">Tracking</button>
+            <button class="btn" id="park-button" type="button">Park</button>
+          </div>
+          <div class="field">
+            <label for="focus">Focus <output id="focus-value" for="focus">512</output></label>
+            <input type="range" id="focus" min="0" max="1000" step="1" value="512" />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="filter-wheel" data-component="CMP-04 // FILTER_WHEEL" aria-label="FILTER_WHEEL">
+        <div class="panel-head">
+          <h2>Filter wheel</h2>
+          <span class="tag">Single select</span>
+        </div>
+        <div class="panel-body">
+          <div class="filter-wheel" role="group" aria-label="Photometric filters">
+            <button class="btn" type="button" data-filter="U" aria-pressed="false">U<span class="band">Ultraviolet</span></button>
+            <button class="btn" type="button" data-filter="B" aria-pressed="false">B<span class="band">Blue</span></button>
+            <button class="btn" type="button" data-filter="V" aria-pressed="true">V<span class="band">Visual</span></button>
+            <button class="btn" type="button" data-filter="R" aria-pressed="false">R<span class="band">Red</span></button>
+            <button class="btn" type="button" data-filter="Ha" aria-pressed="false">H-&alpha;<span class="band">656 nm</span></button>
+            <button class="btn" type="button" data-filter="OIII" aria-pressed="false">OIII<span class="band">501 nm</span></button>
+          </div>
+          <p class="filter-current">Mounted filter: <strong id="filter-current">V (Visual)</strong></p>
+          <p class="mono muted" style="font-size:10px; line-height:1.6;">The mounted filter is recorded on every exposure frame and in the observation log.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="exposure-planner" data-component="CMP-05 // EXPOSURE_PLANNER" aria-label="EXPOSURE_PLANNER">
+        <div class="panel-head">
+          <h2>Exposure planner</h2>
+          <span class="tag" id="planner-target">Vega</span>
+        </div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field">
+              <label for="exposure-seconds">Seconds</label>
+              <input type="number" id="exposure-seconds" min="1" max="600" step="1" value="30" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="exposure-frames">Frames</label>
+              <input type="number" id="exposure-frames" min="1" max="99" step="1" value="5" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="binning">Binning</label>
+              <select id="binning">
+                <option value="1">1 &times; 1</option>
+                <option value="2">2 &times; 2</option>
+                <option value="4">4 &times; 4</option>
+              </select>
+            </div>
+          </div>
+          <div class="integration">
+            <span class="mono muted">Total integration</span>
+            <span class="total" id="integration-total">02m 30s</span>
+          </div>
+          <div class="planner-row">
+            <button class="btn btn-accent" id="start-exposure" type="button">Start queue</button>
+            <button class="btn" id="abort-exposure" type="button" disabled>Abort</button>
+          </div>
+          <progress id="queue-progress" max="100" value="0" aria-label="Exposure queue progress"></progress>
+          <ol class="queue-list" id="queue-list" aria-label="Exposure queue">
+            <li class="queue-empty" id="queue-empty">No frames queued.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel" id="instrument-telemetry" data-component="CMP-07 // INSTRUMENT_TELEMETRY" aria-label="INSTRUMENT_TELEMETRY">
+        <div class="panel-head">
+          <h2>Instrument telemetry</h2>
+          <span class="tag">Live &middot; 4 s</span>
+        </div>
+        <div class="panel-body">
+          <div class="gauges">
+            <figure class="gauge" data-gauge="temp">
+              <svg viewBox="0 0 120 70" role="img" aria-label="Sensor temperature gauge">
+                <path class="track" d="M12 62 A 48 48 0 0 1 108 62" />
+                <line class="needle" id="temp-needle" x1="60" y1="62" x2="60" y2="22" />
+                <circle class="hub" cx="60" cy="62" r="3" />
+              </svg>
+              <figcaption>
+                <span class="gauge-label">Sensor</span>
+                <span class="gauge-value" id="temp-value">&minus;12.4 &deg;C</span>
+                <span class="gauge-state" id="temp-state">Safe</span>
+              </figcaption>
+            </figure>
+            <figure class="gauge" data-gauge="humidity">
+              <svg viewBox="0 0 120 70" role="img" aria-label="Humidity gauge">
+                <path class="track" d="M12 62 A 48 48 0 0 1 108 62" />
+                <line class="needle" id="humidity-needle" x1="60" y1="62" x2="60" y2="22" />
+                <circle class="hub" cx="60" cy="62" r="3" />
+              </svg>
+              <figcaption>
+                <span class="gauge-label">Humidity</span>
+                <span class="gauge-value" id="humidity-value">38 %</span>
+                <span class="gauge-state" id="humidity-state">Safe</span>
+              </figcaption>
+            </figure>
+            <figure class="gauge" data-gauge="wind">
+              <svg viewBox="0 0 120 70" role="img" aria-label="Wind speed gauge">
+                <path class="track" d="M12 62 A 48 48 0 0 1 108 62" />
+                <line class="needle" id="wind-needle" x1="60" y1="62" x2="60" y2="22" />
+                <circle class="hub" cx="60" cy="62" r="3" />
+              </svg>
+              <figcaption>
+                <span class="gauge-label">Wind</span>
+                <span class="gauge-value" id="wind-value">6.2 m/s</span>
+                <span class="gauge-state" id="wind-state">Safe</span>
+              </figcaption>
+            </figure>
+            <figure class="gauge" data-gauge="seeing">
+              <svg viewBox="0 0 120 70" role="img" aria-label="Seeing gauge">
+                <path class="track" d="M12 62 A 48 48 0 0 1 108 62" />
+                <line class="needle" id="seeing-needle" x1="60" y1="62" x2="60" y2="22" />
+                <circle class="hub" cx="60" cy="62" r="3" />
+              </svg>
+              <figcaption>
+                <span class="gauge-label">Seeing</span>
+                <span class="gauge-value" id="seeing-value">1.4 &Prime;</span>
+                <span class="gauge-state" id="seeing-state">Safe</span>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="mono muted" style="font-size:10px; line-height:1.6;">Values drift within the instrument's operating band. Status is written as a word, never colour alone.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="observation-log" data-component="CMP-08 // OBSERVATION_LOG" aria-label="OBSERVATION_LOG">
+        <div class="panel-head">
+          <h2>Observation log</h2>
+          <span class="tag" id="log-count">0 frames</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Completed exposure frames</caption>
+              <thead>
+                <tr><th scope="col">Frame</th><th scope="col">Target</th><th scope="col">Filter</th><th scope="col">Exposure</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody id="log-rows">
+                <tr class="empty"><td colspan="5">No frames yet &mdash; start an exposure queue to fill the log.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="moon-phase" data-component="CMP-09 // MOON_PHASE" aria-label="MOON_PHASE">
+        <div class="panel-head">
+          <h2>Moon phase</h2>
+          <span class="tag">Fixed demo</span>
+        </div>
+        <div class="panel-body">
+          <div class="moon-wrap">
+            <svg class="moon-svg" viewBox="0 0 120 120" role="img" aria-label="Moon disc, 34 percent illuminated, waxing crescent">
+              <circle cx="60" cy="60" r="46" fill="#e8eef7" opacity="0.92" />
+              <circle cx="80" cy="50" r="46" fill="#0d1420" />
+              <circle cx="38" cy="52" r="7" fill="#93a4bb" opacity="0.25" />
+              <circle cx="30" cy="78" r="4" fill="#93a4bb" opacity="0.2" />
+              <circle cx="46" cy="86" r="3" fill="#93a4bb" opacity="0.2" />
+            </svg>
+            <div class="moon-meta">
+              <span class="big">34%</span>
+              <span class="phase">Waxing crescent</span>
+              <span class="dates">Next new moon &middot; 18 Jan<br />Next full moon &middot; 11 Jan<br />Moonrise 09:42 &middot; Moonset 23:18</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="almanac" data-component="CMP-10 // ALMANAC" aria-label="ALMANAC">
+        <div class="panel-head">
+          <h2>Almanac</h2>
+          <span class="tag">Tonight &middot; fixed local values</span>
+        </div>
+        <div class="panel-body">
+          <div class="twilight-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <dl class="almanac-grid">
+            <div><dt>Sunset</dt><dd>17:42</dd></div>
+            <div><dt>Sunrise</dt><dd>06:58</dd></div>
+            <div><dt>Civil twilight ends</dt><dd>18:12</dd></div>
+            <div><dt>Nautical twilight ends</dt><dd>18:47</dd></div>
+            <div><dt>Astronomical dusk</dt><dd>19:24</dd></div>
+            <div><dt>Astronomical dawn</dt><dd>05:16</dd></div>
+          </dl>
+          <div class="dark-window">
+            <span class="label">Tonight's dark window</span>
+            <span class="value" id="dark-window">19:24 &ndash; 05:16 &middot; 9h 52m</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>Meridian Hill Observatory &middot; simulated instrument</span>
+      <span>Page-memory state &middot; no storage &middot; fictional sky data</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+
+      var STARS = [
+        { name: 'Vega', designation: '\u03b1 Lyrae \u00b7 A0V', ra: '18h 37m', dec: '+38\u00b0 47\u2032', mag: '0.0', alt: 62, az: 84, rise: '16:20', set: '04:55' },
+        { name: 'Deneb', designation: '\u03b1 Cygni \u00b7 A2Ia', ra: '20h 41m', dec: '+45\u00b0 17\u2032', mag: '1.3', alt: 48, az: 51, rise: '15:05', set: '05:40' },
+        { name: 'Altair', designation: '\u03b1 Aquilae \u00b7 A7V', ra: '19h 51m', dec: '+08\u00b0 52\u2032', mag: '0.8', alt: 55, az: 120, rise: '17:40', set: '03:10' },
+        { name: 'Betelgeuse', designation: '\u03b1 Orionis \u00b7 M1Ia', ra: '05h 55m', dec: '+07\u00b0 24\u2032', mag: '0.5', alt: 24, az: 210, rise: '20:10', set: '08:30' },
+        { name: 'Rigel', designation: '\u03b2 Orionis \u00b7 B8Ia', ra: '05h 14m', dec: '\u221208\u00b0 12\u2032', mag: '0.1', alt: 18, az: 195, rise: '19:55', set: '09:05' },
+        { name: 'Polaris', designation: '\u03b1 Ursae Minoris \u00b7 F7Ib', ra: '02h 31m', dec: '+89\u00b0 16\u2032', mag: '2.0', alt: 40, az: 0, rise: 'Circumpolar', set: 'Circumpolar' }
+      ];
+
+      var FILTERS = {
+        U: 'U (Ultraviolet)',
+        B: 'B (Blue)',
+        V: 'V (Visual)',
+        R: 'R (Red)',
+        Ha: 'H-\u03b1 (656 nm)',
+        OIII: 'OIII (501 nm)'
+      };
+
+      var state = {
+        lst: 7 * 3600 + 41 * 60 + 20,
+        alt: 62,
+        az: 84,
+        tracking: false,
+        focus: 512,
+        filter: 'V',
+        target: STARS[0],
+        plannerTarget: STARS[0].name,
+        queue: [],
+        queueTimer: null,
+        log: [],
+        domeOpen: true,
+        telemetry: { temp: -12.4, humidity: 38, wind: 6.2, seeing: 1.4 }
+      };
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+      function formatLST(total) {
+        var s = ((total % 86400) + 86400) % 86400;
+        return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
+      }
+
+      function formatDuration(seconds) {
+        var m = Math.floor(seconds / 60);
+        var s = Math.round(seconds % 60);
+        if (m >= 60) {
+          var h = Math.floor(m / 60);
+          return pad(h) + 'h ' + pad(m % 60) + 'm';
+        }
+        return pad(m) + 'm ' + pad(s) + 's';
+      }
+
+      function normalizeAz(value) {
+        return ((value % 360) + 360) % 360;
+      }
+
+      /* ── Sidereal clock, tracking drift ─────────────────────────── */
+      function tick() {
+        state.lst += 1;
+        $('lst-clock').textContent = formatLST(state.lst);
+        if (state.tracking) {
+          state.az = normalizeAz(state.az + 0.4);
+          renderPointing();
+        }
+      }
+
+      function renderPointing() {
+        $('alt-value').textContent = state.alt.toFixed(1) + '\u00b0';
+        $('az-value').textContent = state.az.toFixed(1) + '\u00b0';
+      }
+
+      /* ── Target selection ──────────────────────────────────────── */
+      function selectTarget(star) {
+        state.target = star;
+        state.alt = star.alt;
+        state.az = star.az;
+        renderPointing();
+        $('target-name').textContent = star.name;
+        $('target-designation').textContent = star.designation;
+        $('target-ra').textContent = star.ra;
+        $('target-dec').textContent = star.dec;
+        $('target-alt').textContent = star.alt.toFixed(1) + '\u00b0';
+        $('target-rise').textContent = star.rise + ' / ' + star.set;
+        $('target-mag-tag').textContent = 'mag ' + star.mag;
+        var groups = document.querySelectorAll('.sky-svg .star');
+        Array.prototype.forEach.call(groups, function (group) {
+          var on = group.getAttribute('data-name') === star.name;
+          group.classList.toggle('selected', on);
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll('.sky-svg .star'), function (group) {
+        var name = group.getAttribute('data-name');
+        var star = STARS.filter(function (s) { return s.name === name; })[0];
+        if (!star) return;
+        group.addEventListener('click', function () { selectTarget(star); });
+        group.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectTarget(star);
+          }
+        });
+      });
+
+      /* ── Telescope ─────────────────────────────────────────────── */
+      Array.prototype.forEach.call(document.querySelectorAll('[data-dir]'), function (button) {
+        button.addEventListener('click', function () {
+          var dir = button.getAttribute('data-dir');
+          if (dir === 'n') state.alt = Math.min(90, state.alt + 2);
+          if (dir === 's') state.alt = Math.max(-10, state.alt - 2);
+          if (dir === 'e') state.az = normalizeAz(state.az + 2);
+          if (dir === 'w') state.az = normalizeAz(state.az - 2);
+          renderPointing();
+        });
+      });
+
+      $('tracking-toggle').addEventListener('click', function () {
+        state.tracking = !state.tracking;
+        var toggle = $('tracking-toggle');
+        toggle.setAttribute('aria-pressed', String(state.tracking));
+        $('tracking-tag').textContent = state.tracking ? 'Tracking' : 'Idle';
+      });
+
+      $('park-button').addEventListener('click', function () {
+        state.alt = 0;
+        state.az = 180;
+        state.tracking = false;
+        state.focus = 500;
+        $('tracking-toggle').setAttribute('aria-pressed', 'false');
+        $('tracking-tag').textContent = 'Idle';
+        $('focus').value = '500';
+        $('focus-value').textContent = '500';
+        renderPointing();
+      });
+
+      $('focus').addEventListener('input', function (event) {
+        state.focus = Number(event.target.value);
+        $('focus-value').textContent = String(state.focus);
+      });
+
+      /* ── Filter wheel ──────────────────────────────────────────── */
+      function setFilter(filter) {
+        state.filter = filter;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (button) {
+          button.setAttribute('aria-pressed', String(button.getAttribute('data-filter') === filter));
+        });
+        $('filter-current').textContent = FILTERS[filter] || filter;
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (button) {
+        button.addEventListener('click', function () { setFilter(button.getAttribute('data-filter')); });
+      });
+
+      /* ── Planner target ────────────────────────────────────────── */
+      $('queue-target').addEventListener('click', function () {
+        state.plannerTarget = state.target.name;
+        $('planner-target').textContent = state.plannerTarget;
+        $('queued-chip').hidden = false;
+        $('queued-chip').setAttribute('data-state', 'ok');
+        $('start-exposure').focus();
+      });
+
+      /* ── Exposure planner ──────────────────────────────────────── */
+      function readPlanner() {
+        var seconds = Math.max(1, Math.min(600, Number($('exposure-seconds').value) || 1));
+        var frames = Math.max(1, Math.min(99, Math.round(Number($('exposure-frames').value) || 1)));
+        var binning = Number($('binning').value) || 1;
+        return { seconds: seconds, frames: frames, binning: binning };
+      }
+
+      function renderIntegration() {
+        var plan = readPlanner();
+        $('integration-total').textContent = formatDuration(plan.seconds * plan.frames);
+      }
+
+      ['exposure-seconds', 'exposure-frames', 'binning'].forEach(function (id) {
+        $(id).addEventListener('input', renderIntegration);
+        $(id).addEventListener('change', renderIntegration);
+      });
+
+      function renderQueue() {
+        var list = $('queue-list');
+        list.textContent = '';
+        if (state.queue.length === 0) {
+          var empty = document.createElement('li');
+          empty.className = 'queue-empty';
+          empty.textContent = 'No frames queued.';
+          list.appendChild(empty);
+          return;
+        }
+        state.queue.forEach(function (frame) {
+          var item = document.createElement('li');
+          item.setAttribute('data-state', frame.status);
+          var left = document.createElement('span');
+          left.textContent = 'Frame ' + frame.index + ' \u00b7 ' + frame.target;
+          var right = document.createElement('span');
+          right.textContent = frame.status + ' \u00b7 ' + frame.seconds + 's';
+          item.appendChild(left);
+          item.appendChild(right);
+          list.appendChild(item);
+        });
+      }
+
+      function renderLog() {
+        var body = $('log-rows');
+        body.textContent = '';
+        if (state.log.length === 0) {
+          var empty = document.createElement('tr');
+          empty.className = 'empty';
+          var cell = document.createElement('td');
+          cell.colSpan = 5;
+          cell.textContent = 'No frames yet \u2014 start an exposure queue to fill the log.';
+          empty.appendChild(cell);
+          body.appendChild(empty);
+        } else {
+          state.log.forEach(function (frame) {
+            var row = document.createElement('tr');
+            [String(frame.index), frame.target, frame.filter, frame.seconds + 's'].forEach(function (text) {
+              var cell = document.createElement('td');
+              cell.textContent = text;
+              row.appendChild(cell);
+            });
+            var statusCell = document.createElement('td');
+            var pill = document.createElement('span');
+            pill.className = 'status-pill';
+            pill.textContent = frame.status;
+            statusCell.appendChild(pill);
+            row.appendChild(statusCell);
+            body.appendChild(row);
+          });
+        }
+        $('log-count').textContent = state.log.length + (state.log.length === 1 ? ' frame' : ' frames');
+      }
+
+      function finishQueue() {
+        if (state.queueTimer !== null) {
+          window.clearInterval(state.queueTimer);
+          state.queueTimer = null;
+        }
+        $('start-exposure').disabled = false;
+        $('abort-exposure').disabled = true;
+        ['exposure-seconds', 'exposure-frames', 'binning'].forEach(function (id) { $(id).disabled = false; });
+        $('queue-progress').value = 100;
+      }
+
+      function stepQueue() {
+        var next = null;
+        for (var i = 0; i < state.queue.length; i++) {
+          if (state.queue[i].status === 'pending') { next = state.queue[i]; break; }
+        }
+        if (!next) { finishQueue(); return; }
+        next.status = 'integrating';
+        renderQueue();
+        window.setTimeout(function () {
+          if (next.status !== 'integrating') return;
+          next.status = 'complete';
+          state.log.push({ index: next.index, target: next.target, filter: next.filter, seconds: next.seconds, status: 'complete' });
+          renderLog();
+          renderQueue();
+          var done = state.queue.filter(function (frame) { return frame.status === 'complete'; }).length;
+          $('queue-progress').value = Math.round((done / state.queue.length) * 100);
+          if (done === state.queue.length) finishQueue();
+        }, 500);
+      }
+
+      $('start-exposure').addEventListener('click', function () {
+        if (state.queueTimer !== null) return;
+        var plan = readPlanner();
+        state.queue = [];
+        for (var i = 1; i <= plan.frames; i++) {
+          state.queue.push({
+            index: i,
+            target: state.plannerTarget,
+            filter: state.filter,
+            seconds: plan.seconds,
+            status: 'pending'
+          });
+        }
+        $('queue-progress').value = 0;
+        renderQueue();
+        $('start-exposure').disabled = true;
+        $('abort-exposure').disabled = false;
+        ['exposure-seconds', 'exposure-frames', 'binning'].forEach(function (id) { $(id).disabled = true; });
+        state.queueTimer = window.setInterval(stepQueue, 800);
+      });
+
+      $('abort-exposure').addEventListener('click', function () {
+        if (state.queueTimer !== null) {
+          window.clearInterval(state.queueTimer);
+          state.queueTimer = null;
+        }
+        state.queue.forEach(function (frame) {
+          if (frame.status === 'pending' || frame.status === 'integrating') frame.status = 'aborted';
+        });
+        renderQueue();
+        $('start-exposure').disabled = false;
+        $('abort-exposure').disabled = true;
+        ['exposure-seconds', 'exposure-frames', 'binning'].forEach(function (id) { $(id).disabled = false; });
+      });
+
+      /* ── Telemetry ─────────────────────────────────────────────── */
+      var GAUGES = [
+        { key: 'temp', min: -30, max: 10, safe: -5, unit: '\u00b0C', digits: 1, needle: 'temp-needle', value: 'temp-value', state: 'temp-state' },
+        { key: 'humidity', min: 0, max: 100, safe: 60, unit: ' %', digits: 0, needle: 'humidity-needle', value: 'humidity-value', state: 'humidity-state' },
+        { key: 'wind', min: 0, max: 20, safe: 10, unit: ' m/s', digits: 1, needle: 'wind-needle', value: 'wind-value', state: 'wind-state' },
+        { key: 'seeing', min: 0.5, max: 4, safe: 2, unit: ' \u2033', digits: 1, needle: 'seeing-needle', value: 'seeing-value', state: 'seeing-state' }
+      ];
+
+      function renderGauge(gauge) {
+        var value = state.telemetry[gauge.key];
+        var ratio = (value - gauge.min) / (gauge.max - gauge.min);
+        var angle = -90 + Math.max(0, Math.min(1, ratio)) * 180;
+        $(gauge.needle).style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+        $(gauge.value).textContent = (gauge.key === 'temp' ? value.toFixed(1).replace('-', '\u2212') : value.toFixed(gauge.digits)) + gauge.unit;
+        var stateEl = $(gauge.state);
+        var level = gauge.key === 'temp'
+          ? (value > -5 ? 'warn' : 'ok')
+          : (value > gauge.safe ? 'warn' : 'ok');
+        stateEl.setAttribute('data-state', level);
+        stateEl.textContent = level === 'warn' ? 'Caution' : 'Safe';
+      }
+
+      function driftTelemetry() {
+        var t = state.telemetry;
+        t.temp = Math.max(-25, Math.min(5, t.temp + (Math.random() - 0.5) * 0.6));
+        t.humidity = Math.max(20, Math.min(80, t.humidity + (Math.random() - 0.5) * 4));
+        t.wind = Math.max(0, Math.min(16, t.wind + (Math.random() - 0.5) * 1.6));
+        t.seeing = Math.max(0.6, Math.min(3.4, t.seeing + (Math.random() - 0.5) * 0.3));
+        GAUGES.forEach(renderGauge);
+      }
+
+      /* ── Dome ──────────────────────────────────────────────────── */
+      $('dome-toggle').addEventListener('click', function () {
+        state.domeOpen = !state.domeOpen;
+        var toggle = $('dome-toggle');
+        toggle.setAttribute('aria-pressed', String(state.domeOpen));
+        toggle.textContent = state.domeOpen ? 'Close dome' : 'Open dome';
+        $('dome-status').textContent = state.domeOpen ? 'Dome open' : 'Dome closed';
+        $('dome-chip').setAttribute('data-state', state.domeOpen ? 'ok' : 'off');
+      });
+
+      /* ── Almanac dark window (computed from fixed local values) ── */
+      function renderDarkWindow() {
+        var dusk = 19 * 60 + 24;
+        var dawn = 5 * 60 + 16;
+        var span = (dawn + 1440 - dusk) % 1440;
+        var hours = Math.floor(span / 60);
+        var minutes = span % 60;
+        $('dark-window').textContent = '19:24 \u2013 05:16 \u00b7 ' + hours + 'h ' + pad(minutes) + 'm';
+      }
+
+      /* ── Init ──────────────────────────────────────────────────── */
+      selectTarget(STARS[0]);
+      renderIntegration();
+      renderQueue();
+      renderLog();
+      GAUGES.forEach(renderGauge);
+      renderDarkWindow();
+      $('lst-clock').textContent = formatLST(state.lst);
+      window.setInterval(tick, 1000);
+      window.setInterval(driftTelemetry, 4000);
+    })();
+  </script>
+</body>
+</html>

@@ -1365,6 +1365,39 @@
       "references": [],
       "order": 38,
       "status": "live"
+    },
+    {
+      "id": "observatory_ui",
+      "folder": "observatory_ui",
+      "title": "Meridian Hill Observatory",
+      "subtitle": "Night-sky telescope control: a clickable star chart, slew and tracking, filter wheel, exposure queue, sensor telemetry, moon phase and an observation log on a midnight-blue instrument surface.",
+      "density": "enterprise",
+      "tags": [
+        "astronomy",
+        "observatory",
+        "telescope",
+        "instrument",
+        "dark"
+      ],
+      "palette": [
+        "#050810",
+        "#FFB454",
+        "#7DD3FC",
+        "#E8EEF7"
+      ],
+      "prompt": "Generate an observatory control room as one self-contained HTML page: a clickable sky chart with constellation lines, a telescope slew and tracking panel, a filter wheel, an exposure planner with a live queue, sensor telemetry gauges, a moon-phase readout, an observation log and an almanac, on a midnight-blue instrument surface with amber and star-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Observatory Control",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 39,
+      "status": "live"
     }
   ]
 }

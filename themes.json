@@ -828,6 +828,34 @@
           "vignette": 0.18
         }
       }
+    },
+    "observatory_ui": {
+      "background": "#050810",
+      "surface": "#0d1420",
+      "border": "#5c7595",
+      "text": "#e8eef7",
+      "textMuted": "#93a4bb",
+      "accent": "#ffb454",
+      "accentAlt": "#7dd3fc",
+      "radius": "2px",
+      "fontSans": "\"Space Grotesk\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"IBM Plex Mono\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "scanlines": 0.2,
+          "glow": 0.4,
+          "bloom": 0.1,
+          "curvature": 0.2
+        },
+        "grain": {
+          "noise": 0.04,
+          "vignette": 0.15
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.06
+        }
+      }
     }
   }
 }
