@@ -336,6 +336,19 @@ test('theme file required: no themes.json is the engine\'s named theme-missing e
   assert.throws(() => renderAtlasPage(manifest, { defaultTheme: 'demo_ui' }), isThemeMissing, 'no theme map');
 });
 
+test('a dead defaultTheme fails by name, never renders an unstyled page', () => {
+  const manifest = manifestWith(entry());
+  assert.throws(
+    () => renderAtlasPage(manifest, { defaultTheme: 'ghost_ui', themes: { demo_ui: tokens() } }),
+    (err) =>
+      err.name === 'ThemeError' &&
+      err.code === 'theme-default' &&
+      err.theme === 'ghost_ui' &&
+      err.message.includes('defaultTheme "ghost_ui" is not a theme entry'),
+    'defaultTheme outside the theme map',
+  );
+});
+
 test('malformed non-default theme fails by name, never a raw TypeError', () => {
   const manifest = manifestWith(entry(), entry({ id: 'second_ui', folder: 'second_ui', title: 'Second', order: 2 }));
   const named = (code) => (err) => err.name === 'ThemeError' && err.code === code && err.theme === 'second_ui';

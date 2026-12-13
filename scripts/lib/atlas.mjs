@@ -27,6 +27,7 @@ import {
   renderPageThemeCss,
   resolveEffects,
   round2,
+  ThemeError,
   themeEntries,
   TOKEN_KEYS,
   TOKEN_SPEC,
@@ -340,6 +341,21 @@ export const ATLAS_COPY_SCRIPT = `(function () {
  */
 export function renderAtlasPage(manifest, themeFile) {
   const entries = themeEntries(manifest, themeFile);
+  // A dead defaultTheme would silently drop the whole --kd-* block (every
+  // page-chrome rule resolves to nothing); generate never runs the coverage
+  // validation that would name it, so name it here exactly like
+  // renderThemeCss does instead of emitting an unstyled page.
+  if (
+    !themeFile ||
+    !themeFile.themes ||
+    !Object.prototype.hasOwnProperty.call(themeFile.themes, themeFile.defaultTheme)
+  ) {
+    throw new ThemeError(
+      'theme-default',
+      `themes.json: defaultTheme "${themeFile && themeFile.defaultTheme}" is not a theme entry`,
+      { theme: themeFile && themeFile.defaultTheme },
+    );
+  }
   // Exactly renderThemeCss's discipline: every entry is validated before its
   // tokens are consumed, so a malformed non-default theme fails by name
   // (ThemeError carrying the theme and token) instead of a raw TypeError
