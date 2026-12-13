@@ -848,7 +848,7 @@
           "curvature": 0.2
         },
         "grain": {
-          "noise": 0.04,
+          "noise": 0.05,
           "vignette": 0.15
         },
         "motion": {
@@ -874,7 +874,7 @@
           "corner": "sharp"
         },
         "grain": {
-          "noise": 0.04,
+          "noise": 0.06,
           "vignette": 0.06
         }
       }
@@ -922,7 +922,7 @@
           "corner": "sharp"
         },
         "grain": {
-          "noise": 0.04,
+          "noise": 0.07,
           "vignette": 0.06
         }
       }
@@ -945,7 +945,7 @@
           "curvature": 0.15
         },
         "grain": {
-          "noise": 0.03,
+          "noise": 0.05,
           "vignette": 0.12
         },
         "motion": {
@@ -971,7 +971,7 @@
           "corner": "sharp"
         },
         "grain": {
-          "noise": 0.04,
+          "noise": 0.05,
           "vignette": 0.08
         }
       }
