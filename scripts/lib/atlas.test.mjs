@@ -190,7 +190,8 @@ function cardDigests(html) {
   const cards = cardsOf(html);
   assert.equal(cards.length, keys.length, 'one card per key');
   assert.ok(keys.length > 0, 'the atlas has cards');
-  return Object.fromEntries(keys.map((key, index) => [key, sha256(cards[index])]));
+  const content = cards.map((card) => card.slice(card.indexOf('>') + 1));
+  return Object.fromEntries(keys.map((key, index) => [key, sha256(content[index])]));
 }
 
 test('page shell: GENERATED_MARK, one h1, the default theme block and one guarded script', () => {
@@ -563,7 +564,7 @@ test('no-JS completeness: with the script removed every card keeps its content',
 test('record the atlas card contract (KD_RECORD_ATLAS_CONTRACT=1 only)', { skip: process.env.KD_RECORD_ATLAS_CONTRACT !== '1' }, () => {
   const fixture = {
     algorithm: 'sha256',
-    recordedFrom: 'Each live theme card of atlas.html at the Phase 49 contract pin: the inner markup of <li class="atlas-card"> from just after its opening tag to before its closing tag, in manifest order. A deliberate card change re-pins under Phase 50 attribution.',
+    recordedFrom: 'Each live theme card of atlas.html at the Phase 49 contract pin: the card markup after its opening <li class="atlas-card" id="..."> tag (the id itself is pinned separately by the ordered key list) to before its closing tag, in manifest order. A deliberate card change re-pins under Phase 50 attribution.',
     refresh: 'KD_RECORD_ATLAS_CONTRACT=1 node --test scripts/lib/atlas.test.mjs (PowerShell: $env:KD_RECORD_ATLAS_CONTRACT=1; node --test scripts/lib/atlas.test.mjs). Review the diff before committing: a deliberate card change is a reviewed refresh, never a weakened test.',
     cards: cardDigests(renderAtlasPage(realManifest, realThemeFile)),
   };
@@ -572,6 +573,8 @@ test('record the atlas card contract (KD_RECORD_ATLAS_CONTRACT=1 only)', { skip:
 
 test('contract pin: every atlas card matches its recorded digest, by theme name', () => {
   const fixture = JSON.parse(readFileSync(CONTRACT, 'utf8'));
+  assert.equal(fixture.algorithm, 'sha256', 'the pin is sha256');
+  assert.equal(typeof fixture.recordedFrom, 'string', 'the pin records its provenance');
   const digests = cardDigests(renderAtlasPage(realManifest, realThemeFile));
   assert.deepEqual(Object.keys(fixture.cards), Object.keys(digests), 'the pin covers exactly the live themes in manifest order');
   for (const [key, digest] of Object.entries(digests)) {

@@ -162,9 +162,9 @@ test('hero nav appends Component index then Theme preview then Design atlas then
   assert.ok(browse > atlas, 'Browse themes appended after Design atlas');
   assert.ok(upcoming > browse, 'Upcoming themes appended after Browse themes');
   assert.ok(upcoming < html.indexOf('</nav>', upcoming), 'both anchors sit inside the hero nav');
-  for (const label of ['Component index', 'Theme preview', 'Design atlas', 'Browse themes', 'Upcoming themes']) {
-    assert.ok(!/\d/.test(label), `no count in hero label: ${label}`);
-  }
+  const nav = html.slice(html.indexOf('<nav class="index-nav"'), html.indexOf('</nav>', html.indexOf('<nav class="index-nav"')));
+  assert.ok(nav.length > 0, 'the hero nav is rendered');
+  assert.ok(!/\d/.test(nav), 'no count in the rendered hero nav');
 });
 
 test('empty manifest renders all three hero page links and zero variants anchors (CATL-19, CATL-20)', () => {
