@@ -365,7 +365,7 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .course-clear:hover{color:var(--kd-text);border-color:var(--kd-accent)}
 .course-clear[hidden]{display:none}
 /* Index layout */
-.index{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:26px 0 20px}
+.index{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:26px;padding-bottom:20px}
 /* Legend */
 .legend{min-width:0}
 .legend-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--kd-border) 62%,transparent)}
