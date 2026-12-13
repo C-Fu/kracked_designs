@@ -473,13 +473,14 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
   .masthead-main{display:block;margin-top:14px}
   .index-nav{font-size:11px;gap:0 14px}
   .index-nav a{min-height:26px}
+  .brand{white-space:normal}
   .deck{font-size:13.5px}
   .stats{margin-top:14px}
   .stats div{min-width:0;flex:1;padding:7px 10px 8px}
   .console-inner{padding:8px 16px 6px;gap:8px}
   .search input{height:40px}
-  .density{height:40px}
-  .density button{padding:8px 11px}
+  .density{height:auto;min-width:0;flex-wrap:wrap}
+  .density button{flex:1 1 auto;justify-content:center;min-height:40px;padding:8px 11px}
   .course{min-height:20px}
   .grid{grid-template-columns:1fr}
   .count{margin-left:0}
