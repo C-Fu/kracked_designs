@@ -5,7 +5,7 @@ milestone_name: Design-System Atlas
 status: milestone_complete
 stopped_at: v2.4 Design-System Atlas shipped - ready for the next milestone
 last_updated: "2026-12-13T02:40:21.909Z"
-last_activity: 2026-12-13 -- quick task 261213-ipw complete (card slideshow + 48 screenshots)
+last_activity: 2026-12-13 -- quick task 261213-k21 complete (red pins refreshed; byte baseline expected-red)
 progress:
   total_phases: 4
   completed_phases: 4
@@ -187,6 +187,7 @@ Last activity: 2026-12-13 - Completed quick task 261213-g5r: 10 new theme mockup
 |---|-------------|------|--------|-----------|
 | 261213-g5r | add 10 more themes, and mockups (preferably something we haven't done yet) | 2026-12-13 | ff48997 | [261213-g5r-add-10-more-themes-and-mockups-preferabl](./quick/261213-g5r-add-10-more-themes-and-mockups-preferabl/) |
 | 261213-ipw | per-card slideshow: colour-bars plate -> interface screenshot on every root theme card | 2026-12-13 | 93184db | [261213-ipw-for-every-theme-card-on-the-root-catalog](./quick/261213-ipw-for-every-theme-card-on-the-root-catalog/) |
+| 261213-k21 | fix the 7 fixable red pins left by the 10-theme quick task (count pins, atlas re-pin, effect data) | 2026-12-13 | add2e38 | [261213-k21-fix-the-7-fixable-red-pins-left-by-the-1](./quick/261213-k21-fix-the-7-fixable-red-pins-left-by-the-1/) |
 
 ## Deferred Items
 
