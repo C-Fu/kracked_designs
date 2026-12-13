@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Velvet Arcana // Three-Card Reading</title>
+  <meta name="description" content="A velvet tarot parlour: a shuffled major-arcana deck, a three-card past-present-future spread with flip animation, upright and reversed meanings, a composed reading, moon ephemeris, elemental balance and a saved-reading journal on midnight velvet. Page-memory state only; for atmosphere, not divination advice." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            velvet: {
+              night: '#120A1C',
+              room: '#1D1230',
+              veil: '#7A64A0',
+            },
+            gilt: '#E0B64F',
+            orchid: '#C86BD6',
+            candle: '#EFE6FF',
+          },
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            mono: ['Courier Prime', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #120a1c;
+      --kd-surface: #1d1230;
+      --kd-border: #7a64a0;
+      --kd-text: #efe6ff;
+      --kd-text-muted: #a99ac2;
+      --kd-accent: #e0b64f;
+      --kd-accent-alt: #c86bd6;
+      --kd-radius: 8px;
+      --kd-font-sans: "Cormorant Garamond", Georgia, serif;
+      --kd-font-mono: "Courier Prime", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --velvet-deep: #0b0612;
+      --velvet-room: #241638;
+      --gilt-dim: rgba(224, 182, 79, 0.35);
+      --orchid-dim: rgba(200, 107, 214, 0.3);
+      --wax-red: #a33b3b;
+      --smoke: rgba(239, 230, 255, 0.06);
+      --shadow-ink: rgba(6, 2, 10, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(200, 107, 214, 0.08), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(224, 182, 79, 0.05), transparent 70%);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, figure, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 14px;
+      background: var(--kd-accent);
+      color: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 10px; top: 10px; }
+
+    .parlour { max-width: 1280px; margin: 0 auto; padding: 20px 18px 56px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .muted { color: var(--kd-text-muted); }
+    .gilt-text { color: var(--kd-accent); }
+    .orchid-text { color: var(--kd-accent-alt); }
+
+    /* ── Parlour header ──────────────────────────────────────────── */
+    .parlour-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background:
+        linear-gradient(180deg, rgba(224, 182, 79, 0.05), transparent 55%),
+        var(--kd-surface);
+      box-shadow: 0 10px 30px var(--shadow-ink);
+    }
+    .sigil { width: 52px; height: 52px; flex: none; }
+    .wordmark h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+    .wordmark p { color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .header-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .moon-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      background: var(--velvet-deep);
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .moon-chip svg { width: 18px; height: 18px; }
+
+    /* ── Buttons and controls ───────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--velvet-room);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent); background: #2c1b44; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--kd-accent);
+      border-color: var(--kd-accent);
+      color: var(--kd-background);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #eec65e; border-color: #eec65e; }
+    .btn-quiet { background: transparent; }
+    .btn[aria-pressed="true"] {
+      background: var(--kd-accent-alt);
+      border-color: var(--kd-accent-alt);
+      color: var(--velvet-deep);
+    }
+
+    /* ── Layout grid ────────────────────────────────────────────── */
+    .table-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 0 12px 26px var(--shadow-ink);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--kd-border);
+      background: linear-gradient(180deg, rgba(224, 182, 79, 0.06), transparent);
+    }
+    .panel-head h2 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .panel-head .mono { color: var(--kd-text-muted); }
+    .panel-head .head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+    .panel-body { padding: 16px; }
+
+    /* ── Deck ───────────────────────────────────────────────────── */
+    .deck-zone { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+    .deck-pile {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 8px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .card-back {
+      position: relative;
+      aspect-ratio: 3 / 5;
+      width: 100%;
+      min-height: 56px;
+      padding: 0;
+      border: 1px solid var(--kd-border);
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 6px, var(--smoke) 6px 7px),
+        var(--velvet-deep);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .card-back:hover { transform: translateY(-3px); border-color: var(--kd-accent); }
+    .card-back svg { width: 100%; height: 100%; padding: 20%; opacity: 0.85; }
+    .deck-side { flex: 0 1 210px; min-width: 170px; display: flex; flex-direction: column; gap: 10px; }
+    .deck-count {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px dashed var(--gilt-dim);
+      border-radius: var(--kd-radius);
+      background: var(--velvet-deep);
+    }
+    .deck-count strong { font-size: 30px; line-height: 1; color: var(--kd-accent); font-weight: 600; }
+    .deck-side .btn { width: 100%; }
+
+    /* ── Spread ─────────────────────────────────────────────────── */
+    .spread {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .slot-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .slot-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .slot-label .slot-index { color: var(--kd-accent); }
+    .slot {
+      position: relative;
+      aspect-ratio: 3 / 5;
+      width: 100%;
+      min-height: 150px;
+      padding: 0;
+      border: 1px dashed var(--kd-border);
+      border-radius: 8px;
+      background: var(--velvet-deep);
+      perspective: 900px;
+      color: var(--kd-text);
+      transition: border-color 180ms ease;
+    }
+    .slot.empty { display: flex; align-items: center; justify-content: center; color: var(--kd-text-muted); }
+    .slot.empty:hover { border-color: var(--kd-accent); color: var(--kd-accent); }
+    .slot.empty .mono { font-size: 10px; letter-spacing: 0.14em; }
+    .slot-inner {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      border-radius: 8px;
+    }
+    .slot.flipped .slot-inner { transform: rotateY(180deg); }
+    .slot-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .slot-back {
+      border: 1px solid var(--kd-border);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 8px, var(--smoke) 8px 9px),
+        var(--velvet-deep);
+    }
+    .slot-back svg { width: 42%; height: auto; opacity: 0.85; }
+    .slot-front {
+      transform: rotateY(180deg);
+      border: 1px solid var(--kd-accent);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(224, 182, 79, 0.12), transparent 60%),
+        var(--velvet-room);
+      color: var(--kd-text);
+    }
+    .slot-front .numeral { font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--kd-accent); }
+    .slot-front .card-name { font-size: 17px; line-height: 1.15; text-align: center; }
+    .slot-front svg { width: 34%; height: auto; color: var(--kd-accent-alt); }
+    .slot-front .orientation {
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .slot.is-selected { border-color: var(--kd-accent-alt); box-shadow: 0 0 0 2px var(--orchid-dim); }
+    .slot.flipped.reversed .slot-front .card-name { transform: rotate(180deg); }
+    .slot.flipped.reversed .slot-front svg { transform: rotate(180deg); }
+
+    /* ── Card detail ────────────────────────────────────────────── */
+    .detail-empty {
+      padding: 20px 16px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      text-align: center;
+      color: var(--kd-text-muted);
+      font-style: italic;
+    }
+    .detail-head { display: flex; align-items: flex-start; gap: 14px; }
+    .detail-sigil {
+      flex: none;
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--kd-accent);
+      border-radius: 50%;
+      color: var(--kd-accent-alt);
+    }
+    .detail-sigil svg { width: 34px; height: 34px; }
+    .detail-title h3 { font-size: 24px; font-weight: 600; line-height: 1.1; }
+    .detail-title .mono { color: var(--kd-accent); }
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 0;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border: 1px solid var(--kd-border);
+      border-radius: 999px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .detail-meaning {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 2px solid var(--kd-accent);
+      background: var(--velvet-deep);
+      border-radius: 0 var(--kd-radius) var(--kd-radius) 0;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    .detail-meaning .orientation-label {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--kd-accent-alt);
+    }
+    .detail-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* ── Summary ────────────────────────────────────────────────── */
+    .summary-text {
+      font-size: 17px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+    .summary-text strong { font-style: normal; color: var(--kd-accent); font-weight: 600; }
+    .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .copy-status { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-accent-alt); }
+
+    /* ── Moon ephemeris ────────────────────────────────────────── */
+    .moon-body { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .moon-disc { flex: none; width: 96px; height: 96px; }
+    .moon-readout { min-width: 150px; flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; }
+    .moon-readout .big { font-size: 30px; line-height: 1; color: var(--kd-accent); }
+    .moon-readout dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 14px; }
+    .moon-readout dt { color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; align-self: center; }
+    .moon-readout dd { margin: 0; }
+
+    /* ── Journal ────────────────────────────────────────────────── */
+    .journal-list { display: flex; flex-direction: column; gap: 8px; }
+    .journal-entry {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--velvet-deep);
+    }
+    .journal-entry .entry-body { flex: 1 1 160px; min-width: 0; }
+    .journal-entry .entry-time { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--kd-accent); text-transform: uppercase; }
+    .journal-entry .entry-cards { font-size: 15px; line-height: 1.3; }
+    .journal-entry .entry-actions { display: flex; gap: 6px; }
+    .journal-entry .btn { padding: 5px 10px; font-size: 9px; }
+    .empty-state {
+      padding: 16px;
+      border: 1px dashed var(--kd-border);
+      border-radius: var(--kd-radius);
+      color: var(--kd-text-muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    /* ── Elemental balance ─────────────────────────────────────── */
+    .balance { display: flex; flex-direction: column; gap: 10px; }
+    .balance-row { display: grid; grid-template-columns: 58px 1fr 40px; gap: 10px; align-items: center; }
+    .balance-row .element-name { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .balance-track { height: 12px; border: 1px solid var(--kd-border); border-radius: 999px; background: var(--velvet-deep); overflow: hidden; }
+    .balance-fill { height: 100%; border-radius: 999px; transition: width 420ms ease; }
+    .balance-fill.fire { background: linear-gradient(90deg, #a33b3b, #e0b64f); }
+    .balance-fill.water { background: linear-gradient(90deg, #3b5ea3, #6bc8d6); }
+    .balance-fill.air { background: linear-gradient(90deg, #9a8bc2, #c86bd6); }
+    .balance-fill.earth { background: linear-gradient(90deg, #6b5a3b, #a39a6b); }
+    .balance-row .element-count { font-family: var(--kd-font-mono); font-size: 11px; color: var(--kd-text); text-align: right; }
+    .balance-note { font-size: 14px; color: var(--kd-text-muted); font-style: italic; }
+
+    /* ── Ritual controls ───────────────────────────────────────── */
+    .ritual { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ritual-note { flex: 1 1 180px; min-width: 0; font-size: 14px; color: var(--kd-text-muted); }
+
+    /* ── Candlelight ───────────────────────────────────────────── */
+    body[data-candles="true"] .candle-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 40% 30% at 18% 12%, rgba(224, 182, 79, 0.09), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 82% 18%, rgba(224, 182, 79, 0.07), transparent 70%);
+    }
+    .candle-glow { display: none; }
+    body[data-candles="true"] .candle-glow { display: block; }
+    .parlour { position: relative; z-index: 1; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    .parlour-foot {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--kd-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .parlour-foot .dot { color: var(--kd-accent); }
+
+    @media (max-width: 900px) {
+      .table-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .parlour { padding: 14px 12px 44px; }
+      .wordmark h1 { font-size: 22px; }
+      .header-side { margin-left: 0; }
+      .spread { gap: 8px; }
+      .slot { min-height: 120px; }
+      .slot-front .card-name { font-size: 13px; }
+      .panel-head h2 { font-size: 17px; }
+      .detail-head { flex-direction: column; }
+      .moon-disc { width: 76px; height: 76px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .slot-inner { transition: none; }
+    }
+  </style>
+</head>
+<body data-candles="true">
+  <div class="candle-glow" aria-hidden="true"></div>
+  <a class="skip-link" href="#reading-table">Skip to the reading table</a>
+
+  <div class="parlour">
+    <header class="parlour-header" data-component="CMP-01 // PARLOUR_HEADER" aria-label="Parlour header">
+      <svg class="sigil" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="22" fill="none" stroke="var(--kd-accent)" stroke-width="1" />
+        <circle cx="26" cy="26" r="16" fill="none" stroke="var(--kd-accent-alt)" stroke-width="0.75" stroke-dasharray="2 3" />
+        <path d="M26 8 L29 22 L42 26 L29 30 L26 44 L23 30 L10 26 L23 22 Z" fill="var(--kd-accent)" opacity="0.9" />
+        <circle cx="26" cy="26" r="3" fill="var(--velvet-deep)" />
+      </svg>
+      <div class="wordmark">
+        <h1>The Velvet Arcana</h1>
+        <p>Tarot parlour &middot; three-card reading</p>
+      </div>
+      <div class="header-side">
+        <span class="moon-chip" id="moon-chip" aria-label="Current moon phase">
+          <svg id="moon-chip-disc" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="moon-chip-text">Loading moon&hellip;</span>
+        </span>
+        <button class="btn" id="new-reading" type="button">New reading</button>
+      </div>
+    </header>
+
+    <main class="table-grid" id="reading-table">
+      <div class="column">
+        <section class="panel" data-component="CMP-02 // DECK" aria-label="Deck">
+          <div class="panel-head">
+            <h2>The deck</h2>
+            <span class="mono" id="deck-subtitle">22 major arcana</span>
+          </div>
+          <div class="panel-body">
+            <div class="deck-zone">
+              <div class="deck-pile" id="deck-pile" role="group" aria-label="Face-down deck"></div>
+              <div class="deck-side">
+                <div class="deck-count">
+                  <strong id="deck-remaining">22</strong>
+                  <span class="mono">cards<br />remaining</span>
+                </div>
+                <button class="btn" id="shuffle-deck" type="button">Shuffle</button>
+                <button class="btn btn-primary" id="draw-card" type="button">Draw</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-03 // SPREAD" aria-label="Three-card spread">
+          <div class="panel-head">
+            <h2>Past &middot; Present &middot; Future</h2>
+            <span class="mono">Three-card spread</span>
+          </div>
+          <div class="panel-body">
+            <div class="spread" id="spread">
+              <div class="slot-wrap">
+                <div class="slot-label"><span>Past</span><span class="slot-index">I</span></div>
+                <button class="slot empty" id="slot-0" type="button" data-slot="0" aria-label="Past slot, empty">
+                  <span class="mono">Open</span>
+                </button>
+              </div>
+              <div class="slot-wrap">
+                <div class="slot-label"><span>Present</span><span class="slot-index">II</span></div>
+                <button class="slot empty" id="slot-1" type="button" data-slot="1" aria-label="Present slot, empty">
+                  <span class="mono">Open</span>
+                </button>
+              </div>
+              <div class="slot-wrap">
+                <div class="slot-label"><span>Future</span><span class="slot-index">III</span></div>
+                <button class="slot empty" id="slot-2" type="button" data-slot="2" aria-label="Future slot, empty">
+                  <span class="mono">Open</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-04 // CARD_DETAIL" aria-label="Card detail">
+          <div class="panel-head">
+            <h2>Card detail</h2>
+            <span class="mono" id="detail-subtitle">Nothing drawn</span>
+          </div>
+          <div class="panel-body" id="card-detail">
+            <div class="detail-empty">Draw a card and select it to read its meaning.</div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-05 // REVERSAL_TOGGLE" aria-label="Reversal toggle">
+          <div class="panel-head">
+            <h2>Orientation</h2>
+            <span class="mono">Upright &middot; Reversed</span>
+          </div>
+          <div class="panel-body">
+            <div class="detail-controls" style="margin-top: 0">
+              <button class="btn" id="reversal-toggle" type="button" aria-pressed="false" disabled>Reverse this card</button>
+              <span class="mono muted" id="reversal-note">Select a drawn card first.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="column">
+        <section class="panel" data-component="CMP-06 // READING_SUMMARY" aria-label="Reading summary">
+          <div class="panel-head">
+            <h2>The reading</h2>
+            <span class="mono">Composed</span>
+          </div>
+          <div class="panel-body">
+            <p class="summary-text" id="summary-text" aria-live="polite">The table is bare. Shuffle the deck and draw three cards to compose a reading.</p>
+            <div class="summary-actions">
+              <button class="btn btn-quiet" id="copy-summary" type="button">Copy reading</button>
+              <span class="copy-status" id="copy-status" role="status"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-07 // MOON_EPHEMERIS" aria-label="Moon ephemeris">
+          <div class="panel-head">
+            <h2>Moon ephemeris</h2>
+            <span class="mono" id="moon-phase-name">Calculating</span>
+          </div>
+          <div class="panel-body">
+            <div class="moon-body">
+              <svg class="moon-disc" id="moon-disc" viewBox="-50 -50 100 100" aria-hidden="true">
+                <circle cx="0" cy="0" r="48" fill="var(--velvet-deep)" stroke="var(--kd-border)" stroke-width="1" />
+                <circle cx="0" cy="0" r="42" fill="#3a2f4d" />
+                <path id="moon-lit" d="" fill="var(--kd-accent)" />
+                <circle cx="0" cy="0" r="42" fill="none" stroke="var(--kd-accent)" stroke-width="0.75" opacity="0.5" />
+              </svg>
+              <div class="moon-readout">
+                <span class="big" id="moon-illum">0%</span>
+                <dl>
+                  <dt>Illumination</dt><dd id="moon-illum-detail">0 percent</dd>
+                  <dt>Zodiac</dt><dd id="moon-sign">Unknown</dd>
+                  <dt>Phase</dt><dd id="moon-phase-detail">Unknown</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-08 // READING_JOURNAL" aria-label="Reading journal">
+          <div class="panel-head">
+            <h2>Reading journal</h2>
+            <div class="head-actions">
+              <button class="btn" id="save-reading" type="button">Save reading</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="journal-list" id="journal-list">
+              <div class="empty-state">Nothing saved yet. A saved reading keeps its cards, orientations and timestamp in this page.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-09 // ELEMENTAL_BALANCE" aria-label="Elemental balance">
+          <div class="panel-head">
+            <h2>Elemental balance</h2>
+            <span class="mono">From the drawn cards</span>
+          </div>
+          <div class="panel-body">
+            <div class="balance" id="balance">
+              <div class="balance-row">
+                <span class="element-name">Fire</span>
+                <div class="balance-track"><div class="balance-fill fire" id="balance-fire" style="width: 0%"></div></div>
+                <span class="element-count" id="count-fire">0</span>
+              </div>
+              <div class="balance-row">
+                <span class="element-name">Water</span>
+                <div class="balance-track"><div class="balance-fill water" id="balance-water" style="width: 0%"></div></div>
+                <span class="element-count" id="count-water">0</span>
+              </div>
+              <div class="balance-row">
+                <span class="element-name">Air</span>
+                <div class="balance-track"><div class="balance-fill air" id="balance-air" style="width: 0%"></div></div>
+                <span class="element-count" id="count-air">0</span>
+              </div>
+              <div class="balance-row">
+                <span class="element-name">Earth</span>
+                <div class="balance-track"><div class="balance-fill earth" id="balance-earth" style="width: 0%"></div></div>
+                <span class="element-count" id="count-earth">0</span>
+              </div>
+              <p class="balance-note" id="balance-note">No cards drawn &mdash; the elements are level.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-component="CMP-10 // RITUAL_CONTROLS" aria-label="Ritual controls">
+          <div class="panel-head">
+            <h2>Ritual controls</h2>
+            <span class="mono">Atmosphere</span>
+          </div>
+          <div class="panel-body">
+            <div class="ritual">
+              <button class="btn" id="candle-toggle" type="button" aria-pressed="true">Candlelight on</button>
+              <button class="btn btn-quiet" id="clear-spread" type="button">Clear spread</button>
+              <p class="ritual-note" id="reduced-motion-note">Motion is enabled: cards flip and bars ease. Your system setting controls this.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="parlour-foot">
+      <span>The Velvet Arcana</span>
+      <span class="dot" aria-hidden="true">&#10022;</span>
+      <span>For atmosphere, not divination advice</span>
+      <span class="dot" aria-hidden="true">&#10022;</span>
+      <span>All state in page memory</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ── The 22 major arcana, with upright and reversed meanings ──────────
+      var MAJOR_ARCANA = [
+        {
+          numeral: "0", name: "The Fool", element: "air", astrology: "Uranus",
+          keywords: ["Beginnings", "Leap of faith", "Innocence"],
+          upright: "A bright beginning asks for a light step: trust the road before it is fully mapped.",
+          reversed: "A leap taken without looking, or a fear that keeps you at the edge; check the footing first.",
+        },
+        {
+          numeral: "I", name: "The Magician", element: "air", astrology: "Mercury",
+          keywords: ["Will", "Craft", "Focus"],
+          upright: "Every tool you need is already on the table; direct your attention and the work begins.",
+          reversed: "Scattered focus or cleverness without honesty; gather the tools back into one intention.",
+        },
+        {
+          numeral: "II", name: "The High Priestess", element: "water", astrology: "The Moon",
+          keywords: ["Intuition", "Veil", "Knowing"],
+          upright: "The answer is already known below the surface; be still and let it rise into the light.",
+          reversed: "A quiet voice ignored, or a secret kept from yourself; lift the veil gently.",
+        },
+        {
+          numeral: "III", name: "The Empress", element: "earth", astrology: "Venus",
+          keywords: ["Abundance", "Nurture", "Growth"],
+          upright: "Tend what is growing: warmth, patience and a generous hand make the harvest.",
+          reversed: "Overgiving or a neglected garden; pour some of that care back into yourself.",
+        },
+        {
+          numeral: "IV", name: "The Emperor", element: "fire", astrology: "Aries",
+          keywords: ["Structure", "Authority", "Order"],
+          upright: "A firm frame holds the work steady; decide the boundary and keep it.",
+          reversed: "Rigidity, or a throne that no longer fits; loosen the rule before it cracks.",
+        },
+        {
+          numeral: "V", name: "The Hierophant", element: "earth", astrology: "Taurus",
+          keywords: ["Tradition", "Teaching", "Ritual"],
+          upright: "A lineage offers its method; learn the form carefully before you break it.",
+          reversed: "An inherited rule questioned; keep the ritual only where it still means something.",
+        },
+        {
+          numeral: "VI", name: "The Lovers", element: "air", astrology: "Gemini",
+          keywords: ["Choice", "Union", "Values"],
+          upright: "A true choice is made by values, not convenience; let the two sides speak.",
+          reversed: "A divided heart or a choice deferred; name what you actually want.",
+        },
+        {
+          numeral: "VII", name: "The Chariot", element: "water", astrology: "Cancer",
+          keywords: ["Drive", "Victory", "Tension"],
+          upright: "Two forces pull the same cart when you hold the reins; momentum follows resolve.",
+          reversed: "Wheels spinning without direction; stop, rebalance, then move.",
+        },
+        {
+          numeral: "VIII", name: "Strength", element: "fire", astrology: "Leo",
+          keywords: ["Courage", "Patience", "Gentle power"],
+          upright: "The lion is calmed, not defeated: quiet persistence outlasts force.",
+          reversed: "A roar hiding fear, or patience worn thin; breathe before the next step.",
+        },
+        {
+          numeral: "IX", name: "The Hermit", element: "earth", astrology: "Virgo",
+          keywords: ["Solitude", "Lantern", "Search"],
+          upright: "Withdraw a little: the lantern shows only the next few steps, and that is enough.",
+          reversed: "Isolation mistaken for wisdom, or withdrawal too long; carry the light back out.",
+        },
+        {
+          numeral: "X", name: "Wheel of Fortune", element: "fire", astrology: "Jupiter",
+          keywords: ["Cycle", "Chance", "Turn"],
+          upright: "The wheel turns without asking; work with the season you are in.",
+          reversed: "A stubborn rut or a turn resisted; let the cycle move rather than grip it.",
+        },
+        {
+          numeral: "XI", name: "Justice", element: "air", astrology: "Libra",
+          keywords: ["Balance", "Truth", "Consequence"],
+          upright: "Weigh it plainly; an honest account settles more than a clever argument.",
+          reversed: "A biased scale or a truth avoided; correct the ledger before it compounds.",
+        },
+        {
+          numeral: "XII", name: "The Hanged Man", element: "water", astrology: "Neptune",
+          keywords: ["Pause", "Perspective", "Surrender"],
+          upright: "A deliberate pause flips the view; hang there until the meaning appears.",
+          reversed: "Waiting that has become stalling; the perspective is ready to be acted on.",
+        },
+        {
+          numeral: "XIII", name: "Death", element: "water", astrology: "Scorpio",
+          keywords: ["Ending", "Release", "Renewal"],
+          upright: "A door closes so the room can change; let the old form finish.",
+          reversed: "A change resisted and dragged out; release what is already gone.",
+        },
+        {
+          numeral: "XIV", name: "Temperance", element: "fire", astrology: "Sagittarius",
+          keywords: ["Blend", "Measure", "Healing"],
+          upright: "Mix, taste, adjust: the patient blend is the one that holds.",
+          reversed: "Excess or impatience in the mix; return to the measured pour.",
+        },
+        {
+          numeral: "XV", name: "The Devil", element: "earth", astrology: "Capricorn",
+          keywords: ["Binding", "Appetite", "Chain"],
+          upright: "Name the chain: what holds you is often a bargain you can renegotiate.",
+          reversed: "A link loosened; the habit is seen and the exit is closer than it looked.",
+        },
+        {
+          numeral: "XVI", name: "The Tower", element: "fire", astrology: "Mars",
+          keywords: ["Rupture", "Revelation", "Foundation"],
+          upright: "The lightning is honest: a false structure falls so the true ground shows.",
+          reversed: "The tremor held back, or the lesson repeated; stop propping up the wall.",
+        },
+        {
+          numeral: "XVII", name: "The Star", element: "air", astrology: "Aquarius",
+          keywords: ["Hope", "Clarity", "Replenish"],
+          upright: "After the storm, a clear sky: pour out what you have and trust the well.",
+          reversed: "Hope dimmed by fatigue; look for the small light that still holds.",
+        },
+        {
+          numeral: "XVIII", name: "The Moon", element: "water", astrology: "Pisces",
+          keywords: ["Dream", "Tide", "Uncertainty"],
+          upright: "The path is lit in pieces; walk by feel and check the shapes at dawn.",
+          reversed: "A fog lifting, or a fear mistaken for fact; test the shadow against the day.",
+        },
+        {
+          numeral: "XIX", name: "The Sun", element: "fire", astrology: "The Sun",
+          keywords: ["Clarity", "Warmth", "Success"],
+          upright: "Plain light on plain ground: what is good here can be enjoyed without a twist.",
+          reversed: "A joy delayed or dimmed by worry; step back into the light that is already there.",
+        },
+        {
+          numeral: "XX", name: "Judgement", element: "water", astrology: "Pluto",
+          keywords: ["Awakening", "Call", "Reckoning"],
+          upright: "An old call returns louder; answer it with the person you have become.",
+          reversed: "A call ignored or judged too harshly; forgive the earlier self and rise.",
+        },
+        {
+          numeral: "XXI", name: "The World", element: "earth", astrology: "Saturn",
+          keywords: ["Completion", "Wholeness", "Return"],
+          upright: "The circle closes; take the whole view before beginning the next one.",
+          reversed: "The last stitch undone or completion rushed; finish the step you are in.",
+        },
+      ];
+
+      var POSITIONS = ["Past", "Present", "Future"];
+
+      var state = {
+        deck: [],
+        slots: [null, null, null],
+        selected: -1,
+        candles: true,
+        journal: [],
+      };
+
+      var nextJournalId = 1;
+
+      var els = {
+        deckPile: document.getElementById("deck-pile"),
+        deckRemaining: document.getElementById("deck-remaining"),
+        shuffle: document.getElementById("shuffle-deck"),
+        draw: document.getElementById("draw-card"),
+        slots: [document.getElementById("slot-0"), document.getElementById("slot-1"), document.getElementById("slot-2")],
+        detail: document.getElementById("card-detail"),
+        detailSubtitle: document.getElementById("detail-subtitle"),
+        reversal: document.getElementById("reversal-toggle"),
+        reversalNote: document.getElementById("reversal-note"),
+        summary: document.getElementById("summary-text"),
+        copy: document.getElementById("copy-summary"),
+        copyStatus: document.getElementById("copy-status"),
+        moonChipDisc: document.getElementById("moon-chip-disc"),
+        moonChipText: document.getElementById("moon-chip-text"),
+        moonDisc: document.getElementById("moon-disc"),
+        moonLit: document.getElementById("moon-lit"),
+        moonIllum: document.getElementById("moon-illum"),
+        moonIllumDetail: document.getElementById("moon-illum-detail"),
+        moonSign: document.getElementById("moon-sign"),
+        moonPhaseName: document.getElementById("moon-phase-name"),
+        moonPhaseDetail: document.getElementById("moon-phase-detail"),
+        journalList: document.getElementById("journal-list"),
+        save: document.getElementById("save-reading"),
+        candle: document.getElementById("candle-toggle"),
+        clear: document.getElementById("clear-spread"),
+        newReading: document.getElementById("new-reading"),
+        reducedNote: document.getElementById("reduced-motion-note"),
+        balanceNote: document.getElementById("balance-note"),
+      };
+
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ── Deck ──────────────────────────────────────────────────────────────
+      function freshDeck() {
+        var order = [];
+        for (var i = 0; i < MAJOR_ARCANA.length; i++) order.push(i);
+        state.deck = order;
+        state.slots = [null, null, null];
+        state.selected = -1;
+      }
+
+      function shuffleDeck() {
+        var d = state.deck;
+        for (var i = d.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = d[i];
+          d[i] = d[j];
+          d[j] = t;
+        }
+        renderDeck();
+      }
+
+      function drawCard() {
+        if (state.deck.length === 0) return;
+        var empty = state.slots.indexOf(null);
+        if (empty === -1) return;
+        var card = state.deck.pop();
+        state.slots[empty] = { card: card, reversed: false, flipped: false };
+        state.selected = empty;
+        renderDeck();
+        renderSpread();
+        renderDetail();
+        renderSummary();
+        renderBalance();
+        renderJournal();
+        // Flip on the next frame so the transition runs from the back face.
+        window.setTimeout(function () {
+          if (state.slots[empty]) {
+            state.slots[empty].flipped = true;
+            renderSpread();
+          }
+        }, reduceMotion ? 0 : 60);
+      }
+
+      function backOrnament() {
+        return '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+          '<circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.7"/>' +
+          '<path d="M20 5 L23 17 L35 20 L23 23 L20 35 L17 23 L5 20 L17 17 Z" fill="currentColor" opacity="0.55"/>' +
+          '<circle cx="20" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="0.8"/>' +
+          '</svg>';
+      }
+
+      function cardOrnament(card) {
+        var element = MAJOR_ARCANA[card].element;
+        var shapes = {
+          fire: '<path d="M20 4 L26 16 L20 20 L14 16 Z" fill="currentColor" opacity="0.85"/><path d="M20 36 L14 24 L20 20 L26 24 Z" fill="currentColor" opacity="0.5"/>',
+          water: '<path d="M6 14 Q13 8 20 14 T34 14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 22 Q13 16 20 22 T34 22" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 30 Q13 24 20 30 T34 30" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+          air: '<path d="M8 14 H30 M8 20 H32 M8 26 H28" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+          earth: '<rect x="10" y="10" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="15" y="15" width="10" height="10" fill="currentColor" opacity="0.5"/>',
+        };
+        return '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+          '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.6"/>' +
+          shapes[element] +
+          '</svg>';
+      }
+
+      function renderDeck() {
+        var html = "";
+        for (var i = 0; i < state.deck.length; i++) {
+          html += '<button class="card-back" type="button" aria-label="Face-down card, draw the top card">' + backOrnament() + "</button>";
+        }
+        els.deckPile.innerHTML = html;
+        var buttons = els.deckPile.querySelectorAll("button");
+        for (var b = 0; b < buttons.length; b++) buttons[b].addEventListener("click", drawCard);
+        els.deckRemaining.textContent = String(state.deck.length);
+        els.draw.disabled = state.deck.length === 0 || state.slots.indexOf(null) === -1;
+        els.shuffle.disabled = state.deck.length === 0;
+      }
+
+      // ── Spread ────────────────────────────────────────────────────────────
+      function renderSpread() {
+        for (var i = 0; i < 3; i++) {
+          var slot = state.slots[i];
+          var el = els.slots[i];
+          var position = POSITIONS[i];
+          if (!slot) {
+            el.className = "slot empty";
+            el.setAttribute("aria-label", position + " slot, empty");
+            el.innerHTML = '<span class="mono">Open</span>';
+            el.disabled = false;
+          } else {
+            var card = MAJOR_ARCANA[slot.card];
+            el.className = "slot" + (slot.flipped ? " flipped" : "") + (slot.reversed ? " reversed" : "") + (state.selected === i ? " is-selected" : "");
+            el.setAttribute("aria-label", position + ": " + card.name + ", " + (slot.reversed ? "reversed" : "upright"));
+            el.innerHTML =
+              '<span class="slot-inner">' +
+                '<span class="slot-face slot-back">' + backOrnament() + "</span>" +
+                '<span class="slot-face slot-front">' +
+                  '<span class="numeral">' + card.numeral + "</span>" +
+                  cardOrnament(slot.card) +
+                  '<span class="card-name">' + card.name + "</span>" +
+                  '<span class="orientation">' + (slot.reversed ? "Reversed" : "Upright") + "</span>" +
+                "</span>" +
+              "</span>";
+            el.disabled = false;
+          }
+        }
+      }
+
+      function selectSlot(i) {
+        if (!state.slots[i]) return;
+        state.selected = i;
+        renderSpread();
+        renderDetail();
+      }
+
+      // ── Detail and reversal ─────────────────────────────────────────────
+      function renderDetail() {
+        var slot = state.selected >= 0 ? state.slots[state.selected] : null;
+        if (!slot) {
+          els.detail.innerHTML = '<div class="detail-empty">Draw a card and select it to read its meaning.</div>';
+          els.detailSubtitle.textContent = "Nothing drawn";
+          els.reversal.disabled = true;
+          els.reversal.setAttribute("aria-pressed", "false");
+          els.reversal.textContent = "Reverse this card";
+          els.reversalNote.textContent = "Select a drawn card first.";
+          return;
+        }
+        var card = MAJOR_ARCANA[slot.card];
+        var orientation = slot.reversed ? "reversed" : "upright";
+        els.detailSubtitle.textContent = POSITIONS[state.selected] + " position";
+        els.detail.innerHTML =
+          '<div class="detail-head">' +
+            '<div class="detail-sigil">' + cardOrnament(slot.card) + "</div>" +
+            '<div class="detail-title">' +
+              '<span class="mono">' + card.numeral + " &middot; Major Arcana</span>" +
+              "<h3>" + card.name + "</h3>" +
+              '<div class="detail-meta">' +
+                card.keywords.map(function (k) { return '<span class="tag">' + k + "</span>"; }).join("") +
+                '<span class="tag">' + card.element + "</span>" +
+                '<span class="tag">' + card.astrology + "</span>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="detail-meaning">' +
+            '<span class="orientation-label">' + orientation + " meaning</span>" +
+            (slot.reversed ? card.reversed : card.upright) +
+          "</div>";
+        els.reversal.disabled = false;
+        els.reversal.setAttribute("aria-pressed", slot.reversed ? "true" : "false");
+        els.reversal.textContent = slot.reversed ? "Restore upright" : "Reverse this card";
+        els.reversalNote.textContent = "Applies to " + card.name + " in the " + POSITIONS[state.selected] + " position.";
+      }
+
+      function toggleReversal() {
+        if (state.selected < 0 || !state.slots[state.selected]) return;
+        state.slots[state.selected].reversed = !state.slots[state.selected].reversed;
+        renderSpread();
+        renderDetail();
+        renderSummary();
+        renderBalance();
+      }
+
+      // ── Reading summary ─────────────────────────────────────────────────
+      function orientationWord(slot) {
+        return slot.reversed ? "reversed" : "upright";
+      }
+
+      function renderSummary() {
+        var parts = [];
+        for (var i = 0; i < 3; i++) {
+          var slot = state.slots[i];
+          if (slot) {
+            var card = MAJOR_ARCANA[slot.card];
+            parts.push("<strong>" + POSITIONS[i] + ":</strong> " + card.name + " (" + orientationWord(slot) + ") &mdash; " + (slot.reversed ? card.reversed : card.upright));
+          } else {
+            parts.push("<strong>" + POSITIONS[i] + ":</strong> still veiled.");
+          }
+        }
+        var drawn = state.slots.filter(function (s) { return s !== null; }).length;
+        var closing = drawn === 3
+          ? " Three cards are on the table; read the arc from Past through Present to Future."
+          : " " + drawn + " of 3 cards drawn.";
+        els.summary.innerHTML = parts.join(" ") + closing;
+      }
+
+      function summaryPlainText() {
+        var text = els.summary.textContent;
+        return "The Velvet Arcana - three-card reading: " + text;
+      }
+
+      function copySummary() {
+        var text = summaryPlainText();
+        function done(ok) {
+          els.copyStatus.textContent = ok ? "Copied" : "Select and copy the text";
+          window.setTimeout(function () { els.copyStatus.textContent = ""; }, 2500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+          return;
+        }
+        try {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "readonly");
+          area.style.position = "absolute";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(area);
+          done(ok);
+        } catch (e) {
+          done(false);
+        }
+      }
+
+      // ── Journal ─────────────────────────────────────────────────────────
+      function renderJournal() {
+        if (state.journal.length === 0) {
+          els.journalList.innerHTML = '<div class="empty-state">Nothing saved yet. A saved reading keeps its cards, orientations and timestamp in this page.</div>';
+          els.save.disabled = state.slots.every(function (s) { return s === null; });
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < state.journal.length; i++) {
+          var entry = state.journal[i];
+          var names = entry.cards.map(function (c) {
+            return POSITIONS[c.position] + ": " + MAJOR_ARCANA[c.card].name + (c.reversed ? " (rev)" : "");
+          }).join(" &middot; ");
+          html += '<div class="journal-entry">' +
+            '<div class="entry-body">' +
+              '<div class="entry-time">' + entry.time + "</div>" +
+              '<div class="entry-cards">' + names + "</div>" +
+            "</div>" +
+            '<div class="entry-actions">' +
+              '<button class="btn" type="button" data-reopen="' + entry.id + '">Reopen</button>' +
+              '<button class="btn btn-quiet" type="button" data-remove="' + entry.id + '">Remove</button>' +
+            "</div>" +
+          "</div>";
+        }
+        els.journalList.innerHTML = html;
+        var reopen = els.journalList.querySelectorAll("[data-reopen]");
+        for (var r = 0; r < reopen.length; r++) reopen[r].addEventListener("click", function () { reopenEntry(Number(this.getAttribute("data-reopen"))); });
+        var remove = els.journalList.querySelectorAll("[data-remove]");
+        for (var m = 0; m < remove.length; m++) remove[m].addEventListener("click", function () { removeEntry(Number(this.getAttribute("data-remove"))); });
+        els.save.disabled = state.slots.every(function (s) { return s === null; });
+      }
+
+      function saveReading() {
+        var cards = [];
+        for (var i = 0; i < 3; i++) {
+          if (state.slots[i]) cards.push({ position: i, card: state.slots[i].card, reversed: state.slots[i].reversed });
+        }
+        if (cards.length === 0) return;
+        var now = new Date();
+        var time = now.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " &middot; " +
+          now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        state.journal.unshift({ id: nextJournalId++, time: time, cards: cards });
+        renderJournal();
+      }
+
+      function reopenEntry(id) {
+        for (var i = 0; i < state.journal.length; i++) {
+          if (state.journal[i].id !== id) continue;
+          var entry = state.journal[i];
+          state.slots = [null, null, null];
+          for (var c = 0; c < entry.cards.length; c++) {
+            var saved = entry.cards[c];
+            state.slots[saved.position] = { card: saved.card, reversed: saved.reversed, flipped: true };
+          }
+          state.selected = entry.cards.length > 0 ? entry.cards[0].position : -1;
+          renderSpread();
+          renderDetail();
+          renderSummary();
+          renderBalance();
+          return;
+        }
+      }
+
+      function removeEntry(id) {
+        state.journal = state.journal.filter(function (entry) { return entry.id !== id; });
+        renderJournal();
+      }
+
+      // ── Elemental balance ───────────────────────────────────────────────
+      function renderBalance() {
+        var counts = { fire: 0, water: 0, air: 0, earth: 0 };
+        var drawn = 0;
+        for (var i = 0; i < 3; i++) {
+          if (!state.slots[i]) continue;
+          counts[MAJOR_ARCANA[state.slots[i].card].element]++;
+          drawn++;
+        }
+        var elements = ["fire", "water", "air", "earth"];
+        for (var e = 0; e < elements.length; e++) {
+          var name = elements[e];
+          document.getElementById("count-" + name).textContent = String(counts[name]);
+          document.getElementById("balance-" + name).style.width = drawn === 0 ? "0%" : Math.round((counts[name] / drawn) * 100) + "%";
+        }
+        if (drawn === 0) {
+          els.balanceNote.textContent = "No cards drawn \u2014 the elements are level.";
+        } else {
+          var leading = elements[0];
+          for (var l = 1; l < elements.length; l++) if (counts[elements[l]] > counts[leading]) leading = elements[l];
+          els.balanceNote.textContent = drawn + (drawn === 1 ? " card drawn" : " cards drawn") + " \u2014 " + leading + " leads the table.";
+        }
+      }
+
+      // ── Moon ephemeris ──────────────────────────────────────────────────
+      var MOON_SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+
+      function moonPath(phase, radius) {
+        var c = Math.cos(2 * Math.PI * phase);
+        var rx = Math.abs(c) * radius;
+        var waxing = phase < 0.5;
+        var outer = waxing ? 1 : 0;
+        var inner = waxing ? (c >= 0 ? 1 : 0) : (c >= 0 ? 0 : 1);
+        return "M 0 " + (-radius) + " A " + radius + " " + radius + " 0 0 " + outer + " 0 " + radius +
+          " A " + rx.toFixed(2) + " " + radius + " 0 0 " + inner + " 0 " + (-radius) + " Z";
+      }
+
+      function phaseName(phase) {
+        if (phase < 0.03 || phase > 0.97) return "New moon";
+        if (phase < 0.22) return "Waxing crescent";
+        if (phase < 0.28) return "First quarter";
+        if (phase < 0.47) return "Waxing gibbous";
+        if (phase < 0.53) return "Full moon";
+        if (phase < 0.72) return "Waning gibbous";
+        if (phase < 0.78) return "Last quarter";
+        return "Waning crescent";
+      }
+
+      function renderMoon() {
+        var now = new Date();
+        var synodic = 29.530588853;
+        var knownNew = Date.UTC(2000, 0, 6, 18, 14);
+        var days = (now.getTime() - knownNew) / 86400000;
+        var phase = (days / synodic) % 1;
+        if (phase < 0) phase += 1;
+        var illumination = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+        var jd = now.getTime() / 86400000 + 2440587.5;
+        var d = jd - 2451545.0;
+        var longitude = 218.316 + 13.176396 * d;
+        var sign = MOON_SIGNS[Math.floor((((longitude % 360) + 360) % 360) / 30)];
+        var name = phaseName(phase);
+
+        els.moonLit.setAttribute("d", moonPath(phase, 42));
+        els.moonIllum.textContent = illumination + "%";
+        els.moonIllumDetail.textContent = illumination + " percent";
+        els.moonSign.textContent = sign;
+        els.moonPhaseName.textContent = name;
+        els.moonPhaseDetail.textContent = name;
+        els.moonChipDisc.innerHTML = '<circle cx="12" cy="12" r="10" fill="#3a2f4d" stroke="var(--kd-border)" stroke-width="1"/><path d="' + moonPath(phase, 8) + '" transform="translate(12 12)" fill="var(--kd-accent)"/>';
+        els.moonChipText.textContent = name + " \u00b7 " + sign;
+      }
+
+      // ── Ritual / reset ─────────────────────────────────────────────────
+      function toggleCandles() {
+        state.candles = !state.candles;
+        document.body.setAttribute("data-candles", state.candles ? "true" : "false");
+        els.candle.setAttribute("aria-pressed", state.candles ? "true" : "false");
+        els.candle.textContent = state.candles ? "Candlelight on" : "Candlelight off";
+      }
+
+      function clearSpread() {
+        state.slots = [null, null, null];
+        state.selected = -1;
+        renderSpread();
+        renderDetail();
+        renderSummary();
+        renderBalance();
+        renderJournal();
+      }
+
+      function newReading() {
+        freshDeck();
+        shuffleDeck();
+        renderSpread();
+        renderDetail();
+        renderSummary();
+        renderBalance();
+        renderJournal();
+      }
+
+      // ── Wiring ─────────────────────────────────────────────────────────
+      for (var s = 0; s < 3; s++) {
+        (function (index) {
+          els.slots[index].addEventListener("click", function () { selectSlot(index); });
+        })(s);
+      }
+      els.shuffle.addEventListener("click", shuffleDeck);
+      els.draw.addEventListener("click", drawCard);
+      els.reversal.addEventListener("click", toggleReversal);
+      els.copy.addEventListener("click", copySummary);
+      els.save.addEventListener("click", saveReading);
+      els.candle.addEventListener("click", toggleCandles);
+      els.clear.addEventListener("click", clearSpread);
+      els.newReading.addEventListener("click", newReading);
+
+      if (reduceMotion) {
+        els.reducedNote.textContent = "Reduced motion is on: flips and bars settle instantly. Your system setting controls this.";
+      }
+
+      freshDeck();
+      shuffleDeck();
+      renderSpread();
+      renderDetail();
+      renderSummary();
+      renderBalance();
+      renderJournal();
+      renderMoon();
+      window.setInterval(renderMoon, 60000);
+    })();
+  </script>
+</body>
+</html>

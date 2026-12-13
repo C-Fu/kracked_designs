@@ -878,6 +878,32 @@
           "vignette": 0.06
         }
       }
+    },
+    "tarot_ui": {
+      "background": "#120a1c",
+      "surface": "#1d1230",
+      "border": "#7a64a0",
+      "text": "#efe6ff",
+      "textMuted": "#a99ac2",
+      "accent": "#e0b64f",
+      "accentAlt": "#c86bd6",
+      "radius": "8px",
+      "fontSans": "\"Cormorant Garamond\", Georgia, serif",
+      "fontMono": "\"Courier Prime\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "soft",
+          "corner": "rounded"
+        },
+        "grain": {
+          "noise": 0.05,
+          "vignette": 0.18
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.1
+        }
+      }
     }
   }
 }

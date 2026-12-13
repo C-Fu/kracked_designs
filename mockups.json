@@ -1431,6 +1431,39 @@
       "references": [],
       "order": 40,
       "status": "live"
+    },
+    {
+      "id": "tarot_ui",
+      "folder": "tarot_ui",
+      "title": "The Velvet Arcana",
+      "subtitle": "Tarot parlour: a shuffled major-arcana deck, a three-card past-present-future spread, upright and reversed meanings, a composed reading, moon ephemeris and a saved-reading journal on midnight velvet.",
+      "density": "consumer",
+      "tags": [
+        "tarot",
+        "occult",
+        "cards",
+        "parlour",
+        "dark"
+      ],
+      "palette": [
+        "#120A1C",
+        "#E0B64F",
+        "#C86BD6",
+        "#EFE6FF"
+      ],
+      "prompt": "Generate a tarot parlour reading app as one self-contained HTML page: a shuffled major-arcana deck, a three-card past-present-future spread with flip animation, a card detail panel with upright and reversed meanings, a reversal toggle, a composed reading summary, a moon ephemeris, an elemental-balance chart and a saved-reading journal, on midnight velvet with antique-gold and orchid accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Three-Card Reading",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 41,
+      "status": "live"
     }
   ]
 }
