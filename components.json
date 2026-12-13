@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 46,
-    "components": 481,
-    "readmeEntries": 471,
-    "htmlHooks": 258,
-    "matched": 248,
+    "themes": 48,
+    "components": 501,
+    "readmeEntries": 491,
+    "htmlHooks": 278,
+    "matched": 268,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -374,6 +374,22 @@
         "ambiguous": 0
       },
       "newsroom_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "radio_station_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "tabletop_ui": {
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
@@ -10072,6 +10088,446 @@
         {
           "kind": "html",
           "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-01",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // STUDIO_HEADER"
+      },
+      "name": "Studio header",
+      "description": "The KBRD wordmark with the 88.3 FM frequency, the show name, a live studio clock updating every second and the ON AIR / OFF AIR status chip.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-02",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // MIXING_DESK"
+      },
+      "name": "Mixing desk",
+      "description": "Six channel strips (host mic, guest mic, music, cart, phone, spare), each with a range fader, a mute toggle carrying `aria-pressed` and a level meter bar whose height follows the fader value.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-03",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // PLAYLIST_LOG"
+      },
+      "name": "Playlist log",
+      "description": "Played tracks with times and queued tracks with their position; \"Play next\" promotes the first queued track to played, writes the time and logs it, and an honest empty state appears when the queue runs dry.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-04",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // CART_WALL"
+      },
+      "name": "Cart wall",
+      "description": "Eight jingle and effect pads; firing one flashes the pad and appends a transmission-log entry, marked \"(off air)\" when the lamp is off.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-05",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // CALLER_LINES"
+      },
+      "name": "Caller lines",
+      "description": "A caller queue with topics and wait times; Hold / Resume toggles a caller and \"Put through\" moves one caller on air, holds any previous caller and appends a log entry.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-06",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // MIC_PANEL"
+      },
+      "name": "Mic panel",
+      "description": "A host-mic level meter that follows the host fader, a mute toggle (`aria-pressed`) that zeroes the meter and logs the change, and a cough button that flashes the panel and logs the moment.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-07",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PROGRAM_CLOCK"
+      },
+      "name": "Program clock",
+      "description": "The show rundown as a vertical timeline: past segments dim, the current segment carries a NOW chip, and \"Next segment\" advances the mark and logs the move.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-08",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // MASTER_METER"
+      },
+      "name": "Master meter",
+      "description": "A two-needle VU (L/R) driven by the average of the unmuted faders, with dashed peak-hold marks that decay when the level falls and a numeric readout per side.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-09",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // TRANSMISSION_LOG"
+      },
+      "name": "Transmission log",
+      "description": "A running newest-first list of events (cart fired, caller through, mic muted, program moved, lamp changed) with timestamps, a count, a clear action and an empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "radio_station_ui#CMP-10",
+      "folder": "radio_station_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // ON_AIR_LAMP"
+      },
+      "name": "On-air lamp",
+      "description": "A large ON AIR / OFF AIR lamp toggle that changes the header status chip, dims the cart wall when off air and records the change in the transmission log.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "radio_station_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-01",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // GM_HEADER"
+      },
+      "name": "GM header",
+      "description": "The campaign name, session number, a session clock ticking from 02:14:33 and a GM / player view toggle that hides every GM-only note while updating its chip and `aria-pressed`.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-02",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // HEX_MAP"
+      },
+      "name": "Hex map",
+      "description": "A 7x5 inline SVG hex grid with six terrain types; click or Enter reveals a hex (fog removed), shift-click or shift-Enter covers it again, a \"Cover last revealed\" control re-hides the most recent reveal, and a legend names every terrain.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-03",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // INITIATIVE_TRACKER"
+      },
+      "name": "Initiative tracker",
+      "description": "Combatants sorted by initiative with the active turn highlighted and marked, a round counter, Next turn / Reset round actions, and add / remove rows that write to the session log.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-04",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // DICE_TRAY"
+      },
+      "name": "Dice tray",
+      "description": "Buttons for d4, d6, d8, d10, d12 and d20, a modifier field, a large total with the roll math, and a roll log; the result shakes briefly (instantly under reduced motion).",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-05",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // NPC_CARDS"
+      },
+      "name": "NPC cards",
+      "description": "Four NPCs with name, role, portrait monogram and a selectable detail line that expands on one card at a time.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-06",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // ENCOUNTER_BUILDER"
+      },
+      "name": "Encounter builder",
+      "description": "A monster list with challenge ratings; adding monsters fills a difficulty budget bar and recomputes Easy / Medium / Hard / Deadly from a simple XP formula, with removable encounter chips.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-07",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PARTY_PANEL"
+      },
+      "name": "Party panel",
+      "description": "Four adventurers with HP bars, -5 / -1 / +1 / +5 controls and a downed state at 0 HP that prints DOWNED and blocks further damage.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-08",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // LOOT_TABLE"
+      },
+      "name": "Loot table",
+      "description": "A ranged d100 treasure table; Roll d100 picks the item, shows the roll and appends the result to the session log.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-09",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // SESSION_LOG"
+      },
+      "name": "Session log",
+      "description": "A newest-first record fed by dice rolls, loot, initiative and party changes, with an editable note field, a count and an honest empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "tabletop_ui#CMP-10",
+      "folder": "tabletop_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // RULES_REFERENCE"
+      },
+      "name": "Rules reference",
+      "description": "An accordion of quick rules (conditions, actions, cover, concentration) with `aria-expanded` and exactly one section open at a time.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "tabletop_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "tabletop_ui/index.html"
         }
       ]
     }

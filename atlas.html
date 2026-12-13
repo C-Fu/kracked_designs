@@ -205,7 +205,7 @@ html::after {
 <p class="subtitle">Every live theme as one card, in catalogue order: ten tokens, palette, effect signature, type stack, radius and density.</p>
 </header>
 <section class="atlas" aria-labelledby="atlas-heading">
-<div class="atlas-head"><span class="atlas-count">46 themes · 10 tokens each</span></div>
+<div class="atlas-head"><span class="atlas-count">48 themes · 10 tokens each</span></div>
 <p class="atlas-intro">Chips follow the token order. Colour chips paint their own token and take their label from the better-contrast of text or background, measured by the engine; radius and font chips show values with a dashed outline.</p>
 <p class="atlas-intro">Contrast rows show the engine's measured ratio for each token pair; a pair below its WCAG minimum carries a Below badge.</p>
 <p class="atlas-intro">Density: <span class="atlas-badge">consumer</span> <span class="atlas-badge">enterprise</span></p>
@@ -2870,6 +2870,122 @@ html::after {
   &quot;fontFamily&quot;: {
     &quot;fontSans&quot;: {
       &quot;$value&quot;: &quot;Georgia, \&quot;Times New Roman\&quot;, serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Courier Prime\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="radio_station_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">KBRD 88.3 FM Studio Floor</h2><span class="atlas-badge">enterprise</span><code class="atlas-slug">radio_station_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#0B0D0C" title="#0B0D0C"></span><span style="--c:#FF4D3D" title="#FF4D3D"></span><span style="--c:#7FD1FF" title="#7FD1FF"></span><span style="--c:#EEF4EC" title="#EEF4EC"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#0b0d0c;--chip-ink:#eef4ec"><dt>Background</dt><dd><code>#0b0d0c</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#141816;--chip-ink:#eef4ec"><dt>Surface</dt><dd><code>#141816</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#5c6f63;--chip-ink:#eef4ec"><dt>Border</dt><dd><code>#5c6f63</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#eef4ec;--chip-ink:#0b0d0c"><dt>Text</dt><dd><code>#eef4ec</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#9fb0a4;--chip-ink:#0b0d0c"><dt>Text muted</dt><dd><code>#9fb0a4</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#ff4d3d;--chip-ink:#0b0d0c"><dt>Accent</dt><dd><code>#ff4d3d</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#7fd1ff;--chip-ink:#0b0d0c"><dt>Accent alt</dt><dd><code>#7fd1ff</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>4px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Barlow Condensed&quot;, &quot;Segoe UI&quot;, sans-serif">&quot;Barlow Condensed&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;DM Mono&quot;, Consolas, monospace">&quot;DM Mono&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">17.44:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">16.03:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">8.56:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.87:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">5.92:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">5.92:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">3.63:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">11.57:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Barlow Condensed&quot;, &quot;Segoe UI&quot;, sans-serif</code></dd><dt>Radius</dt><dd><code>4px</code></dd><dt>Effects</dt><dd>Signature: CRT · active: Box, CRT, Motion</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for KBRD 88.3 FM Studio Floor" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for KBRD 88.3 FM Studio Floor" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #0b0d0c;
+  --kd-surface: #141816;
+  --kd-border: #5c6f63;
+  --kd-text: #eef4ec;
+  --kd-text-muted: #9fb0a4;
+  --kd-accent: #ff4d3d;
+  --kd-accent-alt: #7fd1ff;
+  --kd-radius: 4px;
+  --kd-font-sans: &quot;Barlow Condensed&quot;, &quot;Segoe UI&quot;, sans-serif;
+  --kd-font-mono: &quot;DM Mono&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#0b0d0c&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#141816&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#5c6f63&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#eef4ec&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#9fb0a4&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#ff4d3d&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#7fd1ff&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;4px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Barlow Condensed\&quot;, \&quot;Segoe UI\&quot;, sans-serif&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;fontMono&quot;: {
+      &quot;$value&quot;: &quot;\&quot;DM Mono\&quot;, Consolas, monospace&quot;,
+      &quot;$type&quot;: &quot;fontFamily&quot;
+    }
+  }
+}</code></li><li class="atlas-card" id="tabletop_ui"><header class="atlas-card-head"><h2 class="atlas-card-title">The Cartographer&#39;s Table</h2><span class="atlas-badge">consumer</span><code class="atlas-slug">tabletop_ui/</code></header><div class="atlas-palette" aria-hidden="true"><span style="--c:#F0E6CF" title="#F0E6CF"></span><span style="--c:#7A1F1F" title="#7A1F1F"></span><span style="--c:#345C3A" title="#345C3A"></span><span style="--c:#241A0E" title="#241A0E"></span></div><dl class="atlas-tokens" aria-label="Tokens"><div class="atlas-chip atlas-chip-color" data-token="background" style="--chip:#f0e6cf;--chip-ink:#241a0e"><dt>Background</dt><dd><code>#f0e6cf</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="surface" style="--chip:#faf3e2;--chip-ink:#241a0e"><dt>Surface</dt><dd><code>#faf3e2</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="border" style="--chip:#77613f;--chip-ink:#f0e6cf"><dt>Border</dt><dd><code>#77613f</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="text" style="--chip:#241a0e;--chip-ink:#f0e6cf"><dt>Text</dt><dd><code>#241a0e</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="textMuted" style="--chip:#5c4a2f;--chip-ink:#f0e6cf"><dt>Text muted</dt><dd><code>#5c4a2f</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accent" style="--chip:#7a1f1f;--chip-ink:#f0e6cf"><dt>Accent</dt><dd><code>#7a1f1f</code></dd></div><div class="atlas-chip atlas-chip-color" data-token="accentAlt" style="--chip:#345c3a;--chip-ink:#f0e6cf"><dt>Accent alt</dt><dd><code>#345c3a</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="radius"><dt>Radius</dt><dd><code>6px</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontSans"><dt>Font sans</dt><dd><code title="&quot;Palatino Linotype&quot;, Georgia, serif">&quot;Palatino Linotype&quot;</code></dd></div><div class="atlas-chip atlas-chip-value" data-token="fontMono"><dt>Font mono</dt><dd><code title="&quot;Courier Prime&quot;, Consolas, monospace">&quot;Courier Prime&quot;</code></dd></div></dl><dl class="atlas-matrix" aria-label="Contrast"><div class="atlas-pair" data-pair="text-on-background" data-fg="text" data-bg="background" data-threshold="4.5"><dt>Text on Background</dt><dd><span class="atlas-ratio">13.77:1</span></dd></div><div class="atlas-pair" data-pair="text-on-surface" data-fg="text" data-bg="surface" data-threshold="4.5"><dt>Text on Surface</dt><dd><span class="atlas-ratio">15.44:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-background" data-fg="textMuted" data-bg="background" data-threshold="4.5"><dt>Text muted on Background</dt><dd><span class="atlas-ratio">6.84:1</span></dd></div><div class="atlas-pair" data-pair="muted-on-surface" data-fg="textMuted" data-bg="surface" data-threshold="4.5"><dt>Text muted on Surface</dt><dd><span class="atlas-ratio">7.67:1</span></dd></div><div class="atlas-pair" data-pair="accent-on-background" data-fg="accent" data-bg="background" data-threshold="4.5"><dt>Accent on Background</dt><dd><span class="atlas-ratio">8.28:1</span></dd></div><div class="atlas-pair" data-pair="label-on-accent" data-fg="background" data-bg="accent" data-threshold="4.5"><dt>Background on Accent</dt><dd><span class="atlas-ratio">8.28:1</span></dd></div><div class="atlas-pair" data-pair="border-on-background" data-fg="border" data-bg="background" data-threshold="3"><dt>Border on Background</dt><dd><span class="atlas-ratio">4.75:1</span></dd></div><div class="atlas-pair" data-pair="focus-on-background" data-fg="accentAlt" data-bg="background" data-threshold="3"><dt>Accent alt on Background</dt><dd><span class="atlas-ratio">6.18:1</span></dd></div></dl><dl class="atlas-meta"><dt>Type</dt><dd><code>&quot;Palatino Linotype&quot;, Georgia, serif</code></dd><dt>Radius</dt><dd><code>6px</code></dd><dt>Effects</dt><dd>Signature: Grain · active: Box, Grain</dd></dl><div class="atlas-actions" hidden><button type="button" class="atlas-copy" data-copy="css" aria-label="Copy CSS for The Cartographer&#39;s Table" hidden>Copy CSS</button><button type="button" class="atlas-copy" data-copy="tokens" aria-label="Copy tokens JSON for The Cartographer&#39;s Table" hidden>Copy tokens JSON</button></div><code class="atlas-payload" data-payload="css" hidden>:root {
+  --kd-background: #f0e6cf;
+  --kd-surface: #faf3e2;
+  --kd-border: #77613f;
+  --kd-text: #241a0e;
+  --kd-text-muted: #5c4a2f;
+  --kd-accent: #7a1f1f;
+  --kd-accent-alt: #345c3a;
+  --kd-radius: 6px;
+  --kd-font-sans: &quot;Palatino Linotype&quot;, Georgia, serif;
+  --kd-font-mono: &quot;Courier Prime&quot;, Consolas, monospace;
+}</code><code class="atlas-payload" data-payload="tokens" hidden>{
+  &quot;color&quot;: {
+    &quot;background&quot;: {
+      &quot;$value&quot;: &quot;#f0e6cf&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;$value&quot;: &quot;#faf3e2&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;border&quot;: {
+      &quot;$value&quot;: &quot;#77613f&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;text&quot;: {
+      &quot;$value&quot;: &quot;#241a0e&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;textMuted&quot;: {
+      &quot;$value&quot;: &quot;#5c4a2f&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accent&quot;: {
+      &quot;$value&quot;: &quot;#7a1f1f&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    },
+    &quot;accentAlt&quot;: {
+      &quot;$value&quot;: &quot;#345c3a&quot;,
+      &quot;$type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;dimension&quot;: {
+    &quot;radius&quot;: {
+      &quot;$value&quot;: &quot;6px&quot;,
+      &quot;$type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;fontFamily&quot;: {
+    &quot;fontSans&quot;: {
+      &quot;$value&quot;: &quot;\&quot;Palatino Linotype\&quot;, Georgia, serif&quot;,
       &quot;$type&quot;: &quot;fontFamily&quot;
     },
     &quot;fontMono&quot;: {

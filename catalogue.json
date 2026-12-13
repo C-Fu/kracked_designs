@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 46,
-    "live": 46,
+    "entries": 48,
+    "live": 48,
     "seeds": 0,
-    "pages": 50,
-    "componentCount": 481
+    "pages": 52,
+    "componentCount": 501
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1766,6 +1766,80 @@
           "default": true,
           "url": "newsroom_ui/index.html",
           "previewUrl": "index.html#/newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "radio_station_ui",
+      "folder": "radio_station_ui",
+      "title": "KBRD 88.3 FM Studio Floor",
+      "subtitle": "Broadcast studio: an ON AIR lamp, a mixing desk with live faders and VU meters, playlist log, cart wall, caller lines, mic panel, program clock and transmission log on studio charcoal.",
+      "density": "enterprise",
+      "tags": [
+        "radio",
+        "broadcast",
+        "studio",
+        "audio",
+        "dark"
+      ],
+      "palette": [
+        "#0B0D0C",
+        "#FF4D3D",
+        "#7FD1FF",
+        "#EEF4EC"
+      ],
+      "prompt": "Generate a radio broadcast studio as one self-contained HTML page: an ON AIR lamp, a mixing desk with channel faders and VU meters, a playlist log, a cart wall of jingles, caller lines on hold, a mic panel, a program clock, a transmission log and a master meter driven by the faders, on studio charcoal with on-air red and monitor-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "radio_station_ui/index.html",
+      "previewUrl": "index.html#/radio_station_ui/index.html",
+      "readme": "radio_station_ui/README.md",
+      "themePage": "radio_station_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Studio Floor",
+          "variant": "default",
+          "default": true,
+          "url": "radio_station_ui/index.html",
+          "previewUrl": "index.html#/radio_station_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "tabletop_ui",
+      "folder": "tabletop_ui",
+      "title": "The Cartographer's Table",
+      "subtitle": "Tabletop RPG game-master screen: a hex map with fog-of-war reveals, initiative tracker, dice tray, NPC cards, encounter builder, party HP panel, loot table, session log and rules reference on aged parchment.",
+      "density": "consumer",
+      "tags": [
+        "tabletop",
+        "rpg",
+        "game-master",
+        "fantasy",
+        "light"
+      ],
+      "palette": [
+        "#F0E6CF",
+        "#7A1F1F",
+        "#345C3A",
+        "#241A0E"
+      ],
+      "prompt": "Generate a tabletop RPG game-master screen as one self-contained HTML page: a hex map with fog-of-war reveals, an initiative tracker with rounds, a dice tray for d4 to d20, NPC cards, an encounter builder with a difficulty budget, a party panel with HP trackers, a loot table, a session log and a rules quick reference, on aged parchment with wax-seal red and forest-green accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "tabletop_ui/index.html",
+      "previewUrl": "index.html#/tabletop_ui/index.html",
+      "readme": "tabletop_ui/README.md",
+      "themePage": "tabletop_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Game Master Screen",
+          "variant": "default",
+          "default": true,
+          "url": "tabletop_ui/index.html",
+          "previewUrl": "index.html#/tabletop_ui/index.html"
         }
       ]
     }
