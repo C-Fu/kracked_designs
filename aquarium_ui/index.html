@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tidal Room // Aquarium Husbandry</title>
+  <meta name="description" content="An aquarium husbandry app as one self-contained HTML page: a tank selector, a livestock grid with species cards, water-chemistry gauges with safe bands, a feeding schedule with a countdown timer, a maintenance log, a plant list and an alert panel, on deep-reef teal with fish-orange and aqua accents. A simulated planner with no sensors or backend; all state lives in page memory." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            reef: {
+              abyss: '#04121A',
+              panel: '#0A2230',
+              line: '#3F7D92',
+              foam: '#E6F7F5',
+              muted: '#8FB8B5',
+              coral: '#FFB454',
+              aqua: '#7CE8D5',
+            },
+          },
+          fontFamily: {
+            body: ['Nunito Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300;0,6..12,400;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #04121a;
+      --kd-surface: #0a2230;
+      --kd-border: #3f7d92;
+      --kd-text: #e6f7f5;
+      --kd-text-muted: #8fb8b5;
+      --kd-accent: #ffb454;
+      --kd-accent-alt: #7ce8d5;
+      --kd-radius: 12px;
+      --kd-font-sans: "Nunito Sans", system-ui, sans-serif;
+      --kd-font-mono: "IBM Plex Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --abyss-deep: #021018;
+      --panel-deep: #061a25;
+      --coral-soft: rgba(255, 180, 84, 0.16);
+      --aqua-soft: rgba(124, 232, 213, 0.14);
+      --caustic: rgba(124, 232, 213, 0.06);
+      --state-ok: #7ce8d5;
+      --state-warn: #ffb454;
+      --state-care: #ff8f7a;
+      --rule: rgba(63, 125, 146, 0.45);
+      --shadow: rgba(2, 16, 24, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-radial-gradient(ellipse 90% 55% at 20% -10%, transparent 0 38px, var(--caustic) 38px 40px, transparent 40px 78px),
+        repeating-radial-gradient(ellipse 70% 45% at 85% 10%, transparent 0 46px, rgba(124, 232, 213, 0.04) 46px 48px, transparent 48px 94px),
+        radial-gradient(ellipse 80% 60% at 50% -20%, rgba(124, 232, 213, 0.1), transparent 70%),
+        linear-gradient(180deg, #061a25 0%, var(--kd-background) 38%, #020d14 100%);
+      background-attachment: fixed;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 90;
+      padding: 8px 12px; background: var(--kd-accent); color: var(--kd-background);
+      font-family: var(--kd-font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1360px; margin: 0 auto; padding: 14px 14px 44px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; }
+    .muted { color: var(--kd-text-muted); }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ── Tank header ──────────────────────────────────────────────── */
+    .tank-header {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+      padding: 14px 18px; margin-bottom: 12px;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: linear-gradient(180deg, rgba(10, 34, 48, 0.96), rgba(6, 26, 37, 0.96));
+      box-shadow: 0 10px 30px var(--shadow), inset 0 1px 0 rgba(230, 247, 245, 0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 46px; height: 46px; flex: none; }
+    .brand h1 { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.05; }
+    .brand p { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .header-chips { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border: 1px solid var(--kd-border); border-radius: 999px;
+      background: var(--panel-deep);
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--state-ok); flex: none; }
+    .chip[data-tone="warn"] .dot { background: var(--state-warn); }
+    .chip[data-tone="care"] .dot { background: var(--state-care); }
+    .chip-temp { color: var(--kd-accent); }
+    .chip-temp .dot { background: var(--kd-accent); }
+
+    /* ── Panels ───────────────────────────────────────────────────── */
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .panel {
+      min-width: 0; display: flex; flex-direction: column;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: linear-gradient(180deg, rgba(10, 34, 48, 0.92), rgba(6, 26, 37, 0.94));
+      box-shadow: 0 8px 24px var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      padding: 9px 14px; border-bottom: 1px solid var(--rule);
+      background: rgba(124, 232, 213, 0.05);
+    }
+    .panel-head h2 { font-size: 14px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .panel-head .mono { color: var(--kd-text-muted); }
+    .panel-head .head-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .panel-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+
+    /* ── Buttons and fields ──────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 12px; border: 1px solid var(--kd-border); border-radius: 8px;
+      background: var(--panel-deep); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent-alt); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-background); font-weight: 600; }
+    .btn-primary:hover { background: #ffc478; border-color: #ffc478; }
+    .btn-aqua { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); color: var(--kd-background); font-weight: 600; }
+    .btn-aqua:hover { background: #9cf0e2; border-color: #9cf0e2; }
+    .btn-ghost { background: transparent; }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field label { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .field input, .field select {
+      width: 100%; padding: 6px 8px;
+      border: 1px solid var(--kd-border); border-radius: 8px;
+      background: var(--abyss-deep); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 12px;
+    }
+
+    /* ── Tank selector ───────────────────────────────────────────── */
+    .tank-selector { margin-bottom: 12px; }
+    .tank-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tank-card {
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left;
+      padding: 12px 14px; border: 1px solid var(--kd-border); border-radius: 10px;
+      background: var(--panel-deep); color: var(--kd-text);
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .tank-card:hover { border-color: var(--kd-accent-alt); }
+    .tank-card[aria-pressed="true"] { border-color: var(--kd-accent); background: var(--coral-soft); box-shadow: inset 0 0 0 1px var(--kd-accent); }
+    .tank-card .tank-name { font-weight: 800; font-size: 15px; }
+    .tank-card .tank-meta { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.05em; color: var(--kd-text-muted); text-transform: uppercase; }
+    .tank-card .tank-temp { font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-accent); }
+    .tank-card .tank-flag { display: inline-flex; align-items: center; gap: 5px; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .tank-card .tank-flag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--state-ok); }
+    .tank-card .tank-flag[data-tone="warn"] .dot { background: var(--state-warn); }
+    .tank-card .tank-flag[data-tone="care"] .dot { background: var(--state-care); }
+
+    /* ── Livestock ──────────────────────────────────────────────── */
+    .livestock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .stock-card {
+      display: flex; flex-direction: column; gap: 4px; text-align: left; align-items: flex-start;
+      padding: 9px 10px; border: 1px solid var(--rule); border-radius: 8px;
+      background: var(--abyss-deep); color: var(--kd-text);
+      transition: border-color 120ms ease;
+    }
+    .stock-card:hover { border-color: var(--kd-accent-alt); }
+    .stock-card[aria-pressed="true"] { border-color: var(--kd-accent); box-shadow: inset 0 0 0 1px var(--kd-accent); }
+    .stock-card .stock-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .stock-card .stock-meta { display: flex; align-items: center; gap: 6px; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .care-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--state-ok); flex: none; }
+    .care-dot[data-care="moderate"] { background: var(--state-warn); }
+    .care-dot[data-care="expert"] { background: var(--state-care); }
+
+    /* ── Chemistry ─────────────────────────────────────────────── */
+    .chem-list { display: flex; flex-direction: column; gap: 11px; }
+    .chem-row { display: flex; flex-direction: column; gap: 4px; }
+    .chem-top { display: flex; align-items: baseline; gap: 8px; }
+    .chem-label { font-size: 13px; font-weight: 700; }
+    .chem-value { font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-accent-alt); margin-left: auto; }
+    .chem-state { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--rule); color: var(--state-ok); }
+    .chem-row[data-state="warn"] .chem-state { color: var(--state-warn); border-color: var(--state-warn); }
+    .chem-row[data-state="warn"] .chem-value { color: var(--state-warn); }
+    .chem-track { position: relative; height: 10px; border-radius: 999px; background: var(--abyss-deep); border: 1px solid var(--rule); overflow: hidden; }
+    .chem-safe { position: absolute; top: 0; bottom: 0; background: var(--aqua-soft); border-left: 1px dashed rgba(124, 232, 213, 0.55); border-right: 1px dashed rgba(124, 232, 213, 0.55); }
+    .chem-marker { position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: var(--state-ok); transform: translateX(-1.5px); }
+    .chem-row[data-state="warn"] .chem-marker { background: var(--state-warn); }
+    .chem-scale { display: flex; justify-content: space-between; gap: 8px; font-family: var(--kd-font-mono); font-size: 9px; color: var(--kd-text-muted); }
+    .chem-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .chem-legend .swatch { display: inline-block; width: 14px; height: 8px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+    .swatch-safe { background: var(--aqua-soft); border: 1px dashed rgba(124, 232, 213, 0.55); }
+    .swatch-marker { background: var(--state-ok); width: 3px; }
+
+    /* ── Feeding ───────────────────────────────────────────────── */
+    .ring-wrap { position: relative; width: 74px; height: 74px; align-self: center; }
+    .ring { width: 74px; height: 74px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--rule); stroke-width: 6; }
+    .ring-fill { fill: none; stroke: var(--kd-accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 220ms ease; }
+    .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--kd-font-mono); font-size: 13px; color: var(--kd-accent); }
+    .feed-list { display: flex; flex-direction: column; gap: 6px; }
+    .feed-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; }
+    .feed-row:hover { background: rgba(124, 232, 213, 0.05); }
+    .feed-row input { accent-color: var(--kd-accent); width: 15px; height: 15px; flex: none; }
+    .feed-row label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; min-width: 0; flex: 1; }
+    .feed-time { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); flex: none; }
+    .feed-name { font-size: 13px; overflow-wrap: anywhere; }
+    .feed-row input:checked + label .feed-name { text-decoration: line-through; color: var(--kd-text-muted); }
+    .all-fed { padding: 8px 10px; border: 1px dashed var(--kd-accent-alt); border-radius: 8px; font-size: 12px; color: var(--kd-accent-alt); }
+
+    /* ── Timer ─────────────────────────────────────────────────── */
+    .timer-display { font-family: var(--kd-font-mono); font-size: 40px; font-weight: 600; letter-spacing: 0.04em; line-height: 1; color: var(--kd-accent-alt); text-align: center; padding: 8px 0 2px; }
+    .timer-display[data-due="true"] { color: var(--kd-accent); }
+    .timer-caption { text-align: center; font-size: 12px; color: var(--kd-text-muted); overflow-wrap: anywhere; }
+    .timer-bar { height: 6px; border-radius: 999px; background: var(--abyss-deep); border: 1px solid var(--rule); overflow: hidden; }
+    .timer-bar > span { display: block; height: 100%; background: var(--kd-accent-alt); transition: width 900ms linear; }
+    .timer-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .timer-chip { align-self: center; }
+
+    /* ── Species card ──────────────────────────────────────────── */
+    .species-name { font-size: 17px; font-weight: 800; }
+    .species-latin { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); letter-spacing: 0.05em; }
+    .species-facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin-top: 2px; }
+    .species-facts dt { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--kd-text-muted); padding-top: 2px; }
+    .species-facts dd { font-size: 13px; overflow-wrap: anywhere; }
+    .species-note { font-size: 12px; color: var(--kd-text-muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+
+    /* ── Maintenance ───────────────────────────────────────────── */
+    .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; padding-right: 2px; }
+    .log-entry { display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px; align-items: baseline; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--abyss-deep); }
+    .log-date { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .log-type { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kd-accent-alt); }
+    .log-note { font-size: 13px; overflow-wrap: anywhere; }
+    .log-del { border: 0; background: transparent; color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 12px; padding: 0 2px; }
+    .log-del:hover { color: var(--kd-accent); }
+    .log-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--rule); padding-top: 10px; }
+    .log-form .field-note { grid-column: 1 / -1; }
+    .log-form .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .empty-note { padding: 10px; border: 1px dashed var(--rule); border-radius: 8px; font-size: 12px; color: var(--kd-text-muted); }
+
+    /* ── Plants ────────────────────────────────────────────────── */
+    .plant-list { display: flex; flex-direction: column; gap: 7px; }
+    .plant-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--abyss-deep); }
+    .plant-top { display: flex; align-items: baseline; gap: 8px; }
+    .plant-name { font-size: 13px; font-weight: 700; }
+    .plant-light { margin-left: auto; font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-accent-alt); }
+    .plant-note { font-size: 11px; color: var(--kd-text-muted); overflow-wrap: anywhere; }
+
+    /* ── Alerts ────────────────────────────────────────────────── */
+    .alert-list { display: flex; flex-direction: column; gap: 7px; }
+    .alert-item { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border: 1px solid var(--state-warn); border-left-width: 4px; border-radius: 8px; background: rgba(255, 180, 84, 0.07); }
+    .alert-item[data-severity="care"] { border-color: var(--state-care); background: rgba(255, 143, 122, 0.08); }
+    .alert-top { display: flex; align-items: baseline; gap: 8px; }
+    .alert-title { font-size: 12px; font-weight: 800; }
+    .alert-sev { font-family: var(--kd-font-mono); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--state-warn); }
+    .alert-item[data-severity="care"] .alert-sev { color: var(--state-care); }
+    .alert-text { font-size: 11px; color: var(--kd-text-muted); overflow-wrap: anywhere; }
+    .alert-dismiss { margin-left: auto; border: 0; background: transparent; color: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 0; }
+    .alert-dismiss:hover { color: var(--kd-text); }
+    .alert-clear { padding: 10px; border: 1px dashed var(--kd-accent-alt); border-radius: 8px; font-size: 12px; color: var(--kd-accent-alt); }
+
+    .page-foot { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kd-text-muted); }
+
+    /* ── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .span-7, .span-6, .span-5, .span-4, .span-3 { grid-column: span 6; }
+    }
+    @media (max-width: 760px) {
+      .span-7, .span-6, .span-5, .span-4, .span-3 { grid-column: 1 / -1; }
+      .tank-cards { grid-template-columns: 1fr; }
+      .timer-display { font-size: 34px; }
+    }
+    @media (max-width: 420px) {
+      .shell { padding: 10px 8px 36px; }
+      .tank-header { padding: 10px 10px; }
+      .brand h1 { font-size: 20px; }
+      .header-chips { margin-left: 0; }
+      .panel-body { padding: 10px; }
+      .log-form { grid-template-columns: 1fr; }
+      .log-entry { grid-template-columns: auto 1fr auto; }
+      .log-type { grid-column: 1 / 2; }
+      .log-note { grid-column: 1 / -1; }
+      .timer-display { font-size: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the tank room</a>
+  <div class="shell">
+    <header class="tank-header" data-component="CMP-01 // TANK_HEADER" aria-label="Tank header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+          <path d="M8 24c6-9 14-13 22-13 5 0 9 2 12 5-3 3-4 5-4 8s1 5 4 8c-3 3-7 5-12 5-8 0-16-4-22-13Z" stroke="#7CE8D5" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M8 24c4 3 7 4 10 4M30 17c2 2 3 4 3 7s-1 5-3 7" stroke="#FFB454" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="35" cy="21" r="1.6" fill="#E6F7F5"/>
+          <path d="M20 11c-2 4-2 8 0 12M16 12c-2 4-2 7 0 10" stroke="#3F7D92" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1>Tidal Room</h1>
+          <p>Aquarium husbandry</p>
+        </div>
+      </div>
+      <div class="header-chips">
+        <span class="chip" id="header-tank">Reef 120L</span>
+        <span class="chip chip-temp" id="header-temp"><span class="dot" aria-hidden="true"></span>25.5 °C</span>
+        <span class="chip" id="header-health" data-tone="ok"><span class="dot" aria-hidden="true"></span>Tank health: stable</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="panel tank-selector" data-component="CMP-02 // TANK_SELECTOR" aria-label="Tank selector">
+        <div class="panel-head">
+          <h2>Tank selector</h2>
+          <span class="mono" id="tank-count">3 tanks</span>
+          <span class="head-side mono muted">Every panel follows the selected tank</span>
+        </div>
+        <div class="panel-body">
+          <div class="tank-cards" id="tank-cards" role="group" aria-label="Choose a tank"></div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel span-7" data-component="CMP-03 // LIVESTOCK_GRID" aria-label="Livestock grid">
+          <div class="panel-head">
+            <h2>Livestock</h2>
+            <span class="mono" id="livestock-count">6 animals</span>
+            <span class="head-side mono muted">Click a card for its species sheet</span>
+          </div>
+          <div class="panel-body">
+            <div class="livestock-grid" id="livestock-grid"></div>
+          </div>
+        </section>
+
+        <section class="panel span-5" data-component="CMP-04 // WATER_CHEMISTRY" aria-label="Water chemistry">
+          <div class="panel-head">
+            <h2>Water chemistry</h2>
+            <span class="mono" id="chem-state">0 of 6 out of band</span>
+          </div>
+          <div class="panel-body">
+            <div class="chem-list" id="chemistry"></div>
+            <div class="chem-legend">
+              <span><span class="swatch swatch-safe" aria-hidden="true"></span>Safe band</span>
+              <span><span class="swatch swatch-marker" aria-hidden="true"></span>Reading</span>
+              <span class="muted">Values are fictional test-kit readings</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-05 // FEEDING_SCHEDULE" aria-label="Feeding schedule">
+          <div class="panel-head">
+            <h2>Feeding schedule</h2>
+            <span class="mono" id="feed-count">2 of 3 fed</span>
+          </div>
+          <div class="panel-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 74 74" role="img" aria-label="Feeding progress" id="ring-svg">
+                <circle class="ring-track" cx="37" cy="37" r="30"></circle>
+                <circle class="ring-fill" id="ring-fill" cx="37" cy="37" r="30"></circle>
+              </svg>
+              <span class="ring-label" id="ring-label" aria-hidden="true">2/3</span>
+            </div>
+            <ul class="feed-list" id="feed-list"></ul>
+            <p class="all-fed" id="all-fed" hidden>All feeds done for today. Nothing due until tomorrow.</p>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-06 // FEEDING_TIMER" aria-label="Feeding timer">
+          <div class="panel-head">
+            <h2>Feeding timer</h2>
+            <span class="mono" id="timer-feed">Next: Pellet mix</span>
+          </div>
+          <div class="panel-body">
+            <div class="timer-display" id="timer-display" data-due="false" aria-label="Time to next feed">01:30</div>
+            <p class="timer-caption">Countdown to the next feed in this tank. A short simulated window, not wall-clock scheduling.</p>
+            <div class="timer-bar" aria-hidden="true"><span id="timer-bar" style="width:100%"></span></div>
+            <span class="chip timer-chip" id="timer-chip" role="status"><span class="dot" aria-hidden="true"></span>Paused</span>
+            <div class="timer-actions">
+              <button class="btn btn-aqua" type="button" id="timer-start">Start</button>
+              <button class="btn" type="button" id="timer-pause" disabled>Pause</button>
+              <button class="btn btn-ghost" type="button" id="timer-reset">Reset</button>
+              <button class="btn btn-primary" type="button" id="timer-feed-now" hidden>Feed now</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-component="CMP-07 // SPECIES_CARD" aria-label="Species card">
+          <div class="panel-head">
+            <h2>Species card</h2>
+            <span class="mono" id="species-tag">Selected</span>
+          </div>
+          <div class="panel-body" id="species-card"></div>
+        </section>
+
+        <section class="panel span-6" data-component="CMP-08 // MAINTENANCE_LOG" aria-label="Maintenance log">
+          <div class="panel-head">
+            <h2>Maintenance log</h2>
+            <span class="mono" id="maintenance-count">3 entries</span>
+            <span class="head-side"><button class="btn btn-ghost" type="button" id="log-clear">Clear log</button></span>
+          </div>
+          <div class="panel-body">
+            <ul class="log-list" id="maintenance-list"></ul>
+            <p class="empty-note" id="maintenance-empty" hidden>No maintenance entries for this tank. Add the first one below.</p>
+            <form class="log-form" id="log-form">
+              <div class="field">
+                <label for="log-date">Date</label>
+                <input type="date" id="log-date" name="date" />
+              </div>
+              <div class="field">
+                <label for="log-type">Type</label>
+                <select id="log-type" name="type">
+                  <option>Water change</option>
+                  <option>Filter clean</option>
+                  <option>Test kit</option>
+                  <option>Equipment</option>
+                </select>
+              </div>
+              <div class="field field-note">
+                <label for="log-note">Note</label>
+                <input type="text" id="log-note" name="note" placeholder="e.g. 20% water change, cleaned the skimmer cup" maxlength="120" />
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Add entry</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel span-3" data-component="CMP-09 // PLANT_LIST" aria-label="Plant list">
+          <div class="panel-head">
+            <h2>Plants</h2>
+            <span class="mono" id="plant-count">3 plants</span>
+          </div>
+          <div class="panel-body">
+            <ul class="plant-list" id="plant-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel span-3" data-component="CMP-10 // ALERT_PANEL" aria-label="Alert panel">
+          <div class="panel-head">
+            <h2>Alerts</h2>
+            <span class="mono" id="alert-count">2 open</span>
+          </div>
+          <div class="panel-body">
+            <ul class="alert-list" id="alert-list"></ul>
+            <p class="alert-clear" id="alert-clear" hidden>All parameters are inside their safe bands. Nothing to do.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="page-foot">
+      <span>Tidal Room · simulated husbandry planner</span>
+      <span>No sensors, no backend · state lives in page memory</span>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* ── Species reference ─────────────────────────────────────── */
+    const SPECIES = {
+      clownfish: { name: 'Ocellaris clownfish', latin: 'Amphiprion ocellaris', origin: 'Indo-Pacific reefs', size: '8 cm', diet: 'Omnivore', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Pairs well with anemones; feed twice daily in small portions.' },
+      chromis: { name: 'Blue-green chromis', latin: 'Chromis viridis', origin: 'Indo-Pacific reefs', size: '7 cm', diet: 'Planktivore', temperament: 'Shoaling', care: 'easy', careLabel: 'Easy', note: 'Keep in groups of three or more to spread out aggression.' },
+      wrasse: { name: 'Six-line wrasse', latin: 'Pseudocheilinus hexataenia', origin: 'Coral Sea', size: '8 cm', diet: 'Carnivore', temperament: 'Territorial', care: 'moderate', careLabel: 'Moderate', note: 'Hunts bristle worms and flatworms; give it rockwork to patrol.' },
+      goby: { name: 'Watchman goby', latin: 'Cryptocentrus cinctus', origin: 'Western Pacific', size: '9 cm', diet: 'Carnivore', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Bonds with a pistol shrimp if one is present.' },
+      shrimp: { name: 'Cleaner shrimp', latin: 'Lysmata amboinensis', origin: 'Indo-Pacific reefs', size: '5 cm', diet: 'Scavenger', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Sets up a cleaning station; sensitive to copper treatments.' },
+      snail: { name: 'Trochus snail', latin: 'Trochus niloticus', origin: 'Indo-Pacific reefs', size: '4 cm', diet: 'Herbivore', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Grazes film algae on glass and rock; two per 50 litres.' },
+      anemone: { name: 'Bubble-tip anemone', latin: 'Entacmaea quadricolor', origin: 'Indo-Pacific reefs', size: '15 cm', diet: 'Carnivore', temperament: 'Stinging', care: 'moderate', careLabel: 'Moderate', note: 'Needs stable salinity and strong light; host for clownfish.' },
+      tetra: { name: 'Neon tetra', latin: 'Paracheirodon innesi', origin: 'Amazon basin', size: '3 cm', diet: 'Omnivore', temperament: 'Shoaling', care: 'easy', careLabel: 'Easy', note: 'Keep a school of eight or more in soft, planted water.' },
+      cory: { name: 'Panda corydoras', latin: 'Corydoras panda', origin: 'Amazon basin', size: '5 cm', diet: 'Omnivore', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Sifts sand for food; keep on fine substrate to protect barbels.' },
+      betta: { name: 'Betta', latin: 'Betta splendens', origin: 'Mekong basin', size: '6 cm', diet: 'Carnivore', temperament: 'Territorial', care: 'moderate', careLabel: 'Moderate', note: 'One male per tank; lid the tank, they jump.' },
+      rasbora: { name: 'Harlequin rasbora', latin: 'Trigonostigma heteromorpha', origin: 'Malay peninsula', size: '4 cm', diet: 'Omnivore', temperament: 'Shoaling', care: 'easy', careLabel: 'Easy', note: 'Colours best in a group of six with floating plants above.' },
+      pleco: { name: 'Bristlenose pleco', latin: 'Ancistrus cirrhosus', origin: 'Amazon basin', size: '12 cm', diet: 'Herbivore', temperament: 'Peaceful', care: 'easy', careLabel: 'Easy', note: 'Needs driftwood to rasp and a cave to claim.' },
+      gourami: { name: 'Dwarf gourami', latin: 'Trichogaster lalius', origin: 'South Asia', size: '8 cm', diet: 'Omnivore', temperament: 'Peaceful', care: 'moderate', careLabel: 'Moderate', note: 'Prefers slow water and floating cover; watch for iridovirus signs.' },
+      danio: { name: 'Zebra danio', latin: 'Danio rerio', origin: 'South Asia', size: '4 cm', diet: 'Omnivore', temperament: 'Active', care: 'easy', careLabel: 'Easy', note: 'Hardy and fast; a good quarantine indicator fish.' },
+    };
+
+    /* ── The three tanks (fictional data, page memory only) ────── */
+    const TANKS = [
+      {
+        id: 'reef',
+        name: 'Reef 120L',
+        volume: 120,
+        temp: 25.5,
+        params: [
+          { key: 'ph', label: 'pH', value: 8.2, min: 7.6, max: 8.6, safe: [8.0, 8.4], unit: '', digits: 2 },
+          { key: 'ammonia', label: 'Ammonia', value: 0.02, min: 0, max: 0.5, safe: [0, 0.05], unit: 'ppm', digits: 2 },
+          { key: 'nitrite', label: 'Nitrite', value: 0.01, min: 0, max: 1, safe: [0, 0.1], unit: 'ppm', digits: 2 },
+          { key: 'nitrate', label: 'Nitrate', value: 32, min: 0, max: 60, safe: [0, 20], unit: 'ppm', digits: 0 },
+          { key: 'salinity', label: 'Salinity', value: 1.025, min: 1.018, max: 1.032, safe: [1.023, 1.027], unit: 'sg', digits: 3 },
+          { key: 'temperature', label: 'Temperature', value: 25.5, min: 22, max: 29, safe: [24.5, 26.5], unit: '°C', digits: 1 },
+        ],
+        livestock: [
+          { species: 'clownfish', count: 2 },
+          { species: 'chromis', count: 3 },
+          { species: 'wrasse', count: 1 },
+          { species: 'goby', count: 1 },
+          { species: 'shrimp', count: 2 },
+          { species: 'snail', count: 5 },
+        ],
+        feeds: [
+          { time: '08:00', label: 'Frozen mysis', done: true },
+          { time: '12:30', label: 'Pellet mix', done: true },
+          { time: '18:00', label: 'Nori sheet', done: false },
+        ],
+        plants: [
+          { name: 'Pulsing xenia', light: 'Medium', note: 'Spreading across the left rock; trim it back monthly.' },
+          { name: 'Green star polyp', light: 'Medium', note: 'Mat is healthy; keep it off the main reef plate.' },
+          { name: 'Chaeto (sump)', light: 'High', note: 'Harvest a handful weekly to export nutrients.' },
+        ],
+        maintenance: [
+          { date: '2026-12-06', type: 'Water change', note: '20% change, sand siphoned, fresh saltwater at 1.025.' },
+          { date: '2026-12-03', type: 'Filter clean', note: 'Rinsed the sock and cleaned the skimmer cup.' },
+          { date: '2026-11-29', type: 'Test kit', note: 'Full panel; nitrate trending up.' },
+        ],
+      },
+      {
+        id: 'planted',
+        name: 'Planted 60L',
+        volume: 60,
+        temp: 24.1,
+        params: [
+          { key: 'ph', label: 'pH', value: 6.8, min: 6.0, max: 8.0, safe: [6.4, 7.2], unit: '', digits: 2 },
+          { key: 'ammonia', label: 'Ammonia', value: 0.08, min: 0, max: 0.5, safe: [0, 0.05], unit: 'ppm', digits: 2 },
+          { key: 'nitrite', label: 'Nitrite', value: 0.02, min: 0, max: 1, safe: [0, 0.1], unit: 'ppm', digits: 2 },
+          { key: 'nitrate', label: 'Nitrate', value: 8, min: 0, max: 60, safe: [0, 20], unit: 'ppm', digits: 0 },
+          { key: 'salinity', label: 'TDS', value: 180, min: 0, max: 500, safe: [80, 250], unit: 'ppm', digits: 0 },
+          { key: 'temperature', label: 'Temperature', value: 24.1, min: 18, max: 30, safe: [23, 26], unit: '°C', digits: 1 },
+        ],
+        livestock: [
+          { species: 'tetra', count: 12 },
+          { species: 'cory', count: 6 },
+          { species: 'pleco', count: 1 },
+          { species: 'gourami', count: 2 },
+          { species: 'snail', count: 8 },
+        ],
+        feeds: [
+          { time: '09:00', label: 'Micro pellets', done: true },
+          { time: '17:30', label: 'Frozen daphnia', done: false },
+        ],
+        plants: [
+          { name: 'Amazon sword', light: 'Medium', note: 'Two new leaves this week; root tabs every month.' },
+          { name: 'Java fern', light: 'Low', note: 'Tied to the driftwood; no trimming needed yet.' },
+          { name: 'Anubias nana', light: 'Low', note: 'Slow grower; clean algae off the leaves gently.' },
+          { name: 'Frogbit', light: 'High', note: 'Floating cover; thin it so light reaches the sword.' },
+        ],
+        maintenance: [
+          { date: '2026-12-07', type: 'Water change', note: '30% change with dechlorinated tap water.' },
+          { date: '2026-12-04', type: 'Equipment', note: 'Cleaned the canister pre-filter sponge.' },
+        ],
+      },
+      {
+        id: 'quarantine',
+        name: 'Quarantine 20L',
+        volume: 20,
+        temp: 26.3,
+        params: [
+          { key: 'ph', label: 'pH', value: 7.4, min: 6.5, max: 8.5, safe: [7.0, 7.8], unit: '', digits: 2 },
+          { key: 'ammonia', label: 'Ammonia', value: 0.2, min: 0, max: 0.5, safe: [0, 0.05], unit: 'ppm', digits: 2 },
+          { key: 'nitrite', label: 'Nitrite', value: 0.3, min: 0, max: 1, safe: [0, 0.1], unit: 'ppm', digits: 2 },
+          { key: 'nitrate', label: 'Nitrate', value: 15, min: 0, max: 60, safe: [0, 20], unit: 'ppm', digits: 0 },
+          { key: 'salinity', label: 'TDS', value: 120, min: 0, max: 500, safe: [80, 250], unit: 'ppm', digits: 0 },
+          { key: 'temperature', label: 'Temperature', value: 26.3, min: 22, max: 30, safe: [24.5, 27], unit: '°C', digits: 1 },
+        ],
+        livestock: [
+          { species: 'danio', count: 4 },
+          { species: 'betta', count: 1 },
+          { species: 'anemone', count: 1 },
+        ],
+        feeds: [
+          { time: '08:30', label: 'Small pellets', done: false },
+          { time: '19:00', label: 'Frozen brine', done: false },
+        ],
+        plants: [
+          { name: 'Marimo moss ball', light: 'Low', note: 'Rolls gently; rinse it during water changes.' },
+        ],
+        maintenance: [
+          { date: '2026-12-08', type: 'Test kit', note: 'Ammonia and nitrite elevated; watching a new arrival.' },
+          { date: '2026-12-08', type: 'Water change', note: '50% change to bring ammonia down.' },
+        ],
+      },
+    ];
+
+    /* ── Page state ───────────────────────────────────────────── */
+    const state = {
+      tankId: 'reef',
+      speciesId: 'clownfish',
+      dismissed: {},
+      timer: { remaining: 90, total: 90, running: false, handle: null },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const tank = () => TANKS.find((t) => t.id === state.tankId);
+    const species = () => SPECIES[state.speciesId];
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (p) => p.value.toFixed(p.digits);
+
+    /* ── Derived data ────────────────────────────────────────── */
+    function computeAlerts(t) {
+      const out = [];
+      for (const p of t.params) {
+        if (p.value < p.safe[0] || p.value > p.safe[1]) {
+          const dir = p.value > p.safe[1] ? 'above' : 'below';
+          const severity = p.key === 'ammonia' || p.key === 'nitrite' ? 'care' : 'watch';
+          out.push({
+            id: p.key,
+            severity,
+            title: dir === 'above' ? p.label + ' high' : p.label + ' low',
+            text: fmt(p) + ' ' + p.unit + ' is ' + dir + ' the ' + p.safe[0] + '–' + p.safe[1] + ' ' + p.unit + ' safe band.',
+          });
+        }
+      }
+      return out;
+    }
+
+    function healthOf(t) {
+      const n = computeAlerts(t).length;
+      if (n === 0) return { tone: 'ok', label: 'stable' };
+      if (n <= 2) return { tone: 'warn', label: 'watch' };
+      return { tone: 'care', label: 'care' };
+    }
+
+    /* ── Renderers ───────────────────────────────────────────── */
+    function renderHeader() {
+      const t = tank();
+      const h = healthOf(t);
+      const temp = t.params.find((p) => p.key === 'temperature');
+      $('header-tank').textContent = t.name;
+      $('header-temp').innerHTML = '<span class="dot" aria-hidden="true"></span>' + temp.value.toFixed(1) + ' °C';
+      const chip = $('header-health');
+      chip.dataset.tone = h.tone;
+      chip.innerHTML = '<span class="dot" aria-hidden="true"></span>Tank health: ' + h.label;
+    }
+
+    function renderTanks() {
+      $('tank-count').textContent = TANKS.length + ' tanks';
+      $('tank-cards').innerHTML = TANKS.map((t) => {
+        const h = healthOf(t);
+        const selected = t.id === state.tankId;
+        const temp = t.params.find((p) => p.key === 'temperature');
+        return (
+          '<button class="tank-card" type="button" data-tank="' + t.id + '" aria-pressed="' + selected + '">' +
+            '<span class="tank-name">' + esc(t.name) + '</span>' +
+            '<span class="tank-meta">' + t.volume + ' L · ' + t.livestock.reduce((n, l) => n + l.count, 0) + ' animals</span>' +
+            '<span class="tank-temp">' + temp.value.toFixed(1) + ' °C</span>' +
+            '<span class="tank-flag" data-tone="' + h.tone + '"><span class="dot" aria-hidden="true"></span>Health: ' + h.label + '</span>' +
+          '</button>'
+        );
+      }).join('');
+      for (const btn of document.querySelectorAll('.tank-card')) {
+        btn.addEventListener('click', () => selectTank(btn.dataset.tank));
+      }
+    }
+
+    function renderLivestock() {
+      const t = tank();
+      const total = t.livestock.reduce((n, l) => n + l.count, 0);
+      $('livestock-count').textContent = total + ' animals';
+      $('livestock-grid').innerHTML = t.livestock.map((l) => {
+        const s = SPECIES[l.species];
+        const selected = l.species === state.speciesId;
+        return (
+          '<button class="stock-card" type="button" data-species="' + l.species + '" aria-pressed="' + selected + '">' +
+            '<span class="stock-name">' + esc(s.name) + '</span>' +
+            '<span class="stock-meta"><span class="care-dot" data-care="' + s.care + '" aria-hidden="true"></span>' + l.count + ' × · ' + s.careLabel + ' care</span>' +
+          '</button>'
+        );
+      }).join('');
+      for (const btn of document.querySelectorAll('.stock-card')) {
+        btn.addEventListener('click', () => {
+          state.speciesId = btn.dataset.species;
+          renderLivestock();
+          renderSpecies();
+        });
+      }
+    }
+
+    function renderChemistry() {
+      const t = tank();
+      let bad = 0;
+      $('chemistry').innerHTML = t.params.map((p) => {
+        const span = p.max - p.min || 1;
+        const clamp = (v) => Math.max(0, Math.min(100, ((v - p.min) / span) * 100));
+        const safeLeft = clamp(p.safe[0]);
+        const safeWidth = clamp(p.safe[1]) - safeLeft;
+        const marker = clamp(p.value);
+        const ok = p.value >= p.safe[0] && p.value <= p.safe[1];
+        if (!ok) bad++;
+        return (
+          '<div class="chem-row" data-state="' + (ok ? 'ok' : 'warn') + '">' +
+            '<div class="chem-top">' +
+              '<span class="chem-label">' + esc(p.label) + '</span>' +
+              '<span class="chem-state">' + (ok ? 'OK' : 'Watch') + '</span>' +
+              '<span class="chem-value">' + fmt(p) + ' ' + esc(p.unit) + '</span>' +
+            '</div>' +
+            '<div class="chem-track" role="meter" aria-label="' + esc(p.label) + '" aria-valuemin="' + p.min + '" aria-valuemax="' + p.max + '" aria-valuenow="' + p.value + '" aria-valuetext="' + fmt(p) + ' ' + esc(p.unit) + ', safe band ' + p.safe[0] + ' to ' + p.safe[1] + ' ' + esc(p.unit) + '">' +
+              '<span class="chem-safe" style="left:' + safeLeft.toFixed(1) + '%;width:' + Math.max(0, safeWidth).toFixed(1) + '%"></span>' +
+              '<span class="chem-marker" style="left:' + marker.toFixed(1) + '%"></span>' +
+            '</div>' +
+            '<div class="chem-scale"><span>' + p.min + '</span><span>safe ' + p.safe[0] + '–' + p.safe[1] + '</span><span>' + p.max + '</span></div>' +
+          '</div>'
+        );
+      }).join('');
+      $('chem-state').textContent = bad + ' of ' + t.params.length + ' out of band';
+    }
+
+    function renderFeeds() {
+      const t = tank();
+      const fed = t.feeds.filter((f) => f.done).length;
+      const total = t.feeds.length;
+      $('feed-count').textContent = fed + ' of ' + total + ' fed';
+      $('feed-list').innerHTML = t.feeds.map((f, i) =>
+        '<li class="feed-row">' +
+          '<input type="checkbox" id="feed-' + i + '" data-feed="' + i + '"' + (f.done ? ' checked' : '') + ' />' +
+          '<label for="feed-' + i + '"><span class="feed-time">' + esc(f.time) + '</span><span class="feed-name">' + esc(f.label) + '</span></label>' +
+        '</li>'
+      ).join('');
+      for (const box of document.querySelectorAll('[data-feed]')) {
+        box.addEventListener('change', (e) => {
+          t.feeds[Number(e.target.dataset.feed)].done = e.target.checked;
+          renderFeeds();
+          renderTimer();
+        });
+      }
+      const C = 2 * Math.PI * 30;
+      const ring = $('ring-fill');
+      ring.style.strokeDasharray = C;
+      ring.style.strokeDashoffset = C * (1 - (total ? fed / total : 0));
+      $('ring-label').textContent = fed + '/' + total;
+      $('ring-svg').setAttribute('aria-label', 'Feeding progress: ' + fed + ' of ' + total + ' feeds done');
+      $('all-fed').hidden = fed !== total || total === 0;
+    }
+
+    function nextFeed() {
+      const t = tank();
+      return t.feeds.find((f) => !f.done) || null;
+    }
+
+    function renderTimer() {
+      const tm = state.timer;
+      const mm = String(Math.floor(tm.remaining / 60)).padStart(2, '0');
+      const ss = String(tm.remaining % 60).padStart(2, '0');
+      const display = $('timer-display');
+      display.textContent = tm.remaining === 0 ? 'Due now' : mm + ':' + ss;
+      display.dataset.due = String(tm.remaining === 0);
+      $('timer-bar').style.width = (tm.remaining / tm.total) * 100 + '%';
+      const nf = nextFeed();
+      $('timer-feed').textContent = nf ? 'Next: ' + nf.label : 'All fed';
+      const chip = $('timer-chip');
+      chip.innerHTML = '<span class="dot" aria-hidden="true"></span>' + (tm.remaining === 0 ? 'Due now' : tm.running ? 'Counting down' : 'Paused');
+      chip.dataset.tone = tm.remaining === 0 ? 'warn' : 'ok';
+      $('timer-start').disabled = tm.running || tm.remaining === 0;
+      $('timer-pause').disabled = !tm.running;
+      $('timer-feed-now').hidden = tm.remaining !== 0;
+    }
+
+    function renderSpecies() {
+      const s = species();
+      $('species-tag').textContent = s.careLabel + ' care';
+      $('species-card').innerHTML =
+        '<div class="species-name">' + esc(s.name) + '</div>' +
+        '<div class="species-latin">' + esc(s.latin) + '</div>' +
+        '<dl class="species-facts">' +
+          '<dt>Origin</dt><dd>' + esc(s.origin) + '</dd>' +
+          '<dt>Size</dt><dd>' + esc(s.size) + '</dd>' +
+          '<dt>Diet</dt><dd>' + esc(s.diet) + '</dd>' +
+          '<dt>Temperament</dt><dd>' + esc(s.temperament) + '</dd>' +
+          '<dt>Care level</dt><dd>' + s.careLabel + '</dd>' +
+        '</dl>' +
+        '<p class="species-note">' + esc(s.note) + '</p>';
+    }
+
+    function renderMaintenance() {
+      const t = tank();
+      $('maintenance-count').textContent = t.maintenance.length + (t.maintenance.length === 1 ? ' entry' : ' entries');
+      $('maintenance-list').innerHTML = t.maintenance.map((m, i) =>
+        '<li class="log-entry">' +
+          '<span class="log-date">' + esc(m.date) + '</span>' +
+          '<span class="log-type">' + esc(m.type) + '</span>' +
+          '<span class="log-note">' + esc(m.note) + '</span>' +
+          '<button class="log-del" type="button" data-log-del="' + i + '" aria-label="Delete entry: ' + esc(m.type) + ' on ' + esc(m.date) + '">✕</button>' +
+        '</li>'
+      ).join('');
+      $('maintenance-empty').hidden = t.maintenance.length !== 0;
+      for (const btn of document.querySelectorAll('[data-log-del]')) {
+        btn.addEventListener('click', () => {
+          t.maintenance.splice(Number(btn.dataset.logDel), 1);
+          renderMaintenance();
+        });
+      }
+    }
+
+    function renderPlants() {
+      const t = tank();
+      $('plant-count').textContent = t.plants.length + (t.plants.length === 1 ? ' plant' : ' plants');
+      $('plant-list').innerHTML = t.plants.map((p) =>
+        '<li class="plant-item">' +
+          '<span class="plant-top"><span class="plant-name">' + esc(p.name) + '</span><span class="plant-light">' + esc(p.light) + ' light</span></span>' +
+          '<span class="plant-note">' + esc(p.note) + '</span>' +
+        '</li>'
+      ).join('');
+    }
+
+    function renderAlerts() {
+      const t = tank();
+      const dismissed = state.dismissed[t.id] || new Set();
+      const all = computeAlerts(t);
+      const open = all.filter((a) => !dismissed.has(a.id));
+      $('alert-count').textContent = open.length + ' open';
+      $('alert-list').innerHTML = open.map((a) =>
+        '<li class="alert-item" data-severity="' + a.severity + '">' +
+          '<span class="alert-top"><span class="alert-title">' + esc(a.title) + '</span><span class="alert-sev">' + (a.severity === 'care' ? 'Act now' : 'Watch') + '</span>' +
+          '<button class="alert-dismiss" type="button" data-dismiss="' + a.id + '" aria-label="Dismiss alert: ' + esc(a.title) + '">Dismiss</button></span>' +
+          '<span class="alert-text">' + esc(a.text) + '</span>' +
+        '</li>'
+      ).join('');
+      $('alert-clear').hidden = open.length !== 0;
+      for (const btn of document.querySelectorAll('[data-dismiss]')) {
+        btn.addEventListener('click', () => {
+          if (!state.dismissed[t.id]) state.dismissed[t.id] = new Set();
+          state.dismissed[t.id].add(btn.dataset.dismiss);
+          renderAlerts();
+        });
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderTanks();
+      renderLivestock();
+      renderChemistry();
+      renderFeeds();
+      renderTimer();
+      renderSpecies();
+      renderMaintenance();
+      renderPlants();
+      renderAlerts();
+    }
+
+    function selectTank(id) {
+      state.tankId = id;
+      const t = tank();
+      const first = t.livestock[0];
+      if (first) state.speciesId = first.species;
+      state.timer.remaining = state.timer.total;
+      renderAll();
+    }
+
+    /* ── Feeding timer ───────────────────────────────────────── */
+    function tickTimer() {
+      if (state.timer.remaining > 0) {
+        state.timer.remaining -= 1;
+        if (state.timer.remaining === 0) pauseTimer();
+        renderTimer();
+      }
+    }
+    function startTimer() {
+      if (state.timer.running || state.timer.remaining === 0) return;
+      state.timer.running = true;
+      state.timer.handle = setInterval(tickTimer, 1000);
+      renderTimer();
+    }
+    function pauseTimer() {
+      state.timer.running = false;
+      if (state.timer.handle !== null) clearInterval(state.timer.handle);
+      state.timer.handle = null;
+      renderTimer();
+    }
+    function resetTimer() {
+      pauseTimer();
+      state.timer.remaining = state.timer.total;
+      renderTimer();
+    }
+
+    /* ── Wiring ──────────────────────────────────────────────── */
+    $('timer-start').addEventListener('click', startTimer);
+    $('timer-pause').addEventListener('click', pauseTimer);
+    $('timer-reset').addEventListener('click', resetTimer);
+    $('timer-feed-now').addEventListener('click', () => {
+      const nf = nextFeed();
+      if (nf) nf.done = true;
+      resetTimer();
+      renderFeeds();
+    });
+
+    $('log-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = $('log-date').value || new Date().toISOString().slice(0, 10);
+      const type = $('log-type').value;
+      const note = $('log-note').value.trim() || 'No note.';
+      tank().maintenance.unshift({ date, type, note });
+      $('log-note').value = '';
+      renderMaintenance();
+    });
+    $('log-date').value = new Date().toISOString().slice(0, 10);
+    $('log-clear').addEventListener('click', () => {
+      tank().maintenance = [];
+      renderMaintenance();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -926,6 +926,33 @@
           "vignette": 0.06
         }
       }
+    },
+    "aquarium_ui": {
+      "background": "#04121a",
+      "surface": "#0a2230",
+      "border": "#3f7d92",
+      "text": "#e6f7f5",
+      "textMuted": "#8fb8b5",
+      "accent": "#ffb454",
+      "accentAlt": "#7ce8d5",
+      "radius": "12px",
+      "fontSans": "\"Nunito Sans\", system-ui, sans-serif",
+      "fontMono": "\"IBM Plex Mono\", Consolas, monospace",
+      "effects": {
+        "crt": {
+          "glow": 0.4,
+          "bloom": 0.1,
+          "curvature": 0.15
+        },
+        "grain": {
+          "noise": 0.03,
+          "vignette": 0.12
+        },
+        "motion": {
+          "kind": "roll",
+          "intensity": 0.12
+        }
+      }
     }
   }
 }

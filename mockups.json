@@ -1497,6 +1497,39 @@
       "references": [],
       "order": 42,
       "status": "live"
+    },
+    {
+      "id": "aquarium_ui",
+      "folder": "aquarium_ui",
+      "title": "Tidal Room Aquarium",
+      "subtitle": "Aquarium husbandry: a tank selector, livestock grid, water-chemistry gauges with safe bands, feeding schedule and countdown, maintenance log, plant list and alerts on deep-reef teal.",
+      "density": "consumer",
+      "tags": [
+        "aquarium",
+        "marine",
+        "husbandry",
+        "app",
+        "dark"
+      ],
+      "palette": [
+        "#04121A",
+        "#FFB454",
+        "#7CE8D5",
+        "#E6F7F5"
+      ],
+      "prompt": "Generate an aquarium husbandry app as one self-contained HTML page: a tank selector, a livestock grid with species cards, water-chemistry gauges with safe bands, a feeding schedule with a countdown timer, a maintenance log, a plant list and an alert panel, on deep-reef teal with fish-orange and aqua accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Tank Room",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 43,
+      "status": "live"
     }
   ]
 }
