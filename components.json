@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "themes": 44,
-    "components": 461,
-    "readmeEntries": 451,
-    "htmlHooks": 238,
-    "matched": 228,
+    "themes": 46,
+    "components": 481,
+    "readmeEntries": 471,
+    "htmlHooks": 258,
+    "matched": 248,
     "readmeOnly": 223,
     "htmlOnly": 10,
     "ambiguous": 0
@@ -358,6 +358,22 @@
         "ambiguous": 0
       },
       "museum_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "noir_ui": {
+        "readmeEntries": 10,
+        "htmlHooks": 10,
+        "matched": 10,
+        "readmeOnly": 0,
+        "htmlOnly": 0,
+        "ambiguous": 0
+      },
+      "newsroom_ui": {
         "readmeEntries": 10,
         "htmlHooks": 10,
         "matched": 10,
@@ -9616,6 +9632,446 @@
         {
           "kind": "html",
           "file": "museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-01",
+      "folder": "noir_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // CASE_HEADER"
+      },
+      "name": "Case header",
+      "description": "The bureau eyebrow, the case number and name, a live wall clock that ticks each second, and a case-status stamp that reads OPEN or ACCUSED.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-02",
+      "folder": "noir_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // EVIDENCE_BOARD"
+      },
+      "name": "Evidence board",
+      "description": "A cork-textured panel with six pinned note cards positioned by CSS; each card is a real button that opens its dossier, and an inline SVG layer draws the red strings between connected pins. The board header counts pins and strings.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-03",
+      "folder": "noir_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // EVIDENCE_DETAIL"
+      },
+      "name": "Evidence detail",
+      "description": "The selected item's tag, type, found-at location, description and the suspects it connects to.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-04",
+      "folder": "noir_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // SUSPECT_LIST"
+      },
+      "name": "Suspect list",
+      "description": "Four suspects with a monogram portrait, role, alibi and a string count that grows as strings are tied on the board.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-05",
+      "folder": "noir_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // CASE_TIMELINE"
+      },
+      "name": "Case timeline",
+      "description": "Ordered events with a time and one line each; the event linked to the selected evidence is marked with an amber rule and a current-item note.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-06",
+      "folder": "noir_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // TYPEWRITER_REPORT"
+      },
+      "name": "Typewriter report",
+      "description": "A textarea-backed draft; \"File report\" types the text onto lined paper character by character (instant under reduced motion), stamps it with the filing time and reports the time in a live status line.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-07",
+      "folder": "noir_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // WITNESS_TRANSCRIPTS"
+      },
+      "name": "Witness transcripts",
+      "description": "A native select of witnesses; the chosen statement renders as a blockquote with its key phrase marked.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-08",
+      "folder": "noir_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // STRING_MODE"
+      },
+      "name": "String mode",
+      "description": "A pressed-state toggle (off by default): when on, clicking two pins ties a red string between them, the same pin twice cancels, and \"Clear strings\" removes every tie. The tied strings are listed with their evidence numbers, or an honest empty state.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-09",
+      "folder": "noir_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // CASE_NOTES"
+      },
+      "name": "Case notes",
+      "description": "An editable notes pad kept in page memory, with a live line count in the panel head.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "noir_ui#CMP-10",
+      "folder": "noir_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // ACCUSATION_PANEL"
+      },
+      "name": "Accusation panel",
+      "description": "A suspect select and an Accuse button that opens a native `<dialog>` confirm; confirming stamps the header ACCUSED and writes the verdict line, cancelling changes nothing.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "noir_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-01",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-01",
+      "rawIds": {
+        "readme": "CMP-01",
+        "html": "CMP-01 // NEWSROOM_HEADER"
+      },
+      "name": "Newsroom header",
+      "description": "The masthead with the edition name and number, a live T-minus countdown to the copy deadline and the press status (idle, or printed with the time).",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-02",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-02",
+      "rawIds": {
+        "readme": "CMP-02",
+        "html": "CMP-02 // WIRE_FEED"
+      },
+      "name": "Wire feed",
+      "description": "Incoming items with desk names and priority chips (Urgent / Normal / Low); Promote moves an item into the story queue as a Draft, and an honest empty state appears when the wire runs dry.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-03",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-03",
+      "rawIds": {
+        "readme": "CMP-03",
+        "html": "CMP-03 // STORY_QUEUE"
+      },
+      "name": "Story queue",
+      "description": "Stories with their id, slug and status chip (Draft / Filed / Edited); clicking a row selects that story into the composer, editor and lint.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-04",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-04",
+      "rawIds": {
+        "readme": "CMP-04",
+        "html": "CMP-04 // HEADLINE_COMPOSER"
+      },
+      "name": "Headline composer",
+      "description": "A headline input with a 90-character budget, three suggested alternatives generated from the story's slug words, and a \"Set headline\" action that writes the headline back to the story.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-05",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-05",
+      "rawIds": {
+        "readme": "CMP-05",
+        "html": "CMP-05 // FRONT_PAGE"
+      },
+      "name": "Front page",
+      "description": "A miniature front page with lead, secondary and brief slots; clicking a slot assigns the current headline, an unassigned slot shows an honest placeholder, and the selected photo caption rides on the lead slot.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-06",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-06",
+      "rawIds": {
+        "readme": "CMP-06",
+        "html": "CMP-06 // STORY_EDITOR"
+      },
+      "name": "Story editor",
+      "description": "A textarea for the selected story with a live word count, a status line and a \"Save to queue\" action that marks the story Edited.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-07",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-07",
+      "rawIds": {
+        "readme": "CMP-07",
+        "html": "CMP-07 // PHOTO_DESK"
+      },
+      "name": "Photo desk",
+      "description": "Four illustrated prints with captions and credit lines; selecting one attaches its caption to the lead slot preview, and selecting it again detaches it.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-08",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-08",
+      "rawIds": {
+        "readme": "CMP-08",
+        "html": "CMP-08 // COPY_EDIT"
+      },
+      "name": "Copy edit",
+      "description": "A lint list over the current story text: long sentences, passive-voice hints, doubled words and a headline/body mismatch. Blocking findings are marked, each finding shows its line number, and clicking one selects the offending text in the editor.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-09",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-09",
+      "rawIds": {
+        "readme": "CMP-09",
+        "html": "CMP-09 // DEADLINE_BOARD"
+      },
+      "name": "Deadline board",
+      "description": "Milestones (copy due, layout locked, press run, distribution) with times and checkboxes; done rows strike through.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
+        }
+      ]
+    },
+    {
+      "key": "newsroom_ui#CMP-10",
+      "folder": "newsroom_ui",
+      "sourceId": "CMP-10",
+      "rawIds": {
+        "readme": "CMP-10",
+        "html": "CMP-10 // PRESS_READY"
+      },
+      "name": "Press ready",
+      "description": "A preflight checklist (headline set, lead assigned, no blocking lint) with ✓ / ✗ marks; \"Send to press\" is enabled only when all three pass, and confirming stamps the front page and records the edition as printed.",
+      "status": "matched",
+      "sources": [
+        {
+          "kind": "readme",
+          "file": "newsroom_ui/README.md"
+        },
+        {
+          "kind": "html",
+          "file": "newsroom_ui/index.html"
         }
       ]
     }

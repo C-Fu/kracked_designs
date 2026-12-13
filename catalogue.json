@@ -2,11 +2,11 @@
   "schemaVersion": "1.1",
   "baseUrl": "https://c-fu.github.io/kracked_designs/",
   "counts": {
-    "entries": 44,
-    "live": 44,
+    "entries": 46,
+    "live": 46,
     "seeds": 0,
-    "pages": 48,
-    "componentCount": 461
+    "pages": 50,
+    "componentCount": 481
   },
   "componentsUrl": "components.json",
   "entries": [
@@ -1692,6 +1692,80 @@
           "default": true,
           "url": "museum_ui/index.html",
           "previewUrl": "index.html#/museum_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "noir_ui",
+      "folder": "noir_ui",
+      "title": "Case File 47-B: The Vanishing at Marlowe Pier",
+      "subtitle": "Detective case board: a corkboard evidence wall with pinned notes and red string, suspect dossiers, a case timeline, a typewriter report, witness transcripts and an accusation panel in smoky black-brown.",
+      "density": "consumer",
+      "tags": [
+        "noir",
+        "detective",
+        "case-file",
+        "investigation",
+        "dark"
+      ],
+      "palette": [
+        "#0D0C0A",
+        "#D9A441",
+        "#B3382E",
+        "#ECE4D4"
+      ],
+      "prompt": "Generate a detective case-file board as one self-contained HTML page: a corkboard evidence wall with pinned notes and red string, an evidence dossier panel, a suspect list with alibis, a case timeline, a typewriter report that types as you file it, witness transcripts, an editable notes pad and an accusation panel with a confirm dialog, on smoky black-brown with desk-lamp amber and case-red accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "noir_ui/index.html",
+      "previewUrl": "index.html#/noir_ui/index.html",
+      "readme": "noir_ui/README.md",
+      "themePage": "noir_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Case File 47-B",
+          "variant": "default",
+          "default": true,
+          "url": "noir_ui/index.html",
+          "previewUrl": "index.html#/noir_ui/index.html"
+        }
+      ]
+    },
+    {
+      "id": "newsroom_ui",
+      "folder": "newsroom_ui",
+      "title": "The Daily Ledger Newsroom",
+      "subtitle": "Newspaper newsroom desk: a wire feed, story queue, headline composer, front-page layout with assignable slots, story editor, photo desk, copy-edit lint, deadline board and send-to-press on newsprint.",
+      "density": "enterprise",
+      "tags": [
+        "newsroom",
+        "newspaper",
+        "editorial",
+        "operations",
+        "light"
+      ],
+      "palette": [
+        "#F4F1E8",
+        "#B02418",
+        "#1F4E79",
+        "#16150F"
+      ],
+      "prompt": "Generate a newspaper newsroom desk as one self-contained HTML page: a wire feed, a story queue, a headline composer, a front-page layout preview with assignable slots, a story editor with word count, a photo desk, a copy-edit style lint, a deadline board and a send-to-press confirm, on newsprint white with headline-red and editorial-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "status": "live",
+      "url": "newsroom_ui/index.html",
+      "previewUrl": "index.html#/newsroom_ui/index.html",
+      "readme": "newsroom_ui/README.md",
+      "themePage": "newsroom_ui/variants.html",
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Front Page Desk",
+          "variant": "default",
+          "default": true,
+          "url": "newsroom_ui/index.html",
+          "previewUrl": "index.html#/newsroom_ui/index.html"
         }
       ]
     }
