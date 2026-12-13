@@ -250,7 +250,9 @@ function renderCard(entry, mockup) {
  * the card and its payload before unveiling a button, copies
  * payload.textContent verbatim, and acknowledges with `Copied` (1400 ms
  * restore) or `Copy failed, try again`. The 48-UI-SPEC reference script is the
- * contract; this is it transcribed verbatim.
+ * contract; this is it with the reviewed amendment that restores focus after
+ * the fallback textarea is removed (removing a focused node would otherwise
+ * blur the button to body).
  */
 export const ATLAS_COPY_SCRIPT = `(function () {
   try {
@@ -266,6 +268,7 @@ export const ATLAS_COPY_SCRIPT = `(function () {
     function fallbackCopy(text) {
       var area = document.createElement("textarea");
       var ok = false;
+      var active = document.activeElement;
       area.value = text;
       area.setAttribute("readonly", "");
       area.style.position = "fixed";
@@ -274,6 +277,9 @@ export const ATLAS_COPY_SCRIPT = `(function () {
       area.select();
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       document.body.removeChild(area);
+      if (active && active.focus) {
+        try { active.focus(); } catch (e) {}
+      }
       return ok;
     }
     function copyText(text, onDone) {

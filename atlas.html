@@ -2432,6 +2432,7 @@ html::after {
     function fallbackCopy(text) {
       var area = document.createElement("textarea");
       var ok = false;
+      var active = document.activeElement;
       area.value = text;
       area.setAttribute("readonly", "");
       area.style.position = "fixed";
@@ -2440,6 +2441,9 @@ html::after {
       area.select();
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       document.body.removeChild(area);
+      if (active && active.focus) {
+        try { active.focus(); } catch (e) {}
+      }
       return ok;
     }
     function copyText(text, onDone) {
