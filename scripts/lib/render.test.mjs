@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { renderCatalogue, renderLightModeCss, THEME_TOGGLE_HTML, GENERATED_MARK } from './render.mjs';
 import { parseHash } from './reader.mjs';
 import { liveThemeFolders } from './themes.mjs';
+import { ROOT_GENERATED_NAMES } from './artifacts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
@@ -548,4 +549,95 @@ test('light mode: the client switch sets data-mode and persists the choice', () 
   assert.ok(js.includes('modeLabel.textContent = mode === "light" ? "Dark" : "Light"'), 'the label names the mode you will switch to');
   assert.ok(js.includes('localStorage.getItem("kd-page-mode")'));
   assert.ok(js.includes('localStorage.setItem("kd-page-mode"'));
+});
+
+/* --------------------------------------------------------------------------
+ * Card slideshow contract (quick task 261213-ipw): the plate stays the
+ * server-rendered default, the screenshot ships hidden, and one guarded
+ * script reveals and rotates it.
+ * ------------------------------------------------------------------------ */
+
+const CARD_SHOT = /<img class="card-shot"[^>]*>/g;
+
+test('slideshow: one hidden screenshot per card, folder-specific, with the plate kept', () => {
+  const html = renderCatalogue(manifestOf(entry(), entry({ id: 'b_ui', folder: 'b_ui', order: 2 })));
+  const shots = [...html.matchAll(CARD_SHOT)].map((m) => m[0]);
+  assert.equal(shots.length, 2, 'one screenshot per card');
+  assert.deepEqual(
+    shots.map((tag) => /src="([^"]*)"/.exec(tag)[1]),
+    ['thumbs/demo_ui.png', 'thumbs/b_ui.png'],
+    'each card names its own folder, never a shared file',
+  );
+  for (const tag of shots) {
+    assert.ok(tag.includes('alt=""'), 'the rotating image is decorative');
+    assert.ok(tag.includes('aria-hidden="true"'), 'hidden from assistive tech');
+    assert.ok(tag.includes('loading="lazy"'));
+    assert.ok(tag.includes('width="408" height="194"'), 'matches the capture viewport');
+    assert.ok(/\shidden>/.test(tag), 'no-JS keeps the plate: the shot ships hidden');
+  }
+  const card = html.slice(html.indexOf('data-folder="demo_ui"'), html.indexOf('</article>'));
+  assert.ok(card.includes('<svg'), 'the plate stays inside the same card');
+});
+
+test('slideshow: one guarded script, reduced motion read before the single interval', () => {
+  const js = catalogueScript(renderCatalogue(manifestOf(entry())));
+  const start = js.indexOf('// --- Card slideshow');
+  assert.ok(start >= 0, 'the slideshow block exists');
+  const block = js.slice(start, js.indexOf('// --- Routing', start));
+  assert.equal(countOf(block, 'prefers-reduced-motion'), 1, 'one guard only');
+  const guard = block.indexOf('matchMedia("(prefers-reduced-motion: reduce)")');
+  assert.ok(guard >= 0 && guard < block.indexOf('setInterval'), 'the guard is read before any timer');
+  assert.ok(block.includes('clearInterval'), 'pausing clears the timer');
+  for (const event of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+    assert.ok(block.includes(`"${event}"`), `${event} pauses or resumes`);
+  }
+  assert.equal(countOf(block, 'setInterval'), 1, 'one interval source');
+  assert.equal(countOf(js, 'setInterval'), countOf(block, 'setInterval'), 'the block is the only source');
+});
+
+test('slideshow: the overlay rules are locked into the style block and the plate box keeps its aspect', () => {
+  const html = renderCatalogue(manifestOf(entry()));
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.ok(style.includes('.card-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}'));
+  assert.ok(style.includes('.card-plate.is-shot .card-shot{opacity:1}'));
+  assert.ok(style.includes('.card-plate{position:relative;aspect-ratio:21/10'), 'the fixed box is the no-layout-shift guarantee');
+});
+
+test('real corpus: every live theme has a 408x194 PNG screenshot under 100 KB', () => {
+  const { manifest } = realReadmeCorpus();
+  const expected = liveThemeFolders(manifest).map((folder) => `${folder}.png`).sort();
+  const onDisk = readdirSync(join(root, 'thumbs')).filter((name) => name.endsWith('.png')).sort();
+  assert.deepEqual(onDisk, expected, 'one screenshot per live theme: no missing, no orphans');
+  for (const name of onDisk) {
+    const buf = readFileSync(join(root, 'thumbs', name));
+    assert.deepEqual(
+      [...buf.subarray(0, 8)],
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      `${name}: PNG signature`,
+    );
+    assert.equal(buf.readUInt32BE(16), 408, `${name}: width`);
+    assert.equal(buf.readUInt32BE(20), 194, `${name}: height`);
+    assert.ok(buf.length < 100 * 1024, `${name}: under 100 KB`);
+  }
+});
+
+test('real corpus: every card-shot src resolves on disk and stays relative', () => {
+  const { manifest, corpus } = realReadmeCorpus();
+  const html = renderCatalogue(manifest, corpus);
+  const srcs = [...html.matchAll(/<img class="card-shot" src="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(srcs.length, liveThemeFolders(manifest).length);
+  for (const src of srcs) {
+    assert.ok(!src.startsWith('/'), `project Pages live under /kracked_designs/: ${src}`);
+    assert.ok(existsSync(join(root, src)), `exists: ${src}`);
+  }
+});
+
+test('shoot-thumbs is zero-dependency local tooling, never a generated artifact', () => {
+  const script = readFileSync(join(root, 'scripts', 'shoot-thumbs.mjs'), 'utf8');
+  const specifiers = [...script.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  assert.ok(specifiers.length > 0, 'imports were found');
+  for (const specifier of specifiers) {
+    assert.ok(specifier.startsWith('node:') || specifier.startsWith('./'), `builtin or local only: ${specifier}`);
+  }
+  assert.ok(!ROOT_GENERATED_NAMES.has('shoot-thumbs.mjs'), 'screenshots are not generated artifacts');
 });
