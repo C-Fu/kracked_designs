@@ -8,17 +8,9 @@ A curated, versioned catalogue of the author's own single-file HTML UI mockups (
 
 Anyone (human or AI) landing on the repo can go from "which mockup looks like what I need" to "here is its prompt, design language, palette, components, and live preview" in one click — because every mockup is catalogued, previewable, and documented consistently.
 
-## Current Milestone: v2.4 Design-System Atlas
+## Current Milestone: none
 
-**Goal:** The catalogue gains a generated design-system atlas — one page where every theme is comparable side by side — so the repo's claim of being a design-system reference becomes a single surface.
-
-**Target features:**
-- New root artifact `atlas.html`, generated from `themes.json` + `mockups.json` through the artifact map and drift-checked by `generate --check`
-- Per-theme cards: the 10 `--kd-*` tokens as hex chips + palette, the 8-pair contrast mini-matrix with measured ratios, effect signature, typography stack, radius and density badge
-- Per-theme copy buttons (progressive enhancement only): copy the theme's CSS block and its design-tokens JSON; the page is complete with JavaScript off
-- Hero-nav link and `llms.txt` pointer
-- Contrast values come from the engine itself, never re-implemented
-- Tests: renderer contract, determinism, engine parity, no-JS completeness
+v2.4 Design-System Atlas shipped 2026-12-13 (see Current State below). Start the next cycle with `/gsd-new-milestone`.
 
 ## Requirements
 
@@ -157,6 +149,19 @@ Anyone (human or AI) landing on the repo can go from "which mockup looks like wh
 
 ## Current State
 
+**Shipped:** v2.4 — Design-System Atlas (2026-12-13)
+**Phases:** 47–50 · **Plans:** 8 · **Requirements:** 8/8
+**Audit:** PASSED, no gaps — [`.planning/milestones/v2.4-MILESTONE-AUDIT.md`](milestones/v2.4-MILESTONE-AUDIT.md) (8/8 requirements, 4/4 phases, 5/5 E2E flows)
+
+v2.4 Design-System Atlas shipped the generated design-system atlas. It delivered: a root `atlas.html` built from `themes.json` + `mockups.json` through the artifact map and drift-checked by `generate --check`, one card per theme in manifest order carrying the 10 `--kd-*` token chips with engine-chosen ink, the palette strip, effect signature, typography stack, radius and density; the engine's own 8-pair contrast mini-matrix on every card (no re-implemented math); hidden CSS and W3C DTCG payloads revealed by one guarded ES5 copy script, with the page complete with JavaScript off; a `Design atlas` hero-nav link and an `llms.txt` pointer; and a per-theme card-digest contract pin with an explicit env-gated re-pin. The milestone closed on a full green gate (`validate --strict` 0/0, `generate --check` 45/45, 710 tests: 707 pass + 3 expected env/host skips) and exactly one attributed byte-baseline re-record (`index.html` only) matching its pre-written attribution table.
+
+**Known debt accepted at close:** the pre-existing v1.1–v2.2 backlog tracked in STATE.md Deferred Items; nothing new was deferred in v2.4.
+
+**What remains for the author:** push `master` and the tags (now including v2.4), set the GitHub default branch to `master`, set Pages to serve from `master` / `(root)`, and rotate the exposed GitHub PAT.
+
+<details>
+<summary>v2.3 — Theme Expansion (shipped 2026-12-11)</summary>
+
 **Shipped:** v2.3 — Theme Expansion (2026-12-11)
 **Phases:** 39–46 · **Plans:** 31 · **Requirements:** 15/15
 **Audit:** TECH DEBT, no gaps — [`.planning/milestones/v2.3-MILESTONE-AUDIT.md`](milestones/v2.3-MILESTONE-AUDIT.md) (15/15 requirements, 0 gaps; debt accepted into backlog at close)
@@ -166,6 +171,8 @@ v2.3 Theme Expansion shipped the Upcoming shelf and 17 new themes. It delivered:
 **Known debt accepted at close** (see the audit's `tech_debt` block for the full list): UI-review advisories across Phases 40–45 (no blockers), the system7 grain residual (WR-08), the README provenance correction (WR-01) and the pre-existing Back-path viewer item (WR-03) carried to a future milestone, two expected test skips, and the historical backlog tracked in STATE.md.
 
 **What remains for the author:** push `master` and the tags, set the GitHub default branch to `master`, set Pages to serve from `master` / `(root)`, and rotate the exposed GitHub PAT.
+
+</details>
 
 <details>
 <summary>v2.2 — Unified Themes (shipped 2026-12-10)</summary>
@@ -361,7 +368,7 @@ from `mockups.json`. Full record: [`.planning/milestones/v1.0-ROADMAP.md`](miles
 
 ## Next Milestone Goals
 
-v2.4 Design-System Atlas is in progress. Remaining candidates after it: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation).
+No milestone is active. Candidates for the next cycle: CATL-14 (self-hosted asset copy for fully offline previews), EFFECT-06 (honor `prefers-reduced-motion` and retire the pause-control workaround), the accepted tech debt backlog, and the publishing steps (push `master` and tags, GitHub default-branch/Pages settings, PAT rotation).
 
 
 ## Evolution
@@ -382,4 +389,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-13 at v2.4 milestone start*
+*Last updated: 2026-12-13 at v2.4 milestone close*

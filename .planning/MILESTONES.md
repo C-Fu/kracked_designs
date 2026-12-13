@@ -1,5 +1,17 @@
 # Milestones
 
+## v2.4 Design-System Atlas (Shipped: 2026-12-13)
+
+**Phases completed:** 4 phases, 8 plans, 20 tasks
+
+**Key accomplishments:**
+
+- The design-system atlas: a root `atlas.html` generated from `themes.json` + `mockups.json` through one artifact map, one card per theme in manifest order carrying the 10 `--kd-*` token chips with engine-chosen ink, the palette strip, effect signature, typography, radius and density.
+- The engine's own 8-pair contrast mini-matrix on every card, plus hidden CSS and W3C DTCG payloads unveiled by one guarded ES5 script - the page complete with JavaScript off.
+- Discovery: a `Design atlas` hero-nav link and an `llms.txt` pointer, each pinned by its existing contract test (strict nav order; full-sequence llms deepEqual with on-disk resolution).
+- A per-theme card-digest contract pin with an explicit env-gated re-pin and a distinctness guard, completing the criteria-to-test map alongside the determinism, engine-parity and no-JS pins - renderer drift now fails by theme name.
+- Exactly one attributed byte-baseline re-record (`index.html` only) matching a pre-written attribution table, with the successor pin at 45 artifacts and atlas/theme-preview/upcoming expected-but-unrecorded; the milestone closed on a full green gate (710 tests: 707 pass + 3 expected env/host skips).
+
 ## v2.3 Theme Expansion (Shipped: 2026-12-11)
 
 **Phases completed:** 8 phases, 31 plans, 65 tasks
