@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBRD 88.3 FM // Studio Floor</title>
+  <meta name="description" content="A radio broadcast studio floor: an ON AIR lamp, a six-channel mixing desk with faders and level meters, a playlist log, a cart wall, caller lines, a mic panel, a program clock, a master VU meter and a transmission log, on studio charcoal with on-air red and monitor-blue accents. The console is simulated and all state lives in page memory." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              charcoal: '#0B0D0C',
+              panel: '#141816',
+              line: '#5C6F63',
+              paper: '#EEF4EC',
+              muted: '#9FB0A4',
+              air: '#FF4D3D',
+              monitor: '#7FD1FF',
+            },
+          },
+          fontFamily: {
+            condensed: ['Barlow Condensed', 'Segoe UI', 'sans-serif'],
+            meter: ['DM Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #0b0d0c;
+      --kd-surface: #141816;
+      --kd-border: #5c6f63;
+      --kd-text: #eef4ec;
+      --kd-text-muted: #9fb0a4;
+      --kd-accent: #ff4d3d;
+      --kd-accent-alt: #7fd1ff;
+      --kd-radius: 4px;
+      --kd-font-sans: "Barlow Condensed", "Segoe UI", sans-serif;
+      --kd-font-mono: "DM Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --panel-deep: #0f1210;
+      --well: #1b211d;
+      --line-faint: rgba(92, 111, 99, 0.35);
+      --air-soft: rgba(255, 77, 61, 0.14);
+      --monitor-soft: rgba(127, 209, 255, 0.12);
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        radial-gradient(ellipse 90% 40% at 50% -10%, var(--monitor-soft), transparent 70%),
+        radial-gradient(ellipse 60% 30% at 90% 110%, var(--air-soft), transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 23px, rgba(92, 111, 99, 0.05) 23px 24px);
+      background-attachment: fixed;
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-background); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -999px; top: 0; z-index: 90;
+      padding: 8px 12px; background: var(--kd-accent); color: var(--kd-background);
+      font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .shell { max-width: 1360px; margin: 0 auto; padding: 16px 16px 48px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.04em; }
+    .mini-label {
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--kd-text-muted);
+    }
+    .muted { color: var(--kd-text-muted); }
+
+    /* ── Studio header ───────────────────────────────────────────── */
+    .studio-head {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: inset 1px 1px 0 rgba(238, 244, 236, 0.14), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 4px 4px 0 var(--shadow);
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    .wordmark { display: flex; align-items: baseline; gap: 10px; }
+    .wordmark h1 { font-size: 30px; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
+    .wordmark .freq { font-family: var(--kd-font-mono); font-size: 12px; color: var(--kd-accent-alt); letter-spacing: 0.1em; }
+    .show-name { font-size: 15px; color: var(--kd-text-muted); }
+    .show-name strong { color: var(--kd-text); font-weight: 600; }
+    .head-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .studio-clock {
+      font-family: var(--kd-font-mono); font-size: 18px; letter-spacing: 0.08em;
+      color: var(--kd-text); font-variant-numeric: tabular-nums;
+    }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      padding: 4px 10px; font-family: var(--kd-font-mono); font-size: 11px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--kd-text-muted);
+      background: var(--panel-deep);
+    }
+    .status-chip::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--kd-border);
+    }
+    .status-chip.is-on {
+      color: var(--kd-accent); border-color: var(--kd-accent); background: var(--air-soft);
+    }
+    .status-chip.is-on::before { background: var(--kd-accent); box-shadow: 0 0 8px var(--kd-accent); }
+
+    /* ── Board grid ─────────────────────────────────────────────── */
+    .board {
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px; align-items: start;
+    }
+    .panel {
+      min-width: 0; display: flex; flex-direction: column;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: inset 1px 1px 0 rgba(238, 244, 236, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.55), 3px 3px 0 var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+      padding: 8px 12px 7px;
+      border-bottom: 1px solid var(--line-faint);
+      background: linear-gradient(180deg, var(--well), var(--panel-deep));
+    }
+    .panel-head h2 { font-size: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .panel-head .mono { color: var(--kd-text-muted); font-size: 10px; margin-left: auto; }
+    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .span-12 { grid-column: 1 / -1; }
+    .span-8 { grid-column: span 8; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    /* ── Controls ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 4px 10px; border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn:disabled:hover { border-color: var(--kd-border); color: var(--kd-text); }
+    .btn-air { border-color: var(--kd-accent); color: var(--kd-accent); background: var(--air-soft); }
+    .btn-air:hover { background: var(--kd-accent); color: var(--kd-background); }
+    .btn-mon { border-color: var(--kd-accent-alt); color: var(--kd-accent-alt); background: var(--monitor-soft); }
+    .btn-mon:hover { background: var(--kd-accent-alt); color: var(--kd-background); }
+    .btn-quiet { background: transparent; }
+
+    /* ── Mixing desk ───────────────────────────────────────────── */
+    .desk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .strip {
+      display: grid; grid-template-columns: minmax(0, 1fr) 10px; grid-template-rows: auto auto auto;
+      gap: 4px 8px; align-items: center; min-width: 0;
+      border: 1px solid var(--line-faint); border-radius: var(--kd-radius);
+      background: var(--panel-deep); padding: 8px;
+    }
+    .strip.is-muted { opacity: 0.55; }
+    .strip-name {
+      grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px;
+      font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .strip-name .mono { margin-left: auto; color: var(--kd-text-muted); font-size: 10px; }
+    .fader {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 20px;
+      background: transparent; margin: 0;
+    }
+    .fader::-webkit-slider-runnable-track { height: 4px; background: var(--well); border: 1px solid var(--line-faint); border-radius: 2px; }
+    .fader::-moz-range-track { height: 4px; background: var(--well); border: 1px solid var(--line-faint); border-radius: 2px; }
+    .fader::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 10px; height: 18px; margin-top: -8px;
+      background: var(--kd-text); border: 1px solid var(--kd-background); border-radius: 2px;
+      box-shadow: 0 0 0 1px var(--kd-border);
+    }
+    .fader::-moz-range-thumb {
+      width: 10px; height: 18px; background: var(--kd-text);
+      border: 1px solid var(--kd-background); border-radius: 2px;
+      box-shadow: 0 0 0 1px var(--kd-border);
+    }
+    .level {
+      grid-row: 2 / span 2; grid-column: 2;
+      height: 58px; width: 10px; position: relative;
+      background: var(--well); border: 1px solid var(--line-faint); border-radius: 2px;
+      overflow: hidden;
+    }
+    .level-fill {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+      background: linear-gradient(0deg, var(--kd-accent-alt) 0 55%, var(--kd-text) 55% 80%, var(--kd-accent) 80% 100%);
+      transition: height 90ms linear;
+    }
+    .strip-actions { display: flex; align-items: center; gap: 6px; }
+    .mute[aria-pressed="true"] { border-color: var(--kd-accent); color: var(--kd-accent); background: var(--air-soft); }
+    .fader-read { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); margin-left: auto; }
+
+    /* ── Playlist log ─────────────────────────────────────────── */
+    .track {
+      display: flex; align-items: baseline; gap: 8px;
+      border-bottom: 1px dashed var(--line-faint); padding: 5px 0;
+      font-size: 14px;
+    }
+    .track:last-child { border-bottom: 0; }
+    .track .time { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .track .title { font-weight: 600; }
+    .track .artist { color: var(--kd-text-muted); font-size: 13px; }
+    .track.queued .title { font-weight: 400; color: var(--kd-text-muted); }
+    .track .tag {
+      margin-left: auto; font-family: var(--kd-font-mono); font-size: 9px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted);
+      border: 1px solid var(--line-faint); border-radius: 2px; padding: 1px 5px;
+    }
+    .track.played .tag { color: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .list-note { font-size: 13px; color: var(--kd-text-muted); }
+
+    /* ── Cart wall ────────────────────────────────────────────── */
+    .cart-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .cart {
+      min-height: 42px; padding: 6px 7px; text-align: left;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--well); color: var(--kd-text);
+      font-family: var(--kd-font-mono); font-size: 10px; line-height: 1.25;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      transition: transform 80ms ease, border-color 80ms ease, background-color 80ms ease;
+    }
+    .cart .cart-id { color: var(--kd-text-muted); font-size: 9px; letter-spacing: 0.1em; }
+    .cart:hover { border-color: var(--kd-accent-alt); }
+    .cart.flash { animation: cart-flash 600ms ease-out; border-color: var(--kd-accent); }
+    .cart-wall[data-offair="true"] .cart { opacity: 0.45; }
+    .cart-wall[data-offair="true"] .cart:hover { border-color: var(--kd-border); }
+    @keyframes cart-flash {
+      0% { background: var(--kd-accent); color: var(--kd-background); transform: scale(0.97); }
+      100% { background: var(--well); color: var(--kd-text); transform: scale(1); }
+    }
+
+    /* ── Caller lines ────────────────────────────────────────── */
+    .caller {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+      border: 1px solid var(--line-faint); border-radius: var(--kd-radius);
+      background: var(--panel-deep); padding: 7px 9px;
+    }
+    .caller.is-onair { border-color: var(--kd-accent); background: var(--air-soft); }
+    .caller-name { font-size: 14px; font-weight: 600; }
+    .caller-topic { grid-column: 1; font-size: 12px; color: var(--kd-text-muted); }
+    .caller-meta { grid-column: 1; display: flex; gap: 8px; align-items: baseline; }
+    .caller-status {
+      font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 1px solid var(--line-faint); border-radius: 2px; padding: 1px 5px; color: var(--kd-text-muted);
+    }
+    .caller.is-onair .caller-status { color: var(--kd-accent); border-color: var(--kd-accent); }
+    .caller-wait { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .caller-actions { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+
+    /* ── Mic panel ───────────────────────────────────────────── */
+    .mic-row { display: flex; align-items: center; gap: 10px; }
+    .mic-level {
+      flex: 1; height: 14px; position: relative; overflow: hidden;
+      background: var(--well); border: 1px solid var(--line-faint); border-radius: 2px;
+    }
+    .mic-level-fill {
+      position: absolute; inset: 0 auto 0 0; width: 40%;
+      background: linear-gradient(90deg, var(--kd-accent-alt), var(--kd-text) 70%, var(--kd-accent));
+      transition: width 90ms linear;
+    }
+    .mic-state { font-family: var(--kd-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .mic-state.is-muted { color: var(--kd-accent); }
+    .cough-flash {
+      display: flex; align-items: center; justify-content: center;
+      height: 34px; border: 1px dashed var(--line-faint); border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+    .cough-flash.is-flashing { animation: cough-flash 700ms ease-out; }
+    @keyframes cough-flash {
+      0% { background: var(--kd-accent); color: var(--kd-background); border-color: var(--kd-accent); }
+      100% { background: transparent; color: var(--kd-text-muted); border-color: var(--line-faint); }
+    }
+
+    /* ── Program clock ──────────────────────────────────────── */
+    .rundown { display: flex; flex-direction: column; }
+    .segment {
+      display: grid; grid-template-columns: 54px 14px minmax(0, 1fr);
+      gap: 8px; align-items: baseline; padding: 5px 0; position: relative;
+      font-size: 14px; color: var(--kd-text-muted);
+    }
+    .segment .seg-time { font-family: var(--kd-font-mono); font-size: 11px; }
+    .segment .seg-dot {
+      width: 9px; height: 9px; border: 1px solid var(--kd-border); border-radius: 50%;
+      align-self: center; background: var(--kd-background);
+    }
+    .segment:not(:last-child) .seg-dot::after {
+      content: ""; position: absolute; left: 58px; top: 22px; bottom: -6px; width: 1px;
+      background: var(--line-faint);
+    }
+    .segment.is-past { opacity: 0.55; }
+    .segment.is-now { color: var(--kd-text); }
+    .segment.is-now .seg-dot { background: var(--kd-accent); border-color: var(--kd-accent); box-shadow: 0 0 8px var(--kd-accent); }
+    .segment.is-now .seg-name { font-weight: 600; }
+    .segment .now-chip {
+      font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.1em;
+      color: var(--kd-accent); border: 1px solid var(--kd-accent); border-radius: 2px; padding: 1px 5px;
+    }
+
+    /* ── Master meter ──────────────────────────────────────── */
+    .vu-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .vu { width: 100%; height: auto; }
+    .vu-arc { fill: none; stroke: var(--line-faint); stroke-width: 1.5; }
+    .vu-tick { stroke: var(--line-faint); stroke-width: 1; }
+    .vu-tick.major { stroke: var(--kd-text-muted); stroke-width: 1.5; }
+    .vu-scale-label { fill: var(--kd-text-muted); font-family: var(--kd-font-mono); font-size: 7px; }
+    .needle { stroke-width: 2; stroke-linecap: round; transition: transform 120ms ease-out; }
+    .needle-l { stroke: var(--kd-accent-alt); }
+    .needle-r { stroke: var(--kd-accent); }
+    .peak { stroke: var(--kd-text); stroke-width: 1.5; stroke-dasharray: 2 1; }
+    .vu-readout { display: flex; justify-content: space-between; font-family: var(--kd-font-mono); font-size: 10px; }
+    .vu-readout .l { color: var(--kd-accent-alt); }
+    .vu-readout .r { color: var(--kd-accent); }
+
+    /* ── Transmission log ──────────────────────────────────── */
+    .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+    .log-entry {
+      display: flex; gap: 8px; align-items: baseline; font-size: 13px;
+      border-bottom: 1px dashed var(--line-faint); padding: 4px 0;
+    }
+    .log-entry .log-time { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-accent-alt); }
+    .log-empty { font-size: 13px; color: var(--kd-text-muted); border: 1px dashed var(--line-faint); border-radius: var(--kd-radius); padding: 10px; text-align: center; }
+
+    /* ── On-air lamp ──────────────────────────────────────── */
+    .lamp-panel .panel-body { align-items: center; }
+    .lamp {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      width: 100%; padding: 16px 12px;
+      border: 1px solid var(--kd-border); border-radius: var(--kd-radius);
+      background: var(--panel-deep); color: var(--kd-text-muted);
+      font-family: var(--kd-font-mono); letter-spacing: 0.18em; text-transform: uppercase;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+    .lamp:hover { border-color: var(--kd-accent); }
+    .lamp .bulb {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 2px solid var(--kd-border);
+      background: radial-gradient(circle at 40% 35%, var(--well), var(--kd-background));
+      transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .lamp .lamp-word { font-size: 20px; font-weight: 600; }
+    .lamp .lamp-sub { font-size: 10px; letter-spacing: 0.1em; color: var(--kd-text-muted); text-transform: none; }
+    .lamp[aria-pressed="true"] {
+      border-color: var(--kd-accent); background: var(--air-soft); color: var(--kd-accent);
+    }
+    .lamp[aria-pressed="true"] .bulb {
+      border-color: var(--kd-accent);
+      background: radial-gradient(circle at 40% 35%, #ffd0ca, var(--kd-accent) 60%, #8a1d14);
+      box-shadow: 0 0 18px var(--kd-accent), 0 0 40px rgba(255, 77, 61, 0.5);
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .studio-foot {
+      margin-top: 16px; padding: 10px 4px 0; border-top: 1px solid var(--line-faint);
+      display: flex; flex-wrap: wrap; gap: 6px 16px;
+      font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em;
+      color: var(--kd-text-muted); text-transform: uppercase;
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 1080px) {
+      .desk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: span 6; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 10px 10px 32px; }
+      .board { grid-template-columns: 1fr; gap: 10px; }
+      .span-12, .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: 1 / -1; }
+      .desk { grid-template-columns: 1fr; }
+      .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wordmark h1 { font-size: 24px; }
+      .head-side { margin-left: 0; }
+      .studio-clock { font-size: 15px; }
+    }
+    @media (max-width: 380px) {
+      .caller { grid-template-columns: 1fr; }
+      .caller-actions { grid-column: 1; grid-row: auto; flex-direction: row; flex-wrap: wrap; }
+    }
+
+    /* ── Reduced motion ─────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to studio floor</a>
+  <div class="shell">
+    <header class="studio-head" data-component="CMP-01 // STUDIO_HEADER" aria-label="Studio header">
+      <div class="wordmark">
+        <h1>KBRD</h1>
+        <span class="freq">88.3 FM</span>
+      </div>
+      <p class="show-name">Morning Drive with <strong>Alex Reid</strong></p>
+      <div class="head-side">
+        <span class="studio-clock" id="studio-clock" aria-label="Studio clock">--:--:--</span>
+        <span class="status-chip" id="status-chip" aria-live="polite">Off air</span>
+      </div>
+    </header>
+
+    <main id="main" class="board">
+      <section class="panel span-8" data-component="CMP-02 // MIXING_DESK" aria-label="Mixing desk">
+        <div class="panel-head">
+          <h2>Mixing desk</h2>
+          <span class="mono">6 channels // fader + mute</span>
+        </div>
+        <div class="panel-body">
+          <div class="desk" id="desk">
+            <div class="strip" data-channel="host">
+              <div class="strip-name">Host mic <span class="mono">CH 1</span></div>
+              <input class="fader" type="range" min="0" max="100" value="62" aria-label="Host mic fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute host mic">Mute</button>
+                <span class="fader-read">62</span>
+              </div>
+            </div>
+            <div class="strip" data-channel="guest">
+              <div class="strip-name">Guest mic <span class="mono">CH 2</span></div>
+              <input class="fader" type="range" min="0" max="100" value="48" aria-label="Guest mic fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute guest mic">Mute</button>
+                <span class="fader-read">48</span>
+              </div>
+            </div>
+            <div class="strip" data-channel="music">
+              <div class="strip-name">Music <span class="mono">CH 3</span></div>
+              <input class="fader" type="range" min="0" max="100" value="55" aria-label="Music fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute music">Mute</button>
+                <span class="fader-read">55</span>
+              </div>
+            </div>
+            <div class="strip" data-channel="cart">
+              <div class="strip-name">Cart <span class="mono">CH 4</span></div>
+              <input class="fader" type="range" min="0" max="100" value="44" aria-label="Cart fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute cart channel">Mute</button>
+                <span class="fader-read">44</span>
+              </div>
+            </div>
+            <div class="strip" data-channel="phone">
+              <div class="strip-name">Phone <span class="mono">CH 5</span></div>
+              <input class="fader" type="range" min="0" max="100" value="36" aria-label="Phone fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute phone channel">Mute</button>
+                <span class="fader-read">36</span>
+              </div>
+            </div>
+            <div class="strip" data-channel="spare">
+              <div class="strip-name">Spare <span class="mono">CH 6</span></div>
+              <input class="fader" type="range" min="0" max="100" value="20" aria-label="Spare fader" />
+              <div class="level" aria-hidden="true"><div class="level-fill"></div></div>
+              <div class="strip-actions">
+                <button class="btn mute" type="button" aria-pressed="false" aria-label="Mute spare channel">Mute</button>
+                <span class="fader-read">20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-03 // PLAYLIST_LOG" aria-label="Playlist log">
+        <div class="panel-head">
+          <h2>Playlist log</h2>
+          <span class="mono" id="queue-count">4 queued</span>
+        </div>
+        <div class="panel-body">
+          <p class="mini-label">Played</p>
+          <ul id="played-list"></ul>
+          <p class="mini-label">Queue</p>
+          <ul id="queue-list"></ul>
+          <p class="list-note" id="queue-empty" hidden>Queue is empty - the next track needs loading.</p>
+          <button class="btn btn-mon" type="button" id="play-next">Play next</button>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-04 // CART_WALL" aria-label="Cart wall">
+        <div class="panel-head">
+          <h2>Cart wall</h2>
+          <span class="mono">8 pads</span>
+        </div>
+        <div class="panel-body">
+          <div class="cart-grid cart-wall" id="cart-wall" data-offair="true">
+            <button class="cart" type="button" data-cart="Intro Sting"><span class="cart-id">A1</span>Intro Sting</button>
+            <button class="cart" type="button" data-cart="Bed - Slow"><span class="cart-id">A2</span>Bed - Slow</button>
+            <button class="cart" type="button" data-cart="Bed - Fast"><span class="cart-id">A3</span>Bed - Fast</button>
+            <button class="cart" type="button" data-cart="Sweeper 88.3"><span class="cart-id">A4</span>Sweeper 88.3</button>
+            <button class="cart" type="button" data-cart="Horn Hit"><span class="cart-id">B1</span>Horn Hit</button>
+            <button class="cart" type="button" data-cart="Rain FX"><span class="cart-id">B2</span>Rain FX</button>
+            <button class="cart" type="button" data-cart="Applause"><span class="cart-id">B3</span>Applause</button>
+            <button class="cart" type="button" data-cart="Ad Break"><span class="cart-id">B4</span>Ad Break</button>
+          </div>
+          <p class="list-note">Pads are silent: firing one flashes the pad and writes to the transmission log.</p>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-05 // CALLER_LINES" aria-label="Caller lines">
+        <div class="panel-head">
+          <h2>Caller lines</h2>
+          <span class="mono" id="caller-count">4 on hold</span>
+        </div>
+        <div class="panel-body" id="caller-list"></div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-06 // MIC_PANEL" aria-label="Mic panel">
+        <div class="panel-head">
+          <h2>Mic panel</h2>
+          <span class="mono">Host mic</span>
+        </div>
+        <div class="panel-body">
+          <div class="mic-row">
+            <span class="mini-label">Level</span>
+            <div class="mic-level" aria-hidden="true"><div class="mic-level-fill" id="mic-level-fill"></div></div>
+            <span class="mic-state" id="mic-state">Live</span>
+          </div>
+          <div class="mic-row">
+            <button class="btn" type="button" id="mic-mute" aria-pressed="false">Mute mic</button>
+            <button class="btn btn-air" type="button" id="cough">Cough</button>
+          </div>
+          <div class="cough-flash" id="cough-flash" aria-live="polite">Mic open</div>
+          <p class="list-note">The cough button flashes the panel and logs the moment - it does not duck the fader.</p>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-07 // PROGRAM_CLOCK" aria-label="Program clock">
+        <div class="panel-head">
+          <h2>Program clock</h2>
+          <span class="mono" id="segment-count">6 segments</span>
+        </div>
+        <div class="panel-body">
+          <ol class="rundown" id="rundown"></ol>
+          <button class="btn" type="button" id="next-segment">Next segment</button>
+        </div>
+      </section>
+
+      <section class="panel span-4" data-component="CMP-08 // MASTER_METER" aria-label="Master meter">
+        <div class="panel-head">
+          <h2>Master meter</h2>
+          <span class="mono">VU L / R</span>
+        </div>
+        <div class="panel-body vu-wrap">
+          <svg class="vu" id="master-vu" viewBox="0 0 220 118" role="img" aria-label="Master VU meter, left and right needles with peak hold">
+            <path class="vu-arc" d="M 30 100 A 80 80 0 0 1 190 100" />
+            <g id="vu-ticks"></g>
+            <line class="needle needle-l" id="needle-l" x1="110" y1="100" x2="110" y2="28" />
+            <line class="needle needle-r" id="needle-r" x1="110" y1="100" x2="110" y2="28" />
+            <line class="peak" id="peak-l" x1="110" y1="100" x2="110" y2="36" />
+            <line class="peak" id="peak-r" x1="110" y1="100" x2="110" y2="36" />
+            <circle cx="110" cy="100" r="3" fill="var(--kd-text-muted)" />
+          </svg>
+          <div class="vu-readout">
+            <span class="l">L <span id="vu-l">0</span></span>
+            <span class="muted">peak hold</span>
+            <span class="r">R <span id="vu-r">0</span></span>
+          </div>
+          <p class="list-note">Needles follow the average of the unmuted faders; the dashed marks hold each side's peak.</p>
+        </div>
+      </section>
+
+      <section class="panel span-6" data-component="CMP-09 // TRANSMISSION_LOG" aria-label="Transmission log">
+        <div class="panel-head">
+          <h2>Transmission log</h2>
+          <span class="mono" id="log-count">0 events</span>
+          <button class="btn btn-quiet" type="button" id="log-clear">Clear</button>
+        </div>
+        <div class="panel-body">
+          <p class="log-empty" id="log-empty">No transmissions recorded yet - fire a cart, put a caller through or toggle the mic.</p>
+          <ol class="log-list" id="log-list" aria-live="polite"></ol>
+        </div>
+      </section>
+
+      <section class="panel span-6 lamp-panel" data-component="CMP-10 // ON_AIR_LAMP" aria-label="On-air lamp">
+        <div class="panel-head">
+          <h2>On-air lamp</h2>
+          <span class="mono">Studio status</span>
+        </div>
+        <div class="panel-body">
+          <button class="lamp" type="button" id="on-air" aria-pressed="false">
+            <span class="bulb" aria-hidden="true"></span>
+            <span class="lamp-word" id="lamp-word">Off air</span>
+            <span class="lamp-sub">Press to go on air / off air</span>
+          </button>
+          <p class="list-note">Going off air dims the cart wall and changes the header status. Nothing is broadcast: the lamp is page memory.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="studio-foot">
+      <span>KBRD 88.3 FM // studio floor</span>
+      <span>Simulated console - no audio is played</span>
+      <span>All state lives in page memory</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+      var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+      var stamp = function () {
+        var d = new Date();
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      };
+
+      /* ── Studio clock ─────────────────────────────────────── */
+      var clockEl = $('#studio-clock');
+      var tickClock = function () { clockEl.textContent = stamp(); };
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      /* ── Transmission log ─────────────────────────────────── */
+      var logEntries = [];
+      var logList = $('#log-list');
+      var logEmpty = $('#log-empty');
+      var logCount = $('#log-count');
+
+      var renderLog = function () {
+        logList.textContent = '';
+        logEntries.forEach(function (entry) {
+          var li = document.createElement('li');
+          li.className = 'log-entry';
+          var time = document.createElement('span');
+          time.className = 'log-time';
+          time.textContent = entry.time;
+          var text = document.createElement('span');
+          text.textContent = entry.text;
+          li.appendChild(time);
+          li.appendChild(text);
+          logList.appendChild(li);
+        });
+        logEmpty.hidden = logEntries.length > 0;
+        logCount.textContent = logEntries.length + (logEntries.length === 1 ? ' event' : ' events');
+      };
+
+      var addLog = function (text) {
+        logEntries.unshift({ time: stamp(), text: text });
+        renderLog();
+      };
+
+      $('#log-clear').addEventListener('click', function () {
+        logEntries = [];
+        renderLog();
+      });
+
+      /* ── Mixing desk + master meter ───────────────────────── */
+      var strips = $$('.strip');
+      var needleL = $('#needle-l');
+      var needleR = $('#needle-r');
+      var peakL = $('#peak-l');
+      var peakR = $('#peak-r');
+      var vuL = $('#vu-l');
+      var vuR = $('#vu-r');
+
+      var masterL = 0;
+      var masterR = 0;
+      var peakValL = 0;
+      var peakValR = 0;
+
+      var angleFor = function (value) { return -70 + value * 1.4; };
+
+      var placeMark = function (el, value, inner, outer) {
+        var rad = angleFor(value) * Math.PI / 180;
+        var sin = Math.sin(rad);
+        var cos = Math.cos(rad);
+        el.setAttribute('x1', String(110 + inner * sin));
+        el.setAttribute('y1', String(100 - inner * cos));
+        el.setAttribute('x2', String(110 + outer * sin));
+        el.setAttribute('y2', String(100 - outer * cos));
+      };
+
+      var renderMaster = function () {
+        needleL.setAttribute('transform', 'rotate(' + angleFor(masterL) + ' 110 100)');
+        needleR.setAttribute('transform', 'rotate(' + angleFor(masterR) + ' 110 100)');
+        placeMark(peakL, peakValL, 60, 74);
+        placeMark(peakR, peakValR, 60, 74);
+        vuL.textContent = masterL;
+        vuR.textContent = masterR;
+      };
+
+      var updateMeters = function () {
+        var active = [];
+        strips.forEach(function (strip) {
+          var fader = $('.fader', strip);
+          var mute = $('.mute', strip);
+          var value = Number(fader.value);
+          $('.level-fill', strip).style.height = value + '%';
+          $('.fader-read', strip).textContent = String(value);
+          strip.classList.toggle('is-muted', mute.getAttribute('aria-pressed') === 'true');
+          if (mute.getAttribute('aria-pressed') !== 'true') active.push(value);
+        });
+        var avg = active.length
+          ? active.reduce(function (sum, value) { return sum + value; }, 0) / active.length
+          : 0;
+        masterL = Math.min(100, Math.round(avg * 1.06));
+        masterR = Math.min(100, Math.round(avg * 0.94));
+        if (masterL > peakValL) peakValL = masterL;
+        if (masterR > peakValR) peakValR = masterR;
+        renderMaster();
+
+        var hostStrip = strips[0];
+        var hostValue = Number($('.fader', hostStrip).value);
+        var micMuted = $('#mic-mute').getAttribute('aria-pressed') === 'true';
+        $('#mic-level-fill').style.width = (micMuted ? 0 : hostValue) + '%';
+      };
+
+      strips.forEach(function (strip) {
+        $('.fader', strip).addEventListener('input', updateMeters);
+        $('.mute', strip).addEventListener('click', function () {
+          var pressed = this.getAttribute('aria-pressed') === 'true';
+          this.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+          this.textContent = pressed ? 'Mute' : 'Muted';
+          updateMeters();
+        });
+      });
+
+      setInterval(function () {
+        if (peakValL > masterL) peakValL = Math.max(masterL, peakValL - 2);
+        if (peakValR > masterR) peakValR = Math.max(masterR, peakValR - 2);
+        renderMaster();
+      }, 500);
+
+      /* VU scale ticks */
+      (function () {
+        var ticks = $('#vu-ticks');
+        var svgNS = 'http://www.w3.org/2000/svg';
+        for (var value = 0; value <= 100; value += 10) {
+          var rad = angleFor(value) * Math.PI / 180;
+          var major = value % 20 === 0;
+          var inner = major ? 68 : 72;
+          var line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('class', major ? 'vu-tick major' : 'vu-tick');
+          line.setAttribute('x1', String(110 + inner * Math.sin(rad)));
+          line.setAttribute('y1', String(100 - inner * Math.cos(rad)));
+          line.setAttribute('x2', String(110 + 78 * Math.sin(rad)));
+          line.setAttribute('y2', String(100 - 78 * Math.cos(rad)));
+          ticks.appendChild(line);
+          if (major) {
+            var label = document.createElementNS(svgNS, 'text');
+            label.setAttribute('class', 'vu-scale-label');
+            label.setAttribute('x', String(110 + 62 * Math.sin(rad)));
+            label.setAttribute('y', String(100 - 62 * Math.cos(rad) + 2));
+            label.setAttribute('text-anchor', 'middle');
+            label.textContent = String(value);
+            ticks.appendChild(label);
+          }
+        }
+      })();
+
+      /* ── Mic panel ───────────────────────────────────────── */
+      var micMute = $('#mic-mute');
+      var micState = $('#mic-state');
+      var coughFlash = $('#cough-flash');
+
+      micMute.addEventListener('click', function () {
+        var pressed = micMute.getAttribute('aria-pressed') === 'true';
+        micMute.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+        micMute.textContent = pressed ? 'Mute mic' : 'Unmute mic';
+        micState.textContent = pressed ? 'Live' : 'Muted';
+        micState.classList.toggle('is-muted', !pressed);
+        coughFlash.textContent = pressed ? 'Mic open' : 'Mic muted';
+        addLog(pressed ? 'MIC: unmuted' : 'MIC: muted');
+        updateMeters();
+      });
+
+      $('#cough').addEventListener('click', function () {
+        coughFlash.classList.remove('is-flashing');
+        void coughFlash.offsetWidth;
+        coughFlash.classList.add('is-flashing');
+        setTimeout(function () { coughFlash.classList.remove('is-flashing'); }, 700);
+        addLog('MIC: cough button (' + (micMute.getAttribute('aria-pressed') === 'true' ? 'mic live' : 'mic muted') + ')');
+      });
+
+      /* ── Playlist log ────────────────────────────────────── */
+      var played = [
+        { time: '06:02', title: 'Sunrise Static', artist: 'The Analog Sisters' },
+        { time: '06:08', title: 'Green Light Corridor', artist: 'Harbor Wolves' }
+      ];
+      var queue = [
+        { title: 'Paper Aeroplanes', artist: 'Nel Castor' },
+        { title: 'Low Tide Radio', artist: 'The Meridian' },
+        { title: 'Static Bloom', artist: 'Oval Office' },
+        { title: 'Home Stretch', artist: 'Junip Fields' }
+      ];
+      var playedList = $('#played-list');
+      var queueList = $('#queue-list');
+      var queueEmpty = $('#queue-empty');
+      var queueCount = $('#queue-count');
+      var playNext = $('#play-next');
+
+      var renderPlaylist = function () {
+        playedList.textContent = '';
+        played.forEach(function (track) {
+          var li = document.createElement('li');
+          li.className = 'track played';
+          li.innerHTML = '<span class="time"></span><span class="title"></span><span class="artist"></span><span class="tag">Played</span>';
+          $('.time', li).textContent = track.time;
+          $('.title', li).textContent = track.title;
+          $('.artist', li).textContent = track.artist;
+          playedList.appendChild(li);
+        });
+        queueList.textContent = '';
+        queue.forEach(function (track, index) {
+          var li = document.createElement('li');
+          li.className = 'track queued';
+          li.innerHTML = '<span class="time"></span><span class="title"></span><span class="artist"></span><span class="tag"></span>';
+          $('.time', li).textContent = '--:--';
+          $('.title', li).textContent = track.title;
+          $('.artist', li).textContent = track.artist;
+          $('.tag', li).textContent = index === 0 ? 'Next' : 'Queued';
+          queueList.appendChild(li);
+        });
+        queueEmpty.hidden = queue.length > 0;
+        queueCount.textContent = queue.length + ' queued';
+        playNext.disabled = queue.length === 0;
+      };
+
+      playNext.addEventListener('click', function () {
+        if (queue.length === 0) return;
+        var track = queue.shift();
+        played.push({ time: stamp().slice(0, 5), title: track.title, artist: track.artist });
+        addLog('PLAYLIST: now playing "' + track.title + '" - ' + track.artist);
+        renderPlaylist();
+      });
+
+      /* ── Cart wall ───────────────────────────────────────── */
+      var cartWall = $('#cart-wall');
+      $$('.cart').forEach(function (cart) {
+        cart.addEventListener('click', function () {
+          var name = cart.getAttribute('data-cart');
+          cart.classList.remove('flash');
+          void cart.offsetWidth;
+          cart.classList.add('flash');
+          setTimeout(function () { cart.classList.remove('flash'); }, 600);
+          var offAir = cartWall.getAttribute('data-offair') === 'true';
+          addLog('CART: ' + name + (offAir ? ' (off air)' : ''));
+        });
+      });
+
+      /* ── Caller lines ───────────────────────────────────── */
+      var callers = [
+        { name: 'Dana Whitfield', topic: 'Traffic on the bridge', wait: '1m', status: 'waiting' },
+        { name: 'Marcus Okafor', topic: 'Vinyl giveaway', wait: '3m', status: 'holding' },
+        { name: 'Priya Raman', topic: 'Weather question', wait: '4m', status: 'waiting' },
+        { name: 'Sal the electrician', topic: 'Contest answer', wait: '6m', status: 'waiting' }
+      ];
+      var callerList = $('#caller-list');
+      var callerCount = $('#caller-count');
+
+      var statusWord = function (status) {
+        return status === 'onair' ? 'On air' : status === 'holding' ? 'Holding' : 'Waiting';
+      };
+
+      var renderCallers = function () {
+        callers.sort(function (a, b) {
+          var rank = function (s) { return s.status === 'onair' ? 0 : s.status === 'holding' ? 1 : 2; };
+          return rank(a) - rank(b);
+        });
+        callerList.textContent = '';
+        callers.forEach(function (caller, index) {
+          var row = document.createElement('div');
+          row.className = 'caller' + (caller.status === 'onair' ? ' is-onair' : '');
+          row.innerHTML =
+            '<div class="caller-name"></div>' +
+            '<div class="caller-topic"></div>' +
+            '<div class="caller-meta"><span class="caller-status"></span><span class="caller-wait"></span></div>' +
+            '<div class="caller-actions">' +
+            '<button class="btn hold" type="button"></button>' +
+            '<button class="btn btn-air through" type="button">Put through</button>' +
+            '</div>';
+          $('.caller-name', row).textContent = caller.name;
+          $('.caller-topic', row).textContent = caller.topic;
+          $('.caller-status', row).textContent = statusWord(caller.status);
+          $('.caller-wait', row).textContent = 'wait ' + caller.wait;
+          var hold = $('.hold', row);
+          hold.textContent = caller.status === 'holding' ? 'Resume' : 'Hold';
+          hold.disabled = caller.status === 'onair';
+          hold.addEventListener('click', function () {
+            caller.status = caller.status === 'holding' ? 'waiting' : 'holding';
+            addLog('CALLER: ' + caller.name + ' ' + (caller.status === 'holding' ? 'on hold' : 'resumed'));
+            renderCallers();
+          });
+          var through = $('.through', row);
+          through.disabled = caller.status === 'onair';
+          through.addEventListener('click', function () {
+            callers.forEach(function (other) {
+              if (other.status === 'onair') other.status = 'holding';
+            });
+            caller.status = 'onair';
+            addLog('CALLER: ' + caller.name + ' put through');
+            renderCallers();
+          });
+          callerList.appendChild(row);
+        });
+        var onAir = callers.filter(function (c) { return c.status === 'onair'; }).length;
+        callerCount.textContent = onAir ? '1 on air // ' + (callers.length - 1) + ' on hold' : callers.length + ' on hold';
+      };
+
+      /* ── Program clock ──────────────────────────────────── */
+      var rundown = [
+        { time: '06:00', name: 'Warm-up & weather' },
+        { time: '06:30', name: 'Morning Drive' },
+        { time: '07:00', name: 'News on the hour' },
+        { time: '07:15', name: 'Guest: Mayor Hale' },
+        { time: '07:45', name: 'Listener lines' },
+        { time: '08:00', name: 'Handover' }
+      ];
+      var currentSegment = 1;
+      var rundownEl = $('#rundown');
+      var segmentCount = $('#segment-count');
+      var nextSegment = $('#next-segment');
+
+      var renderRundown = function () {
+        rundownEl.textContent = '';
+        rundown.forEach(function (segment, index) {
+          var li = document.createElement('li');
+          li.className = 'segment' + (index < currentSegment ? ' is-past' : '') + (index === currentSegment ? ' is-now' : '');
+          li.innerHTML = '<span class="seg-time"></span><span class="seg-dot" aria-hidden="true"></span><span class="seg-name"></span>';
+          $('.seg-time', li).textContent = segment.time;
+          var name = $('.seg-name', li);
+          name.textContent = segment.name;
+          if (index === currentSegment) {
+            var chip = document.createElement('span');
+            chip.className = 'now-chip';
+            chip.textContent = 'NOW';
+            name.appendChild(document.createTextNode(' '));
+            name.appendChild(chip);
+          }
+          rundownEl.appendChild(li);
+        });
+        segmentCount.textContent = (currentSegment + 1) + ' of ' + rundown.length;
+        nextSegment.disabled = currentSegment >= rundown.length - 1;
+      };
+
+      nextSegment.addEventListener('click', function () {
+        if (currentSegment >= rundown.length - 1) return;
+        currentSegment += 1;
+        addLog('PROGRAM: now in "' + rundown[currentSegment].name + '"');
+        renderRundown();
+      });
+
+      /* ── On-air lamp ────────────────────────────────────── */
+      var onAir = $('#on-air');
+      var lampWord = $('#lamp-word');
+      var statusChip = $('#status-chip');
+
+      onAir.addEventListener('click', function () {
+        var live = onAir.getAttribute('aria-pressed') === 'true';
+        var next = !live;
+        onAir.setAttribute('aria-pressed', next ? 'true' : 'false');
+        lampWord.textContent = next ? 'On air' : 'Off air';
+        statusChip.textContent = next ? 'On air' : 'Off air';
+        statusChip.classList.toggle('is-on', next);
+        cartWall.setAttribute('data-offair', next ? 'false' : 'true');
+        addLog(next ? 'ON AIR: lamp on' : 'ON AIR: lamp off');
+      });
+
+      /* ── Boot ───────────────────────────────────────────── */
+      renderPlaylist();
+      renderCallers();
+      renderRundown();
+      updateMeters();
+      renderLog();
+    })();
+  </script>
+</body>
+</html>

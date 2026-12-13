@@ -1629,6 +1629,39 @@
       "references": [],
       "order": 46,
       "status": "live"
+    },
+    {
+      "id": "radio_station_ui",
+      "folder": "radio_station_ui",
+      "title": "KBRD 88.3 FM Studio Floor",
+      "subtitle": "Broadcast studio: an ON AIR lamp, a mixing desk with live faders and VU meters, playlist log, cart wall, caller lines, mic panel, program clock and transmission log on studio charcoal.",
+      "density": "enterprise",
+      "tags": [
+        "radio",
+        "broadcast",
+        "studio",
+        "audio",
+        "dark"
+      ],
+      "palette": [
+        "#0B0D0C",
+        "#FF4D3D",
+        "#7FD1FF",
+        "#EEF4EC"
+      ],
+      "prompt": "Generate a radio broadcast studio as one self-contained HTML page: an ON AIR lamp, a mixing desk with channel faders and VU meters, a playlist log, a cart wall of jingles, caller lines on hold, a mic panel, a program clock, a transmission log and a master meter driven by the faders, on studio charcoal with on-air red and monitor-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Studio Floor",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 47,
+      "status": "live"
     }
   ]
 }

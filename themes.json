@@ -1023,6 +1023,32 @@
           "vignette": 0.06
         }
       }
+    },
+    "radio_station_ui": {
+      "background": "#0b0d0c",
+      "surface": "#141816",
+      "border": "#5c6f63",
+      "text": "#eef4ec",
+      "textMuted": "#9fb0a4",
+      "accent": "#ff4d3d",
+      "accentAlt": "#7fd1ff",
+      "radius": "4px",
+      "fontSans": "\"Barlow Condensed\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"DM Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "bevel",
+          "corner": "rounded"
+        },
+        "crt": {
+          "scanlines": 0.15,
+          "glow": 0.3
+        },
+        "motion": {
+          "kind": "pulse",
+          "intensity": 0.1
+        }
+      }
     }
   }
 }
