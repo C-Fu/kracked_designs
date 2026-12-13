@@ -178,7 +178,7 @@ Last activity: 2026-12-13 - Completed quick task 261213-g5r: 10 new theme mockup
 ### Blockers/Concerns
 
 - **GitHub settings need one manual visit:** set the default branch to `master`, and Pages source to `master` / `(root)`. Not automatable.
-- Nothing has been pushed yet. `origin/master` still lacks the mockup corpus until the first push. The next push moves the public `catalogue.json` envelope from schema 1.0 to 1.1 (`components.json` stays 1.0).
+- `master` and all tags are pushed (2026-12-13, `ab42e93`); the public `catalogue.json` envelope is now schema 1.1 (`components.json` stays 1.0). Pages still needs the setting above.
 - On this machine `git hash-object` applies the `*.html text eol=lf` clean filter; use `Get-FileHash` or `hash-object --no-filters` for byte comparisons, or CRLF files (13 of the mockups) report false differences.
 
 ### Quick Tasks Completed
@@ -230,4 +230,4 @@ Items accepted as tech debt at the v1.1/v1.2/v1.3/v1.4/v2.0/v2.1/v2.2 closes (20
 ## Operator Next Steps
 
 - Plan Phase 47 with `/gsd-plan-phase 47` (v2.4 roadmap is ready).
-- Publishing remains: push `master` and the tags, set GitHub default branch/Pages to `master` / `(root)`, rotate the exposed PAT.
+- Publishing remains: set GitHub default branch/Pages to `master` / `(root)`, rotate the exposed PAT.
