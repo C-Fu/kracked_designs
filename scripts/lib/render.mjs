@@ -168,7 +168,7 @@ function renderCard(entry, index, baked = new Set()) {
 
   return `<article class="card" data-folder="${esc(entry.folder)}" data-density="${esc(entry.density)}" data-tags="${esc(entry.tags.join(' '))}" data-order="${index}">
   <a class="card-main" href="${esc(href)}" data-open="${esc(entry.folder)}">
-    <div class="card-plate">${terrainSvg(entry)}</div>
+    <div class="card-plate">${terrainSvg(entry)}<img class="card-shot" src="thumbs/${esc(entry.folder)}.png" alt="" aria-hidden="true" width="408" height="194" loading="lazy" decoding="async" hidden></div>
     <h2 class="card-title">${esc(entry.title)}</h2>
     <p class="card-sub">${esc(entry.subtitle)}</p>
   </a>
@@ -399,6 +399,8 @@ code{font-family:var(--kd-font-mono);font-size:.9em}
 .card-main{display:flex;flex-direction:column;gap:10px;min-width:0;text-decoration:none}
 .card-plate{position:relative;aspect-ratio:21/10;overflow:hidden;border:1px solid color-mix(in srgb,var(--kd-border) 62%,transparent);background:var(--kd-surface)}
 .card-plate svg{width:100%;height:100%}
+.card-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.card-plate.is-shot .card-shot{opacity:1}
 .card-main:hover .card-plate,.card-main:focus-visible .card-plate{border-color:var(--kd-accent-alt)}
 .card-serial{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid color-mix(in srgb,var(--kd-border) 70%,transparent);border-radius:50%;font-size:11px;line-height:1;color:var(--kd-text-muted)}
 .card.punched .card-serial{border-color:var(--kd-accent-alt);background:var(--kd-accent-alt);color:var(--kd-background);font-weight:700}
@@ -1060,6 +1062,36 @@ const CLIENT_JS = String.raw`(function () {
     setMode(readMode() === "light" ? "light" : "dark");
     modeToggle.addEventListener("click", function () {
       setMode(rootEl.getAttribute("data-mode") === "light" ? "dark" : "light");
+    });
+  }
+
+  // --- Card slideshow ----------------------------------------------------
+  // Progressive enhancement: the plate is the server-rendered default and the
+  // screenshot only appears once this script runs. Motion is opt-out.
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!reduceMotion || !reduceMotion.matches) {
+    Array.prototype.forEach.call(grid.querySelectorAll(".card-plate"), function (plate, i) {
+      var shot = plate.querySelector(".card-shot");
+      if (!shot) return;
+      shot.hidden = false;
+      var card = plate.closest(".card") || plate;
+      var timer = null;
+      var paused = false;
+      function start() {
+        if (paused || timer) return;
+        timer = setInterval(function () { plate.classList.toggle("is-shot"); }, 4200);
+      }
+      function pause() {
+        paused = true;
+        clearInterval(timer);
+        timer = null;
+      }
+      card.addEventListener("mouseenter", pause);
+      card.addEventListener("mouseleave", function () { paused = false; start(); });
+      card.addEventListener("focusin", pause);
+      card.addEventListener("focusout", function () { paused = false; start(); });
+      // Stagger the first flip so the sheet does not blink in lockstep.
+      setTimeout(start, (i % 6) * 350);
     });
   }
 
