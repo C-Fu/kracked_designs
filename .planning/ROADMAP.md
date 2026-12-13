@@ -169,7 +169,7 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 - [x] **Phase 47: Atlas Artifact & Card Grid** - `atlas.html` registered as a generated artifact, with every theme's tokens, palette and metadata on one card in manifest order (3 plans) (completed 2026-12-12)
 - [x] **Phase 48: Contrast Mini-Matrix & Copy Affordances** - engine-math contrast ratios per card plus copy CSS/JSON buttons, with the page complete without JavaScript (3 plans) (completed 2026-12-13)
 - [x] **Phase 49: Discovery & Contract Tests** - hero-nav and `llms.txt` links, with renderer, determinism, engine-parity and no-JS contract tests (completed 2026-12-13)
-- [ ] **Phase 50: v2.4 Acceptance** - full green gate and exactly one attributed byte-baseline re-record
+- [x] **Phase 50: v2.4 Acceptance** - full green gate and exactly one attributed byte-baseline re-record (completed 2026-12-13)
 
 ### Phase 47: Atlas Artifact & Card Grid
 **Goal**: Users can open `atlas.html` and compare every theme's token set, palette, effect signature, typography, radius and density at a glance, one card per theme in manifest order.
@@ -223,9 +223,10 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 **Success Criteria** (what must be TRUE):
   1. `validate --strict` reports 0 errors and 0 warnings.
   2. `generate --check` reports every artifact up to date, `atlas.html` included.
-  3. The full test suite passes with only the two expected skips.
+  3. The full test suite passes with only the three expected skips (the byte-baseline record test, the atlas contract record test and the host symlink guard).
   4. Exactly one attributed `KD_RECORD_BASELINE=1` re-record was run, and its diff matches the pre-written attribution table with no unattributable hash.
-**Plans**: TBD
+**Plans**: 1 plan
+- [x] 50-01-PLAN.md — Attributed byte-baseline re-record and the full green gate
 
 ### Progress (v2.4)
 
@@ -234,4 +235,4 @@ Archive: [milestones/v2.3-ROADMAP.md](milestones/v2.3-ROADMAP.md) · [milestones
 | 47. Atlas Artifact & Card Grid | 3/3 | Complete    | 2026-12-12 |
 | 48. Contrast Mini-Matrix & Copy Affordances | 3/3 | Complete | 2026-12-13 |
 | 49. Discovery & Contract Tests | 2/2 | Complete    | 2026-12-13 |
-| 50. v2.4 Acceptance | 0/TBD | Not started | - |
+| 50. v2.4 Acceptance | 1/1 | Complete | 2026-12-13 |
