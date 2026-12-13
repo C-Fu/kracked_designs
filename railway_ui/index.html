@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northgate Junction // Station Operations</title>
+  <meta name="description" content="A railway station operations page: a split-flap departure board with live filters, an SVG platform map with train positions, a train detail panel, a ticket office with fare calculation and an issued ticket stub, a disruption feed, per-platform displays, a journey planner and a ticking station clock, on cream enamel with signal-red and railway-blue accents. All services are fictional and state is page memory only." />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            station: {
+              enamel: '#ECE8DD',
+              card: '#F8F5EC',
+              ink: '#1C1A14',
+              signal: '#9E2A2B',
+              rail: '#1D4E89',
+            },
+          },
+          fontFamily: {
+            sign: ['Archivo Narrow', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── The 10-token theme palette (the themes.json contract) ─────── */
+    :root {
+      --kd-background: #ece8dd;
+      --kd-surface: #f8f5ec;
+      --kd-border: #5b5546;
+      --kd-text: #1c1a14;
+      --kd-text-muted: #4f4a3e;
+      --kd-accent: #9e2a2b;
+      --kd-accent-alt: #1d4e89;
+      --kd-radius: 2px;
+      --kd-font-sans: "Archivo Narrow", "Segoe UI", sans-serif;
+      --kd-font-mono: "JetBrains Mono", Consolas, monospace;
+      /* In-page non-token colours (documented in the README). */
+      --enamel-deep: #e2ddce;
+      --board-black: #14120d;
+      --board-amber: #e8c56a;
+      --signal-green: #2f6b3f;
+      --signal-amber: #9a6a12;
+      --rule: rgba(91, 85, 70, 0.4);
+      --plate-shadow: rgba(28, 26, 20, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--kd-background); }
+    body {
+      margin: 0;
+      min-width: 0;
+      background-color: var(--kd-background);
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 23px, rgba(91, 85, 70, 0.05) 23px 24px),
+        radial-gradient(ellipse 70% 40% at 50% -10%, rgba(29, 78, 137, 0.06), transparent 70%);
+      color: var(--kd-text);
+      font-family: var(--kd-font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ul, ol, li, dl, dt, dd, figure, table { margin: 0; }
+    ul, ol { padding: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--kd-accent); color: var(--kd-surface); }
+    :focus-visible { outline: 2px solid var(--kd-accent-alt); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 90;
+      padding: 8px 12px;
+      background: var(--kd-accent);
+      color: var(--kd-surface);
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+
+    .station { max-width: 1380px; margin: 0 auto; padding: 14px 14px 40px; }
+    .mono { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .muted { color: var(--kd-text-muted); }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ── Station header ─────────────────────────────────────────── */
+    .station-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 4px 4px 0 var(--plate-shadow);
+    }
+    .station-mark { width: 44px; height: 44px; flex: none; }
+    .station-title h1 { font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+    .station-title p { font-family: var(--kd-font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .header-side { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-background);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-green); flex: none; }
+    .chip[data-tone="warn"] .dot { background: var(--signal-amber); }
+    .chip[data-tone="alert"] .dot { background: var(--kd-accent); }
+    .clock-chip { font-size: 13px; letter-spacing: 0.08em; }
+    .clock-chip strong { font-weight: 700; color: var(--kd-accent-alt); }
+
+    /* ── Buttons and fields ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      color: var(--kd-text);
+      font-family: var(--kd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { border-color: var(--kd-accent); background: #fffdf5; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-surface); font-weight: 700; }
+    .btn-primary:hover { background: #b23536; border-color: #b23536; }
+    .btn-blue { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); color: var(--kd-surface); }
+    .btn[aria-pressed="true"] { background: var(--kd-text); border-color: var(--kd-text); color: var(--kd-surface); }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field label { font-family: var(--kd-font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kd-text-muted); }
+    .field select, .field input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: #fffdf5;
+      font-family: var(--kd-font-mono);
+      font-size: 12px;
+    }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .radio-row label { display: inline-flex; align-items: center; gap: 5px; font-family: var(--kd-font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .radio-row input { accent-color: var(--kd-accent); }
+
+    /* ── Layout grid ───────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      background: var(--kd-surface);
+      box-shadow: 3px 3px 0 var(--plate-shadow);
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--kd-border);
+      background: var(--enamel-deep);
+    }
+    .card-head h2 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-head .mono { color: var(--kd-text-muted); }
+    .card-head .head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+    .card-body { padding: 12px; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    /* ── Departure board ───────────────────────────────────────── */
+    .board-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .board-filters .btn { padding: 4px 9px; font-size: 9px; }
+    .board-wrap { overflow-x: auto; }
+    .board {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--board-black);
+      color: var(--board-amber);
+      font-family: var(--kd-font-mono);
+    }
+    .board th, .board td {
+      padding: 6px 9px;
+      text-align: left;
+      border-bottom: 1px solid rgba(232, 197, 106, 0.16);
+      white-space: nowrap;
+    }
+    .board th {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b9a45f;
+      border-bottom: 1px solid rgba(232, 197, 106, 0.4);
+    }
+    .board td { font-size: 14px; letter-spacing: 0.03em; }
+    .board tr:last-child td { border-bottom: 0; }
+    .board tr[data-status="delayed"] td.status-cell { color: #f0a34a; }
+    .board tr[data-status="cancelled"] td { color: #b98a86; text-decoration: line-through; text-decoration-thickness: 1px; }
+    .board tr[data-status="cancelled"] td.status-cell { text-decoration: none; }
+    .board tr.is-chosen td { background: rgba(232, 197, 106, 0.1); }
+    .board .dest-cell { white-space: normal; min-width: 120px; }
+    .flap { display: inline-block; transform-origin: 50% 0; }
+    .flap.flipping { animation: flap-turn 340ms ease; }
+    @keyframes flap-turn {
+      0% { transform: rotateX(0deg); }
+      45% { transform: rotateX(88deg); }
+      55% { transform: rotateX(-88deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    .board-note { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--kd-border); background: var(--enamel-deep); }
+    .board-note .mono { color: var(--kd-text-muted); }
+
+    /* ── Platform map ──────────────────────────────────────────── */
+    .map-wrap { overflow-x: auto; }
+    .platform-map { width: 100%; min-width: 480px; height: auto; }
+    .platform-map .track { stroke: var(--kd-border); stroke-width: 1.200; }
+    .platform-map .sleeper { stroke: var(--rule); stroke-width: 3; }
+    .platform-map .platform-label { font-family: var(--kd-font-mono); font-size: 9px; fill: var(--kd-text-muted); letter-spacing: 0.05em; }
+    .platform-map .train-block { cursor: pointer; }
+    .platform-map .train-block rect { fill: var(--kd-accent-alt); stroke: var(--kd-border); stroke-width: 1; }
+    .platform-map .train-block text { font-family: var(--kd-font-mono); font-size: 8px; fill: #f6f2e8; pointer-events: none; }
+    .platform-map .train-block.is-selected rect { fill: var(--kd-accent); stroke: var(--kd-text); stroke-width: 2; }
+    .platform-map .train-block:focus-visible rect { stroke: var(--kd-accent); stroke-width: 2.5; }
+    .map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+    .map-key span { display: inline-flex; align-items: center; gap: 5px; font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kd-text-muted); }
+    .map-key i { width: 12px; height: 8px; display: inline-block; border: 1px solid var(--kd-border); }
+
+    /* ── Train detail ──────────────────────────────────────────── */
+    .train-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+    .train-head h3 { font-size: 22px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+    .train-head .mono { color: var(--kd-accent); }
+    .train-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border: 1px solid var(--kd-border);
+      border-radius: var(--kd-radius);
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .coaches { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
+    .coach { width: 22px; height: 12px; border: 1px solid var(--kd-border); background: var(--enamel-deep); }
+    .coach.loco { background: var(--kd-accent-alt); border-color: var(--kd-accent-alt); }
+    .occupancy { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; margin-top: 8px; }
+    .occupancy .meter { grid-column: 1 / -1; height: 10px; border: 1px solid var(--kd-border); background: var(--kd-background); overflow: hidden; }
+    .occupancy .meter-fill { height: 100%; background: linear-gradient(90deg, var(--signal-green), var(--signal-amber), var(--kd-accent)); transition: width 320ms ease; }
+    .calling { margin-top: 10px; }
+    .calling ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--kd-accent-alt); }
+    .calling li { position: relative; padding: 2px 0 2px 14px; font-family: var(--kd-font-mono); font-size: 11px; }
+    .calling li::before { content: ""; position: absolute; left: -5px; top: 8px; width: 8px; height: 8px; border: 1px solid var(--kd-accent-alt); background: var(--kd-surface); border-radius: 50%; }
+    .calling li.destination { font-weight: 700; color: var(--kd-accent); }
+    .calling li.destination::before { background: var(--kd-accent); border-color: var(--kd-accent); }
+    .delay-note { margin-top: 8px; padding: 7px 9px; border-left: 2px solid var(--kd-accent); background: var(--kd-background); font-size: 13px; }
+
+    /* ── Ticket office ────────────────────────────────────────── */
+    .ticket-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ticket-form .field-full { grid-column: 1 / -1; }
+    .fare-line {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px dashed var(--kd-border);
+      background: var(--kd-background);
+    }
+    .fare-line .amount { font-family: var(--kd-font-mono); font-size: 22px; font-weight: 700; color: var(--kd-accent); }
+    .fare-note { grid-column: 1 / -1; font-size: 12px; color: var(--kd-text-muted); }
+
+    /* ── Ticket stub ─────────────────────────────────────────── */
+    .stub {
+      position: relative;
+      border: 1px solid var(--kd-border);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 12px, rgba(91, 85, 70, 0.08) 12px 13px),
+        #fffdf5;
+      padding: 12px;
+    }
+    .stub::before, .stub::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      background: var(--kd-surface);
+      border: 1px solid var(--kd-border);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .stub::before { left: -7px; }
+    .stub::after { right: -7px; }
+    .stub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; border-bottom: 1px dashed var(--kd-border); padding-bottom: 6px; }
+    .stub-head strong { font-family: var(--kd-font-mono); font-size: 13px; letter-spacing: 0.08em; }
+    .stub-route { font-size: 19px; font-weight: 700; margin-top: 6px; text-transform: uppercase; }
+    .stub-route .arrow { color: var(--kd-accent); }
+    .stub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 8px; font-family: var(--kd-font-mono); font-size: 11px; }
+    .stub-grid dt { color: var(--kd-text-muted); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stub-grid dd { margin: 0; }
+    .barcode { width: 100%; height: 40px; margin-top: 8px; }
+    .stub-empty { padding: 18px 12px; border: 1px dashed var(--kd-border); text-align: center; color: var(--kd-text-muted); font-style: italic; }
+
+    /* ── Disruption feed ─────────────────────────────────────── */
+    .alerts { display: flex; flex-direction: column; gap: 8px; }
+    .alert {
+      border: 1px solid var(--kd-border);
+      border-left: 4px solid var(--signal-amber);
+      padding: 8px 10px;
+      background: #fffdf5;
+    }
+    .alert[data-severity="Major"] { border-left-color: var(--kd-accent); }
+    .alert[data-severity="Info"] { border-left-color: var(--kd-accent-alt); }
+    .alert.is-acknowledged { opacity: 0.6; }
+    .alert-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .severity {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border: 1px solid var(--kd-border);
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .alert[data-severity="Major"] .severity { background: var(--kd-accent); color: var(--kd-surface); border-color: var(--kd-accent); }
+    .alert[data-severity="Minor"] .severity { background: var(--signal-amber); color: #fffdf5; border-color: var(--signal-amber); }
+    .alert[data-severity="Info"] .severity { background: var(--kd-accent-alt); color: var(--kd-surface); border-color: var(--kd-accent-alt); }
+    .alert h3 { font-size: 14px; font-weight: 700; }
+    .alert .alert-lines { font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kd-text-muted); }
+    .alert .alert-actions { margin-left: auto; }
+    .alert .btn { padding: 3px 8px; font-size: 9px; }
+    .ack-state { font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--signal-green); }
+
+    /* ── Platform displays ──────────────────────────────────── */
+    .platform-strips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .strip { border: 1px solid var(--kd-border); background: var(--board-black); color: var(--board-amber); padding: 6px 8px; font-family: var(--kd-font-mono); }
+    .strip .strip-head { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #b9a45f; border-bottom: 1px solid rgba(232, 197, 106, 0.3); padding-bottom: 3px; margin-bottom: 3px; }
+    .strip .strip-time { font-size: 17px; font-weight: 700; line-height: 1.1; }
+    .strip .strip-dest { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strip .strip-status { font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .strip[data-status="delayed"] .strip-status { color: #f0a34a; }
+    .strip[data-status="cancelled"] .strip-status { color: #b98a86; }
+    .strip .strip-empty { font-size: 10px; color: #b9a45f; font-style: italic; }
+
+    /* ── Journey planner ─────────────────────────────────────── */
+    .planner-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .itinerary { border: 1px solid var(--kd-border); }
+    .itinerary-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+    .itinerary-row:last-child { border-bottom: 0; }
+    .itinerary-row .leg-label { font-family: var(--kd-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--kd-text-muted); }
+    .itinerary-row .leg-main { min-width: 0; }
+    .itinerary-row .leg-title { font-size: 14px; font-weight: 600; }
+    .itinerary-row .leg-sub { font-family: var(--kd-font-mono); font-size: 10px; color: var(--kd-text-muted); }
+    .itinerary-row .leg-time { font-family: var(--kd-font-mono); font-size: 16px; font-weight: 700; }
+    .itinerary-row.is-change .leg-time { color: var(--kd-accent-alt); }
+    .itinerary-row.is-arrive .leg-time { color: var(--kd-accent); }
+    .planner-note { margin-top: 6px; font-size: 12px; color: var(--kd-text-muted); }
+
+    /* ── Station clock ──────────────────────────────────────── */
+    .clock-face { width: 100%; max-width: 190px; margin: 0 auto; }
+    .clock-face .face { fill: #fffdf5; stroke: var(--kd-border); stroke-width: 2; }
+    .clock-face .tick { stroke: var(--kd-border); stroke-width: 1.5; }
+    .clock-face .tick.major { stroke-width: 3; }
+    .clock-face .hand { stroke: var(--kd-text); stroke-linecap: round; }
+    .clock-face .hand-hour { stroke-width: 5; }
+    .clock-face .hand-minute { stroke-width: 3; }
+    .clock-face .hand-second { stroke: var(--kd-accent); stroke-width: 1.5; }
+    .clock-face .pin { fill: var(--kd-accent); }
+    .clock-readout { text-align: center; font-family: var(--kd-font-mono); font-size: 13px; letter-spacing: 0.08em; margin-top: 4px; }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    .station-foot {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--kd-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      align-items: center;
+      font-family: var(--kd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kd-text-muted);
+    }
+
+    @media (max-width: 1100px) {
+      .span-7, .span-5, .span-8, .span-6, .span-4, .span-3 { grid-column: span 12; }
+      .span-4.half { grid-column: span 6; }
+    }
+    @media (max-width: 700px) {
+      .span-4.half { grid-column: span 12; }
+      .station-title h1 { font-size: 20px; }
+      .header-side { margin-left: 0; max-width: 100%; }
+      .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+      .ticket-form, .planner-form, .platform-strips { grid-template-columns: minmax(0, 1fr); }
+      .board th, .board td { padding: 5px 6px; }
+      .board td { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .flap.flipping { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#operations">Skip to station operations</a>
+
+  <div class="station">
+    <header class="station-header" data-component="CMP-01 // STATION_HEADER" aria-label="Station header">
+      <svg class="station-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="none" stroke="var(--kd-border)" stroke-width="1.5" />
+        <circle cx="22" cy="22" r="14" fill="none" stroke="var(--kd-accent-alt)" stroke-width="1.5" />
+        <path d="M14 27 V19 a8 8 0 0 1 16 0 v8" fill="none" stroke="var(--kd-text)" stroke-width="2" />
+        <path d="M11 27 H33" stroke="var(--kd-accent)" stroke-width="3" />
+        <circle cx="22" cy="18" r="2.5" fill="var(--kd-accent)" />
+      </svg>
+      <div class="station-title">
+        <h1>Northgate Junction</h1>
+        <p>Station operations &middot; platforms 1&ndash;4</p>
+      </div>
+      <div class="header-side">
+        <span class="chip clock-chip" id="clock-chip" aria-label="Live station clock">
+          <span class="dot" aria-hidden="true"></span>
+          <strong id="clock-digital">--:--:--</strong>
+          <span id="clock-date">--</span>
+        </span>
+        <span class="chip" id="weather-chip" aria-label="Weather">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 9 a3 3 0 0 1 1-5.8 A4 4 0 0 1 11.6 6 A2.5 2.5 0 0 1 11 11 H4" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M5 12 l-.5 1 M8 12 l-.5 1" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <span>Overcast &middot; 11&deg;C</span>
+        </span>
+        <span class="chip" id="service-chip" data-tone="warn" aria-label="Service status summary">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="service-summary">Boarding</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="grid" id="operations">
+      <section class="card span-8" data-component="CMP-02 // DEPARTURE_BOARD" aria-label="Departure board">
+        <div class="card-head">
+          <h2>Departures</h2>
+          <span class="mono" id="board-count">8 services</span>
+          <div class="head-actions board-filters" role="group" aria-label="Filter departures">
+            <button class="btn" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="btn" type="button" data-filter="ontime" aria-pressed="false">On time</button>
+            <button class="btn" type="button" data-filter="delayed" aria-pressed="false">Delayed</button>
+            <button class="btn" type="button" data-filter="cancelled" aria-pressed="false">Cancelled</button>
+          </div>
+        </div>
+        <div class="board-wrap">
+          <table class="board">
+            <caption class="visually-hidden">Departure board: time, destination, platform and status</caption>
+            <thead>
+              <tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Plat</th><th scope="col">Status</th><th scope="col">Operator</th></tr>
+            </thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+        </div>
+        <div class="board-note">
+          <span class="mono" id="board-filter-note">Showing all departures</span>
+          <span class="mono muted">Times are local &middot; all services fictional</span>
+        </div>
+      </section>
+
+      <section class="card span-4" data-component="CMP-10 // STATION_CLOCK" aria-label="Station clock">
+        <div class="card-head">
+          <h2>Station clock</h2>
+          <span class="mono">Ticks each second</span>
+        </div>
+        <div class="card-body">
+          <svg class="clock-face" id="clock-face" viewBox="0 0 120 120" role="img" aria-label="Analog station clock">
+            <circle class="face" cx="60" cy="60" r="56" />
+            <g id="clock-ticks"></g>
+            <line class="hand hand-hour" id="hand-hour" x1="60" y1="60" x2="60" y2="30" />
+            <line class="hand hand-minute" id="hand-minute" x1="60" y1="60" x2="60" y2="16" />
+            <line class="hand hand-second" id="hand-second" x1="60" y1="60" x2="60" y2="12" />
+            <circle class="pin" cx="60" cy="60" r="4" />
+          </svg>
+          <p class="clock-readout" id="clock-readout" aria-live="off">--:--:--</p>
+        </div>
+      </section>
+
+      <section class="card span-6" data-component="CMP-03 // PLATFORM_MAP" aria-label="Platform map">
+        <div class="card-head">
+          <h2>Platform map</h2>
+          <span class="mono">Click a train to inspect</span>
+        </div>
+        <div class="card-body">
+          <div class="map-wrap">
+            <svg class="platform-map" id="platform-map" viewBox="0 0 640 230" role="img" aria-label="Platform map with four platforms and train positions">
+              <g id="map-tracks"></g>
+              <g id="map-trains"></g>
+            </svg>
+          </div>
+          <div class="map-key">
+            <span><i style="background: var(--kd-accent-alt)"></i> In service</span>
+            <span><i style="background: var(--kd-accent)"></i> Selected</span>
+            <span><i style="background: var(--enamel-deep)"></i> Platform edge</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card span-6" data-component="CMP-04 // TRAIN_DETAIL" aria-label="Train detail">
+        <div class="card-head">
+          <h2>Train detail</h2>
+          <span class="mono" id="train-detail-subtitle">Select a service</span>
+        </div>
+        <div class="card-body" id="train-detail"></div>
+      </section>
+
+      <section class="card span-7" data-component="CMP-05 // TICKET_OFFICE" aria-label="Ticket office">
+        <div class="card-head">
+          <h2>Ticket office</h2>
+          <span class="mono">Fares in GBP</span>
+        </div>
+        <div class="card-body">
+          <form class="ticket-form" id="ticket-form">
+            <div class="field">
+              <label for="ticket-from">From</label>
+              <select id="ticket-from"></select>
+            </div>
+            <div class="field">
+              <label for="ticket-to">To</label>
+              <select id="ticket-to"></select>
+            </div>
+            <div class="field">
+              <label for="ticket-date">Travel date</label>
+              <input id="ticket-date" type="date" />
+            </div>
+            <div class="field">
+              <label>Ticket type</label>
+              <div class="radio-row">
+                <label><input type="radio" name="ticket-type" value="single" checked /> Single</label>
+                <label><input type="radio" name="ticket-type" value="return" /> Return</label>
+              </div>
+            </div>
+            <div class="field field-full">
+              <label>Class</label>
+              <div class="radio-row">
+                <label><input type="radio" name="ticket-class" value="standard" checked /> Standard</label>
+                <label><input type="radio" name="ticket-class" value="first" /> First</label>
+              </div>
+            </div>
+            <div class="fare-line">
+              <span class="mono">Computed fare</span>
+              <span class="amount" id="fare-amount">&pound;0.00</span>
+            </div>
+            <p class="fare-note" id="fare-note">Choose an origin and destination.</p>
+            <button class="btn btn-primary field-full" id="issue-ticket" type="submit">Issue ticket</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card span-5" data-component="CMP-06 // TICKET_STUB" aria-label="Ticket stub">
+        <div class="card-head">
+          <h2>Ticket stub</h2>
+          <span class="mono">Issued</span>
+        </div>
+        <div class="card-body" id="ticket-stub">
+          <div class="stub-empty">No ticket issued yet. Choose a route and issue one from the ticket office.</div>
+        </div>
+      </section>
+
+      <section class="card span-4 half" data-component="CMP-07 // DISRUPTION_FEED" aria-label="Disruption feed">
+        <div class="card-head">
+          <h2>Disruption feed</h2>
+          <span class="mono" id="alert-count">3 alerts</span>
+        </div>
+        <div class="card-body">
+          <div class="alerts" id="alerts"></div>
+        </div>
+      </section>
+
+      <section class="card span-4 half" data-component="CMP-08 // PLATFORM_DISPLAYS" aria-label="Platform displays">
+        <div class="card-head">
+          <h2>Platform displays</h2>
+          <span class="mono">Mirrors the board</span>
+        </div>
+        <div class="card-body">
+          <div class="platform-strips" id="platform-strips"></div>
+        </div>
+      </section>
+
+      <section class="card span-4" data-component="CMP-09 // JOURNEY_PLANNER" aria-label="Journey planner">
+        <div class="card-head">
+          <h2>Journey planner</h2>
+          <span class="mono">Planned</span>
+        </div>
+        <div class="card-body">
+          <div class="planner-form">
+            <div class="field">
+              <label for="plan-from">From</label>
+              <select id="plan-from"></select>
+            </div>
+            <div class="field">
+              <label for="plan-to">To</label>
+              <select id="plan-to"></select>
+            </div>
+          </div>
+          <div class="itinerary" id="itinerary"></div>
+          <p class="planner-note" id="planner-note"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="station-foot">
+      <span>Northgate Junction</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Simulated operations surface &middot; all services fictional</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Page-memory state only</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ── Small inline station dataset ────────────────────────────────────
+      var STATIONS = [
+        { name: "Northgate Junction", miles: 0 },
+        { name: "Kingsmarsh", miles: 8 },
+        { name: "Bellwether", miles: 14 },
+        { name: "Ashford Vale", miles: 21 },
+        { name: "Port Calloway", miles: 26 },
+        { name: "Highmoor", miles: 11 },
+        { name: "Wickford Halt", miles: 6 },
+        { name: "Saltmarsh", miles: 31 }
+      ];
+
+      var SERVICES = [
+        { id: "NW-4417", time: "09:42", destination: "Ashford Vale", platform: 1, status: "ontime", statusText: "On time", operator: "Northgate Rail", coaches: 4, occupancy: 62, calling: ["Kingsmarsh", "Bellwether", "Ashford Vale"], delayReason: "", line: "Northern" },
+        { id: "CW-2208", time: "09:48", destination: "Port Calloway", platform: 2, status: "delayed", statusText: "Delayed 8", operator: "Coastal Western", coaches: 6, occupancy: 81, calling: ["Highmoor", "Port Calloway"], delayReason: "Signal congestion at Bellwether", line: "Coastal" },
+        { id: "NX-5512", time: "09:55", destination: "Saltmarsh", platform: 3, status: "ontime", statusText: "On time", operator: "Northgate Express", coaches: 8, occupancy: 44, calling: ["Wickford Halt", "Saltmarsh"], delayReason: "", line: "Express" },
+        { id: "NW-4421", time: "10:02", destination: "Kingsmarsh", platform: 1, status: "cancelled", statusText: "Cancelled", operator: "Northgate Rail", coaches: 4, occupancy: 0, calling: ["Kingsmarsh"], delayReason: "Points failure at Kingsmarsh", line: "Northern" },
+        { id: "CW-2214", time: "10:09", destination: "Bellwether", platform: 2, status: "ontime", statusText: "On time", operator: "Coastal Western", coaches: 3, occupancy: 35, calling: ["Bellwether"], delayReason: "", line: "Coastal" },
+        { id: "NX-5518", time: "10:16", destination: "Ashford Vale", platform: 4, status: "delayed", statusText: "Delayed 4", operator: "Northgate Express", coaches: 8, occupancy: 73, calling: ["Wickford Halt", "Bellwether", "Ashford Vale"], delayReason: "Late inbound stock at Northgate", line: "Express" },
+        { id: "NW-4428", time: "10:24", destination: "Port Calloway", platform: 1, status: "ontime", statusText: "On time", operator: "Northgate Rail", coaches: 4, occupancy: 58, calling: ["Highmoor", "Port Calloway"], delayReason: "", line: "Northern" },
+        { id: "CW-2221", time: "10:31", destination: "Saltmarsh", platform: 3, status: "ontime", statusText: "On time", operator: "Coastal Western", coaches: 6, occupancy: 29, calling: ["Wickford Halt", "Saltmarsh"], delayReason: "", line: "Coastal" }
+      ];
+
+      var ALERTS = [
+        { id: 1, severity: "Major", title: "Points failure at Bellwether", lines: ["Northern", "Coastal"], acknowledged: false },
+        { id: 2, severity: "Minor", title: "Delayed boarding at Platform 3", lines: ["Coastal"], acknowledged: false },
+        { id: 3, severity: "Info", title: "Lift maintenance in the east concourse", lines: ["All lines"], acknowledged: false }
+      ];
+
+      var state = {
+        filter: "all",
+        selectedService: SERVICES[0].id,
+        issuedTicket: null,
+        lastCells: {},
+        alerts: ALERTS.map(function (a) { return Object.assign({}, a, { lines: a.lines.slice() }); })
+      };
+
+      var els = {
+        boardRows: document.getElementById("board-rows"),
+        boardCount: document.getElementById("board-count"),
+        boardFilterNote: document.getElementById("board-filter-note"),
+        filters: document.querySelectorAll("[data-filter]"),
+        mapTracks: document.getElementById("map-tracks"),
+        mapTrains: document.getElementById("map-trains"),
+        trainDetail: document.getElementById("train-detail"),
+        trainDetailSubtitle: document.getElementById("train-detail-subtitle"),
+        ticketFrom: document.getElementById("ticket-from"),
+        ticketTo: document.getElementById("ticket-to"),
+        ticketDate: document.getElementById("ticket-date"),
+        ticketForm: document.getElementById("ticket-form"),
+        fareAmount: document.getElementById("fare-amount"),
+        fareNote: document.getElementById("fare-note"),
+        issue: document.getElementById("issue-ticket"),
+        stub: document.getElementById("ticket-stub"),
+        alerts: document.getElementById("alerts"),
+        alertCount: document.getElementById("alert-count"),
+        strips: document.getElementById("platform-strips"),
+        planFrom: document.getElementById("plan-from"),
+        planTo: document.getElementById("plan-to"),
+        itinerary: document.getElementById("itinerary"),
+        plannerNote: document.getElementById("planner-note"),
+        clockDigital: document.getElementById("clock-digital"),
+        clockDate: document.getElementById("clock-date"),
+        clockReadout: document.getElementById("clock-readout"),
+        clockTicks: document.getElementById("clock-ticks"),
+        handHour: document.getElementById("hand-hour"),
+        handMinute: document.getElementById("hand-minute"),
+        handSecond: document.getElementById("hand-second"),
+        serviceSummary: document.getElementById("service-summary"),
+        serviceChip: document.getElementById("service-chip")
+      };
+
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ── Station clock ──────────────────────────────────────────────────
+      (function buildTicks() {
+        var html = "";
+        for (var i = 0; i < 60; i++) {
+          var major = i % 5 === 0;
+          var angle = (i * 6) * Math.PI / 180;
+          var outer = 52;
+          var inner = major ? 44 : 48;
+          var x1 = 60 + Math.sin(angle) * inner;
+          var y1 = 60 - Math.cos(angle) * inner;
+          var x2 = 60 + Math.sin(angle) * outer;
+          var y2 = 60 - Math.cos(angle) * outer;
+          html += '<line class="tick' + (major ? " major" : "") + '" x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '"/>';
+        }
+        els.clockTicks.innerHTML = html;
+      })();
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+      function tickClock() {
+        var now = new Date();
+        var h = now.getHours() % 12;
+        var m = now.getMinutes();
+        var s = now.getSeconds();
+        var hourDeg = (h + m / 60) * 30;
+        var minuteDeg = (m + s / 60) * 6;
+        var secondDeg = s * 6;
+        els.handHour.setAttribute("transform", "rotate(" + hourDeg.toFixed(2) + " 60 60)");
+        els.handMinute.setAttribute("transform", "rotate(" + minuteDeg.toFixed(2) + " 60 60)");
+        els.handSecond.setAttribute("transform", "rotate(" + secondDeg.toFixed(2) + " 60 60)");
+        var digital = pad(now.getHours()) + ":" + pad(m) + ":" + pad(s);
+        els.clockDigital.textContent = digital;
+        els.clockReadout.textContent = digital;
+        els.clockDate.textContent = now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      }
+
+      // ── Departure board (split-flap) ───────────────────────────────────
+      function statusClass(service) {
+        return service.status;
+      }
+
+      function boardServices() {
+        return SERVICES.filter(function (s) {
+          return state.filter === "all" || s.status === state.filter;
+        });
+      }
+
+      function flapCell(key, text) {
+        var changed = state.lastCells[key] !== undefined && state.lastCells[key] !== text;
+        state.lastCells[key] = text;
+        return '<span class="flap' + (changed && !reduceMotion ? " flipping" : "") + '">' + text + "</span>";
+      }
+
+      function renderBoard() {
+        var rows = boardServices();
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+          var s = rows[i];
+          html += '<tr data-status="' + statusClass(s) + '" data-service="' + s.id + '"' + (state.selectedService === s.id ? ' class="is-chosen"' : "") + ">" +
+            "<td>" + flapCell(s.id + "-time", s.time) + "</td>" +
+            '<td class="dest-cell">' + flapCell(s.id + "-dest", s.destination) + "</td>" +
+            "<td>" + flapCell(s.id + "-plat", String(s.platform)) + "</td>" +
+            '<td class="status-cell">' + flapCell(s.id + "-status", s.statusText) + "</td>" +
+            "<td>" + s.operator + "</td>" +
+          "</tr>";
+        }
+        if (rows.length === 0) {
+          html = '<tr><td colspan="5">No departures match this filter.</td></tr>';
+        }
+        els.boardRows.innerHTML = html;
+        var trs = els.boardRows.querySelectorAll("tr[data-service]");
+        for (var t = 0; t < trs.length; t++) {
+          trs[t].addEventListener("click", function () { selectService(this.getAttribute("data-service")); });
+        }
+        els.boardCount.textContent = rows.length + (rows.length === 1 ? " service" : " services");
+        els.boardFilterNote.textContent = state.filter === "all" ? "Showing all departures" : "Filtered: " + state.filter;
+      }
+
+      function setFilter(filter) {
+        state.filter = filter;
+        for (var i = 0; i < els.filters.length; i++) {
+          els.filters[i].setAttribute("aria-pressed", els.filters[i].getAttribute("data-filter") === filter ? "true" : "false");
+        }
+        renderBoard();
+      }
+
+      // ── Platform map ──────────────────────────────────────────────────
+      function renderMap() {
+        var tracks = "";
+        var platforms = [1, 2, 3, 4];
+        for (var p = 0; p < platforms.length; p++) {
+          var y = 34 + p * 52;
+          tracks += '<line class="track" x1="62" y1="' + y + '" x2="628" y2="' + y + '" />';
+          for (var x = 78; x < 628; x += 22) {
+            tracks += '<line class="sleeper" x1="' + x + '" y1="' + (y - 6) + '" x2="' + x + '" y2="' + (y + 6) + '" />';
+          }
+          tracks += '<text class="platform-label" x="6" y="' + (y + 3) + '">PLATFORM ' + platforms[p] + "</text>";
+        }
+        els.mapTracks.innerHTML = tracks;
+
+        var trains = "";
+        for (var i = 0; i < SERVICES.length; i++) {
+          var s = SERVICES[i];
+          if (s.status === "cancelled") continue;
+          var index = SERVICES.slice(0, i).filter(function (x) { return x.platform === s.platform; }).length;
+          var ty = 34 + (s.platform - 1) * 52;
+          var tx = 82 + index * 130;
+          var selected = state.selectedService === s.id;
+          trains += '<g class="train-block' + (selected ? " is-selected" : "") + '" tabindex="0" role="button" aria-label="Select ' + s.time + " to " + s.destination + " on platform " + s.platform + '" data-service="' + s.id + '">' +
+            '<rect x="' + tx + '" y="' + (ty - 10) + '" width="56" height="20" rx="2" />' +
+            '<text x="' + (tx + 28) + '" y="' + (ty + 3) + '" text-anchor="middle">' + s.time + "</text>" +
+          "</g>";
+        }
+        els.mapTrains.innerHTML = trains;
+        var blocks = els.mapTrains.querySelectorAll(".train-block");
+        for (var b = 0; b < blocks.length; b++) {
+          (function (block) {
+            var id = block.getAttribute("data-service");
+            block.addEventListener("click", function () { selectService(id); });
+            block.addEventListener("keydown", function (event) {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectService(id);
+              }
+            });
+          })(blocks[b]);
+        }
+      }
+
+      // ── Train detail ──────────────────────────────────────────────────
+      function serviceById(id) {
+        for (var i = 0; i < SERVICES.length; i++) if (SERVICES[i].id === id) return SERVICES[i];
+        return SERVICES[0];
+      }
+
+      function selectService(id) {
+        state.selectedService = id;
+        renderBoard();
+        renderMap();
+        renderTrainDetail();
+      }
+
+      function renderTrainDetail() {
+        var s = serviceById(state.selectedService);
+        els.trainDetailSubtitle.textContent = s.id;
+        var coaches = "";
+        for (var c = 0; c < s.coaches; c++) coaches += '<span class="coach' + (c === 0 ? " loco" : "") + '"></span>';
+        var calling = "";
+        for (var i = 0; i < s.calling.length; i++) {
+          var last = i === s.calling.length - 1;
+          calling += '<li class="' + (last ? "destination" : "") + '">' + s.calling[i] + (last ? " &middot; terminus" : "") + "</li>";
+        }
+        els.trainDetail.innerHTML =
+          '<div class="train-head"><h3>' + s.time + " " + s.destination + "</h3><span class=\"mono\">" + s.id + "</span></div>" +
+          '<div class="train-meta">' +
+            '<span class="tag">Platform ' + s.platform + "</span>" +
+            '<span class="tag">' + s.operator + "</span>" +
+            '<span class="tag">' + s.line + " line</span>" +
+            '<span class="tag">' + s.statusText + "</span>" +
+          "</div>" +
+          '<p class="mono muted">Formation &middot; ' + s.coaches + " coaches</p>" +
+          '<div class="coaches" aria-hidden="true">' + coaches + "</div>" +
+          '<div class="occupancy">' +
+            '<span class="mono muted">Occupancy</span><span class="mono">' + s.occupancy + "%</span>" +
+            '<div class="meter" role="img" aria-label="Occupancy ' + s.occupancy + ' percent"><div class="meter-fill" style="width: ' + s.occupancy + '%"></div></div>' +
+          "</div>" +
+          '<div class="calling"><p class="mono muted">Calling points</p><ol>' + calling + "</ol></div>" +
+          (s.delayReason ? '<p class="delay-note"><strong>Delay reason:</strong> ' + s.delayReason + "</p>" : '<p class="delay-note">Running to schedule. No reported delay.</p>');
+      }
+
+      // ── Ticket office ────────────────────────────────────────────────
+      function stationOptions(select, selected) {
+        var html = "";
+        for (var i = 0; i < STATIONS.length; i++) {
+          html += '<option value="' + STATIONS[i].name + '"' + (STATIONS[i].name === selected ? " selected" : "") + ">" + STATIONS[i].name + "</option>";
+        }
+        select.innerHTML = html;
+      }
+
+      function milesBetween(from, to) {
+        var a = STATIONS.filter(function (s) { return s.name === from; })[0];
+        var b = STATIONS.filter(function (s) { return s.name === to; })[0];
+        if (!a || !b) return 0;
+        return Math.abs(a.miles - b.miles);
+      }
+
+      function ticketState() {
+        var type = document.querySelector('input[name="ticket-type"]:checked').value;
+        var cls = document.querySelector('input[name="ticket-class"]:checked').value;
+        return { from: els.ticketFrom.value, to: els.ticketTo.value, type: type, cls: cls };
+      }
+
+      function computeFare() {
+        var t = ticketState();
+        var miles = milesBetween(t.from, t.to);
+        var fare = 2.4 + miles * 0.32;
+        if (t.type === "return") fare *= 1.85;
+        if (t.cls === "first") fare *= 1.6;
+        return Math.round(fare * 10) / 10;
+      }
+
+      function renderFare() {
+        var t = ticketState();
+        var same = t.from === t.to;
+        var fare = computeFare();
+        els.fareAmount.innerHTML = "&pound;" + (same ? "0.00" : fare.toFixed(2));
+        els.issue.disabled = same;
+        els.fareNote.textContent = same
+          ? "Choose two different stations to price a ticket."
+          : milesBetween(t.from, t.to) + " miles &middot; " + (t.type === "return" ? "return" : "single") + " &middot; " + (t.cls === "first" ? "first class" : "standard class");
+      }
+
+      function issueTicket() {
+        var t = ticketState();
+        if (t.from === t.to) return;
+        var fare = computeFare();
+        var code = "NG" + (Math.floor(Math.random() * 9000) + 1000).toString(36).toUpperCase().slice(0, 3) + "-" + Math.floor(Math.random() * 46656).toString(36).toUpperCase().padStart(3, "0");
+        state.issuedTicket = {
+          code: code,
+          from: t.from,
+          to: t.to,
+          type: t.type,
+          cls: t.cls,
+          fare: fare,
+          date: els.ticketDate.value || new Date().toISOString().slice(0, 10)
+        };
+        renderStub();
+      }
+
+      function barcodeRects(code) {
+        var html = "";
+        var x = 0;
+        for (var i = 0; i < code.length; i++) {
+          var n = code.charCodeAt(i);
+          var w = (n % 3) + 1;
+          if (n % 2 === 0) html += '<rect x="' + x + '" y="0" width="' + w + '" height="40" fill="var(--kd-text)" />';
+          x += w + 2;
+        }
+        return html;
+      }
+
+      function renderStub() {
+        var t = state.issuedTicket;
+        if (!t) {
+          els.stub.innerHTML = '<div class="stub-empty">No ticket issued yet. Choose a route and issue one from the ticket office.</div>';
+          return;
+        }
+        els.stub.innerHTML =
+          '<div class="stub">' +
+            '<div class="stub-head"><strong>' + t.code + "</strong><span class=\"mono\">" + t.date + "</span></div>" +
+            '<p class="stub-route">' + t.from + ' <span class="arrow">&rarr;</span> ' + t.to + "</p>" +
+            '<dl class="stub-grid">' +
+              "<div><dt>Type</dt><dd>" + (t.type === "return" ? "Return" : "Single") + "</dd></div>" +
+              "<div><dt>Class</dt><dd>" + (t.cls === "first" ? "First" : "Standard") + "</dd></div>" +
+              "<div><dt>Fare paid</dt><dd>&pound;" + t.fare.toFixed(2) + "</dd></div>" +
+              "<div><dt>Issued</dt><dd>Northgate Junction</dd></div>" +
+            "</dl>" +
+            '<svg class="barcode" viewBox="0 0 240 40" preserveAspectRatio="none" role="img" aria-label="Barcode for ticket ' + t.code + '">' + barcodeRects(t.code) + "</svg>" +
+          "</div>";
+      }
+
+      // ── Disruption feed ─────────────────────────────────────────────
+      function renderAlerts() {
+        var open = 0;
+        var html = "";
+        for (var i = 0; i < state.alerts.length; i++) {
+          var a = state.alerts[i];
+          if (!a.acknowledged) open++;
+          html += '<div class="alert' + (a.acknowledged ? " is-acknowledged" : "") + '" data-severity="' + a.severity + '" data-alert="' + a.id + '">' +
+            '<div class="alert-head">' +
+              '<span class="severity">' + a.severity + "</span>" +
+              "<h3>" + a.title + "</h3>" +
+              '<span class="alert-actions">' +
+                (a.acknowledged
+                  ? '<span class="ack-state">Acknowledged</span>'
+                  : '<button class="btn" type="button" data-ack="' + a.id + '">Acknowledge</button>') +
+              "</span>" +
+            "</div>" +
+            '<p class="alert-lines">Affects: ' + a.lines.join(" &middot; ") + "</p>" +
+          "</div>";
+        }
+        els.alerts.innerHTML = html;
+        els.alertCount.textContent = open + (open === 1 ? " open alert" : " open alerts");
+        var buttons = els.alerts.querySelectorAll("[data-ack]");
+        for (var b = 0; b < buttons.length; b++) {
+          buttons[b].addEventListener("click", function () { acknowledgeAlert(Number(this.getAttribute("data-ack"))); });
+        }
+        renderServiceSummary();
+      }
+
+      function acknowledgeAlert(id) {
+        for (var i = 0; i < state.alerts.length; i++) {
+          if (state.alerts[i].id === id) state.alerts[i].acknowledged = true;
+        }
+        renderAlerts();
+      }
+
+      function renderServiceSummary() {
+        var ontime = SERVICES.filter(function (s) { return s.status === "ontime"; }).length;
+        var delayed = SERVICES.filter(function (s) { return s.status === "delayed"; }).length;
+        var cancelled = SERVICES.filter(function (s) { return s.status === "cancelled"; }).length;
+        var open = state.alerts.filter(function (a) { return !a.acknowledged; }).length;
+        els.serviceSummary.textContent = ontime + " on time \u00b7 " + delayed + " delayed \u00b7 " + cancelled + " cancelled \u00b7 " + open + " alerts";
+        els.serviceChip.setAttribute("data-tone", cancelled > 0 || open > 1 ? "alert" : delayed > 0 || open > 0 ? "warn" : "ok");
+      }
+
+      // ── Platform displays ───────────────────────────────────────────
+      function renderStrips() {
+        var html = "";
+        for (var p = 1; p <= 4; p++) {
+          var next = null;
+          for (var i = 0; i < SERVICES.length; i++) {
+            if (SERVICES[i].platform === p && SERVICES[i].status !== "cancelled") { next = SERVICES[i]; break; }
+          }
+          html += '<div class="strip" data-status="' + (next ? next.status : "none") + '">' +
+            '<div class="strip-head"><span>Platform ' + p + "</span><span>Next</span></div>" +
+            (next
+              ? '<div class="strip-time">' + next.time + "</div>" +
+                '<div class="strip-dest" title="' + next.destination + '">' + next.destination + "</div>" +
+                '<div class="strip-status">' + next.statusText + "</div>"
+              : '<div class="strip-empty">No service expected.</div>') +
+          "</div>";
+        }
+        els.strips.innerHTML = html;
+      }
+
+      // ── Journey planner ─────────────────────────────────────────────
+      function hashText(text) {
+        var h = 0;
+        for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 100000;
+        return h;
+      }
+
+      function addMinutes(date, minutes) {
+        return new Date(date.getTime() + minutes * 60000);
+      }
+
+      function hhmm(date) {
+        return pad(date.getHours()) + ":" + pad(date.getMinutes());
+      }
+
+      function renderItinerary() {
+        var from = els.planFrom.value;
+        var to = els.planTo.value;
+        if (from === to) {
+          els.itinerary.innerHTML = '<div class="itinerary-row"><span class="leg-label">Note</span><div class="leg-main"><div class="leg-title">Same station</div><div class="leg-sub">Choose two different stations.</div></div><span class="leg-time">&mdash;</span></div>';
+          els.plannerNote.textContent = "";
+          return;
+        }
+        var now = new Date();
+        var seed = hashText(from + ">" + to);
+        var wait = seed % 12;
+        var depart = addMinutes(now, wait + 2);
+        var direct = from === "Northgate Junction" || to === "Northgate Junction";
+        var change = direct ? null : "Northgate Junction";
+        var travel = 12 + (seed % 19) + milesBetween(from, to);
+        var arrive = addMinutes(depart, travel + (change ? 9 : 0));
+        var changeAt = change ? addMinutes(depart, Math.max(4, Math.round(travel / 2))) : null;
+
+        var html = '<div class="itinerary-row">' +
+          '<span class="leg-label">Depart</span>' +
+          '<div class="leg-main"><div class="leg-title">' + from + "</div><div class=\"leg-sub\">Platform " + (1 + (seed % 4)) + " &middot; " + (direct ? "direct service" : "to Northgate Junction") + "</div></div>" +
+          '<span class="leg-time">' + hhmm(depart) + "</span></div>";
+        if (change) {
+          html += '<div class="itinerary-row is-change">' +
+            '<span class="leg-label">Change</span>' +
+            '<div class="leg-main"><div class="leg-title">' + changeAt + "</div><div class=\"leg-sub\">Transfer to the connecting service</div></div>" +
+            '<span class="leg-time">' + hhmm(changeAt) + "</span></div>";
+        }
+        html += '<div class="itinerary-row is-arrive">' +
+          '<span class="leg-label">Arrive</span>' +
+          '<div class="leg-main"><div class="leg-title">' + to + "</div><div class=\"leg-sub\">" + travel + " min in motion" + (change ? " + 9 min change" : "") + "</div></div>" +
+          '<span class="leg-time">' + hhmm(arrive) + "</span></div>";
+        els.itinerary.innerHTML = html;
+        els.plannerNote.textContent = direct ? "Direct service planned." : "One change at Northgate Junction planned.";
+      }
+
+      // ── Live board simulation ──────────────────────────────────────
+      var tick = 0;
+      function simulateUpdate() {
+        tick++;
+        var s = SERVICES[tick % SERVICES.length];
+        if (s.status === "ontime") {
+          s.status = "delayed";
+          s.statusText = "Delayed " + (2 + (tick % 9));
+          s.delayReason = "Congestion on the approach to Northgate";
+        } else if (s.status === "delayed") {
+          s.status = "ontime";
+          s.statusText = "On time";
+          s.delayReason = "";
+        }
+        renderBoard();
+        renderStrips();
+        renderServiceSummary();
+      }
+
+      // ── Wiring ───────────────────────────────────────────────────
+      for (var f = 0; f < els.filters.length; f++) {
+        (function (button) {
+          button.addEventListener("click", function () { setFilter(button.getAttribute("data-filter")); });
+        })(els.filters[f]);
+      }
+
+      stationOptions(els.ticketFrom, "Northgate Junction");
+      stationOptions(els.ticketTo, "Ashford Vale");
+      stationOptions(els.planFrom, "Northgate Junction");
+      stationOptions(els.planTo, "Port Calloway");
+      els.ticketDate.value = new Date().toISOString().slice(0, 10);
+
+      els.ticketForm.addEventListener("input", renderFare);
+      els.ticketForm.addEventListener("change", renderFare);
+      els.ticketForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        issueTicket();
+      });
+
+      els.planFrom.addEventListener("change", renderItinerary);
+      els.planTo.addEventListener("change", renderItinerary);
+
+      renderBoard();
+      renderMap();
+      renderTrainDetail();
+      renderFare();
+      renderStub();
+      renderAlerts();
+      renderStrips();
+      renderItinerary();
+      tickClock();
+
+      window.setInterval(tickClock, 1000);
+      window.setInterval(simulateUpdate, 9000);
+    })();
+  </script>
+</body>
+</html>

@@ -904,6 +904,28 @@
           "intensity": 0.1
         }
       }
+    },
+    "railway_ui": {
+      "background": "#ece8dd",
+      "surface": "#f8f5ec",
+      "border": "#5b5546",
+      "text": "#1c1a14",
+      "textMuted": "#4f4a3e",
+      "accent": "#9e2a2b",
+      "accentAlt": "#1d4e89",
+      "radius": "2px",
+      "fontSans": "\"Archivo Narrow\", \"Segoe UI\", sans-serif",
+      "fontMono": "\"JetBrains Mono\", Consolas, monospace",
+      "effects": {
+        "box": {
+          "style": "hard",
+          "corner": "sharp"
+        },
+        "grain": {
+          "noise": 0.04,
+          "vignette": 0.06
+        }
+      }
     }
   }
 }

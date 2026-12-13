@@ -1464,6 +1464,39 @@
       "references": [],
       "order": 41,
       "status": "live"
+    },
+    {
+      "id": "railway_ui",
+      "folder": "railway_ui",
+      "title": "Northgate Junction",
+      "subtitle": "Railway station operations: a split-flap departure board, platform map with train positions, ticket office with an issued stub, disruption feed, journey planner and a ticking station clock on cream enamel.",
+      "density": "enterprise",
+      "tags": [
+        "railway",
+        "station",
+        "transport",
+        "operations",
+        "light"
+      ],
+      "palette": [
+        "#ECE8DD",
+        "#9E2A2B",
+        "#1D4E89",
+        "#1C1A14"
+      ],
+      "prompt": "Generate a railway station operations page as one self-contained HTML page: a split-flap departure board with live filters, an SVG platform map with train positions, a train detail panel, a ticket office with fare calculation and an issued ticket stub, a disruption feed, per-platform displays, a journey planner and a ticking station clock, on cream enamel with signal-red and railway-blue accents, with clear separation between UI components for AI reference.",
+      "prompt_reconstructed": true,
+      "pages": [
+        {
+          "path": "index.html",
+          "label": "Station Operations",
+          "variant": "default",
+          "default": true
+        }
+      ],
+      "references": [],
+      "order": 42,
+      "status": "live"
     }
   ]
 }
