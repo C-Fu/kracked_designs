@@ -26,10 +26,10 @@
         "game-ui"
       ],
       "palette": [
-        "#FFEE00",
-        "#B026FF",
-        "#8B85A1",
-        "#332D47"
+        "#0a0910",
+        "#ffee00",
+        "#b026ff",
+        "#ede9fe"
       ],
       "prompt": "Generate a cyberpunk HUD inventory interface for a game or film-grade product, using a neon yellow and violet palette on a near-black void. Pack the screen with telemetry and slot detail, and keep every panel visually distinct so components can be isolated for AI reference.",
       "prompt_reconstructed": true,
@@ -538,10 +538,10 @@
         "vector-display"
       ],
       "palette": [
-        "#FF1E38",
-        "#3FE0D0",
-        "#7D859B",
-        "#FF9F1C"
+        "#040507",
+        "#ff1e38",
+        "#3fe0d0",
+        "#e6ebf0"
       ],
       "prompt": "Generate a one page html mockup for a Star Wars Imperial bridge tactical console, crimson CRT phosphor and teal vector readouts on a dark gunmetal chassis, packed with switchbanks and telemetry, with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
@@ -654,11 +654,10 @@
         "control-panel"
       ],
       "palette": [
-        "#FFCC00",
-        "#00E676",
-        "#FF1744",
-        "#00E5FF",
-        "#F58220"
+        "#121417",
+        "#ffcc00",
+        "#00e5ff",
+        "#e8edf2"
       ],
       "prompt": "Generate a one page html mockup for a Japanese industrial PLC factory HMI controller, an operator panel dense with signal lamps, setpoints and process diagrams, with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
@@ -1414,10 +1413,10 @@
         "light"
       ],
       "palette": [
-        "#E9DCC3",
-        "#F5EBD7",
-        "#6E3F1F",
-        "#2F5D5A"
+        "#e9dcc3",
+        "#6e3f1f",
+        "#2b1d12",
+        "#2f5d5a"
       ],
       "prompt": "Generate a Victorian steampunk instrument cabinet as one self-contained HTML page: needle gauge clusters, a lever bank driving the gauges and a gear train, a roman-numeral chronometer, a steam valve slider, a Morse telegraph key with paper tape, a pipe network with flow valves and engraved plaque navigation, in aged ledger paper and brass with clear separation between UI components for AI reference.",
       "prompt_reconstructed": true,
